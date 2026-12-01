@@ -1,144 +1,128 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.logic.communication.http.request*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.logic.communication.http.request
-unit MultipartRequestParams;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, RequestParams;
-
-type
-  {AB:TYPES}
-  TMultipartRequestParams = class(TRequestParams)
-  public
-    logUtil: TLogUtil;
-    special: Boolean;
-    procedure InitFields;
-        constructor Create(request: THttpServletRequest); overload;
-        constructor Create(pageContext_: TPageContext); overload;
-        procedure setSpecial; virtual;
-        procedure processMultipartRequest(request: THttpServletRequest);
-        function toHashMap: TJavaHashMap<TObject, TObject>; virtual;
-  end;
-
-implementation
-uses
-  StdUtil, AbFileUploadFactory, FileItem, InvalidContentTypeException;
-
-
-{AB:CODE}
-
-procedure TMultipartRequestParams.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.special := False;
-end;
-    
-
-constructor TMultipartRequestParams.Create(request: THttpServletRequest);
-begin
-        inherited Create();
-        InitFields;
-        Self.processMultipartRequest(request);
-end;
-    
-
-constructor TMultipartRequestParams.Create(pageContext_: TPageContext);
-begin
-        inherited Create();
-        InitFields;
-        Self.processMultipartRequest(THttpServletRequest(TJava.ToObject(pageContext_.getRequest())));
-end;
-    
-
-procedure TMultipartRequestParams.setSpecial;
-begin
-        Self.special := True;
-end;
-    
-
-procedure TMultipartRequestParams.processMultipartRequest(request: THttpServletRequest);
-var
-  specialRequest: TJavaHashMap<TObject, TObject>;
-  multipartRequestList: IList;
-  fileItemArray: TArray<TObject>;
-  size: Integer;
-  fileItem_: TFileItem;
-  name: string;
-  index: Integer;
-begin
-        try
-            specialRequest := TStdUtil.getInstance().createHashMap();
-            multipartRequestList := TAbFileUploadFactory.getInstance().getFileItemStreamList(request);
-            if (multipartRequestList) <> (nil) then begin
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().HTTPREQUEST) then begin
-                    Self.logUtil.putF('FileItem List Size: ' + IntToStr(multipartRequestList.size()), TJava.Box(Self), 'processMultipartRequest()');
-                end;
-                fileItemArray := multipartRequestList.toArray();
-                size := System.Length(fileItemArray);
-                for index := 0 to size - 1 do begin
-                    fileItem_ := TFileItem(TJava.ToObject(fileItemArray[index]));
-                    name := fileItem_.getName();
-                    if (name = '') then begin
-                        specialRequest.put(TJava.Box(fileItem_.getFieldName()), TJava.Box(fileItem_.getString()));
-                    end else begin
-                        specialRequest.put(TJava.Box(fileItem_.getFieldName()), TJava.Box(fileItem_));
-                    end;
-                end;
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().HTTPREQUEST) then begin
-                    Self.logUtil.putF('Special Request Data: ' + specialRequest.toString(), TJava.Box(Self), 'processMultipartRequest()');
-                end;
-                Self.setSpecial();
-                Self.setMap(specialRequest);
-            end;
-        except
-            on e: TInvalidContentTypeException do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().HTTPREQUEST) then begin
-                Self.logUtil.putF('Using Normal RequestParams', TJava.Box(Self), 'processMultipartRequest()');
-            end;
-            inherited setMap(request.getParameterMap());
-            end;
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().HTTPREQUESTERROR) then begin
-                Self.logUtil.putF('Should Not Occur', TJava.Box(Self), 'processMultipartRequest()');
-            end;
-            inherited setMap(request.getParameterMap());
-            end;
-        end;
-end;
-    
-
-// throws Exception
-function TMultipartRequestParams.toHashMap: TJavaHashMap<TObject, TObject>;
-begin
-        if Self.special then begin
-            Exit(TJavaHashMap<TObject, TObject>(TJava.ToObject(Self.getMap())));
-        end else begin
-            Exit(inherited toHashMap());
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass MultipartRequestParams extends RequestParams*)
+TYPE
+  MultipartRequestParams* = POINTER TO RECORD (RequestParams)
+    f_logUtil*: Object
+    f_special*: BOOLEAN
+  END
+VAR
+  MultipartRequestParams__sinit: BOOLEAN
+PROCEDURE MultipartRequestParams__clinit*();
+BEGIN
+    IF MultipartRequestParams__sinit THEN RETURN END
+    MultipartRequestParams__sinit := TRUE
+    RequestParams__clinit()
+END MultipartRequestParams__clinit;
+PROCEDURE MultipartRequestParams__initFields*(this: MultipartRequestParams);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_special := FALSE
+END MultipartRequestParams__initFields;
+PROCEDURE MultipartRequestParams__init_1__pO*(this: MultipartRequestParams; l_request: Object);
+BEGIN
+        RequestParams__init_0__h(this)
+        MultipartRequestParams__initFields(this)
+        MultipartRequestParams__u_processMultipartRequest_1__hO(this, l_request)
+END MultipartRequestParams__init_1__pO;
+PROCEDURE MultipartRequestParams__new_1__pO*(l_request: Object): Object;
+  VAR this: MultipartRequestParams
+BEGIN
+    MultipartRequestParams__clinit()
+    NEW(this)
+    MultipartRequestParams__init_1__pO(this, l_request)
+    RETURN this
+END MultipartRequestParams__new_1__pO;
+PROCEDURE MultipartRequestParams__init_1__pO*(this: MultipartRequestParams; l_pageContext: Object);
+BEGIN
+        RequestParams__init_0__h(this)
+        MultipartRequestParams__initFields(this)
+        MultipartRequestParams__u_processMultipartRequest_1__hO(this, jcast_HttpServletRequest(jm_getRequest_0__h__cPageContext(l_pageContext)))
+END MultipartRequestParams__init_1__pO;
+PROCEDURE MultipartRequestParams__new_1__pO*(l_pageContext: Object): Object;
+  VAR this: MultipartRequestParams
+BEGIN
+    MultipartRequestParams__clinit()
+    NEW(this)
+    MultipartRequestParams__init_1__pO(this, l_pageContext)
+    RETURN this
+END MultipartRequestParams__new_1__pO;
+PROCEDURE (this: MultipartRequestParams) m_setSpecial_0__p_rV*();
+BEGIN
+        this.f_special := TRUE
+END m_setSpecial_0__p_rV;
+PROCEDURE (this: MultipartRequestParams) m_processMultipartRequest_1__pO_rV*(l_request: Object);
+  VAR
+    l_specialRequest: Object
+    l_multipartRequestList: Object
+    l_fileItemArray: JObjArray
+    l_size: INT32
+    l_fileItem: Object
+    l_name: Object
+    l_index: INT32
+    l_e: Object
+    jres_N78852: JAny
+    jexc_N78852: Object
+    jtbrk_N78852: BOOLEAN
+    jtcont_N78852: BOOLEAN
+  PROCEDURE jtry_N78852();
+  BEGIN
+            l_specialRequest := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+            l_multipartRequestList := jm_getFileItemStreamList_1__hO__cAbFileUploadFactory(AbFileUploadFactory__s_getInstance_0__h(), l_request)
+            IF (l_multipartRequestList # NIL) THEN
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_HTTPREQUEST__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("FileItem List Size: "), jr_strI(jm_size_0__h__cList(l_multipartRequestList))), this, jr_str("processMultipartRequest()"))
+                END
+                l_fileItemArray := jm_toArray_0__h__cList(l_multipartRequestList)
+                l_size := jr_alen(l_fileItemArray)
+                l_index := 0
+                WHILE (l_index < l_size) DO
+                    l_fileItem := jcast_FileItem(l_fileItemArray.a[l_index])
+                    l_name := jm_getName_0__h__cFileItem(l_fileItem)
+                    IF jm_isEmpty_1__hT__cStringValidationUtil(StringValidationUtil__s_getInstance_0__h(), l_name) THEN
+                        jm_put_2__hUT__cHashMap(l_specialRequest, jm_getFieldName_0__h__cFileItem(l_fileItem), jm_getString_0__h__cFileItem(l_fileItem))
+                    ELSE
+                        jm_put_2__hUO__cHashMap(l_specialRequest, jm_getFieldName_0__h__cFileItem(l_fileItem), l_fileItem)
+                    END
+                    l_index := l_index + 1
+                END
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_HTTPREQUEST__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Special Request Data: "), jm_toString_0__h__cHashMap(l_specialRequest)), this, jr_str("processMultipartRequest()"))
+                END
+                MultipartRequestParams__u_setSpecial_0__h(this)
+                MultipartRequestParams__u_setMap_1__hO(this, l_specialRequest)
+            END
+  END jtry_N78852;
+BEGIN
+        jtbrk_N78852 := FALSE; jtcont_N78852 := FALSE
+        PCALL(jres_N78852, jtry_N78852)
+        IF jres_N78852 # NIL THEN
+            jexc_N78852 := jr_excObj(jres_N78852)
+            IF jisa_InvalidContentTypeException(jexc_N78852) THEN
+                l_e := jexc_N78852
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_HTTPREQUEST__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Using Normal RequestParams"), this, jr_str("processMultipartRequest()"))
+            END
+            MultipartRequestParams__super_setMap_1__hU(this, jm_getParameterMap_0__h__cHttpServletRequest(l_request))
+            ELSIF jisa_Exception(jexc_N78852) THEN
+                l_e := jexc_N78852
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_HTTPREQUESTERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Should Not Occur"), this, jr_str("processMultipartRequest()"))
+            END
+            MultipartRequestParams__super_setMap_1__hU(this, jm_getParameterMap_0__h__cHttpServletRequest(l_request))
+            ELSE
+                RAISE(jres_N78852)
+            END
+        END
+END m_processMultipartRequest_1__pO_rV;
+PROCEDURE (this: MultipartRequestParams) m_toHashMap_0__p_rO*(): Object;
+BEGIN
+        IF this.f_special THEN
+            RETURN jcast_HashMap(MultipartRequestParams__u_getMap_0__h(this))
+        ELSE
+            RETURN MultipartRequestParams__super_toHashMap_0__h(this)
+        END
+    RETURN NIL
+END m_toHashMap_0__p_rO;
 

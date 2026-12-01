@@ -1,166 +1,116 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.image.opengles*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.image.opengles
-unit OpenGLESImage;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, GL, GL10, Image, LogUtil, PlatformBitmapBase, PlatformBitmapBaseFactory, PlatformTextureBaseFactory, CommonStrings, BasicArrayList, OpenGLESImageProcessor, OpenGLESImageTranslate, OpenGLESImageProperties, OpenGLSurfaceChangedInterface;
-
-type
-  {AB:TYPES}
-  // OpenGLESSWTJOGLImageJavaLibrary
-  TOpenGLESImage = class(TImage, IOpenGLSurfaceChangedInterface)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    textureFactory: TPlatformTextureBaseFactory;
-    openGLBitmap: TPlatformBitmapBase;
-    imageProcessor: TOpenGLESImageProcessor;
-    openGLESImageTranslate: TOpenGLESImageTranslate;
-    openGLESImageProperties: TOpenGLESImageProperties;
-    class var NULL_OPENGL_IMAGE: TOpenGLESImage;
-    class var texture2dList: TBasicArrayList;
-    class var TYPE_: Integer;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(image_: TImage; bitmapFactory: TPlatformBitmapBaseFactory; textureFactory: TPlatformTextureBaseFactory);
-        function getHeight: Integer; virtual;
-        function getWidth: Integer; virtual;
-        procedure set_(gl_: IGL); virtual;
-        function initTexture(gl_: IGL10): Boolean; virtual;
-        procedure drawRegion(gl_: IGL10; viewHeight: Integer; x_src: Single; y_src: Single; width: Single; height: Single; x: Integer; y: Integer; z: Integer); virtual;
-        procedure draw(gl_: IGL10; x: Integer; y: Integer; z: Integer); virtual;
-        function getType: Integer; virtual;
-        function toString: string; override;
-  end;
-
-implementation
-uses
-  OpenGLImageCacheFactory, NullImage, OpenGLESPostLoadPlatformImage, PostLoadImageProcessor, GraphicsStrings, StringMaker, BasicArrayListD;
-
-
-{AB:CODE}
-
-procedure TOpenGLESImage.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  
-  
-  Self.imageProcessor := TOpenGLESImageProcessor.getInstance();
-  Self.openGLESImageTranslate := TOpenGLESImageTranslate.getInstance();
-  Self.openGLESImageProperties := TOpenGLESImageProperties.Create();
-end;
-
-function TOpenGLESImage.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TOpenGLESImage.Create(image_: TImage; bitmapFactory: TPlatformBitmapBaseFactory; textureFactory: TPlatformTextureBaseFactory);
-begin
-        inherited Create(image_.getName(), TPostLoadImageProcessor.NULL_POST_LOAD_IMAGE_PROCESSOR);
-        InitFields;
-        Self.openGLBitmap := bitmapFactory.createBitmap(image_);
-        Self.textureFactory := textureFactory;
-        TOpenGLImageCacheFactory.getInstance().init(Self);
-        Self.platformImage := TOpenGLESPostLoadPlatformImage.getInstance();
-end;
-    
-
-function TOpenGLESImage.getHeight: Integer;
-begin
-        Exit(Integer(Trunc(((Self.openGLBitmap.getHeight()) * (Self.openGLESImageProperties.scaleY2)))));
-end;
-    
-
-function TOpenGLESImage.getWidth: Integer;
-begin
-        Exit(Integer(Trunc(((Self.openGLBitmap.getWidth()) * (Self.openGLESImageProperties.scaleX2)))));
-end;
-    
-
-// throws Exception
-procedure TOpenGLESImage.set_(gl_: IGL);
-begin
-        raise SysUtils.Exception.Create(Self.commonStrings.NOT_IMPLEMENTED);
-end;
-    
-
-function TOpenGLESImage.initTexture(gl_: IGL10): Boolean;
-var
-  textures: TArray<Integer>;
-begin
-        if not (TOpenGLESImage.texture2dList.contains(TJava.Box(Self))) then begin
-            TOpenGLESImage.texture2dList.add(TJava.Box(Self));
-            textures := TJava.NewArray<Integer>(1);
-            gl_.glEnable(GL10.GL_TEXTURE_2D);
-            if (Self.openGLESImageProperties.textureID) <> (-1) then begin
-                textures[0] := Self.openGLESImageProperties.textureID;
-                gl_.glDeleteTextures(1, textures, 0);
-            end;
-            gl_.glGenTextures(1, textures, 0);
-            Self.openGLESImageProperties.textureID := textures[0];
-            gl_.glBindTexture(GL10.GL_TEXTURE_2D, Self.openGLESImageProperties.textureID);
-            gl_.glTexParameterf(GL10.GL_TEXTURE_2D, GL10.GL_TEXTURE_MIN_FILTER, GL10.GL_NEAREST);
-            gl_.glTexParameterf(GL10.GL_TEXTURE_2D, GL10.GL_TEXTURE_WRAP_S, GL10.GL_CLAMP_TO_EDGE);
-            gl_.glTexParameterf(GL10.GL_TEXTURE_2D, GL10.GL_TEXTURE_WRAP_T, GL10.GL_CLAMP_TO_EDGE);
-            Exit(True);
-        end;
-        Exit(False);
-end;
-    
-
-procedure TOpenGLESImage.drawRegion(gl_: IGL10; viewHeight: Integer; x_src: Single; y_src: Single; width: Single; height: Single; x: Integer; y: Integer; z: Integer);
-begin
-end;
-    
-
-procedure TOpenGLESImage.draw(gl_: IGL10; x: Integer; y: Integer; z: Integer);
-begin
-end;
-    
-
-function TOpenGLESImage.getType: Integer;
-begin
-        Exit(TOpenGLESImage.TYPE_);
-end;
-    
-
-function TOpenGLESImage.toString: string;
-var
-  graphicsStrings_: TGraphicsStrings;
-begin
-        graphicsStrings_ := TGraphicsStrings.getInstance();
-        Exit(TStringMaker.Create().append(Self.getName()).append(inherited toString()).append(graphicsStrings_.OPACITY).appendfloat((1.0 * (Self.openGLESImageProperties.alphaf))).toString());
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TOpenGLESImage.NULL_OPENGL_IMAGE := TOpenGLESImage.Create(TNullImage.NULL_IMAGE, TPlatformBitmapBaseFactory.NULL_PLATFORM_BITMAP_BASE_FACTORY, TPlatformTextureBaseFactory.NULL_PLATFORM_TEXTURE_BASE_FACTORY);
-  TOpenGLESImage.texture2dList := TBasicArrayListD.Create();
-  TOpenGLESImage.TYPE_ := 4;
-  {AB:END}
-
-end.
+(*jclass OpenGLESImage extends Image implements OpenGLSurfaceChangedInterface*)
+TYPE
+  OpenGLESImage* = POINTER TO RECORD (Image)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+    f_textureFactory*: Object
+    f_openGLBitmap*: Object
+    f_imageProcessor*: Object
+    f_openGLESImageTranslate*: Object
+    f_openGLESImageProperties*: Object
+  END
+VAR
+  OpenGLESImage__sinit: BOOLEAN
+  OpenGLESImage__sv_NULL_OPENGL_IMAGE*: Object
+  OpenGLESImage__sv_texture2dList*: Object
+  OpenGLESImage__sv_TYPE*: INT32
+PROCEDURE OpenGLESImage__sget_NULL_OPENGL_IMAGE*(): Object; BEGIN OpenGLESImage__clinit(); RETURN OpenGLESImage__sv_NULL_OPENGL_IMAGE END OpenGLESImage__sget_NULL_OPENGL_IMAGE;
+PROCEDURE OpenGLESImage__sset_NULL_OPENGL_IMAGE*(v: Object): Object; BEGIN OpenGLESImage__clinit(); OpenGLESImage__sv_NULL_OPENGL_IMAGE := v; RETURN v END OpenGLESImage__sset_NULL_OPENGL_IMAGE;
+PROCEDURE OpenGLESImage__sget_texture2dList*(): Object; BEGIN OpenGLESImage__clinit(); RETURN OpenGLESImage__sv_texture2dList END OpenGLESImage__sget_texture2dList;
+PROCEDURE OpenGLESImage__sset_texture2dList*(v: Object): Object; BEGIN OpenGLESImage__clinit(); OpenGLESImage__sv_texture2dList := v; RETURN v END OpenGLESImage__sset_texture2dList;
+PROCEDURE OpenGLESImage__sget_TYPE*(): INT32; BEGIN OpenGLESImage__clinit(); RETURN OpenGLESImage__sv_TYPE END OpenGLESImage__sget_TYPE;
+PROCEDURE OpenGLESImage__sset_TYPE*(v: INT32): INT32; BEGIN OpenGLESImage__clinit(); OpenGLESImage__sv_TYPE := v; RETURN v END OpenGLESImage__sset_TYPE;
+PROCEDURE OpenGLESImage__clinit*();
+BEGIN
+    IF OpenGLESImage__sinit THEN RETURN END
+    OpenGLESImage__sinit := TRUE
+    Image__clinit()
+    OpenGLESImage__sv_NULL_OPENGL_IMAGE := OpenGLESImage__new_3__hOOO(NullImage__sget_NULL_IMAGE(), PlatformBitmapBaseFactory__sget_NULL_PLATFORM_BITMAP_BASE_FACTORY(), PlatformTextureBaseFactory__sget_NULL_PLATFORM_TEXTURE_BASE_FACTORY())
+    OpenGLESImage__sv_texture2dList := BasicArrayListD__new_0__h()
+    OpenGLESImage__sv_TYPE := 4
+END OpenGLESImage__clinit;
+PROCEDURE OpenGLESImage__initFields*(this: OpenGLESImage);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+    this.f_imageProcessor := OpenGLESImageProcessor__s_getInstance_0__h()
+    this.f_openGLESImageTranslate := OpenGLESImageTranslate__s_getInstance_0__h()
+    this.f_openGLESImageProperties := OpenGLESImageProperties__new_0__h()
+END OpenGLESImage__initFields;
+PROCEDURE OpenGLESImage__init_3__pOOO*(this: OpenGLESImage; l_image: Object; l_bitmapFactory: Object; l_textureFactory: Object);
+BEGIN
+        Image__init_2__hTO(this, jm_getName_0__h__cImage(l_image), PostLoadImageProcessor__sget_NULL_POST_LOAD_IMAGE_PROCESSOR())
+        OpenGLESImage__initFields(this)
+        this.f_openGLBitmap := jm_createBitmap_1__hO__cPlatformBitmapBaseFactory(l_bitmapFactory, l_image)
+        this.f_textureFactory := l_textureFactory
+        jm_init_1__hO__cImageCache(OpenGLImageCacheFactory__s_getInstance_0__h(), this)
+        this.f_platformImage := OpenGLESPostLoadPlatformImage__s_getInstance_0__h()
+END OpenGLESImage__init_3__pOOO;
+PROCEDURE OpenGLESImage__new_3__pOOO*(l_image: Object; l_bitmapFactory: Object; l_textureFactory: Object): Object;
+  VAR this: OpenGLESImage
+BEGIN
+    OpenGLESImage__clinit()
+    NEW(this)
+    OpenGLESImage__init_3__pOOO(this, l_image, l_bitmapFactory, l_textureFactory)
+    RETURN this
+END OpenGLESImage__new_3__pOOO;
+PROCEDURE (this: OpenGLESImage) m_getHeight_0__p_rI*(): INT32;
+BEGIN
+        RETURN jr_l2i(((jm_getHeight_0__h__cPlatformBitmapBase(this.f_openGLBitmap) * jgetf_scaleY2__cOpenGLESImageProperties(this.f_openGLESImageProperties))))
+    RETURN 0
+END m_getHeight_0__p_rI;
+PROCEDURE (this: OpenGLESImage) m_getWidth_0__p_rI*(): INT32;
+BEGIN
+        RETURN jr_l2i(((jm_getWidth_0__h__cPlatformBitmapBase(this.f_openGLBitmap) * jgetf_scaleX2__cOpenGLESImageProperties(this.f_openGLESImageProperties))))
+    RETURN 0
+END m_getWidth_0__p_rI;
+PROCEDURE (this: OpenGLESImage) m_set_1__pO_rV*(l_gl: Object);
+BEGIN
+        jr_throw(Exception__new_1__hT(jgetf_NOT_IMPLEMENTED__cCommonStrings(this.f_commonStrings)))
+END m_set_1__pO_rV;
+PROCEDURE (this: OpenGLESImage) m_initTexture_1__pO_rZ*(l_gl: Object): BOOLEAN;
+  VAR
+    l_textures: JIntArray
+BEGIN
+        IF (~jm_contains_1__hO__cBasicArrayList(OpenGLESImage__sget_texture2dList(), this)) THEN
+            jm_add_1__hO__cBasicArrayList(OpenGLESImage__sget_texture2dList(), this)
+            l_textures := jr_newIntArray(1)
+            jm_glEnable_1__hI__cGL10(l_gl, GL10__sget_GL_TEXTURE_2D())
+            IF (jgetf_textureID__cOpenGLESImageProperties(this.f_openGLESImageProperties) # (-1)) THEN
+                l_textures.a[0] := jgetf_textureID__cOpenGLESImageProperties(this.f_openGLESImageProperties)
+                jm_glDeleteTextures_3__hIAII__cGL10(l_gl, 1, l_textures, 0)
+            END
+            jm_glGenTextures_3__hIAII__cGL10(l_gl, 1, l_textures, 0)
+            jgetf_textureID__cOpenGLESImageProperties(this.f_openGLESImageProperties) := l_textures.a[0]
+            jm_glBindTexture_2__hII__cGL10(l_gl, GL10__sget_GL_TEXTURE_2D(), jgetf_textureID__cOpenGLESImageProperties(this.f_openGLESImageProperties))
+            jm_glTexParameterf_3__hIII__cGL10(l_gl, GL10__sget_GL_TEXTURE_2D(), GL10__sget_GL_TEXTURE_MIN_FILTER(), GL10__sget_GL_NEAREST())
+            jm_glTexParameterf_3__hIII__cGL10(l_gl, GL10__sget_GL_TEXTURE_2D(), GL10__sget_GL_TEXTURE_WRAP_S(), GL10__sget_GL_CLAMP_TO_EDGE())
+            jm_glTexParameterf_3__hIII__cGL10(l_gl, GL10__sget_GL_TEXTURE_2D(), GL10__sget_GL_TEXTURE_WRAP_T(), GL10__sget_GL_CLAMP_TO_EDGE())
+            RETURN TRUE
+        END
+        RETURN FALSE
+    RETURN FALSE
+END m_initTexture_1__pO_rZ;
+PROCEDURE (this: OpenGLESImage) m_drawRegion_9__pOIFFFFIII_rV*(l_gl: Object; l_viewHeight: INT32; l_x_src: REAL; l_y_src: REAL; l_width: REAL; l_height: REAL; l_x: INT32; l_y: INT32; l_z: INT32);
+BEGIN
+END m_drawRegion_9__pOIFFFFIII_rV;
+PROCEDURE (this: OpenGLESImage) m_draw_4__pOIII_rV*(l_gl: Object; l_x: INT32; l_y: INT32; l_z: INT32);
+BEGIN
+END m_draw_4__pOIII_rV;
+PROCEDURE (this: OpenGLESImage) m_getType_0__p_rI*(): INT32;
+BEGIN
+        RETURN OpenGLESImage__sget_TYPE()
+    RETURN 0
+END m_getType_0__p_rI;
+PROCEDURE (this: OpenGLESImage) m_toString_0__p_rT*(): Object;
+  VAR
+    l_graphicsStrings: Object
+BEGIN
+        l_graphicsStrings := GraphicsStrings__s_getInstance_0__h()
+        RETURN jm_toString_0__h__cStringMaker(jm_appendfloat_1__hF__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), OpenGLESImage__u_getName_0__h(this)), OpenGLESImage__super_toString_0__h(this)), jgetf_OPACITY__cGraphicsStrings(l_graphicsStrings)), jgetf_alphaf__cOpenGLESImageProperties(this.f_openGLESImageProperties)))
+    RETURN NIL
+END m_toString_0__p_rT;
 

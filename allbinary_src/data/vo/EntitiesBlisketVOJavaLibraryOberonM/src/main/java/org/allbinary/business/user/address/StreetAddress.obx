@@ -1,429 +1,383 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.business.user.address*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.business.user.address
-unit StreetAddress;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, Document, Node;
-
-type
-  {AB:TYPES}
-  TStreetAddress = class(TObject)
-  public
-    logUtil: TLogUtil;
-    id: string;
-    name: string;
-    street: string;
-    city: string;
-    state: string;
-    code: string;
-    country: string;
-    isDefault_: Boolean;
-    procedure InitFields;
-        constructor Create; overload;
-        constructor Create(node_: TNode); overload;
-        constructor Create(streetAddress_: TStreetAddress); overload;
-        constructor Create(request: THttpServletRequest); overload;
-        constructor Create(name: string; street: string; city: string; state: string; code: string; country: string); overload;
-        constructor Create(address: TJavaHashMap<TObject, TObject>); overload;
-        procedure log;
-        procedure setId(id: string); virtual;
-        procedure setName(name: string); virtual;
-        procedure setStreet(value: string); virtual;
-        procedure setCity(value: string); virtual;
-        procedure setState(value: string); virtual;
-        procedure setCode(value: string); virtual;
-        procedure setCountry(value: string); virtual;
-        function getName: string; virtual;
-        function getStreet: string; virtual;
-        function getCity: string; virtual;
-        function getState: string; virtual;
-        function getCode: string; virtual;
-        function getCountry: string; virtual;
-        function getId: string; virtual;
-        function isDefault: Boolean; virtual;
-        function isEmpty: Boolean; virtual;
-        function isValid: Boolean; virtual;
-        function validationInfo: string; virtual;
-        function toValidationInfoDoc: TDocument;
-        function toValidationInfoNode(document_: TDocument): TNode;
-        function toHashMap: TJavaHashMap<TObject, TObject>; virtual;
-        function toXmlNode(document_: TDocument): TNode; virtual;
-  end;
-
-implementation
-uses
-  StreetAddressData, DomNodeHelper, DomSearchHelper, ModDomHelper, StdUtil, StringMaker, StringUtil, CommonStrings;
-
-
-{AB:CODE}
-
-procedure TStreetAddress.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  
-  
-  
-  
-  
-  
-  
-  Self.isDefault_ := False;
-end;
-    
-
-constructor TStreetAddress.Create;
-begin
-    inherited Create;
-    InitFields;
-end;
-    
-
-constructor TStreetAddress.Create(node_: TNode);
-var
-  nameNode: TNode;
-  streetNode: TNode;
-  cityNode: TNode;
-  stateNode: TNode;
-  codeNode: TNode;
-  countryNode: TNode;
-begin
-    inherited Create;
-    InitFields;
-        nameNode := TDomSearchHelper.getNode(TStreetAddressData.NAME, node_.getChildNodes());
-        Self.name := TDomNodeHelper.getTextNodeValue(nameNode);
-        streetNode := TDomSearchHelper.getNode(TStreetAddressData.STREET, node_.getChildNodes());
-        Self.street := TDomNodeHelper.getTextNodeValue(streetNode);
-        cityNode := TDomSearchHelper.getNode(TStreetAddressData.CITY, node_.getChildNodes());
-        Self.city := TDomNodeHelper.getTextNodeValue(cityNode);
-        stateNode := TDomSearchHelper.getNode(TStreetAddressData.STATE, node_.getChildNodes());
-        Self.state := TDomNodeHelper.getTextNodeValue(stateNode);
-        codeNode := TDomSearchHelper.getNode(TStreetAddressData.CODE, node_.getChildNodes());
-        Self.code := TDomNodeHelper.getTextNodeValue(codeNode);
-        countryNode := TDomSearchHelper.getNode(TStreetAddressData.COUNTRY, node_.getChildNodes());
-        Self.country := TDomNodeHelper.getTextNodeValue(countryNode);
-        Self.log();
-end;
-    
-
-constructor TStreetAddress.Create(streetAddress_: TStreetAddress);
-begin
-    inherited Create;
-    InitFields;
-        Self.id := streetAddress_.getId();
-        Self.name := streetAddress_.getName();
-        Self.street := streetAddress_.getStreet();
-        Self.city := streetAddress_.getCity();
-        Self.state := streetAddress_.getState();
-        Self.code := streetAddress_.getCode();
-        Self.country := streetAddress_.getCountry();
-        Self.isDefault_ := streetAddress_.isDefault();
-        Self.log();
-end;
-    
-
-constructor TStreetAddress.Create(request: THttpServletRequest);
-begin
-    inherited Create;
-    InitFields;
-        Self.setId(request.getParameter(TStreetAddressData.ID));
-        Self.setName(request.getParameter(TStreetAddressData.NAME));
-        Self.setStreet(request.getParameter(TStreetAddressData.STREET));
-        Self.setCity(request.getParameter(TStreetAddressData.CITY));
-        Self.setState(request.getParameter(TStreetAddressData.STATE));
-        Self.setCode(request.getParameter(TStreetAddressData.CODE));
-        Self.setCountry(request.getParameter(TStreetAddressData.COUNTRY));
-        Self.log();
-end;
-    
-
-constructor TStreetAddress.Create(name: string; street: string; city: string; state: string; code: string; country: string);
-begin
-    inherited Create;
-    InitFields;
-        Self.name := name;
-        Self.street := street;
-        Self.city := city;
-        Self.state := state;
-        Self.code := code;
-        Self.country := country;
-        Self.log();
-end;
-    
-
-constructor TStreetAddress.Create(address: TJavaHashMap<TObject, TObject>);
-var
-  def: string;
-begin
-    inherited Create;
-    InitFields;
-        Self.id := TJava.UnboxString(TJava.ToObject(address.get(TJava.Box(TStreetAddressData.ID))));
-        Self.name := TJava.UnboxString(TJava.ToObject(address.get(TJava.Box(TStreetAddressData.NAME))));
-        Self.street := TJava.UnboxString(TJava.ToObject(address.get(TJava.Box(TStreetAddressData.STREET))));
-        Self.city := TJava.UnboxString(TJava.ToObject(address.get(TJava.Box(TStreetAddressData.CITY))));
-        Self.state := TJava.UnboxString(TJava.ToObject(address.get(TJava.Box(TStreetAddressData.STATE))));
-        Self.code := TJava.UnboxString(TJava.ToObject(address.get(TJava.Box(TStreetAddressData.CODE))));
-        Self.country := TJava.UnboxString(TJava.ToObject(address.get(TJava.Box(TStreetAddressData.COUNTRY))));
-        def := TJava.UnboxString(TJava.ToObject(address.get(TJava.Box(TStreetAddressData.DEFAULT))));
-        if ((def) <> ('')) and ((CompareStr(def, TStreetAddressData.DEFAULT)) = (0)) then begin
-            Self.isDefault_ := True;
-        end else begin
-            Self.isDefault_ := False;
-        end;
-        Self.log();
-end;
-    
-
-procedure TStreetAddress.log;
-begin
-        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-            Self.logUtil.putF('Created Address: '#10'' + TJava.ToString(Self.toHashMap()), TJava.Box(Self), 'log');
-        end;
-end;
-    
-
-procedure TStreetAddress.setId(id: string);
-begin
-        Self.id := id;
-end;
-    
-
-procedure TStreetAddress.setName(name: string);
-begin
-        Self.name := name;
-end;
-    
-
-procedure TStreetAddress.setStreet(value: string);
-begin
-        Self.street := value;
-end;
-    
-
-procedure TStreetAddress.setCity(value: string);
-begin
-        Self.city := value;
-end;
-    
-
-procedure TStreetAddress.setState(value: string);
-begin
-        Self.state := value;
-end;
-    
-
-procedure TStreetAddress.setCode(value: string);
-begin
-        Self.code := value;
-end;
-    
-
-procedure TStreetAddress.setCountry(value: string);
-begin
-        Self.country := value;
-end;
-    
-
-function TStreetAddress.getName: string;
-begin
-        Exit(Self.name);
-end;
-    
-
-function TStreetAddress.getStreet: string;
-begin
-        Exit(Self.street);
-end;
-    
-
-function TStreetAddress.getCity: string;
-begin
-        Exit(Self.city);
-end;
-    
-
-function TStreetAddress.getState: string;
-begin
-        Exit(Self.state);
-end;
-    
-
-function TStreetAddress.getCode: string;
-begin
-        Exit(Self.code);
-end;
-    
-
-function TStreetAddress.getCountry: string;
-begin
-        Exit(Self.country);
-end;
-    
-
-function TStreetAddress.getId: string;
-begin
-        Exit(Self.id);
-end;
-    
-
-function TStreetAddress.isDefault: Boolean;
-begin
-        Exit(Self.isDefault_);
-end;
-    
-
-function TStreetAddress.isEmpty: Boolean;
-var
-  EMPTY_STRING: string;
-begin
-        EMPTY_STRING := TStringUtil.getInstance().EMPTY_STRING;
-        if ((((((((((((Self.getName()) = ('')) and ((Self.getName().compareTo(EMPTY_STRING)) = (0))) and ((Self.getStreet()) = (nil))) and ((Self.getStreet().compareTo(EMPTY_STRING)) = (0))) and ((Self.getCity()) = (nil))) and ((Self.getCity().compareTo(EMPTY_STRING)) = (0))) and ((Self.getState()) = (nil))) and ((Self.getState().compareTo(EMPTY_STRING)) = (0))) and ((Self.getCode()) = (nil))) and ((Self.getCode().compareTo(EMPTY_STRING)) = (0))) and ((Self.getCountry()) = (nil))) and ((Self.getCountry().compareTo(EMPTY_STRING)) = (0)) then begin
-            Exit(True);
-        end;
-        Exit(False);
-end;
-    
-
-function TStreetAddress.isValid: Boolean;
-var
-  EMPTY_STRING: string;
-begin
-        EMPTY_STRING := TStringUtil.getInstance().EMPTY_STRING;
-        if ((((((((((((Self.getName()) = ('')) or ((Self.getName().compareTo(EMPTY_STRING)) = (0))) or ((Self.getStreet()) = (nil))) or ((Self.getStreet().compareTo(EMPTY_STRING)) = (0))) or ((Self.getCity()) = (nil))) or ((Self.getCity().compareTo(EMPTY_STRING)) = (0))) or ((Self.getState()) = (nil))) or ((Self.getState().compareTo(EMPTY_STRING)) = (0))) or ((Self.getCode()) = (nil))) or ((Self.getCode().compareTo(EMPTY_STRING)) = (0))) or ((Self.getCountry()) = (nil))) or ((Self.getCountry().compareTo(EMPTY_STRING)) = (0)) then begin
-            Exit(False);
-        end;
-        Exit(True);
-end;
-    
-
-function TStreetAddress.validationInfo: string;
-var
-  stringBuffer: TStringMaker;
-  stringValidationUtil_: TObject;
-begin
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append('Address Failed To Validate - All fields must contain data.<br></br>');
-        stringValidationUtil_ := nil;
-        if not (stringValidationUtil_.isValidRequired(Self.getName(), TStreetAddressData.MIN, TStreetAddressData.MAX)) then begin
-            stringBuffer.append('Please enter a valid name');
-            stringBuffer.append('<br></br>');
-        end;
-        if not (stringValidationUtil_.isValidRequired(Self.getStreet(), TStreetAddressData.MIN, TStreetAddressData.MAX)) then begin
-            stringBuffer.append('Please enter a valid street');
-            stringBuffer.append('<br></br>');
-        end;
-        if not (stringValidationUtil_.isValidRequired(Self.getCity(), TStreetAddressData.MIN, TStreetAddressData.MAX)) then begin
-            stringBuffer.append('Please enter a valid city');
-            stringBuffer.append('<br></br>');
-        end;
-        if not (stringValidationUtil_.isValidRequired(Self.getState(), TStreetAddressData.MIN, TStreetAddressData.MAX)) then begin
-            stringBuffer.append('Please enter a valid state');
-            stringBuffer.append('<br></br>');
-        end;
-        if not (stringValidationUtil_.isValidRequired(Self.getCode(), TStreetAddressData.MIN, TStreetAddressData.MAX)) then begin
-            stringBuffer.append('Please enter a valid zipcode');
-            stringBuffer.append('<br></br>');
-        end;
-        if not (stringValidationUtil_.isValidRequired(Self.getCountry(), TStreetAddressData.MIN, TStreetAddressData.MAX)) then begin
-            stringBuffer.append('Please enter a valid country');
-            stringBuffer.append('<br></br>');
-        end;
-        Exit(stringBuffer.toString());
-end;
-    
-
-function TStreetAddress.toValidationInfoDoc: TDocument;
-begin
-        Exit(nil);
-end;
-    
-
-function TStreetAddress.toValidationInfoNode(document_: TDocument): TNode;
-var
-  node_: TNode;
-  commonStrings_: TCommonStrings;
-begin
-        try
-            node_ := document_.createElement(TStreetAddressData.FORM);
-            node_.appendChild(Self.toXmlNode(document_));
-            Exit(node_);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGINGERROR) then begin
-                commonStrings_ := TCommonStrings.getInstance();
-                Self.logUtil.put(commonStrings_.EXCEPTION, TJava.Box(Self), 'toValidationInfoNode', TJava.Box(e));
-            end;
-            Exit(nil);
-            end;
-        end;
-end;
-    
-
-function TStreetAddress.toHashMap: TJavaHashMap<TObject, TObject>;
-var
-  hashMap_: TJavaHashMap<TObject, TObject>;
-begin
-        hashMap_ := TStdUtil.getInstance().createHashMap();
-        hashMap_.put(TJava.Box(TStreetAddressData.ID), TJava.Box(Self.id));
-        hashMap_.put(TJava.Box(TStreetAddressData.NAME), TJava.Box(Self.name));
-        hashMap_.put(TJava.Box(TStreetAddressData.STREET), TJava.Box(Self.street));
-        hashMap_.put(TJava.Box(TStreetAddressData.CITY), TJava.Box(Self.city));
-        hashMap_.put(TJava.Box(TStreetAddressData.STATE), TJava.Box(Self.state));
-        hashMap_.put(TJava.Box(TStreetAddressData.CODE), TJava.Box(Self.code));
-        hashMap_.put(TJava.Box(TStreetAddressData.COUNTRY), TJava.Box(Self.country));
-        Exit(hashMap_);
-end;
-    
-
-// throws Exception
-function TStreetAddress.toXmlNode(document_: TDocument): TNode;
-var
-  stringUtil_: TStringUtil;
-  hashMap_: TJavaHashMap<TObject, TObject>;
-  keySet: ISet;
-  keyArray: TArray<TObject>;
-  size: Integer;
-  node_: TNode;
-  name: string;
-  value: string;
-  i: Integer;
-begin
-        stringUtil_ := TStringUtil.getInstance();
-        hashMap_ := Self.toHashMap();
-        keySet := hashMap_.keySet();
-        keyArray := keySet.toArray();
-        size := System.Length(keyArray);
-        node_ := document_.createElement(TStreetAddressData.ADDRESS);
-        for i := 0 to size - 1 do begin
-            name := TJava.UnboxString(TJava.ToObject(keyArray[i]));
-            value := stringUtil_.getNonNull(TJava.UnboxString(TJava.ToObject(hashMap_.get(TJava.Box(name)))));
-            node_.appendChild(TModDomHelper.createNameValueNodes(document_, name, value));
-        end;
-        Exit(node_);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass StreetAddress extends Object*)
+TYPE
+  StreetAddress* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_id*: Object
+    f_name*: Object
+    f_street*: Object
+    f_city*: Object
+    f_state*: Object
+    f_code*: Object
+    f_country*: Object
+    f_isDefault*: BOOLEAN
+  END
+VAR
+  StreetAddress__sinit: BOOLEAN
+PROCEDURE StreetAddress__clinit*();
+BEGIN
+    IF StreetAddress__sinit THEN RETURN END
+    StreetAddress__sinit := TRUE
+    Object__clinit()
+END StreetAddress__clinit;
+PROCEDURE StreetAddress__initFields*(this: StreetAddress);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_isDefault := FALSE
+END StreetAddress__initFields;
+PROCEDURE StreetAddress__init_0__p*(this: StreetAddress);
+BEGIN
+    Object__init_0__h(this)
+    StreetAddress__initFields(this)
+END StreetAddress__init_0__p;
+PROCEDURE StreetAddress__new_0__p*(): Object;
+  VAR this: StreetAddress
+BEGIN
+    StreetAddress__clinit()
+    NEW(this)
+    StreetAddress__init_0__p(this)
+    RETURN this
+END StreetAddress__new_0__p;
+PROCEDURE StreetAddress__init_1__pO*(this: StreetAddress; l_node: Object);
+  VAR
+    l_nameNode: Object
+    l_streetNode: Object
+    l_cityNode: Object
+    l_stateNode: Object
+    l_codeNode: Object
+    l_countryNode: Object
+BEGIN
+    Object__init_0__h(this)
+    StreetAddress__initFields(this)
+        l_nameNode := DomSearchHelper__s_getNode_2__hTU(StreetAddressData__sget_NAME(), jm_getChildNodes_0__h__cNode(l_node))
+        this.f_name := DomNodeHelper__s_getTextNodeValue_1__hO(l_nameNode)
+        l_streetNode := DomSearchHelper__s_getNode_2__hTU(StreetAddressData__sget_STREET(), jm_getChildNodes_0__h__cNode(l_node))
+        this.f_street := DomNodeHelper__s_getTextNodeValue_1__hO(l_streetNode)
+        l_cityNode := DomSearchHelper__s_getNode_2__hTU(StreetAddressData__sget_CITY(), jm_getChildNodes_0__h__cNode(l_node))
+        this.f_city := DomNodeHelper__s_getTextNodeValue_1__hO(l_cityNode)
+        l_stateNode := DomSearchHelper__s_getNode_2__hTU(StreetAddressData__sget_STATE(), jm_getChildNodes_0__h__cNode(l_node))
+        this.f_state := DomNodeHelper__s_getTextNodeValue_1__hO(l_stateNode)
+        l_codeNode := DomSearchHelper__s_getNode_2__hTU(StreetAddressData__sget_CODE(), jm_getChildNodes_0__h__cNode(l_node))
+        this.f_code := DomNodeHelper__s_getTextNodeValue_1__hO(l_codeNode)
+        l_countryNode := DomSearchHelper__s_getNode_2__hTU(StreetAddressData__sget_COUNTRY(), jm_getChildNodes_0__h__cNode(l_node))
+        this.f_country := DomNodeHelper__s_getTextNodeValue_1__hO(l_countryNode)
+        StreetAddress__u_log_0__h(this)
+END StreetAddress__init_1__pO;
+PROCEDURE StreetAddress__new_1__pO*(l_node: Object): Object;
+  VAR this: StreetAddress
+BEGIN
+    StreetAddress__clinit()
+    NEW(this)
+    StreetAddress__init_1__pO(this, l_node)
+    RETURN this
+END StreetAddress__new_1__pO;
+PROCEDURE StreetAddress__init_1__pO*(this: StreetAddress; l_streetAddress: Object);
+BEGIN
+    Object__init_0__h(this)
+    StreetAddress__initFields(this)
+        this.f_id := jm_getId_0__h__cStreetAddress(l_streetAddress)
+        this.f_name := jm_getName_0__h__cStreetAddress(l_streetAddress)
+        this.f_street := jm_getStreet_0__h__cStreetAddress(l_streetAddress)
+        this.f_city := jm_getCity_0__h__cStreetAddress(l_streetAddress)
+        this.f_state := jm_getState_0__h__cStreetAddress(l_streetAddress)
+        this.f_code := jm_getCode_0__h__cStreetAddress(l_streetAddress)
+        this.f_country := jm_getCountry_0__h__cStreetAddress(l_streetAddress)
+        this.f_isDefault := jm_isDefault_0__h__cStreetAddress(l_streetAddress)
+        StreetAddress__u_log_0__h(this)
+END StreetAddress__init_1__pO;
+PROCEDURE StreetAddress__new_1__pO*(l_streetAddress: Object): Object;
+  VAR this: StreetAddress
+BEGIN
+    StreetAddress__clinit()
+    NEW(this)
+    StreetAddress__init_1__pO(this, l_streetAddress)
+    RETURN this
+END StreetAddress__new_1__pO;
+PROCEDURE StreetAddress__init_1__pO*(this: StreetAddress; l_request: Object);
+BEGIN
+    Object__init_0__h(this)
+    StreetAddress__initFields(this)
+        StreetAddress__u_setId_1__hU(this, jm_getParameter_1__hT__cHttpServletRequest(l_request, StreetAddressData__sget_ID()))
+        StreetAddress__u_setName_1__hU(this, jm_getParameter_1__hT__cHttpServletRequest(l_request, StreetAddressData__sget_NAME()))
+        StreetAddress__u_setStreet_1__hU(this, jm_getParameter_1__hT__cHttpServletRequest(l_request, StreetAddressData__sget_STREET()))
+        StreetAddress__u_setCity_1__hU(this, jm_getParameter_1__hT__cHttpServletRequest(l_request, StreetAddressData__sget_CITY()))
+        StreetAddress__u_setState_1__hU(this, jm_getParameter_1__hT__cHttpServletRequest(l_request, StreetAddressData__sget_STATE()))
+        StreetAddress__u_setCode_1__hU(this, jm_getParameter_1__hT__cHttpServletRequest(l_request, StreetAddressData__sget_CODE()))
+        StreetAddress__u_setCountry_1__hU(this, jm_getParameter_1__hT__cHttpServletRequest(l_request, StreetAddressData__sget_COUNTRY()))
+        StreetAddress__u_log_0__h(this)
+END StreetAddress__init_1__pO;
+PROCEDURE StreetAddress__new_1__pO*(l_request: Object): Object;
+  VAR this: StreetAddress
+BEGIN
+    StreetAddress__clinit()
+    NEW(this)
+    StreetAddress__init_1__pO(this, l_request)
+    RETURN this
+END StreetAddress__new_1__pO;
+PROCEDURE StreetAddress__init_6__pTTTTTT*(this: StreetAddress; l_name: Object; l_street: Object; l_city: Object; l_state: Object; l_code: Object; l_country: Object);
+BEGIN
+    Object__init_0__h(this)
+    StreetAddress__initFields(this)
+        this.f_name := l_name
+        this.f_street := l_street
+        this.f_city := l_city
+        this.f_state := l_state
+        this.f_code := l_code
+        this.f_country := l_country
+        StreetAddress__u_log_0__h(this)
+END StreetAddress__init_6__pTTTTTT;
+PROCEDURE StreetAddress__new_6__pTTTTTT*(l_name: Object; l_street: Object; l_city: Object; l_state: Object; l_code: Object; l_country: Object): Object;
+  VAR this: StreetAddress
+BEGIN
+    StreetAddress__clinit()
+    NEW(this)
+    StreetAddress__init_6__pTTTTTT(this, l_name, l_street, l_city, l_state, l_code, l_country)
+    RETURN this
+END StreetAddress__new_6__pTTTTTT;
+PROCEDURE StreetAddress__init_1__pO*(this: StreetAddress; l_address: Object);
+  VAR
+    l_def: Object
+BEGIN
+    Object__init_0__h(this)
+    StreetAddress__initFields(this)
+        this.f_id := jcast_String(jm_get_1__hT__cHashMap(l_address, StreetAddressData__sget_ID()))
+        this.f_name := jcast_String(jm_get_1__hT__cHashMap(l_address, StreetAddressData__sget_NAME()))
+        this.f_street := jcast_String(jm_get_1__hT__cHashMap(l_address, StreetAddressData__sget_STREET()))
+        this.f_city := jcast_String(jm_get_1__hT__cHashMap(l_address, StreetAddressData__sget_CITY()))
+        this.f_state := jcast_String(jm_get_1__hT__cHashMap(l_address, StreetAddressData__sget_STATE()))
+        this.f_code := jcast_String(jm_get_1__hT__cHashMap(l_address, StreetAddressData__sget_CODE()))
+        this.f_country := jcast_String(jm_get_1__hT__cHashMap(l_address, StreetAddressData__sget_COUNTRY()))
+        l_def := jcast_String(jm_get_1__hT__cHashMap(l_address, StreetAddressData__sget_DEFAULT()))
+        IF ((l_def # NIL) & (jm_compareTo_1__hT__cString(l_def, StreetAddressData__sget_DEFAULT()) = 0)) THEN
+            this.f_isDefault := TRUE
+        ELSE
+            this.f_isDefault := FALSE
+        END
+        StreetAddress__u_log_0__h(this)
+END StreetAddress__init_1__pO;
+PROCEDURE StreetAddress__new_1__pO*(l_address: Object): Object;
+  VAR this: StreetAddress
+BEGIN
+    StreetAddress__clinit()
+    NEW(this)
+    StreetAddress__init_1__pO(this, l_address)
+    RETURN this
+END StreetAddress__new_1__pO;
+PROCEDURE (this: StreetAddress) m_log_0__p_rV*();
+BEGIN
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_strx("Created Address: \n"), jr_strO(StreetAddress__u_toHashMap_0__h(this))), this, jr_str("log"))
+        END
+END m_log_0__p_rV;
+PROCEDURE (this: StreetAddress) m_setId_1__pT_rV*(l_id: Object);
+BEGIN
+        this.f_id := l_id
+END m_setId_1__pT_rV;
+PROCEDURE (this: StreetAddress) m_setName_1__pT_rV*(l_name: Object);
+BEGIN
+        this.f_name := l_name
+END m_setName_1__pT_rV;
+PROCEDURE (this: StreetAddress) m_setStreet_1__pT_rV*(l_value: Object);
+BEGIN
+        this.f_street := l_value
+END m_setStreet_1__pT_rV;
+PROCEDURE (this: StreetAddress) m_setCity_1__pT_rV*(l_value: Object);
+BEGIN
+        this.f_city := l_value
+END m_setCity_1__pT_rV;
+PROCEDURE (this: StreetAddress) m_setState_1__pT_rV*(l_value: Object);
+BEGIN
+        this.f_state := l_value
+END m_setState_1__pT_rV;
+PROCEDURE (this: StreetAddress) m_setCode_1__pT_rV*(l_value: Object);
+BEGIN
+        this.f_code := l_value
+END m_setCode_1__pT_rV;
+PROCEDURE (this: StreetAddress) m_setCountry_1__pT_rV*(l_value: Object);
+BEGIN
+        this.f_country := l_value
+END m_setCountry_1__pT_rV;
+PROCEDURE (this: StreetAddress) m_getName_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_name
+    RETURN NIL
+END m_getName_0__p_rT;
+PROCEDURE (this: StreetAddress) m_getStreet_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_street
+    RETURN NIL
+END m_getStreet_0__p_rT;
+PROCEDURE (this: StreetAddress) m_getCity_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_city
+    RETURN NIL
+END m_getCity_0__p_rT;
+PROCEDURE (this: StreetAddress) m_getState_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_state
+    RETURN NIL
+END m_getState_0__p_rT;
+PROCEDURE (this: StreetAddress) m_getCode_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_code
+    RETURN NIL
+END m_getCode_0__p_rT;
+PROCEDURE (this: StreetAddress) m_getCountry_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_country
+    RETURN NIL
+END m_getCountry_0__p_rT;
+PROCEDURE (this: StreetAddress) m_getId_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_id
+    RETURN NIL
+END m_getId_0__p_rT;
+PROCEDURE (this: StreetAddress) m_isDefault_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN this.f_isDefault
+    RETURN FALSE
+END m_isDefault_0__p_rZ;
+PROCEDURE (this: StreetAddress) m_isEmpty_0__p_rO*(): Object;
+  VAR
+    l_EMPTY_STRING: Object
+BEGIN
+        l_EMPTY_STRING := jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h())
+        IF ((((((((((((StreetAddress__u_getName_0__h(this) = NIL) & (jm_compareTo_1__hT__cString(StreetAddress__u_getName_0__h(this), l_EMPTY_STRING) = 0)) & (StreetAddress__u_getStreet_0__h(this) = NIL)) & (jm_compareTo_1__hT__cString(StreetAddress__u_getStreet_0__h(this), l_EMPTY_STRING) = 0)) & (StreetAddress__u_getCity_0__h(this) = NIL)) & (jm_compareTo_1__hT__cString(StreetAddress__u_getCity_0__h(this), l_EMPTY_STRING) = 0)) & (StreetAddress__u_getState_0__h(this) = NIL)) & (jm_compareTo_1__hT__cString(StreetAddress__u_getState_0__h(this), l_EMPTY_STRING) = 0)) & (StreetAddress__u_getCode_0__h(this) = NIL)) & (jm_compareTo_1__hT__cString(StreetAddress__u_getCode_0__h(this), l_EMPTY_STRING) = 0)) & (StreetAddress__u_getCountry_0__h(this) = NIL)) & (jm_compareTo_1__hT__cString(StreetAddress__u_getCountry_0__h(this), l_EMPTY_STRING) = 0)) THEN
+            RETURN TRUE
+        END
+        RETURN FALSE
+    RETURN NIL
+END m_isEmpty_0__p_rO;
+PROCEDURE (this: StreetAddress) m_isValid_0__p_rO*(): Object;
+  VAR
+    l_EMPTY_STRING: Object
+BEGIN
+        l_EMPTY_STRING := jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h())
+        IF ((((((((((((StreetAddress__u_getName_0__h(this) = NIL) OR (jm_compareTo_1__hT__cString(StreetAddress__u_getName_0__h(this), l_EMPTY_STRING) = 0)) OR (StreetAddress__u_getStreet_0__h(this) = NIL)) OR (jm_compareTo_1__hT__cString(StreetAddress__u_getStreet_0__h(this), l_EMPTY_STRING) = 0)) OR (StreetAddress__u_getCity_0__h(this) = NIL)) OR (jm_compareTo_1__hT__cString(StreetAddress__u_getCity_0__h(this), l_EMPTY_STRING) = 0)) OR (StreetAddress__u_getState_0__h(this) = NIL)) OR (jm_compareTo_1__hT__cString(StreetAddress__u_getState_0__h(this), l_EMPTY_STRING) = 0)) OR (StreetAddress__u_getCode_0__h(this) = NIL)) OR (jm_compareTo_1__hT__cString(StreetAddress__u_getCode_0__h(this), l_EMPTY_STRING) = 0)) OR (StreetAddress__u_getCountry_0__h(this) = NIL)) OR (jm_compareTo_1__hT__cString(StreetAddress__u_getCountry_0__h(this), l_EMPTY_STRING) = 0)) THEN
+            RETURN FALSE
+        END
+        RETURN TRUE
+    RETURN NIL
+END m_isValid_0__p_rO;
+PROCEDURE (this: StreetAddress) m_validationInfo_0__p_rT*(): Object;
+  VAR
+    l_stringBuffer: Object
+    l_stringValidationUtil: Object
+BEGIN
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Address Failed To Validate - All fields must contain data.<br></br>"))
+        l_stringValidationUtil := StringValidationUtil__s_getInstance_0__h()
+        IF (~jm_isValidRequired_3__hTII__cStringValidationUtil(l_stringValidationUtil, StreetAddress__u_getName_0__h(this), StreetAddressData__sget_MIN(), StreetAddressData__sget_MAX())) THEN
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Please enter a valid name"))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("<br></br>"))
+        END
+        IF (~jm_isValidRequired_3__hOII__cStringValidationUtil(l_stringValidationUtil, StreetAddress__u_getStreet_0__h(this), StreetAddressData__sget_MIN(), StreetAddressData__sget_MAX())) THEN
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Please enter a valid street"))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("<br></br>"))
+        END
+        IF (~jm_isValidRequired_3__hOII__cStringValidationUtil(l_stringValidationUtil, StreetAddress__u_getCity_0__h(this), StreetAddressData__sget_MIN(), StreetAddressData__sget_MAX())) THEN
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Please enter a valid city"))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("<br></br>"))
+        END
+        IF (~jm_isValidRequired_3__hOII__cStringValidationUtil(l_stringValidationUtil, StreetAddress__u_getState_0__h(this), StreetAddressData__sget_MIN(), StreetAddressData__sget_MAX())) THEN
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Please enter a valid state"))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("<br></br>"))
+        END
+        IF (~jm_isValidRequired_3__hOII__cStringValidationUtil(l_stringValidationUtil, StreetAddress__u_getCode_0__h(this), StreetAddressData__sget_MIN(), StreetAddressData__sget_MAX())) THEN
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Please enter a valid zipcode"))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("<br></br>"))
+        END
+        IF (~jm_isValidRequired_3__hOII__cStringValidationUtil(l_stringValidationUtil, StreetAddress__u_getCountry_0__h(this), StreetAddressData__sget_MIN(), StreetAddressData__sget_MAX())) THEN
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Please enter a valid country"))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("<br></br>"))
+        END
+        RETURN jm_toString_0__h__cStringMaker(l_stringBuffer)
+    RETURN NIL
+END m_validationInfo_0__p_rT;
+PROCEDURE (this: StreetAddress) m_toValidationInfoDoc_0__p_rO*(): Object;
+BEGIN
+        RETURN NIL
+    RETURN NIL
+END m_toValidationInfoDoc_0__p_rO;
+PROCEDURE (this: StreetAddress) m_toValidationInfoNode_1__pO_rO*(l_document: Object): Object;
+  VAR
+    l_node: Object
+    l_commonStrings: Object
+    l_e: Object
+    jres_N78809: JAny
+    jexc_N78809: Object
+    jtbrk_N78809: BOOLEAN
+    jtcont_N78809: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N78809();
+  BEGIN
+            l_node := jm_createElement_1__hT__cDocument(l_document, StreetAddressData__sget_FORM())
+            jm_appendChild_1__hO__cNode(l_node, StreetAddress__u_toXmlNode_1__hO(this, l_document))
+            jretv := l_node; jret := TRUE; RETURN
+  END jtry_N78809;
+BEGIN
+        jtbrk_N78809 := FALSE; jtcont_N78809 := FALSE
+        PCALL(jres_N78809, jtry_N78809)
+        IF jres_N78809 # NIL THEN
+            jexc_N78809 := jr_excObj(jres_N78809)
+            IF jisa_Exception(jexc_N78809) THEN
+                l_e := jexc_N78809
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGINGERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                l_commonStrings := CommonStrings__s_getInstance_0__h()
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(l_commonStrings), this, jr_str("toValidationInfoNode"), l_e)
+            END
+            RETURN NIL
+            ELSE
+                RAISE(jres_N78809)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_toValidationInfoNode_1__pO_rO;
+PROCEDURE (this: StreetAddress) m_toHashMap_0__p_rO*(): Object;
+  VAR
+    l_hashMap: Object
+BEGIN
+        l_hashMap := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+        jm_put_2__hTT__cHashMap(l_hashMap, StreetAddressData__sget_ID(), this.f_id)
+        jm_put_2__hTT__cHashMap(l_hashMap, StreetAddressData__sget_NAME(), this.f_name)
+        jm_put_2__hTT__cHashMap(l_hashMap, StreetAddressData__sget_STREET(), this.f_street)
+        jm_put_2__hTT__cHashMap(l_hashMap, StreetAddressData__sget_CITY(), this.f_city)
+        jm_put_2__hTT__cHashMap(l_hashMap, StreetAddressData__sget_STATE(), this.f_state)
+        jm_put_2__hTT__cHashMap(l_hashMap, StreetAddressData__sget_CODE(), this.f_code)
+        jm_put_2__hTT__cHashMap(l_hashMap, StreetAddressData__sget_COUNTRY(), this.f_country)
+        RETURN l_hashMap
+    RETURN NIL
+END m_toHashMap_0__p_rO;
+PROCEDURE (this: StreetAddress) m_toXmlNode_1__pO_rO*(l_document: Object): Object;
+  VAR
+    l_stringUtil: Object
+    l_hashMap: Object
+    l_keySet: Object
+    l_keyArray: JObjArray
+    l_size: INT32
+    l_node: Object
+    l_name: Object
+    l_value: Object
+    l_i: INT32
+BEGIN
+        l_stringUtil := StringUtil__s_getInstance_0__h()
+        l_hashMap := StreetAddress__u_toHashMap_0__h(this)
+        l_keySet := jm_keySet_0__h__cHashMap(l_hashMap)
+        l_keyArray := jm_toArray_0__h__cSet(l_keySet)
+        l_size := jr_alen(l_keyArray)
+        l_node := jm_createElement_1__hT__cDocument(l_document, StreetAddressData__sget_ADDRESS())
+        l_i := 0
+        WHILE (l_i < l_size) DO
+            l_name := jcast_String(l_keyArray.a[l_i])
+            l_value := jm_getNonNull_1__hT__cStringUtil(l_stringUtil, jcast_String(jm_get_1__hT__cHashMap(l_hashMap, l_name)))
+            jm_appendChild_1__hO__cNode(l_node, ModDomHelper__s_createNameValueNodes_3__hOTT(l_document, l_name, l_value))
+            l_i := l_i + 1
+        END
+        RETURN l_node
+    RETURN NIL
+END m_toXmlNode_1__pO_rO;
 

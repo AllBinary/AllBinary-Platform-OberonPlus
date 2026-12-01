@@ -1,280 +1,304 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.media.audio*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.media.audio
-unit PCClipWavPlayer;
+(*jclass PCClipWavPlayer extends BasicPlayer implements LineListener*)
+TYPE
+  PCClipWavPlayer* = POINTER TO RECORD (BasicPlayer)
+    f_logUtil*: Object
+    f_audioInputStream*: Object
+    f_clip*: Object
+  END
+VAR
+  PCClipWavPlayer__sinit: BOOLEAN
+PROCEDURE PCClipWavPlayer__clinit*();
+BEGIN
+    IF PCClipWavPlayer__sinit THEN RETURN END
+    PCClipWavPlayer__sinit := TRUE
+    BasicPlayer__clinit()
+END PCClipWavPlayer__clinit;
+PROCEDURE PCClipWavPlayer__initFields*(this: PCClipWavPlayer);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+END PCClipWavPlayer__initFields;
+PROCEDURE PCClipWavPlayer__init_1__pO*(this: PCClipWavPlayer; l_inputStream: Object);
+  VAR
+    l_audioInputStream: Object
+    l_clip: Object
+    l_e: Object
+    jres_N84419: JAny
+    jexc_N84419: Object
+    jtbrk_N84419: BOOLEAN
+    jtcont_N84419: BOOLEAN
+  PROCEDURE jtry_N84419();
+  BEGIN
+            l_audioInputStream := AudioSystem__s_getAudioInputStream_1__hO(l_inputStream)
+            l_clip := PCClipWavPlayer__u_create_1__hO(this, l_audioInputStream)
+            IF (l_clip = NIL) THEN
+                jm_put_4__hTOTO__cLogUtil(this.f_logUtil, jr_str("Clip was null"), this, jgetf_CONSTRUCTOR__cCommonStrings(this.f_commonStrings), Exception__new_0__h())
+                jr_throw(RuntimeException__new_0__h())
+            END
+  END jtry_N84419;
+BEGIN
+    BasicPlayer__init_0__h(this)
+    PCClipWavPlayer__initFields(this)
+        l_audioInputStream := AudioInputStream__new_3__hOOI(ByteArrayInputStream__new_1__hAB(jgetf_NULL_BYTE_ARRAY__cNullUtil(NullUtil__s_getInstance_0__h())), NullAudioFormat__sget_NULL_AUDIO_FORMAT(), 0)
+        l_clip := NullClip__new_0__h()
+        jtbrk_N84419 := FALSE; jtcont_N84419 := FALSE
+        PCALL(jres_N84419, jtry_N84419)
+        IF jres_N84419 # NIL THEN
+            jexc_N84419 := jr_excObj(jres_N84419)
+            IF jisa_Exception(jexc_N84419) THEN
+                l_e := jexc_N84419
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_CONSTRUCTOR__cCommonStrings(this.f_commonStrings), l_e)
+            ELSE
+                RAISE(jres_N84419)
+            END
+        END
+        this.f_audioInputStream := l_audioInputStream
+        this.f_clip := l_clip
+END PCClipWavPlayer__init_1__pO;
+PROCEDURE PCClipWavPlayer__new_1__pO*(l_inputStream: Object): Object;
+  VAR this: PCClipWavPlayer
+BEGIN
+    PCClipWavPlayer__clinit()
+    NEW(this)
+    PCClipWavPlayer__init_1__pO(this, l_inputStream)
+    RETURN this
+END PCClipWavPlayer__new_1__pO;
+PROCEDURE (this: PCClipWavPlayer) m_close_0__p_rV*();
+BEGIN
+        jm_runTask_1__hO__cThreadPool(MusicThreadPool__s_getInstance_0__h(), PCClipWavPlayer_1__anew(this))
+END m_close_0__p_rV;
+PROCEDURE (this: PCClipWavPlayer) m_close2_0__p_rV*();
+BEGIN
+        jm_drain_0__h__cClip(this.f_clip)
+        jm_flush_0__h__cClip(this.f_clip)
+        jm_close_0__h__cClip(this.f_clip)
+END m_close2_0__p_rV;
+PROCEDURE (this: PCClipWavPlayer) m_getContentType_0__p_rT*(): Object;
+BEGIN
+        RETURN jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h())
+    RETURN NIL
+END m_getContentType_0__p_rT;
+PROCEDURE (this: PCClipWavPlayer) m_start_0__p_rV*();
+BEGIN
+        jm_runTask_1__hO__cThreadPool(MusicThreadPool__s_getInstance_0__h(), PCClipWavPlayer_2__anew(this))
+END m_start_0__p_rV;
+PROCEDURE (this: PCClipWavPlayer) m_start2_0__p_rV*();
+BEGIN
+        jm_setFramePosition_1__hI__cClip(this.f_clip, 0)
+        jm_loop_1__hI__cClip(this.f_clip, PCClipWavPlayer__u_getLoopCount_0__h(this))
+        jm_start_0__h__cClip(this.f_clip)
+        PCClipWavPlayer__super_start_0__h(this)
+END m_start2_0__p_rV;
+PROCEDURE (this: PCClipWavPlayer) m_create_1__pO_rO*(l_audioInputStream: Object): Object;
+  VAR
+    l_clip: Object
+BEGIN
+        l_clip := AudioSystem__s_getClip_0__h()
+        jm_addLineListener_1__hO__cClip(l_clip, this)
+        jm_open_1__hO__cClip(l_clip, l_audioInputStream)
+        RETURN l_clip
+    RETURN NIL
+END m_create_1__pO_rO;
+PROCEDURE (this: PCClipWavPlayer) m_stop_0__p_rV*();
+BEGIN
+        jm_runTask_1__hO__cThreadPool(MusicThreadPool__s_getInstance_0__h(), PCClipWavPlayer_3__anew(this))
+END m_stop_0__p_rV;
+PROCEDURE (this: PCClipWavPlayer) m_stop2_0__p_rV*();
+BEGIN
+        jm_stop_0__h__cClip(this.f_clip)
+        PCClipWavPlayer__super_stop_0__h(this)
+END m_stop2_0__p_rV;
+PROCEDURE (this: PCClipWavPlayer) m_getControl_1__pT_rO*(l_controlType: Object): Object;
+BEGIN
+        RETURN NullControl__new_0__h()
+    RETURN NIL
+END m_getControl_1__pT_rO;
+PROCEDURE (this: PCClipWavPlayer) m_getControls_0__p_rAO*(): JObjArray;
+BEGIN
+        RETURN jr_newObjArray(0)
+    RETURN NIL
+END m_getControls_0__p_rAO;
+PROCEDURE (this: PCClipWavPlayer) m_setVolume_2__pII_rV*(l_leftVolume: INT32; l_rightVolume: INT32);
+BEGIN
+        PCClipWavPlayer__u_setVolumeF_1__hF(this, ((jr_d2f(l_leftVolume)) / 100.0S0))
+END m_setVolume_2__pII_rV;
+PROCEDURE (this: PCClipWavPlayer) m_getVolume_0__p_rF*(): REAL;
+  VAR
+    l_masterGainFloatControl: Object
+BEGIN
+        l_masterGainFloatControl := jcast_FloatControl(jm_getControl_1__hU__cClip(PCClipWavPlayer__uget_clip(this), jgetf_MASTER_GAIN(FloatControl__sget_Type())))
+        RETURN jr_d2f(Math__s_pow_2__hFU(10.0S0, (jm_getValue_0__h__cFloatControl(l_masterGainFloatControl) / 20.0S0)))
+    RETURN 0.0S0
+END m_getVolume_0__p_rF;
+PROCEDURE (this: PCClipWavPlayer) m_setVolumeF_1__pF_rV*(l_volume: REAL);
+  VAR
+    l_masterGainFloatControl: Object
+BEGIN
+        IF ((l_volume < 0.0S0) OR (l_volume > 1.0S0)) THEN
+            jr_throw(IllegalArgumentException__new_1__hT(jr_concat(jr_str("Volume: "), jr_strF(l_volume))))
+        END
+        l_masterGainFloatControl := jcast_FloatControl(jm_getControl_1__hU__cClip(this.f_clip, jgetf_MASTER_GAIN(FloatControl__sget_Type())))
+        jm_setValue_1__hF__cFloatControl(l_masterGainFloatControl, (20.0S0 * jr_d2f(Math__s_log10_1__hF(l_volume))))
+END m_setVolumeF_1__pF_rV;
+PROCEDURE (this: PCClipWavPlayer) m_getDuration_0__p_rJ*(): INT64;
+BEGIN
+        RETURN jr_ldiv(jm_getMicrosecondLength_0__h__cClip(this.f_clip), 1000)
+    RETURN 0
+END m_getDuration_0__p_rJ;
+PROCEDURE (this: PCClipWavPlayer) m_update_1__pO_rV*(l_event: Object);
+  VAR
+    l_size: INT32
+    l_listener: Object
+    l_index: INT32
+BEGIN
+        IF jm_equals_1__hU(jm_getType_0__h__cLineEvent(l_event), jgetf_STOP(LineEvent__sget_Type())) THEN
+            l_size := jm_size_0__h__cBasicArrayList(this.f_listenersList)
+            l_index := 0
+            WHILE (l_index < l_size) DO
+                l_listener := jcast_PlayerListener(jm_get_1__hI__cBasicArrayList(this.f_listenersList, l_size))
+                jm_playerUpdate_3__hOTN__cPlayerListener(l_listener, this, PlayerListener__sget_END_OF_MEDIA(), NIL)
+                l_index := l_index + 1
+            END
+        END
+END m_update_1__pO_rV;
 
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
+(*jclass PCClipWavPlayer_1 extends ARunnable*)
+(*jouter PCClipWavPlayer_1 PCClipWavPlayer inner*)
+TYPE
+  PCClipWavPlayer_1* = POINTER TO RECORD (ARunnable)
+    f_jouter_PCClipWavPlayer_1*: Object
+  END
+VAR
+  PCClipWavPlayer_1__sinit: BOOLEAN
+PROCEDURE PCClipWavPlayer_1__clinit*(); BEGIN END PCClipWavPlayer_1__clinit;
+PROCEDURE PCClipWavPlayer_1__initFields*(this: PCClipWavPlayer_1);
+BEGIN
+END PCClipWavPlayer_1__initFields;
+PROCEDURE PCClipWavPlayer_1__anew*(l_jouter: Object): Object;
+  VAR this: PCClipWavPlayer_1
+BEGIN
+    NEW(this)
+    this.f_jouter_PCClipWavPlayer_1 := l_jouter
+    ARunnable__init_0__h(this)
+    PCClipWavPlayer_1__initFields(this)
+    RETURN this
+END PCClipWavPlayer_1__anew;
+PROCEDURE (this: PCClipWavPlayer_1) m_run_0__p_rV*();
+  VAR
+    l_e: Object
+    jres_N84873: JAny
+    jexc_N84873: Object
+    jtbrk_N84873: BOOLEAN
+    jtcont_N84873: BOOLEAN
+  PROCEDURE jtry_N84873();
+  BEGIN
+                    PCClipWavPlayer_1__u_close2_0__h(this)
+  END jtry_N84873;
+BEGIN
+                jtbrk_N84873 := FALSE; jtcont_N84873 := FALSE
+                PCALL(jres_N84873, jtry_N84873)
+                IF jres_N84873 # NIL THEN
+                    jexc_N84873 := jr_excObj(jres_N84873)
+                    IF jisa_Exception(jexc_N84873) THEN
+                        l_e := jexc_N84873
+                    PreLogUtil__s_putOE_4__hTOTU(jgetf_EXCEPTION__cCommonStrings(PCClipWavPlayer_1__uget_commonStrings(this)), this, jgetf_PROCESS__cCommonStrings(PCClipWavPlayer_1__uget_commonStrings(this)), l_e)
+                    ELSE
+                        RAISE(jres_N84873)
+                    END
+                END
+END m_run_0__p_rV;
 
-interface
+(*jclass PCClipWavPlayer_2 extends ARunnable*)
+(*jouter PCClipWavPlayer_2 PCClipWavPlayer inner*)
+TYPE
+  PCClipWavPlayer_2* = POINTER TO RECORD (ARunnable)
+    f_jouter_PCClipWavPlayer_2*: Object
+  END
+VAR
+  PCClipWavPlayer_2__sinit: BOOLEAN
+PROCEDURE PCClipWavPlayer_2__clinit*(); BEGIN END PCClipWavPlayer_2__clinit;
+PROCEDURE PCClipWavPlayer_2__initFields*(this: PCClipWavPlayer_2);
+BEGIN
+END PCClipWavPlayer_2__initFields;
+PROCEDURE PCClipWavPlayer_2__anew*(l_jouter: Object): Object;
+  VAR this: PCClipWavPlayer_2
+BEGIN
+    NEW(this)
+    this.f_jouter_PCClipWavPlayer_2 := l_jouter
+    ARunnable__init_0__h(this)
+    PCClipWavPlayer_2__initFields(this)
+    RETURN this
+END PCClipWavPlayer_2__anew;
+PROCEDURE (this: PCClipWavPlayer_2) m_run_0__p_rV*();
+  VAR
+    l_e: Object
+    jres_N85285: JAny
+    jexc_N85285: Object
+    jtbrk_N85285: BOOLEAN
+    jtcont_N85285: BOOLEAN
+  PROCEDURE jtry_N85285();
+  BEGIN
+                    PCClipWavPlayer_2__u_start2_0__h(this)
+  END jtry_N85285;
+BEGIN
+                jtbrk_N85285 := FALSE; jtcont_N85285 := FALSE
+                PCALL(jres_N85285, jtry_N85285)
+                IF jres_N85285 # NIL THEN
+                    jexc_N85285 := jr_excObj(jres_N85285)
+                    IF jisa_Exception(jexc_N85285) THEN
+                        l_e := jexc_N85285
+                    PreLogUtil__s_putOE_4__hTOTU(jgetf_EXCEPTION__cCommonStrings(PCClipWavPlayer_2__uget_commonStrings(this)), this, jgetf_PROCESS__cCommonStrings(PCClipWavPlayer_2__uget_commonStrings(this)), l_e)
+                    ELSE
+                        RAISE(jres_N85285)
+                    END
+                END
+END m_run_0__p_rV;
 
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Control, LogUtil, BasicPlayer;
-
-type
-  {AB:TYPES}
-  TPCClipWavPlayer = class(TBasicPlayer, ILineListener)
-  public
-    logUtil: TLogUtil;
-    audioInputStream: TAudioInputStream;
-    clip: TClip;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(inputStream_: TInputStream);
-        procedure close; virtual;
-        procedure close2;
-        function getContentType: string; virtual;
-        procedure start; virtual;
-        procedure start2;
-        function create_(audioInputStream_: TAudioInputStream): TClip;
-        procedure stop; virtual;
-        procedure stop2;
-        function getControl(controlType: string): TControl; virtual;
-        function getControls: TArray<TControl>; virtual;
-        procedure setVolume(leftVolume: Integer; rightVolume: Integer); virtual;
-        function getVolume: Single;
-        procedure setVolumeF(volume: Single);
-        function getDuration: Int64; virtual;
-        procedure update(event: TLineEvent); virtual;
-  end;
-
-implementation
-uses
-  NullAudioFormat, NullClip, NullControl, ARunnable, MediaException, PlayerListener, NullUtil, PreLogUtil, StringUtil, MusicThreadPool;
-
-
-{AB:CODE}
-
-procedure TPCClipWavPlayer.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  
-  
-end;
-
-function TPCClipWavPlayer.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TPCClipWavPlayer.Create(inputStream_: TInputStream);
-var
-  audioInputStream_: TAudioInputStream;
-  clip_: TClip;
-begin
-    inherited Create;
-    InitFields;
-        audioInputStream_ := TAudioInputStream.Create(TByteArrayInputStream.Create(TNullUtil.getInstance().NULL_BYTE_ARRAY), TNullAudioFormat.NULL_AUDIO_FORMAT, 0);
-        clip_ := TNullClip.Create();
-        try
-            audioInputStream_ := TAudioSystem.getAudioInputStream(inputStream_);
-            clip_ := Self.create_(audioInputStream_);
-            if (clip_) = (nil) then begin
-                Self.logUtil.put('Clip was null', TJava.Box(Self), Self.commonStrings.CONSTRUCTOR_, TJava.Box(SysUtils.Exception.Create('')));
-                raise SysUtils.Exception.Create('');
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.CONSTRUCTOR_, TJava.Box(e));
-            end;
-        end;
-        Self.audioInputStream := audioInputStream_;
-        Self.clip := clip_;
-end;
-    
-
-procedure TPCClipWavPlayer.close;
-begin
-        TMusicThreadPool.getInstance().runTask(TARunnable.Create() (* Java anonymous class body: implement it as a named class
-            
-
-        procedure T.run;
-begin
-                try
-                    Self.close2();
-                except
-                    on e: SysUtils.Exception do begin
-                    TPreLogUtil.putOE(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.PROCESS, TJava.Box(e));
-                    end;
-                end;
-end;
-*));
-end;
-    
-
-// throws Exception
-procedure TPCClipWavPlayer.close2;
-begin
-        Self.clip.drain();
-        Self.clip.flush();
-        Self.clip.close();
-end;
-    
-
-function TPCClipWavPlayer.getContentType: string;
-begin
-        Exit(TStringUtil.getInstance().EMPTY_STRING);
-end;
-    
-
-// throws MediaException
-procedure TPCClipWavPlayer.start;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        TMusicThreadPool.getInstance().runTask(TARunnable.Create() (* Java anonymous class body: implement it as a named class
-            
-
-        procedure T.run;
-begin
-                try
-                    Self.start2();
-                except
-                    on e: SysUtils.Exception do begin
-                    TPreLogUtil.putOE(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.PROCESS, TJava.Box(e));
-                    end;
-                end;
-end;
-*));
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-// throws Exception
-procedure TPCClipWavPlayer.start2;
-begin
-        Self.clip.setFramePosition(0);
-        Self.clip.loop(Self.getLoopCount());
-        Self.clip.start();
-        inherited start();
-end;
-    
-
-// throws Exception
-function TPCClipWavPlayer.create_(audioInputStream_: TAudioInputStream): TClip;
-var
-  clip_: TClip;
-begin
-        clip_ := TAudioSystem.getClip();
-        clip_.addLineListener(Self);
-        clip_.open(audioInputStream_);
-        Exit(clip_);
-end;
-    
-
-// throws MediaException
-procedure TPCClipWavPlayer.stop;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        TMusicThreadPool.getInstance().runTask(TARunnable.Create() (* Java anonymous class body: implement it as a named class
-            
-
-        procedure T.run;
-begin
-                try
-                    Self.stop2();
-                except
-                    on e: SysUtils.Exception do begin
-                    TPreLogUtil.putOE(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.PROCESS, TJava.Box(e));
-                    end;
-                end;
-end;
-*));
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-// throws Exception
-procedure TPCClipWavPlayer.stop2;
-begin
-        Self.clip.stop();
-        inherited stop();
-end;
-    
-
-function TPCClipWavPlayer.getControl(controlType: string): TControl;
-begin
-        Exit(TNullControl.Create());
-end;
-    
-
-function TPCClipWavPlayer.getControls: TArray<TControl>;
-begin
-        Exit(nil);
-end;
-    
-
-procedure TPCClipWavPlayer.setVolume(leftVolume: Integer; rightVolume: Integer);
-begin
-        Self.setVolumeF(((leftVolume)) / (100.0));
-end;
-    
-
-function TPCClipWavPlayer.getVolume: Single;
-var
-  masterGainFloatControl: TFloatControl;
-begin
-        masterGainFloatControl := TFloatControl(TJava.ToObject(Self.clip.getControl(TFloatControl.Type_.MASTER_GAIN)));
-        Exit((1.0 * (Power(10.0, (masterGainFloatControl.getValue()) / (20.0)))));
-end;
-    
-
-procedure TPCClipWavPlayer.setVolumeF(volume: Single);
-var
-  masterGainFloatControl: TFloatControl;
-begin
-        if ((volume) < (0.0)) or ((volume) > (1.0)) then begin
-            raise SysUtils.Exception.Create('Volume: ' + FloatToStr(volume));
-        end;
-        masterGainFloatControl := TFloatControl(TJava.ToObject(Self.clip.getControl(TFloatControl.Type_.MASTER_GAIN)));
-        masterGainFloatControl.setValue((20.0) * ((1.0 * (TMath.log10(volume)))));
-end;
-    
-
-function TPCClipWavPlayer.getDuration: Int64;
-begin
-        Exit((Self.clip.getMicrosecondLength()) div (1000));
-end;
-    
-
-procedure TPCClipWavPlayer.update(event: TLineEvent);
-var
-  size: Integer;
-  listener: IPlayerListener;
-  index: Integer;
-begin
-        if TJava.Equals(event.getType(), TLineEvent.Type_.STOP) then begin
-            size := Self.listenersList.size();
-            for index := 0 to size - 1 do begin
-                listener := (TJava.ToObject(Self.listenersList.get(size)) as IPlayerListener);
-                listener.playerUpdate(Self, IPlayerListener.END_OF_MEDIA, nil);
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass PCClipWavPlayer_3 extends ARunnable*)
+(*jouter PCClipWavPlayer_3 PCClipWavPlayer inner*)
+TYPE
+  PCClipWavPlayer_3* = POINTER TO RECORD (ARunnable)
+    f_jouter_PCClipWavPlayer_3*: Object
+  END
+VAR
+  PCClipWavPlayer_3__sinit: BOOLEAN
+PROCEDURE PCClipWavPlayer_3__clinit*(); BEGIN END PCClipWavPlayer_3__clinit;
+PROCEDURE PCClipWavPlayer_3__initFields*(this: PCClipWavPlayer_3);
+BEGIN
+END PCClipWavPlayer_3__initFields;
+PROCEDURE PCClipWavPlayer_3__anew*(l_jouter: Object): Object;
+  VAR this: PCClipWavPlayer_3
+BEGIN
+    NEW(this)
+    this.f_jouter_PCClipWavPlayer_3 := l_jouter
+    ARunnable__init_0__h(this)
+    PCClipWavPlayer_3__initFields(this)
+    RETURN this
+END PCClipWavPlayer_3__anew;
+PROCEDURE (this: PCClipWavPlayer_3) m_run_0__p_rV*();
+  VAR
+    l_e: Object
+    jres_N85867: JAny
+    jexc_N85867: Object
+    jtbrk_N85867: BOOLEAN
+    jtcont_N85867: BOOLEAN
+  PROCEDURE jtry_N85867();
+  BEGIN
+                    PCClipWavPlayer_3__u_stop2_0__h(this)
+  END jtry_N85867;
+BEGIN
+                jtbrk_N85867 := FALSE; jtcont_N85867 := FALSE
+                PCALL(jres_N85867, jtry_N85867)
+                IF jres_N85867 # NIL THEN
+                    jexc_N85867 := jr_excObj(jres_N85867)
+                    IF jisa_Exception(jexc_N85867) THEN
+                        l_e := jexc_N85867
+                    PreLogUtil__s_putOE_4__hTOTU(jgetf_EXCEPTION__cCommonStrings(PCClipWavPlayer_3__uget_commonStrings(this)), this, jgetf_PROCESS__cCommonStrings(PCClipWavPlayer_3__uget_commonStrings(this)), l_e)
+                    ELSE
+                        RAISE(jres_N85867)
+                    END
+                END
+END m_run_0__p_rV;
 

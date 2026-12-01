@@ -1,161 +1,150 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage views.generic.user*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package views.generic.user
-unit EditValidationView;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, ValidationComponentInterface, TransformInfoInterface, Document, Node, UserView;
-
-type
-  {AB:TYPES}
-  TEditValidationView = class(TUserView, IValidationComponentInterface)
-  public
-    logUtil: TLogUtil;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(transformInfoInterface_: ITransformInfoInterface);
-        function isValid: Boolean; virtual;
-        function validationInfo: string; virtual;
-        function toValidationInfoDoc: TDocument; virtual;
-        function toValidationInfoNode(document_: TDocument): TNode; virtual;
-        function getTransformInfoInterface: ITransformInfoInterface; virtual;
-  end;
-
-implementation
-uses
-  UserName, UserEntityFactory, StringMaker;
-
-
-{AB:CODE}
-
-procedure TEditValidationView.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-end;
-
-function TEditValidationView.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TEditValidationView.Create(transformInfoInterface_: ITransformInfoInterface);
-begin
-        inherited Create(transformInfoInterface_);
-        InitFields;
-end;
-    
-
-function TEditValidationView.isValid: Boolean;
-begin
-        try
-            if (TUserName.getInstance().isValid(Self.getWeblisketSession().getUserName())) = (False) then begin
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEW) then begin
-                    Self.logUtil.putF('Failed to validate username', TJava.Box(Self), Self.commonStrings.IS_VALID);
-                end;
-                Exit(False);
-            end;
-            Self.user := TUserEntityFactory.getInstance().getUser(Self.getWeblisketSession().getUserName());
-            if (Self.user) = (nil) then begin
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEW) then begin
-                    Self.logUtil.putF('User does not exist', TJava.Box(Self), Self.commonStrings.IS_VALID);
-                end;
-                Exit(False);
-            end;
-            if (Self.user.isValid()) = (False) then begin
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEW) then begin
-                    Self.logUtil.putF('User exists but is invalid - Probably manually modified', TJava.Box(Self), Self.commonStrings.IS_VALID);
-                end;
-                Exit(False);
-            end;
-            Exit(True);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEWERROR) then begin
-                Self.logUtil.put('Failed to validate', TJava.Box(Self), Self.commonStrings.IS_VALID, TJava.Box(e));
-            end;
-            Exit(False);
-            end;
-        end;
-end;
-    
-
-function TEditValidationView.validationInfo: string;
-var
-  stringBuffer: TStringMaker;
-begin
-        try
-            stringBuffer := TStringMaker.Create();
-            if (TUserName.getInstance().isValid(Self.getWeblisketSession().getUserName())) = (False) then begin
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEW) then begin
-                    Self.logUtil.putF('Failed to validate username', TJava.Box(Self), 'validationInfo()');
-                end;
-                stringBuffer.append('Session User Name is not valid - Your session data has been logged!');
-            end;
-            if (Self.user) = (nil) then begin
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEW) then begin
-                    Self.logUtil.putF('User does not exist', TJava.Box(Self), Self.commonStrings.IS_VALID);
-                end;
-                stringBuffer.append('User profile does not exist - Your session data has been logged!');
-            end;
-            if (Self.user.isValid()) = (False) then begin
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEW) then begin
-                    Self.logUtil.putF('User exists but is invalid - Probably manually modified', TJava.Box(Self), Self.commonStrings.IS_VALID);
-                end;
-                stringBuffer.append(Self.user.validationInfo());
-            end;
-            Exit(stringBuffer.toString());
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEWERROR) then begin
-                Self.logUtil.put('Failed to generate validation error info', TJava.Box(Self), 'validationInfo()', TJava.Box(e));
-            end;
-            Exit('Error Getting Validation Info');
-            end;
-        end;
-end;
-    
-
-function TEditValidationView.toValidationInfoDoc: TDocument;
-begin
-        Exit(nil);
-end;
-    
-
-function TEditValidationView.toValidationInfoNode(document_: TDocument): TNode;
-begin
-        Exit(nil);
-end;
-    
-
-// throws Exception
-function TEditValidationView.getTransformInfoInterface: ITransformInfoInterface;
-begin
-        Exit(inherited getTransformInfoInterface());
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass EditValidationView extends UserView implements ValidationComponentInterface*)
+TYPE
+  EditValidationView* = POINTER TO RECORD (UserView)
+    f_logUtil*: Object
+  END
+VAR
+  EditValidationView__sinit: BOOLEAN
+PROCEDURE EditValidationView__clinit*();
+BEGIN
+    IF EditValidationView__sinit THEN RETURN END
+    EditValidationView__sinit := TRUE
+    UserView__clinit()
+END EditValidationView__clinit;
+PROCEDURE EditValidationView__initFields*(this: EditValidationView);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+END EditValidationView__initFields;
+PROCEDURE EditValidationView__init_1__pO*(this: EditValidationView; l_transformInfoInterface: Object);
+BEGIN
+        UserView__init_1__hO(this, l_transformInfoInterface)
+        EditValidationView__initFields(this)
+END EditValidationView__init_1__pO;
+PROCEDURE EditValidationView__new_1__pO*(l_transformInfoInterface: Object): Object;
+  VAR this: EditValidationView
+BEGIN
+    EditValidationView__clinit()
+    NEW(this)
+    EditValidationView__init_1__pO(this, l_transformInfoInterface)
+    RETURN this
+END EditValidationView__new_1__pO;
+PROCEDURE (this: EditValidationView) m_isValid_0__p_rO*(): Object;
+  VAR
+    l_e: Object
+    jres_N73944: JAny
+    jexc_N73944: Object
+    jtbrk_N73944: BOOLEAN
+    jtcont_N73944: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N73944();
+  BEGIN
+            IF (jm_isValid_1__hT__cUserName(UserName__s_getInstance_0__h(), jm_getUserName_0__h__cWeblisketSession(EditValidationView__u_getWeblisketSession_0__h(this))) = FALSE) THEN
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEW__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Failed to validate username"), this, jgetf_IS_VALID__cCommonStrings(this.f_commonStrings))
+                END
+                jretv := FALSE; jret := TRUE; RETURN
+            END
+            this.f_user := jm_getUser_1__hT__cUserEntity(UserEntityFactory__s_getInstance_0__h(), jm_getUserName_0__h__cWeblisketSession(EditValidationView__u_getWeblisketSession_0__h(this)))
+            IF (this.f_user = NIL) THEN
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEW__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("User does not exist"), this, jgetf_IS_VALID__cCommonStrings(this.f_commonStrings))
+                END
+                jretv := FALSE; jret := TRUE; RETURN
+            END
+            IF (jm_isValid_0__h__cUserInterface(this.f_user) = FALSE) THEN
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEW__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("User exists but is invalid - Probably manually modified"), this, jgetf_IS_VALID__cCommonStrings(this.f_commonStrings))
+                END
+                jretv := FALSE; jret := TRUE; RETURN
+            END
+            jretv := TRUE; jret := TRUE; RETURN
+  END jtry_N73944;
+BEGIN
+        jtbrk_N73944 := FALSE; jtcont_N73944 := FALSE
+        PCALL(jres_N73944, jtry_N73944)
+        IF jres_N73944 # NIL THEN
+            jexc_N73944 := jr_excObj(jres_N73944)
+            IF jisa_Exception(jexc_N73944) THEN
+                l_e := jexc_N73944
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEWERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_str("Failed to validate"), this, jgetf_IS_VALID__cCommonStrings(this.f_commonStrings), l_e)
+            END
+            RETURN FALSE
+            ELSE
+                RAISE(jres_N73944)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_isValid_0__p_rO;
+PROCEDURE (this: EditValidationView) m_validationInfo_0__p_rT*(): Object;
+  VAR
+    l_stringBuffer: Object
+    l_e: Object
+    jres_N74805: JAny
+    jexc_N74805: Object
+    jtbrk_N74805: BOOLEAN
+    jtcont_N74805: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N74805();
+  BEGIN
+            l_stringBuffer := StringMaker__new_0__h()
+            IF (jm_isValid_1__hT__cUserName(UserName__s_getInstance_0__h(), jm_getUserName_0__h__cWeblisketSession(EditValidationView__u_getWeblisketSession_0__h(this))) = FALSE) THEN
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEW__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Failed to validate username"), this, jr_str("validationInfo()"))
+                END
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Session User Name is not valid - Your session data has been logged!"))
+            END
+            IF (this.f_user = NIL) THEN
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEW__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("User does not exist"), this, jgetf_IS_VALID__cCommonStrings(this.f_commonStrings))
+                END
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("User profile does not exist - Your session data has been logged!"))
+            END
+            IF (jm_isValid_0__h__cUserInterface(this.f_user) = FALSE) THEN
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEW__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("User exists but is invalid - Probably manually modified"), this, jgetf_IS_VALID__cCommonStrings(this.f_commonStrings))
+                END
+                jm_append_1__hU__cStringMaker(l_stringBuffer, jm_validationInfo_0__h__cUserInterface(this.f_user))
+            END
+            jretv := jm_toString_0__h__cStringMaker(l_stringBuffer); jret := TRUE; RETURN
+  END jtry_N74805;
+BEGIN
+        jtbrk_N74805 := FALSE; jtcont_N74805 := FALSE
+        PCALL(jres_N74805, jtry_N74805)
+        IF jres_N74805 # NIL THEN
+            jexc_N74805 := jr_excObj(jres_N74805)
+            IF jisa_Exception(jexc_N74805) THEN
+                l_e := jexc_N74805
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEWERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_str("Failed to generate validation error info"), this, jr_str("validationInfo()"), l_e)
+            END
+            RETURN jr_str("Error Getting Validation Info")
+            ELSE
+                RAISE(jres_N74805)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_validationInfo_0__p_rT;
+PROCEDURE (this: EditValidationView) m_toValidationInfoDoc_0__p_rO*(): Object;
+BEGIN
+        RETURN NIL
+    RETURN NIL
+END m_toValidationInfoDoc_0__p_rO;
+PROCEDURE (this: EditValidationView) m_toValidationInfoNode_1__pO_rO*(l_document: Object): Object;
+BEGIN
+        RETURN NIL
+    RETURN NIL
+END m_toValidationInfoNode_1__pO_rO;
+PROCEDURE (this: EditValidationView) m_getTransformInfoInterface_0__p_rO*(): Object;
+BEGIN
+        RETURN EditValidationView__super_getTransformInfoInterface_0__h(this)
+    RETURN NIL
+END m_getTransformInfoInterface_0__p_rO;
 

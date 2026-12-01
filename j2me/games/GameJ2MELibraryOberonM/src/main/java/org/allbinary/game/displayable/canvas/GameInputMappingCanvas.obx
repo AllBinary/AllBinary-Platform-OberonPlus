@@ -1,318 +1,247 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.displayable.canvas*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.displayable.canvas
-unit GameInputMappingCanvas;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Command, CommandListener, Graphics, GameKey, Input, InputFactory, InputMappingInterface, PersistentInputMapping, AllBinaryGameLayerManager, ColorFillBasePaintable, HelpPaintable, InputMappingHelpPaintable, ProcessPaintable, AbeClientInformationInterface, GameCommandCanvas;
-
-type
-  {AB:TYPES}
-  TGameInputMappingCanvas = class(TGameCommandCanvas, IInputMappingInterface)
-  public
-    paintable: TProcessPaintable;
-    helpPaintable: TInputMappingHelpPaintable;
-    colorFillPaintable: TColorFillBasePaintable;
-    inputMapping: TPersistentInputMapping;
-    NONE: TGameKey;
-    abeClientInformation: IAbeClientInformationInterface;
-    selectedGameKey: TGameKey;
-    selectedInput: TInput;
-    inputFactory: TInputFactory;
-    class var NAME: string;
-    class var DISPLAY: TCommand;
-    class var DEFAULT: TCommand;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(abeClientInformation: IAbeClientInformationInterface; commandListener_: ICommandListener; allBinaryGameLayerManager_: TAllBinaryGameLayerManager; helpPaintable_: THelpPaintable);
-        procedure close; virtual;
-        procedure initCommands(cmdListener: ICommandListener); virtual;
-        procedure keyPressed(keyCode: Integer); virtual;
-        procedure keyReleased(keyCode: Integer); virtual;
-        procedure keyRepeated(keyCode: Integer); virtual;
-        procedure keyPressedByDevice(keyCode: Integer; deviceId: Integer); virtual;
-        procedure addGameKey(keyCode: Integer; repeated: Boolean);
-        procedure processInputMapping(gameKey_: TGameKey; input_: TInput); virtual;
-        procedure setSelectedAction(gameKey_: TGameKey);
-        procedure gameActionCrud(gameKey_: TGameKey; input_: TInput);
-        procedure addNewMapping(gameKey_: TGameKey; input_: TInput);
-        procedure deleteCurrentMapping;
-        procedure setDefault; virtual;
-        procedure update; virtual;
-        procedure paint(graphics_: TGraphics); virtual;
-  end;
-
-implementation
-uses
-  GameInputMappingInstructionsCanvas, GameCommandsFactory, GameKeyFactory, PlatformInputMappingFactory, ColorFillPaintableFactory, StringMaker, StringUtil, BasicArrayList;
-
-
-{AB:CODE}
-
-procedure TGameInputMappingCanvas.InitFields;
-begin
-  
-  
-  
-  
-  Self.NONE := TGameKeyFactory.getInstance().NONE;
-  
-  Self.selectedGameKey := Self.NONE;
-  Self.selectedInput := Self.NONE;
-  Self.inputFactory := TInputFactory.getInstance();
-end;
-
-function TGameInputMappingCanvas.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TGameInputMappingCanvas.Create(abeClientInformation: IAbeClientInformationInterface; commandListener_: ICommandListener; allBinaryGameLayerManager_: TAllBinaryGameLayerManager; helpPaintable_: THelpPaintable);
-begin
-        inherited Create(commandListener_, TGameInputMappingCanvas.NAME, allBinaryGameLayerManager_.getBackgroundBasicColor(), allBinaryGameLayerManager_.getForegroundBasicColor());
-        InitFields;
-        Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), Self.commonStrings.CONSTRUCTOR_);
-        if (helpPaintable_) = (nil) then begin
-            raise SysUtils.Exception.Create('Help Paintable Exception');
-        end;
-        Self.abeClientInformation := abeClientInformation;
-        Self.helpPaintable := TInputMappingHelpPaintable(TJava.ToObject(helpPaintable_));
-        Self.inputMapping := TPlatformInputMappingFactory.getInstance().getPersistentInputMappingInstance();
-        Self.paintable := TProcessPaintable.Create();
-        Self.colorFillPaintable := TColorFillPaintableFactory.getInstance().getInstance(allBinaryGameLayerManager_.getBackgroundBasicColor(), False);
-end;
-    
-
-// throws Exception
-procedure TGameInputMappingCanvas.close;
-begin
-        inherited close();
-        Self.paintable.process();
-        Self.selectedGameKey := Self.NONE;
-        Self.selectedInput := Self.NONE;
-        Self.update();
-end;
-    
-
-procedure TGameInputMappingCanvas.initCommands(cmdListener: ICommandListener);
-begin
-        Self.removeAllCommands();
-        Self.addCommand(TGameCommandsFactory.getInstance().CLOSE_AND_SHOW_GAME_CANVAS);
-        Self.addCommand(TGameInputMappingCanvas.DEFAULT);
-        Self.addCommand(TGameInputMappingInstructionsCanvas.DISPLAY);
-        Self.setCommandListener(cmdListener);
-end;
-    
-
-procedure TGameInputMappingCanvas.keyPressed(keyCode: Integer);
-begin
-        Self.keyPressedByDevice(keyCode, 0);
-end;
-    
-
-procedure TGameInputMappingCanvas.keyReleased(keyCode: Integer);
-begin
-        Self.keyReleasedByDevice(keyCode, 0);
-end;
-    
-
-procedure TGameInputMappingCanvas.keyRepeated(keyCode: Integer);
-begin
-        Self.keyRepeatedByDevice(keyCode, 0);
-end;
-    
-
-procedure TGameInputMappingCanvas.keyPressedByDevice(keyCode: Integer; deviceId: Integer);
-begin
-        Self.addGameKey(keyCode, False);
-        inherited keyPressedByDevice(keyCode, 0);
-end;
-    
-
-procedure TGameInputMappingCanvas.addGameKey(keyCode: Integer; repeated: Boolean);
-var
-  gameKey_: TGameKey;
-  input_: TInput;
-begin
-        try
-            Self.logUtil.putF(TStringMaker.Create().append('Raw Device Key Code: ').append(IntToHex(keyCode)).toString(), TJava.Box(Self), Self.gameInputStrings.ADD_KEY_EVENT);
-            gameKey_ := Self.inputToGameKeyMapping.getInstanceForCanvas(Self, keyCode);
-            input_ := Self.inputFactory.getInstanceById(keyCode);
-            Self.processInputMapping(gameKey_, input_);
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put('Key Event Error', TJava.Box(Self), Self.gameInputStrings.ADD_KEY_EVENT, TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-// throws Exception
-procedure TGameInputMappingCanvas.processInputMapping(gameKey_: TGameKey; input_: TInput);
-var
-  stringBuffer: TStringMaker;
-begin
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append('Start Passed GameKey: ');
-        stringBuffer.append(Self.stringUtil.toString(gameKey_));
-        stringBuffer.append(' Input: ');
-        stringBuffer.append(Self.stringUtil.toString(input_));
-        Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), Self.commonStrings.PROCESS);
-        if (Self.selectedGameKey) <> (Self.NONE) then begin
-            Self.gameActionCrud(gameKey_, input_);
-        end else begin
-            Self.setSelectedAction(gameKey_);
-        end;
-end;
-    
-
-procedure TGameInputMappingCanvas.setSelectedAction(gameKey_: TGameKey);
-begin
-        Self.logUtil.putF(TStringMaker.Create().append('Selected GameKey: ').append(Self.stringUtil.toString(gameKey_)).toString(), TJava.Box(Self), 'setSelectedAction');
-        Self.selectedGameKey := gameKey_;
-        Self.selectedInput := Self.NONE;
-        Self.helpPaintable.update(Self.selectedGameKey, Self.selectedInput);
-        Self.repaintBehavior.onChangeRepaint(Self);
-end;
-    
-
-// throws Exception
-procedure TGameInputMappingCanvas.gameActionCrud(gameKey_: TGameKey; input_: TInput);
-var
-  stringBuffer: TStringMaker;
-  list: TBasicArrayList;
-  isInputAlreadyMappedToSelectedAction: Boolean;
-begin
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append('Start GameKey: ');
-        stringBuffer.append(Self.stringUtil.toString(Self.selectedGameKey));
-        stringBuffer.append(' Input: ');
-        stringBuffer.append(Self.stringUtil.toString(Self.selectedInput));
-        Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'gameActionCrud');
-        if (Self.selectedInput) = (Self.NONE) then begin
-            list := Self.inputMapping.getInputMapping().getMappedInput(Self.selectedGameKey);
-            isInputAlreadyMappedToSelectedAction := list.contains(TJava.Box(input_));
-            if isInputAlreadyMappedToSelectedAction then begin
-                Self.logUtil.putF(TStringMaker.Create().append('Already Mapped Input: ').append(Self.stringUtil.toString(input_)).toString(), TJava.Box(Self), 'gameActionCrud');
-                Self.selectedInput := input_;
-                Self.helpPaintable.update(Self.selectedGameKey, Self.selectedInput);
-                Self.repaintBehavior.onChangeRepaint(Self);
-            end else begin
-                Self.addNewMapping(gameKey_, input_);
-            end;
-        end else if Self.inputMapping.isDelete(input_) then begin
-            Self.deleteCurrentMapping();
-        end else begin
-            Self.setSelectedAction(gameKey_);
-        end;
-end;
-    
-
-// throws Exception
-procedure TGameInputMappingCanvas.addNewMapping(gameKey_: TGameKey; input_: TInput);
-var
-  METHOD_NAME: string;
-  isInputAlreadyMapped: Boolean;
-  stringBuffer: TStringMaker;
-begin
-        METHOD_NAME := 'addNewMapping';
-        Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), METHOD_NAME);
-        isInputAlreadyMapped := Self.inputMapping.getInputMapping().isMapped(input_);
-        if (not (isInputAlreadyMapped)) and (not (Self.inputMapping.isSystemInput(input_))) then begin
-            stringBuffer := TStringMaker.Create();
-            stringBuffer.append('Add Key Mapping : GameKey: ');
-            stringBuffer.append(Self.stringUtil.toString(Self.selectedGameKey));
-            stringBuffer.append(' Input: ');
-            stringBuffer.append(Self.stringUtil.toString(Self.selectedInput));
-            Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), METHOD_NAME);
-            Self.inputMapping.getInputMapping().add(Self.selectedGameKey, input_);
-            Self.selectedInput := input_;
-            Self.update();
-        end else begin
-            Self.logUtil.putF('Unable to add Mapping since one already exists or is MENU, HOME, or BACK key and setting selected action to what it is already mapped to', TJava.Box(Self), METHOD_NAME);
-            Self.setSelectedAction(gameKey_);
-        end;
-end;
-    
-
-// throws Exception
-procedure TGameInputMappingCanvas.deleteCurrentMapping;
-var
-  METHOD_NAME: string;
-  list: TBasicArrayList;
-  stringBuffer: TStringMaker;
-begin
-        METHOD_NAME := 'deleteCurrentMapping';
-        list := Self.inputMapping.getInputMapping().getMappedInput(Self.selectedGameKey);
-        if (list.size()) > (1) then begin
-            stringBuffer := TStringMaker.Create();
-            stringBuffer.append('Start GameKey: ');
-            stringBuffer.append('Remove Key Mapping: GameKey: ');
-            stringBuffer.append(Self.stringUtil.toString(Self.selectedGameKey));
-            stringBuffer.append(' Input: ');
-            stringBuffer.append(Self.stringUtil.toString(Self.selectedInput));
-            Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), METHOD_NAME);
-            Self.inputMapping.getInputMapping().remove(Self.selectedGameKey, Self.selectedInput);
-            Self.selectedInput := Self.NONE;
-            Self.update();
-        end else begin
-            Self.logUtil.putF('Can''t Remove Last Key Mapping', TJava.Box(Self), METHOD_NAME);
-        end;
-end;
-    
-
-// throws Exception
-procedure TGameInputMappingCanvas.setDefault;
-begin
-        Self.inputMapping.setDefault(Self.abeClientInformation);
-        Self.helpPaintable.update(Self.NONE, Self.NONE);
-        Self.repaintBehavior.onChangeRepaint(Self);
-end;
-    
-
-// throws Exception
-procedure TGameInputMappingCanvas.update;
-begin
-        Self.inputMapping.update(Self.abeClientInformation);
-        Self.helpPaintable.update(Self.selectedGameKey, Self.selectedInput);
-        Self.repaintBehavior.onChangeRepaint(Self);
-end;
-    
-
-procedure TGameInputMappingCanvas.paint(graphics_: TGraphics);
-begin
-        Self.colorFillPaintable.paint(graphics_);
-        Self.helpPaintable.paint(graphics_);
-        Self.paintable.paint(graphics_);
-        inherited paint(graphics_);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TGameInputMappingCanvas.NAME := 'GameInputMappingCanvas';
-  TGameInputMappingCanvas.DISPLAY := TCommand.Create('Controls', TStringUtil.getInstance().EMPTY_STRING, TCommand.SCREEN, 2);
-  TGameInputMappingCanvas.DEFAULT := TCommand.Create('Default', TStringUtil.getInstance().EMPTY_STRING, TCommand.SCREEN, 2);
-  {AB:END}
-
-end.
+(*jclass GameInputMappingCanvas extends GameCommandCanvas implements InputMappingInterface*)
+TYPE
+  GameInputMappingCanvas* = POINTER TO RECORD (GameCommandCanvas)
+    f_paintable*: Object
+    f_helpPaintable*: Object
+    f_colorFillPaintable*: Object
+    f_inputMapping*: Object
+    f_NONE*: Object
+    f_abeClientInformation*: Object
+    f_selectedGameKey*: Object
+    f_selectedInput*: Object
+    f_inputFactory*: Object
+  END
+VAR
+  GameInputMappingCanvas__sinit: BOOLEAN
+  GameInputMappingCanvas__sv_NAME*: Object
+  GameInputMappingCanvas__sv_DISPLAY*: Object
+  GameInputMappingCanvas__sv_DEFAULT*: Object
+PROCEDURE GameInputMappingCanvas__sget_NAME*(): Object; BEGIN GameInputMappingCanvas__clinit(); RETURN GameInputMappingCanvas__sv_NAME END GameInputMappingCanvas__sget_NAME;
+PROCEDURE GameInputMappingCanvas__sset_NAME*(v: Object): Object; BEGIN GameInputMappingCanvas__clinit(); GameInputMappingCanvas__sv_NAME := v; RETURN v END GameInputMappingCanvas__sset_NAME;
+PROCEDURE GameInputMappingCanvas__sget_DISPLAY*(): Object; BEGIN GameInputMappingCanvas__clinit(); RETURN GameInputMappingCanvas__sv_DISPLAY END GameInputMappingCanvas__sget_DISPLAY;
+PROCEDURE GameInputMappingCanvas__sset_DISPLAY*(v: Object): Object; BEGIN GameInputMappingCanvas__clinit(); GameInputMappingCanvas__sv_DISPLAY := v; RETURN v END GameInputMappingCanvas__sset_DISPLAY;
+PROCEDURE GameInputMappingCanvas__sget_DEFAULT*(): Object; BEGIN GameInputMappingCanvas__clinit(); RETURN GameInputMappingCanvas__sv_DEFAULT END GameInputMappingCanvas__sget_DEFAULT;
+PROCEDURE GameInputMappingCanvas__sset_DEFAULT*(v: Object): Object; BEGIN GameInputMappingCanvas__clinit(); GameInputMappingCanvas__sv_DEFAULT := v; RETURN v END GameInputMappingCanvas__sset_DEFAULT;
+PROCEDURE GameInputMappingCanvas__clinit*();
+BEGIN
+    IF GameInputMappingCanvas__sinit THEN RETURN END
+    GameInputMappingCanvas__sinit := TRUE
+    GameCommandCanvas__clinit()
+    GameInputMappingCanvas__sv_NAME := jr_str("GameInputMappingCanvas")
+    GameInputMappingCanvas__sv_DISPLAY := Command__new_4__hTTII(jr_str("Controls"), jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h()), Command__sget_SCREEN(), 2)
+    GameInputMappingCanvas__sv_DEFAULT := Command__new_4__hTTII(jr_str("Default"), jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h()), Command__sget_SCREEN(), 2)
+END GameInputMappingCanvas__clinit;
+PROCEDURE GameInputMappingCanvas__initFields*(this: GameInputMappingCanvas);
+BEGIN
+    this.f_NONE := jgetf_NONE__cGameKeyFactory(GameKeyFactory__s_getInstance_0__h())
+    this.f_selectedGameKey := this.f_NONE
+    this.f_selectedInput := this.f_NONE
+    this.f_inputFactory := InputFactory__s_getInstance_0__h()
+END GameInputMappingCanvas__initFields;
+PROCEDURE GameInputMappingCanvas__init_4__pOOOO*(this: GameInputMappingCanvas; l_abeClientInformation: Object; l_commandListener: Object; l_allBinaryGameLayerManager: Object; l_helpPaintable: Object);
+BEGIN
+        GameCommandCanvas__init_4__hOTOO(this, l_commandListener, GameInputMappingCanvas__sget_NAME(), jm_getBackgroundBasicColor_0__h__cAllBinaryGameLayerManager(l_allBinaryGameLayerManager), jm_getForegroundBasicColor_0__h__cAllBinaryGameLayerManager(l_allBinaryGameLayerManager))
+        GameInputMappingCanvas__initFields(this)
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jgetf_CONSTRUCTOR__cCommonStrings(this.f_commonStrings))
+        IF (l_helpPaintable = NIL) THEN
+            jr_throw(Exception__new_1__hT(jr_str("Help Paintable Exception")))
+        END
+        this.f_abeClientInformation := l_abeClientInformation
+        this.f_helpPaintable := jcast_InputMappingHelpPaintable(l_helpPaintable)
+        this.f_inputMapping := jm_getPersistentInputMappingInstance_0__h__cPlatformInputMappingFactory(PlatformInputMappingFactory__s_getInstance_0__h())
+        this.f_paintable := ProcessPaintable__new_0__h()
+        this.f_colorFillPaintable := jm_getInstance_2__hOZ__cColorFillPaintableFactory(ColorFillPaintableFactory__s_getInstance_0__h(), jm_getBackgroundBasicColor_0__h__cAllBinaryGameLayerManager(l_allBinaryGameLayerManager), FALSE)
+END GameInputMappingCanvas__init_4__pOOOO;
+PROCEDURE GameInputMappingCanvas__new_4__pOOOO*(l_abeClientInformation: Object; l_commandListener: Object; l_allBinaryGameLayerManager: Object; l_helpPaintable: Object): Object;
+  VAR this: GameInputMappingCanvas
+BEGIN
+    GameInputMappingCanvas__clinit()
+    NEW(this)
+    GameInputMappingCanvas__init_4__pOOOO(this, l_abeClientInformation, l_commandListener, l_allBinaryGameLayerManager, l_helpPaintable)
+    RETURN this
+END GameInputMappingCanvas__new_4__pOOOO;
+PROCEDURE (this: GameInputMappingCanvas) m_close_0__p_rV*();
+BEGIN
+        GameInputMappingCanvas__super_close_0__h(this)
+        jm_process_0__h__cProcessPaintable(this.f_paintable)
+        this.f_selectedGameKey := this.f_NONE
+        this.f_selectedInput := this.f_NONE
+        GameInputMappingCanvas__u_update_0__h(this)
+END m_close_0__p_rV;
+PROCEDURE (this: GameInputMappingCanvas) m_initCommands_1__pO_rV*(l_cmdListener: Object);
+BEGIN
+        GameInputMappingCanvas__u_removeAllCommands_0__h(this)
+        GameInputMappingCanvas__u_addCommand_1__hO(this, jgetf_CLOSE_AND_SHOW_GAME_CANVAS__cGameCommandsFactory(GameCommandsFactory__s_getInstance_0__h()))
+        GameInputMappingCanvas__u_addCommand_1__hO(this, GameInputMappingCanvas__sget_DEFAULT())
+        GameInputMappingCanvas__u_addCommand_1__hO(this, GameInputMappingInstructionsCanvas__sget_DISPLAY())
+        GameInputMappingCanvas__u_setCommandListener_1__hO(this, l_cmdListener)
+END m_initCommands_1__pO_rV;
+PROCEDURE (this: GameInputMappingCanvas) m_keyPressed_1__pI_rV*(l_keyCode: INT32);
+BEGIN
+        GameInputMappingCanvas__u_keyPressedByDevice_2__hII(this, l_keyCode, 0)
+END m_keyPressed_1__pI_rV;
+PROCEDURE (this: GameInputMappingCanvas) m_keyReleased_1__pI_rV*(l_keyCode: INT32);
+BEGIN
+        GameInputMappingCanvas__u_keyReleasedByDevice_2__hII(this, l_keyCode, 0)
+END m_keyReleased_1__pI_rV;
+PROCEDURE (this: GameInputMappingCanvas) m_keyRepeated_1__pI_rV*(l_keyCode: INT32);
+BEGIN
+        GameInputMappingCanvas__u_keyRepeatedByDevice_2__hII(this, l_keyCode, 0)
+END m_keyRepeated_1__pI_rV;
+PROCEDURE (this: GameInputMappingCanvas) m_keyPressedByDevice_2__pII_rV*(l_keyCode: INT32; l_deviceId: INT32);
+BEGIN
+        GameInputMappingCanvas__u_addGameKey_2__hIZ(this, l_keyCode, FALSE)
+        GameInputMappingCanvas__super_keyPressedByDevice_2__hII(this, l_keyCode, 0)
+END m_keyPressedByDevice_2__pII_rV;
+PROCEDURE (this: GameInputMappingCanvas) m_addGameKey_2__pIZ_rV*(l_keyCode: INT32; l_repeated: BOOLEAN);
+  VAR
+    l_gameKey: Object
+    l_input: Object
+    l_e: Object
+    jres_N86695: JAny
+    jexc_N86695: Object
+    jtbrk_N86695: BOOLEAN
+    jtcont_N86695: BOOLEAN
+  PROCEDURE jtry_N86695();
+  BEGIN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jr_str("Raw Device Key Code: ")), Integer__s_toHexString_1__hI(l_keyCode))), this, jgetf_ADD_KEY_EVENT__cGameInputStrings(this.f_gameInputStrings))
+            l_gameKey := jm_getInstanceForCanvas_2__hOI__cInputToGameKeyMapping(this.f_inputToGameKeyMapping, this, l_keyCode)
+            l_input := jm_getInstanceById_1__hI__cInputFactory(this.f_inputFactory, l_keyCode)
+            GameInputMappingCanvas__u_processInputMapping_2__hOO(this, l_gameKey, l_input)
+  END jtry_N86695;
+BEGIN
+        jtbrk_N86695 := FALSE; jtcont_N86695 := FALSE
+        PCALL(jres_N86695, jtry_N86695)
+        IF jres_N86695 # NIL THEN
+            jexc_N86695 := jr_excObj(jres_N86695)
+            IF jisa_Exception(jexc_N86695) THEN
+                l_e := jexc_N86695
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_str("Key Event Error"), this, jgetf_ADD_KEY_EVENT__cGameInputStrings(this.f_gameInputStrings), l_e)
+            ELSE
+                RAISE(jres_N86695)
+            END
+        END
+END m_addGameKey_2__pIZ_rV;
+PROCEDURE (this: GameInputMappingCanvas) m_processInputMapping_2__pOO_rV*(l_gameKey: Object; l_input: Object);
+  VAR
+    l_stringBuffer: Object
+BEGIN
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Start Passed GameKey: "))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_1__hO__cStringUtil(this.f_stringUtil, l_gameKey))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" Input: "))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_1__hO__cStringUtil(this.f_stringUtil, l_input))
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jgetf_PROCESS__cCommonStrings(this.f_commonStrings))
+        IF (this.f_selectedGameKey # this.f_NONE) THEN
+            GameInputMappingCanvas__u_gameActionCrud_2__hOO(this, l_gameKey, l_input)
+        ELSE
+            GameInputMappingCanvas__u_setSelectedAction_1__hO(this, l_gameKey)
+        END
+END m_processInputMapping_2__pOO_rV;
+PROCEDURE (this: GameInputMappingCanvas) m_setSelectedAction_1__pO_rV*(l_gameKey: Object);
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jr_str("Selected GameKey: ")), jm_toString_1__hO__cStringUtil(this.f_stringUtil, l_gameKey))), this, jr_str("setSelectedAction"))
+        this.f_selectedGameKey := l_gameKey
+        this.f_selectedInput := this.f_NONE
+        jm_update_2__hOO__cInputMappingHelpPaintable(this.f_helpPaintable, this.f_selectedGameKey, this.f_selectedInput)
+        jm_onChangeRepaint_1__hO__cRepaintBehavior(this.f_repaintBehavior, this)
+END m_setSelectedAction_1__pO_rV;
+PROCEDURE (this: GameInputMappingCanvas) m_gameActionCrud_2__pOO_rV*(l_gameKey: Object; l_input: Object);
+  VAR
+    l_stringBuffer: Object
+    l_list: Object
+    l_isInputAlreadyMappedToSelectedAction: BOOLEAN
+BEGIN
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Start GameKey: "))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_1__hO__cStringUtil(this.f_stringUtil, this.f_selectedGameKey))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" Input: "))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_1__hO__cStringUtil(this.f_stringUtil, this.f_selectedInput))
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jr_str("gameActionCrud"))
+        IF (this.f_selectedInput = this.f_NONE) THEN
+            l_list := jm_getMappedInput_1__hO__cInputToGameKeyMapping(jm_getInputMapping_0__h__cPersistentInputMapping(this.f_inputMapping), this.f_selectedGameKey)
+            l_isInputAlreadyMappedToSelectedAction := jm_contains_1__hO__cBasicArrayList(l_list, l_input)
+            IF l_isInputAlreadyMappedToSelectedAction THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jr_str("Already Mapped Input: ")), jm_toString_1__hO__cStringUtil(this.f_stringUtil, l_input))), this, jr_str("gameActionCrud"))
+                this.f_selectedInput := l_input
+                jm_update_2__hOO__cInputMappingHelpPaintable(this.f_helpPaintable, this.f_selectedGameKey, this.f_selectedInput)
+                jm_onChangeRepaint_1__hO__cRepaintBehavior(this.f_repaintBehavior, this)
+            ELSE
+                GameInputMappingCanvas__u_addNewMapping_2__hOO(this, l_gameKey, l_input)
+            END
+        ELSIF jm_isDelete_1__hO__cPersistentInputMapping(this.f_inputMapping, l_input) THEN
+            GameInputMappingCanvas__u_deleteCurrentMapping_0__h(this)
+        ELSE
+            GameInputMappingCanvas__u_setSelectedAction_1__hO(this, l_gameKey)
+        END
+END m_gameActionCrud_2__pOO_rV;
+PROCEDURE (this: GameInputMappingCanvas) m_addNewMapping_2__pOO_rV*(l_gameKey: Object; l_input: Object);
+  VAR
+    l_METHOD_NAME: Object
+    l_isInputAlreadyMapped: BOOLEAN
+    l_stringBuffer: Object
+BEGIN
+        l_METHOD_NAME := jr_str("addNewMapping")
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, l_METHOD_NAME)
+        l_isInputAlreadyMapped := jm_isMapped_1__hO__cInputToGameKeyMapping(jm_getInputMapping_0__h__cPersistentInputMapping(this.f_inputMapping), l_input)
+        IF ((~l_isInputAlreadyMapped) & (~jm_isSystemInput_1__hO__cPersistentInputMapping(this.f_inputMapping, l_input))) THEN
+            l_stringBuffer := StringMaker__new_0__h()
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Add Key Mapping : GameKey: "))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_1__hO__cStringUtil(this.f_stringUtil, this.f_selectedGameKey))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" Input: "))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_1__hO__cStringUtil(this.f_stringUtil, this.f_selectedInput))
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, l_METHOD_NAME)
+            jm_add_2__hOO__cInputToGameKeyMapping(jm_getInputMapping_0__h__cPersistentInputMapping(this.f_inputMapping), this.f_selectedGameKey, l_input)
+            this.f_selectedInput := l_input
+            GameInputMappingCanvas__u_update_0__h(this)
+        ELSE
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Unable to add Mapping since one already exists or is MENU, HOME, or BACK key and setting selected action to what it is already mapped to"), this, l_METHOD_NAME)
+            GameInputMappingCanvas__u_setSelectedAction_1__hO(this, l_gameKey)
+        END
+END m_addNewMapping_2__pOO_rV;
+PROCEDURE (this: GameInputMappingCanvas) m_deleteCurrentMapping_0__p_rV*();
+  VAR
+    l_METHOD_NAME: Object
+    l_list: Object
+    l_stringBuffer: Object
+BEGIN
+        l_METHOD_NAME := jr_str("deleteCurrentMapping")
+        l_list := jm_getMappedInput_1__hO__cInputToGameKeyMapping(jm_getInputMapping_0__h__cPersistentInputMapping(this.f_inputMapping), this.f_selectedGameKey)
+        IF (jm_size_0__h__cBasicArrayList(l_list) > 1) THEN
+            l_stringBuffer := StringMaker__new_0__h()
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Start GameKey: "))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Remove Key Mapping: GameKey: "))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_1__hO__cStringUtil(this.f_stringUtil, this.f_selectedGameKey))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" Input: "))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_1__hO__cStringUtil(this.f_stringUtil, this.f_selectedInput))
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, l_METHOD_NAME)
+            jm_remove_2__hOO__cInputToGameKeyMapping(jm_getInputMapping_0__h__cPersistentInputMapping(this.f_inputMapping), this.f_selectedGameKey, this.f_selectedInput)
+            this.f_selectedInput := this.f_NONE
+            GameInputMappingCanvas__u_update_0__h(this)
+        ELSE
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Can't Remove Last Key Mapping"), this, l_METHOD_NAME)
+        END
+END m_deleteCurrentMapping_0__p_rV;
+PROCEDURE (this: GameInputMappingCanvas) m_setDefault_0__p_rV*();
+BEGIN
+        jm_setDefault_1__hO__cPersistentInputMapping(this.f_inputMapping, this.f_abeClientInformation)
+        jm_update_2__hOO__cInputMappingHelpPaintable(this.f_helpPaintable, this.f_NONE, this.f_NONE)
+        jm_onChangeRepaint_1__hO__cRepaintBehavior(this.f_repaintBehavior, this)
+END m_setDefault_0__p_rV;
+PROCEDURE (this: GameInputMappingCanvas) m_update_0__p_rV*();
+BEGIN
+        jm_update_1__hO__cPersistentInputMapping(this.f_inputMapping, this.f_abeClientInformation)
+        jm_update_2__hOO__cInputMappingHelpPaintable(this.f_helpPaintable, this.f_selectedGameKey, this.f_selectedInput)
+        jm_onChangeRepaint_1__hO__cRepaintBehavior(this.f_repaintBehavior, this)
+END m_update_0__p_rV;
+PROCEDURE (this: GameInputMappingCanvas) m_paint_1__pO_rV*(l_graphics: Object);
+BEGIN
+        jm_paint_1__hO__cColorFillBasePaintable(this.f_colorFillPaintable, l_graphics)
+        jm_paint_1__hO__cInputMappingHelpPaintable(this.f_helpPaintable, l_graphics)
+        jm_paint_1__hO__cProcessPaintable(this.f_paintable, l_graphics)
+        GameInputMappingCanvas__super_paint_1__hO(this, l_graphics)
+END m_paint_1__pO_rV;
 

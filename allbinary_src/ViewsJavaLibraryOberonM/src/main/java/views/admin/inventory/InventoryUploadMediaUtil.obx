@@ -1,237 +1,202 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage views.admin.inventory*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package views.admin.inventory
-unit InventoryUploadMediaUtil;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, StoreFrontInterface, ItemInterface, LogUtil, MediaData, MediaUtil;
-
-type
-  {AB:TYPES}
-  TInventoryUploadMediaUtil = class(TObject)
-  public
-    logUtil: TLogUtil;
-    mediaUtil: TMediaUtil;
-    LARGEWIDTH: Integer;
-    LARGEHEIGHT: Integer;
-    MEDIUMWIDTH: Integer;
-    MEDIUMHEIGHT: Integer;
-    SMALLWIDTH: Integer;
-    SMALLHEIGHT: Integer;
-    SMALL: string;
-    MEDIUM: string;
-    LARGE: string;
-    storeFrontInterface: IStoreFrontInterface;
-    itemInterface: IItemInterface;
-    procedure InitFields;
-        constructor Create(storeFrontInterface_: IStoreFrontInterface; itemInterface_: IItemInterface);
-        function saveFiles(byteArray: TArray<ShortInt>; fileName: string; mediaData_: TMediaData): IItemInterface; virtual;
-        procedure setFileNames(fileName: string);
-  end;
-
-implementation
-uses
-  URLGLOBALS, UploadMediaSingleton, AbFile, FileUtil, AbPathData, StringMaker, MediaTypeData, CommonStrings;
-
-
-{AB:CODE}
-
-procedure TInventoryUploadMediaUtil.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.mediaUtil := TMediaUtil.getInstance();
-  Self.LARGEWIDTH := 1024;
-  Self.LARGEHEIGHT := 1024;
-  Self.MEDIUMWIDTH := 256;
-  Self.MEDIUMHEIGHT := 256;
-  Self.SMALLWIDTH := 128;
-  Self.SMALLHEIGHT := 128;
-  Self.SMALL := 'Small';
-  Self.MEDIUM := 'Medium';
-  Self.LARGE := 'Large';
-  
-  
-end;
-    
-
-constructor TInventoryUploadMediaUtil.Create(storeFrontInterface_: IStoreFrontInterface; itemInterface_: IItemInterface);
-begin
-    inherited Create;
-    InitFields;
-        Self.storeFrontInterface := storeFrontInterface_;
-        Self.itemInterface := itemInterface_;
-end;
-    
-
-// throws Exception
-function TInventoryUploadMediaUtil.saveFiles(byteArray: TArray<ShortInt>; fileName: string; mediaData_: TMediaData): IItemInterface;
-var
-  fileUtil_: TFileUtil;
-  stringBuffer: TStringMaker;
-  fullPath: string;
-  imageDirectoryFile: TAbFile;
-  originalImageFile: TAbFile;
-  uploadMedia: TUploadMediaSingleton;
-  isMediaSupported: Boolean;
-  defaultMediaData: TMediaData;
-  isMediaResizable: Boolean;
-  isConvertable: Boolean;
-  smallImageFile: TAbFile;
-  mediumImageFile: TAbFile;
-  largeImageFile: TAbFile;
-  commonStrings_: TCommonStrings;
-begin
-        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().CATEGORY) then begin
-            Self.logUtil.putF('Start FileName: ' + fileName, TJava.Box(Self), 'saveFiles()');
-        end;
-        if (fileName = '') then begin
-            raise SysUtils.Exception.Create('Image File Name Was Null');
-        end;
-        fileUtil_ := TFileUtil.getInstance();
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append(TURLGLOBALS.getWebappPath());
-        stringBuffer.append(Self.storeFrontInterface.getCurrentHostNamePath());
-        stringBuffer.append(Self.itemInterface.getCategory());
-        fullPath := stringBuffer.toString();
-        imageDirectoryFile := TAbFile.createAbFile(fullPath);
-        if not (imageDirectoryFile.isDirectory()) then begin
-            raise SysUtils.Exception.Create('Unable to save file to non existant directory');
-        end;
-        stringBuffer.delete_(0, stringBuffer.length());
-        stringBuffer.append(fullPath);
-        stringBuffer.append(fileName);
-        stringBuffer.append(TAbPathData.getInstance().EXTENSION_SEP);
-        stringBuffer.append(mediaData_.getName());
-        originalImageFile := TAbFile.createAbFile(stringBuffer.toString());
-        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().CATEGORY) then begin
-            Self.logUtil.putF('Saving Original Image: ' + TJava.ToString(originalImageFile), TJava.Box(Self), 'saveFiles()');
-        end;
-        originalImageFile.createNewFile();
-        fileUtil_.write(TByteArrayInputStream.Create(byteArray), originalImageFile);
-        uploadMedia := TUploadMediaSingleton.getInstance();
-        isMediaSupported := (uploadMedia.isWriterSupported(mediaData_.getName())) or (uploadMedia.isReaderSupported(mediaData_.getName()));
-        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().CATEGORY) then begin
-            stringBuffer.delete_(0, stringBuffer.length());
-            stringBuffer.append('Is Image Type: ');
-            stringBuffer.append(mediaData_.getName());
-            stringBuffer.append(' supported: ');
-            stringBuffer.appendboolean(isMediaSupported);
-            Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'saveFiles()');
-        end;
-        defaultMediaData := TMediaData.getDefault();
-        Self.setFileNames(fileName);
-        if isMediaSupported then begin
-            isMediaResizable := uploadMedia.isWriterMedia(mediaData_.getName(), TMediaTypeData.getInstance().RESIZABLE_MEDIA);
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().CATEGORY) then begin
-                stringBuffer.delete_(0, stringBuffer.length());
-                stringBuffer.append('Is ');
-                stringBuffer.append(mediaData_.toString());
-                stringBuffer.append(' Image Resize Supported:');
-                stringBuffer.appendboolean(uploadMedia.isSupported(mediaData_.getName()));
-                stringBuffer.append(' WriterMedia: ');
-                stringBuffer.appendboolean(isMediaResizable);
-                Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'saveFiles()');
-            end;
-            if isMediaResizable then begin
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().CATEGORY) then begin
-                    Self.logUtil.putF('Saving Small Image: ' + TJava.ToString(Self.itemInterface.getSmallImage()), TJava.Box(Self), 'saveFiles()');
-                end;
-                Self.mediaUtil.saveImageFile(originalImageFile, Self.itemInterface.getSmallImage(), fullPath, mediaData_, Self.SMALLWIDTH, Self.SMALLHEIGHT);
-                Self.mediaUtil.saveImageFile(originalImageFile, Self.itemInterface.getMediumImage(), fullPath, mediaData_, Self.MEDIUMWIDTH, Self.MEDIUMHEIGHT);
-                Self.mediaUtil.saveImageFile(originalImageFile, Self.itemInterface.getLargeImage(), fullPath, mediaData_, Self.LARGEWIDTH, Self.LARGEHEIGHT);
-            end else begin
-                isConvertable := mediaData_.isConvertableTo(defaultMediaData);
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().CATEGORY) then begin
-                    stringBuffer.delete_(0, stringBuffer.length());
-                    stringBuffer.append('Converting: ');
-                    stringBuffer.append(defaultMediaData.getName());
-                    stringBuffer.append(' into ');
-                    stringBuffer.append(mediaData_.getName());
-                    stringBuffer.append(' if Convertable is it: ');
-                    stringBuffer.appendboolean(isConvertable);
-                    Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'saveFiles()');
-                end;
-                if isConvertable then begin
-                    if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().CATEGORY) then begin
-                        Self.logUtil.putF('Saving Small Image: ' + TJava.ToString(Self.itemInterface.getSmallImage()), TJava.Box(Self), 'saveFiles()');
-                    end;
-                    Self.mediaUtil.saveImageFile(originalImageFile, Self.itemInterface.getSmallImage(), fullPath, defaultMediaData, Self.SMALLWIDTH, Self.SMALLHEIGHT);
-                    Self.mediaUtil.saveImageFile(originalImageFile, Self.itemInterface.getMediumImage(), fullPath, defaultMediaData, Self.MEDIUMWIDTH, Self.MEDIUMHEIGHT);
-                    Self.mediaUtil.saveImageFile(originalImageFile, Self.itemInterface.getLargeImage(), fullPath, defaultMediaData, Self.LARGEWIDTH, Self.LARGEHEIGHT);
-                end else begin
-                    smallImageFile := TAbFile.createAbFile(Self.itemInterface.getSmallImage());
-                    smallImageFile.createNewFile();
-                    fileUtil_.write(TByteArrayInputStream.Create(byteArray), smallImageFile);
-                    mediumImageFile := TAbFile.createAbFile(Self.itemInterface.getMediumImage());
-                    smallImageFile.createNewFile();
-                    fileUtil_.write(TByteArrayInputStream.Create(byteArray), mediumImageFile);
-                    largeImageFile := TAbFile.createAbFile(Self.itemInterface.getSmallImage());
-                    largeImageFile.createNewFile();
-                    fileUtil_.write(TByteArrayInputStream.Create(byteArray), largeImageFile);
-                end;
-            end;
-        end;
-        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().CATEGORY) then begin
-            commonStrings_ := TCommonStrings.getInstance();
-            Self.logUtil.putF(commonStrings_.END_, TJava.Box(Self), 'saveFiles()');
-        end;
-        Exit(Self.itemInterface);
-end;
-    
-
-procedure TInventoryUploadMediaUtil.setFileNames(fileName: string);
-var
-  stringBuffer: TStringMaker;
-  END_: string;
-  newImageFileName: string;
-begin
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append(Self.itemInterface.getId());
-        stringBuffer.append(TAbPathData.getInstance().EXTENSION_SEP);
-        stringBuffer.append(TMediaData.getDefault().getName());
-        END_ := stringBuffer.toString();
-        stringBuffer.delete_(0, stringBuffer.length());
-        stringBuffer.append(fileName);
-        stringBuffer.append(Self.SMALL);
-        stringBuffer.append(END_);
-        newImageFileName := stringBuffer.toString();
-        Self.itemInterface.setSmallImage(newImageFileName);
-        stringBuffer.delete_(0, stringBuffer.length());
-        stringBuffer.append(fileName);
-        stringBuffer.append(Self.MEDIUM);
-        stringBuffer.append(END_);
-        newImageFileName := stringBuffer.toString();
-        Self.itemInterface.setMediumImage(newImageFileName);
-        stringBuffer.delete_(0, stringBuffer.length());
-        stringBuffer.append(fileName);
-        stringBuffer.append(Self.LARGE);
-        stringBuffer.append(END_);
-        newImageFileName := stringBuffer.toString();
-        Self.itemInterface.setLargeImage(newImageFileName);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass InventoryUploadMediaUtil extends Object*)
+TYPE
+  InventoryUploadMediaUtil* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_mediaUtil*: Object
+    f_LARGEWIDTH*: INT32
+    f_LARGEHEIGHT*: INT32
+    f_MEDIUMWIDTH*: INT32
+    f_MEDIUMHEIGHT*: INT32
+    f_SMALLWIDTH*: INT32
+    f_SMALLHEIGHT*: INT32
+    f_SMALL*: Object
+    f_MEDIUM*: Object
+    f_LARGE*: Object
+    f_storeFrontInterface*: Object
+    f_itemInterface*: Object
+  END
+VAR
+  InventoryUploadMediaUtil__sinit: BOOLEAN
+PROCEDURE InventoryUploadMediaUtil__clinit*();
+BEGIN
+    IF InventoryUploadMediaUtil__sinit THEN RETURN END
+    InventoryUploadMediaUtil__sinit := TRUE
+    Object__clinit()
+END InventoryUploadMediaUtil__clinit;
+PROCEDURE InventoryUploadMediaUtil__initFields*(this: InventoryUploadMediaUtil);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_mediaUtil := MediaUtil__s_getInstance_0__h()
+    this.f_LARGEWIDTH := 1024
+    this.f_LARGEHEIGHT := 1024
+    this.f_MEDIUMWIDTH := 256
+    this.f_MEDIUMHEIGHT := 256
+    this.f_SMALLWIDTH := 128
+    this.f_SMALLHEIGHT := 128
+    this.f_SMALL := jr_str("Small")
+    this.f_MEDIUM := jr_str("Medium")
+    this.f_LARGE := jr_str("Large")
+END InventoryUploadMediaUtil__initFields;
+PROCEDURE InventoryUploadMediaUtil__init_2__pOO*(this: InventoryUploadMediaUtil; l_storeFrontInterface: Object; l_itemInterface: Object);
+BEGIN
+    Object__init_0__h(this)
+    InventoryUploadMediaUtil__initFields(this)
+        this.f_storeFrontInterface := l_storeFrontInterface
+        this.f_itemInterface := l_itemInterface
+END InventoryUploadMediaUtil__init_2__pOO;
+PROCEDURE InventoryUploadMediaUtil__new_2__pOO*(l_storeFrontInterface: Object; l_itemInterface: Object): Object;
+  VAR this: InventoryUploadMediaUtil
+BEGIN
+    InventoryUploadMediaUtil__clinit()
+    NEW(this)
+    InventoryUploadMediaUtil__init_2__pOO(this, l_storeFrontInterface, l_itemInterface)
+    RETURN this
+END InventoryUploadMediaUtil__new_2__pOO;
+PROCEDURE (this: InventoryUploadMediaUtil) m_saveFiles_3__pABTO_rO*(l_byteArray: JIntArray; l_fileName: Object; l_mediaData: Object): Object;
+  VAR
+    l_fileUtil: Object
+    l_stringBuffer: Object
+    l_fullPath: Object
+    l_imageDirectoryFile: Object
+    l_originalImageFile: Object
+    l_uploadMedia: Object
+    l_isMediaSupported: BOOLEAN
+    l_defaultMediaData: Object
+    l_isMediaResizable: BOOLEAN
+    l_isConvertable: BOOLEAN
+    l_smallImageFile: Object
+    l_mediumImageFile: Object
+    l_largeImageFile: Object
+    l_commonStrings: Object
+BEGIN
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_CATEGORY__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Start FileName: "), l_fileName), this, jr_str("saveFiles()"))
+        END
+        IF jm_isEmpty_1__hT__cStringValidationUtil(StringValidationUtil__s_getInstance_0__h(), l_fileName) THEN
+            jr_throw(Exception__new_1__hT(jr_str("Image File Name Was Null")))
+        END
+        l_fileUtil := FileUtil__s_getInstance_0__h()
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, URLGLOBALS__s_getWebappPath_0__h())
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getCurrentHostNamePath_0__h__cStoreFrontInterface(this.f_storeFrontInterface))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getCategory_0__h__cItemInterface(this.f_itemInterface))
+        l_fullPath := jm_toString_0__h__cStringMaker(l_stringBuffer)
+        l_imageDirectoryFile := AbFile__s_createAbFile_1__hT(l_fullPath)
+        IF (~jm_isDirectory_0__h__cAbFile(l_imageDirectoryFile)) THEN
+            jr_throw(Exception__new_1__hT(jr_str("Unable to save file to non existant directory")))
+        END
+        jm_delete_2__hII__cStringMaker(l_stringBuffer, 0, jm_length_0__h__cStringMaker(l_stringBuffer))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, l_fullPath)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, l_fileName)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_EXTENSION_SEP__cAbPathData(AbPathData__s_getInstance_0__h()))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getName_0__h__cMediaData(l_mediaData))
+        l_originalImageFile := AbFile__s_createAbFile_1__hT(jm_toString_0__h__cStringMaker(l_stringBuffer))
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_CATEGORY__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Saving Original Image: "), jr_strO(l_originalImageFile)), this, jr_str("saveFiles()"))
+        END
+        jm_createNewFile_0__h__cAbFile(l_originalImageFile)
+        jm_write_2__hOO__cFileUtil(l_fileUtil, ByteArrayInputStream__new_1__hAB(l_byteArray), l_originalImageFile)
+        l_uploadMedia := UploadMediaSingleton__s_getInstance_0__h()
+        l_isMediaSupported := (jm_isWriterSupported_1__hT__cUploadMediaSingleton(l_uploadMedia, jm_getName_0__h__cMediaData(l_mediaData)) OR jm_isReaderSupported_1__hT__cUploadMediaSingleton(l_uploadMedia, jm_getName_0__h__cMediaData(l_mediaData)))
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_CATEGORY__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+            jm_delete_2__hII__cStringMaker(l_stringBuffer, 0, jm_length_0__h__cStringMaker(l_stringBuffer))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Is Image Type: "))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getName_0__h__cMediaData(l_mediaData))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" supported: "))
+            jm_appendboolean_1__hZ__cStringMaker(l_stringBuffer, l_isMediaSupported)
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jr_str("saveFiles()"))
+        END
+        l_defaultMediaData := MediaData__s_getDefault_0__h()
+        InventoryUploadMediaUtil__u_setFileNames_1__hT(this, l_fileName)
+        IF l_isMediaSupported THEN
+            l_isMediaResizable := jm_isWriterMedia_2__hTT__cUploadMediaSingleton(l_uploadMedia, jm_getName_0__h__cMediaData(l_mediaData), jgetf_RESIZABLE_MEDIA__cMediaTypeData(MediaTypeData__s_getInstance_0__h()))
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_CATEGORY__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_delete_2__hII__cStringMaker(l_stringBuffer, 0, jm_length_0__h__cStringMaker(l_stringBuffer))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Is "))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cMediaData(l_mediaData))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" Image Resize Supported:"))
+                jm_appendboolean_1__hZ__cStringMaker(l_stringBuffer, jm_isSupported_1__hT__cUploadMediaSingleton(l_uploadMedia, jm_getName_0__h__cMediaData(l_mediaData)))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" WriterMedia: "))
+                jm_appendboolean_1__hZ__cStringMaker(l_stringBuffer, l_isMediaResizable)
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jr_str("saveFiles()"))
+            END
+            IF l_isMediaResizable THEN
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_CATEGORY__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Saving Small Image: "), jm_getSmallImage_0__h__cItemInterface(this.f_itemInterface)), this, jr_str("saveFiles()"))
+                END
+                jm_saveImageFile_6__hOTTOII__cMediaUtil(this.f_mediaUtil, l_originalImageFile, jm_getSmallImage_0__h__cItemInterface(this.f_itemInterface), l_fullPath, l_mediaData, this.f_SMALLWIDTH, this.f_SMALLHEIGHT)
+                jm_saveImageFile_6__hOTTOII__cMediaUtil(this.f_mediaUtil, l_originalImageFile, jm_getMediumImage_0__h__cItemInterface(this.f_itemInterface), l_fullPath, l_mediaData, this.f_MEDIUMWIDTH, this.f_MEDIUMHEIGHT)
+                jm_saveImageFile_6__hOTTOII__cMediaUtil(this.f_mediaUtil, l_originalImageFile, jm_getLargeImage_0__h__cItemInterface(this.f_itemInterface), l_fullPath, l_mediaData, this.f_LARGEWIDTH, this.f_LARGEHEIGHT)
+            ELSE
+                l_isConvertable := jm_isConvertableTo_1__hO__cMediaData(l_mediaData, l_defaultMediaData)
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_CATEGORY__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    jm_delete_2__hII__cStringMaker(l_stringBuffer, 0, jm_length_0__h__cStringMaker(l_stringBuffer))
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Converting: "))
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getName_0__h__cMediaData(l_defaultMediaData))
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" into "))
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getName_0__h__cMediaData(l_mediaData))
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" if Convertable is it: "))
+                    jm_appendboolean_1__hZ__cStringMaker(l_stringBuffer, l_isConvertable)
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jr_str("saveFiles()"))
+                END
+                IF l_isConvertable THEN
+                    IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_CATEGORY__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Saving Small Image: "), jm_getSmallImage_0__h__cItemInterface(this.f_itemInterface)), this, jr_str("saveFiles()"))
+                    END
+                    jm_saveImageFile_6__hOTTOII__cMediaUtil(this.f_mediaUtil, l_originalImageFile, jm_getSmallImage_0__h__cItemInterface(this.f_itemInterface), l_fullPath, l_defaultMediaData, this.f_SMALLWIDTH, this.f_SMALLHEIGHT)
+                    jm_saveImageFile_6__hOTTOII__cMediaUtil(this.f_mediaUtil, l_originalImageFile, jm_getMediumImage_0__h__cItemInterface(this.f_itemInterface), l_fullPath, l_defaultMediaData, this.f_MEDIUMWIDTH, this.f_MEDIUMHEIGHT)
+                    jm_saveImageFile_6__hOTTOII__cMediaUtil(this.f_mediaUtil, l_originalImageFile, jm_getLargeImage_0__h__cItemInterface(this.f_itemInterface), l_fullPath, l_defaultMediaData, this.f_LARGEWIDTH, this.f_LARGEHEIGHT)
+                ELSE
+                    l_smallImageFile := AbFile__s_createAbFile_1__hT(jm_getSmallImage_0__h__cItemInterface(this.f_itemInterface))
+                    jm_createNewFile_0__h__cAbFile(l_smallImageFile)
+                    jm_write_2__hOO__cFileUtil(l_fileUtil, ByteArrayInputStream__new_1__hAB(l_byteArray), l_smallImageFile)
+                    l_mediumImageFile := AbFile__s_createAbFile_1__hT(jm_getMediumImage_0__h__cItemInterface(this.f_itemInterface))
+                    jm_createNewFile_0__h__cAbFile(l_smallImageFile)
+                    jm_write_2__hOO__cFileUtil(l_fileUtil, ByteArrayInputStream__new_1__hAB(l_byteArray), l_mediumImageFile)
+                    l_largeImageFile := AbFile__s_createAbFile_1__hT(jm_getSmallImage_0__h__cItemInterface(this.f_itemInterface))
+                    jm_createNewFile_0__h__cAbFile(l_largeImageFile)
+                    jm_write_2__hOO__cFileUtil(l_fileUtil, ByteArrayInputStream__new_1__hAB(l_byteArray), l_largeImageFile)
+                END
+            END
+        END
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_CATEGORY__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+            l_commonStrings := CommonStrings__s_getInstance_0__h()
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_END__cCommonStrings(l_commonStrings), this, jr_str("saveFiles()"))
+        END
+        RETURN this.f_itemInterface
+    RETURN NIL
+END m_saveFiles_3__pABTO_rO;
+PROCEDURE (this: InventoryUploadMediaUtil) m_setFileNames_1__pT_rV*(l_fileName: Object);
+  VAR
+    l_stringBuffer: Object
+    l_END: Object
+    l_newImageFileName: Object
+BEGIN
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getId_0__h__cItemInterface(this.f_itemInterface))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_EXTENSION_SEP__cAbPathData(AbPathData__s_getInstance_0__h()))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getName_0__h__cMediaData(MediaData__s_getDefault_0__h()))
+        l_END := jm_toString_0__h__cStringMaker(l_stringBuffer)
+        jm_delete_2__hII__cStringMaker(l_stringBuffer, 0, jm_length_0__h__cStringMaker(l_stringBuffer))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, l_fileName)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_SMALL)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, l_END)
+        l_newImageFileName := jm_toString_0__h__cStringMaker(l_stringBuffer)
+        jm_setSmallImage_1__hT__cItemInterface(this.f_itemInterface, l_newImageFileName)
+        jm_delete_2__hII__cStringMaker(l_stringBuffer, 0, jm_length_0__h__cStringMaker(l_stringBuffer))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, l_fileName)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_MEDIUM)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, l_END)
+        l_newImageFileName := jm_toString_0__h__cStringMaker(l_stringBuffer)
+        jm_setMediumImage_1__hT__cItemInterface(this.f_itemInterface, l_newImageFileName)
+        jm_delete_2__hII__cStringMaker(l_stringBuffer, 0, jm_length_0__h__cStringMaker(l_stringBuffer))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, l_fileName)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_LARGE)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, l_END)
+        l_newImageFileName := jm_toString_0__h__cStringMaker(l_stringBuffer)
+        jm_setLargeImage_1__hT__cItemInterface(this.f_itemInterface, l_newImageFileName)
+END m_setFileNames_1__pT_rV;
 

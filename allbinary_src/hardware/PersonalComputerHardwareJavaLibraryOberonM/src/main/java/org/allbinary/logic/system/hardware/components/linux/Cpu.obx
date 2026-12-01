@@ -1,275 +1,242 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.logic.system.hardware.components.linux*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.logic.system.hardware.components.linux
-unit Cpu;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, CpuInterface, HardwareComponentInterface, CommonStrings;
-
-type
-  {AB:TYPES}
-  TCpu = class(TInterfacedObject, ICpuInterface, IHardwareComponentInterface)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    CPUFILE: string;
-    cpuHashMap: TJavaHashMap<TObject, TObject>;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(filePath: string); overload;
-        constructor Create; overload;
-        procedure init(filePath: string); overload;
-        procedure init(lineNumberReader_: TLineNumberReader; filePath: string); overload;
-        function getProcessor: string; virtual;
-        function getVendorId: string; virtual;
-        function getCpuFamily: string; virtual;
-        function getModel: string; virtual;
-        function getModelName: string; virtual;
-        function getStepping: string; virtual;
-        function getCpuSpeed: string; virtual;
-        function getCacheSize: string; virtual;
-        function compareTo(cpuInterface_: ICpuInterface): Boolean; overload; virtual;
-        function compareTo(componentInterface: IHardwareComponentInterface): Boolean; overload; virtual;
-        function toString: string; virtual;
-  end;
-
-implementation
-uses
-  CpuInfo, StdUtil, LogConfigTypeFactory, LogConfigTypes, AbFile, FilePathData, SubDirectory, StringMaker, CommonLabels, CommonSeps, BasicArrayList;
-
-
-{AB:CODE}
-
-procedure TCpu.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  Self.CPUFILE := '/proc/cpuinfo';
-  
-end;
-
-function TCpu.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TCpu.Create(filePath: string);
-begin
-    inherited Create;
-    InitFields;
-        Self.init(filePath);
-end;
-    
-
-constructor TCpu.Create;
-begin
-    inherited Create;
-    InitFields;
-        Self.init(Self.CPUFILE);
-end;
-    
-
-// throws Exception
-procedure TCpu.init(filePath: string);
-var
-  lineNumberReader_: TLineNumberReader;
-begin
-        lineNumberReader_ := nil;
-        try
-            Self.init(lineNumberReader_, filePath);
-        except
-            on e: SysUtils.Exception do begin
-            if TLogConfigTypes.LOGGING.contains(TLogConfigTypeFactory.getInstance().OS) then begin
-                Self.logUtil.put(TStringMaker.Create().append('Cpu Data: ').append(Self.toString()).toString(), TJava.Box(Self), Self.commonStrings.CONSTRUCTOR_, TJava.Box(e));
-            end;
-            raise e;
-            end;
-        end;
-end;
-    
-
-// throws Exception
-procedure TCpu.init(lineNumberReader_: TLineNumberReader; filePath: string);
-var
-  fileReader_: TFileReader;
-  fileVector: TBasicArrayList;
-  file_: TAbFile;
-  nextLine: string;
-  index: Integer;
-  key: string;
-  valueIndex: Integer;
-  value: string;
-begin
-        try
-        begin
-            fileReader_ := TFileReader.Create(filePath);
-            lineNumberReader_ := TLineNumberReader.Create(fileReader_);
-            Self.cpuHashMap := TStdUtil.getInstance().createHashMap();
-            if (lineNumberReader_) = (nil) then begin
-                fileVector := TSubDirectory.getInstance().search(filePath, TAbFile.createAbFile(TFilePathData.getInstance().PATH_START));
-                if TLogConfigTypes.LOGGING.contains(TLogConfigTypeFactory.getInstance().OS) then begin
-                    Self.logUtil.putF(TStringMaker.Create().append('Cpu File BasicArrayList Size: ').appendint(fileVector.size()).toString(), TJava.Box(Self), Self.commonStrings.CONSTRUCTOR_);
-                end;
-                if not (fileVector.isEmpty()) then begin
-                    file_ := TAbFile(TJava.ToObject(fileVector.get(0)));
-                    lineNumberReader_ := TLineNumberReader.Create(TFileReader.Create(file_.getPath()));
-                end;
-            end;
-            if (lineNumberReader_) <> (nil) then begin
-                nextLine := lineNumberReader_.readLine();
-                while (nextLine) <> ('') do begin
-                    index := (Pos(TJava.ToString(':'), nextLine) - 1);
-                    if (index) >= (0) then begin
-                        key := Copy(nextLine, (0) + 1, (index) - (0));
-                        valueIndex := (index) + (1);
-                        value := Copy(nextLine, (valueIndex) + 1, (System.Length(nextLine)) - (valueIndex));
-                        if ((Pos(TJava.ToString(TJava.ToString(TCpuInfo.PROCESSOR)), key) - 1)) >= (0) then begin
-                            Self.cpuHashMap.put(TJava.Box(TCpuInfo.PROCESSOR), TJava.Box(value));
-                        end;
-                        if ((Pos(TJava.ToString(TJava.ToString(TCpuInfo.VENDORID)), key) - 1)) >= (0) then begin
-                            Self.cpuHashMap.put(TJava.Box(TCpuInfo.VENDORID), TJava.Box(value));
-                        end;
-                        if ((Pos(TJava.ToString(TJava.ToString(TCpuInfo.CPUFAMILY)), key) - 1)) >= (0) then begin
-                            Self.cpuHashMap.put(TJava.Box(TCpuInfo.CPUFAMILY), TJava.Box(value));
-                        end;
-                        if ((Pos(TJava.ToString(TJava.ToString(TCpuInfo.MODEL)), key) - 1)) >= (0) then begin
-                            Self.cpuHashMap.put(TJava.Box(TCpuInfo.MODEL), TJava.Box(value));
-                        end;
-                        if ((Pos(TJava.ToString(TJava.ToString(TCpuInfo.MODELNAME)), key) - 1)) >= (0) then begin
-                            Self.cpuHashMap.put(TJava.Box(TCpuInfo.MODELNAME), TJava.Box(value));
-                        end;
-                        if ((Pos(TJava.ToString(TJava.ToString(TCpuInfo.STEPPING)), key) - 1)) >= (0) then begin
-                            Self.cpuHashMap.put(TJava.Box(TCpuInfo.STEPPING), TJava.Box(value));
-                        end;
-                        if ((Pos(TJava.ToString(TJava.ToString(TCpuInfo.CPUMHZ)), key) - 1)) >= (0) then begin
-                            Self.cpuHashMap.put(TJava.Box(TCpuInfo.CPUMHZ), TJava.Box(value));
-                        end;
-                        if ((Pos(TJava.ToString(TJava.ToString(TCpuInfo.CACHESIZE)), key) - 1)) >= (0) then begin
-                            Self.cpuHashMap.put(TJava.Box(TCpuInfo.CACHESIZE), TJava.Box(value));
-                        end;
-                    end;
-                    nextLine := lineNumberReader_.readLine();
-                end;
-            end;
-        end;
-        finally
-            if (lineNumberReader_) <> (nil) then begin
-                lineNumberReader_.close();
-            end;
-        end;
-end;
-    
-
-function TCpu.getProcessor: string;
-begin
-        Exit(TJava.UnboxString(TJava.ToObject(Self.cpuHashMap.get(TJava.Box(TCpuInfo.PROCESSOR)))));
-end;
-    
-
-function TCpu.getVendorId: string;
-begin
-        Exit(TJava.UnboxString(TJava.ToObject(Self.cpuHashMap.get(TJava.Box(TCpuInfo.VENDORID)))));
-end;
-    
-
-function TCpu.getCpuFamily: string;
-begin
-        Exit(TJava.UnboxString(TJava.ToObject(Self.cpuHashMap.get(TJava.Box(TCpuInfo.CPUFAMILY)))));
-end;
-    
-
-function TCpu.getModel: string;
-begin
-        Exit(TJava.UnboxString(TJava.ToObject(Self.cpuHashMap.get(TJava.Box(TCpuInfo.MODEL)))));
-end;
-    
-
-function TCpu.getModelName: string;
-begin
-        Exit(TJava.UnboxString(TJava.ToObject(Self.cpuHashMap.get(TJava.Box(TCpuInfo.MODELNAME)))));
-end;
-    
-
-function TCpu.getStepping: string;
-begin
-        Exit(TJava.UnboxString(TJava.ToObject(Self.cpuHashMap.get(TJava.Box(TCpuInfo.STEPPING)))));
-end;
-    
-
-function TCpu.getCpuSpeed: string;
-begin
-        Exit(TJava.UnboxString(TJava.ToObject(Self.cpuHashMap.get(TJava.Box(TCpuInfo.CPUMHZ)))));
-end;
-    
-
-function TCpu.getCacheSize: string;
-begin
-        Exit(TJava.UnboxString(TJava.ToObject(Self.cpuHashMap.get(TJava.Box(TCpuInfo.CACHESIZE)))));
-end;
-    
-
-function TCpu.compareTo(cpuInterface_: ICpuInterface): Boolean;
-begin
-        Exit(True);
-end;
-    
-
-function TCpu.compareTo(componentInterface: IHardwareComponentInterface): Boolean;
-begin
-        Exit(True);
-end;
-    
-
-function TCpu.toString: string;
-var
-  commonLabels_: TCommonLabels;
-  commonSeps_: TCommonSeps;
-  stringMaker_: TStringMaker;
-begin
-        commonLabels_ := TCommonLabels.getInstance();
-        commonSeps_ := TCommonSeps.getInstance();
-        stringMaker_ := TStringMaker.Create();
-        stringMaker_.append(TJava.ToString(TCpuInfo.PROCESSOR)).append(commonLabels_.COLON_SEP).append(Self.getProcessor());
-        stringMaker_.append(commonSeps_.NEW_LINE);
-        stringMaker_.append(TJava.ToString(TCpuInfo.VENDORID)).append(commonLabels_.COLON_SEP).append(Self.getVendorId());
-        stringMaker_.append(commonSeps_.NEW_LINE);
-        stringMaker_.append(TJava.ToString(TCpuInfo.CPUFAMILY)).append(commonLabels_.COLON_SEP).append(Self.getCpuFamily());
-        stringMaker_.append(commonSeps_.NEW_LINE);
-        stringMaker_.append(TJava.ToString(TCpuInfo.MODEL)).append(commonLabels_.COLON_SEP).append(Self.getModel());
-        stringMaker_.append(commonSeps_.NEW_LINE);
-        stringMaker_.append(TJava.ToString(TCpuInfo.MODELNAME)).append(commonLabels_.COLON_SEP).append(Self.getModelName());
-        stringMaker_.append(commonSeps_.NEW_LINE);
-        stringMaker_.append(TJava.ToString(TCpuInfo.STEPPING)).append(commonLabels_.COLON_SEP).append(Self.getStepping());
-        stringMaker_.append(commonSeps_.NEW_LINE);
-        stringMaker_.append(TJava.ToString(TCpuInfo.CPUMHZ)).append(commonLabels_.COLON_SEP).append(Self.getCpuSpeed());
-        stringMaker_.append(commonSeps_.NEW_LINE);
-        stringMaker_.append(TJava.ToString(TCpuInfo.CACHESIZE)).append(commonLabels_.COLON_SEP).append(Self.getCacheSize());
-        Exit(stringMaker_.toString());
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass Cpu extends Object implements CpuInterface HardwareComponentInterface*)
+TYPE
+  Cpu* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+    f_CPUFILE*: Object
+    f_cpuHashMap*: Object
+  END
+VAR
+  Cpu__sinit: BOOLEAN
+PROCEDURE Cpu__clinit*();
+BEGIN
+    IF Cpu__sinit THEN RETURN END
+    Cpu__sinit := TRUE
+    Object__clinit()
+END Cpu__clinit;
+PROCEDURE Cpu__initFields*(this: Cpu);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+    this.f_CPUFILE := jr_str("/proc/cpuinfo")
+END Cpu__initFields;
+PROCEDURE Cpu__init_1__pT*(this: Cpu; l_filePath: Object);
+BEGIN
+    Object__init_0__h(this)
+    Cpu__initFields(this)
+        Cpu__u_init_1__hT(this, l_filePath)
+END Cpu__init_1__pT;
+PROCEDURE Cpu__new_1__pT*(l_filePath: Object): Object;
+  VAR this: Cpu
+BEGIN
+    Cpu__clinit()
+    NEW(this)
+    Cpu__init_1__pT(this, l_filePath)
+    RETURN this
+END Cpu__new_1__pT;
+PROCEDURE Cpu__init_0__p*(this: Cpu);
+BEGIN
+    Object__init_0__h(this)
+    Cpu__initFields(this)
+        Cpu__u_init_1__hT(this, this.f_CPUFILE)
+END Cpu__init_0__p;
+PROCEDURE Cpu__new_0__p*(): Object;
+  VAR this: Cpu
+BEGIN
+    Cpu__clinit()
+    NEW(this)
+    Cpu__init_0__p(this)
+    RETURN this
+END Cpu__new_0__p;
+PROCEDURE (this: Cpu) m_init_1__pT_rV*(l_filePath: Object);
+  VAR
+    l_lineNumberReader: Object
+    l_e: Object
+    jres_N91113: JAny
+    jexc_N91113: Object
+    jtbrk_N91113: BOOLEAN
+    jtcont_N91113: BOOLEAN
+  PROCEDURE jtry_N91113();
+  BEGIN
+            Cpu__u_init_2__hOT(this, l_lineNumberReader, l_filePath)
+  END jtry_N91113;
+BEGIN
+        l_lineNumberReader := NIL
+        jtbrk_N91113 := FALSE; jtcont_N91113 := FALSE
+        PCALL(jres_N91113, jtry_N91113)
+        IF jres_N91113 # NIL THEN
+            jexc_N91113 := jr_excObj(jres_N91113)
+            IF jisa_Exception(jexc_N91113) THEN
+                l_e := jexc_N91113
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_OS__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jr_str("Cpu Data: ")), Cpu__u_toString_0__h(this))), this, jgetf_CONSTRUCTOR__cCommonStrings(this.f_commonStrings), l_e)
+            END
+            jr_throw(l_e)
+            ELSE
+                RAISE(jres_N91113)
+            END
+        END
+END m_init_1__pT_rV;
+PROCEDURE (this: Cpu) m_init_2__pOT_rV*(l_lineNumberReader: Object; l_filePath: Object);
+  VAR
+    l_fileReader: Object
+    l_fileVector: Object
+    l_file: Object
+    l_nextLine: Object
+    l_index: INT32
+    l_key: Object
+    l_valueIndex: INT32
+    l_value: Object
+    jres_N91432: JAny
+    jexc_N91432: Object
+    jtbrk_N91432: BOOLEAN
+    jtcont_N91432: BOOLEAN
+  PROCEDURE jtry_N91432();
+  BEGIN
+            l_fileReader := FileReader__new_1__hT(l_filePath)
+            l_lineNumberReader := LineNumberReader__new_1__hO(l_fileReader)
+            this.f_cpuHashMap := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+            IF (l_lineNumberReader = NIL) THEN
+                l_fileVector := jm_search_2__hTO__cSubDirectory(SubDirectory__s_getInstance_0__h(), l_filePath, AbFile__s_createAbFile_1__hT(jgetf_PATH_START__cFilePathData(FilePathData__s_getInstance_0__h())))
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_OS__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jr_str("Cpu File BasicArrayList Size: ")), jm_size_0__h__cBasicArrayList(l_fileVector))), this, jgetf_CONSTRUCTOR__cCommonStrings(this.f_commonStrings))
+                END
+                IF (~jm_isEmpty_0__h__cBasicArrayList(l_fileVector)) THEN
+                    l_file := jcast_AbFile(jm_get_1__hI__cBasicArrayList(l_fileVector, 0))
+                    l_lineNumberReader := LineNumberReader__new_1__hO(FileReader__new_1__hT(jm_getPath_0__h__cAbFile(l_file)))
+                END
+            END
+            IF (l_lineNumberReader # NIL) THEN
+                l_nextLine := jm_readLine_0__h__cLineNumberReader(l_lineNumberReader)
+                WHILE (l_nextLine # NIL) DO
+                    l_index := jm_indexOf_1__hC__cString(l_nextLine, 58)
+                    IF (l_index >= 0) THEN
+                        l_key := jm_substring_2__hII__cString(l_nextLine, 0, l_index)
+                        l_valueIndex := (l_index + 1)
+                        l_value := jm_substring_2__hII__cString(l_nextLine, l_valueIndex, jm_length_0__h__cString(l_nextLine))
+                        IF (jm_indexOf_1__hT__cString(l_key, jm_toString_0__h__cCpuInfo(CpuInfo__sget_PROCESSOR())) >= 0) THEN
+                            jm_put_2__hOT__cHashMap(this.f_cpuHashMap, CpuInfo__sget_PROCESSOR(), l_value)
+                        END
+                        IF (jm_indexOf_1__hT__cString(l_key, jm_toString_0__h__cCpuInfo(CpuInfo__sget_VENDORID())) >= 0) THEN
+                            jm_put_2__hOT__cHashMap(this.f_cpuHashMap, CpuInfo__sget_VENDORID(), l_value)
+                        END
+                        IF (jm_indexOf_1__hT__cString(l_key, jm_toString_0__h__cCpuInfo(CpuInfo__sget_CPUFAMILY())) >= 0) THEN
+                            jm_put_2__hOT__cHashMap(this.f_cpuHashMap, CpuInfo__sget_CPUFAMILY(), l_value)
+                        END
+                        IF (jm_indexOf_1__hT__cString(l_key, jm_toString_0__h__cCpuInfo(CpuInfo__sget_MODEL())) >= 0) THEN
+                            jm_put_2__hOT__cHashMap(this.f_cpuHashMap, CpuInfo__sget_MODEL(), l_value)
+                        END
+                        IF (jm_indexOf_1__hT__cString(l_key, jm_toString_0__h__cCpuInfo(CpuInfo__sget_MODELNAME())) >= 0) THEN
+                            jm_put_2__hOT__cHashMap(this.f_cpuHashMap, CpuInfo__sget_MODELNAME(), l_value)
+                        END
+                        IF (jm_indexOf_1__hT__cString(l_key, jm_toString_0__h__cCpuInfo(CpuInfo__sget_STEPPING())) >= 0) THEN
+                            jm_put_2__hOT__cHashMap(this.f_cpuHashMap, CpuInfo__sget_STEPPING(), l_value)
+                        END
+                        IF (jm_indexOf_1__hT__cString(l_key, jm_toString_0__h__cCpuInfo(CpuInfo__sget_CPUMHZ())) >= 0) THEN
+                            jm_put_2__hOT__cHashMap(this.f_cpuHashMap, CpuInfo__sget_CPUMHZ(), l_value)
+                        END
+                        IF (jm_indexOf_1__hT__cString(l_key, jm_toString_0__h__cCpuInfo(CpuInfo__sget_CACHESIZE())) >= 0) THEN
+                            jm_put_2__hOT__cHashMap(this.f_cpuHashMap, CpuInfo__sget_CACHESIZE(), l_value)
+                        END
+                    END
+                    l_nextLine := jm_readLine_0__h__cLineNumberReader(l_lineNumberReader)
+                END
+            END
+  END jtry_N91432;
+BEGIN
+        jtbrk_N91432 := FALSE; jtcont_N91432 := FALSE
+        PCALL(jres_N91432, jtry_N91432)
+        IF jres_N91432 # NIL THEN
+            jexc_N91432 := jr_excObj(jres_N91432)
+            IF TRUE THEN
+            IF (l_lineNumberReader # NIL) THEN
+                jm_close_0__h__cLineNumberReader(l_lineNumberReader)
+            END
+                RAISE(jres_N91432)
+            END
+        END
+            IF (l_lineNumberReader # NIL) THEN
+                jm_close_0__h__cLineNumberReader(l_lineNumberReader)
+            END
+END m_init_2__pOT_rV;
+PROCEDURE (this: Cpu) m_getProcessor_0__p_rT*(): Object;
+BEGIN
+        RETURN jcast_String(jm_get_1__hO__cHashMap(this.f_cpuHashMap, CpuInfo__sget_PROCESSOR()))
+    RETURN NIL
+END m_getProcessor_0__p_rT;
+PROCEDURE (this: Cpu) m_getVendorId_0__p_rT*(): Object;
+BEGIN
+        RETURN jcast_String(jm_get_1__hO__cHashMap(this.f_cpuHashMap, CpuInfo__sget_VENDORID()))
+    RETURN NIL
+END m_getVendorId_0__p_rT;
+PROCEDURE (this: Cpu) m_getCpuFamily_0__p_rT*(): Object;
+BEGIN
+        RETURN jcast_String(jm_get_1__hO__cHashMap(this.f_cpuHashMap, CpuInfo__sget_CPUFAMILY()))
+    RETURN NIL
+END m_getCpuFamily_0__p_rT;
+PROCEDURE (this: Cpu) m_getModel_0__p_rT*(): Object;
+BEGIN
+        RETURN jcast_String(jm_get_1__hO__cHashMap(this.f_cpuHashMap, CpuInfo__sget_MODEL()))
+    RETURN NIL
+END m_getModel_0__p_rT;
+PROCEDURE (this: Cpu) m_getModelName_0__p_rT*(): Object;
+BEGIN
+        RETURN jcast_String(jm_get_1__hO__cHashMap(this.f_cpuHashMap, CpuInfo__sget_MODELNAME()))
+    RETURN NIL
+END m_getModelName_0__p_rT;
+PROCEDURE (this: Cpu) m_getStepping_0__p_rT*(): Object;
+BEGIN
+        RETURN jcast_String(jm_get_1__hO__cHashMap(this.f_cpuHashMap, CpuInfo__sget_STEPPING()))
+    RETURN NIL
+END m_getStepping_0__p_rT;
+PROCEDURE (this: Cpu) m_getCpuSpeed_0__p_rT*(): Object;
+BEGIN
+        RETURN jcast_String(jm_get_1__hO__cHashMap(this.f_cpuHashMap, CpuInfo__sget_CPUMHZ()))
+    RETURN NIL
+END m_getCpuSpeed_0__p_rT;
+PROCEDURE (this: Cpu) m_getCacheSize_0__p_rT*(): Object;
+BEGIN
+        RETURN jcast_String(jm_get_1__hO__cHashMap(this.f_cpuHashMap, CpuInfo__sget_CACHESIZE()))
+    RETURN NIL
+END m_getCacheSize_0__p_rT;
+PROCEDURE (this: Cpu) m_compareTo_1__pO_rZ*(l_cpuInterface: Object): BOOLEAN;
+BEGIN
+        RETURN TRUE
+    RETURN FALSE
+END m_compareTo_1__pO_rZ;
+PROCEDURE (this: Cpu) m_compareTo_1__pO_rZ*(l_componentInterface: Object): BOOLEAN;
+BEGIN
+        RETURN TRUE
+    RETURN FALSE
+END m_compareTo_1__pO_rZ;
+PROCEDURE (this: Cpu) m_toString_0__p_rT*(): Object;
+  VAR
+    l_commonLabels: Object
+    l_commonSeps: Object
+    l_stringMaker: Object
+BEGIN
+        l_commonLabels := CommonLabels__s_getInstance_0__h()
+        l_commonSeps := CommonSeps__s_getInstance_0__h()
+        l_stringMaker := StringMaker__new_0__h()
+        jm_append_1__hO__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(l_stringMaker, jm_toString_0__h__cCpuInfo(CpuInfo__sget_PROCESSOR())), jgetf_COLON_SEP__cCommonLabels(l_commonLabels)), Cpu__u_getProcessor_0__h(this))
+        jm_append_1__hT__cStringMaker(l_stringMaker, jgetf_NEW_LINE__cCommonSeps(l_commonSeps))
+        jm_append_1__hO__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(l_stringMaker, jm_toString_0__h__cCpuInfo(CpuInfo__sget_VENDORID())), jgetf_COLON_SEP__cCommonLabels(l_commonLabels)), Cpu__u_getVendorId_0__h(this))
+        jm_append_1__hT__cStringMaker(l_stringMaker, jgetf_NEW_LINE__cCommonSeps(l_commonSeps))
+        jm_append_1__hO__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(l_stringMaker, jm_toString_0__h__cCpuInfo(CpuInfo__sget_CPUFAMILY())), jgetf_COLON_SEP__cCommonLabels(l_commonLabels)), Cpu__u_getCpuFamily_0__h(this))
+        jm_append_1__hT__cStringMaker(l_stringMaker, jgetf_NEW_LINE__cCommonSeps(l_commonSeps))
+        jm_append_1__hO__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(l_stringMaker, jm_toString_0__h__cCpuInfo(CpuInfo__sget_MODEL())), jgetf_COLON_SEP__cCommonLabels(l_commonLabels)), Cpu__u_getModel_0__h(this))
+        jm_append_1__hT__cStringMaker(l_stringMaker, jgetf_NEW_LINE__cCommonSeps(l_commonSeps))
+        jm_append_1__hO__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(l_stringMaker, jm_toString_0__h__cCpuInfo(CpuInfo__sget_MODELNAME())), jgetf_COLON_SEP__cCommonLabels(l_commonLabels)), Cpu__u_getModelName_0__h(this))
+        jm_append_1__hT__cStringMaker(l_stringMaker, jgetf_NEW_LINE__cCommonSeps(l_commonSeps))
+        jm_append_1__hO__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(l_stringMaker, jm_toString_0__h__cCpuInfo(CpuInfo__sget_STEPPING())), jgetf_COLON_SEP__cCommonLabels(l_commonLabels)), Cpu__u_getStepping_0__h(this))
+        jm_append_1__hT__cStringMaker(l_stringMaker, jgetf_NEW_LINE__cCommonSeps(l_commonSeps))
+        jm_append_1__hO__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(l_stringMaker, jm_toString_0__h__cCpuInfo(CpuInfo__sget_CPUMHZ())), jgetf_COLON_SEP__cCommonLabels(l_commonLabels)), Cpu__u_getCpuSpeed_0__h(this))
+        jm_append_1__hT__cStringMaker(l_stringMaker, jgetf_NEW_LINE__cCommonSeps(l_commonSeps))
+        jm_append_1__hO__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(l_stringMaker, jm_toString_0__h__cCpuInfo(CpuInfo__sget_CACHESIZE())), jgetf_COLON_SEP__cCommonLabels(l_commonLabels)), Cpu__u_getCacheSize_0__h(this))
+        RETURN jm_toString_0__h__cStringMaker(l_stringMaker)
+    RETURN NIL
+END m_toString_0__p_rT;
 

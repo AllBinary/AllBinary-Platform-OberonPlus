@@ -1,207 +1,176 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.input*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.input
-unit PreGameSelectionGameInputProcessor;
+(*jclass PreGameSelectionGameInputProcessor extends Processor implements GameInputProcessorInterface PlayerGameInputCompositeInterface*)
+TYPE
+  PreGameSelectionGameInputProcessor* = POINTER TO RECORD (Processor)
+    f_logUtil*: Object
+    f_gameCanvas*: Object
+    f_preGameSelectorPaintable*: Object
+    f_inputTimeHelper*: Object
+    f_nextGameState*: Object
+    f_playerGameInput*: Object
+    f_lockedIndex*: INT32
+    f_abRunnable*: Object
+  END
+VAR
+  PreGameSelectionGameInputProcessor__sinit: BOOLEAN
+PROCEDURE PreGameSelectionGameInputProcessor__clinit*();
+BEGIN
+    IF PreGameSelectionGameInputProcessor__sinit THEN RETURN END
+    PreGameSelectionGameInputProcessor__sinit := TRUE
+    Processor__clinit()
+END PreGameSelectionGameInputProcessor__clinit;
+PROCEDURE PreGameSelectionGameInputProcessor__initFields*(this: PreGameSelectionGameInputProcessor);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_inputTimeHelper := TimeDelayHelper__new_1__hI(650)
+    this.f_abRunnable := PreGameSelectionRunnable__new_2__hOO(this, this)
+END PreGameSelectionGameInputProcessor__initFields;
+PROCEDURE PreGameSelectionGameInputProcessor__init_4__pOOOI*(this: PreGameSelectionGameInputProcessor; l_gameCanvas: Object; l_preGameSelectorPaintable: Object; l_nextGameState: Object; l_lockedIndex: INT32);
+BEGIN
+    Processor__init_0__h(this)
+    PreGameSelectionGameInputProcessor__initFields(this)
+        this.f_gameCanvas := l_gameCanvas
+        this.f_preGameSelectorPaintable := l_preGameSelectorPaintable
+        this.f_nextGameState := l_nextGameState
+        this.f_playerGameInput := GameInputProcessorComposite__new_2__hTO(jr_str("Pre Game Selection"), this)
+        this.f_lockedIndex := l_lockedIndex
+END PreGameSelectionGameInputProcessor__init_4__pOOOI;
+PROCEDURE PreGameSelectionGameInputProcessor__new_4__pOOOI*(l_gameCanvas: Object; l_preGameSelectorPaintable: Object; l_nextGameState: Object; l_lockedIndex: INT32): Object;
+  VAR this: PreGameSelectionGameInputProcessor
+BEGIN
+    PreGameSelectionGameInputProcessor__clinit()
+    NEW(this)
+    PreGameSelectionGameInputProcessor__init_4__pOOOI(this, l_gameCanvas, l_preGameSelectorPaintable, l_nextGameState, l_lockedIndex)
+    RETURN this
+END PreGameSelectionGameInputProcessor__new_4__pOOOI;
+PROCEDURE (this: PreGameSelectionGameInputProcessor) m_process_0__p_rV*();
+BEGIN
+        jm_update_0__h__cPlayerGameInput(PreGameSelectionGameInputProcessor__u_getPlayerGameInput_0__h(this))
+END m_process_0__p_rV;
+PROCEDURE (this: PreGameSelectionGameInputProcessor) m_onInput_1__pO_rV*(l_list: Object);
+  VAR
+    l_size: INT32
+    l_anyType: Object
+    l_key: INT32
+    l_selectedIndex: INT32
+    l_index: INT32
+BEGIN
+        l_size := jm_size_0__h__cBasicArrayList(l_list)
+        l_index := 0
+        LOOP
+            IF ~((l_index < l_size)) THEN EXIT END
+            l_anyType := jm_get_1__hI__cBasicArrayList(l_list, l_index)
+            l_key := GameKeyEventUtil__s_getKey_1__hO(l_anyType)
+            IF ((((l_key = Canvas__sget_LEFT()) OR (l_key = Canvas__sget_RIGHT())) OR (l_key = Canvas__sget_UP())) OR (l_key = Canvas__sget_DOWN())) THEN
+                IF jm_isTimeTNT_0__h__cTimeDelayHelper(this.f_inputTimeHelper) THEN
+                    jm_add_1__hO__cPlayerQueue(SecondaryPlayerQueueFactory__s_getInstance_0__h(), SelectSound__s_getInstance_0__h())
+                    jm_processInputKey_1__hI__cPreGameScrollSelectionForm(jm_getPreGameSelectionForm_0__h__cPreGameSelectorPaintable(PreGameSelectionGameInputProcessor__u_getPreGameSelectorPaintable_0__h(this)), l_key)
+                    EXIT
+                END
+            ELSIF (l_key = Canvas__sget_KEY_NUM0()) THEN
+                l_selectedIndex := jm_getSelectedIndex_0__h__cPreGameScrollSelectionForm(jm_getPreGameSelectionForm_0__h__cPreGameSelectorPaintable(this.f_preGameSelectorPaintable))
+                IF ((l_selectedIndex < this.f_lockedIndex) OR (~jm_isLocked_0__h__cLockedUtil(LockedUtil__s_getInstance_0__h()))) THEN
+                    IF (~jm_isRunning_0__h__cABRunnable(PreGameSelectionGameInputProcessor__uget_abRunnable(this))) THEN
+                        jm_setRunning_1__hZ__cABRunnable(PreGameSelectionGameInputProcessor__uget_abRunnable(this), TRUE)
+                        jm_processThread_1__hO__cThreadObjectUtil(ThreadObjectUtil__s_getInstance_0__h(), PreGameSelectionGameInputProcessor__uget_abRunnable(this))
+                    END
+                    EXIT
+                ELSE
+                    jm_fire_0__h__cLockedFeatureNotificationUtil(LockedFeatureNotificationUtil__s_getInstance_0__h())
+                END
+            END
+            l_index := l_index + 1
+        END
+        jm_clear_0__h__cBasicArrayList(l_list)
+END m_onInput_1__pO_rV;
+PROCEDURE (this: PreGameSelectionGameInputProcessor) m_getPreGameSelectorPaintable_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_preGameSelectorPaintable
+    RETURN NIL
+END m_getPreGameSelectorPaintable_0__p_rO;
+PROCEDURE (this: PreGameSelectionGameInputProcessor) m_processInput_1__pO_rV*(l_layerManager: Object);
+BEGIN
+END m_processInput_1__pO_rV;
+PROCEDURE (this: PreGameSelectionGameInputProcessor) m_initInputProcessors_0__p_rV*();
+BEGIN
+END m_initInputProcessors_0__p_rV;
+PROCEDURE (this: PreGameSelectionGameInputProcessor) m_getName_0__p_rT*(): Object;
+BEGIN
+        RETURN PreGameSelectionGameInputProcessor__u_toString_0__h(this)
+    RETURN NIL
+END m_getName_0__p_rT;
+PROCEDURE (this: PreGameSelectionGameInputProcessor) m_getPlayerGameInput_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_playerGameInput
+    RETURN NIL
+END m_getPlayerGameInput_0__p_rO;
 
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicArrayList, Processor, AllBinaryGameCanvas, PreGameSelectorPaintable, GameState, AllBinaryLayerManager, LogUtil, ABRunnable, TimeDelayHelper, PlayerGameInput, GameInputProcessorInterface, PlayerGameInputCompositeInterface, GameInputInterface, NamedInterface;
-
-type
-  {AB:TYPES}
-  TPreGameSelectionRunnable = class(TABRunnable)
-  public
-    inputProcessor: TPreGameSelectionGameInputProcessor;
-    procedure InitFields;
-        constructor Create(inputProcessor: TPreGameSelectionGameInputProcessor);
-        procedure run; override;
-  end;
-  TPreGameSelectionGameInputProcessor = class(TProcessor, IGameInputProcessorInterface, IPlayerGameInputCompositeInterface, IGameInputInterface, INamedInterface)
-  public
-    logUtil: TLogUtil;
-    gameCanvas: TAllBinaryGameCanvas;
-    preGameSelectorPaintable: TPreGameSelectorPaintable;
-    inputTimeHelper: TTimeDelayHelper;
-    nextGameState: TGameState;
-    playerGameInput: TPlayerGameInput;
-    lockedIndex: Integer;
-    abRunnable: TABRunnable;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(gameCanvas: TAllBinaryGameCanvas; preGameSelectorPaintable_: TPreGameSelectorPaintable; nextGameState: TGameState; lockedIndex: Integer);
-        procedure process; virtual;
-        procedure onInput(list: TBasicArrayList); virtual;
-        function getPreGameSelectorPaintable: TPreGameSelectorPaintable; virtual;
-        procedure processInput(layerManager: TAllBinaryLayerManager); virtual;
-        procedure initInputProcessors; virtual;
-        function getName: string; virtual;
-        function getPlayerGameInput: TPlayerGameInput; virtual;
-  end;
-
-implementation
-uses
-  GameInputProcessorComposite, Canvas, LockedFeatureNotificationUtil, LockedUtil, GameKeyEventHandler, GameKeyEventUtil, CommonStrings, SecondaryPlayerQueueFactory, SelectSound, ThreadObjectUtil;
-
-
-{AB:CODE}
-
-procedure TPreGameSelectionRunnable.InitFields;
-begin
-  
-end;
-    
-
-    constructor TPreGameSelectionRunnable.Create(inputProcessor: TPreGameSelectionGameInputProcessor);
-begin
-        inherited Create;
-        InitFields;
-            Self.inputProcessor := inputProcessor;
-end;
-    
-
-    procedure TPreGameSelectionRunnable.run;
-var
-  logUtil_: TLogUtil;
-  commonStrings_: TCommonStrings;
-begin
-            try
-                Self.setRunning(True);
-                TSecondaryPlayerQueueFactory.getInstance().add(TSelectSound.getInstance());
-                Self.inputProcessor.gameCanvas.setGameState(Self.inputProcessor.nextGameState);
-                TGameKeyEventHandler.getInstance().removeListener(Self.inputProcessor.getPlayerGameInput());
-                Self.setRunning(False);
-            except
-                on e: SysUtils.Exception do begin
-                Self.setRunning(False);
-                logUtil_ := TLogUtil.getInstance();
-                commonStrings_ := TCommonStrings.getInstance();
-                logUtil_.put(commonStrings_.EXCEPTION, TJava.Box(Self), commonStrings_.RUN, TJava.Box(e));
-                end;
-            end;
-end;
-
-procedure TPreGameSelectionGameInputProcessor.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  
-  
-  Self.inputTimeHelper := TTimeDelayHelper.Create(650);
-  
-  
-  
-  Self.abRunnable := TPreGameSelectionRunnable.Create(Self);
-end;
-
-function TPreGameSelectionGameInputProcessor.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TPreGameSelectionGameInputProcessor.Create(gameCanvas: TAllBinaryGameCanvas; preGameSelectorPaintable_: TPreGameSelectorPaintable; nextGameState: TGameState; lockedIndex: Integer);
-begin
-    inherited Create;
-    InitFields;
-        Self.gameCanvas := gameCanvas;
-        Self.preGameSelectorPaintable := preGameSelectorPaintable_;
-        Self.nextGameState := nextGameState;
-        Self.playerGameInput := TGameInputProcessorComposite.Create('Pre Game Selection', Self);
-        Self.lockedIndex := lockedIndex;
-end;
-    
-
-// throws Exception
-procedure TPreGameSelectionGameInputProcessor.process;
-begin
-        Self.getPlayerGameInput().update();
-end;
-    
-
-// throws Exception
-procedure TPreGameSelectionGameInputProcessor.onInput(list: TBasicArrayList);
-var
-  size: Integer;
-  anyType: TObject;
-  key: Integer;
-  selectedIndex: Integer;
-  index: Integer;
-begin
-        size := list.size();
-        for index := 0 to size - 1 do begin
-            anyType := TJava.Box(list.get(index));
-            key := TGameKeyEventUtil.getKey(TJava.Box(anyType));
-            if ((((key) = (TCanvas.LEFT)) or ((key) = (TCanvas.RIGHT))) or ((key) = (TCanvas.UP))) or ((key) = (TCanvas.DOWN)) then begin
-                if Self.inputTimeHelper.isTimeTNT() then begin
-                    TSecondaryPlayerQueueFactory.getInstance().add(TSelectSound.getInstance());
-                    Self.getPreGameSelectorPaintable().getPreGameSelectionForm().processInputKey(key);
-                    Break;
-                end;
-            end else if (key) = (TCanvas.KEY_NUM0) then begin
-                selectedIndex := Self.preGameSelectorPaintable.getPreGameSelectionForm().getSelectedIndex();
-                if ((selectedIndex) < (Self.lockedIndex)) or (not (TLockedUtil.getInstance().isLocked())) then begin
-                    if not (Self.abRunnable.isRunning()) then begin
-                        Self.abRunnable.setRunning(True);
-                        TThreadObjectUtil.getInstance().processThread(Self.abRunnable);
-                    end;
-                    Break;
-                end else begin
-                    TLockedFeatureNotificationUtil.getInstance().fire();
-                end;
-            end;
-        end;
-        list.clear();
-end;
-    
-
-function TPreGameSelectionGameInputProcessor.getPreGameSelectorPaintable: TPreGameSelectorPaintable;
-begin
-        Exit(Self.preGameSelectorPaintable);
-end;
-    
-
-// throws Exception
-procedure TPreGameSelectionGameInputProcessor.processInput(layerManager: TAllBinaryLayerManager);
-begin
-end;
-    
-
-procedure TPreGameSelectionGameInputProcessor.initInputProcessors;
-begin
-end;
-    
-
-function TPreGameSelectionGameInputProcessor.getName: string;
-begin
-        Exit(Self.toString());
-end;
-    
-
-function TPreGameSelectionGameInputProcessor.getPlayerGameInput: TPlayerGameInput;
-begin
-        Exit(Self.playerGameInput);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass PreGameSelectionRunnable extends ABRunnable*)
+(*jouter PreGameSelectionRunnable PreGameSelectionGameInputProcessor inner*)
+TYPE
+  PreGameSelectionRunnable* = POINTER TO RECORD (ABRunnable)
+    f_jouter_PreGameSelectionRunnable*: Object
+    f_inputProcessor*: Object
+  END
+VAR
+  PreGameSelectionRunnable__sinit: BOOLEAN
+PROCEDURE PreGameSelectionRunnable__clinit*();
+BEGIN
+    IF PreGameSelectionRunnable__sinit THEN RETURN END
+    PreGameSelectionRunnable__sinit := TRUE
+    ABRunnable__clinit()
+END PreGameSelectionRunnable__clinit;
+PROCEDURE PreGameSelectionRunnable__initFields*(this: PreGameSelectionRunnable);
+BEGIN
+END PreGameSelectionRunnable__initFields;
+PROCEDURE PreGameSelectionRunnable__init_2__pOO*(this: PreGameSelectionRunnable; l_jouter: Object; l_inputProcessor: Object);
+BEGIN
+    this.f_jouter_PreGameSelectionRunnable := l_jouter
+    ABRunnable__init_0__h(this)
+    PreGameSelectionRunnable__initFields(this)
+            this.f_inputProcessor := l_inputProcessor
+END PreGameSelectionRunnable__init_2__pOO;
+PROCEDURE PreGameSelectionRunnable__new_2__pOO*(l_jouter: Object; l_inputProcessor: Object): Object;
+  VAR this: PreGameSelectionRunnable
+BEGIN
+    PreGameSelectionRunnable__clinit()
+    NEW(this)
+    PreGameSelectionRunnable__init_2__pOO(this, l_jouter, l_inputProcessor)
+    RETURN this
+END PreGameSelectionRunnable__new_2__pOO;
+PROCEDURE (this: PreGameSelectionRunnable) m_run_0__p_rV*();
+  VAR
+    l_logUtil: Object
+    l_commonStrings: Object
+    l_e: Object
+    jres_N85710: JAny
+    jexc_N85710: Object
+    jtbrk_N85710: BOOLEAN
+    jtcont_N85710: BOOLEAN
+  PROCEDURE jtry_N85710();
+  BEGIN
+                PreGameSelectionRunnable__u_setRunning_1__hZ(this, TRUE)
+                jm_add_1__hO__cPlayerQueue(SecondaryPlayerQueueFactory__s_getInstance_0__h(), SelectSound__s_getInstance_0__h())
+                jm_setGameState_1__hO__cAllBinaryGameCanvas(jgetf_gameCanvas__cPreGameSelectionGameInputProcessor(this.f_inputProcessor), jgetf_nextGameState__cPreGameSelectionGameInputProcessor(this.f_inputProcessor))
+                jm_removeListener_1__hO__cGameKeyEventHandler(GameKeyEventHandler__s_getInstance_0__h(), jm_getPlayerGameInput_0__h__cPreGameSelectionGameInputProcessor(this.f_inputProcessor))
+                PreGameSelectionRunnable__u_setRunning_1__hZ(this, FALSE)
+  END jtry_N85710;
+BEGIN
+            jtbrk_N85710 := FALSE; jtcont_N85710 := FALSE
+            PCALL(jres_N85710, jtry_N85710)
+            IF jres_N85710 # NIL THEN
+                jexc_N85710 := jr_excObj(jres_N85710)
+                IF jisa_Exception(jexc_N85710) THEN
+                    l_e := jexc_N85710
+                PreGameSelectionRunnable__u_setRunning_1__hZ(this, FALSE)
+                l_logUtil := LogUtil__s_getInstance_0__h()
+                l_commonStrings := CommonStrings__s_getInstance_0__h()
+                jm_put_4__hTOTU__cLogUtil(l_logUtil, jgetf_EXCEPTION__cCommonStrings(l_commonStrings), this, jgetf_RUN__cCommonStrings(l_commonStrings), l_e)
+                ELSE
+                    RAISE(jres_N85710)
+                END
+            END
+END m_run_0__p_rV;
 

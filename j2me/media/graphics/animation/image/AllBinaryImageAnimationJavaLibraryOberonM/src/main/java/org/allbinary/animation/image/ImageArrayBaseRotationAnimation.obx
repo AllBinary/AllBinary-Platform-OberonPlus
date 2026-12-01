@@ -1,205 +1,149 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.animation.image*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.animation.image
-unit ImageArrayBaseRotationAnimation;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Graphics, Image, AnimationBehavior, RotationAnimation, AngleInfo, ImageModifierUtil;
-
-type
-  {AB:TYPES}
-  TImageArrayBaseRotationAnimation = class(TRotationAnimation)
-  public
-    imageModifierUtil: TImageModifierUtil;
-    originalImageArray: TArray<TImage>;
-    imageArray: TArray<TImage>;
-    currentImage: TImage;
-    totalFrames: Integer;
-    anchor: Integer;
-    procedure InitFields;
-        constructor Create(originalImageArray: TArray<TImage>; angleInfo_: TAngleInfo; animationBehavior_: TAnimationBehavior);
-        function getAnimationSize: Integer; override;
-        procedure setAlpha(alpha: Integer); override;
-        procedure nextRotation; override;
-        procedure previousRotation; override;
-        procedure setFrame(index2: Integer); override;
-        procedure setSequence(sequence: TArray<Integer>); override;
-        function getSequence: TArray<Integer>; override;
-        procedure setImageArray(imageArray: TArray<TImage>); virtual;
-        procedure paintXY(graphics_: TGraphics; x: Integer; y: Integer); override;
-        procedure close; virtual;
-        procedure finalize; virtual;
-  end;
-
-implementation
-uses
-  NullImage, DisposalUtil, Anchor, PrimitiveIntUtil, CircularIndexUtil;
-
-
-{AB:CODE}
-
-procedure TImageArrayBaseRotationAnimation.InitFields;
-begin
-  Self.imageModifierUtil := TImageModifierUtil.getInstanceOrCreate();
-  
-  Self.imageArray := TNullImage.NULL_IMAGE_ARRAY;
-  
-  
-  Self.anchor := TAnchor.TOP_LEFT;
-end;
-    
-
-constructor TImageArrayBaseRotationAnimation.Create(originalImageArray: TArray<TImage>; angleInfo_: TAngleInfo; animationBehavior_: TAnimationBehavior);
-begin
-        inherited Create(angleInfo_, TCircularIndexUtil.createInstance(TJava.Divide(360, angleInfo_.getAngleIncrementInfo().getAngleIncrement())), animationBehavior_);
-        InitFields;
-        Self.originalImageArray := originalImageArray;
-        Self.setImageArray(Self.imageModifierUtil.getImageArray(originalImageArray));
-        Self.currentImage := Self.imageArray[Self.circularIndexUtil.getIndex()];
-end;
-    
-
-// throws Exception
-function TImageArrayBaseRotationAnimation.getAnimationSize: Integer;
-begin
-        Exit(Self.getSize());
-end;
-    
-
-procedure TImageArrayBaseRotationAnimation.setAlpha(alpha: Integer);
-var
-  index: Integer;
-begin
-        if (Self.alphaP) <> (alpha) then begin
-            inherited setAlpha(alpha);
-            Self.imageModifierUtil.reset();
-            index := Self.circularIndexUtil.getIndex();
-            Self.imageModifierUtil.setAlpha(Self.originalImageArray[index], Self.imageArray[index], index, Self.alphaP);
-        end;
-end;
-    
-
-procedure TImageArrayBaseRotationAnimation.nextRotation;
-var
-  index: Integer;
-begin
-        inherited nextRotation();
-        index := Self.circularIndexUtil.getIndex();
-        Self.imageModifierUtil.setAlpha(Self.originalImageArray[index], Self.imageArray[index], index, Self.alphaP);
-        Self.currentImage := Self.imageArray[index];
-end;
-    
-
-procedure TImageArrayBaseRotationAnimation.previousRotation;
-var
-  index: Integer;
-begin
-        inherited previousRotation();
-        index := Self.circularIndexUtil.getIndex();
-        Self.imageModifierUtil.setAlpha(Self.originalImageArray[index], Self.imageArray[index], index, Self.alphaP);
-        Self.currentImage := Self.imageArray[index];
-end;
-    
-
-procedure TImageArrayBaseRotationAnimation.setFrame(index2: Integer);
-var
-  index: Integer;
-begin
-        inherited setFrame(index2);
-        index := Self.circularIndexUtil.getIndex();
-        Self.imageModifierUtil.setAlpha(Self.originalImageArray[index], Self.imageArray[index], index, Self.alphaP);
-        Self.currentImage := Self.imageArray[index];
-end;
-    
-
-procedure TImageArrayBaseRotationAnimation.setSequence(sequence: TArray<Integer>);
-begin
-end;
-    
-
-function TImageArrayBaseRotationAnimation.getSequence: TArray<Integer>;
-begin
-        Exit(TPrimitiveIntUtil.getArrayInstance());
-end;
-    
-
-procedure TImageArrayBaseRotationAnimation.setImageArray(imageArray: TArray<TImage>);
-begin
-        Self.imageArray := imageArray;
-        Self.totalFrames := System.Length(imageArray);
-        Self.circularIndexUtil := TCircularIndexUtil.createInstance(Self.totalFrames);
-end;
-    
-
-procedure TImageArrayBaseRotationAnimation.paintXY(graphics_: TGraphics; x: Integer; y: Integer);
-begin
-        graphics_.drawImage(Self.currentImage, x, y, Self.anchor);
-end;
-    
-
-// throws Exception
-procedure TImageArrayBaseRotationAnimation.close;
-var
-  disposalUtil_: TDisposalUtil;
-  size2: Integer;
-  index: Integer;
-  size: Integer;
-begin
-        disposalUtil_ := TDisposalUtil.getInstance();
-        size2 := System.Length(Self.imageArray);
-        for index := 0 to size2 - 1 do begin
-            disposalUtil_.disposeImage(Self.imageArray[index]);
-        end;
-        size := System.Length(Self.originalImageArray);
-        for index := 0 to size - 1 do begin
-            disposalUtil_.disposeImage(Self.originalImageArray[index]);
-        end;
-        disposalUtil_.disposeImage(Self.currentImage);
-end;
-    
-
-// throws Throwable
-procedure TImageArrayBaseRotationAnimation.finalize;
-var
-  disposalUtil_: TDisposalUtil;
-  size2: Integer;
-  index: Integer;
-  size: Integer;
-begin
-        disposalUtil_ := TDisposalUtil.getInstance();
-        size2 := System.Length(Self.imageArray);
-        for index := 0 to size2 - 1 do begin
-            disposalUtil_.disposeImage(Self.imageArray[index]);
-        end;
-        size := System.Length(Self.originalImageArray);
-        for index := 0 to size - 1 do begin
-            disposalUtil_.disposeImage(Self.originalImageArray[index]);
-        end;
-        disposalUtil_.disposeImage(Self.currentImage);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass ImageArrayBaseRotationAnimation extends RotationAnimation*)
+TYPE
+  ImageArrayBaseRotationAnimation* = POINTER TO RECORD (RotationAnimation)
+    f_imageModifierUtil*: Object
+    f_originalImageArray*: JObjArray
+    f_imageArray*: JObjArray
+    f_currentImage*: Object
+    f_totalFrames*: INT32
+    f_anchor*: INT32
+  END
+VAR
+  ImageArrayBaseRotationAnimation__sinit: BOOLEAN
+PROCEDURE ImageArrayBaseRotationAnimation__clinit*();
+BEGIN
+    IF ImageArrayBaseRotationAnimation__sinit THEN RETURN END
+    ImageArrayBaseRotationAnimation__sinit := TRUE
+    RotationAnimation__clinit()
+END ImageArrayBaseRotationAnimation__clinit;
+PROCEDURE ImageArrayBaseRotationAnimation__initFields*(this: ImageArrayBaseRotationAnimation);
+BEGIN
+    this.f_imageModifierUtil := ImageModifierUtil__s_getInstanceOrCreate_0__h()
+    this.f_imageArray := NullImage__sget_NULL_IMAGE_ARRAY()
+    this.f_anchor := Anchor__sget_TOP_LEFT()
+END ImageArrayBaseRotationAnimation__initFields;
+PROCEDURE ImageArrayBaseRotationAnimation__init_3__pAOOO*(this: ImageArrayBaseRotationAnimation; l_originalImageArray: JObjArray; l_angleInfo: Object; l_animationBehavior: Object);
+BEGIN
+        RotationAnimation__init_3__hOOO(this, l_angleInfo, CircularIndexUtil__s_createInstance_1__hI(jr_idiv(360, jm_getAngleIncrement_0__h__cAngleIncrementInfo(jm_getAngleIncrementInfo_0__h__cAngleInfo(l_angleInfo)))), l_animationBehavior)
+        ImageArrayBaseRotationAnimation__initFields(this)
+        this.f_originalImageArray := l_originalImageArray
+        ImageArrayBaseRotationAnimation__u_setImageArray_1__hAO(this, jm_getImageArray_1__hAO__cImageModifierUtil(this.f_imageModifierUtil, l_originalImageArray))
+        this.f_currentImage := this.f_imageArray.a[jm_getIndex_0__h__cCircularIndexUtil(this.f_circularIndexUtil)]
+END ImageArrayBaseRotationAnimation__init_3__pAOOO;
+PROCEDURE ImageArrayBaseRotationAnimation__new_3__pAOOO*(l_originalImageArray: JObjArray; l_angleInfo: Object; l_animationBehavior: Object): Object;
+  VAR this: ImageArrayBaseRotationAnimation
+BEGIN
+    ImageArrayBaseRotationAnimation__clinit()
+    NEW(this)
+    ImageArrayBaseRotationAnimation__init_3__pAOOO(this, l_originalImageArray, l_angleInfo, l_animationBehavior)
+    RETURN this
+END ImageArrayBaseRotationAnimation__new_3__pAOOO;
+PROCEDURE (this: ImageArrayBaseRotationAnimation) m_getAnimationSize_0__p_rI*(): INT32;
+BEGIN
+        RETURN ImageArrayBaseRotationAnimation__u_getSize_0__h(this)
+    RETURN 0
+END m_getAnimationSize_0__p_rI;
+PROCEDURE (this: ImageArrayBaseRotationAnimation) m_setAlpha_1__pI_rV*(l_alpha: INT32);
+  VAR
+    l_index: INT32
+BEGIN
+        IF (this.f_alphaP # l_alpha) THEN
+            ImageArrayBaseRotationAnimation__super_setAlpha_1__hI(this, l_alpha)
+            jm_reset_0__h__cImageModifierUtil(this.f_imageModifierUtil)
+            l_index := jm_getIndex_0__h__cCircularIndexUtil(this.f_circularIndexUtil)
+            jm_setAlpha_4__hOOIU__cImageModifierUtil(this.f_imageModifierUtil, this.f_originalImageArray.a[l_index], this.f_imageArray.a[l_index], l_index, this.f_alphaP)
+        END
+END m_setAlpha_1__pI_rV;
+PROCEDURE (this: ImageArrayBaseRotationAnimation) m_nextRotation_0__p_rV*();
+  VAR
+    l_index: INT32
+BEGIN
+        ImageArrayBaseRotationAnimation__super_nextRotation_0__h(this)
+        l_index := jm_getIndex_0__h__cCircularIndexUtil(this.f_circularIndexUtil)
+        jm_setAlpha_4__hOOIU__cImageModifierUtil(this.f_imageModifierUtil, this.f_originalImageArray.a[l_index], this.f_imageArray.a[l_index], l_index, this.f_alphaP)
+        this.f_currentImage := this.f_imageArray.a[l_index]
+END m_nextRotation_0__p_rV;
+PROCEDURE (this: ImageArrayBaseRotationAnimation) m_previousRotation_0__p_rV*();
+  VAR
+    l_index: INT32
+BEGIN
+        ImageArrayBaseRotationAnimation__super_previousRotation_0__h(this)
+        l_index := jm_getIndex_0__h__cCircularIndexUtil(this.f_circularIndexUtil)
+        jm_setAlpha_4__hOOIU__cImageModifierUtil(this.f_imageModifierUtil, this.f_originalImageArray.a[l_index], this.f_imageArray.a[l_index], l_index, this.f_alphaP)
+        this.f_currentImage := this.f_imageArray.a[l_index]
+END m_previousRotation_0__p_rV;
+PROCEDURE (this: ImageArrayBaseRotationAnimation) m_setFrame_1__pI_rV*(l_index2: INT32);
+  VAR
+    l_index: INT32
+BEGIN
+        ImageArrayBaseRotationAnimation__super_setFrame_1__hI(this, l_index2)
+        l_index := jm_getIndex_0__h__cCircularIndexUtil(this.f_circularIndexUtil)
+        jm_setAlpha_4__hOOIU__cImageModifierUtil(this.f_imageModifierUtil, this.f_originalImageArray.a[l_index], this.f_imageArray.a[l_index], l_index, this.f_alphaP)
+        this.f_currentImage := this.f_imageArray.a[l_index]
+END m_setFrame_1__pI_rV;
+PROCEDURE (this: ImageArrayBaseRotationAnimation) m_setSequence_1__pAI_rV*(l_sequence: JIntArray);
+BEGIN
+END m_setSequence_1__pAI_rV;
+PROCEDURE (this: ImageArrayBaseRotationAnimation) m_getSequence_0__p_rAI*(): JIntArray;
+BEGIN
+        RETURN PrimitiveIntUtil__s_getArrayInstance_0__h()
+    RETURN NIL
+END m_getSequence_0__p_rAI;
+PROCEDURE (this: ImageArrayBaseRotationAnimation) m_setImageArray_1__pAO_rV*(l_imageArray: JObjArray);
+BEGIN
+        this.f_imageArray := l_imageArray
+        this.f_totalFrames := jr_alen(l_imageArray)
+        this.f_circularIndexUtil := CircularIndexUtil__s_createInstance_1__hI(this.f_totalFrames)
+END m_setImageArray_1__pAO_rV;
+PROCEDURE (this: ImageArrayBaseRotationAnimation) m_paintXY_3__pOII_rV*(l_graphics: Object; l_x: INT32; l_y: INT32);
+BEGIN
+        jm_drawImage_4__hOIII__cGraphics(l_graphics, this.f_currentImage, l_x, l_y, this.f_anchor)
+END m_paintXY_3__pOII_rV;
+PROCEDURE (this: ImageArrayBaseRotationAnimation) m_close_0__p_rV*();
+  VAR
+    l_disposalUtil: Object
+    l_size2: INT32
+    l_index: INT32
+    l_size: INT32
+BEGIN
+        l_disposalUtil := DisposalUtil__s_getInstance_0__h()
+        l_size2 := jr_alen(this.f_imageArray)
+        l_index := 0
+        WHILE (l_index < l_size2) DO
+            jm_disposeImage_1__hO__cDisposalUtil(l_disposalUtil, this.f_imageArray.a[l_index])
+            l_index := l_index + 1
+        END
+        l_size := jr_alen(this.f_originalImageArray)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            jm_disposeImage_1__hO__cDisposalUtil(l_disposalUtil, this.f_originalImageArray.a[l_index])
+            l_index := l_index + 1
+        END
+        jm_disposeImage_1__hO__cDisposalUtil(l_disposalUtil, this.f_currentImage)
+END m_close_0__p_rV;
+PROCEDURE (this: ImageArrayBaseRotationAnimation) m_finalize_0__p_rV*();
+  VAR
+    l_disposalUtil: Object
+    l_size2: INT32
+    l_index: INT32
+    l_size: INT32
+BEGIN
+        l_disposalUtil := DisposalUtil__s_getInstance_0__h()
+        l_size2 := jr_alen(this.f_imageArray)
+        l_index := 0
+        WHILE (l_index < l_size2) DO
+            jm_disposeImage_1__hO__cDisposalUtil(l_disposalUtil, this.f_imageArray.a[l_index])
+            l_index := l_index + 1
+        END
+        l_size := jr_alen(this.f_originalImageArray)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            jm_disposeImage_1__hO__cDisposalUtil(l_disposalUtil, this.f_originalImageArray.a[l_index])
+            l_index := l_index + 1
+        END
+        jm_disposeImage_1__hO__cDisposalUtil(l_disposalUtil, this.f_currentImage)
+END m_finalize_0__p_rV;
 

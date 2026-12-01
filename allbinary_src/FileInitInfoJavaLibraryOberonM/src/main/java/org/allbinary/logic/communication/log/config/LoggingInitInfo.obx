@@ -1,277 +1,272 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.logic.communication.log.config*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.logic.communication.log.config
-unit LoggingInitInfo;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicArrayList, Document;
-
-type
-  {AB:TYPES}
-  TLoggingInitInfo = class(TObject)
-  public
-    class var INITFILENAME: string;
-    class var PACKAGE: string;
-    class var logConfigInfoList: TBasicArrayList;
-    class var hasRead: Boolean;
-        constructor Create;
-        class function getDoc: TDocument; static;
-        class procedure write; static;
-        class procedure read; static;
-        class procedure setHasRead(value: Boolean); static;
-        class procedure updateIfNeeded; static;
-        function isValid: Boolean; virtual;
-        class procedure set_(logConfigInfoVector: TBasicArrayList); static;
-        class function get: TBasicArrayList; static;
-        class function getTypeNameList: TBasicArrayList; static;
-        class function getTypeList: TBasicArrayList; static;
-        function getNumberOfLogConfigs: Integer; virtual;
-        function toString: string; virtual;
-  end;
-
-implementation
-uses
-  LogConfigsData, LogConfigData, LogConfig, DomSearchHelper, DomDocumentHelper, XmlDocumentHelper, PATH_GLOBALS, URLGLOBALS, AbFileLocalInputStream, AbFile, AbPath, BasicArrayListD, Node, NodeList;
-
-
-{AB:CODE}
-    
-
-constructor TLoggingInitInfo.Create;
-begin
-    inherited Create;
-end;
-    
-
-// throws Exception
-class function TLoggingInitInfo.getDoc: TDocument;
-var
-  path: string;
-  FILEABPATH: TAbPath;
-  file_: TAbFile;
-  document_: TDocument;
-begin
-    TJava.MonitorEnter(nil);
-    try
-        path := (TURLGLOBALS.getWebappPath()) + (TLoggingInitInfo.PACKAGE);
-        FILEABPATH := TAbPath.Create(path, TLoggingInitInfo.INITFILENAME);
-        file_ := TAbFile.createAbFileFromAbPath(FILEABPATH);
-        document_ := TDomDocumentHelper.create_(TAbFileLocalInputStream.Create(file_));
-        Exit(document_);
-    finally
-    TJava.MonitorExit(nil);
-    end;
-end;
-    
-
-// throws Exception
-class procedure TLoggingInitInfo.write;
-begin
-    TJava.MonitorEnter(nil);
-    try
-        try
-            TLoggingInitInfo.hasRead := False;
-        except
-            on e: SysUtils.Exception do begin
-            raise e;
-            end;
-        end;
-    finally
-    TJava.MonitorExit(nil);
-    end;
-end;
-    
-
-// throws Exception
-class procedure TLoggingInitInfo.read;
-var
-  document_: TDocument;
-  logConfigsNodeList: TNodeList;
-  logConfigsNode: TNode;
-  logConfigNodeVector: TBasicArrayList;
-  size: Integer;
-  node_: TNode;
-  logConfigInfo: TLogConfig;
-  i: Integer;
-begin
-    TJava.MonitorEnter(nil);
-    try
-        try
-            document_ := TLoggingInitInfo.getDoc();
-            logConfigsNodeList := document_.getElementsByTagName(TLogConfigsData.getInstance().NAME);
-            logConfigsNode := logConfigsNodeList.item(0);
-            logConfigNodeVector := TDomSearchHelper.getAllNodes(TLogConfigData.getInstance().NAME, logConfigsNode.getChildNodes());
-            TLoggingInitInfo.logConfigInfoList := TBasicArrayListD.Create();
-            size := logConfigNodeVector.size();
-            for i := 0 to size - 1 do begin
-                node_ := TNode(TJava.ToObject(logConfigNodeVector.get(i)));
-                logConfigInfo := TLogConfig.Create(node_);
-                TLoggingInitInfo.logConfigInfoList.add(TJava.Box(logConfigInfo));
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            raise e;
-            end;
-        end;
-    finally
-    TJava.MonitorExit(nil);
-    end;
-end;
-    
-
-class procedure TLoggingInitInfo.setHasRead(value: Boolean);
-begin
-    TJava.MonitorEnter(nil);
-    try
-        TLoggingInitInfo.hasRead := value;
-    finally
-    TJava.MonitorExit(nil);
-    end;
-end;
-    
-
-// throws Exception
-class procedure TLoggingInitInfo.updateIfNeeded;
-begin
-    TJava.MonitorEnter(nil);
-    try
-        if not (TLoggingInitInfo.hasRead) then begin
-            TLoggingInitInfo.read();
-            TLoggingInitInfo.hasRead := True;
-            if (TLoggingInitInfo.logConfigInfoList) = (nil) then begin
-                raise SysUtils.Exception.Create('Read Failed');
-            end;
-        end;
-    finally
-    TJava.MonitorExit(nil);
-    end;
-end;
-    
-
-function TLoggingInitInfo.isValid: Boolean;
-begin
-        try
-            Exit(True);
-        except
-            on e: SysUtils.Exception do begin
-            Exit(False);
-            end;
-        end;
-end;
-    
-
-class procedure TLoggingInitInfo.set_(logConfigInfoVector: TBasicArrayList);
-begin
-    TJava.MonitorEnter(nil);
-    try
-        TLoggingInitInfo.logConfigInfoList := logConfigInfoVector;
-    finally
-    TJava.MonitorExit(nil);
-    end;
-end;
-    
-
-// throws Exception
-class function TLoggingInitInfo.get: TBasicArrayList;
-begin
-        TLoggingInitInfo.updateIfNeeded();
-        Exit(TLoggingInitInfo.logConfigInfoList);
-end;
-    
-
-// throws Exception
-class function TLoggingInitInfo.getTypeNameList: TBasicArrayList;
-var
-  allLogTypeVector: TBasicArrayList;
-  size: Integer;
-  logConfigInfo: TLogConfig;
-  logTypeVector: TBasicArrayList;
-  index: Integer;
-begin
-        TLoggingInitInfo.updateIfNeeded();
-        allLogTypeVector := TBasicArrayListD.Create();
-        size := TLoggingInitInfo.logConfigInfoList.size();
-        for index := 0 to size - 1 do begin
-            logConfigInfo := TLogConfig(TJava.ToObject(TLoggingInitInfo.logConfigInfoList.objectArray[index]));
-            logTypeVector := logConfigInfo.getTypeVector();
-            if logConfigInfo.isEnabled() then begin
-                allLogTypeVector.addAllList(logTypeVector);
-            end;
-        end;
-        Exit(allLogTypeVector);
-end;
-    
-
-// throws Exception
-class function TLoggingInitInfo.getTypeList: TBasicArrayList;
-var
-  allLogTypeVector: TBasicArrayList;
-  size: Integer;
-  logConfigInfo: TLogConfig;
-  logTypeVector: TBasicArrayList;
-  index: Integer;
-begin
-        TLoggingInitInfo.updateIfNeeded();
-        allLogTypeVector := TBasicArrayListD.Create();
-        size := TLoggingInitInfo.logConfigInfoList.size();
-        for index := 0 to size - 1 do begin
-            logConfigInfo := TLogConfig(TJava.ToObject(TLoggingInitInfo.logConfigInfoList.objectArray[index]));
-            logTypeVector := logConfigInfo.getTypeVector();
-            if logConfigInfo.isEnabled() then begin
-                allLogTypeVector.addAllList(logTypeVector);
-            end;
-        end;
-        Exit(allLogTypeVector);
-end;
-    
-
-// throws Exception
-function TLoggingInitInfo.getNumberOfLogConfigs: Integer;
-begin
-        Exit(TLoggingInitInfo.logConfigInfoList.size());
-end;
-    
-
-function TLoggingInitInfo.toString: string;
-var
-  document_: TDocument;
-begin
-        try
-            document_ := TLoggingInitInfo.getDoc();
-            Exit(TXmlDocumentHelper.toString(document_));
-        except
-            on e: SysUtils.Exception do begin
-            Exit('Error');
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TLoggingInitInfo.INITFILENAME := 'logConfig.xml';
-  TLoggingInitInfo.PACKAGE := TPATH_GLOBALS.getInstance().INIT_PATH;
-  TLoggingInitInfo.logConfigInfoList := nil;
-  TLoggingInitInfo.hasRead := False;
-  {AB:END}
-
-end.
+(*jclass LoggingInitInfo extends Object*)
+TYPE
+  LoggingInitInfo* = POINTER TO RECORD (Object)
+  END
+VAR
+  LoggingInitInfo__sinit: BOOLEAN
+  LoggingInitInfo__sv_INITFILENAME*: Object
+  LoggingInitInfo__sv_PACKAGE*: Object
+  LoggingInitInfo__sv_logConfigInfoList*: Object
+  LoggingInitInfo__sv_hasRead*: BOOLEAN
+PROCEDURE LoggingInitInfo__sget_INITFILENAME*(): Object; BEGIN LoggingInitInfo__clinit(); RETURN LoggingInitInfo__sv_INITFILENAME END LoggingInitInfo__sget_INITFILENAME;
+PROCEDURE LoggingInitInfo__sset_INITFILENAME*(v: Object): Object; BEGIN LoggingInitInfo__clinit(); LoggingInitInfo__sv_INITFILENAME := v; RETURN v END LoggingInitInfo__sset_INITFILENAME;
+PROCEDURE LoggingInitInfo__sget_PACKAGE*(): Object; BEGIN LoggingInitInfo__clinit(); RETURN LoggingInitInfo__sv_PACKAGE END LoggingInitInfo__sget_PACKAGE;
+PROCEDURE LoggingInitInfo__sset_PACKAGE*(v: Object): Object; BEGIN LoggingInitInfo__clinit(); LoggingInitInfo__sv_PACKAGE := v; RETURN v END LoggingInitInfo__sset_PACKAGE;
+PROCEDURE LoggingInitInfo__sget_logConfigInfoList*(): Object; BEGIN LoggingInitInfo__clinit(); RETURN LoggingInitInfo__sv_logConfigInfoList END LoggingInitInfo__sget_logConfigInfoList;
+PROCEDURE LoggingInitInfo__sset_logConfigInfoList*(v: Object): Object; BEGIN LoggingInitInfo__clinit(); LoggingInitInfo__sv_logConfigInfoList := v; RETURN v END LoggingInitInfo__sset_logConfigInfoList;
+PROCEDURE LoggingInitInfo__sget_hasRead*(): BOOLEAN; BEGIN LoggingInitInfo__clinit(); RETURN LoggingInitInfo__sv_hasRead END LoggingInitInfo__sget_hasRead;
+PROCEDURE LoggingInitInfo__sset_hasRead*(v: BOOLEAN): BOOLEAN; BEGIN LoggingInitInfo__clinit(); LoggingInitInfo__sv_hasRead := v; RETURN v END LoggingInitInfo__sset_hasRead;
+PROCEDURE LoggingInitInfo__clinit*();
+BEGIN
+    IF LoggingInitInfo__sinit THEN RETURN END
+    LoggingInitInfo__sinit := TRUE
+    Object__clinit()
+    LoggingInitInfo__sv_INITFILENAME := jr_str("logConfig.xml")
+    LoggingInitInfo__sv_PACKAGE := jgetf_INIT_PATH__cPATH_GLOBALS(PATH_GLOBALS__s_getInstance_0__h())
+    LoggingInitInfo__sv_logConfigInfoList := NIL
+    LoggingInitInfo__sv_hasRead := FALSE
+END LoggingInitInfo__clinit;
+PROCEDURE LoggingInitInfo__initFields*(this: LoggingInitInfo);
+BEGIN
+END LoggingInitInfo__initFields;
+PROCEDURE LoggingInitInfo__init_0__p*(this: LoggingInitInfo);
+BEGIN
+    Object__init_0__h(this)
+    LoggingInitInfo__initFields(this)
+END LoggingInitInfo__init_0__p;
+PROCEDURE LoggingInitInfo__new_0__p*(): Object;
+  VAR this: LoggingInitInfo
+BEGIN
+    LoggingInitInfo__clinit()
+    NEW(this)
+    LoggingInitInfo__init_0__p(this)
+    RETURN this
+END LoggingInitInfo__new_0__p;
+PROCEDURE LoggingInitInfo__s_getDoc_0__p*(): Object;
+  VAR
+    l_path: Object
+    l_FILEABPATH: Object
+    l_file: Object
+    l_document: Object
+BEGIN
+    LoggingInitInfo__clinit()
+        l_path := jr_concat(URLGLOBALS__s_getWebappPath_0__h(), LoggingInitInfo__sget_PACKAGE())
+        l_FILEABPATH := AbPath__new_2__hTT(l_path, LoggingInitInfo__uget_INITFILENAME(NIL))
+        l_file := AbFile__s_createAbFileFromAbPath_1__hO(l_FILEABPATH)
+        l_document := DomDocumentHelper__s_create_1__hO(AbFileLocalInputStream__new_1__hO(l_file))
+        RETURN l_document
+    RETURN NIL
+END LoggingInitInfo__s_getDoc_0__p;
+PROCEDURE LoggingInitInfo__s_write_0__p*();
+  VAR
+    l_e: Object
+    jres_N73148: JAny
+    jexc_N73148: Object
+    jtbrk_N73148: BOOLEAN
+    jtcont_N73148: BOOLEAN
+  PROCEDURE jtry_N73148();
+  BEGIN
+            LoggingInitInfo__sget_hasRead() := FALSE
+  END jtry_N73148;
+BEGIN
+    LoggingInitInfo__clinit()
+        jtbrk_N73148 := FALSE; jtcont_N73148 := FALSE
+        PCALL(jres_N73148, jtry_N73148)
+        IF jres_N73148 # NIL THEN
+            jexc_N73148 := jr_excObj(jres_N73148)
+            IF jisa_Exception(jexc_N73148) THEN
+                l_e := jexc_N73148
+            jr_throw(l_e)
+            ELSE
+                RAISE(jres_N73148)
+            END
+        END
+END LoggingInitInfo__s_write_0__p;
+PROCEDURE LoggingInitInfo__s_read_0__p*();
+  VAR
+    l_document: Object
+    l_logConfigsNodeList: Object
+    l_logConfigsNode: Object
+    l_logConfigNodeVector: Object
+    l_size: INT32
+    l_node: Object
+    l_logConfigInfo: Object
+    l_i: INT32
+    l_e: Object
+    jres_N73279: JAny
+    jexc_N73279: Object
+    jtbrk_N73279: BOOLEAN
+    jtcont_N73279: BOOLEAN
+  PROCEDURE jtry_N73279();
+  BEGIN
+            l_document := LoggingInitInfo__s_getDoc_0__h()
+            l_logConfigsNodeList := jm_getElementsByTagName_1__hT__cDocument(l_document, jgetf_NAME__cLogConfigsData(LogConfigsData__s_getInstance_0__h()))
+            l_logConfigsNode := jm_item_1__hI__cNodeList(l_logConfigsNodeList, 0)
+            l_logConfigNodeVector := DomSearchHelper__s_getAllNodes_2__hTU(jgetf_NAME__cLogConfigData(LogConfigData__s_getInstance_0__h()), jm_getChildNodes_0__h__cNode(l_logConfigsNode))
+            LoggingInitInfo__sget_logConfigInfoList() := BasicArrayListD__new_0__h()
+            l_size := jm_size_0__h__cBasicArrayList(l_logConfigNodeVector)
+            l_i := 0
+            WHILE (l_i < l_size) DO
+                l_node := jcast_Node(jm_get_1__hI__cBasicArrayList(l_logConfigNodeVector, l_i))
+                l_logConfigInfo := LogConfig__new_1__hO(l_node)
+                jm_add_1__hO__cBasicArrayList(LoggingInitInfo__sget_logConfigInfoList(), l_logConfigInfo)
+                l_i := l_i + 1
+            END
+  END jtry_N73279;
+BEGIN
+    LoggingInitInfo__clinit()
+        jtbrk_N73279 := FALSE; jtcont_N73279 := FALSE
+        PCALL(jres_N73279, jtry_N73279)
+        IF jres_N73279 # NIL THEN
+            jexc_N73279 := jr_excObj(jres_N73279)
+            IF jisa_Exception(jexc_N73279) THEN
+                l_e := jexc_N73279
+            jr_throw(l_e)
+            ELSE
+                RAISE(jres_N73279)
+            END
+        END
+END LoggingInitInfo__s_read_0__p;
+PROCEDURE LoggingInitInfo__s_setHasRead_1__pZ*(l_value: BOOLEAN);
+BEGIN
+    LoggingInitInfo__clinit()
+        LoggingInitInfo__sget_hasRead() := l_value
+END LoggingInitInfo__s_setHasRead_1__pZ;
+PROCEDURE LoggingInitInfo__s_updateIfNeeded_0__p*();
+BEGIN
+    LoggingInitInfo__clinit()
+        IF (~LoggingInitInfo__sget_hasRead()) THEN
+            LoggingInitInfo__s_read_0__h()
+            LoggingInitInfo__sget_hasRead() := TRUE
+            IF (LoggingInitInfo__sget_logConfigInfoList() = NIL) THEN
+                jr_throw(Exception__new_1__hT(jr_str("Read Failed")))
+            END
+        END
+END LoggingInitInfo__s_updateIfNeeded_0__p;
+PROCEDURE (this: LoggingInitInfo) m_isValid_0__p_rZ*(): BOOLEAN;
+  VAR
+    l_e: Object
+    jres_N74238: JAny
+    jexc_N74238: Object
+    jtbrk_N74238: BOOLEAN
+    jtcont_N74238: BOOLEAN
+    jret: BOOLEAN
+    jretv: BOOLEAN
+  PROCEDURE jtry_N74238();
+  BEGIN
+            jretv := TRUE; jret := TRUE; RETURN
+  END jtry_N74238;
+BEGIN
+        jtbrk_N74238 := FALSE; jtcont_N74238 := FALSE
+        PCALL(jres_N74238, jtry_N74238)
+        IF jres_N74238 # NIL THEN
+            jexc_N74238 := jr_excObj(jres_N74238)
+            IF jisa_Exception(jexc_N74238) THEN
+                l_e := jexc_N74238
+            RETURN FALSE
+            ELSE
+                RAISE(jres_N74238)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN FALSE
+END m_isValid_0__p_rZ;
+PROCEDURE LoggingInitInfo__s_set_1__pO*(l_logConfigInfoVector: Object);
+BEGIN
+    LoggingInitInfo__clinit()
+        LoggingInitInfo__sget_logConfigInfoList() := l_logConfigInfoVector
+END LoggingInitInfo__s_set_1__pO;
+PROCEDURE LoggingInitInfo__s_get_0__p*(): Object;
+BEGIN
+    LoggingInitInfo__clinit()
+        LoggingInitInfo__s_updateIfNeeded_0__h()
+        RETURN LoggingInitInfo__sget_logConfigInfoList()
+    RETURN NIL
+END LoggingInitInfo__s_get_0__p;
+PROCEDURE LoggingInitInfo__s_getTypeNameList_0__p*(): Object;
+  VAR
+    l_allLogTypeVector: Object
+    l_size: INT32
+    l_logConfigInfo: Object
+    l_logTypeVector: Object
+    l_index: INT32
+BEGIN
+    LoggingInitInfo__clinit()
+        LoggingInitInfo__s_updateIfNeeded_0__h()
+        l_allLogTypeVector := BasicArrayListD__new_0__h()
+        l_size := jm_size_0__h__cBasicArrayList(LoggingInitInfo__sget_logConfigInfoList())
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_logConfigInfo := jcast_LogConfig(jr_elemObjArray(jgetf_objectArray__cBasicArrayList(LoggingInitInfo__sget_logConfigInfoList()), l_index))
+            l_logTypeVector := jm_getTypeVector_0__h__cLogConfig(l_logConfigInfo)
+            IF jm_isEnabled_0__h__cLogConfig(l_logConfigInfo) THEN
+                jm_addAllList_1__hO__cBasicArrayList(l_allLogTypeVector, l_logTypeVector)
+            END
+            l_index := l_index + 1
+        END
+        RETURN l_allLogTypeVector
+    RETURN NIL
+END LoggingInitInfo__s_getTypeNameList_0__p;
+PROCEDURE LoggingInitInfo__s_getTypeList_0__p*(): Object;
+  VAR
+    l_allLogTypeVector: Object
+    l_size: INT32
+    l_logConfigInfo: Object
+    l_logTypeVector: Object
+    l_index: INT32
+BEGIN
+    LoggingInitInfo__clinit()
+        LoggingInitInfo__s_updateIfNeeded_0__h()
+        l_allLogTypeVector := BasicArrayListD__new_0__h()
+        l_size := jm_size_0__h__cBasicArrayList(LoggingInitInfo__sget_logConfigInfoList())
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_logConfigInfo := jcast_LogConfig(jr_elemObjArray(jgetf_objectArray__cBasicArrayList(LoggingInitInfo__sget_logConfigInfoList()), l_index))
+            l_logTypeVector := jm_getTypeVector_0__h__cLogConfig(l_logConfigInfo)
+            IF jm_isEnabled_0__h__cLogConfig(l_logConfigInfo) THEN
+                jm_addAllList_1__hO__cBasicArrayList(l_allLogTypeVector, l_logTypeVector)
+            END
+            l_index := l_index + 1
+        END
+        RETURN l_allLogTypeVector
+    RETURN NIL
+END LoggingInitInfo__s_getTypeList_0__p;
+PROCEDURE (this: LoggingInitInfo) m_getNumberOfLogConfigs_0__p_rI*(): INT32;
+BEGIN
+        RETURN jm_size_0__h__cBasicArrayList(LoggingInitInfo__sget_logConfigInfoList())
+    RETURN 0
+END m_getNumberOfLogConfigs_0__p_rI;
+PROCEDURE (this: LoggingInitInfo) m_toString_0__p_rT*(): Object;
+  VAR
+    l_document: Object
+    l_e: Object
+    jres_N75426: JAny
+    jexc_N75426: Object
+    jtbrk_N75426: BOOLEAN
+    jtcont_N75426: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N75426();
+  BEGIN
+            l_document := LoggingInitInfo__s_getDoc_0__h()
+            jretv := XmlDocumentHelper__s_toString_1__hO(l_document); jret := TRUE; RETURN
+  END jtry_N75426;
+BEGIN
+        jtbrk_N75426 := FALSE; jtcont_N75426 := FALSE
+        PCALL(jres_N75426, jtry_N75426)
+        IF jres_N75426 # NIL THEN
+            jexc_N75426 := jr_excObj(jres_N75426)
+            IF jisa_Exception(jexc_N75426) THEN
+                l_e := jexc_N75426
+            RETURN jr_str("Error")
+            ELSE
+                RAISE(jres_N75426)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_toString_0__p_rT;
 

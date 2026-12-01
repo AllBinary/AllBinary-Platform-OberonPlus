@@ -1,180 +1,170 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage views.generic.address.shipping*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package views.generic.address.shipping
-unit AddTaxValidationView;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, ValidationComponentInterface, TransformInfoInterface, Document, Node, ShippingAddressView;
-
-type
-  {AB:TYPES}
-  TAddTaxValidationView = class(TShippingAddressView, IValidationComponentInterface)
-  public
-    logUtil: TLogUtil;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(transformInfoInterface_: ITransformInfoInterface);
-        function isValid: Boolean; virtual;
-        function validationInfo: string; virtual;
-        function toValidationInfoDoc: TDocument; virtual;
-        function toValidationInfoNode(document_: TDocument): TNode; virtual;
-        function getTransformInfoInterface: ITransformInfoInterface; virtual;
-  end;
-
-implementation
-uses
-  BasicArrayList, BasicArrayListD, StoreFrontFactory, StoreFrontInterface, ShippingAddressData, StreetAddress, TaxFactory, TaxModuleInterface, ShippingAddressesEntity, StringMaker;
-
-
-{AB:CODE}
-
-procedure TAddTaxValidationView.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-end;
-
-function TAddTaxValidationView.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TAddTaxValidationView.Create(transformInfoInterface_: ITransformInfoInterface);
-begin
-        inherited Create(transformInfoInterface_);
-        InitFields;
-end;
-    
-
-// throws Exception
-function TAddTaxValidationView.isValid: Boolean;
-var
-  storeFrontInterface_: IStoreFrontInterface;
-  taxInterface: ITaxModuleInterface;
-  billingAddressesEntity: TShippingAddressesEntity;
-  streetAddressList: TBasicArrayList;
-  size: Integer;
-  aStreetAddress: TStreetAddress;
-  index: Integer;
-begin
-        try
-            Self.streetAddress := TStreetAddress.Create(Self.getRequest());
-            storeFrontInterface_ := TStoreFrontFactory.getInstance(Self.getTransformInfoInterface().getStoreName());
-            taxInterface := TTaxFactory.getInstance().getInstance(Self.abeClientInformation, storeFrontInterface_);
-            if (taxInterface) = (nil) then begin
-                Exit(False);
-            end;
-            if (taxInterface.isValid(Self.streetAddress, storeFrontInterface_)) = (False) then begin
-                Exit(False);
-            end;
-            billingAddressesEntity := TShippingAddressesEntity.Create(Self.getWeblisketSession().getUserName());
-            streetAddressList := billingAddressesEntity.get();
-            if (streetAddressList) = (nil) then begin
-                Exit(False);
-            end;
-            size := streetAddressList.size();
-            for index := 0 to size - 1 do begin
-                aStreetAddress := TStreetAddress(TJava.ToObject(streetAddressList.get(index)));
-                if (aStreetAddress.getName().compareTo(TShippingAddressData.TAX)) = (0) then begin
-                    Exit(False);
-                end;
-            end;
-            Exit(True);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEWERROR) then begin
-                Self.logUtil.put('Failed to validate', TJava.Box(Self), Self.commonStrings.IS_VALID, TJava.Box(e));
-            end;
-            Exit(False);
-            end;
-        end;
-end;
-    
-
-// throws Exception
-function TAddTaxValidationView.validationInfo: string;
-var
-  stringBuffer: TStringMaker;
-  storeFrontInterface_: IStoreFrontInterface;
-  taxInterface: ITaxModuleInterface;
-  billingAddressesEntity: TShippingAddressesEntity;
-  streetAddressList: TBasicArrayList;
-  size: Integer;
-  aStreetAddress: TStreetAddress;
-  index: Integer;
-begin
-        try
-            stringBuffer := TStringMaker.Create();
-            storeFrontInterface_ := TStoreFrontFactory.getInstance(Self.getTransformInfoInterface().getStoreName());
-            taxInterface := TTaxFactory.getInstance().getInstance(Self.abeClientInformation, storeFrontInterface_);
-            if (taxInterface) = (nil) then begin
-                stringBuffer.append('Unable to Load Tax Component<br/>');
-            end else begin
-                if (taxInterface.isValid(Self.streetAddress, storeFrontInterface_)) = (False) then begin
-                    stringBuffer.append('Unable to validate address with Tax Component<br/>');
-                end;
-            end;
-            billingAddressesEntity := TShippingAddressesEntity.Create(Self.getWeblisketSession().getUserName());
-            streetAddressList := billingAddressesEntity.get();
-            size := streetAddressList.size();
-            for index := 0 to size - 1 do begin
-                aStreetAddress := TStreetAddress(TJava.ToObject(streetAddressList.get(index)));
-                if (aStreetAddress.getName().compareTo(TShippingAddressData.TAX)) = (0) then begin
-                    stringBuffer.append('Not a valid tax location<br/>');
-                end;
-            end;
-            Exit(stringBuffer.toString());
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEWERROR) then begin
-                Self.logUtil.put('Failed to create validateInfo', TJava.Box(Self), 'validationInfo()', TJava.Box(e));
-            end;
-            Exit('Error Creating ValidationInfo');
-            end;
-        end;
-end;
-    
-
-function TAddTaxValidationView.toValidationInfoDoc: TDocument;
-begin
-        Exit(nil);
-end;
-    
-
-function TAddTaxValidationView.toValidationInfoNode(document_: TDocument): TNode;
-begin
-        Exit(nil);
-end;
-    
-
-// throws Exception
-function TAddTaxValidationView.getTransformInfoInterface: ITransformInfoInterface;
-begin
-        Exit(inherited getTransformInfoInterface());
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass AddTaxValidationView extends ShippingAddressView implements ValidationComponentInterface*)
+TYPE
+  AddTaxValidationView* = POINTER TO RECORD (ShippingAddressView)
+    f_logUtil*: Object
+  END
+VAR
+  AddTaxValidationView__sinit: BOOLEAN
+PROCEDURE AddTaxValidationView__clinit*();
+BEGIN
+    IF AddTaxValidationView__sinit THEN RETURN END
+    AddTaxValidationView__sinit := TRUE
+    ShippingAddressView__clinit()
+END AddTaxValidationView__clinit;
+PROCEDURE AddTaxValidationView__initFields*(this: AddTaxValidationView);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+END AddTaxValidationView__initFields;
+PROCEDURE AddTaxValidationView__init_1__pO*(this: AddTaxValidationView; l_transformInfoInterface: Object);
+BEGIN
+        ShippingAddressView__init_1__hO(this, l_transformInfoInterface)
+        AddTaxValidationView__initFields(this)
+END AddTaxValidationView__init_1__pO;
+PROCEDURE AddTaxValidationView__new_1__pO*(l_transformInfoInterface: Object): Object;
+  VAR this: AddTaxValidationView
+BEGIN
+    AddTaxValidationView__clinit()
+    NEW(this)
+    AddTaxValidationView__init_1__pO(this, l_transformInfoInterface)
+    RETURN this
+END AddTaxValidationView__new_1__pO;
+PROCEDURE (this: AddTaxValidationView) m_isValid_0__p_rO*(): Object;
+  VAR
+    l_storeFrontInterface: Object
+    l_taxInterface: Object
+    l_billingAddressesEntity: Object
+    l_streetAddressList: Object
+    l_size: INT32
+    l_aStreetAddress: Object
+    l_index: INT32
+    l_e: Object
+    jres_N77033: JAny
+    jexc_N77033: Object
+    jtbrk_N77033: BOOLEAN
+    jtcont_N77033: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N77033();
+  BEGIN
+            this.f_streetAddress := StreetAddress__new_1__hO(AddTaxValidationView__u_getRequest_0__h(this))
+            l_storeFrontInterface := StoreFrontFactory__s_getInstance_1__hT(jm_getStoreName_0__h__cTransformInfoInterface(AddTaxValidationView__u_getTransformInfoInterface_0__h(this)))
+            l_taxInterface := jm_getInstance_2__hUO__cTaxFactory(TaxFactory__s_getInstance_0__h(), this.f_abeClientInformation, l_storeFrontInterface)
+            IF (l_taxInterface = NIL) THEN
+                jretv := FALSE; jret := TRUE; RETURN
+            END
+            IF (jm_isValid_2__hUO__cTaxModuleInterface(l_taxInterface, this.f_streetAddress, l_storeFrontInterface) = FALSE) THEN
+                jretv := FALSE; jret := TRUE; RETURN
+            END
+            l_billingAddressesEntity := ShippingAddressesEntity__new_1__hT(jm_getUserName_0__h__cWeblisketSession(AddTaxValidationView__u_getWeblisketSession_0__h(this)))
+            l_streetAddressList := jm_get_0__h__cShippingAddressesEntity(l_billingAddressesEntity)
+            IF (l_streetAddressList = NIL) THEN
+                jretv := FALSE; jret := TRUE; RETURN
+            END
+            l_size := jm_size_0__h__cBasicArrayList(l_streetAddressList)
+            l_index := 0
+            WHILE (l_index < l_size) DO
+                l_aStreetAddress := jcast_StreetAddress(jm_get_1__hI__cBasicArrayList(l_streetAddressList, l_index))
+                IF (jm_compareTo_1__hT__cString(jm_getName_0__h__cStreetAddress(l_aStreetAddress), ShippingAddressData__sget_TAX()) = 0) THEN
+                    jretv := FALSE; jret := TRUE; RETURN
+                END
+                l_index := l_index + 1
+            END
+            jretv := TRUE; jret := TRUE; RETURN
+  END jtry_N77033;
+BEGIN
+        jtbrk_N77033 := FALSE; jtcont_N77033 := FALSE
+        PCALL(jres_N77033, jtry_N77033)
+        IF jres_N77033 # NIL THEN
+            jexc_N77033 := jr_excObj(jres_N77033)
+            IF jisa_Exception(jexc_N77033) THEN
+                l_e := jexc_N77033
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEWERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_str("Failed to validate"), this, jgetf_IS_VALID__cCommonStrings(this.f_commonStrings), l_e)
+            END
+            RETURN FALSE
+            ELSE
+                RAISE(jres_N77033)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_isValid_0__p_rO;
+PROCEDURE (this: AddTaxValidationView) m_validationInfo_0__p_rT*(): Object;
+  VAR
+    l_stringBuffer: Object
+    l_storeFrontInterface: Object
+    l_taxInterface: Object
+    l_billingAddressesEntity: Object
+    l_streetAddressList: Object
+    l_size: INT32
+    l_aStreetAddress: Object
+    l_index: INT32
+    l_e: Object
+    jres_N78023: JAny
+    jexc_N78023: Object
+    jtbrk_N78023: BOOLEAN
+    jtcont_N78023: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N78023();
+  BEGIN
+            l_stringBuffer := StringMaker__new_0__h()
+            l_storeFrontInterface := StoreFrontFactory__s_getInstance_1__hT(jm_getStoreName_0__h__cTransformInfoInterface(AddTaxValidationView__u_getTransformInfoInterface_0__h(this)))
+            l_taxInterface := jm_getInstance_2__hUO__cTaxFactory(TaxFactory__s_getInstance_0__h(), this.f_abeClientInformation, l_storeFrontInterface)
+            IF (l_taxInterface = NIL) THEN
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Unable to Load Tax Component<br/>"))
+            ELSE
+                IF (jm_isValid_2__hUO__cTaxModuleInterface(l_taxInterface, this.f_streetAddress, l_storeFrontInterface) = FALSE) THEN
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Unable to validate address with Tax Component<br/>"))
+                END
+            END
+            l_billingAddressesEntity := ShippingAddressesEntity__new_1__hT(jm_getUserName_0__h__cWeblisketSession(AddTaxValidationView__u_getWeblisketSession_0__h(this)))
+            l_streetAddressList := jm_get_0__h__cShippingAddressesEntity(l_billingAddressesEntity)
+            l_size := jm_size_0__h__cBasicArrayList(l_streetAddressList)
+            l_index := 0
+            WHILE (l_index < l_size) DO
+                l_aStreetAddress := jcast_StreetAddress(jm_get_1__hI__cBasicArrayList(l_streetAddressList, l_index))
+                IF (jm_compareTo_1__hT__cString(jm_getName_0__h__cStreetAddress(l_aStreetAddress), ShippingAddressData__sget_TAX()) = 0) THEN
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Not a valid tax location<br/>"))
+                END
+                l_index := l_index + 1
+            END
+            jretv := jm_toString_0__h__cStringMaker(l_stringBuffer); jret := TRUE; RETURN
+  END jtry_N78023;
+BEGIN
+        jtbrk_N78023 := FALSE; jtcont_N78023 := FALSE
+        PCALL(jres_N78023, jtry_N78023)
+        IF jres_N78023 # NIL THEN
+            jexc_N78023 := jr_excObj(jres_N78023)
+            IF jisa_Exception(jexc_N78023) THEN
+                l_e := jexc_N78023
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEWERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_str("Failed to create validateInfo"), this, jr_str("validationInfo()"), l_e)
+            END
+            RETURN jr_str("Error Creating ValidationInfo")
+            ELSE
+                RAISE(jres_N78023)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_validationInfo_0__p_rT;
+PROCEDURE (this: AddTaxValidationView) m_toValidationInfoDoc_0__p_rO*(): Object;
+BEGIN
+        RETURN NIL
+    RETURN NIL
+END m_toValidationInfoDoc_0__p_rO;
+PROCEDURE (this: AddTaxValidationView) m_toValidationInfoNode_1__pO_rO*(l_document: Object): Object;
+BEGIN
+        RETURN NIL
+    RETURN NIL
+END m_toValidationInfoNode_1__pO_rO;
+PROCEDURE (this: AddTaxValidationView) m_getTransformInfoInterface_0__p_rO*(): Object;
+BEGIN
+        RETURN AddTaxValidationView__super_getTransformInfoInterface_0__h(this)
+    RETURN NIL
+END m_getTransformInfoInterface_0__p_rO;
 

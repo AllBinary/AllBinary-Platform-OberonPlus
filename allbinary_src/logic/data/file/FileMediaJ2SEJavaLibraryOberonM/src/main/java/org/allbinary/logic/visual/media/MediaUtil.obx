@@ -1,133 +1,117 @@
-// Generated Code Do Not Modify
-// package org.allbinary.logic.visual.media
-unit MediaUtil;
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.logic.visual.media*)
 
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, AbFile, MediaData;
-
-type
-  {AB:TYPES}
-  // import com.sun.imageio.plugins.common.ImageUtil;
-  TMediaUtil = class(TObject)
-  public
-    logUtil: TLogUtil;
-    class var instance: TMediaUtil;
-    procedure InitFields;
-        class function getInstance: TMediaUtil; static;
-        constructor Create;
-        procedure saveImageFile(originalImageFile: TAbFile; newImageFileName: string; category: string; mediaData_: TMediaData; newWidth: Integer; newHeight: Integer); virtual;
-        class function getImageBufferPropertyHashMap(bufferedImage_: TBufferedImage): TJavaHashMap<TObject, TObject>; static;
-  end;
-
-implementation
-uses
-  ImageIOUtil, StdUtil, LogConfigTypeFactory, LogConfigTypes, StringMaker, ImageUtil, CommonLabels;
-
-
-{AB:CODE}
-
-procedure TMediaUtil.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-end;
-    
-
-class function TMediaUtil.getInstance: TMediaUtil;
-begin
-        Exit(TMediaUtil.instance);
-end;
-    
-
-constructor TMediaUtil.Create;
-begin
-    inherited Create;
-    InitFields;
-end;
-    
-
-// throws Exception
-procedure TMediaUtil.saveImageFile(originalImageFile: TAbFile; newImageFileName: string; category: string; mediaData_: TMediaData; newWidth: Integer; newHeight: Integer);
-var
-  bufferedImage_: TBufferedImage;
-  hashMap_: TJavaHashMap<TObject, TObject>;
-  imageFile: TAbFile;
-  imageUtil_: TImageUtil;
-  newBufferedImage: TBufferedImage;
-  isWritten: Boolean;
-  commonLabels_: TCommonLabels;
-  stringBuffer: TStringMaker;
-begin
-        if ((originalImageFile) = (nil)) or (not (originalImageFile.isFile())) then begin
-            raise SysUtils.Exception.Create('Original Image File Does Not Exist.');
-        end;
-        bufferedImage_ := TImageIOUtil.read(originalImageFile);
-        if (bufferedImage_) = (nil) then begin
-            raise SysUtils.Exception.Create('Unable to find ImageReader for this file.');
-        end;
-        if TLogConfigTypes.LOGGING.contains(TLogConfigTypeFactory.getInstance().VIEW) then begin
-            hashMap_ := Self.getImageBufferPropertyHashMap(bufferedImage_);
-            Self.logUtil.putF('Image Properties: ' + hashMap_.toString(), TJava.Box(Self), 'saveImageFile()');
-        end;
-        imageFile := TAbFile.createAbFile(category + newImageFileName);
-        imageFile.createNewFile();
-        imageUtil_ := TImageUtil.getInstance();
-        newBufferedImage := imageUtil_.createBufferedImageForSave(bufferedImage_, newWidth, newHeight);
-        isWritten := TImageIOUtil.write(TRenderedImage(TJava.ToObject(newBufferedImage)), mediaData_.getName(), imageFile);
-        if not (isWritten) then begin
-            raise SysUtils.Exception.Create('Unable to write.');
-        end;
-        if TLogConfigTypes.LOGGING.contains(TLogConfigTypeFactory.getInstance().VIEW) then begin
-            commonLabels_ := TCommonLabels.getInstance();
-            stringBuffer := TStringMaker.Create();
-            stringBuffer.append('Get Path: ');
-            stringBuffer.append(originalImageFile.getPath());
-            stringBuffer.append(''#10'NewImageFileName: ');
-            stringBuffer.append(newImageFileName);
-            stringBuffer.append(''#10'Category: ');
-            stringBuffer.append(category);
-            stringBuffer.append(''#10'Save File Type: ');
-            stringBuffer.append(mediaData_.getName());
-            stringBuffer.append(''#10'New').append(commonLabels_.WIDTH_LABEL);
-            stringBuffer.appendint(newWidth);
-            stringBuffer.append(''#10'New').append(commonLabels_.HEIGHT_LABEL);
-            stringBuffer.appendint(newHeight);
-            stringBuffer.append(''#10'File Length: ');
-            stringBuffer.appendlong(Int64(originalImageFile.length()));
-            stringBuffer.append(''#10'New File Length: ');
-            stringBuffer.appendlong(Int64(imageFile.length()));
-            Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'saveImageFile()');
-        end;
-end;
-    
-
-class function TMediaUtil.getImageBufferPropertyHashMap(bufferedImage_: TBufferedImage): TJavaHashMap<TObject, TObject>;
-var
-  hashMap_: TJavaHashMap<TObject, TObject>;
-  propertyStringArray: TArray<string>;
-  propertyObject: TObject;
-  index: Integer;
-begin
-        hashMap_ := TStdUtil.getInstance().createHashMap();
-        propertyStringArray := bufferedImage_.getPropertyNames();
-        if (propertyStringArray) <> (nil) then begin
-            for index := 0 to System.Length(propertyStringArray) - 1 do begin
-                propertyObject := TJava.Box(bufferedImage_.getProperty(propertyStringArray[index]));
-                hashMap_.put(TJava.Box(propertyStringArray[index]), TJava.Box(propertyObject.toString()));
-            end;
-        end;
-        Exit(hashMap_);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TMediaUtil.instance := TMediaUtil.Create();
-  {AB:END}
-
-end.
+(*jclass MediaUtil extends Object*)
+TYPE
+  MediaUtil* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+  END
+VAR
+  MediaUtil__sinit: BOOLEAN
+  MediaUtil__sv_instance*: Object
+PROCEDURE MediaUtil__sget_instance*(): Object; BEGIN MediaUtil__clinit(); RETURN MediaUtil__sv_instance END MediaUtil__sget_instance;
+PROCEDURE MediaUtil__sset_instance*(v: Object): Object; BEGIN MediaUtil__clinit(); MediaUtil__sv_instance := v; RETURN v END MediaUtil__sset_instance;
+PROCEDURE MediaUtil__clinit*();
+BEGIN
+    IF MediaUtil__sinit THEN RETURN END
+    MediaUtil__sinit := TRUE
+    Object__clinit()
+    MediaUtil__sv_instance := MediaUtil__new_0__h()
+END MediaUtil__clinit;
+PROCEDURE MediaUtil__initFields*(this: MediaUtil);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+END MediaUtil__initFields;
+PROCEDURE MediaUtil__s_getInstance_0__p*(): Object;
+BEGIN
+    MediaUtil__clinit()
+        RETURN MediaUtil__sget_instance()
+    RETURN NIL
+END MediaUtil__s_getInstance_0__p;
+PROCEDURE MediaUtil__init_0__p*(this: MediaUtil);
+BEGIN
+    Object__init_0__h(this)
+    MediaUtil__initFields(this)
+END MediaUtil__init_0__p;
+PROCEDURE MediaUtil__new_0__p*(): Object;
+  VAR this: MediaUtil
+BEGIN
+    MediaUtil__clinit()
+    NEW(this)
+    MediaUtil__init_0__p(this)
+    RETURN this
+END MediaUtil__new_0__p;
+PROCEDURE (this: MediaUtil) m_saveImageFile_6__pOTTOII_rV*(l_originalImageFile: Object; l_newImageFileName: Object; l_category: Object; l_mediaData: Object; l_newWidth: INT32; l_newHeight: INT32);
+  VAR
+    l_bufferedImage: Object
+    l_hashMap: Object
+    l_imageFile: Object
+    l_imageUtil: Object
+    l_newBufferedImage: Object
+    l_isWritten: BOOLEAN
+    l_commonLabels: Object
+    l_stringBuffer: Object
+BEGIN
+        IF ((l_originalImageFile = NIL) OR (~jm_isFile_0__h__cAbFile(l_originalImageFile))) THEN
+            jr_throw(Exception__new_1__hT(jr_str("Original Image File Does Not Exist.")))
+        END
+        l_bufferedImage := ImageIOUtil__s_read_1__hO(l_originalImageFile)
+        IF (l_bufferedImage = NIL) THEN
+            jr_throw(Exception__new_1__hT(jr_str("Unable to find ImageReader for this file.")))
+        END
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEW__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+            l_hashMap := MediaUtil__u_getImageBufferPropertyHashMap_1__hO(this, l_bufferedImage)
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Image Properties: "), jm_toString_0__h__cHashMap(l_hashMap)), this, jr_str("saveImageFile()"))
+        END
+        l_imageFile := AbFile__s_createAbFile_1__hT(jr_concat(l_category, l_newImageFileName))
+        jm_createNewFile_0__h__cAbFile(l_imageFile)
+        l_imageUtil := ImageUtil__s_getInstance_0__h()
+        l_newBufferedImage := jm_createBufferedImageForSave_3__hOII__cImageUtil(l_imageUtil, l_bufferedImage, l_newWidth, l_newHeight)
+        l_isWritten := ImageIOUtil__s_write_3__hOTO(jcast_RenderedImage(l_newBufferedImage), jm_getName_0__h__cMediaData(l_mediaData), l_imageFile)
+        IF (~l_isWritten) THEN
+            jr_throw(Exception__new_1__hT(jr_str("Unable to write.")))
+        END
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEW__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+            l_commonLabels := CommonLabels__s_getInstance_0__h()
+            l_stringBuffer := StringMaker__new_0__h()
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Get Path: "))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getPath_0__h__cAbFile(l_originalImageFile))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_strx("\nNewImageFileName: "))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, l_newImageFileName)
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_strx("\nCategory: "))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, l_category)
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_strx("\nSave File Type: "))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getName_0__h__cMediaData(l_mediaData))
+            jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(l_stringBuffer, jr_strx("\nNew")), jgetf_WIDTH_LABEL__cCommonLabels(l_commonLabels))
+            jm_appendint_1__hI__cStringMaker(l_stringBuffer, l_newWidth)
+            jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(l_stringBuffer, jr_strx("\nNew")), jgetf_HEIGHT_LABEL__cCommonLabels(l_commonLabels))
+            jm_appendint_1__hI__cStringMaker(l_stringBuffer, l_newHeight)
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_strx("\nFile Length: "))
+            jm_appendlong_1__hI__cStringMaker(l_stringBuffer, jm_length_0__h__cAbFile(l_originalImageFile))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_strx("\nNew File Length: "))
+            jm_appendlong_1__hI__cStringMaker(l_stringBuffer, jm_length_0__h__cAbFile(l_imageFile))
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jr_str("saveImageFile()"))
+        END
+END m_saveImageFile_6__pOTTOII_rV;
+PROCEDURE MediaUtil__s_getImageBufferPropertyHashMap_1__pO*(l_bufferedImage: Object): Object;
+  VAR
+    l_hashMap: Object
+    l_propertyStringArray: JObjArray
+    l_propertyObject: Object
+    l_index: INT32
+BEGIN
+    MediaUtil__clinit()
+        l_hashMap := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+        l_propertyStringArray := jm_getPropertyNames_0__h__cBufferedImage(l_bufferedImage)
+        IF (l_propertyStringArray # NIL) THEN
+            l_index := 0
+            WHILE (l_index < jr_alen(l_propertyStringArray)) DO
+                l_propertyObject := jm_getProperty_1__hT__cBufferedImage(l_bufferedImage, l_propertyStringArray.a[l_index])
+                jm_put_2__hTT__cHashMap(l_hashMap, l_propertyStringArray.a[l_index], jm_toString_0__h__cObject(l_propertyObject))
+                l_index := l_index + 1
+            END
+        END
+        RETURN l_hashMap
+    RETURN NIL
+END MediaUtil__s_getImageBufferPropertyHashMap_1__pO;
 

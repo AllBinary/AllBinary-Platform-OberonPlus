@@ -1,227 +1,189 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.business.init*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.business.init
-unit InstallerInfo;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil;
-
-type
-  {AB:TYPES}
-  TInstallerInfo = class(TObject)
-  public
-    logUtil: TLogUtil;
-    class var instance: TInstallerInfo;
-    class var INITFILENAME: string;
-    class var PACKAGE: string;
-    class var userName: string;
-    class var password: string;
-    class var hasRead: Boolean;
-    procedure InitFields;
-        constructor Create;
-        procedure write; virtual;
-        procedure read;
-        class procedure setHasRead(value: Boolean); static;
-        procedure setUserName(userName: string); virtual;
-        procedure setPassword(password: string); virtual;
-        procedure updateIfNeeded;
-        function getUserName: string; virtual;
-        function getPassword: string; virtual;
-        function isValid(userName: string; password: string): Boolean; virtual;
-  end;
-
-implementation
-uses
-  PATH_GLOBALS, URLGLOBALS, AbDataInputStream, AbDataOutputStream, AbFileLocalInputStream, DataOutputStreamFactory, AbFile, AbPath, StringUtil, DatabaseEncoder, WeakCrypt;
-
-
-{AB:CODE}
-
-procedure TInstallerInfo.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-end;
-    
-
-constructor TInstallerInfo.Create;
-begin
-    inherited Create;
-    InitFields;
-end;
-    
-
-// throws Exception
-procedure TInstallerInfo.write;
-var
-  FILEABPATH: TAbPath;
-  newFile: TAbFile;
-  dataOutputStream: TAbDataOutputStream;
-  cryptedUserName: TArray<ShortInt>;
-  cryptedPassword: TArray<ShortInt>;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        FILEABPATH := TAbPath.Create((TURLGLOBALS.getMainPath()) + (TInstallerInfo.PACKAGE), TInstallerInfo.INITFILENAME);
-        try
-            newFile := TAbFile.createAbFileFromAbPath(FILEABPATH);
-            newFile.createNewFile();
-            dataOutputStream := TDataOutputStreamFactory.getInstance().getInstanceForAbFile(newFile);
-            cryptedUserName := TWeakCrypt.Create(1).encrypt(Self.getUserName()).getBytes();
-            cryptedPassword := TWeakCrypt.Create(2).encrypt(Self.getPassword()).getBytes();
-            dataOutputStream.writeUTF(TDatabaseEncoder.encode(cryptedUserName));
-            dataOutputStream.writeUTF(TDatabaseEncoder.encode(cryptedPassword));
-            TInstallerInfo.hasRead := False;
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().PRELOADERERROR) then begin
-                Self.logUtil.putF('Failed', TJava.Box(Self), 'write');
-            end;
-            raise e;
-            end;
-        end;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-// throws Exception
-procedure TInstallerInfo.read;
-var
-  FILEABPATH: TAbPath;
-  file_: TAbFile;
-  iFile: TAbFileLocalInputStream;
-  iData: TAbDataInputStream;
-  decryptedUserName: string;
-  decryptedPassword: string;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        FILEABPATH := TAbPath.Create((TURLGLOBALS.getMainPath()) + (TInstallerInfo.PACKAGE), TInstallerInfo.INITFILENAME);
-        try
-            file_ := TAbFile.createAbFileFromAbPath(FILEABPATH);
-            if file_.isFile() then begin
-                iFile := TAbFileLocalInputStream.Create(file_);
-                iData := TAbDataInputStream.Create(iFile);
-                decryptedUserName := TJava.NewString(TDatabaseEncoder.decode(iData.readUTF()));
-                decryptedPassword := TJava.NewString(TDatabaseEncoder.decode(iData.readUTF()));
-                Self.setUserName(TWeakCrypt.Create(1).decrypt(decryptedUserName));
-                Self.setPassword(TWeakCrypt.Create(2).decrypt(decryptedPassword));
-            end else begin
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().PRELOADER) then begin
-                    Self.logUtil.putF('Not a File - Failed Loading: ' + FILEABPATH.toString(), TJava.Box(Self), 'read');
-                end;
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().PRELOADERERROR) then begin
-                Self.logUtil.putF('Failed', TJava.Box(Self), 'read');
-            end;
-            end;
-        end;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-class procedure TInstallerInfo.setHasRead(value: Boolean);
-begin
-    TJava.MonitorEnter(nil);
-    try
-        TInstallerInfo.hasRead := value;
-    finally
-    TJava.MonitorExit(nil);
-    end;
-end;
-    
-
-procedure TInstallerInfo.setUserName(userName: string);
-begin
-        TInstallerInfo.userName := userName;
-end;
-    
-
-procedure TInstallerInfo.setPassword(password: string);
-begin
-        TInstallerInfo.password := password;
-end;
-    
-
-// throws Exception
-procedure TInstallerInfo.updateIfNeeded;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        if not (TInstallerInfo.hasRead) then begin
-            TInstallerInfo.hasRead := True;
-            Self.read();
-            if ((TInstallerInfo.userName) = (nil)) or ((TInstallerInfo.password) = (nil)) then begin
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().PRELOADER) then begin
-                    Self.logUtil.putF('Failed', TJava.Box(Self), 'updateIfNeeded');
-                end;
-            end;
-        end;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-// throws Exception
-function TInstallerInfo.getUserName: string;
-begin
-        Self.updateIfNeeded();
-        Exit(TInstallerInfo.userName);
-end;
-    
-
-// throws Exception
-function TInstallerInfo.getPassword: string;
-begin
-        Self.updateIfNeeded();
-        Exit(TInstallerInfo.password);
-end;
-    
-
-// throws Exception
-function TInstallerInfo.isValid(userName: string; password: string): Boolean;
-begin
-        Self.updateIfNeeded();
-        if ((((Self.userName) <> ('')) and ((CompareStr(Self.userName, userName)) = (0))) and ((Self.password) <> (''))) and ((CompareStr(Self.password, password)) = (0)) then begin
-            Exit(True);
-        end;
-        Exit(False);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TInstallerInfo.instance := TInstallerInfo.Create();
-  TInstallerInfo.INITFILENAME := 'installerdata.dat';
-  TInstallerInfo.PACKAGE := TPATH_GLOBALS.getInstance().INIT_PATH;
-  TInstallerInfo.userName := TStringUtil.getInstance().EMPTY_STRING;
-  TInstallerInfo.password := TStringUtil.getInstance().EMPTY_STRING;
-  TInstallerInfo.hasRead := False;
-  {AB:END}
-
-end.
+(*jclass InstallerInfo extends Object*)
+TYPE
+  InstallerInfo* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+  END
+VAR
+  InstallerInfo__sinit: BOOLEAN
+  InstallerInfo__sv_instance*: Object
+  InstallerInfo__sv_INITFILENAME*: Object
+  InstallerInfo__sv_PACKAGE*: Object
+  InstallerInfo__sv_userName*: Object
+  InstallerInfo__sv_password*: Object
+  InstallerInfo__sv_hasRead*: BOOLEAN
+PROCEDURE InstallerInfo__sget_instance*(): Object; BEGIN InstallerInfo__clinit(); RETURN InstallerInfo__sv_instance END InstallerInfo__sget_instance;
+PROCEDURE InstallerInfo__sset_instance*(v: Object): Object; BEGIN InstallerInfo__clinit(); InstallerInfo__sv_instance := v; RETURN v END InstallerInfo__sset_instance;
+PROCEDURE InstallerInfo__sget_INITFILENAME*(): Object; BEGIN InstallerInfo__clinit(); RETURN InstallerInfo__sv_INITFILENAME END InstallerInfo__sget_INITFILENAME;
+PROCEDURE InstallerInfo__sset_INITFILENAME*(v: Object): Object; BEGIN InstallerInfo__clinit(); InstallerInfo__sv_INITFILENAME := v; RETURN v END InstallerInfo__sset_INITFILENAME;
+PROCEDURE InstallerInfo__sget_PACKAGE*(): Object; BEGIN InstallerInfo__clinit(); RETURN InstallerInfo__sv_PACKAGE END InstallerInfo__sget_PACKAGE;
+PROCEDURE InstallerInfo__sset_PACKAGE*(v: Object): Object; BEGIN InstallerInfo__clinit(); InstallerInfo__sv_PACKAGE := v; RETURN v END InstallerInfo__sset_PACKAGE;
+PROCEDURE InstallerInfo__sget_userName*(): Object; BEGIN InstallerInfo__clinit(); RETURN InstallerInfo__sv_userName END InstallerInfo__sget_userName;
+PROCEDURE InstallerInfo__sset_userName*(v: Object): Object; BEGIN InstallerInfo__clinit(); InstallerInfo__sv_userName := v; RETURN v END InstallerInfo__sset_userName;
+PROCEDURE InstallerInfo__sget_password*(): Object; BEGIN InstallerInfo__clinit(); RETURN InstallerInfo__sv_password END InstallerInfo__sget_password;
+PROCEDURE InstallerInfo__sset_password*(v: Object): Object; BEGIN InstallerInfo__clinit(); InstallerInfo__sv_password := v; RETURN v END InstallerInfo__sset_password;
+PROCEDURE InstallerInfo__sget_hasRead*(): BOOLEAN; BEGIN InstallerInfo__clinit(); RETURN InstallerInfo__sv_hasRead END InstallerInfo__sget_hasRead;
+PROCEDURE InstallerInfo__sset_hasRead*(v: BOOLEAN): BOOLEAN; BEGIN InstallerInfo__clinit(); InstallerInfo__sv_hasRead := v; RETURN v END InstallerInfo__sset_hasRead;
+PROCEDURE InstallerInfo__clinit*();
+BEGIN
+    IF InstallerInfo__sinit THEN RETURN END
+    InstallerInfo__sinit := TRUE
+    Object__clinit()
+    InstallerInfo__sv_instance := InstallerInfo__new_0__h()
+    InstallerInfo__sv_INITFILENAME := jr_str("installerdata.dat")
+    InstallerInfo__sv_PACKAGE := jgetf_INIT_PATH__cPATH_GLOBALS(PATH_GLOBALS__s_getInstance_0__h())
+    InstallerInfo__sv_userName := jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h())
+    InstallerInfo__sv_password := jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h())
+    InstallerInfo__sv_hasRead := FALSE
+END InstallerInfo__clinit;
+PROCEDURE InstallerInfo__initFields*(this: InstallerInfo);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+END InstallerInfo__initFields;
+PROCEDURE InstallerInfo__init_0__p*(this: InstallerInfo);
+BEGIN
+    Object__init_0__h(this)
+    InstallerInfo__initFields(this)
+END InstallerInfo__init_0__p;
+PROCEDURE InstallerInfo__new_0__p*(): Object;
+  VAR this: InstallerInfo
+BEGIN
+    InstallerInfo__clinit()
+    NEW(this)
+    InstallerInfo__init_0__p(this)
+    RETURN this
+END InstallerInfo__new_0__p;
+PROCEDURE (this: InstallerInfo) m_write_0__p_rV*();
+  VAR
+    l_FILEABPATH: Object
+    l_newFile: Object
+    l_dataOutputStream: Object
+    l_cryptedUserName: JIntArray
+    l_cryptedPassword: JIntArray
+    l_e: Object
+    jres_N74622: JAny
+    jexc_N74622: Object
+    jtbrk_N74622: BOOLEAN
+    jtcont_N74622: BOOLEAN
+  PROCEDURE jtry_N74622();
+  BEGIN
+            l_newFile := AbFile__s_createAbFileFromAbPath_1__hO(l_FILEABPATH)
+            jm_createNewFile_0__h__cAbFile(l_newFile)
+            l_dataOutputStream := jm_getInstanceForAbFile_1__hO__cDataOutputStreamFactory(DataOutputStreamFactory__s_getInstance_0__h(), l_newFile)
+            l_cryptedUserName := jm_getBytes_0__h__cString(jm_encrypt_1__hO__cWeakCrypt(WeakCrypt__new_1__hI(1), InstallerInfo__u_getUserName_0__h(this)))
+            l_cryptedPassword := jm_getBytes_0__h__cString(jm_encrypt_1__hO__cWeakCrypt(WeakCrypt__new_1__hI(2), InstallerInfo__u_getPassword_0__h(this)))
+            jm_writeUTF_1__hT__cAbDataOutputStream(l_dataOutputStream, DatabaseEncoder__s_encode_1__hAB(l_cryptedUserName))
+            jm_writeUTF_1__hT__cAbDataOutputStream(l_dataOutputStream, DatabaseEncoder__s_encode_1__hAB(l_cryptedPassword))
+            InstallerInfo__sget_hasRead() := FALSE
+  END jtry_N74622;
+BEGIN
+        l_FILEABPATH := AbPath__new_2__hTT(jr_concat(URLGLOBALS__s_getMainPath_0__h(), InstallerInfo__sget_PACKAGE()), InstallerInfo__sget_INITFILENAME())
+        jtbrk_N74622 := FALSE; jtcont_N74622 := FALSE
+        PCALL(jres_N74622, jtry_N74622)
+        IF jres_N74622 # NIL THEN
+            jexc_N74622 := jr_excObj(jres_N74622)
+            IF jisa_Exception(jexc_N74622) THEN
+                l_e := jexc_N74622
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_PRELOADERERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Failed"), this, jr_str("write"))
+            END
+            jr_throw(l_e)
+            ELSE
+                RAISE(jres_N74622)
+            END
+        END
+END m_write_0__p_rV;
+PROCEDURE (this: InstallerInfo) m_read_0__p_rV*();
+  VAR
+    l_FILEABPATH: Object
+    l_file: Object
+    l_iFile: Object
+    l_iData: Object
+    l_decryptedUserName: Object
+    l_decryptedPassword: Object
+    l_e: Object
+    jres_N75329: JAny
+    jexc_N75329: Object
+    jtbrk_N75329: BOOLEAN
+    jtcont_N75329: BOOLEAN
+  PROCEDURE jtry_N75329();
+  BEGIN
+            l_file := AbFile__s_createAbFileFromAbPath_1__hO(l_FILEABPATH)
+            IF jm_isFile_0__h__cAbFile(l_file) THEN
+                l_iFile := AbFileLocalInputStream__new_1__hO(l_file)
+                l_iData := AbDataInputStream__new_1__hO(l_iFile)
+                l_decryptedUserName := String__new_1__hAB(DatabaseEncoder__s_decode_1__hT(jm_readUTF_0__h__cAbDataInputStream(l_iData)))
+                l_decryptedPassword := String__new_1__hAB(DatabaseEncoder__s_decode_1__hT(jm_readUTF_0__h__cAbDataInputStream(l_iData)))
+                InstallerInfo__u_setUserName_1__hT(this, jm_decrypt_1__hT__cWeakCrypt(WeakCrypt__new_1__hI(1), l_decryptedUserName))
+                InstallerInfo__u_setPassword_1__hT(this, jm_decrypt_1__hT__cWeakCrypt(WeakCrypt__new_1__hI(2), l_decryptedPassword))
+            ELSE
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_PRELOADER__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Not a File - Failed Loading: "), jm_toString_0__h__cAbPath(l_FILEABPATH)), this, jr_str("read"))
+                END
+            END
+  END jtry_N75329;
+BEGIN
+        l_FILEABPATH := AbPath__new_2__hTT(jr_concat(URLGLOBALS__s_getMainPath_0__h(), InstallerInfo__sget_PACKAGE()), InstallerInfo__sget_INITFILENAME())
+        jtbrk_N75329 := FALSE; jtcont_N75329 := FALSE
+        PCALL(jres_N75329, jtry_N75329)
+        IF jres_N75329 # NIL THEN
+            jexc_N75329 := jr_excObj(jres_N75329)
+            IF jisa_Exception(jexc_N75329) THEN
+                l_e := jexc_N75329
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_PRELOADERERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Failed"), this, jr_str("read"))
+            END
+            ELSE
+                RAISE(jres_N75329)
+            END
+        END
+END m_read_0__p_rV;
+PROCEDURE InstallerInfo__s_setHasRead_1__pZ*(l_value: BOOLEAN);
+BEGIN
+    InstallerInfo__clinit()
+        InstallerInfo__sget_hasRead() := l_value
+END InstallerInfo__s_setHasRead_1__pZ;
+PROCEDURE (this: InstallerInfo) m_setUserName_1__pT_rV*(l_userName: Object);
+BEGIN
+        InstallerInfo__sget_userName() := l_userName
+END m_setUserName_1__pT_rV;
+PROCEDURE (this: InstallerInfo) m_setPassword_1__pT_rV*(l_password: Object);
+BEGIN
+        InstallerInfo__sget_password() := l_password
+END m_setPassword_1__pT_rV;
+PROCEDURE (this: InstallerInfo) m_updateIfNeeded_0__p_rV*();
+BEGIN
+        IF (~InstallerInfo__sget_hasRead()) THEN
+            InstallerInfo__sget_hasRead() := TRUE
+            InstallerInfo__u_read_0__h(this)
+            IF ((InstallerInfo__sget_userName() = NIL) OR (InstallerInfo__sget_password() = NIL)) THEN
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_PRELOADER__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Failed"), this, jr_str("updateIfNeeded"))
+                END
+            END
+        END
+END m_updateIfNeeded_0__p_rV;
+PROCEDURE (this: InstallerInfo) m_getUserName_0__p_rT*(): Object;
+BEGIN
+        InstallerInfo__u_updateIfNeeded_0__h(this)
+        RETURN InstallerInfo__sget_userName()
+    RETURN NIL
+END m_getUserName_0__p_rT;
+PROCEDURE (this: InstallerInfo) m_getPassword_0__p_rT*(): Object;
+BEGIN
+        InstallerInfo__u_updateIfNeeded_0__h(this)
+        RETURN InstallerInfo__sget_password()
+    RETURN NIL
+END m_getPassword_0__p_rT;
+PROCEDURE (this: InstallerInfo) m_isValid_2__pTT_rZ*(l_userName: Object; l_password: Object): BOOLEAN;
+BEGIN
+        InstallerInfo__u_updateIfNeeded_0__h(this)
+        IF ((((this.f_userName # NIL) & (jm_compareTo_1__hT__cString(this.f_userName, l_userName) = 0)) & (this.f_password # NIL)) & (jm_compareTo_1__hT__cString(this.f_password, l_password) = 0)) THEN
+            RETURN TRUE
+        END
+        RETURN FALSE
+    RETURN FALSE
+END m_isValid_2__pTT_rZ;
 

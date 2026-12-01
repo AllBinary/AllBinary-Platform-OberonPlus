@@ -1,232 +1,161 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.input.automation.module.game*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.input.automation.module.game
-unit MeteredGameObject;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, MeteredGameObjectInterface;
-
-type
-  {AB:TYPES}
-  TMeteredGameObject = class(TInterfacedObject, IMeteredGameObjectInterface)
-  public
-    ratios: TArray<Double>;
-    good: Boolean;
-    dropping: Boolean;
-    minX: Integer;
-    maxX: Integer;
-    y: Integer;
-    size: Integer;
-    RATIOS_LABEL: string;
-    IS_GOOD_LABEL: string;
-    IS_DROPPPING_LABEL: string;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(bufferedImage: TArray<TBufferedImage>; minX: Integer; maxX: Integer; y: Integer);
-        function isGood: Boolean; virtual;
-        procedure setGood(good: Boolean); virtual;
-        function isDropping: Boolean; virtual;
-        procedure setDropping(dropping: Boolean); virtual;
-        function getRatios: TArray<Double>; virtual;
-        function toString: string; virtual;
-        procedure setRatios(ratios: TArray<Double>); virtual;
-        function getMinX: Integer; virtual;
-        procedure setMinX(minX: Integer); virtual;
-        function getMaxX: Integer; virtual;
-        procedure setMaxX(maxX: Integer); virtual;
-        function getY: Integer; virtual;
-        procedure setY(y: Integer); virtual;
-        function getSize: Integer; virtual;
-        procedure setSize(size: Integer); virtual;
-  end;
-
-implementation
-uses
-  GraphicsAnalysisUtil, StringMaker, CommonSeps;
-
-
-{AB:CODE}
-
-procedure TMeteredGameObject.InitFields;
-begin
-  
-  Self.good := False;
-  Self.dropping := False;
-  
-  
-  
-  
-  Self.RATIOS_LABEL := 'Ratios: ';
-  Self.IS_GOOD_LABEL := 'isGood: ';
-  Self.IS_DROPPPING_LABEL := 'isDropping: ';
-end;
-
-function TMeteredGameObject.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TMeteredGameObject.Create(bufferedImage: TArray<TBufferedImage>; minX: Integer; maxX: Integer; y: Integer);
-var
-  nominator: Double;
-  index: Integer;
-begin
-    inherited Create;
-    InitFields;
-        Self.setRatios(TJava.NewArray<Double>(System.Length(bufferedImage)));
-        Self.setMinX(minX);
-        Self.setMaxX(maxX);
-        Self.setY(y);
-        Self.setSize((maxX) - (minX));
-        for index := 0 to System.Length(bufferedImage) - 1 do begin
-            nominator := TGraphicsAnalysisUtil.getNominator(bufferedImage[index], Self.getMinX(), Self.getMaxX(), Self.getY());
-            Self.getRatios()[index] := (nominator) / (Self.getSize());
-        end;
-        if (Self.getRatios()[(System.Length(bufferedImage)) - (1)].doubleValue()) > (0.93) then begin
-            Self.setGood(True);
-        end else begin
-            Self.setGood(False);
-        end;
-        if (Self.getRatios()[(System.Length(bufferedImage)) - (1)].doubleValue()) < (Self.getRatios()[0].doubleValue()) then begin
-            Self.setDropping(True);
-        end else begin
-            Self.setDropping(False);
-        end;
-end;
-    
-
-function TMeteredGameObject.isGood: Boolean;
-begin
-        Exit(Self.good);
-end;
-    
-
-procedure TMeteredGameObject.setGood(good: Boolean);
-begin
-        Self.good := good;
-end;
-    
-
-function TMeteredGameObject.isDropping: Boolean;
-begin
-        Exit(Self.dropping);
-end;
-    
-
-procedure TMeteredGameObject.setDropping(dropping: Boolean);
-begin
-        Self.dropping := dropping;
-end;
-    
-
-function TMeteredGameObject.getRatios: TArray<Double>;
-begin
-        Exit(Self.ratios);
-end;
-    
-
-function TMeteredGameObject.toString: string;
-var
-  stringBuffer: TStringMaker;
-  commonSeps_: TCommonSeps;
-  index: Integer;
-begin
-        stringBuffer := TStringMaker.Create();
-        commonSeps_ := TCommonSeps.getInstance();
-        stringBuffer.append(commonSeps_.NEW_LINE);
-        stringBuffer.append(Self.RATIOS_LABEL);
-        for index := 0 to System.Length(Self.getRatios()) - 1 do begin
-            stringBuffer.append(Self.getRatios()[index].toString());
-            if (index) < ((System.Length(Self.getRatios())) - (1)) then begin
-                stringBuffer.append(commonSeps_.COMMA_SEP);
-            end;
-        end;
-        stringBuffer.append(commonSeps_.NEW_LINE);
-        stringBuffer.append(Self.IS_GOOD_LABEL);
-        stringBuffer.appendboolean(Self.isGood());
-        stringBuffer.append(commonSeps_.NEW_LINE);
-        stringBuffer.append(Self.IS_DROPPPING_LABEL);
-        stringBuffer.appendboolean(Self.isDropping());
-        Exit(stringBuffer.toString());
-end;
-    
-
-procedure TMeteredGameObject.setRatios(ratios: TArray<Double>);
-begin
-        Self.ratios := ratios;
-end;
-    
-
-function TMeteredGameObject.getMinX: Integer;
-begin
-        Exit(Self.minX);
-end;
-    
-
-procedure TMeteredGameObject.setMinX(minX: Integer);
-begin
-        Self.minX := minX;
-end;
-    
-
-function TMeteredGameObject.getMaxX: Integer;
-begin
-        Exit(Self.maxX);
-end;
-    
-
-procedure TMeteredGameObject.setMaxX(maxX: Integer);
-begin
-        Self.maxX := maxX;
-end;
-    
-
-function TMeteredGameObject.getY: Integer;
-begin
-        Exit(Self.y);
-end;
-    
-
-procedure TMeteredGameObject.setY(y: Integer);
-begin
-        Self.y := y;
-end;
-    
-
-function TMeteredGameObject.getSize: Integer;
-begin
-        Exit(Self.size);
-end;
-    
-
-procedure TMeteredGameObject.setSize(size: Integer);
-begin
-        Self.size := size;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass MeteredGameObject extends Object implements MeteredGameObjectInterface*)
+TYPE
+  MeteredGameObject* = POINTER TO RECORD (Object)
+    f_ratios*: JObjArray
+    f_good*: BOOLEAN
+    f_dropping*: BOOLEAN
+    f_minX*: Object
+    f_maxX*: Object
+    f_y*: Object
+    f_size*: Object
+    f_RATIOS_LABEL*: Object
+    f_IS_GOOD_LABEL*: Object
+    f_IS_DROPPPING_LABEL*: Object
+  END
+VAR
+  MeteredGameObject__sinit: BOOLEAN
+PROCEDURE MeteredGameObject__clinit*();
+BEGIN
+    IF MeteredGameObject__sinit THEN RETURN END
+    MeteredGameObject__sinit := TRUE
+    Object__clinit()
+END MeteredGameObject__clinit;
+PROCEDURE MeteredGameObject__initFields*(this: MeteredGameObject);
+BEGIN
+    this.f_good := FALSE
+    this.f_dropping := FALSE
+    this.f_RATIOS_LABEL := jr_str("Ratios: ")
+    this.f_IS_GOOD_LABEL := jr_str("isGood: ")
+    this.f_IS_DROPPPING_LABEL := jr_str("isDropping: ")
+END MeteredGameObject__initFields;
+PROCEDURE MeteredGameObject__init_4__pAOOOO*(this: MeteredGameObject; l_bufferedImage: JObjArray; l_minX: Object; l_maxX: Object; l_y: Object);
+  VAR
+    l_nominator: LONGREAL
+    l_index: INT32
+BEGIN
+    Object__init_0__h(this)
+    MeteredGameObject__initFields(this)
+        MeteredGameObject__u_setRatios_1__hAO(this, jr_newObjArray(jr_alen(l_bufferedImage)))
+        MeteredGameObject__u_setMinX_1__hO(this, l_minX)
+        MeteredGameObject__u_setMaxX_1__hO(this, l_maxX)
+        MeteredGameObject__u_setY_1__hO(this, l_y)
+        MeteredGameObject__u_setSize_1__hU(this, (l_maxX - l_minX))
+        l_index := 0
+        WHILE (l_index < jr_alen(l_bufferedImage)) DO
+            l_nominator := GraphicsAnalysisUtil__s_getNominator_4__hOOOO(l_bufferedImage.a[l_index], MeteredGameObject__u_getMinX_0__h(this), MeteredGameObject__u_getMaxX_0__h(this), MeteredGameObject__u_getY_0__h(this))
+            jr_asetObjArray(MeteredGameObject__u_getRatios_0__h(this), l_index, Double__new_1__hU((l_nominator / MeteredGameObject__u_getSize_0__h(this))))
+            l_index := l_index + 1
+        END
+        IF (jm_doubleValue_0__h(jr_elemObjArray(MeteredGameObject__u_getRatios_0__h(this), (jr_alen(l_bufferedImage) - 1))) > jr_d(0.93S0)) THEN
+            MeteredGameObject__u_setGood_1__hZ(this, TRUE)
+        ELSE
+            MeteredGameObject__u_setGood_1__hZ(this, FALSE)
+        END
+        IF (jm_doubleValue_0__h(jr_elemObjArray(MeteredGameObject__u_getRatios_0__h(this), (jr_alen(l_bufferedImage) - 1))) < jm_doubleValue_0__h(jr_elemObjArray(MeteredGameObject__u_getRatios_0__h(this), 0))) THEN
+            MeteredGameObject__u_setDropping_1__hZ(this, TRUE)
+        ELSE
+            MeteredGameObject__u_setDropping_1__hZ(this, FALSE)
+        END
+END MeteredGameObject__init_4__pAOOOO;
+PROCEDURE MeteredGameObject__new_4__pAOOOO*(l_bufferedImage: JObjArray; l_minX: Object; l_maxX: Object; l_y: Object): Object;
+  VAR this: MeteredGameObject
+BEGIN
+    MeteredGameObject__clinit()
+    NEW(this)
+    MeteredGameObject__init_4__pAOOOO(this, l_bufferedImage, l_minX, l_maxX, l_y)
+    RETURN this
+END MeteredGameObject__new_4__pAOOOO;
+PROCEDURE (this: MeteredGameObject) m_isGood_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN this.f_good
+    RETURN FALSE
+END m_isGood_0__p_rZ;
+PROCEDURE (this: MeteredGameObject) m_setGood_1__pZ_rV*(l_good: BOOLEAN);
+BEGIN
+        this.f_good := l_good
+END m_setGood_1__pZ_rV;
+PROCEDURE (this: MeteredGameObject) m_isDropping_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN this.f_dropping
+    RETURN FALSE
+END m_isDropping_0__p_rZ;
+PROCEDURE (this: MeteredGameObject) m_setDropping_1__pZ_rV*(l_dropping: BOOLEAN);
+BEGIN
+        this.f_dropping := l_dropping
+END m_setDropping_1__pZ_rV;
+PROCEDURE (this: MeteredGameObject) m_getRatios_0__p_rAO*(): JObjArray;
+BEGIN
+        RETURN this.f_ratios
+    RETURN NIL
+END m_getRatios_0__p_rAO;
+PROCEDURE (this: MeteredGameObject) m_toString_0__p_rT*(): Object;
+  VAR
+    l_stringBuffer: Object
+    l_commonSeps: Object
+    l_index: INT32
+BEGIN
+        l_stringBuffer := StringMaker__new_0__h()
+        l_commonSeps := CommonSeps__s_getInstance_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_NEW_LINE__cCommonSeps(l_commonSeps))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_RATIOS_LABEL)
+        l_index := 0
+        WHILE (l_index < jr_alen(MeteredGameObject__u_getRatios_0__h(this))) DO
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h(jr_elemObjArray(MeteredGameObject__u_getRatios_0__h(this), l_index)))
+            IF (l_index < (jr_alen(MeteredGameObject__u_getRatios_0__h(this)) - 1)) THEN
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_COMMA_SEP__cCommonSeps(l_commonSeps))
+            END
+            l_index := l_index + 1
+        END
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_NEW_LINE__cCommonSeps(l_commonSeps))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_IS_GOOD_LABEL)
+        jm_appendboolean_1__hZ__cStringMaker(l_stringBuffer, MeteredGameObject__u_isGood_0__h(this))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_NEW_LINE__cCommonSeps(l_commonSeps))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_IS_DROPPPING_LABEL)
+        jm_appendboolean_1__hZ__cStringMaker(l_stringBuffer, MeteredGameObject__u_isDropping_0__h(this))
+        RETURN jm_toString_0__h__cStringMaker(l_stringBuffer)
+    RETURN NIL
+END m_toString_0__p_rT;
+PROCEDURE (this: MeteredGameObject) m_setRatios_1__pAO_rV*(l_ratios: JObjArray);
+BEGIN
+        this.f_ratios := l_ratios
+END m_setRatios_1__pAO_rV;
+PROCEDURE (this: MeteredGameObject) m_getMinX_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_minX
+    RETURN NIL
+END m_getMinX_0__p_rO;
+PROCEDURE (this: MeteredGameObject) m_setMinX_1__pO_rV*(l_minX: Object);
+BEGIN
+        this.f_minX := l_minX
+END m_setMinX_1__pO_rV;
+PROCEDURE (this: MeteredGameObject) m_getMaxX_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_maxX
+    RETURN NIL
+END m_getMaxX_0__p_rO;
+PROCEDURE (this: MeteredGameObject) m_setMaxX_1__pO_rV*(l_maxX: Object);
+BEGIN
+        this.f_maxX := l_maxX
+END m_setMaxX_1__pO_rV;
+PROCEDURE (this: MeteredGameObject) m_getY_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_y
+    RETURN NIL
+END m_getY_0__p_rO;
+PROCEDURE (this: MeteredGameObject) m_setY_1__pO_rV*(l_y: Object);
+BEGIN
+        this.f_y := l_y
+END m_setY_1__pO_rV;
+PROCEDURE (this: MeteredGameObject) m_getSize_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_size
+    RETURN NIL
+END m_getSize_0__p_rO;
+PROCEDURE (this: MeteredGameObject) m_setSize_1__pO_rV*(l_size: Object);
+BEGIN
+        this.f_size := l_size
+END m_setSize_1__pO_rV;
 

@@ -1,212 +1,204 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.logic.visual.transform.template.customizer.hedges.heading*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.logic.visual.transform.template.customizer.hedges.heading
-unit HeadingValidation;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, DomNodeInterface, LogUtil, Validation, LogoValidation, TitleValidation, Document, Node;
-
-type
-  {AB:TYPES}
-  THeadingValidation = class(TValidation, IDomNodeInterface)
-  public
-    logUtil: TLogUtil;
-    title: TTitleValidation;
-    logo: TLogoValidation;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create; overload;
-        constructor Create(document_: TDocument); overload;
-        constructor Create(hashMap_: TJavaHashMap<TObject, TObject>); overload;
-        procedure getFormData(hashMap_: TJavaHashMap<TObject, TObject>); virtual;
-        function isValid: Boolean; virtual;
-        function validationInfo: string; virtual;
-        function toValidationInfoDoc: TDocument; virtual;
-        function toValidationInfoNode(document_: TDocument): TNode; virtual;
-        function toXmlNode(document_: TDocument): TNode; virtual;
-  end;
-
-implementation
-uses
-  HeadingData, DomSearchHelper, StringMaker, LogoData, TitleData, NodeList;
-
-
-{AB:CODE}
-
-procedure THeadingValidation.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  
-  
-end;
-
-function THeadingValidation.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor THeadingValidation.Create;
-begin
-    inherited Create;
-    InitFields;
-        Self.title := TTitleValidation.Create();
-        Self.logo := TLogoValidation.Create();
-end;
-    
-
-constructor THeadingValidation.Create(document_: TDocument);
-var
-  headingNodeList: TNodeList;
-  titleNode: TNode;
-  logoNode: TNode;
-begin
-    inherited Create;
-    InitFields;
-        headingNodeList := document_.getElementsByTagName(THeadingData.NAME);
-        titleNode := TDomSearchHelper.getNode(TTitleData.getInstance().NAME, headingNodeList.item(0).getChildNodes());
-        logoNode := TDomSearchHelper.getNode(TLogoData.getInstance().NAME, headingNodeList.item(0).getChildNodes());
-        Self.title := TTitleValidation.Create(titleNode);
-        Self.logo := TLogoValidation.Create(logoNode);
-end;
-    
-
-constructor THeadingValidation.Create(hashMap_: TJavaHashMap<TObject, TObject>);
-begin
-    inherited Create;
-    InitFields;
-        Self.getFormData(hashMap_);
-end;
-    
-
-// throws Exception
-procedure THeadingValidation.getFormData(hashMap_: TJavaHashMap<TObject, TObject>);
-begin
-        Self.title := TTitleValidation.Create(hashMap_);
-        Self.logo := TLogoValidation.Create(hashMap_);
-end;
-    
-
-function THeadingValidation.isValid: Boolean;
-var
-  valid: Boolean;
-  titleValid: Boolean;
-  logoValid: Boolean;
-begin
-        try
-            valid := True;
-            titleValid := True;
-            logoValid := True;
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEW) then begin
-                Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), Self.commonStrings.IS_VALID);
-            end;
-            if not ((Self.title.isValid())) then begin
-                titleValid := False;
-            end;
-            if not ((Self.logo.isValid())) then begin
-                logoValid := False;
-            end else begin
-                Self.logo.processLogoFile();
-            end;
-            if (not ((titleValid))) and (not ((logoValid))) then begin
-                valid := False;
-            end;
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEW) then begin
-                Self.logUtil.putF('HeadingValidation: ' + BoolToStr(valid, True), TJava.Box(Self), Self.commonStrings.IS_VALID);
-            end;
-            Exit(valid);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                Self.logUtil.put('Failed to validate form', TJava.Box(Self), Self.commonStrings.IS_VALID, TJava.Box(e));
-            end;
-            Exit(False);
-            end;
-        end;
-end;
-    
-
-function THeadingValidation.validationInfo: string;
-var
-  valid: Boolean;
-  titleValid: Boolean;
-  logoValid: Boolean;
-  stringBuffer: TStringMaker;
-begin
-        try
-            valid := True;
-            titleValid := True;
-            logoValid := True;
-            stringBuffer := TStringMaker.Create();
-            if not ((Self.title.isValid())) then begin
-                titleValid := False;
-            end;
-            if not ((Self.logo.isValid())) then begin
-                logoValid := False;
-            end;
-            if (not ((titleValid))) and (not ((logoValid))) then begin
-                valid := False;
-            end;
-            if not ((valid)) then begin
-                stringBuffer.append('Include a title and/or logo for the header.');
-            end;
-            Exit(stringBuffer.toString());
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                Self.logUtil.put('Failed to generate validation error info', TJava.Box(Self), 'validationInfo()', TJava.Box(e));
-            end;
-            Exit('Error Validating Form');
-            end;
-        end;
-end;
-    
-
-function THeadingValidation.toValidationInfoDoc: TDocument;
-begin
-        Exit(nil);
-end;
-    
-
-function THeadingValidation.toValidationInfoNode(document_: TDocument): TNode;
-begin
-        Exit(nil);
-end;
-    
-
-// throws Exception
-function THeadingValidation.toXmlNode(document_: TDocument): TNode;
-var
-  node_: TNode;
-begin
-        node_ := document_.createElement(THeadingData.NAME);
-        node_.appendChild(Self.logo.toXmlNode(document_));
-        node_.appendChild(Self.title.toXmlNode(document_));
-        Exit(node_);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass HeadingValidation extends Validation implements DomNodeInterface*)
+TYPE
+  HeadingValidation* = POINTER TO RECORD (Validation)
+    f_logUtil*: Object
+    f_title*: Object
+    f_logo*: Object
+  END
+VAR
+  HeadingValidation__sinit: BOOLEAN
+PROCEDURE HeadingValidation__clinit*();
+BEGIN
+    IF HeadingValidation__sinit THEN RETURN END
+    HeadingValidation__sinit := TRUE
+    Validation__clinit()
+END HeadingValidation__clinit;
+PROCEDURE HeadingValidation__initFields*(this: HeadingValidation);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+END HeadingValidation__initFields;
+PROCEDURE HeadingValidation__init_0__p*(this: HeadingValidation);
+BEGIN
+    Validation__init_0__h(this)
+    HeadingValidation__initFields(this)
+        this.f_title := TitleValidation__new_0__h()
+        this.f_logo := LogoValidation__new_0__h()
+END HeadingValidation__init_0__p;
+PROCEDURE HeadingValidation__new_0__p*(): Object;
+  VAR this: HeadingValidation
+BEGIN
+    HeadingValidation__clinit()
+    NEW(this)
+    HeadingValidation__init_0__p(this)
+    RETURN this
+END HeadingValidation__new_0__p;
+PROCEDURE HeadingValidation__init_1__pO*(this: HeadingValidation; l_document: Object);
+  VAR
+    l_headingNodeList: Object
+    l_titleNode: Object
+    l_logoNode: Object
+BEGIN
+    Validation__init_0__h(this)
+    HeadingValidation__initFields(this)
+        l_headingNodeList := jm_getElementsByTagName_1__hT__cDocument(l_document, HeadingData__sget_NAME())
+        l_titleNode := DomSearchHelper__s_getNode_2__hTU(jgetf_NAME__cTitleData(TitleData__s_getInstance_0__h()), jm_getChildNodes_0__h(jm_item_1__hI__cNodeList(l_headingNodeList, 0)))
+        l_logoNode := DomSearchHelper__s_getNode_2__hTU(jgetf_NAME__cLogoData(LogoData__s_getInstance_0__h()), jm_getChildNodes_0__h(jm_item_1__hI__cNodeList(l_headingNodeList, 0)))
+        this.f_title := TitleValidation__new_1__hO(l_titleNode)
+        this.f_logo := LogoValidation__new_1__hO(l_logoNode)
+END HeadingValidation__init_1__pO;
+PROCEDURE HeadingValidation__new_1__pO*(l_document: Object): Object;
+  VAR this: HeadingValidation
+BEGIN
+    HeadingValidation__clinit()
+    NEW(this)
+    HeadingValidation__init_1__pO(this, l_document)
+    RETURN this
+END HeadingValidation__new_1__pO;
+PROCEDURE HeadingValidation__init_1__pO*(this: HeadingValidation; l_hashMap: Object);
+BEGIN
+    Validation__init_0__h(this)
+    HeadingValidation__initFields(this)
+        HeadingValidation__u_getFormData_1__hO(this, l_hashMap)
+END HeadingValidation__init_1__pO;
+PROCEDURE HeadingValidation__new_1__pO*(l_hashMap: Object): Object;
+  VAR this: HeadingValidation
+BEGIN
+    HeadingValidation__clinit()
+    NEW(this)
+    HeadingValidation__init_1__pO(this, l_hashMap)
+    RETURN this
+END HeadingValidation__new_1__pO;
+PROCEDURE (this: HeadingValidation) m_getFormData_1__pO_rV*(l_hashMap: Object);
+BEGIN
+        this.f_title := TitleValidation__new_1__hO(l_hashMap)
+        this.f_logo := LogoValidation__new_1__hO(l_hashMap)
+END m_getFormData_1__pO_rV;
+PROCEDURE (this: HeadingValidation) m_isValid_0__p_rO*(): Object;
+  VAR
+    l_valid: Object
+    l_titleValid: Object
+    l_logoValid: Object
+    l_e: Object
+    jres_N72524: JAny
+    jexc_N72524: Object
+    jtbrk_N72524: BOOLEAN
+    jtcont_N72524: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N72524();
+  BEGIN
+            l_valid := TRUE
+            l_titleValid := TRUE
+            l_logoValid := TRUE
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEW__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jgetf_IS_VALID__cCommonStrings(this.f_commonStrings))
+            END
+            IF (~jm_booleanValue_0__h__cBoolean(jm_isValid_0__h__cTitleValidation(this.f_title))) THEN
+                l_titleValid := FALSE
+            END
+            IF (~jm_booleanValue_0__h__cBoolean(jm_isValid_0__h__cLogoValidation(this.f_logo))) THEN
+                l_logoValid := FALSE
+            ELSE
+                jm_processLogoFile_0__h__cLogoValidation(this.f_logo)
+            END
+            IF ((~jm_booleanValue_0__h__cBoolean(l_titleValid)) & (~jm_booleanValue_0__h__cBoolean(l_logoValid))) THEN
+                l_valid := FALSE
+            END
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEW__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("HeadingValidation: "), jr_strO(l_valid)), this, jgetf_IS_VALID__cCommonStrings(this.f_commonStrings))
+            END
+            jretv := l_valid; jret := TRUE; RETURN
+  END jtry_N72524;
+BEGIN
+        jtbrk_N72524 := FALSE; jtcont_N72524 := FALSE
+        PCALL(jres_N72524, jtry_N72524)
+        IF jres_N72524 # NIL THEN
+            jexc_N72524 := jr_excObj(jres_N72524)
+            IF jisa_Exception(jexc_N72524) THEN
+                l_e := jexc_N72524
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_str("Failed to validate form"), this, jgetf_IS_VALID__cCommonStrings(this.f_commonStrings), l_e)
+            END
+            RETURN FALSE
+            ELSE
+                RAISE(jres_N72524)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_isValid_0__p_rO;
+PROCEDURE (this: HeadingValidation) m_validationInfo_0__p_rT*(): Object;
+  VAR
+    l_valid: Object
+    l_titleValid: Object
+    l_logoValid: Object
+    l_stringBuffer: Object
+    l_e: Object
+    jres_N73408: JAny
+    jexc_N73408: Object
+    jtbrk_N73408: BOOLEAN
+    jtcont_N73408: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N73408();
+  BEGIN
+            l_valid := TRUE
+            l_titleValid := TRUE
+            l_logoValid := TRUE
+            l_stringBuffer := StringMaker__new_0__h()
+            IF (~jm_booleanValue_0__h__cBoolean(jm_isValid_0__h__cTitleValidation(this.f_title))) THEN
+                l_titleValid := FALSE
+            END
+            IF (~jm_booleanValue_0__h__cBoolean(jm_isValid_0__h__cLogoValidation(this.f_logo))) THEN
+                l_logoValid := FALSE
+            END
+            IF ((~jm_booleanValue_0__h__cBoolean(l_titleValid)) & (~jm_booleanValue_0__h__cBoolean(l_logoValid))) THEN
+                l_valid := FALSE
+            END
+            IF (~jm_booleanValue_0__h__cBoolean(l_valid)) THEN
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Include a title and/or logo for the header."))
+            END
+            jretv := jm_toString_0__h__cStringMaker(l_stringBuffer); jret := TRUE; RETURN
+  END jtry_N73408;
+BEGIN
+        jtbrk_N73408 := FALSE; jtcont_N73408 := FALSE
+        PCALL(jres_N73408, jtry_N73408)
+        IF jres_N73408 # NIL THEN
+            jexc_N73408 := jr_excObj(jres_N73408)
+            IF jisa_Exception(jexc_N73408) THEN
+                l_e := jexc_N73408
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_str("Failed to generate validation error info"), this, jr_str("validationInfo()"), l_e)
+            END
+            RETURN jr_str("Error Validating Form")
+            ELSE
+                RAISE(jres_N73408)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_validationInfo_0__p_rT;
+PROCEDURE (this: HeadingValidation) m_toValidationInfoDoc_0__p_rO*(): Object;
+BEGIN
+        RETURN NIL
+    RETURN NIL
+END m_toValidationInfoDoc_0__p_rO;
+PROCEDURE (this: HeadingValidation) m_toValidationInfoNode_1__pO_rO*(l_document: Object): Object;
+BEGIN
+        RETURN NIL
+    RETURN NIL
+END m_toValidationInfoNode_1__pO_rO;
+PROCEDURE (this: HeadingValidation) m_toXmlNode_1__pO_rO*(l_document: Object): Object;
+  VAR
+    l_node: Object
+BEGIN
+        l_node := jm_createElement_1__hT__cDocument(l_document, HeadingData__sget_NAME())
+        jm_appendChild_1__hO__cNode(l_node, jm_toXmlNode_1__hO__cLogoValidation(this.f_logo, l_document))
+        jm_appendChild_1__hO__cNode(l_node, jm_toXmlNode_1__hO__cTitleValidation(this.f_title, l_document))
+        RETURN l_node
+    RETURN NIL
+END m_toXmlNode_1__pO_rO;
 

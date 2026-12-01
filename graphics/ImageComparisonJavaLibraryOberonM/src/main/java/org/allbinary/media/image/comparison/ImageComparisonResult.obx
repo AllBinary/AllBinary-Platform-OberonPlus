@@ -1,192 +1,134 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.media.image.comparison*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.media.image.comparison
-unit ImageComparisonResult;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicArrayList, LogUtil, PixelDelta, CommonStrings;
-
-type
-  {AB:TYPES}
-  TImageComparisonResult = class(TObject)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    bufferedImages: TArray<TBufferedImage>;
-    name: string;
-    isSameHeight: Boolean;
-    isSameWidth: Boolean;
-    imageHeight: Integer;
-    imageWidth: Integer;
-    nonMatchingPixelVector: TBasicArrayList;
-    frameOne: Int64;
-    frameTwo: Int64;
-    pixelsThatMatch: Integer;
-    pixelsIgnored: Integer;
-    tolerance: Integer;
-    matchingPercent: Single;
-    procedure InitFields;
-        constructor Create(name: string; bufferedImage_: TBufferedImage; bufferedImage2: TBufferedImage; frameOne: Int64; frameTwo: Int64; tolerance: Integer);
-        function getMatchingPercent: Single; virtual;
-        procedure add(pixel: TPixelDelta); virtual;
-        function getNonMatchingPixelVector: TBasicArrayList; virtual;
-        function toString: string; virtual;
-        function getBufferedImages: TArray<TBufferedImage>; virtual;
-        function getTolerance: Integer; virtual;
-        procedure setTolerance(tolerance: Integer);
-        function getFrameOne: Int64; virtual;
-        function getFrameTwo: Int64; virtual;
-  end;
-
-implementation
-uses
-  BasicArrayListD, StdUtil, StringMaker, ImageUtil;
-
-
-{AB:CODE}
-
-procedure TImageComparisonResult.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  Self.bufferedImages := TJava.NewArray<TBufferedImage>(2);
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  Self.matchingPercent := -1;
-end;
-    
-
-constructor TImageComparisonResult.Create(name: string; bufferedImage_: TBufferedImage; bufferedImage2: TBufferedImage; frameOne: Int64; frameTwo: Int64; tolerance: Integer);
-var
-  imageHeight: Integer;
-  imageWidth: Integer;
-  imageUtil_: TImageUtil;
-begin
-    inherited Create;
-    InitFields;
-        Self.name := name;
-        Self.nonMatchingPixelVector := TBasicArrayListD.Create();
-        Self.bufferedImages[0] := bufferedImage_;
-        Self.bufferedImages[1] := bufferedImage2;
-        Self.frameOne := frameOne;
-        Self.frameTwo := frameTwo;
-        Self.setTolerance(0);
-        imageHeight := bufferedImage_.getHeight();
-        imageWidth := bufferedImage_.getWidth();
-        if (bufferedImage_.getHeight()) <> (bufferedImage2.getHeight()) then begin
-            Self.isSameHeight := False;
-            if (imageHeight) > (bufferedImage2.getHeight()) then begin
-                imageHeight := bufferedImage2.getHeight();
-            end;
-        end else begin
-            Self.isSameHeight := True;
-        end;
-        if (bufferedImage_.getWidth()) <> (bufferedImage2.getWidth()) then begin
-            Self.isSameWidth := False;
-            if (imageWidth) > (bufferedImage2.getWidth()) then begin
-                imageWidth := bufferedImage2.getWidth();
-            end;
-        end else begin
-            Self.isSameWidth := True;
-        end;
-        Self.imageWidth := imageWidth;
-        Self.imageHeight := imageHeight;
-        if (not (Self.isSameWidth)) or (not (Self.isSameHeight)) then begin
-            imageUtil_ := TImageUtil.getInstance();
-            Self.logUtil.putF('Images were not the same size? Most likely a resolution change.', TJava.Box(Self), Self.commonStrings.CONSTRUCTOR_);
-            Self.logUtil.putF('1: ' + imageUtil_.toString(bufferedImage_), TJava.Box(Self), Self.commonStrings.CONSTRUCTOR_);
-            Self.logUtil.putF('2: ' + imageUtil_.toString(bufferedImage2), TJava.Box(Self), Self.commonStrings.CONSTRUCTOR_);
-        end;
-end;
-    
-
-function TImageComparisonResult.getMatchingPercent: Single;
-begin
-        if (Self.matchingPercent) = (-1) then begin
-            Self.matchingPercent := (Self.pixelsThatMatch) / (((Self.imageWidth) * (Self.imageHeight)));
-        end;
-        Exit(Self.matchingPercent);
-end;
-    
-
-procedure TImageComparisonResult.add(pixel: TPixelDelta);
-begin
-        Self.nonMatchingPixelVector.add(TJava.Box(pixel));
-end;
-    
-
-function TImageComparisonResult.getNonMatchingPixelVector: TBasicArrayList;
-begin
-        Exit(Self.nonMatchingPixelVector);
-end;
-    
-
-function TImageComparisonResult.toString: string;
-begin
-        Exit(TStringMaker.Create().append('ImageComparisonInfo: ').append(Self.name).append(' Number Of Matching Pixels: ').appendint(Self.pixelsThatMatch).append(''#10'Number Of Non-Matching Pixels: ').appendint(Self.getNonMatchingPixelVector().size()).append(''#10'Number Of Pixels Ignored: ').appendint(Self.pixelsIgnored).append(''#10'Matching Percentage: ').appendfloat(Self.getMatchingPercent()).toString());
-end;
-    
-
-function TImageComparisonResult.getBufferedImages: TArray<TBufferedImage>;
-begin
-        Exit(Self.bufferedImages);
-end;
-    
-
-function TImageComparisonResult.getTolerance: Integer;
-begin
-        Exit(Self.tolerance);
-end;
-    
-
-procedure TImageComparisonResult.setTolerance(tolerance: Integer);
-begin
-        Self.tolerance := tolerance;
-end;
-    
-
-function TImageComparisonResult.getFrameOne: Int64;
-begin
-        Exit(Self.frameOne);
-end;
-    
-
-function TImageComparisonResult.getFrameTwo: Int64;
-begin
-        Exit(Self.frameTwo);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass ImageComparisonResult extends Object*)
+TYPE
+  ImageComparisonResult* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+    f_bufferedImages*: JObjArray
+    f_name*: Object
+    f_isSameHeight*: BOOLEAN
+    f_isSameWidth*: BOOLEAN
+    f_imageHeight*: INT32
+    f_imageWidth*: INT32
+    f_nonMatchingPixelVector*: Object
+    f_frameOne*: Object
+    f_frameTwo*: Object
+    f_pixelsThatMatch*: INT32
+    f_pixelsIgnored*: INT32
+    f_tolerance*: INT32
+    f_matchingPercent*: REAL
+  END
+VAR
+  ImageComparisonResult__sinit: BOOLEAN
+PROCEDURE ImageComparisonResult__clinit*();
+BEGIN
+    IF ImageComparisonResult__sinit THEN RETURN END
+    ImageComparisonResult__sinit := TRUE
+    Object__clinit()
+END ImageComparisonResult__clinit;
+PROCEDURE ImageComparisonResult__initFields*(this: ImageComparisonResult);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+    this.f_bufferedImages := jr_newObjArray(2)
+    this.f_matchingPercent := jr_d2f((-1))
+END ImageComparisonResult__initFields;
+PROCEDURE ImageComparisonResult__init_6__pTOOOOI*(this: ImageComparisonResult; l_name: Object; l_bufferedImage: Object; l_bufferedImage2: Object; l_frameOne: Object; l_frameTwo: Object; l_tolerance: INT32);
+  VAR
+    l_imageHeight: INT32
+    l_imageWidth: INT32
+    l_imageUtil: Object
+BEGIN
+    Object__init_0__h(this)
+    ImageComparisonResult__initFields(this)
+        this.f_name := l_name
+        this.f_nonMatchingPixelVector := BasicArrayListD__new_0__h()
+        this.f_bufferedImages.a[0] := l_bufferedImage
+        this.f_bufferedImages.a[1] := l_bufferedImage2
+        this.f_frameOne := l_frameOne
+        this.f_frameTwo := l_frameTwo
+        ImageComparisonResult__u_setTolerance_1__hI(this, 0)
+        l_imageHeight := jm_getHeight_0__h__cBufferedImage(l_bufferedImage)
+        l_imageWidth := jm_getWidth_0__h__cBufferedImage(l_bufferedImage)
+        IF (jm_getHeight_0__h__cBufferedImage(l_bufferedImage) # jm_getHeight_0__h__cBufferedImage(l_bufferedImage2)) THEN
+            this.f_isSameHeight := FALSE
+            IF (l_imageHeight > jm_getHeight_0__h__cBufferedImage(l_bufferedImage2)) THEN
+                l_imageHeight := jm_getHeight_0__h__cBufferedImage(l_bufferedImage2)
+            END
+        ELSE
+            this.f_isSameHeight := TRUE
+        END
+        IF (jm_getWidth_0__h__cBufferedImage(l_bufferedImage) # jm_getWidth_0__h__cBufferedImage(l_bufferedImage2)) THEN
+            this.f_isSameWidth := FALSE
+            IF (l_imageWidth > jm_getWidth_0__h__cBufferedImage(l_bufferedImage2)) THEN
+                l_imageWidth := jm_getWidth_0__h__cBufferedImage(l_bufferedImage2)
+            END
+        ELSE
+            this.f_isSameWidth := TRUE
+        END
+        this.f_imageWidth := l_imageWidth
+        this.f_imageHeight := l_imageHeight
+        IF ((~this.f_isSameWidth) OR (~this.f_isSameHeight)) THEN
+            l_imageUtil := ImageUtil__s_getInstance_0__h()
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Images were not the same size? Most likely a resolution change."), this, jgetf_CONSTRUCTOR__cCommonStrings(this.f_commonStrings))
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("1: "), jm_toString_1__hO__cImageUtil(l_imageUtil, l_bufferedImage)), this, jgetf_CONSTRUCTOR__cCommonStrings(this.f_commonStrings))
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("2: "), jm_toString_1__hO__cImageUtil(l_imageUtil, l_bufferedImage2)), this, jgetf_CONSTRUCTOR__cCommonStrings(this.f_commonStrings))
+        END
+END ImageComparisonResult__init_6__pTOOOOI;
+PROCEDURE ImageComparisonResult__new_6__pTOOOOI*(l_name: Object; l_bufferedImage: Object; l_bufferedImage2: Object; l_frameOne: Object; l_frameTwo: Object; l_tolerance: INT32): Object;
+  VAR this: ImageComparisonResult
+BEGIN
+    ImageComparisonResult__clinit()
+    NEW(this)
+    ImageComparisonResult__init_6__pTOOOOI(this, l_name, l_bufferedImage, l_bufferedImage2, l_frameOne, l_frameTwo, l_tolerance)
+    RETURN this
+END ImageComparisonResult__new_6__pTOOOOI;
+PROCEDURE (this: ImageComparisonResult) m_getMatchingPercent_0__p_rF*(): REAL;
+BEGIN
+        IF (this.f_matchingPercent = jr_d2f((-1))) THEN
+            this.f_matchingPercent := (jr_d2f(this.f_pixelsThatMatch) / jr_d2f(((this.f_imageWidth * this.f_imageHeight))))
+        END
+        RETURN this.f_matchingPercent
+    RETURN 0.0S0
+END m_getMatchingPercent_0__p_rF;
+PROCEDURE (this: ImageComparisonResult) m_add_1__pO_rV*(l_pixel: Object);
+BEGIN
+        jm_add_1__hO__cBasicArrayList(this.f_nonMatchingPixelVector, l_pixel)
+END m_add_1__pO_rV;
+PROCEDURE (this: ImageComparisonResult) m_getNonMatchingPixelVector_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_nonMatchingPixelVector
+    RETURN NIL
+END m_getNonMatchingPixelVector_0__p_rO;
+PROCEDURE (this: ImageComparisonResult) m_toString_0__p_rT*(): Object;
+BEGIN
+        RETURN jm_toString_0__h__cStringMaker(jm_appendfloat_1__hF__cStringMaker(jm_append_1__hT__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jr_str("ImageComparisonInfo: ")), this.f_name), jr_str(" Number Of Matching Pixels: ")), this.f_pixelsThatMatch), jr_strx("\nNumber Of Non-Matching Pixels: ")), jm_size_0__h__cBasicArrayList(ImageComparisonResult__u_getNonMatchingPixelVector_0__h(this))), jr_strx("\nNumber Of Pixels Ignored: ")), this.f_pixelsIgnored), jr_strx("\nMatching Percentage: ")), ImageComparisonResult__u_getMatchingPercent_0__h(this)))
+    RETURN NIL
+END m_toString_0__p_rT;
+PROCEDURE (this: ImageComparisonResult) m_getBufferedImages_0__p_rAO*(): JObjArray;
+BEGIN
+        RETURN this.f_bufferedImages
+    RETURN NIL
+END m_getBufferedImages_0__p_rAO;
+PROCEDURE (this: ImageComparisonResult) m_getTolerance_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_tolerance
+    RETURN 0
+END m_getTolerance_0__p_rI;
+PROCEDURE (this: ImageComparisonResult) m_setTolerance_1__pI_rV*(l_tolerance: INT32);
+BEGIN
+        this.f_tolerance := l_tolerance
+END m_setTolerance_1__pI_rV;
+PROCEDURE (this: ImageComparisonResult) m_getFrameOne_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_frameOne
+    RETURN NIL
+END m_getFrameOne_0__p_rO;
+PROCEDURE (this: ImageComparisonResult) m_getFrameTwo_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_frameTwo
+    RETURN NIL
+END m_getFrameTwo_0__p_rO;
 

@@ -1,211 +1,157 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.logic.system.security.licensing*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.logic.system.security.licensing
-unit AbeClientLicense;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, ABHashtable, BasicArrayList, LicenseType, AbeLicenseInterface;
-
-type
-  {AB:TYPES}
-  TAbeClientLicense = class(TInterfacedObject, IAbeLicenseInterface)
-  public
-    hashtable: TABHashtable<TObject, TObject>;
-    id: string;
-    servers: TBasicArrayList;
-    special: string;
-    licenseType: TLicenseType;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(hashtable: TABHashtable<TObject, TObject>);
-        class function hasRequiredKeys(resultHashtable: TABHashtable<TObject, TObject>): Boolean; static;
-        function hasKey: Boolean; virtual;
-        function getKey(keyName: string): string; virtual;
-        function getLicenseId: string; virtual;
-        function getServers: TBasicArrayList; virtual;
-        function isValid: Boolean; virtual;
-        function toString: string; virtual;
-        procedure setSpecial(special: string);
-        function getSpecial: string; virtual;
-        function getLicenseType: TLicenseType; virtual;
-  end;
-
-implementation
-uses
-  AbeClientInformationData, LicenseTypeFactory, StdUtil, StringMaker, StringUtil, BasicArrayListD;
-
-
-{AB:CODE}
-
-procedure TAbeClientLicense.InitFields;
-begin
-  
-  
-  
-  
-  
-end;
-
-function TAbeClientLicense.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TAbeClientLicense.Create(hashtable: TABHashtable<TObject, TObject>);
-var
-  abeClientInformationData_: TAbeClientInformationData;
-  keyValue: TObject;
-  vector: TBasicArrayList;
-  size: Integer;
-  index: Integer;
-  stringUtil_: TStringUtil;
-  licenseTypeString: string;
-begin
-    inherited Create;
-    InitFields;
-        Self.hashtable := TStdUtil.getInstance().createHashtable();
-        abeClientInformationData_ := TAbeClientInformationData.getInstance();
-        keyValue := TJava.Box(hashtable.get(TJava.Box(abeClientInformationData_.KEY)));
-        if (keyValue) <> (nil) then begin
-            if (TJava.ToObject(keyValue) is string) then begin
-                Self.hashtable.put(TJava.Box(abeClientInformationData_.KEY), TJava.Box(keyValue));
-            end;
-        end;
-        Self.id := TJava.UnboxString(TJava.ToObject(hashtable.get(TJava.Box(abeClientInformationData_.LICENSEID))));
-        vector := TBasicArrayList(TJava.ToObject(hashtable.get(TJava.Box(abeClientInformationData_.LICENSESERVERS))));
-        Self.servers := TBasicArrayListD.Create();
-        size := vector.size();
-        for index := 0 to size - 1 do begin
-            Self.servers.add(TJava.Box(vector.get(index)));
-        end;
-        stringUtil_ := TStringUtil.getInstance();
-        Self.setSpecial(stringUtil_.getNonNull(TJava.UnboxString(TJava.ToObject(hashtable.get(TJava.Box(abeClientInformationData_.SPECIAL))))));
-        licenseTypeString := stringUtil_.getNonNull(TJava.UnboxString(TJava.ToObject(hashtable.get(TJava.Box(abeClientInformationData_.LICENSE_TYPE)))));
-        Self.licenseType := TLicenseTypeFactory.getInstance().getInstance(licenseTypeString);
-end;
-    
-
-class function TAbeClientLicense.hasRequiredKeys(resultHashtable: TABHashtable<TObject, TObject>): Boolean;
-var
-  abeClientInformationData_: TAbeClientInformationData;
-begin
-        abeClientInformationData_ := TAbeClientInformationData.getInstance();
-        if (((resultHashtable.containsKey(TJava.Box(abeClientInformationData_.LICENSEID))) and (resultHashtable.containsKey(TJava.Box(abeClientInformationData_.LICENSESERVERS)))) and (resultHashtable.containsKey(TJava.Box(abeClientInformationData_.KEY)))) and (resultHashtable.containsKey(TJava.Box(abeClientInformationData_.LICENSE_TYPE))) then begin
-            Exit(True);
-        end else begin
-            Exit(False);
-        end;
-end;
-    
-
-function TAbeClientLicense.hasKey: Boolean;
-begin
-        Exit(Self.isValid());
-end;
-    
-
-function TAbeClientLicense.getKey(keyName: string): string;
-begin
-        Exit(TJava.UnboxString(TJava.ToObject(Self.hashtable.get(TJava.Box(keyName)))));
-end;
-    
-
-function TAbeClientLicense.getLicenseId: string;
-begin
-        Exit(Self.id);
-end;
-    
-
-function TAbeClientLicense.getServers: TBasicArrayList;
-begin
-        Exit(Self.servers);
-end;
-    
-
-function TAbeClientLicense.isValid: Boolean;
-var
-  stringValidationUtil_: TObject;
-begin
-        stringValidationUtil_ := nil;
-        if not ((Self.getKey(TJava.Box(TAbeClientInformationData.getInstance().KEY)) = '')) then begin
-            Exit(True);
-        end;
-        Exit(False);
-end;
-    
-
-function TAbeClientLicense.toString: string;
-var
-  stringBuffer: TStringMaker;
-  BREAK: string;
-  serverVector: TBasicArrayList;
-  size: Integer;
-  nextServerString: string;
-  index: Integer;
-begin
-        stringBuffer := TStringMaker.Create();
-        BREAK := '<br/>';
-        stringBuffer.append('License Id: ');
-        stringBuffer.append(Self.getLicenseId());
-        stringBuffer.append(BREAK);
-        stringBuffer.append('Is Valid: ');
-        stringBuffer.appendboolean(Self.isValid());
-        stringBuffer.append(BREAK);
-        stringBuffer.append('Keys: ');
-        stringBuffer.append(Self.hashtable.toString());
-        stringBuffer.append(BREAK);
-        serverVector := Self.getServers();
-        size := serverVector.size();
-        for index := 0 to size - 1 do begin
-            nextServerString := TJava.UnboxString(TJava.ToObject(serverVector.get(index)));
-            stringBuffer.append('Server: ');
-            stringBuffer.append(nextServerString);
-            stringBuffer.append(BREAK);
-        end;
-        Exit(stringBuffer.toString());
-end;
-    
-
-procedure TAbeClientLicense.setSpecial(special: string);
-begin
-        Self.special := special;
-end;
-    
-
-function TAbeClientLicense.getSpecial: string;
-begin
-        Exit(Self.special);
-end;
-    
-
-function TAbeClientLicense.getLicenseType: TLicenseType;
-begin
-        Exit(Self.licenseType);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass AbeClientLicense extends Object implements AbeLicenseInterface*)
+TYPE
+  AbeClientLicense* = POINTER TO RECORD (Object)
+    f_hashtable*: Object
+    f_id*: Object
+    f_servers*: Object
+    f_special*: Object
+    f_licenseType*: Object
+  END
+VAR
+  AbeClientLicense__sinit: BOOLEAN
+PROCEDURE AbeClientLicense__clinit*();
+BEGIN
+    IF AbeClientLicense__sinit THEN RETURN END
+    AbeClientLicense__sinit := TRUE
+    Object__clinit()
+END AbeClientLicense__clinit;
+PROCEDURE AbeClientLicense__initFields*(this: AbeClientLicense);
+BEGIN
+END AbeClientLicense__initFields;
+PROCEDURE AbeClientLicense__init_1__pO*(this: AbeClientLicense; l_hashtable: Object);
+  VAR
+    l_abeClientInformationData: Object
+    l_keyValue: Object
+    l_vector: Object
+    l_size: INT32
+    l_index: INT32
+    l_stringUtil: Object
+    l_licenseTypeString: Object
+BEGIN
+    Object__init_0__h(this)
+    AbeClientLicense__initFields(this)
+        this.f_hashtable := jm_createHashtable_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+        l_abeClientInformationData := AbeClientInformationData__s_getInstance_0__h()
+        l_keyValue := jm_get_1__hT__cABHashtable(l_hashtable, jgetf_KEY__cAbeClientInformationData(l_abeClientInformationData))
+        IF (l_keyValue # NIL) THEN
+            IF jisa_String(l_keyValue) THEN
+                jm_put_2__hTO__cABHashtable(this.f_hashtable, jgetf_KEY__cAbeClientInformationData(l_abeClientInformationData), l_keyValue)
+            END
+        END
+        this.f_id := jcast_String(jm_get_1__hT__cABHashtable(l_hashtable, jgetf_LICENSEID__cAbeClientInformationData(l_abeClientInformationData)))
+        l_vector := jcast_BasicArrayList(jm_get_1__hT__cABHashtable(l_hashtable, jgetf_LICENSESERVERS__cAbeClientInformationData(l_abeClientInformationData)))
+        this.f_servers := BasicArrayListD__new_0__h()
+        l_size := jm_size_0__h__cBasicArrayList(l_vector)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            jm_add_1__hO__cBasicArrayList(this.f_servers, jm_get_1__hI__cBasicArrayList(l_vector, l_index))
+            l_index := l_index + 1
+        END
+        l_stringUtil := StringUtil__s_getInstance_0__h()
+        AbeClientLicense__u_setSpecial_1__hT(this, jm_getNonNull_1__hT__cStringUtil(l_stringUtil, jcast_String(jm_get_1__hT__cABHashtable(l_hashtable, jgetf_SPECIAL__cAbeClientInformationData(l_abeClientInformationData)))))
+        l_licenseTypeString := jm_getNonNull_1__hT__cStringUtil(l_stringUtil, jcast_String(jm_get_1__hT__cABHashtable(l_hashtable, jgetf_LICENSE_TYPE__cAbeClientInformationData(l_abeClientInformationData))))
+        this.f_licenseType := jm_getInstance_1__hT__cLicenseTypeFactory(LicenseTypeFactory__s_getInstance_0__h(), l_licenseTypeString)
+END AbeClientLicense__init_1__pO;
+PROCEDURE AbeClientLicense__new_1__pO*(l_hashtable: Object): Object;
+  VAR this: AbeClientLicense
+BEGIN
+    AbeClientLicense__clinit()
+    NEW(this)
+    AbeClientLicense__init_1__pO(this, l_hashtable)
+    RETURN this
+END AbeClientLicense__new_1__pO;
+PROCEDURE AbeClientLicense__s_hasRequiredKeys_1__pO*(l_resultHashtable: Object): BOOLEAN;
+  VAR
+    l_abeClientInformationData: Object
+BEGIN
+    AbeClientLicense__clinit()
+        l_abeClientInformationData := AbeClientInformationData__s_getInstance_0__h()
+        IF (((jm_containsKey_1__hT__cABHashtable(l_resultHashtable, jgetf_LICENSEID__cAbeClientInformationData(l_abeClientInformationData)) & jm_containsKey_1__hT__cABHashtable(l_resultHashtable, jgetf_LICENSESERVERS__cAbeClientInformationData(l_abeClientInformationData))) & jm_containsKey_1__hT__cABHashtable(l_resultHashtable, jgetf_KEY__cAbeClientInformationData(l_abeClientInformationData))) & jm_containsKey_1__hT__cABHashtable(l_resultHashtable, jgetf_LICENSE_TYPE__cAbeClientInformationData(l_abeClientInformationData))) THEN
+            RETURN TRUE
+        ELSE
+            RETURN FALSE
+        END
+    RETURN FALSE
+END AbeClientLicense__s_hasRequiredKeys_1__pO;
+PROCEDURE (this: AbeClientLicense) m_hasKey_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN AbeClientLicense__u_isValid_0__h(this)
+    RETURN FALSE
+END m_hasKey_0__p_rZ;
+PROCEDURE (this: AbeClientLicense) m_getKey_1__pT_rT*(l_keyName: Object): Object;
+BEGIN
+        RETURN jcast_String(jm_get_1__hT__cABHashtable(this.f_hashtable, l_keyName))
+    RETURN NIL
+END m_getKey_1__pT_rT;
+PROCEDURE (this: AbeClientLicense) m_getLicenseId_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_id
+    RETURN NIL
+END m_getLicenseId_0__p_rT;
+PROCEDURE (this: AbeClientLicense) m_getServers_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_servers
+    RETURN NIL
+END m_getServers_0__p_rO;
+PROCEDURE (this: AbeClientLicense) m_isValid_0__p_rZ*(): BOOLEAN;
+  VAR
+    l_stringValidationUtil: Object
+BEGIN
+        l_stringValidationUtil := StringValidationUtil__s_getInstance_0__h()
+        IF (~jm_isEmpty_1__hO__cStringValidationUtil(l_stringValidationUtil, AbeClientLicense__u_getKey_1__hT(this, jgetf_KEY__cAbeClientInformationData(AbeClientInformationData__s_getInstance_0__h())))) THEN
+            RETURN TRUE
+        END
+        RETURN FALSE
+    RETURN FALSE
+END m_isValid_0__p_rZ;
+PROCEDURE (this: AbeClientLicense) m_toString_0__p_rT*(): Object;
+  VAR
+    l_stringBuffer: Object
+    l_BREAK: Object
+    l_serverVector: Object
+    l_size: INT32
+    l_nextServerString: Object
+    l_index: INT32
+BEGIN
+        l_stringBuffer := StringMaker__new_0__h()
+        l_BREAK := jr_str("<br/>")
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("License Id: "))
+        jm_append_1__hO__cStringMaker(l_stringBuffer, AbeClientLicense__u_getLicenseId_0__h(this))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, l_BREAK)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Is Valid: "))
+        jm_appendboolean_1__hZ__cStringMaker(l_stringBuffer, AbeClientLicense__u_isValid_0__h(this))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, l_BREAK)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Keys: "))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cABHashtable(this.f_hashtable))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, l_BREAK)
+        l_serverVector := AbeClientLicense__u_getServers_0__h(this)
+        l_size := jm_size_0__h__cBasicArrayList(l_serverVector)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_nextServerString := jcast_String(jm_get_1__hI__cBasicArrayList(l_serverVector, l_index))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Server: "))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, l_nextServerString)
+            jm_append_1__hT__cStringMaker(l_stringBuffer, l_BREAK)
+            l_index := l_index + 1
+        END
+        RETURN jm_toString_0__h__cStringMaker(l_stringBuffer)
+    RETURN NIL
+END m_toString_0__p_rT;
+PROCEDURE (this: AbeClientLicense) m_setSpecial_1__pT_rV*(l_special: Object);
+BEGIN
+        this.f_special := l_special
+END m_setSpecial_1__pT_rV;
+PROCEDURE (this: AbeClientLicense) m_getSpecial_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_special
+    RETURN NIL
+END m_getSpecial_0__p_rT;
+PROCEDURE (this: AbeClientLicense) m_getLicenseType_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_licenseType
+    RETURN NIL
+END m_getLicenseType_0__p_rO;
 

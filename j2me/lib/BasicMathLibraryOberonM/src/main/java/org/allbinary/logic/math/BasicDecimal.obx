@@ -1,240 +1,154 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.logic.math*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.logic.math
-unit BasicDecimal;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto;
-
-type
-  {AB:TYPES}
-  TBasicDecimal = class(TObject)
-  public
-    units: Int64;
-    scaled: Integer;
-    factor: Integer;
-    factorValue: Integer;
-    class var ZERO_BIGDECIMAL: TBasicDecimal;
-    procedure InitFields;
-        class function createBigDecimal(bigDecimal: TBasicDecimal): TBasicDecimal; static;
-        constructor Create(units: Int64);
-        procedure setint(value: Integer); virtual;
-        procedure setlong(value: Int64); virtual;
-        procedure set_(bigDecimal: TBasicDecimal); virtual;
-        procedure addint(value: Integer); virtual;
-        procedure addlong(value: Int64); virtual;
-        procedure add(bigDecimal: TBasicDecimal); virtual;
-        procedure subtractint(value: Integer); virtual;
-        procedure subtractlong(value: Int64); virtual;
-        procedure subtract(bigDecimal: TBasicDecimal); virtual;
-        procedure multiplyint(value: Integer); virtual;
-        procedure multiplylong(value: Int64); virtual;
-        procedure multiply(bigDecimal: TBasicDecimal); virtual;
-        procedure divideint(value: Integer); virtual;
-        procedure dividelong(value: Int64); virtual;
-        procedure divide(bigDecimal: TBasicDecimal); virtual;
-        function getUnscaled: Int64; virtual;
-        procedure updateScaled;
-        function getScaled: Integer; virtual;
-        function toString: string; virtual;
-        function getScaledFactor: Integer; virtual;
-        function getScaledFactorValue: Integer; virtual;
-  end;
-
-implementation
-uses
-  ScaleFactorFactory;
-
-
-{AB:CODE}
-
-procedure TBasicDecimal.InitFields;
-begin
-  
-  
-  Self.factor := TScaleFactorFactory.getInstance().DEFAULT_SCALE_FACTOR;
-  Self.factorValue := TScaleFactorFactory.getInstance().DEFAULT_SCALE_VALUE;
-end;
-    
-
-class function TBasicDecimal.createBigDecimal(bigDecimal: TBasicDecimal): TBasicDecimal;
-begin
-        Exit(TBasicDecimal.Create(bigDecimal.getUnscaled()));
-end;
-    
-
-constructor TBasicDecimal.Create(units: Int64);
-begin
-    inherited Create;
-    InitFields;
-        Self.units := units;
-        Self.updateScaled();
-end;
-    
-
-procedure TBasicDecimal.setint(value: Integer);
-begin
-        Self.units := Int64(value);
-        Self.updateScaled();
-end;
-    
-
-procedure TBasicDecimal.setlong(value: Int64);
-begin
-        Self.units := value;
-        Self.updateScaled();
-end;
-    
-
-procedure TBasicDecimal.set_(bigDecimal: TBasicDecimal);
-begin
-        Self.units := bigDecimal.getUnscaled();
-        Self.updateScaled();
-end;
-    
-
-procedure TBasicDecimal.addint(value: Integer);
-begin
-        Self.units := (Self.units) + (Int64(value));
-        Self.updateScaled();
-end;
-    
-
-procedure TBasicDecimal.addlong(value: Int64);
-begin
-        Self.units := (Self.units) + (value);
-        Self.updateScaled();
-end;
-    
-
-procedure TBasicDecimal.add(bigDecimal: TBasicDecimal);
-begin
-        Self.units := (Self.units) + (bigDecimal.getUnscaled());
-        Self.updateScaled();
-end;
-    
-
-procedure TBasicDecimal.subtractint(value: Integer);
-begin
-        Self.units := (Self.units) - (Int64(value));
-        Self.updateScaled();
-end;
-    
-
-procedure TBasicDecimal.subtractlong(value: Int64);
-begin
-        Self.units := (Self.units) - (value);
-        Self.updateScaled();
-end;
-    
-
-procedure TBasicDecimal.subtract(bigDecimal: TBasicDecimal);
-begin
-        Self.units := (Self.units) - (bigDecimal.getUnscaled());
-        Self.updateScaled();
-end;
-    
-
-procedure TBasicDecimal.multiplyint(value: Integer);
-begin
-        Self.units := (Self.units) * (Int64(value));
-        Self.updateScaled();
-end;
-    
-
-procedure TBasicDecimal.multiplylong(value: Int64);
-begin
-        Self.units := (Self.units) * (value);
-        Self.updateScaled();
-end;
-    
-
-procedure TBasicDecimal.multiply(bigDecimal: TBasicDecimal);
-begin
-        Self.units := (Self.units) * (bigDecimal.getUnscaled());
-        Self.updateScaled();
-end;
-    
-
-procedure TBasicDecimal.divideint(value: Integer);
-begin
-        Self.units := (Self.units) div (Int64(value));
-        Self.updateScaled();
-end;
-    
-
-procedure TBasicDecimal.dividelong(value: Int64);
-begin
-        Self.units := (Self.units) div (value);
-        Self.updateScaled();
-end;
-    
-
-procedure TBasicDecimal.divide(bigDecimal: TBasicDecimal);
-begin
-        Self.units := (Self.units) div (bigDecimal.getUnscaled());
-        Self.updateScaled();
-end;
-    
-
-function TBasicDecimal.getUnscaled: Int64;
-begin
-        Exit(Self.units);
-end;
-    
-
-procedure TBasicDecimal.updateScaled;
-begin
-        Self.scaled := Integer(((Self.units) div (Int64(Self.factorValue))));
-end;
-    
-
-function TBasicDecimal.getScaled: Integer;
-begin
-        Exit(Self.scaled);
-end;
-    
-
-function TBasicDecimal.toString: string;
-begin
-        Exit(IntToStr(Self.units));
-end;
-    
-
-function TBasicDecimal.getScaledFactor: Integer;
-begin
-        Exit(Self.factor);
-end;
-    
-
-function TBasicDecimal.getScaledFactorValue: Integer;
-begin
-        Exit(Self.factorValue);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TBasicDecimal.ZERO_BIGDECIMAL := TBasicDecimal.Create(0);
-  {AB:END}
-
-end.
+(*jclass BasicDecimal extends Object*)
+TYPE
+  BasicDecimal* = POINTER TO RECORD (Object)
+    f_units*: INT64
+    f_scaled*: INT32
+    f_factor*: INT32
+    f_factorValue*: INT32
+  END
+VAR
+  BasicDecimal__sinit: BOOLEAN
+  BasicDecimal__sv_ZERO_BIGDECIMAL*: Object
+PROCEDURE BasicDecimal__sget_ZERO_BIGDECIMAL*(): Object; BEGIN BasicDecimal__clinit(); RETURN BasicDecimal__sv_ZERO_BIGDECIMAL END BasicDecimal__sget_ZERO_BIGDECIMAL;
+PROCEDURE BasicDecimal__sset_ZERO_BIGDECIMAL*(v: Object): Object; BEGIN BasicDecimal__clinit(); BasicDecimal__sv_ZERO_BIGDECIMAL := v; RETURN v END BasicDecimal__sset_ZERO_BIGDECIMAL;
+PROCEDURE BasicDecimal__clinit*();
+BEGIN
+    IF BasicDecimal__sinit THEN RETURN END
+    BasicDecimal__sinit := TRUE
+    Object__clinit()
+    BasicDecimal__sv_ZERO_BIGDECIMAL := BasicDecimal__new_1__hI(0)
+END BasicDecimal__clinit;
+PROCEDURE BasicDecimal__initFields*(this: BasicDecimal);
+BEGIN
+    this.f_factor := jgetf_DEFAULT_SCALE_FACTOR__cScaleFactorFactory(ScaleFactorFactory__s_getInstance_0__h())
+    this.f_factorValue := jgetf_DEFAULT_SCALE_VALUE__cScaleFactorFactory(ScaleFactorFactory__s_getInstance_0__h())
+END BasicDecimal__initFields;
+PROCEDURE BasicDecimal__s_createBigDecimal_1__pO*(l_bigDecimal: Object): Object;
+BEGIN
+    BasicDecimal__clinit()
+        RETURN BasicDecimal__new_1__hJ(jm_getUnscaled_0__h__cBasicDecimal(l_bigDecimal))
+    RETURN NIL
+END BasicDecimal__s_createBigDecimal_1__pO;
+PROCEDURE BasicDecimal__init_1__pJ*(this: BasicDecimal; l_units: INT64);
+BEGIN
+    Object__init_0__h(this)
+    BasicDecimal__initFields(this)
+        this.f_units := l_units
+        BasicDecimal__u_updateScaled_0__h(this)
+END BasicDecimal__init_1__pJ;
+PROCEDURE BasicDecimal__new_1__pJ*(l_units: INT64): Object;
+  VAR this: BasicDecimal
+BEGIN
+    BasicDecimal__clinit()
+    NEW(this)
+    BasicDecimal__init_1__pJ(this, l_units)
+    RETURN this
+END BasicDecimal__new_1__pJ;
+PROCEDURE (this: BasicDecimal) m_setint_1__pI_rV*(l_value: INT32);
+BEGIN
+        this.f_units := l_value
+        BasicDecimal__u_updateScaled_0__h(this)
+END m_setint_1__pI_rV;
+PROCEDURE (this: BasicDecimal) m_setlong_1__pJ_rV*(l_value: INT64);
+BEGIN
+        this.f_units := l_value
+        BasicDecimal__u_updateScaled_0__h(this)
+END m_setlong_1__pJ_rV;
+PROCEDURE (this: BasicDecimal) m_set_1__pO_rV*(l_bigDecimal: Object);
+BEGIN
+        this.f_units := jm_getUnscaled_0__h__cBasicDecimal(l_bigDecimal)
+        BasicDecimal__u_updateScaled_0__h(this)
+END m_set_1__pO_rV;
+PROCEDURE (this: BasicDecimal) m_addint_1__pI_rV*(l_value: INT32);
+BEGIN
+        this.f_units := (this.f_units + l_value)
+        BasicDecimal__u_updateScaled_0__h(this)
+END m_addint_1__pI_rV;
+PROCEDURE (this: BasicDecimal) m_addlong_1__pJ_rV*(l_value: INT64);
+BEGIN
+        this.f_units := (this.f_units + l_value)
+        BasicDecimal__u_updateScaled_0__h(this)
+END m_addlong_1__pJ_rV;
+PROCEDURE (this: BasicDecimal) m_add_1__pO_rV*(l_bigDecimal: Object);
+BEGIN
+        this.f_units := (this.f_units + jm_getUnscaled_0__h__cBasicDecimal(l_bigDecimal))
+        BasicDecimal__u_updateScaled_0__h(this)
+END m_add_1__pO_rV;
+PROCEDURE (this: BasicDecimal) m_subtractint_1__pI_rV*(l_value: INT32);
+BEGIN
+        this.f_units := (this.f_units - l_value)
+        BasicDecimal__u_updateScaled_0__h(this)
+END m_subtractint_1__pI_rV;
+PROCEDURE (this: BasicDecimal) m_subtractlong_1__pJ_rV*(l_value: INT64);
+BEGIN
+        this.f_units := (this.f_units - l_value)
+        BasicDecimal__u_updateScaled_0__h(this)
+END m_subtractlong_1__pJ_rV;
+PROCEDURE (this: BasicDecimal) m_subtract_1__pO_rV*(l_bigDecimal: Object);
+BEGIN
+        this.f_units := (this.f_units - jm_getUnscaled_0__h__cBasicDecimal(l_bigDecimal))
+        BasicDecimal__u_updateScaled_0__h(this)
+END m_subtract_1__pO_rV;
+PROCEDURE (this: BasicDecimal) m_multiplyint_1__pI_rV*(l_value: INT32);
+BEGIN
+        this.f_units := (this.f_units * l_value)
+        BasicDecimal__u_updateScaled_0__h(this)
+END m_multiplyint_1__pI_rV;
+PROCEDURE (this: BasicDecimal) m_multiplylong_1__pJ_rV*(l_value: INT64);
+BEGIN
+        this.f_units := (this.f_units * l_value)
+        BasicDecimal__u_updateScaled_0__h(this)
+END m_multiplylong_1__pJ_rV;
+PROCEDURE (this: BasicDecimal) m_multiply_1__pO_rV*(l_bigDecimal: Object);
+BEGIN
+        this.f_units := (this.f_units * jm_getUnscaled_0__h__cBasicDecimal(l_bigDecimal))
+        BasicDecimal__u_updateScaled_0__h(this)
+END m_multiply_1__pO_rV;
+PROCEDURE (this: BasicDecimal) m_divideint_1__pI_rV*(l_value: INT32);
+BEGIN
+        this.f_units := jr_ldiv(this.f_units, l_value)
+        BasicDecimal__u_updateScaled_0__h(this)
+END m_divideint_1__pI_rV;
+PROCEDURE (this: BasicDecimal) m_dividelong_1__pJ_rV*(l_value: INT64);
+BEGIN
+        this.f_units := jr_ldiv(this.f_units, l_value)
+        BasicDecimal__u_updateScaled_0__h(this)
+END m_dividelong_1__pJ_rV;
+PROCEDURE (this: BasicDecimal) m_divide_1__pO_rV*(l_bigDecimal: Object);
+BEGIN
+        this.f_units := jr_ldiv(this.f_units, jm_getUnscaled_0__h__cBasicDecimal(l_bigDecimal))
+        BasicDecimal__u_updateScaled_0__h(this)
+END m_divide_1__pO_rV;
+PROCEDURE (this: BasicDecimal) m_getUnscaled_0__p_rJ*(): INT64;
+BEGIN
+        RETURN this.f_units
+    RETURN 0
+END m_getUnscaled_0__p_rJ;
+PROCEDURE (this: BasicDecimal) m_updateScaled_0__p_rV*();
+BEGIN
+        this.f_scaled := jr_l2i((jr_ldiv(this.f_units, this.f_factorValue)))
+END m_updateScaled_0__p_rV;
+PROCEDURE (this: BasicDecimal) m_getScaled_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_scaled
+    RETURN 0
+END m_getScaled_0__p_rI;
+PROCEDURE (this: BasicDecimal) m_toString_0__p_rT*(): Object;
+BEGIN
+        RETURN Long__s_toString_1__hJ(this.f_units)
+    RETURN NIL
+END m_toString_0__p_rT;
+PROCEDURE (this: BasicDecimal) m_getScaledFactor_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_factor
+    RETURN 0
+END m_getScaledFactor_0__p_rI;
+PROCEDURE (this: BasicDecimal) m_getScaledFactorValue_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_factorValue
+    RETURN 0
+END m_getScaledFactorValue_0__p_rI;
 

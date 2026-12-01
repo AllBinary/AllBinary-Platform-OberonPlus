@@ -1,95 +1,69 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.input*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.input
-unit GameInputProcessorComposite;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, GameInputProcessorInterface, PlayerGameInput;
-
-type
-  {AB:TYPES}
-  TGameInputProcessorComposite = class(TPlayerGameInput)
-  public
-    name: string;
-    gameInputProcessorInterface: IGameInputProcessorInterface;
-    NAME_LABEL: string;
-    procedure InitFields;
-        constructor Create(name: string; gameInputProcessorInterface_: IGameInputProcessorInterface);
-        procedure update; override;
-        function toString: string; override;
-  end;
-
-implementation
-uses
-  LogUtil, StringMaker, BasicArrayList, BasicArrayListD;
-
-
-{AB:CODE}
-
-procedure TGameInputProcessorComposite.InitFields;
-begin
-  
-  
-  Self.NAME_LABEL := ' GameInputProcessorInterface: ';
-end;
-    
-
-constructor TGameInputProcessorComposite.Create(name: string; gameInputProcessorInterface_: IGameInputProcessorInterface);
-begin
-        inherited Create(TBasicArrayListD.Create(), TBasicArrayListD.Create(), -1);
-        InitFields;
-        Self.name := name;
-        Self.gameInputProcessorInterface := gameInputProcessorInterface_;
-end;
-    
-
-procedure TGameInputProcessorComposite.update;
-var
-  list: TBasicArrayList;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        try
-            list := Self.getGameKeyEventList();
-            Self.gameInputProcessorInterface.onInput(list);
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.UPDATE, TJava.Box(e));
-            end;
-        end;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-function TGameInputProcessorComposite.toString: string;
-begin
-        Exit(TStringMaker.Create().append(inherited toString()).append(Self.NAME_LABEL).append(Self.name).toString());
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass GameInputProcessorComposite extends PlayerGameInput*)
+TYPE
+  GameInputProcessorComposite* = POINTER TO RECORD (PlayerGameInput)
+    f_name*: Object
+    f_gameInputProcessorInterface*: Object
+    f_NAME_LABEL*: Object
+  END
+VAR
+  GameInputProcessorComposite__sinit: BOOLEAN
+PROCEDURE GameInputProcessorComposite__clinit*();
+BEGIN
+    IF GameInputProcessorComposite__sinit THEN RETURN END
+    GameInputProcessorComposite__sinit := TRUE
+    PlayerGameInput__clinit()
+END GameInputProcessorComposite__clinit;
+PROCEDURE GameInputProcessorComposite__initFields*(this: GameInputProcessorComposite);
+BEGIN
+    this.f_NAME_LABEL := jr_str(" GameInputProcessorInterface: ")
+END GameInputProcessorComposite__initFields;
+PROCEDURE GameInputProcessorComposite__init_2__pTO*(this: GameInputProcessorComposite; l_name: Object; l_gameInputProcessorInterface: Object);
+BEGIN
+        PlayerGameInput__init_3__hOOI(this, BasicArrayListD__new_0__h(), BasicArrayListD__new_0__h(), (-1))
+        GameInputProcessorComposite__initFields(this)
+        this.f_name := l_name
+        this.f_gameInputProcessorInterface := l_gameInputProcessorInterface
+END GameInputProcessorComposite__init_2__pTO;
+PROCEDURE GameInputProcessorComposite__new_2__pTO*(l_name: Object; l_gameInputProcessorInterface: Object): Object;
+  VAR this: GameInputProcessorComposite
+BEGIN
+    GameInputProcessorComposite__clinit()
+    NEW(this)
+    GameInputProcessorComposite__init_2__pTO(this, l_name, l_gameInputProcessorInterface)
+    RETURN this
+END GameInputProcessorComposite__new_2__pTO;
+PROCEDURE (this: GameInputProcessorComposite) m_update_0__p_rV*();
+  VAR
+    l_list: Object
+    l_e: Object
+    jres_N68326: JAny
+    jexc_N68326: Object
+    jtbrk_N68326: BOOLEAN
+    jtcont_N68326: BOOLEAN
+  PROCEDURE jtry_N68326();
+  BEGIN
+            l_list := GameInputProcessorComposite__u_getGameKeyEventList_0__h(this)
+            jm_onInput_1__hO__cGameInputProcessorInterface(this.f_gameInputProcessorInterface, l_list)
+  END jtry_N68326;
+BEGIN
+        jtbrk_N68326 := FALSE; jtcont_N68326 := FALSE
+        PCALL(jres_N68326, jtry_N68326)
+        IF jres_N68326 # NIL THEN
+            jexc_N68326 := jr_excObj(jres_N68326)
+            IF jisa_Exception(jexc_N68326) THEN
+                l_e := jexc_N68326
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_UPDATE__cCommonStrings(this.f_commonStrings), l_e)
+            ELSE
+                RAISE(jres_N68326)
+            END
+        END
+END m_update_0__p_rV;
+PROCEDURE (this: GameInputProcessorComposite) m_toString_0__p_rT*(): Object;
+BEGIN
+        RETURN jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), GameInputProcessorComposite__super_toString_0__h(this)), this.f_NAME_LABEL), this.f_name))
+    RETURN NIL
+END m_toString_0__p_rT;
 

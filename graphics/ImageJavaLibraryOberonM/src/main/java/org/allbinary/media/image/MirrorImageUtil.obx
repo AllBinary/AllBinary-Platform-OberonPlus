@@ -1,141 +1,115 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.media.image*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.media.image
-unit MirrorImageUtil;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, ImageUtil;
-
-type
-  {AB:TYPES}
-  TMirrorImageUtil = class(TObject)
-  public
-    logUtil: TLogUtil;
-    imageUtil: TImageUtil;
-    class var instance: TMirrorImageUtil;
-    procedure InitFields;
-        class function getInstance: TMirrorImageUtil; static;
-        constructor Create;
-        function getImage(bufferedImage_: TBufferedImage; verticle: Boolean; horizontal: Boolean): TBufferedImage; virtual;
-        function getImages(bufferedImage_: TBufferedImage; verticle: Boolean; horizontal: Boolean): TArray<TBufferedImage>; virtual;
-  end;
-
-implementation
-uses
-  Graphics2D;
-
-
-{AB:CODE}
-
-procedure TMirrorImageUtil.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.imageUtil := TImageUtil.getInstance();
-end;
-    
-
-class function TMirrorImageUtil.getInstance: TMirrorImageUtil;
-begin
-        Exit(TMirrorImageUtil.instance);
-end;
-    
-
-constructor TMirrorImageUtil.Create;
-begin
-    inherited Create;
-    InitFields;
-end;
-    
-
-function TMirrorImageUtil.getImage(bufferedImage_: TBufferedImage; verticle: Boolean; horizontal: Boolean): TBufferedImage;
-var
-  newBufferedImage: TBufferedImage;
-  g: TGraphics2D;
-  tx: TAffineTransform;
-  op: TAffineTransformOp;
-begin
-        Self.logUtil.putF('Starting', TJava.Box(Self), 'getImage');
-        newBufferedImage := Self.imageUtil.create_(bufferedImage_.getWidth(nil), bufferedImage_.getHeight(nil));
-        g := newBufferedImage.createGraphics();
-        if verticle then begin
-            tx := TAffineTransform.getScaleInstance(1, -1);
-            tx.translate(0, -bufferedImage_.getHeight(nil));
-            op := TAffineTransformOp.Create(tx, TAffineTransformOp.TYPE_NEAREST_NEIGHBOR);
-            bufferedImage_ := op.filter(bufferedImage_, nil);
-        end;
-        if horizontal then begin
-            tx := TAffineTransform.getScaleInstance(-1, 1);
-            tx.translate(-bufferedImage_.getWidth(nil), 0);
-            op := TAffineTransformOp.Create(tx, TAffineTransformOp.TYPE_NEAREST_NEIGHBOR);
-            bufferedImage_ := op.filter(bufferedImage_, nil);
-        end;
-        g.drawImage(bufferedImage_, 0, 0, bufferedImage_.getWidth(nil), bufferedImage_.getHeight(nil), nil);
-        g.dispose_();
-        Exit(newBufferedImage);
-end;
-    
-
-function TMirrorImageUtil.getImages(bufferedImage_: TBufferedImage; verticle: Boolean; horizontal: Boolean): TArray<TBufferedImage>;
-var
-  width: Integer;
-  height: Integer;
-  cellHeight: Integer;
-  cellWidth: Integer;
-  numberOfFramesPerOrientation: Integer;
-  numberOfFrames: Integer;
-  bufferedImageArray: TArray<TBufferedImage>;
-  y: Integer;
-  x: Integer;
-  index: Integer;
-begin
-        width := bufferedImage_.getWidth();
-        height := bufferedImage_.getHeight();
-        cellHeight := height;
-        cellWidth := height;
-        numberOfFramesPerOrientation := (width) div (cellWidth);
-        numberOfFrames := numberOfFramesPerOrientation;
-        if verticle then begin
-            numberOfFrames := (numberOfFrames) * (2);
-        end;
-        if horizontal then begin
-            numberOfFrames := (numberOfFrames) * (2);
-        end;
-        Self.logUtil.putF('numberOfFramesPerOrientation: ' + IntToStr(numberOfFramesPerOrientation) + ' numberOfFrames: ' + IntToStr(numberOfFrames), TJava.Box(Self), 'getImages');
-        bufferedImageArray := TJava.NewArray<TBufferedImage>(numberOfFrames);
-        y := 0;
-        for index := 0 to numberOfFramesPerOrientation - 1 do begin
-            x := (index) * (cellWidth);
-            bufferedImageArray[index] := bufferedImage_.getSubimage(x, y, cellWidth, cellHeight);
-        end;
-        for index := 0 to numberOfFramesPerOrientation - 1 do begin
-            bufferedImageArray[(index) + (numberOfFramesPerOrientation)] := Self.getImage(bufferedImageArray[index], verticle, horizontal);
-        end;
-        Exit(bufferedImageArray);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TMirrorImageUtil.instance := TMirrorImageUtil.Create();
-  {AB:END}
-
-end.
+(*jclass MirrorImageUtil extends Object*)
+TYPE
+  MirrorImageUtil* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_imageUtil*: Object
+  END
+VAR
+  MirrorImageUtil__sinit: BOOLEAN
+  MirrorImageUtil__sv_instance*: Object
+PROCEDURE MirrorImageUtil__sget_instance*(): Object; BEGIN MirrorImageUtil__clinit(); RETURN MirrorImageUtil__sv_instance END MirrorImageUtil__sget_instance;
+PROCEDURE MirrorImageUtil__sset_instance*(v: Object): Object; BEGIN MirrorImageUtil__clinit(); MirrorImageUtil__sv_instance := v; RETURN v END MirrorImageUtil__sset_instance;
+PROCEDURE MirrorImageUtil__clinit*();
+BEGIN
+    IF MirrorImageUtil__sinit THEN RETURN END
+    MirrorImageUtil__sinit := TRUE
+    Object__clinit()
+    MirrorImageUtil__sv_instance := MirrorImageUtil__new_0__h()
+END MirrorImageUtil__clinit;
+PROCEDURE MirrorImageUtil__initFields*(this: MirrorImageUtil);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_imageUtil := ImageUtil__s_getInstance_0__h()
+END MirrorImageUtil__initFields;
+PROCEDURE MirrorImageUtil__s_getInstance_0__p*(): Object;
+BEGIN
+    MirrorImageUtil__clinit()
+        RETURN MirrorImageUtil__sget_instance()
+    RETURN NIL
+END MirrorImageUtil__s_getInstance_0__p;
+PROCEDURE MirrorImageUtil__init_0__p*(this: MirrorImageUtil);
+BEGIN
+    Object__init_0__h(this)
+    MirrorImageUtil__initFields(this)
+END MirrorImageUtil__init_0__p;
+PROCEDURE MirrorImageUtil__new_0__p*(): Object;
+  VAR this: MirrorImageUtil
+BEGIN
+    MirrorImageUtil__clinit()
+    NEW(this)
+    MirrorImageUtil__init_0__p(this)
+    RETURN this
+END MirrorImageUtil__new_0__p;
+PROCEDURE (this: MirrorImageUtil) m_getImage_3__pOZZ_rO*(l_bufferedImage: Object; l_verticle: BOOLEAN; l_horizontal: BOOLEAN): Object;
+  VAR
+    l_newBufferedImage: Object
+    l_g: Object
+    l_tx: Object
+    l_op: Object
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Starting"), this, jr_str("getImage"))
+        l_newBufferedImage := jm_create_2__hUU__cImageUtil(this.f_imageUtil, jm_getWidth_1__hN__cBufferedImage(l_bufferedImage, NIL), jm_getHeight_1__hN__cBufferedImage(l_bufferedImage, NIL))
+        l_g := jm_createGraphics_0__h__cBufferedImage(l_newBufferedImage)
+        IF l_verticle THEN
+            l_tx := AffineTransform__s_getScaleInstance_2__hII(1, (-1))
+            jm_translate_2__hIU__cAffineTransform(l_tx, 0, (-jm_getHeight_1__hN__cBufferedImage(l_bufferedImage, NIL)))
+            l_op := AffineTransformOp__new_2__hOU(l_tx, AffineTransformOp__sget_TYPE_NEAREST_NEIGHBOR())
+            l_bufferedImage := jm_filter_2__hON__cAffineTransformOp(l_op, l_bufferedImage, NIL)
+        END
+        IF l_horizontal THEN
+            l_tx := AffineTransform__s_getScaleInstance_2__hII((-1), 1)
+            jm_translate_2__hUI__cAffineTransform(l_tx, (-jm_getWidth_1__hN__cBufferedImage(l_bufferedImage, NIL)), 0)
+            l_op := AffineTransformOp__new_2__hOU(l_tx, AffineTransformOp__sget_TYPE_NEAREST_NEIGHBOR())
+            l_bufferedImage := jm_filter_2__hON__cAffineTransformOp(l_op, l_bufferedImage, NIL)
+        END
+        jm_drawImage_6__hOIIUUN__cGraphics2D(l_g, l_bufferedImage, 0, 0, jm_getWidth_1__hN__cBufferedImage(l_bufferedImage, NIL), jm_getHeight_1__hN__cBufferedImage(l_bufferedImage, NIL), NIL)
+        jm_dispose_0__h__cGraphics2D(l_g)
+        RETURN l_newBufferedImage
+    RETURN NIL
+END m_getImage_3__pOZZ_rO;
+PROCEDURE (this: MirrorImageUtil) m_getImages_3__pOZZ_rAO*(l_bufferedImage: Object; l_verticle: BOOLEAN; l_horizontal: BOOLEAN): JObjArray;
+  VAR
+    l_width: INT32
+    l_height: INT32
+    l_cellHeight: INT32
+    l_cellWidth: INT32
+    l_numberOfFramesPerOrientation: INT32
+    l_numberOfFrames: INT32
+    l_bufferedImageArray: JObjArray
+    l_y: INT32
+    l_x: INT32
+    l_index: INT32
+BEGIN
+        l_width := jm_getWidth_0__h__cBufferedImage(l_bufferedImage)
+        l_height := jm_getHeight_0__h__cBufferedImage(l_bufferedImage)
+        l_cellHeight := l_height
+        l_cellWidth := l_height
+        l_numberOfFramesPerOrientation := jr_idiv(l_width, l_cellWidth)
+        l_numberOfFrames := l_numberOfFramesPerOrientation
+        IF l_verticle THEN
+            l_numberOfFrames := (l_numberOfFrames * 2)
+        END
+        IF l_horizontal THEN
+            l_numberOfFrames := (l_numberOfFrames * 2)
+        END
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_concat(jr_concat(jr_str("numberOfFramesPerOrientation: "), jr_strI(l_numberOfFramesPerOrientation)), jr_str(" numberOfFrames: ")), jr_strI(l_numberOfFrames)), this, jr_str("getImages"))
+        l_bufferedImageArray := jr_newObjArray(l_numberOfFrames)
+        l_y := 0
+        l_index := 0
+        WHILE (l_index < l_numberOfFramesPerOrientation) DO
+            l_x := (l_index * l_cellWidth)
+            l_bufferedImageArray.a[l_index] := jm_getSubimage_4__hIIII__cBufferedImage(l_bufferedImage, l_x, l_y, l_cellWidth, l_cellHeight)
+            l_index := l_index + 1
+        END
+        l_index := 0
+        WHILE (l_index < l_numberOfFramesPerOrientation) DO
+            l_bufferedImageArray.a[(l_index + l_numberOfFramesPerOrientation)] := MirrorImageUtil__u_getImage_3__hOZZ(this, l_bufferedImageArray.a[l_index], l_verticle, l_horizontal)
+            l_index := l_index + 1
+        END
+        RETURN l_bufferedImageArray
+    RETURN NIL
+END m_getImages_3__pOZZ_rAO;
 

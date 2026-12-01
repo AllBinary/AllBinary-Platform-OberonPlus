@@ -1,211 +1,195 @@
-// Generated Code Do Not Modify
-// package org.allbinary.graphics.opengles
-unit OpenGLUtil;
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.graphics.opengles*)
 
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, GL10, Image, LoadTextures, OpenGLESGraphics, CanvasStrings, DisplayInfoSingleton, RendererStrings, PreResourceImageUtil, LogUtil, CommonStrings, SynchObject, BasicArrayList;
-
-type
-  {AB:TYPES}
-  TOpenGLUtil = class(TObject)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    renderStrings: TRendererStrings;
-    canvasStrings: TCanvasStrings;
-    displayInfoSingleton: TDisplayInfoSingleton;
-    preResourceImageUtil: TPreResourceImageUtil;
-    lockObject: TSynchObject;
-    anyType: TSynchObject;
-    list: TBasicArrayList;
-    runnableList: TBasicArrayList;
-    created: Boolean;
-    surfaceCreatedAndInitialized: Boolean;
-    class var instance: TOpenGLUtil;
-    procedure InitFields;
-    constructor Create;
-        class function getInstance: TOpenGLUtil; static;
-        procedure onSurfaceCreated(gl: IGL10); overload; virtual;
-        procedure onSurfaceCreated(gl: IGL10; loadTextures_: TLoadTextures); overload; virtual;
-        procedure onSurfaceChanged(gl: IGL10; graphics: TOpenGLESGraphics); virtual;
-        function addImage(image_: TImage): TImage; virtual;
-        procedure clear; virtual;
-        procedure addRunnable(runnable: IRunnable); virtual;
-        procedure processRunnables;
-        procedure set_(gl: IGL10);
-  end;
-
-implementation
-uses
-  OpenGLCapabilities, OpenGLLogUtil, ProgressCanvas, ProgressCanvasFactory, OpenGLESImage, OpenGLImageCache, OpenGLImageCacheFactory, PreLogUtil, CommonLabels, BasicArrayListD;
-
-
-{AB:CODE}
-
-procedure TOpenGLUtil.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  Self.renderStrings := TRendererStrings.getInstance();
-  Self.canvasStrings := TCanvasStrings.getInstance();
-  Self.displayInfoSingleton := TDisplayInfoSingleton.getInstance();
-  Self.preResourceImageUtil := TPreResourceImageUtil.getInstance();
-  Self.lockObject := TSynchObject.Create();
-  Self.anyType := TSynchObject.Create();
-  Self.list := TBasicArrayListD.Create();
-  Self.runnableList := TBasicArrayListD.Create();
-  Self.created := False;
-  Self.surfaceCreatedAndInitialized := False;
-end;
-
-constructor TOpenGLUtil.Create;
-begin
-  inherited Create;
-  InitFields;
-end;
-    
-
-class function TOpenGLUtil.getInstance: TOpenGLUtil;
-begin
-        Exit(TOpenGLUtil.instance);
-end;
-    
-
-procedure TOpenGLUtil.onSurfaceCreated(gl: IGL10);
-begin
-        try
-            if not (Self.created) then begin
-                Self.created := True;
-                TPreLogUtil.put(TJava.ToString(TCommonLabels.getInstance().START_LABEL) + TOpenGLCapabilities.getInstance().toString(), TJava.Box(Self), Self.renderStrings.ON_SURFACE_CREATED);
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.renderStrings.ON_SURFACE_CREATED, TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-procedure TOpenGLUtil.onSurfaceCreated(gl: IGL10; loadTextures_: TLoadTextures);
-begin
-        try
-            loadTextures_.load(gl);
-            TOpenGLLogUtil.getInstance().logError(gl);
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.renderStrings.ON_SURFACE_CREATED, TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-// throws Exception
-procedure TOpenGLUtil.onSurfaceChanged(gl: IGL10; graphics: TOpenGLESGraphics);
-var
-  progressCanvas_: TProgressCanvas;
-begin
-        if not (Self.surfaceCreatedAndInitialized) then begin
-            graphics.init();
-            Self.surfaceCreatedAndInitialized := True;
-        end;
-        graphics.update();
-        progressCanvas_ := TProgressCanvasFactory.getInstance();
-        progressCanvas_.update(graphics);
-        (TOpenGLImageCache(TJava.ToObject(TOpenGLImageCacheFactory.getInstance()))).update(gl);
-        Self.processRunnables();
-        Self.set_(gl);
-end;
-    
-
-function TOpenGLUtil.addImage(image_: TImage): TImage;
-var
-  encapsulateImage: TImage;
-begin
-        encapsulateImage := Self.preResourceImageUtil.encapsulate(image_);
-        if (encapsulateImage) <> (image_) then begin
-            TJava.MonitorEnter(Self.anyType);
-            try
-                Self.list.add(TJava.Box(encapsulateImage));
-            finally
-                TJava.MonitorExit(Self.anyType);
-            end;
-            Exit(encapsulateImage);
-        end;
-        Exit(image_);
-end;
-    
-
-procedure TOpenGLUtil.clear;
-begin
-        TJava.MonitorEnter(Self.anyType);
-        try
-            Self.list.clear();
-        finally
-            TJava.MonitorExit(Self.anyType);
-        end;
-end;
-    
-
-procedure TOpenGLUtil.addRunnable(runnable: IRunnable);
-begin
-        TJava.MonitorEnter(Self.lockObject);
-        try
-            if not (Self.runnableList.contains(TJava.Box(runnable))) then begin
-                Self.runnableList.add(TJava.Box(runnable));
-                Self.displayInfoSingleton.add(Self.canvasStrings.SCALED_IMAGES);
-            end;
-        finally
-            TJava.MonitorExit(Self.lockObject);
-        end;
-end;
-    
-
-procedure TOpenGLUtil.processRunnables;
-var
-  runnable: IRunnable;
-  size: Integer;
-  index: Integer;
-begin
-        TJava.MonitorEnter(Self.lockObject);
-        try
+(*jclass OpenGLUtil extends Object*)
+TYPE
+  OpenGLUtil* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+    f_renderStrings*: Object
+    f_canvasStrings*: Object
+    f_displayInfoSingleton*: Object
+    f_preResourceImageUtil*: Object
+    f_lockObject*: Object
+    f_anyType*: Object
+    f_list*: Object
+    f_runnableList*: Object
+    f_created*: BOOLEAN
+    f_surfaceCreatedAndInitialized*: BOOLEAN
+  END
+VAR
+  OpenGLUtil__sinit: BOOLEAN
+  OpenGLUtil__sv_instance*: Object
+PROCEDURE OpenGLUtil__sget_instance*(): Object; BEGIN OpenGLUtil__clinit(); RETURN OpenGLUtil__sv_instance END OpenGLUtil__sget_instance;
+PROCEDURE OpenGLUtil__sset_instance*(v: Object): Object; BEGIN OpenGLUtil__clinit(); OpenGLUtil__sv_instance := v; RETURN v END OpenGLUtil__sset_instance;
+PROCEDURE OpenGLUtil__clinit*();
+BEGIN
+    IF OpenGLUtil__sinit THEN RETURN END
+    OpenGLUtil__sinit := TRUE
+    Object__clinit()
+    OpenGLUtil__sv_instance := OpenGLUtil__new_0__h()
+END OpenGLUtil__clinit;
+PROCEDURE OpenGLUtil__initFields*(this: OpenGLUtil);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+    this.f_renderStrings := RendererStrings__s_getInstance_0__h()
+    this.f_canvasStrings := CanvasStrings__s_getInstance_0__h()
+    this.f_displayInfoSingleton := DisplayInfoSingleton__s_getInstance_0__h()
+    this.f_preResourceImageUtil := PreResourceImageUtil__s_getInstance_0__h()
+    this.f_lockObject := SynchObject__new_0__h()
+    this.f_anyType := SynchObject__new_0__h()
+    this.f_list := BasicArrayListD__new_0__h()
+    this.f_runnableList := BasicArrayListD__new_0__h()
+    this.f_created := FALSE
+    this.f_surfaceCreatedAndInitialized := FALSE
+END OpenGLUtil__initFields;
+PROCEDURE OpenGLUtil__init_0__p*(this: OpenGLUtil);
+BEGIN
+    Object__init_0__h(this)
+    OpenGLUtil__initFields(this)
+END OpenGLUtil__init_0__p;
+PROCEDURE OpenGLUtil__new_0__p*(): Object;
+  VAR this: OpenGLUtil
+BEGIN
+    OpenGLUtil__clinit()
+    NEW(this)
+    OpenGLUtil__init_0__p(this)
+    RETURN this
+END OpenGLUtil__new_0__p;
+PROCEDURE OpenGLUtil__s_getInstance_0__p*(): Object;
+BEGIN
+    OpenGLUtil__clinit()
+        RETURN OpenGLUtil__sget_instance()
+    RETURN NIL
+END OpenGLUtil__s_getInstance_0__p;
+PROCEDURE (this: OpenGLUtil) m_onSurfaceCreated_1__pO_rV*(l_gl: Object);
+  VAR
+    l_e: Object
+    jres_N88882: JAny
+    jexc_N88882: Object
+    jtbrk_N88882: BOOLEAN
+    jtcont_N88882: BOOLEAN
+  PROCEDURE jtry_N88882();
+  BEGIN
+            IF (~this.f_created) THEN
+                this.f_created := TRUE
+                PreLogUtil__s_put_3__hTOT(jr_concat(jgetf_START_LABEL__cCommonLabels(CommonLabels__s_getInstance_0__h()), jm_toString_0__h__cOpenGLCapabilities(OpenGLCapabilities__s_getInstance_0__h())), this, jgetf_ON_SURFACE_CREATED__cRendererStrings(this.f_renderStrings))
+            END
+  END jtry_N88882;
+BEGIN
+        jtbrk_N88882 := FALSE; jtcont_N88882 := FALSE
+        PCALL(jres_N88882, jtry_N88882)
+        IF jres_N88882 # NIL THEN
+            jexc_N88882 := jr_excObj(jres_N88882)
+            IF jisa_Exception(jexc_N88882) THEN
+                l_e := jexc_N88882
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_ON_SURFACE_CREATED__cRendererStrings(this.f_renderStrings), l_e)
+            ELSE
+                RAISE(jres_N88882)
+            END
+        END
+END m_onSurfaceCreated_1__pO_rV;
+PROCEDURE (this: OpenGLUtil) m_onSurfaceCreated_2__pOO_rV*(l_gl: Object; l_loadTextures: Object);
+  VAR
+    l_e: Object
+    jres_N89200: JAny
+    jexc_N89200: Object
+    jtbrk_N89200: BOOLEAN
+    jtcont_N89200: BOOLEAN
+  PROCEDURE jtry_N89200();
+  BEGIN
+            jm_load_1__hO__cLoadTextures(l_loadTextures, l_gl)
+            jm_logError_1__hO__cOpenGLLogUtil(OpenGLLogUtil__s_getInstance_0__h(), l_gl)
+  END jtry_N89200;
+BEGIN
+        jtbrk_N89200 := FALSE; jtcont_N89200 := FALSE
+        PCALL(jres_N89200, jtry_N89200)
+        IF jres_N89200 # NIL THEN
+            jexc_N89200 := jr_excObj(jres_N89200)
+            IF jisa_Exception(jexc_N89200) THEN
+                l_e := jexc_N89200
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_ON_SURFACE_CREATED__cRendererStrings(this.f_renderStrings), l_e)
+            ELSE
+                RAISE(jres_N89200)
+            END
+        END
+END m_onSurfaceCreated_2__pOO_rV;
+PROCEDURE (this: OpenGLUtil) m_onSurfaceChanged_2__pOO_rV*(l_gl: Object; l_graphics: Object);
+  VAR
+    l_progressCanvas: Object
+BEGIN
+        IF (~this.f_surfaceCreatedAndInitialized) THEN
+            jm_init_0__h__cOpenGLESGraphics(l_graphics)
+            this.f_surfaceCreatedAndInitialized := TRUE
+        END
+        jm_update_0__h__cOpenGLESGraphics(l_graphics)
+        l_progressCanvas := ProgressCanvasFactory__s_getInstance_0__h()
+        jm_update_1__hO__cProgressCanvas(l_progressCanvas, l_graphics)
+        jm_update_1__hO__cOpenGLImageCache((jcast_OpenGLImageCache(OpenGLImageCacheFactory__s_getInstance_0__h())), l_gl)
+        OpenGLUtil__u_processRunnables_0__h(this)
+        OpenGLUtil__u_set_1__hO(this, l_gl)
+END m_onSurfaceChanged_2__pOO_rV;
+PROCEDURE (this: OpenGLUtil) m_addImage_1__pO_rO*(l_image: Object): Object;
+  VAR
+    l_encapsulateImage: Object
+BEGIN
+        l_encapsulateImage := jm_encapsulate_1__hO__cPreResourceImageUtil(this.f_preResourceImageUtil, l_image)
+        IF (l_encapsulateImage # l_image) THEN
+            IF TRUE THEN
+                jm_add_1__hO__cBasicArrayList(this.f_list, l_encapsulateImage)
+            END
+            RETURN l_encapsulateImage
+        END
+        RETURN l_image
+    RETURN NIL
+END m_addImage_1__pO_rO;
+PROCEDURE (this: OpenGLUtil) m_clear_0__p_rV*();
+BEGIN
+        IF TRUE THEN
+            jm_clear_0__h__cBasicArrayList(this.f_list)
+        END
+END m_clear_0__p_rV;
+PROCEDURE (this: OpenGLUtil) m_addRunnable_1__pO_rV*(l_runnable: Object);
+BEGIN
+        IF TRUE THEN
+            IF (~jm_contains_1__hO__cBasicArrayList(this.f_runnableList, l_runnable)) THEN
+                jm_add_1__hO__cBasicArrayList(this.f_runnableList, l_runnable)
+                jm_add_1__hT__cDisplayInfoSingleton(this.f_displayInfoSingleton, jgetf_SCALED_IMAGES__cCanvasStrings(this.f_canvasStrings))
+            END
+        END
+END m_addRunnable_1__pO_rV;
+PROCEDURE (this: OpenGLUtil) m_processRunnables_0__p_rV*();
+  VAR
+    l_runnable: Object
+    l_size: INT32
+    l_index: INT32
+BEGIN
+        IF TRUE THEN
             
-            size := Self.runnableList.size();
-            for index := 0 to size - 1 do begin
-                runnable := (TJava.ToObject(Self.runnableList.get(index)) as IRunnable);
-                runnable.run();
-            end;
-            Self.runnableList.clear();
-        finally
-            TJava.MonitorExit(Self.lockObject);
-        end;
-end;
-    
-
-// throws Exception
-procedure TOpenGLUtil.set_(gl: IGL10);
-var
-  size: Integer;
-  image_: TOpenGLESImage;
-  index2: Integer;
-begin
-        size := Self.list.size();
+            l_size := jm_size_0__h__cBasicArrayList(this.f_runnableList)
+            l_index := 0
+            WHILE (l_index < l_size) DO
+                l_runnable := jcast_Runnable(jm_get_1__hI__cBasicArrayList(this.f_runnableList, l_index))
+                jm_run_0__h__cRunnable(l_runnable)
+                l_index := l_index + 1
+            END
+            jm_clear_0__h__cBasicArrayList(this.f_runnableList)
+        END
+END m_processRunnables_0__p_rV;
+PROCEDURE (this: OpenGLUtil) m_set_1__pO_rV*(l_gl: Object);
+  VAR
+    l_size: INT32
+    l_image: Object
+    l_index2: INT32
+BEGIN
+        l_size := jm_size_0__h__cBasicArrayList(this.f_list)
         
-        for index2 := 0 to size - 1 do begin
-            image_ := TOpenGLESImage(TJava.ToObject(Self.list.get(index2)));
-            image_.set_(gl);
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TOpenGLUtil.instance := TOpenGLUtil.Create();
-  {AB:END}
-
-end.
+        l_index2 := 0
+        WHILE (l_index2 < l_size) DO
+            l_image := jcast_OpenGLESImage(jm_get_1__hI__cBasicArrayList(this.f_list, l_index2))
+            jm_set_1__hO__cOpenGLESImage(l_image, l_gl)
+            l_index2 := l_index2 + 1
+        END
+END m_set_1__pO_rV;
 

@@ -1,184 +1,206 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage admin.taghelpers*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package admin.taghelpers
-unit OrderHelper;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, StoreFrontInterface, WeblisketSession, LogUtil, TagHelper;
-
-type
-  {AB:TYPES}
-  TOrderHelper = class(TTagHelper)
-  public
-    logUtil: TLogUtil;
-    weblisketSession: TWeblisketSession;
-    storeFrontInterface: IStoreFrontInterface;
-    propertiesHashMap: TJavaHashMap<TObject, TObject>;
-    pageContext: TPageContext;
-    request: THttpServletRequest;
-    procedure InitFields;
-        constructor Create(propertiesHashMap: TJavaHashMap<TObject, TObject>; pageContext_: TPageContext);
-        function setPaymentGateway: Boolean; virtual;
-        function process: string; virtual;
-  end;
-
-implementation
-uses
-  BasicArrayList, BasicArrayListD, StoreFrontData, StoreFrontFactory, Order, OrderInterface, OrderProcessorUtil, PaymentGatewayData, PaymentGatewayInterface, BasicPaymentType, PaymentGatewayEntity, PaymentGatewayEntityFactory, StringMaker;
-
-
-{AB:CODE}
-
-procedure TOrderHelper.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  
-  
-  
-  
-  
-end;
-    
-
-constructor TOrderHelper.Create(propertiesHashMap: TJavaHashMap<TObject, TObject>; pageContext_: TPageContext);
-var
-  storeName: string;
-begin
-    inherited Create;
-    InitFields;
-        Self.propertiesHashMap := propertiesHashMap;
-        Self.pageContext := pageContext_;
-        Self.request := THttpServletRequest(TJava.ToObject(pageContext_.getRequest()));
-        storeName := TJava.UnboxString(TJava.ToObject(propertiesHashMap.get(TJava.Box(TStoreFrontData.getInstance().NAME))));
-        if not ((storeName = '')) then begin
-            Self.storeFrontInterface := TStoreFrontFactory.getInstance(storeName);
-        end;
-        Self.weblisketSession := TWeblisketSession.Create(Self.propertiesHashMap, Self.pageContext);
-end;
-    
-
-function TOrderHelper.setPaymentGateway: Boolean;
-var
-  paymentGatewayBoolean: Boolean;
-  orderInterface_: IOrderInterface;
-  requestPaymentGateway: string;
-  paymentGatewayEntityInterface: TPaymentGatewayEntity;
-  paymentTypeVector: TBasicArrayList;
-  paymentType: TBasicPaymentType;
-  paymentGatewayInterface_: IPaymentGatewayInterface;
-  paymentGateway: string;
-  stringBuffer: TStringMaker;
-begin
-        try
-            paymentGatewayBoolean := False;
-            orderInterface_ := Self.weblisketSession.getOrder();
-            requestPaymentGateway := TJava.UnboxString(TJava.ToObject(Self.request.getParameter(TJava.ToString(TPaymentGatewayData.NAME))));
-            if not ((requestPaymentGateway = '')) then begin
-                Self.weblisketSession.setPaymentMethod(requestPaymentGateway);
-                orderInterface_.setPaymentMethod(requestPaymentGateway);
-                paymentGatewayBoolean := True;
-            end;
-            paymentGatewayEntityInterface := TPaymentGatewayEntity(TJava.ToObject(TPaymentGatewayEntityFactory.getInstance()));
-            paymentTypeVector := paymentGatewayEntityInterface.findPaymentTypeVectorByStore(Self.weblisketSession.getStoreName());
-            if (paymentTypeVector.size()) = (1) then begin
-                paymentType := TBasicPaymentType(TJava.ToObject(paymentTypeVector.get(0)));
-                paymentGatewayInterface_ := (TJava.ToObject(paymentGatewayEntityInterface.getPaymentGatewayInterface(Self.weblisketSession.getStoreName(), paymentType)) as IPaymentGatewayInterface);
-                paymentGateway := paymentGatewayInterface_.getName();
-                Self.weblisketSession.setPaymentMethod(paymentGateway);
-                orderInterface_.setPaymentMethod(paymentGateway);
-                paymentGatewayBoolean := True;
-            end;
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGS) then begin
-                stringBuffer := TStringMaker.Create();
-                stringBuffer.append('Successfully set PaymentGateway Order: ');
-                stringBuffer.append(orderInterface_.getId());
-                stringBuffer.append(' to: ');
-                stringBuffer.append(orderInterface_.getPaymentMethod());
-                Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'setPaymentGateway()');
-            end;
-            Exit(paymentGatewayBoolean);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                stringBuffer := TStringMaker.Create();
-                stringBuffer.append('Failed to set PaymentGateway for Order: ');
-                try
-                    orderInterface_ := Self.weblisketSession.getOrder();
-                    if (orderInterface_) <> (nil) then begin
-                        stringBuffer.append(orderInterface_.getId());
-                        stringBuffer.append(' to: ');
-                        stringBuffer.append(orderInterface_.getPaymentMethod());
-                    end;
-                except
-                    on ex: SysUtils.Exception do begin
-                    stringBuffer.append(' Exception Getting');
-                    end;
-                end;
-                Self.logUtil.put(stringBuffer.toString(), TJava.Box(Self), 'setPaymentGateway()', TJava.Box(e));
-            end;
-            Exit(False);
-            end;
-        end;
-end;
-    
-
-function TOrderHelper.process: string;
-var
-  order_: IOrderInterface;
-  result_: string;
-  stringBuffer: TStringMaker;
-  error: string;
-begin
-        try
-            order_ := Self.weblisketSession.getOrder();
-            order_.setStoreName(Self.storeFrontInterface.getName());
-            result_ := TOrderProcessorUtil.getInstance().process(Self.weblisketSession.getUserName(), TOrder(TJava.ToObject(order_)));
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGS) then begin
-                Self.logUtil.putF('Successfully Processed Order: ' + result_, TJava.Box(Self), 'processOrder()');
-            end;
-            Exit(result_);
-        except
-            on e: SysUtils.Exception do begin
-            stringBuffer := TStringMaker.Create();
-            stringBuffer.append('Failed to Process Order: ');
-            try
-                stringBuffer.append(Self.weblisketSession.getOrder().getId());
-            except
-                on ex: SysUtils.Exception do begin
-                stringBuffer.append(' Exception Getting Id');
-                end;
-            end;
-            error := stringBuffer.toString();
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.PROCESS, TJava.Box(e));
-            end;
-            Exit(error);
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass OrderHelper extends TagHelper*)
+TYPE
+  OrderHelper* = POINTER TO RECORD (TagHelper)
+    f_logUtil*: Object
+    f_weblisketSession*: Object
+    f_storeFrontInterface*: Object
+    f_propertiesHashMap*: Object
+    f_pageContext*: Object
+    f_request*: Object
+  END
+VAR
+  OrderHelper__sinit: BOOLEAN
+PROCEDURE OrderHelper__clinit*();
+BEGIN
+    IF OrderHelper__sinit THEN RETURN END
+    OrderHelper__sinit := TRUE
+    TagHelper__clinit()
+END OrderHelper__clinit;
+PROCEDURE OrderHelper__initFields*(this: OrderHelper);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+END OrderHelper__initFields;
+PROCEDURE OrderHelper__init_2__pOO*(this: OrderHelper; l_propertiesHashMap: Object; l_pageContext: Object);
+  VAR
+    l_storeName: Object
+BEGIN
+    TagHelper__init_0__h(this)
+    OrderHelper__initFields(this)
+        this.f_propertiesHashMap := l_propertiesHashMap
+        this.f_pageContext := l_pageContext
+        this.f_request := jcast_HttpServletRequest(jm_getRequest_0__h__cPageContext(l_pageContext))
+        l_storeName := jcast_String(jm_get_1__hT__cHashMap(l_propertiesHashMap, jgetf_NAME__cStoreFrontData(StoreFrontData__s_getInstance_0__h())))
+        IF (~jm_isEmpty_1__hT__cStringValidationUtil(StringValidationUtil__s_getInstance_0__h(), l_storeName)) THEN
+            this.f_storeFrontInterface := StoreFrontFactory__s_getInstance_1__hT(l_storeName)
+        END
+        this.f_weblisketSession := WeblisketSession__new_2__hOO(this.f_propertiesHashMap, this.f_pageContext)
+END OrderHelper__init_2__pOO;
+PROCEDURE OrderHelper__new_2__pOO*(l_propertiesHashMap: Object; l_pageContext: Object): Object;
+  VAR this: OrderHelper
+BEGIN
+    OrderHelper__clinit()
+    NEW(this)
+    OrderHelper__init_2__pOO(this, l_propertiesHashMap, l_pageContext)
+    RETURN this
+END OrderHelper__new_2__pOO;
+PROCEDURE (this: OrderHelper) m_setPaymentGateway_0__p_rO*(): Object;
+  VAR
+    l_paymentGatewayBoolean: Object
+    l_orderInterface: Object
+    l_requestPaymentGateway: Object
+    l_paymentGatewayEntityInterface: Object
+    l_paymentTypeVector: Object
+    l_paymentType: Object
+    l_paymentGatewayInterface: Object
+    l_paymentGateway: Object
+    l_stringBuffer: Object
+    l_ex: Object
+    l_e: Object
+    jres_N76565: JAny
+    jexc_N76565: Object
+    jtbrk_N76565: BOOLEAN
+    jtcont_N76565: BOOLEAN
+    jres_N77779: JAny
+    jexc_N77779: Object
+    jtbrk_N77779: BOOLEAN
+    jtcont_N77779: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N76565();
+  BEGIN
+            l_paymentGatewayBoolean := FALSE
+            l_orderInterface := jm_getOrder_0__h__cWeblisketSession(this.f_weblisketSession)
+            l_requestPaymentGateway := jcast_String(jm_getParameter_1__hT__cHttpServletRequest(this.f_request, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_NAME())))
+            IF (~jm_isEmpty_1__hT__cStringValidationUtil(StringValidationUtil__s_getInstance_0__h(), l_requestPaymentGateway)) THEN
+                jm_setPaymentMethod_1__hT__cWeblisketSession(this.f_weblisketSession, l_requestPaymentGateway)
+                jm_setPaymentMethod_1__hT__cOrderInterface(l_orderInterface, l_requestPaymentGateway)
+                l_paymentGatewayBoolean := TRUE
+            END
+            l_paymentGatewayEntityInterface := jcast_PaymentGatewayEntity(PaymentGatewayEntityFactory__s_getInstance_0__h())
+            l_paymentTypeVector := jm_findPaymentTypeVectorByStore_1__hT__cPaymentGatewayEntity(l_paymentGatewayEntityInterface, jm_getStoreName_0__h__cWeblisketSession(this.f_weblisketSession))
+            IF (jm_size_0__h__cBasicArrayList(l_paymentTypeVector) = 1) THEN
+                l_paymentType := jcast_BasicPaymentType(jm_get_1__hI__cBasicArrayList(l_paymentTypeVector, 0))
+                l_paymentGatewayInterface := jcast_PaymentGatewayInterface(jm_getPaymentGatewayInterface_2__hTO__cPaymentGatewayEntity(l_paymentGatewayEntityInterface, jm_getStoreName_0__h__cWeblisketSession(this.f_weblisketSession), l_paymentType))
+                l_paymentGateway := jm_getName_0__h__cPaymentGatewayInterface(l_paymentGatewayInterface)
+                jm_setPaymentMethod_1__hT__cWeblisketSession(this.f_weblisketSession, l_paymentGateway)
+                jm_setPaymentMethod_1__hT__cOrderInterface(l_orderInterface, l_paymentGateway)
+                l_paymentGatewayBoolean := TRUE
+            END
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGS__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                l_stringBuffer := StringMaker__new_0__h()
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Successfully set PaymentGateway Order: "))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getId_0__h__cOrderInterface(l_orderInterface))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" to: "))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getPaymentMethod_0__h__cOrderInterface(l_orderInterface))
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jr_str("setPaymentGateway()"))
+            END
+            jretv := l_paymentGatewayBoolean; jret := TRUE; RETURN
+  END jtry_N76565;
+  PROCEDURE jtry_N77779();
+  BEGIN
+                    l_orderInterface := jm_getOrder_0__h__cWeblisketSession(this.f_weblisketSession)
+                    IF (l_orderInterface # NIL) THEN
+                        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getId_0__h__cOrderInterface(l_orderInterface))
+                        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" to: "))
+                        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getPaymentMethod_0__h__cOrderInterface(l_orderInterface))
+                    END
+  END jtry_N77779;
+BEGIN
+        jtbrk_N76565 := FALSE; jtcont_N76565 := FALSE
+        PCALL(jres_N76565, jtry_N76565)
+        IF jres_N76565 # NIL THEN
+            jexc_N76565 := jr_excObj(jres_N76565)
+            IF jisa_Exception(jexc_N76565) THEN
+                l_e := jexc_N76565
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                l_stringBuffer := StringMaker__new_0__h()
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Failed to set PaymentGateway for Order: "))
+                jtbrk_N77779 := FALSE; jtcont_N77779 := FALSE
+                PCALL(jres_N77779, jtry_N77779)
+                IF jres_N77779 # NIL THEN
+                    jexc_N77779 := jr_excObj(jres_N77779)
+            IF jisa_Exception(jexc_N77779) THEN
+                        l_ex := jexc_N77779
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" Exception Getting"))
+            ELSE
+                        RAISE(jres_N77779)
+                    END
+                END
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jr_str("setPaymentGateway()"), l_e)
+            END
+            RETURN FALSE
+            ELSE
+                RAISE(jres_N76565)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_setPaymentGateway_0__p_rO;
+PROCEDURE (this: OrderHelper) m_process_0__p_rT*(): Object;
+  VAR
+    l_order: Object
+    l_result: Object
+    l_stringBuffer: Object
+    l_ex: Object
+    l_error: Object
+    l_e: Object
+    jres_N78158: JAny
+    jexc_N78158: Object
+    jtbrk_N78158: BOOLEAN
+    jtcont_N78158: BOOLEAN
+    jres_N78560: JAny
+    jexc_N78560: Object
+    jtbrk_N78560: BOOLEAN
+    jtcont_N78560: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N78158();
+  BEGIN
+            l_order := jm_getOrder_0__h__cWeblisketSession(this.f_weblisketSession)
+            jm_setStoreName_1__hT__cOrderInterface(l_order, jm_getName_0__h__cStoreFrontInterface(this.f_storeFrontInterface))
+            l_result := jm_process_2__hTO__cOrderProcessorUtil(OrderProcessorUtil__s_getInstance_0__h(), jm_getUserName_0__h__cWeblisketSession(this.f_weblisketSession), jcast_Order(l_order))
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGS__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Successfully Processed Order: "), l_result), this, jr_str("processOrder()"))
+            END
+            jretv := l_result; jret := TRUE; RETURN
+  END jtry_N78158;
+  PROCEDURE jtry_N78560();
+  BEGIN
+                jm_append_1__hU__cStringMaker(l_stringBuffer, jm_getId_0__h__cOrderInterface(jm_getOrder_0__h__cWeblisketSession(this.f_weblisketSession)))
+  END jtry_N78560;
+BEGIN
+        jtbrk_N78158 := FALSE; jtcont_N78158 := FALSE
+        PCALL(jres_N78158, jtry_N78158)
+        IF jres_N78158 # NIL THEN
+            jexc_N78158 := jr_excObj(jres_N78158)
+            IF jisa_Exception(jexc_N78158) THEN
+                l_e := jexc_N78158
+            l_stringBuffer := StringMaker__new_0__h()
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Failed to Process Order: "))
+            jtbrk_N78560 := FALSE; jtcont_N78560 := FALSE
+            PCALL(jres_N78560, jtry_N78560)
+            IF jres_N78560 # NIL THEN
+                jexc_N78560 := jr_excObj(jres_N78560)
+            IF jisa_Exception(jexc_N78560) THEN
+                    l_ex := jexc_N78560
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" Exception Getting Id"))
+            ELSE
+                    RAISE(jres_N78560)
+                END
+            END
+            l_error := jm_toString_0__h__cStringMaker(l_stringBuffer)
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_PROCESS__cCommonStrings(this.f_commonStrings), l_e)
+            END
+            RETURN l_error
+            ELSE
+                RAISE(jres_N78158)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_process_0__p_rT;
 

@@ -1,134 +1,103 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.ag.ai.scroller*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.ag.ai.scroller
-unit FlockingAI;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicAI, GameInput, AllBinaryLayer, AllBinaryLayerManager, ABHashtable;
-
-type
-  {AB:TYPES}
-  TFlockingAI = class(TBasicAI)
-  public
-    allowedDistance: Integer;
-    procedure InitFields;
-        constructor Create(hashtable: TABHashtable<TObject, TObject>; ownerLayerInterface: TAllBinaryLayer; gameInput_: TGameInput);
-        procedure processAI(allBinaryLayerManager_: TAllBinaryLayerManager); override;
-        function getXYDistance(allBinaryLayer_: TAllBinaryLayer): Integer;
-  end;
-
-implementation
-uses
-  BasePatrolAI, Canvas, BasicGroupFactory, GroupLayerManagerListener, WeaponLayer, MathUtil, BasicArrayList;
-
-
-{AB:CODE}
-
-procedure TFlockingAI.InitFields;
-begin
-  
-end;
-    
-
-constructor TFlockingAI.Create(hashtable: TABHashtable<TObject, TObject>; ownerLayerInterface: TAllBinaryLayer; gameInput_: TGameInput);
-var
-  allowedDistance: Integer;
-begin
-        inherited Create(ownerLayerInterface, gameInput_);
-        InitFields;
-        allowedDistance := Integer(hashtable.get(TJava.Box(TBasePatrolAI.MAX_DISTANCE)));
-        Self.allowedDistance := allowedDistance;
-end;
-    
-
-// throws Exception
-procedure TFlockingAI.processAI(allBinaryLayerManager_: TAllBinaryLayerManager);
-var
-  maxDistance: Integer;
-  farAllbinaryLayer: TAllBinaryLayer;
-  groupLayerManagerListener_: TGroupLayerManagerListener;
-  list: TBasicArrayList;
-  size: Integer;
-  allBinaryLayer_: TAllBinaryLayer;
-  ownerLayerInterface: TAllBinaryLayer;
-  distance: Integer;
-  index: Integer;
-begin
-        maxDistance := 0;
-        farAllbinaryLayer := TAllBinaryLayer.NULL_ALLBINARY_LAYER;
-        groupLayerManagerListener_ := TGroupLayerManagerListener.getInstance();
-        list := groupLayerManagerListener_.getList(TBasicGroupFactory.getInstance().ENEMY);
-        size := list.size();
+(*jclass FlockingAI extends BasicAI*)
+TYPE
+  FlockingAI* = POINTER TO RECORD (BasicAI)
+    f_allowedDistance*: INT32
+  END
+VAR
+  FlockingAI__sinit: BOOLEAN
+PROCEDURE FlockingAI__clinit*();
+BEGIN
+    IF FlockingAI__sinit THEN RETURN END
+    FlockingAI__sinit := TRUE
+    BasicAI__clinit()
+END FlockingAI__clinit;
+PROCEDURE FlockingAI__initFields*(this: FlockingAI);
+BEGIN
+END FlockingAI__initFields;
+PROCEDURE FlockingAI__init_3__pOOO*(this: FlockingAI; l_hashtable: Object; l_ownerLayerInterface: Object; l_gameInput: Object);
+  VAR
+    l_allowedDistance: Object
+BEGIN
+        BasicAI__init_2__hOO(this, l_ownerLayerInterface, l_gameInput)
+        FlockingAI__initFields(this)
+        l_allowedDistance := jcast_Integer(jm_get_1__hO__cABHashtable(l_hashtable, BasePatrolAI__sget_MAX_DISTANCE()))
+        this.f_allowedDistance := jm_intValue_0__h__cInteger(l_allowedDistance)
+END FlockingAI__init_3__pOOO;
+PROCEDURE FlockingAI__new_3__pOOO*(l_hashtable: Object; l_ownerLayerInterface: Object; l_gameInput: Object): Object;
+  VAR this: FlockingAI
+BEGIN
+    FlockingAI__clinit()
+    NEW(this)
+    FlockingAI__init_3__pOOO(this, l_hashtable, l_ownerLayerInterface, l_gameInput)
+    RETURN this
+END FlockingAI__new_3__pOOO;
+PROCEDURE (this: FlockingAI) m_processAI_1__pO_rV*(l_allBinaryLayerManager: Object);
+  VAR
+    l_maxDistance: INT32
+    l_farAllbinaryLayer: Object
+    l_groupLayerManagerListener: Object
+    l_list: Object
+    l_size: INT32
+    l_allBinaryLayer: Object
+    l_ownerLayerInterface: Object
+    l_distance: INT32
+    l_index: INT32
+BEGIN
+        l_maxDistance := 0
+        l_farAllbinaryLayer := AllBinaryLayer__sget_NULL_ALLBINARY_LAYER()
+        l_groupLayerManagerListener := GroupLayerManagerListener__s_getInstance_0__h()
+        l_list := jm_getList_1__hO__cGroupLayerManagerListener(l_groupLayerManagerListener, jgetf_ENEMY__cBasicGroupFactory(BasicGroupFactory__s_getInstance_0__h()))
+        l_size := jm_size_0__h__cBasicArrayList(l_list)
         
         
-        for index := 0 to size - 1 do begin
-            allBinaryLayer_ := TAllBinaryLayer(TJava.ToObject(list.get(index)));
-            if (allBinaryLayer_.getType()) <> (TWeaponLayer.getStaticType()) then begin
-                distance := Self.getXYDistance(allBinaryLayer_);
-                if (distance) > (maxDistance) then begin
-                    maxDistance := distance;
-                    farAllbinaryLayer := allBinaryLayer_;
-                    if (distance) > (Self.allowedDistance) then begin
-                        Break;
-                    end;
-                end;
-            end;
-        end;
-        if (maxDistance) > (Self.allowedDistance) then begin
-            if (farAllbinaryLayer) <> (TAllBinaryLayer.NULL_ALLBINARY_LAYER) then begin
-                ownerLayerInterface := Self.getOwnerLayerInterface();
-                if (farAllbinaryLayer.getXP()) < (ownerLayerInterface.getXP()) then begin
-                    Self.processKeyAI(TCanvas.LEFT);
-                end else if (farAllbinaryLayer.getXP()) > (ownerLayerInterface.getXP()) then begin
-                    Self.processKeyAI(TCanvas.RIGHT);
-                end else if (farAllbinaryLayer.getYP()) > (ownerLayerInterface.getYP()) then begin
-                    Self.processKeyAI(TCanvas.UP);
-                end else if (farAllbinaryLayer.getYP()) < (ownerLayerInterface.getYP()) then begin
-                    Self.processKeyAI(TCanvas.DOWN);
-                end;
-            end;
-        end;
-end;
-    
-
-function TFlockingAI.getXYDistance(allBinaryLayer_: TAllBinaryLayer): Integer;
-var
-  ownerLayerInterface: TAllBinaryLayer;
-  xTotalDistance: Integer;
-  yTotalDistance: Integer;
-  mathUtil_: TMathUtil;
-  totalDistance: Integer;
-begin
-        ownerLayerInterface := Self.getOwnerLayerInterface();
-        xTotalDistance := (((allBinaryLayer_.getXP()) + (allBinaryLayer_.getHalfWidth()))) - (((ownerLayerInterface.getXP()) + (ownerLayerInterface.getHalfWidth())));
-        yTotalDistance := (((allBinaryLayer_.getYP()) + (allBinaryLayer_.getHalfHeight()))) - (((ownerLayerInterface.getYP()) + (ownerLayerInterface.getHalfHeight())));
-        mathUtil_ := TMathUtil.getInstance();
-        totalDistance := (mathUtil_.abs(xTotalDistance)) + (mathUtil_.abs(yTotalDistance));
-        Exit(totalDistance);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+        l_index := 0
+        LOOP
+            IF ~((l_index < l_size)) THEN EXIT END
+            l_allBinaryLayer := jcast_AllBinaryLayer(jm_get_1__hI__cBasicArrayList(l_list, l_index))
+            IF (jm_getType_0__h__cAllBinaryLayer(l_allBinaryLayer) # WeaponLayer__s_getStaticType_0__h()) THEN
+                l_distance := FlockingAI__u_getXYDistance_1__hO(this, l_allBinaryLayer)
+                IF (l_distance > l_maxDistance) THEN
+                    l_maxDistance := l_distance
+                    l_farAllbinaryLayer := l_allBinaryLayer
+                    IF (l_distance > this.f_allowedDistance) THEN
+                        EXIT
+                    END
+                END
+            END
+            l_index := l_index + 1
+        END
+        IF (l_maxDistance > this.f_allowedDistance) THEN
+            IF (l_farAllbinaryLayer # AllBinaryLayer__sget_NULL_ALLBINARY_LAYER()) THEN
+                l_ownerLayerInterface := FlockingAI__u_getOwnerLayerInterface_0__h(this)
+                IF (jm_getXP_0__h__cAllBinaryLayer(l_farAllbinaryLayer) < jm_getXP_0__h__cAllBinaryLayer(l_ownerLayerInterface)) THEN
+                    FlockingAI__u_processKeyAI_1__hI(this, Canvas__sget_LEFT())
+                ELSIF (jm_getXP_0__h__cAllBinaryLayer(l_farAllbinaryLayer) > jm_getXP_0__h__cAllBinaryLayer(l_ownerLayerInterface)) THEN
+                    FlockingAI__u_processKeyAI_1__hI(this, Canvas__sget_RIGHT())
+                ELSIF (jm_getYP_0__h__cAllBinaryLayer(l_farAllbinaryLayer) > jm_getYP_0__h__cAllBinaryLayer(l_ownerLayerInterface)) THEN
+                    FlockingAI__u_processKeyAI_1__hI(this, Canvas__sget_UP())
+                ELSIF (jm_getYP_0__h__cAllBinaryLayer(l_farAllbinaryLayer) < jm_getYP_0__h__cAllBinaryLayer(l_ownerLayerInterface)) THEN
+                    FlockingAI__u_processKeyAI_1__hI(this, Canvas__sget_DOWN())
+                END
+            END
+        END
+END m_processAI_1__pO_rV;
+PROCEDURE (this: FlockingAI) m_getXYDistance_1__pO_rI*(l_allBinaryLayer: Object): INT32;
+  VAR
+    l_ownerLayerInterface: Object
+    l_xTotalDistance: INT32
+    l_yTotalDistance: INT32
+    l_mathUtil: Object
+    l_totalDistance: INT32
+BEGIN
+        l_ownerLayerInterface := FlockingAI__u_getOwnerLayerInterface_0__h(this)
+        l_xTotalDistance := (((jm_getXP_0__h__cAllBinaryLayer(l_allBinaryLayer) + jm_getHalfWidth_0__h__cAllBinaryLayer(l_allBinaryLayer))) - ((jm_getXP_0__h__cAllBinaryLayer(l_ownerLayerInterface) + jm_getHalfWidth_0__h__cAllBinaryLayer(l_ownerLayerInterface))))
+        l_yTotalDistance := (((jm_getYP_0__h__cAllBinaryLayer(l_allBinaryLayer) + jm_getHalfHeight_0__h__cAllBinaryLayer(l_allBinaryLayer))) - ((jm_getYP_0__h__cAllBinaryLayer(l_ownerLayerInterface) + jm_getHalfHeight_0__h__cAllBinaryLayer(l_ownerLayerInterface))))
+        l_mathUtil := MathUtil__s_getInstance_0__h()
+        l_totalDistance := (jm_abs_1__hI__cMathUtil(l_mathUtil, l_xTotalDistance) + jm_abs_1__hI__cMathUtil(l_mathUtil, l_yTotalDistance))
+        RETURN l_totalDistance
+    RETURN 0
+END m_getXYDistance_1__pO_rI;
 

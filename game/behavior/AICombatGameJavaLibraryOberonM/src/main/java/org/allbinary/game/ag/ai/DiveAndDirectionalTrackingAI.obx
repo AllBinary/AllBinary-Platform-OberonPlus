@@ -1,416 +1,306 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.ag.ai*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.ag.ai
-unit DiveAndDirectionalTrackingAI;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, ArtificialIntelligenceInterface, Direction, DirectionFactory, DirectionalInterface, BasicAI, DestroyedEvent, DestroyedEventListenerInterface, GameInput, BasicVelocityProperties, TrackingEvent, TrackingEventListenerInterface, AllBinaryLayer, AllBinaryLayerManager, MathUtil, AllBinaryEventObject, Visitor, GameTickTimeDelayHelper, TimeDelayHelper, BasicArrayList, EventListenerInterface;
-
-type
-  {AB:TYPES}
-  TDiveAndDirectionalTrackingAI = class(TBasicAI, ITrackingEventListenerInterface, IDestroyedEventListenerInterface, IEventListenerInterface)
-  public
-    mathUtil: TMathUtil;
-    directionFactory: TDirectionFactory;
-    gameTickTimeDelayHelper: TGameTickTimeDelayHelper;
-    timeDelayHelper: TTimeDelayHelper;
-    list: TBasicArrayList;
-    directionalInterface: IDirectionalInterface;
-    velocityInterface: TBasicVelocityProperties;
-    directionToKeyMap: TArray<Integer>;
-    initialDropped: Boolean;
-    diveP: Boolean;
-    directionOfTarget: TDirection;
-    MIN_DISTANCE: Integer;
-    lastTrackingLayerInterface: TAllBinaryLayer;
-    artificialIntelligenceInterface: IArtificialIntelligenceInterface;
-    aiVistor: TVisitor;
-    lastDirection: TDirection;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(ownerLayerInterface: TAllBinaryLayer; artificialIntelligenceInterface_: IArtificialIntelligenceInterface; gameInput_: TGameInput; visitor_: TVisitor);
-        procedure processAI(allBinaryLayerManager_: TAllBinaryLayerManager); virtual;
-        procedure init;
-        procedure target(allBinaryLayerManager_: TAllBinaryLayerManager);
-        procedure verticalTargeting(x: Integer);
-        procedure horizontalTargeting(y: Integer);
-        procedure setDive;
-        procedure moveRight;
-        procedure moveLeft;
-        procedure moveDown;
-        procedure moveUp;
-        procedure dive;
-        procedure attack;
-        procedure drop;
-        function isBeyondTarget: Boolean;
-        procedure onEvent(eventObject: TAllBinaryEventObject); virtual;
-        procedure onMovement(trackingEvent_: TTrackingEvent); virtual;
-        procedure onDestroyed(destroyedEvent_: TDestroyedEvent); virtual;
-        procedure setLastDirection(lastDirection: TDirection); virtual;
-        procedure setLastKey(lastKey: Integer); virtual;
-        function getLastDirection: TDirection; virtual;
-        function toString: string; override;
-  end;
-
-implementation
-uses
-  Canvas, DirectionalCompositeInterface, DestroyedEventHandler, Group, VelocityInterfaceCompositeInterface, TrackingEventHandler, ForcedLogUtil, StringMaker, StringUtil, EventStrings, GameTickTimeDelayHelperFactory, BasicArrayListD;
-
-
-{AB:CODE}
-
-procedure TDiveAndDirectionalTrackingAI.InitFields;
-begin
-  Self.mathUtil := TMathUtil.getInstance();
-  Self.directionFactory := TDirectionFactory.getInstance();
-  Self.gameTickTimeDelayHelper := TGameTickTimeDelayHelperFactory.getInstance();
-  Self.timeDelayHelper := TTimeDelayHelper.Create(500);
-  Self.list := TBasicArrayListD.Create();
-  
-  
-  Self.directionToKeyMap := TArray<Integer>.Create(TCanvas.LEFT, TCanvas.DOWN, TCanvas.UP, TCanvas.RIGHT);
-  
-  
-  Self.directionOfTarget := TDirection.getInstance(0);
-  Self.MIN_DISTANCE := 40;
-  Self.lastTrackingLayerInterface := TAllBinaryLayer.NULL_ALLBINARY_LAYER;
-  
-  
-  Self.lastDirection := TDirectionFactory.getInstance().NO_DIRECTION;
-end;
-
-function TDiveAndDirectionalTrackingAI.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TDiveAndDirectionalTrackingAI.Create(ownerLayerInterface: TAllBinaryLayer; artificialIntelligenceInterface_: IArtificialIntelligenceInterface; gameInput_: TGameInput; visitor_: TVisitor);
-var
-  directionalCompositeInterface_: IDirectionalCompositeInterface;
-  velocityInterfaceCompositeInterface_: IVelocityInterfaceCompositeInterface;
-begin
-        inherited Create(ownerLayerInterface, gameInput_);
-        InitFields;
-        Self.aiVistor := visitor_;
-        Self.artificialIntelligenceInterface := artificialIntelligenceInterface_;
-        directionalCompositeInterface_ := (TJava.ToObject(Self.getOwnerLayerInterface()) as IDirectionalCompositeInterface);
-        Self.directionalInterface := directionalCompositeInterface_.getDirectionalInterface();
-        velocityInterfaceCompositeInterface_ := (TJava.ToObject(Self.getOwnerLayerInterface()) as IVelocityInterfaceCompositeInterface);
-        Self.velocityInterface := velocityInterfaceCompositeInterface_.getVelocityProperties();
-        TDestroyedEventHandler.getInstance().addListenerInterface(Self);
-        Self.init();
-end;
-    
-
-// throws Exception
-procedure TDiveAndDirectionalTrackingAI.processAI(allBinaryLayerManager_: TAllBinaryLayerManager);
-begin
-        if Self.isBeyondTarget() then begin
-            Self.init();
-            Self.velocityInterface.zero();
-        end;
-        if not (Self.diveP) then begin
-            Self.target(allBinaryLayerManager_);
-        end else begin
-            Self.dive();
-            Self.attack();
-        end;
-        Self.list.clear();
-end;
-    
-
-procedure TDiveAndDirectionalTrackingAI.init;
-begin
-        Self.diveP := False;
-        Self.directionOfTarget := TDirectionFactory.getInstance().NOT_BORDERED_WITH;
-        TTrackingEventHandler.getInstance().addListenerInterface(Self);
-end;
-    
-
-// throws Exception
-procedure TDiveAndDirectionalTrackingAI.target(allBinaryLayerManager_: TAllBinaryLayerManager);
-var
-  lastTrackingEvent: TTrackingEvent;
-  layerInterface: TAllBinaryLayer;
-  ownerLayerInterface: TAllBinaryLayer;
-  groupArray: TArray<TGroup>;
-  ownerGroupArray: TArray<TGroup>;
-  x: Integer;
-  y: Integer;
-  yDistance: Integer;
-  xDistance: Integer;
-  directionFactory_: TDirectionFactory;
-begin
-        if (Self.list.size()) = (0) then begin
-            Exit;
-        end;
-        lastTrackingEvent := TTrackingEvent(TJava.ToObject(Self.list.removeAt(0)));
-        Self.lastTrackingLayerInterface := lastTrackingEvent.getLayerInterface();
-        layerInterface := Self.lastTrackingLayerInterface;
-        ownerLayerInterface := Self.getOwnerLayerInterface();
-        groupArray := layerInterface.getGroupInterface();
-        ownerGroupArray := ownerLayerInterface.getGroupInterface();
-        if (groupArray) = (ownerGroupArray) then begin
-            Exit;
-        end;
-        x := Self.lastTrackingLayerInterface.getXP();
-        y := Self.lastTrackingLayerInterface.getYP();
-        yDistance := ((ownerLayerInterface.getYP()) - (y)) - (ownerLayerInterface.getHeight());
-        xDistance := ((ownerLayerInterface.getXP()) - (x)) - (ownerLayerInterface.getWidth());
-        directionFactory_ := TDirectionFactory.getInstance();
-        if (Self.mathUtil.abs(yDistance)) > (Self.mathUtil.abs(xDistance)) then begin
-            if (yDistance) > (Self.MIN_DISTANCE) then begin
-                Self.directionOfTarget := directionFactory_.UP;
-            end else if (yDistance) < (-Self.MIN_DISTANCE) then begin
-                Self.directionOfTarget := directionFactory_.DOWN;
-            end;
-        end else begin
-            if (xDistance) > (Self.MIN_DISTANCE) then begin
-                Self.directionOfTarget := directionFactory_.LEFT;
-            end else if (xDistance) < (-Self.MIN_DISTANCE) then begin
-                Self.directionOfTarget := directionFactory_.RIGHT;
-            end;
-        end;
-        if (not (Self.initialDropped)) and ((Self.directionOfTarget) <> (directionFactory_.NOT_BORDERED_WITH)) then begin
-            Self.drop();
-        end;
-        if Self.initialDropped then begin
-            if ((Self.directionOfTarget) = (directionFactory_.UP)) or ((Self.directionOfTarget) = (directionFactory_.DOWN)) then begin
-                Self.verticalTargeting(x);
-            end else if ((Self.directionOfTarget) = (directionFactory_.LEFT)) or ((Self.directionOfTarget) = (directionFactory_.RIGHT)) then begin
-                Self.horizontalTargeting(y);
-            end else begin
-                Self.artificialIntelligenceInterface.processAI(allBinaryLayerManager_);
-            end;
-        end;
-end;
-    
-
-// throws Exception
-procedure TDiveAndDirectionalTrackingAI.verticalTargeting(x: Integer);
-var
-  ownerLayerInterface: TAllBinaryLayer;
-begin
-        ownerLayerInterface := Self.getOwnerLayerInterface();
-        if (ownerLayerInterface.getXP()) < (x) then begin
-            Self.moveRight();
-        end;
-        if (ownerLayerInterface.getXP()) > (x) then begin
-            Self.moveLeft();
-        end;
-        if ((ownerLayerInterface.getXP()) > ((x) - (3))) and ((ownerLayerInterface.getXP()) < ((x) + (3))) then begin
-            Self.setDive();
-        end;
-end;
-    
-
-// throws Exception
-procedure TDiveAndDirectionalTrackingAI.horizontalTargeting(y: Integer);
-var
-  ownerLayerInterface: TAllBinaryLayer;
-begin
-        ownerLayerInterface := Self.getOwnerLayerInterface();
-        if (ownerLayerInterface.getYP()) < (y) then begin
-            Self.moveDown();
-        end;
-        if (ownerLayerInterface.getYP()) > (y) then begin
-            Self.moveUp();
-        end;
-        if ((ownerLayerInterface.getYP()) > ((y) - (3))) and ((ownerLayerInterface.getYP()) < ((y) + (3))) then begin
-            Self.setDive();
-        end;
-end;
-    
-
-procedure TDiveAndDirectionalTrackingAI.setDive;
-begin
-        Self.diveP := True;
-        Self.velocityInterface.zero();
-        TTrackingEventHandler.getInstance().removeListener(Self);
-end;
-    
-
-// throws Exception
-procedure TDiveAndDirectionalTrackingAI.moveRight;
-begin
-        Self.setLastDirection(Self.directionFactory.RIGHT);
-        Self.directionalInterface.setFrameByDirection(Self.lastDirection);
-        Self.aiVistor.visit(Self);
-end;
-    
-
-// throws Exception
-procedure TDiveAndDirectionalTrackingAI.moveLeft;
-begin
-        Self.setLastDirection(Self.directionFactory.LEFT);
-        Self.directionalInterface.setFrameByDirection(Self.lastDirection);
-        Self.aiVistor.visit(Self);
-end;
-    
-
-// throws Exception
-procedure TDiveAndDirectionalTrackingAI.moveDown;
-begin
-        Self.setLastDirection(Self.directionFactory.DOWN);
-        Self.directionalInterface.setFrameByDirection(Self.lastDirection);
-        Self.aiVistor.visit(Self);
-end;
-    
-
-// throws Exception
-procedure TDiveAndDirectionalTrackingAI.moveUp;
-begin
-        Self.setLastDirection(Self.directionFactory.UP);
-        Self.directionalInterface.setFrameByDirection(Self.lastDirection);
-        Self.aiVistor.visit(Self);
-end;
-    
-
-// throws Exception
-procedure TDiveAndDirectionalTrackingAI.dive;
-begin
-        Self.directionalInterface.setFrameByDirection(Self.directionOfTarget);
-        Self.aiVistor.visit(Self);
-end;
-    
-
-// throws Exception
-procedure TDiveAndDirectionalTrackingAI.attack;
-begin
-        inherited processKeyAI(TCanvas.KEY_NUM1);
-end;
-    
-
-// throws Exception
-procedure TDiveAndDirectionalTrackingAI.drop;
-begin
-        if Self.timeDelayHelper.isTime(Self.gameTickTimeDelayHelper.startTime) then begin
-            Self.initialDropped := True;
-            Self.aiVistor.visit(Self);
-        end;
-end;
-    
-
-function TDiveAndDirectionalTrackingAI.isBeyondTarget: Boolean;
-begin
-        if (Self.directionOfTarget) = (Self.directionFactory.DOWN) then begin
-            if (Self.getOwnerLayerInterface().getYP()) > ((Self.lastTrackingLayerInterface.getYP()) + (Self.MIN_DISTANCE)) then begin
-                Exit(True);
-            end else begin
-                Exit(False);
-            end;
-        end else if (Self.directionOfTarget) = (Self.directionFactory.UP) then begin
-            if (Self.getOwnerLayerInterface().getYP()) < ((Self.lastTrackingLayerInterface.getYP()) + (Self.MIN_DISTANCE)) then begin
-                Exit(True);
-            end else begin
-                Exit(False);
-            end;
-        end else if (Self.directionOfTarget) = (Self.directionFactory.RIGHT) then begin
-            if (Self.getOwnerLayerInterface().getXP()) > ((Self.lastTrackingLayerInterface.getXP()) + (Self.MIN_DISTANCE)) then begin
-                Exit(True);
-            end else begin
-                Exit(False);
-            end;
-        end else if (Self.directionOfTarget) = (Self.directionFactory.LEFT) then begin
-            if (Self.getOwnerLayerInterface().getXP()) < ((Self.lastTrackingLayerInterface.getXP()) + (Self.MIN_DISTANCE)) then begin
-                Exit(True);
-            end else begin
-                Exit(False);
-            end;
-        end else begin
-            Exit(False);
-        end;
-end;
-    
-
-procedure TDiveAndDirectionalTrackingAI.onEvent(eventObject: TAllBinaryEventObject);
-begin
-        TForcedLogUtil.log(TEventStrings.getInstance().PERFORMANCE_MESSAGE, TJava.Box(Self));
-end;
-    
-
-procedure TDiveAndDirectionalTrackingAI.onMovement(trackingEvent_: TTrackingEvent);
-begin
-        Self.list.add(TJava.Box(trackingEvent_));
-end;
-    
-
-procedure TDiveAndDirectionalTrackingAI.onDestroyed(destroyedEvent_: TDestroyedEvent);
-begin
-        if (Self.getOwnerLayerInterface()) = (destroyedEvent_.getLayerInterface()) then begin
-            TTrackingEventHandler.getInstance().removeListener(Self);
-            TDestroyedEventHandler.getInstance().removeListener(Self);
-        end;
-end;
-    
-
-procedure TDiveAndDirectionalTrackingAI.setLastDirection(lastDirection: TDirection);
-var
-  value: Integer;
-begin
-        Self.lastDirection := lastDirection;
-        value := Self.getLastDirection().getValue();
-        if (value) < (4) then begin
-            inherited setLastKey(Self.directionToKeyMap[value]);
-        end;
-end;
-    
-
-procedure TDiveAndDirectionalTrackingAI.setLastKey(lastKey: Integer);
-begin
-        inherited setLastKey(lastKey);
-        if (Self.getLastKey()) = (TCanvas.LEFT) then begin
-            Self.lastDirection := TDirectionFactory.getInstance().LEFT;
-        end else if (Self.getLastKey()) = (TCanvas.DOWN) then begin
-            Self.lastDirection := TDirectionFactory.getInstance().DOWN;
-        end else if (Self.getLastKey()) = (TCanvas.UP) then begin
-            Self.lastDirection := TDirectionFactory.getInstance().UP;
-        end else if (Self.getLastKey()) = (TCanvas.RIGHT) then begin
-            Self.lastDirection := TDirectionFactory.getInstance().RIGHT;
-        end;
-end;
-    
-
-function TDiveAndDirectionalTrackingAI.getLastDirection: TDirection;
-begin
-        Exit(Self.lastDirection);
-end;
-    
-
-function TDiveAndDirectionalTrackingAI.toString: string;
-var
-  stringBuffer: TStringMaker;
-begin
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append(inherited toString());
-        stringBuffer.append(' LastDirection: ');
-        stringBuffer.append(TStringUtil.getInstance().toString(Self.getLastDirection()));
-        Exit(stringBuffer.toString());
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass DiveAndDirectionalTrackingAI extends BasicAI implements TrackingEventListenerInterface DestroyedEventListenerInterface*)
+TYPE
+  DiveAndDirectionalTrackingAI* = POINTER TO RECORD (BasicAI)
+    f_mathUtil*: Object
+    f_directionFactory*: Object
+    f_gameTickTimeDelayHelper*: Object
+    f_timeDelayHelper*: Object
+    f_list*: Object
+    f_directionalInterface*: Object
+    f_velocityInterface*: Object
+    f_directionToKeyMap*: JIntArray
+    f_initialDropped*: BOOLEAN
+    f_diveP*: BOOLEAN
+    f_directionOfTarget*: Object
+    f_MIN_DISTANCE*: INT32
+    f_lastTrackingLayerInterface*: Object
+    f_artificialIntelligenceInterface*: Object
+    f_aiVistor*: Object
+    f_lastDirection*: Object
+  END
+VAR
+  DiveAndDirectionalTrackingAI__sinit: BOOLEAN
+PROCEDURE DiveAndDirectionalTrackingAI__clinit*();
+BEGIN
+    IF DiveAndDirectionalTrackingAI__sinit THEN RETURN END
+    DiveAndDirectionalTrackingAI__sinit := TRUE
+    BasicAI__clinit()
+END DiveAndDirectionalTrackingAI__clinit;
+PROCEDURE DiveAndDirectionalTrackingAI__initFields*(this: DiveAndDirectionalTrackingAI);
+BEGIN
+    this.f_mathUtil := MathUtil__s_getInstance_0__h()
+    this.f_directionFactory := DirectionFactory__s_getInstance_0__h()
+    this.f_gameTickTimeDelayHelper := GameTickTimeDelayHelperFactory__s_getInstance_0__h()
+    this.f_timeDelayHelper := TimeDelayHelper__new_1__hI(500)
+    this.f_list := BasicArrayListD__new_0__h()
+    this.f_directionToKeyMap := jr_putInt(jr_putInt(jr_putInt(jr_putInt(jr_newIntArray(4), 0, Canvas__sget_LEFT()), 1, Canvas__sget_DOWN()), 2, Canvas__sget_UP()), 3, Canvas__sget_RIGHT())
+    this.f_directionOfTarget := Direction__s_getInstance_1__hI(0)
+    this.f_MIN_DISTANCE := 40
+    this.f_lastTrackingLayerInterface := AllBinaryLayer__sget_NULL_ALLBINARY_LAYER()
+    this.f_lastDirection := jgetf_NO_DIRECTION__cDirectionFactory(DirectionFactory__s_getInstance_0__h())
+END DiveAndDirectionalTrackingAI__initFields;
+PROCEDURE DiveAndDirectionalTrackingAI__init_4__pOOOO*(this: DiveAndDirectionalTrackingAI; l_ownerLayerInterface: Object; l_artificialIntelligenceInterface: Object; l_gameInput: Object; l_visitor: Object);
+  VAR
+    l_directionalCompositeInterface: Object
+    l_velocityInterfaceCompositeInterface: Object
+BEGIN
+        BasicAI__init_2__hOO(this, l_ownerLayerInterface, l_gameInput)
+        DiveAndDirectionalTrackingAI__initFields(this)
+        this.f_aiVistor := l_visitor
+        this.f_artificialIntelligenceInterface := l_artificialIntelligenceInterface
+        l_directionalCompositeInterface := jcast_DirectionalCompositeInterface(DiveAndDirectionalTrackingAI__u_getOwnerLayerInterface_0__h(this))
+        this.f_directionalInterface := jm_getDirectionalInterface_0__h__cDirectionalCompositeInterface(l_directionalCompositeInterface)
+        l_velocityInterfaceCompositeInterface := jcast_VelocityInterfaceCompositeInterface(DiveAndDirectionalTrackingAI__u_getOwnerLayerInterface_0__h(this))
+        this.f_velocityInterface := jm_getVelocityProperties_0__h__cVelocityInterfaceCompositeInterface(l_velocityInterfaceCompositeInterface)
+        jm_addListenerInterface_1__hO__cDestroyedEventHandler(DestroyedEventHandler__s_getInstance_0__h(), this)
+        DiveAndDirectionalTrackingAI__u_init_0__h(this)
+END DiveAndDirectionalTrackingAI__init_4__pOOOO;
+PROCEDURE DiveAndDirectionalTrackingAI__new_4__pOOOO*(l_ownerLayerInterface: Object; l_artificialIntelligenceInterface: Object; l_gameInput: Object; l_visitor: Object): Object;
+  VAR this: DiveAndDirectionalTrackingAI
+BEGIN
+    DiveAndDirectionalTrackingAI__clinit()
+    NEW(this)
+    DiveAndDirectionalTrackingAI__init_4__pOOOO(this, l_ownerLayerInterface, l_artificialIntelligenceInterface, l_gameInput, l_visitor)
+    RETURN this
+END DiveAndDirectionalTrackingAI__new_4__pOOOO;
+PROCEDURE (this: DiveAndDirectionalTrackingAI) m_processAI_1__pO_rV*(l_allBinaryLayerManager: Object);
+BEGIN
+        IF DiveAndDirectionalTrackingAI__u_isBeyondTarget_0__h(this) THEN
+            DiveAndDirectionalTrackingAI__u_init_0__h(this)
+            jm_zero_0__h__cBasicVelocityProperties(this.f_velocityInterface)
+        END
+        IF (~this.f_diveP) THEN
+            DiveAndDirectionalTrackingAI__u_target_1__hO(this, l_allBinaryLayerManager)
+        ELSE
+            DiveAndDirectionalTrackingAI__u_dive_0__h(this)
+            DiveAndDirectionalTrackingAI__u_attack_0__h(this)
+        END
+        jm_clear_0__h__cBasicArrayList(this.f_list)
+END m_processAI_1__pO_rV;
+PROCEDURE (this: DiveAndDirectionalTrackingAI) m_init_0__p_rV*();
+BEGIN
+        this.f_diveP := FALSE
+        this.f_directionOfTarget := jgetf_NOT_BORDERED_WITH__cDirectionFactory(DirectionFactory__s_getInstance_0__h())
+        jm_addListenerInterface_1__hO__cTrackingEventHandler(TrackingEventHandler__s_getInstance_0__h(), this)
+END m_init_0__p_rV;
+PROCEDURE (this: DiveAndDirectionalTrackingAI) m_target_1__pO_rV*(l_allBinaryLayerManager: Object);
+  VAR
+    l_lastTrackingEvent: Object
+    l_layerInterface: Object
+    l_ownerLayerInterface: Object
+    l_groupArray: JObjArray
+    l_ownerGroupArray: JObjArray
+    l_x: INT32
+    l_y: INT32
+    l_yDistance: INT32
+    l_xDistance: INT32
+    l_directionFactory: Object
+BEGIN
+        IF (jm_size_0__h__cBasicArrayList(this.f_list) = 0) THEN
+            RETURN
+        END
+        l_lastTrackingEvent := jcast_TrackingEvent(jm_removeAt_1__hI__cBasicArrayList(this.f_list, 0))
+        this.f_lastTrackingLayerInterface := jm_getLayerInterface_0__h__cTrackingEvent(l_lastTrackingEvent)
+        l_layerInterface := this.f_lastTrackingLayerInterface
+        l_ownerLayerInterface := DiveAndDirectionalTrackingAI__u_getOwnerLayerInterface_0__h(this)
+        l_groupArray := jm_getGroupInterface_0__h__cAllBinaryLayer(l_layerInterface)
+        l_ownerGroupArray := jm_getGroupInterface_0__h__cAllBinaryLayer(l_ownerLayerInterface)
+        IF (l_groupArray = l_ownerGroupArray) THEN
+            RETURN
+        END
+        l_x := jm_getXP_0__h__cAllBinaryLayer(this.f_lastTrackingLayerInterface)
+        l_y := jm_getYP_0__h__cAllBinaryLayer(this.f_lastTrackingLayerInterface)
+        l_yDistance := ((jm_getYP_0__h__cAllBinaryLayer(l_ownerLayerInterface) - l_y) - jm_getHeight_0__h__cAllBinaryLayer(l_ownerLayerInterface))
+        l_xDistance := ((jm_getXP_0__h__cAllBinaryLayer(l_ownerLayerInterface) - l_x) - jm_getWidth_0__h__cAllBinaryLayer(l_ownerLayerInterface))
+        l_directionFactory := DirectionFactory__s_getInstance_0__h()
+        IF (jm_abs_1__hI__cMathUtil(this.f_mathUtil, l_yDistance) > jm_abs_1__hI__cMathUtil(this.f_mathUtil, l_xDistance)) THEN
+            IF (l_yDistance > this.f_MIN_DISTANCE) THEN
+                this.f_directionOfTarget := jgetf_UP__cDirectionFactory(l_directionFactory)
+            ELSIF (l_yDistance < (-this.f_MIN_DISTANCE)) THEN
+                this.f_directionOfTarget := jgetf_DOWN__cDirectionFactory(l_directionFactory)
+            END
+        ELSE
+            IF (l_xDistance > this.f_MIN_DISTANCE) THEN
+                this.f_directionOfTarget := jgetf_LEFT__cDirectionFactory(l_directionFactory)
+            ELSIF (l_xDistance < (-this.f_MIN_DISTANCE)) THEN
+                this.f_directionOfTarget := jgetf_RIGHT__cDirectionFactory(l_directionFactory)
+            END
+        END
+        IF ((~this.f_initialDropped) & (this.f_directionOfTarget # jgetf_NOT_BORDERED_WITH__cDirectionFactory(l_directionFactory))) THEN
+            DiveAndDirectionalTrackingAI__u_drop_0__h(this)
+        END
+        IF this.f_initialDropped THEN
+            IF ((this.f_directionOfTarget = jgetf_UP__cDirectionFactory(l_directionFactory)) OR (this.f_directionOfTarget = jgetf_DOWN__cDirectionFactory(l_directionFactory))) THEN
+                DiveAndDirectionalTrackingAI__u_verticalTargeting_1__hI(this, l_x)
+            ELSIF ((this.f_directionOfTarget = jgetf_LEFT__cDirectionFactory(l_directionFactory)) OR (this.f_directionOfTarget = jgetf_RIGHT__cDirectionFactory(l_directionFactory))) THEN
+                DiveAndDirectionalTrackingAI__u_horizontalTargeting_1__hI(this, l_y)
+            ELSE
+                jm_processAI_1__hO__cArtificialIntelligenceInterface(this.f_artificialIntelligenceInterface, l_allBinaryLayerManager)
+            END
+        END
+END m_target_1__pO_rV;
+PROCEDURE (this: DiveAndDirectionalTrackingAI) m_verticalTargeting_1__pI_rV*(l_x: INT32);
+  VAR
+    l_ownerLayerInterface: Object
+BEGIN
+        l_ownerLayerInterface := DiveAndDirectionalTrackingAI__u_getOwnerLayerInterface_0__h(this)
+        IF (jm_getXP_0__h__cAllBinaryLayer(l_ownerLayerInterface) < l_x) THEN
+            DiveAndDirectionalTrackingAI__u_moveRight_0__h(this)
+        END
+        IF (jm_getXP_0__h__cAllBinaryLayer(l_ownerLayerInterface) > l_x) THEN
+            DiveAndDirectionalTrackingAI__u_moveLeft_0__h(this)
+        END
+        IF ((jm_getXP_0__h__cAllBinaryLayer(l_ownerLayerInterface) > (l_x - 3)) & (jm_getXP_0__h__cAllBinaryLayer(l_ownerLayerInterface) < (l_x + 3))) THEN
+            DiveAndDirectionalTrackingAI__u_setDive_0__h(this)
+        END
+END m_verticalTargeting_1__pI_rV;
+PROCEDURE (this: DiveAndDirectionalTrackingAI) m_horizontalTargeting_1__pI_rV*(l_y: INT32);
+  VAR
+    l_ownerLayerInterface: Object
+BEGIN
+        l_ownerLayerInterface := DiveAndDirectionalTrackingAI__u_getOwnerLayerInterface_0__h(this)
+        IF (jm_getYP_0__h__cAllBinaryLayer(l_ownerLayerInterface) < l_y) THEN
+            DiveAndDirectionalTrackingAI__u_moveDown_0__h(this)
+        END
+        IF (jm_getYP_0__h__cAllBinaryLayer(l_ownerLayerInterface) > l_y) THEN
+            DiveAndDirectionalTrackingAI__u_moveUp_0__h(this)
+        END
+        IF ((jm_getYP_0__h__cAllBinaryLayer(l_ownerLayerInterface) > (l_y - 3)) & (jm_getYP_0__h__cAllBinaryLayer(l_ownerLayerInterface) < (l_y + 3))) THEN
+            DiveAndDirectionalTrackingAI__u_setDive_0__h(this)
+        END
+END m_horizontalTargeting_1__pI_rV;
+PROCEDURE (this: DiveAndDirectionalTrackingAI) m_setDive_0__p_rV*();
+BEGIN
+        this.f_diveP := TRUE
+        jm_zero_0__h__cBasicVelocityProperties(this.f_velocityInterface)
+        jm_removeListener_1__hO__cTrackingEventHandler(TrackingEventHandler__s_getInstance_0__h(), this)
+END m_setDive_0__p_rV;
+PROCEDURE (this: DiveAndDirectionalTrackingAI) m_moveRight_0__p_rV*();
+BEGIN
+        DiveAndDirectionalTrackingAI__u_setLastDirection_1__hO(this, jgetf_RIGHT__cDirectionFactory(this.f_directionFactory))
+        jm_setFrameByDirection_1__hO__cDirectionalInterface(this.f_directionalInterface, this.f_lastDirection)
+        jm_visit_1__hO__cVisitor(this.f_aiVistor, this)
+END m_moveRight_0__p_rV;
+PROCEDURE (this: DiveAndDirectionalTrackingAI) m_moveLeft_0__p_rV*();
+BEGIN
+        DiveAndDirectionalTrackingAI__u_setLastDirection_1__hO(this, jgetf_LEFT__cDirectionFactory(this.f_directionFactory))
+        jm_setFrameByDirection_1__hO__cDirectionalInterface(this.f_directionalInterface, this.f_lastDirection)
+        jm_visit_1__hO__cVisitor(this.f_aiVistor, this)
+END m_moveLeft_0__p_rV;
+PROCEDURE (this: DiveAndDirectionalTrackingAI) m_moveDown_0__p_rV*();
+BEGIN
+        DiveAndDirectionalTrackingAI__u_setLastDirection_1__hO(this, jgetf_DOWN__cDirectionFactory(this.f_directionFactory))
+        jm_setFrameByDirection_1__hO__cDirectionalInterface(this.f_directionalInterface, this.f_lastDirection)
+        jm_visit_1__hO__cVisitor(this.f_aiVistor, this)
+END m_moveDown_0__p_rV;
+PROCEDURE (this: DiveAndDirectionalTrackingAI) m_moveUp_0__p_rV*();
+BEGIN
+        DiveAndDirectionalTrackingAI__u_setLastDirection_1__hO(this, jgetf_UP__cDirectionFactory(this.f_directionFactory))
+        jm_setFrameByDirection_1__hO__cDirectionalInterface(this.f_directionalInterface, this.f_lastDirection)
+        jm_visit_1__hO__cVisitor(this.f_aiVistor, this)
+END m_moveUp_0__p_rV;
+PROCEDURE (this: DiveAndDirectionalTrackingAI) m_dive_0__p_rV*();
+BEGIN
+        jm_setFrameByDirection_1__hO__cDirectionalInterface(this.f_directionalInterface, this.f_directionOfTarget)
+        jm_visit_1__hO__cVisitor(this.f_aiVistor, this)
+END m_dive_0__p_rV;
+PROCEDURE (this: DiveAndDirectionalTrackingAI) m_attack_0__p_rV*();
+BEGIN
+        DiveAndDirectionalTrackingAI__super_processKeyAI_1__hI(this, Canvas__sget_KEY_NUM1())
+END m_attack_0__p_rV;
+PROCEDURE (this: DiveAndDirectionalTrackingAI) m_drop_0__p_rV*();
+BEGIN
+        IF jm_isTime_1__hJ__cTimeDelayHelper(this.f_timeDelayHelper, jgetf_startTime__cGameTickTimeDelayHelper(this.f_gameTickTimeDelayHelper)) THEN
+            this.f_initialDropped := TRUE
+            jm_visit_1__hO__cVisitor(this.f_aiVistor, this)
+        END
+END m_drop_0__p_rV;
+PROCEDURE (this: DiveAndDirectionalTrackingAI) m_isBeyondTarget_0__p_rZ*(): BOOLEAN;
+BEGIN
+        IF (this.f_directionOfTarget = jgetf_DOWN__cDirectionFactory(this.f_directionFactory)) THEN
+            IF (jm_getYP_0__h__cAllBinaryLayer(DiveAndDirectionalTrackingAI__u_getOwnerLayerInterface_0__h(this)) > (jm_getYP_0__h__cAllBinaryLayer(this.f_lastTrackingLayerInterface) + this.f_MIN_DISTANCE)) THEN
+                RETURN TRUE
+            ELSE
+                RETURN FALSE
+            END
+        ELSIF (this.f_directionOfTarget = jgetf_UP__cDirectionFactory(this.f_directionFactory)) THEN
+            IF (jm_getYP_0__h__cAllBinaryLayer(DiveAndDirectionalTrackingAI__u_getOwnerLayerInterface_0__h(this)) < (jm_getYP_0__h__cAllBinaryLayer(this.f_lastTrackingLayerInterface) + this.f_MIN_DISTANCE)) THEN
+                RETURN TRUE
+            ELSE
+                RETURN FALSE
+            END
+        ELSIF (this.f_directionOfTarget = jgetf_RIGHT__cDirectionFactory(this.f_directionFactory)) THEN
+            IF (jm_getXP_0__h__cAllBinaryLayer(DiveAndDirectionalTrackingAI__u_getOwnerLayerInterface_0__h(this)) > (jm_getXP_0__h__cAllBinaryLayer(this.f_lastTrackingLayerInterface) + this.f_MIN_DISTANCE)) THEN
+                RETURN TRUE
+            ELSE
+                RETURN FALSE
+            END
+        ELSIF (this.f_directionOfTarget = jgetf_LEFT__cDirectionFactory(this.f_directionFactory)) THEN
+            IF (jm_getXP_0__h__cAllBinaryLayer(DiveAndDirectionalTrackingAI__u_getOwnerLayerInterface_0__h(this)) < (jm_getXP_0__h__cAllBinaryLayer(this.f_lastTrackingLayerInterface) + this.f_MIN_DISTANCE)) THEN
+                RETURN TRUE
+            ELSE
+                RETURN FALSE
+            END
+        ELSE
+            RETURN FALSE
+        END
+    RETURN FALSE
+END m_isBeyondTarget_0__p_rZ;
+PROCEDURE (this: DiveAndDirectionalTrackingAI) m_onEvent_1__pO_rV*(l_eventObject: Object);
+BEGIN
+        ForcedLogUtil__s_log_2__hTO(jgetf_PERFORMANCE_MESSAGE__cEventStrings(EventStrings__s_getInstance_0__h()), this)
+END m_onEvent_1__pO_rV;
+PROCEDURE (this: DiveAndDirectionalTrackingAI) m_onMovement_1__pO_rV*(l_trackingEvent: Object);
+BEGIN
+        jm_add_1__hO__cBasicArrayList(this.f_list, l_trackingEvent)
+END m_onMovement_1__pO_rV;
+PROCEDURE (this: DiveAndDirectionalTrackingAI) m_onDestroyed_1__pO_rV*(l_destroyedEvent: Object);
+BEGIN
+        IF (DiveAndDirectionalTrackingAI__u_getOwnerLayerInterface_0__h(this) = jm_getLayerInterface_0__h__cDestroyedEvent(l_destroyedEvent)) THEN
+            jm_removeListener_1__hO__cTrackingEventHandler(TrackingEventHandler__s_getInstance_0__h(), this)
+            jm_removeListener_1__hO__cDestroyedEventHandler(DestroyedEventHandler__s_getInstance_0__h(), this)
+        END
+END m_onDestroyed_1__pO_rV;
+PROCEDURE (this: DiveAndDirectionalTrackingAI) m_setLastDirection_1__pO_rV*(l_lastDirection: Object);
+  VAR
+    l_value: INT32
+BEGIN
+        this.f_lastDirection := l_lastDirection
+        l_value := jm_getValue_0__h__cDirection(DiveAndDirectionalTrackingAI__u_getLastDirection_0__h(this))
+        IF (l_value < 4) THEN
+            DiveAndDirectionalTrackingAI__super_setLastKey_1__hI(this, this.f_directionToKeyMap.a[l_value])
+        END
+END m_setLastDirection_1__pO_rV;
+PROCEDURE (this: DiveAndDirectionalTrackingAI) m_setLastKey_1__pI_rV*(l_lastKey: INT32);
+BEGIN
+        DiveAndDirectionalTrackingAI__super_setLastKey_1__hI(this, l_lastKey)
+        IF (DiveAndDirectionalTrackingAI__u_getLastKey_0__h(this) = Canvas__sget_LEFT()) THEN
+            this.f_lastDirection := jgetf_LEFT__cDirectionFactory(DirectionFactory__s_getInstance_0__h())
+        ELSIF (DiveAndDirectionalTrackingAI__u_getLastKey_0__h(this) = Canvas__sget_DOWN()) THEN
+            this.f_lastDirection := jgetf_DOWN__cDirectionFactory(DirectionFactory__s_getInstance_0__h())
+        ELSIF (DiveAndDirectionalTrackingAI__u_getLastKey_0__h(this) = Canvas__sget_UP()) THEN
+            this.f_lastDirection := jgetf_UP__cDirectionFactory(DirectionFactory__s_getInstance_0__h())
+        ELSIF (DiveAndDirectionalTrackingAI__u_getLastKey_0__h(this) = Canvas__sget_RIGHT()) THEN
+            this.f_lastDirection := jgetf_RIGHT__cDirectionFactory(DirectionFactory__s_getInstance_0__h())
+        END
+END m_setLastKey_1__pI_rV;
+PROCEDURE (this: DiveAndDirectionalTrackingAI) m_getLastDirection_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_lastDirection
+    RETURN NIL
+END m_getLastDirection_0__p_rO;
+PROCEDURE (this: DiveAndDirectionalTrackingAI) m_toString_0__p_rT*(): Object;
+  VAR
+    l_stringBuffer: Object
+BEGIN
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, DiveAndDirectionalTrackingAI__super_toString_0__h(this))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" LastDirection: "))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_1__hO__cStringUtil(StringUtil__s_getInstance_0__h(), DiveAndDirectionalTrackingAI__u_getLastDirection_0__h(this)))
+        RETURN jm_toString_0__h__cStringMaker(l_stringBuffer)
+    RETURN NIL
+END m_toString_0__p_rT;
 

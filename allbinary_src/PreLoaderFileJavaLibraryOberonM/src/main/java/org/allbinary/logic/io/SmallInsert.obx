@@ -1,148 +1,161 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.logic.io*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.logic.io
-unit SmallInsert;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, CommonStrings;
-
-type
-  {AB:TYPES}
-  TSmallInsert = class(TObject)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    fileName: string;
-    string_: string;
-    procedure InitFields;
-        constructor Create(fileName: string);
-        function atBeginning(text: string): Boolean; virtual;
-        function after(text: string; after: string): Boolean; virtual;
-        function atEnd(text: string): Boolean; virtual;
-  end;
-
-implementation
-uses
-  AbFileSystem;
-
-
-{AB:CODE}
-
-procedure TSmallInsert.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  
-  
-end;
-    
-
-constructor TSmallInsert.Create(fileName: string);
-begin
-    inherited Create;
-    InitFields;
-        Self.fileName := fileName;
-        Self.string_ := TAbFileSystem.getInstance().readAsString(fileName);
-end;
-    
-
-function TSmallInsert.atBeginning(text: string): Boolean;
-var
-  idFile: TFileOutputStream;
-  idOutData: TDataOutputStream;
-begin
-        try
-            idFile := TFileOutputStream.Create(Self.fileName);
-            idOutData := TDataOutputStream.Create(idFile);
-            idOutData.writeBytes(text + Self.string_);
-            Exit(True);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().IDLOGGING) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'insertAtBeginning', TJava.Box(e));
-            end;
-            Exit(False);
-            end;
-        end;
-end;
-    
-
-function TSmallInsert.after(text: string; after: string): Boolean;
-var
-  index: Integer;
-  start: string;
-  end_: string;
-  idFile: TFileOutputStream;
-  idOutData: TDataOutputStream;
-begin
-        try
-            index := (Pos(TJava.ToString(after), Self.string_) - 1);
-            if (index) < (0) then begin
-                WriteLn('No such start: ' + after + ' in: ' + Self.string_);
-                Exit(False);
-            end;
-            index := (index) + (System.Length(after));
-            start := Copy(Self.string_, (0) + 1, (index) - (0));
-            end_ := Copy(Self.string_, ((index) + (1)) + 1, (System.Length(Self.string_)) - ((index) + (1)));
-            idFile := TFileOutputStream.Create(Self.fileName);
-            idOutData := TDataOutputStream.Create(idFile);
-            idOutData.writeBytes(start + text + end_);
-            idOutData.close();
-            idFile.close();
-            Exit(True);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().IDLOGGING) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'after', TJava.Box(e));
-            end;
-            Exit(False);
-            end;
-        end;
-end;
-    
-
-function TSmallInsert.atEnd(text: string): Boolean;
-var
-  idFile: TFileOutputStream;
-  idOutData: TDataOutputStream;
-begin
-        try
-            idFile := TFileOutputStream.Create(Self.fileName);
-            idOutData := TDataOutputStream.Create(idFile);
-            idOutData.writeBytes(Self.string_ + text);
-            Exit(True);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().IDLOGGING) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'insertAtEnd', TJava.Box(e));
-            end;
-            Exit(False);
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass SmallInsert extends Object*)
+TYPE
+  SmallInsert* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+    f_fileName*: Object
+    f_string*: Object
+  END
+VAR
+  SmallInsert__sinit: BOOLEAN
+PROCEDURE SmallInsert__clinit*();
+BEGIN
+    IF SmallInsert__sinit THEN RETURN END
+    SmallInsert__sinit := TRUE
+    Object__clinit()
+END SmallInsert__clinit;
+PROCEDURE SmallInsert__initFields*(this: SmallInsert);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+END SmallInsert__initFields;
+PROCEDURE SmallInsert__init_1__pT*(this: SmallInsert; l_fileName: Object);
+BEGIN
+    Object__init_0__h(this)
+    SmallInsert__initFields(this)
+        this.f_fileName := l_fileName
+        this.f_string := jm_readAsString_1__hT__cAbFileSystem(AbFileSystem__s_getInstance_0__h(), l_fileName)
+END SmallInsert__init_1__pT;
+PROCEDURE SmallInsert__new_1__pT*(l_fileName: Object): Object;
+  VAR this: SmallInsert
+BEGIN
+    SmallInsert__clinit()
+    NEW(this)
+    SmallInsert__init_1__pT(this, l_fileName)
+    RETURN this
+END SmallInsert__new_1__pT;
+PROCEDURE (this: SmallInsert) m_atBeginning_1__pT_rZ*(l_text: Object): BOOLEAN;
+  VAR
+    l_idFile: Object
+    l_idOutData: Object
+    l_e: Object
+    jres_N69368: JAny
+    jexc_N69368: Object
+    jtbrk_N69368: BOOLEAN
+    jtcont_N69368: BOOLEAN
+    jret: BOOLEAN
+    jretv: BOOLEAN
+  PROCEDURE jtry_N69368();
+  BEGIN
+            l_idFile := FileOutputStream__new_1__hT(this.f_fileName)
+            l_idOutData := DataOutputStream__new_1__hO(l_idFile)
+            jm_writeBytes_1__hT__cDataOutputStream(l_idOutData, jr_concat(l_text, this.f_string))
+            jretv := TRUE; jret := TRUE; RETURN
+  END jtry_N69368;
+BEGIN
+        jtbrk_N69368 := FALSE; jtcont_N69368 := FALSE
+        PCALL(jres_N69368, jtry_N69368)
+        IF jres_N69368 # NIL THEN
+            jexc_N69368 := jr_excObj(jres_N69368)
+            IF jisa_Exception(jexc_N69368) THEN
+                l_e := jexc_N69368
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_IDLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("insertAtBeginning"), l_e)
+            END
+            RETURN FALSE
+            ELSE
+                RAISE(jres_N69368)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN FALSE
+END m_atBeginning_1__pT_rZ;
+PROCEDURE (this: SmallInsert) m_after_2__pTT_rZ*(l_text: Object; l_after: Object): BOOLEAN;
+  VAR
+    l_index: INT32
+    l_start: Object
+    l_end: Object
+    l_idFile: Object
+    l_idOutData: Object
+    l_e: Object
+    jres_N69748: JAny
+    jexc_N69748: Object
+    jtbrk_N69748: BOOLEAN
+    jtcont_N69748: BOOLEAN
+    jret: BOOLEAN
+    jretv: BOOLEAN
+  PROCEDURE jtry_N69748();
+  BEGIN
+            l_index := jm_indexOf_1__hT__cString(this.f_string, l_after)
+            IF (l_index < 0) THEN
+                jm_println_1__hT__cPrintStream(System__sget_out(), jr_concat(jr_concat(jr_concat(jr_str("No such start: "), l_after), jr_str(" in: ")), this.f_string))
+                jretv := FALSE; jret := TRUE; RETURN
+            END
+            l_index := (l_index + jm_length_0__h__cString(l_after))
+            l_start := jm_substring_2__hII__cString(this.f_string, 0, l_index)
+            l_end := jm_substring_2__hII__cString(this.f_string, (l_index + 1), jm_length_0__h__cString(this.f_string))
+            l_idFile := FileOutputStream__new_1__hT(this.f_fileName)
+            l_idOutData := DataOutputStream__new_1__hO(l_idFile)
+            jm_writeBytes_1__hT__cDataOutputStream(l_idOutData, jr_concat(jr_concat(l_start, l_text), l_end))
+            jm_close_0__h__cDataOutputStream(l_idOutData)
+            jm_close_0__h__cFileOutputStream(l_idFile)
+            jretv := TRUE; jret := TRUE; RETURN
+  END jtry_N69748;
+BEGIN
+        jtbrk_N69748 := FALSE; jtcont_N69748 := FALSE
+        PCALL(jres_N69748, jtry_N69748)
+        IF jres_N69748 # NIL THEN
+            jexc_N69748 := jr_excObj(jres_N69748)
+            IF jisa_Exception(jexc_N69748) THEN
+                l_e := jexc_N69748
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_IDLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("after"), l_e)
+            END
+            RETURN FALSE
+            ELSE
+                RAISE(jres_N69748)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN FALSE
+END m_after_2__pTT_rZ;
+PROCEDURE (this: SmallInsert) m_atEnd_1__pT_rZ*(l_text: Object): BOOLEAN;
+  VAR
+    l_idFile: Object
+    l_idOutData: Object
+    l_e: Object
+    jres_N70549: JAny
+    jexc_N70549: Object
+    jtbrk_N70549: BOOLEAN
+    jtcont_N70549: BOOLEAN
+    jret: BOOLEAN
+    jretv: BOOLEAN
+  PROCEDURE jtry_N70549();
+  BEGIN
+            l_idFile := FileOutputStream__new_1__hT(this.f_fileName)
+            l_idOutData := DataOutputStream__new_1__hO(l_idFile)
+            jm_writeBytes_1__hT__cDataOutputStream(l_idOutData, jr_concat(this.f_string, l_text))
+            jretv := TRUE; jret := TRUE; RETURN
+  END jtry_N70549;
+BEGIN
+        jtbrk_N70549 := FALSE; jtcont_N70549 := FALSE
+        PCALL(jres_N70549, jtry_N70549)
+        IF jres_N70549 # NIL THEN
+            jexc_N70549 := jr_excObj(jres_N70549)
+            IF jisa_Exception(jexc_N70549) THEN
+                l_e := jexc_N70549
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_IDLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("insertAtEnd"), l_e)
+            END
+            RETURN FALSE
+            ELSE
+                RAISE(jres_N70549)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN FALSE
+END m_atEnd_1__pT_rZ;
 

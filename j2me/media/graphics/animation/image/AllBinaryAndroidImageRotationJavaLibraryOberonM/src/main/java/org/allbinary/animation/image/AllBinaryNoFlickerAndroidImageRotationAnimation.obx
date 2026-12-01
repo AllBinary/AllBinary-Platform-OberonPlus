@@ -1,189 +1,129 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.animation.image*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.animation.image
-unit AllBinaryNoFlickerAndroidImageRotationAnimation;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Matrix, Image, Graphics, AngleInfo, AnimationBehavior, BasicColor, AndroidImageUtil, ImageModifierUtil, ImageBaseRotationAnimation;
-
-type
-  {AB:TYPES}
-  TAllBinaryNoFlickerAndroidImageRotationAnimation = class(TImageBaseRotationAnimation)
-  public
-    imageModifierUtil: TImageModifierUtil;
-    androidImageUtil: TAndroidImageUtil;
-    matrix: TMatrix;
-    halfWidth: Integer;
-    halfHeight: Integer;
-    increment: SmallInt;
-    originalImage: TImage;
-    twoImages: TArray<TImage>;
-    imageToShow: TImage;
-    bufferedImageIndex: Integer;
-    procedure InitFields;
-        constructor Create(originalImage: TImage; image_: TImage; angleInfo_: TAngleInfo; totalAngle: SmallInt; animationBehavior_: TAnimationBehavior);
-        procedure setBasicColorP(basicColor_: TBasicColor); override;
-        procedure changeBasicColor(basicColor_: TBasicColor); override;
-        procedure setAlpha(alpha: Integer); override;
-        procedure nextRotation; override;
-        procedure previousRotation; override;
-        procedure updateImage;
-        procedure setFrame(index: Integer); override;
-        procedure swap; virtual;
-        procedure paintXY(graphics_: TGraphics; x: Integer; y: Integer); override;
-  end;
-
-implementation
-uses
-  ImageCopyUtil;
-
-
-{AB:CODE}
-
-procedure TAllBinaryNoFlickerAndroidImageRotationAnimation.InitFields;
-begin
-  Self.imageModifierUtil := TImageModifierUtil.getInstanceOrCreate();
-  Self.androidImageUtil := TAndroidImageUtil.getInstance();
-  Self.matrix := TMatrix.Create();
-  
-  
-  
-  
-  Self.twoImages := TJava.NewArray<TImage>(2);
-  
-  
-end;
-    
-
-constructor TAllBinaryNoFlickerAndroidImageRotationAnimation.Create(originalImage: TImage; image_: TImage; angleInfo_: TAngleInfo; totalAngle: SmallInt; animationBehavior_: TAnimationBehavior);
-begin
-        inherited Create(image_, angleInfo_, totalAngle, animationBehavior_);
-        InitFields;
-        Self.originalImage := originalImage;
-        Self.halfWidth := (TJava.SignedRightShift(image_.getWidth(), 1));
-        Self.halfHeight := (TJava.SignedRightShift(image_.getHeight(), 1));
-        Self.increment := SmallInt(Trunc((Self.angleInfo.getAngleIncrementInfo().getAngleIncrement())));
-        Self.imageToShow := image_;
-        Self.twoImages[0] := image_;
-        Self.twoImages[1] := TImageCopyUtil.getInstance().createImage(image_);
-end;
-    
-
-procedure TAllBinaryNoFlickerAndroidImageRotationAnimation.setBasicColorP(basicColor_: TBasicColor);
-var
-  changed: Boolean;
-begin
-        changed := False;
-        if (TJava.IsNull(Self.getBasicColorP())) or ((Self.getBasicColorP().intValue()) <> (basicColor_.intValue())) then begin
-            Self.imageModifierUtil.setColor(Self.originalImage, Self.imageToShow, 0, basicColor_);
-            changed := True;
-        end;
-        inherited setBasicColorP(basicColor_);
-        if changed then begin
-            Self.matrix.setRotate(0.0, Self.halfWidth, Self.halfHeight);
-            Self.updateImage();
-        end;
-end;
-    
-
-procedure TAllBinaryNoFlickerAndroidImageRotationAnimation.changeBasicColor(basicColor_: TBasicColor);
-begin
-        Self.setBasicColorP(basicColor_);
-end;
-    
-
-procedure TAllBinaryNoFlickerAndroidImageRotationAnimation.setAlpha(alpha: Integer);
-var
-  changed: Boolean;
-begin
-        changed := False;
-        if (Self.alphaP) <> (alpha) then begin
-            changed := True;
-        end;
-        inherited setAlpha(alpha);
-        Self.imageModifierUtil.setAlpha(Self.originalImage, Self.imageToShow, 0, Self.alphaP);
-        if changed then begin
-            Self.matrix.setRotate(0.0, Self.halfWidth, Self.halfHeight);
-            Self.updateImage();
-        end;
-end;
-    
-
-procedure TAllBinaryNoFlickerAndroidImageRotationAnimation.nextRotation;
-begin
-        inherited nextRotation();
-        Self.matrix.setRotate(Self.increment, Self.halfWidth, Self.halfHeight);
-        Self.updateImage();
-end;
-    
-
-procedure TAllBinaryNoFlickerAndroidImageRotationAnimation.previousRotation;
-begin
-        inherited previousRotation();
-        Self.matrix.setRotate(-Self.increment, Self.halfWidth, Self.halfHeight);
-        Self.updateImage();
-end;
-    
-
-procedure TAllBinaryNoFlickerAndroidImageRotationAnimation.updateImage;
-begin
-        Self.androidImageUtil.rotate(Self.twoImages[Self.bufferedImageIndex], Self.originalImage, Self.matrix, Self.imageModifierUtil.paint);
-        Self.swap();
-end;
-    
-
-procedure TAllBinaryNoFlickerAndroidImageRotationAnimation.setFrame(index: Integer);
-var
-  currentFrame: Integer;
-  newFrame: Integer;
-begin
-        currentFrame := Self.circularIndexUtil.getIndex();
-        Self.circularIndexUtil.setIndex(index);
-        newFrame := Self.circularIndexUtil.getIndex();
-        Self.angleInfo.adjustAngle(newFrame);
-        Self.matrix.setRotate((((newFrame) - (currentFrame))) * (Self.increment), Self.halfWidth, Self.halfHeight);
-        Self.updateImage();
-end;
-    
-
-procedure TAllBinaryNoFlickerAndroidImageRotationAnimation.swap;
-begin
-        Self.imageToShow := Self.twoImages[Self.bufferedImageIndex];
-        if (Self.bufferedImageIndex) = (0) then begin
-            Self.bufferedImageIndex := 1;
-        end else begin
-            Self.bufferedImageIndex := 0;
-        end;
-end;
-    
-
-procedure TAllBinaryNoFlickerAndroidImageRotationAnimation.paintXY(graphics_: TGraphics; x: Integer; y: Integer);
-begin
-        graphics_.drawImage(Self.imageToShow, x, y, Self.anchor);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass AllBinaryNoFlickerAndroidImageRotationAnimation extends ImageBaseRotationAnimation*)
+TYPE
+  AllBinaryNoFlickerAndroidImageRotationAnimation* = POINTER TO RECORD (ImageBaseRotationAnimation)
+    f_imageModifierUtil*: Object
+    f_androidImageUtil*: Object
+    f_matrix*: Object
+    f_halfWidth*: INT32
+    f_halfHeight*: INT32
+    f_increment*: INT32
+    f_originalImage*: Object
+    f_twoImages*: JObjArray
+    f_imageToShow*: Object
+    f_bufferedImageIndex*: INT32
+  END
+VAR
+  AllBinaryNoFlickerAndroidImageRotationAnimation__sinit: BOOLEAN
+PROCEDURE AllBinaryNoFlickerAndroidImageRotationAnimation__clinit*();
+BEGIN
+    IF AllBinaryNoFlickerAndroidImageRotationAnimation__sinit THEN RETURN END
+    AllBinaryNoFlickerAndroidImageRotationAnimation__sinit := TRUE
+    ImageBaseRotationAnimation__clinit()
+END AllBinaryNoFlickerAndroidImageRotationAnimation__clinit;
+PROCEDURE AllBinaryNoFlickerAndroidImageRotationAnimation__initFields*(this: AllBinaryNoFlickerAndroidImageRotationAnimation);
+BEGIN
+    this.f_imageModifierUtil := ImageModifierUtil__s_getInstanceOrCreate_0__h()
+    this.f_androidImageUtil := AndroidImageUtil__s_getInstance_0__h()
+    this.f_matrix := Matrix__new_0__h()
+    this.f_twoImages := jr_newObjArray(2)
+END AllBinaryNoFlickerAndroidImageRotationAnimation__initFields;
+PROCEDURE AllBinaryNoFlickerAndroidImageRotationAnimation__init_5__pOOOIO*(this: AllBinaryNoFlickerAndroidImageRotationAnimation; l_originalImage: Object; l_image: Object; l_angleInfo: Object; l_totalAngle: INT32; l_animationBehavior: Object);
+BEGIN
+        ImageBaseRotationAnimation__init_4__hOOIO(this, l_image, l_angleInfo, l_totalAngle, l_animationBehavior)
+        AllBinaryNoFlickerAndroidImageRotationAnimation__initFields(this)
+        this.f_originalImage := l_originalImage
+        this.f_halfWidth := (jr_ishr(jm_getWidth_0__h__cImage(l_image), 1))
+        this.f_halfHeight := (jr_ishr(jm_getHeight_0__h__cImage(l_image), 1))
+        this.f_increment := (jm_getAngleIncrement_0__h__cAngleIncrementInfo(jm_getAngleIncrementInfo_0__h__cAngleInfo(this.f_angleInfo)))
+        this.f_imageToShow := l_image
+        this.f_twoImages.a[0] := l_image
+        this.f_twoImages.a[1] := jm_createImage_1__hO__cImageCopyUtil(ImageCopyUtil__s_getInstance_0__h(), l_image)
+END AllBinaryNoFlickerAndroidImageRotationAnimation__init_5__pOOOIO;
+PROCEDURE AllBinaryNoFlickerAndroidImageRotationAnimation__new_5__pOOOIO*(l_originalImage: Object; l_image: Object; l_angleInfo: Object; l_totalAngle: INT32; l_animationBehavior: Object): Object;
+  VAR this: AllBinaryNoFlickerAndroidImageRotationAnimation
+BEGIN
+    AllBinaryNoFlickerAndroidImageRotationAnimation__clinit()
+    NEW(this)
+    AllBinaryNoFlickerAndroidImageRotationAnimation__init_5__pOOOIO(this, l_originalImage, l_image, l_angleInfo, l_totalAngle, l_animationBehavior)
+    RETURN this
+END AllBinaryNoFlickerAndroidImageRotationAnimation__new_5__pOOOIO;
+PROCEDURE (this: AllBinaryNoFlickerAndroidImageRotationAnimation) m_setBasicColorP_1__pO_rV*(l_basicColor: Object);
+  VAR
+    l_changed: BOOLEAN
+BEGIN
+        l_changed := FALSE
+        IF ((AllBinaryNoFlickerAndroidImageRotationAnimation__u_getBasicColorP_0__h(this) = NIL) OR (jm_intValue_0__h__cBasicColor(AllBinaryNoFlickerAndroidImageRotationAnimation__u_getBasicColorP_0__h(this)) # jm_intValue_0__h__cBasicColor(l_basicColor))) THEN
+            jm_setColor_4__hOOIO__cImageModifierUtil(this.f_imageModifierUtil, this.f_originalImage, this.f_imageToShow, 0, l_basicColor)
+            l_changed := TRUE
+        END
+        AllBinaryNoFlickerAndroidImageRotationAnimation__super_setBasicColorP_1__hO(this, l_basicColor)
+        IF l_changed THEN
+            jm_setRotate_3__hFFF__cMatrix(this.f_matrix, 0.0S0, jr_d2f(this.f_halfWidth), jr_d2f(this.f_halfHeight))
+            AllBinaryNoFlickerAndroidImageRotationAnimation__u_updateImage_0__h(this)
+        END
+END m_setBasicColorP_1__pO_rV;
+PROCEDURE (this: AllBinaryNoFlickerAndroidImageRotationAnimation) m_changeBasicColor_1__pO_rV*(l_basicColor: Object);
+BEGIN
+        AllBinaryNoFlickerAndroidImageRotationAnimation__u_setBasicColorP_1__hO(this, l_basicColor)
+END m_changeBasicColor_1__pO_rV;
+PROCEDURE (this: AllBinaryNoFlickerAndroidImageRotationAnimation) m_setAlpha_1__pI_rV*(l_alpha: INT32);
+  VAR
+    l_changed: BOOLEAN
+BEGIN
+        l_changed := FALSE
+        IF (this.f_alphaP # l_alpha) THEN
+            l_changed := TRUE
+        END
+        AllBinaryNoFlickerAndroidImageRotationAnimation__super_setAlpha_1__hI(this, l_alpha)
+        jm_setAlpha_4__hOOIU__cImageModifierUtil(this.f_imageModifierUtil, this.f_originalImage, this.f_imageToShow, 0, this.f_alphaP)
+        IF l_changed THEN
+            jm_setRotate_3__hFFF__cMatrix(this.f_matrix, 0.0S0, jr_d2f(this.f_halfWidth), jr_d2f(this.f_halfHeight))
+            AllBinaryNoFlickerAndroidImageRotationAnimation__u_updateImage_0__h(this)
+        END
+END m_setAlpha_1__pI_rV;
+PROCEDURE (this: AllBinaryNoFlickerAndroidImageRotationAnimation) m_nextRotation_0__p_rV*();
+BEGIN
+        AllBinaryNoFlickerAndroidImageRotationAnimation__super_nextRotation_0__h(this)
+        jm_setRotate_3__hFFF__cMatrix(this.f_matrix, jr_d2f(this.f_increment), jr_d2f(this.f_halfWidth), jr_d2f(this.f_halfHeight))
+        AllBinaryNoFlickerAndroidImageRotationAnimation__u_updateImage_0__h(this)
+END m_nextRotation_0__p_rV;
+PROCEDURE (this: AllBinaryNoFlickerAndroidImageRotationAnimation) m_previousRotation_0__p_rV*();
+BEGIN
+        AllBinaryNoFlickerAndroidImageRotationAnimation__super_previousRotation_0__h(this)
+        jm_setRotate_3__hFFF__cMatrix(this.f_matrix, jr_d2f((-this.f_increment)), jr_d2f(this.f_halfWidth), jr_d2f(this.f_halfHeight))
+        AllBinaryNoFlickerAndroidImageRotationAnimation__u_updateImage_0__h(this)
+END m_previousRotation_0__p_rV;
+PROCEDURE (this: AllBinaryNoFlickerAndroidImageRotationAnimation) m_updateImage_0__p_rV*();
+BEGIN
+        jm_rotate_4__hOOOO__cAndroidImageUtil(this.f_androidImageUtil, this.f_twoImages.a[this.f_bufferedImageIndex], AllBinaryNoFlickerAndroidImageRotationAnimation__uget_originalImage(this), AllBinaryNoFlickerAndroidImageRotationAnimation__uget_matrix(this), jgetf_paint__cImageModifierUtil(AllBinaryNoFlickerAndroidImageRotationAnimation__uget_imageModifierUtil(this)))
+        AllBinaryNoFlickerAndroidImageRotationAnimation__u_swap_0__h(this)
+END m_updateImage_0__p_rV;
+PROCEDURE (this: AllBinaryNoFlickerAndroidImageRotationAnimation) m_setFrame_1__pI_rV*(l_index: INT32);
+  VAR
+    l_currentFrame: INT32
+    l_newFrame: INT32
+BEGIN
+        l_currentFrame := jm_getIndex_0__h__cCircularIndexUtil(this.f_circularIndexUtil)
+        jm_setIndex_1__hI__cCircularIndexUtil(this.f_circularIndexUtil, l_index)
+        l_newFrame := jm_getIndex_0__h__cCircularIndexUtil(this.f_circularIndexUtil)
+        jm_adjustAngle_1__hI__cAngleInfo(this.f_angleInfo, l_newFrame)
+        jm_setRotate_3__hFFF__cMatrix(this.f_matrix, (jr_d2f(((l_newFrame - l_currentFrame))) * jr_d2f(this.f_increment)), jr_d2f(this.f_halfWidth), jr_d2f(this.f_halfHeight))
+        AllBinaryNoFlickerAndroidImageRotationAnimation__u_updateImage_0__h(this)
+END m_setFrame_1__pI_rV;
+PROCEDURE (this: AllBinaryNoFlickerAndroidImageRotationAnimation) m_swap_0__p_rV*();
+BEGIN
+        this.f_imageToShow := this.f_twoImages.a[this.f_bufferedImageIndex]
+        IF (this.f_bufferedImageIndex = 0) THEN
+            this.f_bufferedImageIndex := 1
+        ELSE
+            this.f_bufferedImageIndex := 0
+        END
+END m_swap_0__p_rV;
+PROCEDURE (this: AllBinaryNoFlickerAndroidImageRotationAnimation) m_paintXY_3__pOII_rV*(l_graphics: Object; l_x: INT32; l_y: INT32);
+BEGIN
+        jm_drawImage_4__hOIIU__cGraphics(l_graphics, this.f_imageToShow, l_x, l_y, this.f_anchor)
+END m_paintXY_3__pOII_rV;
 

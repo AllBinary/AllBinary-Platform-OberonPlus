@@ -1,164 +1,135 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.media.image.analysis*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.media.image.analysis
-unit ImageAnalysis;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, ColorRangeInterface, ImageAnalysisResults, Color, ImageColorResults;
-
-type
-  {AB:TYPES}
-  TImageAnalysis = class(TObject)
-  public
-    logUtil: TLogUtil;
-    class var instance: TImageAnalysis;
-    procedure InitFields;
-        class function getInstance: TImageAnalysis; static;
-        constructor Create;
-        function process(bufferedImageArray: TArray<TBufferedImage>; colorRangeInterface_: IColorRangeInterface): TArray<TImageAnalysisResults>; overload; virtual;
-        class function process(bufferedImage_: TBufferedImage; colorRangeInterface_: IColorRangeInterface): TImageAnalysisResults; overload; static;
-        class procedure processColorRangeResults(imageAnalysisResults_: TImageAnalysisResults; colorRangeInterface_: IColorRangeInterface; color_: TColor); static;
-        class procedure processImageColorResults(imageColorResults_: TImageColorResults; colorRangeInterface_: IColorRangeInterface; color_: TColor); static;
-  end;
-
-implementation
-uses
-  ColorAverage, ColorCacheFactory, ColorCacheable, CommonLabels, CommonStrings;
-
-
-{AB:CODE}
-
-procedure TImageAnalysis.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-end;
-    
-
-class function TImageAnalysis.getInstance: TImageAnalysis;
-begin
-        Exit(TImageAnalysis.instance);
-end;
-    
-
-constructor TImageAnalysis.Create;
-begin
-    inherited Create;
-    InitFields;
-end;
-    
-
-// throws Exception
-function TImageAnalysis.process(bufferedImageArray: TArray<TBufferedImage>; colorRangeInterface_: IColorRangeInterface): TArray<TImageAnalysisResults>;
-var
-  commonStrings_: TCommonStrings;
-  imageAnalysisResultsArray: TArray<TImageAnalysisResults>;
-  index: Integer;
-begin
-        commonStrings_ := TCommonStrings.getInstance();
-        Self.logUtil.putF(TJava.ToString(TCommonLabels.getInstance().START) + TJava.ToString(TJava.ToObject(colorRangeInterface_)), TJava.Box(Self), commonStrings_.PROCESS);
-        imageAnalysisResultsArray := TJava.NewArray<TImageAnalysisResults>(System.Length(bufferedImageArray));
-        for index := 0 to System.Length(bufferedImageArray) - 1 do begin
-            imageAnalysisResultsArray[index] := TImageAnalysis.process(bufferedImageArray[index], colorRangeInterface_);
-        end;
-        Exit(imageAnalysisResultsArray);
-end;
-    
-
-// throws Exception
-class function TImageAnalysis.process(bufferedImage_: TBufferedImage; colorRangeInterface_: IColorRangeInterface): TImageAnalysisResults;
-var
-  imageAnalysisResults_: TImageAnalysisResults;
-  redTotal: Int64;
-  greenTotal: Int64;
-  blueTotal: Int64;
-  keyInteger: Integer;
-  colorCacheable_: TColorCacheable;
-  color_: TColor;
-  indexX: Integer;
-  indexY: Integer;
-  totalPixels: Int64;
-  colorAverage_: TColorAverage;
-begin
-        imageAnalysisResults_ := TImageAnalysisResults.Create();
-        redTotal := 0;
-        greenTotal := 0;
-        blueTotal := 0;
-        for indexY := 0 to bufferedImage_.getHeight() - 1 do begin
-            for indexX := 0 to bufferedImage_.getWidth() - 1 do begin
-                keyInteger := IntToStr(bufferedImage_.getRGB(indexX, indexY));
-                colorCacheable_ := TColorCacheable(TJava.ToObject(TColorCacheFactory.getInstance().get(keyInteger)));
-                color_ := colorCacheable_.getColor();
-                TImageAnalysis.processColorRangeResults(imageAnalysisResults_, colorRangeInterface_, color_);
-                TImageAnalysis.processImageColorResults(imageAnalysisResults_.getImageColorResults(), colorRangeInterface_, color_);
-                redTotal := (redTotal) + (color_.getRed());
-                greenTotal := (greenTotal) + (color_.getGreen());
-                blueTotal := (blueTotal) + (color_.getBlue());
-            end;
-        end;
-        totalPixels := imageAnalysisResults_.getImageColorRangeResults().getTotalPixelsChecked();
-        colorAverage_ := imageAnalysisResults_.getImageColorResults().getColorAverage();
-        colorAverage_.setAvgRed((redTotal) / (totalPixels));
-        colorAverage_.setAvgGreen((greenTotal) / (totalPixels));
-        colorAverage_.setAvgBlue((blueTotal) / (totalPixels));
-        Exit(imageAnalysisResults_);
-end;
-    
-
-class procedure TImageAnalysis.processColorRangeResults(imageAnalysisResults_: TImageAnalysisResults; colorRangeInterface_: IColorRangeInterface; color_: TColor);
-begin
-        if colorRangeInterface_.isInRange(color_) then begin
-            imageAnalysisResults_.getImageColorRangeResults().addMatchingPixelsChecked();
-        end else begin
-        end;
-        imageAnalysisResults_.getImageColorRangeResults().addTotalPixelsChecked();
-end;
-    
-
-class procedure TImageAnalysis.processImageColorResults(imageColorResults_: TImageColorResults; colorRangeInterface_: IColorRangeInterface; color_: TColor);
-begin
-        if (color_.getRed()) < (imageColorResults_.getColorRange().getMinRed()) then begin
-            imageColorResults_.getColorRange().setMinRed(color_.getRed());
-        end;
-        if (color_.getGreen()) < (imageColorResults_.getColorRange().getMinGreen()) then begin
-            imageColorResults_.getColorRange().setMinGreen(color_.getGreen());
-        end;
-        if (color_.getBlue()) < (imageColorResults_.getColorRange().getMinBlue()) then begin
-            imageColorResults_.getColorRange().setMinBlue(color_.getBlue());
-        end;
-        if (color_.getRed()) > (imageColorResults_.getColorRange().getMaxRed()) then begin
-            imageColorResults_.getColorRange().setMaxRed(color_.getRed());
-        end;
-        if (color_.getGreen()) > (imageColorResults_.getColorRange().getMaxGreen()) then begin
-            imageColorResults_.getColorRange().setMaxGreen(color_.getGreen());
-        end;
-        if (color_.getBlue()) > (imageColorResults_.getColorRange().getMaxBlue()) then begin
-            imageColorResults_.getColorRange().setMaxBlue(color_.getBlue());
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TImageAnalysis.instance := TImageAnalysis.Create();
-  {AB:END}
-
-end.
+(*jclass ImageAnalysis extends Object*)
+TYPE
+  ImageAnalysis* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+  END
+VAR
+  ImageAnalysis__sinit: BOOLEAN
+  ImageAnalysis__sv_instance*: Object
+PROCEDURE ImageAnalysis__sget_instance*(): Object; BEGIN ImageAnalysis__clinit(); RETURN ImageAnalysis__sv_instance END ImageAnalysis__sget_instance;
+PROCEDURE ImageAnalysis__sset_instance*(v: Object): Object; BEGIN ImageAnalysis__clinit(); ImageAnalysis__sv_instance := v; RETURN v END ImageAnalysis__sset_instance;
+PROCEDURE ImageAnalysis__clinit*();
+BEGIN
+    IF ImageAnalysis__sinit THEN RETURN END
+    ImageAnalysis__sinit := TRUE
+    Object__clinit()
+    ImageAnalysis__sv_instance := ImageAnalysis__new_0__h()
+END ImageAnalysis__clinit;
+PROCEDURE ImageAnalysis__initFields*(this: ImageAnalysis);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+END ImageAnalysis__initFields;
+PROCEDURE ImageAnalysis__s_getInstance_0__p*(): Object;
+BEGIN
+    ImageAnalysis__clinit()
+        RETURN ImageAnalysis__sget_instance()
+    RETURN NIL
+END ImageAnalysis__s_getInstance_0__p;
+PROCEDURE ImageAnalysis__init_0__p*(this: ImageAnalysis);
+BEGIN
+    Object__init_0__h(this)
+    ImageAnalysis__initFields(this)
+END ImageAnalysis__init_0__p;
+PROCEDURE ImageAnalysis__new_0__p*(): Object;
+  VAR this: ImageAnalysis
+BEGIN
+    ImageAnalysis__clinit()
+    NEW(this)
+    ImageAnalysis__init_0__p(this)
+    RETURN this
+END ImageAnalysis__new_0__p;
+PROCEDURE (this: ImageAnalysis) m_process_2__pAOO_rAO*(l_bufferedImageArray: JObjArray; l_colorRangeInterface: Object): JObjArray;
+  VAR
+    l_commonStrings: Object
+    l_imageAnalysisResultsArray: JObjArray
+    l_index: INT32
+BEGIN
+        l_commonStrings := CommonStrings__s_getInstance_0__h()
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jgetf_START__cCommonLabels(CommonLabels__s_getInstance_0__h()), jm_toString_0__h__cColorRangeInterface(l_colorRangeInterface)), this, jgetf_PROCESS__cCommonStrings(l_commonStrings))
+        l_imageAnalysisResultsArray := jr_newObjArray(jr_alen(l_bufferedImageArray))
+        l_index := 0
+        WHILE (l_index < jr_alen(l_bufferedImageArray)) DO
+            l_imageAnalysisResultsArray.a[l_index] := ImageAnalysis__s_process_2__hOO(l_bufferedImageArray.a[l_index], l_colorRangeInterface)
+            l_index := l_index + 1
+        END
+        RETURN l_imageAnalysisResultsArray
+    RETURN NIL
+END m_process_2__pAOO_rAO;
+PROCEDURE ImageAnalysis__s_process_2__pOO*(l_bufferedImage: Object; l_colorRangeInterface: Object): Object;
+  VAR
+    l_imageAnalysisResults: Object
+    l_redTotal: INT64
+    l_greenTotal: INT64
+    l_blueTotal: INT64
+    l_keyInteger: Object
+    l_colorCacheable: Object
+    l_color: Object
+    l_indexX: INT32
+    l_indexY: INT32
+    l_totalPixels: INT64
+    l_colorAverage: Object
+BEGIN
+    ImageAnalysis__clinit()
+        l_imageAnalysisResults := ImageAnalysisResults__new_0__h()
+        l_redTotal := 0
+        l_greenTotal := 0
+        l_blueTotal := 0
+        l_indexY := 0
+        WHILE (l_indexY < jm_getHeight_0__h__cBufferedImage(l_bufferedImage)) DO
+            l_indexX := 0
+        WHILE (l_indexX < jm_getWidth_0__h__cBufferedImage(l_bufferedImage)) DO
+                l_keyInteger := Integer__s_valueOf_1__hU(jm_getRGB_2__hII__cBufferedImage(l_bufferedImage, l_indexX, l_indexY))
+                l_colorCacheable := jcast_ColorCacheable(jm_get_1__hO__cAutomaticCacheInterface(ColorCacheFactory__s_getInstance_0__h(), l_keyInteger))
+                l_color := jm_getColor_0__h__cColorCacheable(l_colorCacheable)
+                ImageAnalysis__s_processColorRangeResults_3__hOOO(l_imageAnalysisResults, l_colorRangeInterface, l_color)
+                ImageAnalysis__s_processImageColorResults_3__hOOO(jm_getImageColorResults_0__h__cImageAnalysisResults(l_imageAnalysisResults), l_colorRangeInterface, l_color)
+                l_redTotal := (l_redTotal + jm_getRed_0__h__cColor(l_color))
+                l_greenTotal := (l_greenTotal + jm_getGreen_0__h__cColor(l_color))
+                l_blueTotal := (l_blueTotal + jm_getBlue_0__h__cColor(l_color))
+            l_indexX := l_indexX + 1
+            END
+            l_indexY := l_indexY + 1
+        END
+        l_totalPixels := jm_getTotalPixelsChecked_0__h__cImageColorRangeResults(jm_getImageColorRangeResults_0__h__cImageAnalysisResults(l_imageAnalysisResults))
+        l_colorAverage := jm_getColorAverage_0__h__cImageColorResults(jm_getImageColorResults_0__h__cImageAnalysisResults(l_imageAnalysisResults))
+        jm_setAvgRed_1__hF__cColorAverage(l_colorAverage, (jr_d2f(l_redTotal) / jr_d2f(l_totalPixels)))
+        jm_setAvgGreen_1__hF__cColorAverage(l_colorAverage, (jr_d2f(l_greenTotal) / jr_d2f(l_totalPixels)))
+        jm_setAvgBlue_1__hF__cColorAverage(l_colorAverage, (jr_d2f(l_blueTotal) / jr_d2f(l_totalPixels)))
+        RETURN l_imageAnalysisResults
+    RETURN NIL
+END ImageAnalysis__s_process_2__pOO;
+PROCEDURE ImageAnalysis__s_processColorRangeResults_3__pOOO*(l_imageAnalysisResults: Object; l_colorRangeInterface: Object; l_color: Object);
+BEGIN
+    ImageAnalysis__clinit()
+        IF jm_isInRange_1__hO__cColorRangeInterface(l_colorRangeInterface, l_color) THEN
+            jm_addMatchingPixelsChecked_0__h__cImageColorRangeResults(jm_getImageColorRangeResults_0__h__cImageAnalysisResults(l_imageAnalysisResults))
+        ELSE
+        END
+        jm_addTotalPixelsChecked_0__h__cImageColorRangeResults(jm_getImageColorRangeResults_0__h__cImageAnalysisResults(l_imageAnalysisResults))
+END ImageAnalysis__s_processColorRangeResults_3__pOOO;
+PROCEDURE ImageAnalysis__s_processImageColorResults_3__pOOO*(l_imageColorResults: Object; l_colorRangeInterface: Object; l_color: Object);
+BEGIN
+    ImageAnalysis__clinit()
+        IF (jm_getRed_0__h__cColor(l_color) < jm_getMinRed_0__h__cColorRange(jm_getColorRange_0__h__cImageColorResults(l_imageColorResults))) THEN
+            jm_setMinRed_1__hI__cColorRange(jm_getColorRange_0__h__cImageColorResults(l_imageColorResults), jm_getRed_0__h__cColor(l_color))
+        END
+        IF (jm_getGreen_0__h__cColor(l_color) < jm_getMinGreen_0__h__cColorRange(jm_getColorRange_0__h__cImageColorResults(l_imageColorResults))) THEN
+            jm_setMinGreen_1__hI__cColorRange(jm_getColorRange_0__h__cImageColorResults(l_imageColorResults), jm_getGreen_0__h__cColor(l_color))
+        END
+        IF (jm_getBlue_0__h__cColor(l_color) < jm_getMinBlue_0__h__cColorRange(jm_getColorRange_0__h__cImageColorResults(l_imageColorResults))) THEN
+            jm_setMinBlue_1__hI__cColorRange(jm_getColorRange_0__h__cImageColorResults(l_imageColorResults), jm_getBlue_0__h__cColor(l_color))
+        END
+        IF (jm_getRed_0__h__cColor(l_color) > jm_getMaxRed_0__h__cColorRange(jm_getColorRange_0__h__cImageColorResults(l_imageColorResults))) THEN
+            jm_setMaxRed_1__hI__cColorRange(jm_getColorRange_0__h__cImageColorResults(l_imageColorResults), jm_getRed_0__h__cColor(l_color))
+        END
+        IF (jm_getGreen_0__h__cColor(l_color) > jm_getMaxGreen_0__h__cColorRange(jm_getColorRange_0__h__cImageColorResults(l_imageColorResults))) THEN
+            jm_setMaxGreen_1__hI__cColorRange(jm_getColorRange_0__h__cImageColorResults(l_imageColorResults), jm_getGreen_0__h__cColor(l_color))
+        END
+        IF (jm_getBlue_0__h__cColor(l_color) > jm_getMaxBlue_0__h__cColorRange(jm_getColorRange_0__h__cImageColorResults(l_imageColorResults))) THEN
+            jm_setMaxBlue_1__hI__cColorRange(jm_getColorRange_0__h__cImageColorResults(l_imageColorResults), jm_getBlue_0__h__cColor(l_color))
+        END
+END ImageAnalysis__s_processImageColorResults_3__pOOO;
 

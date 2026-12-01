@@ -1,190 +1,215 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage admin.tags*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package admin.tags
-unit StoreFrontsTag;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, TableTag;
-
-type
-  {AB:TYPES}
-  TStoreFrontsTag = class(TTableTag)
-  public
-    logUtil: TLogUtil;
-    procedure InitFields;
-        constructor Create;
-        function generateSelect: string;
-        function install: string;
-        function sendStoreCreatedEmails: string;
-        function doStartTag: Integer; virtual;
-  end;
-
-implementation
-uses
-  StoreFrontsHelperFactory, StoreFrontsRequestHelperFactory, StoreFrontData, AbResponseHandler, LicensingException;
-
-
-{AB:CODE}
-
-procedure TStoreFrontsTag.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-end;
-    
-
-constructor TStoreFrontsTag.Create;
-begin
-    inherited Create;
-    InitFields;
-        Self.setTagHelperFactory(TStoreFrontsHelperFactory.Create());
-        Self.setTagRequestHelperFactory(TStoreFrontsRequestHelperFactory.Create());
-end;
-    
-
-// throws LicensingException
-function TStoreFrontsTag.generateSelect: string;
-var
-  anyType: TObject;
-  method_: TMethod;
-  result_: string;
-  error: string;
-begin
-        try
-            anyType := TJava.Box(Self.getTagHelperFactoryInterface().getInstance(Self.getPropertiesHashMap(), Self.pageContext));
-            method_ := TJava.ToObject(anyType).ClassType.getMethod('generateSelect', nil);
-            result_ := TJava.UnboxString(TJava.ToObject(method_.invoke(anyType, nil)));
-            Exit(result_);
-        except
-            on e: TLicensingException do begin
-            raise e;
-            end;
-            on e: SysUtils.Exception do begin
-            error := 'Failed to generate storefronts select';
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'generateSelect()', TJava.Box(e));
-            end;
-            Exit(error);
-            end;
-        end;
-end;
-    
-
-// throws LicensingException
-function TStoreFrontsTag.install: string;
-var
-  anyType: TObject;
-  method_: TMethod;
-  result_: string;
-  error: string;
-begin
-        try
-            anyType := TJava.Box(Self.getTagRequestHelperFactoryInterface().getInstance(Self.getPropertiesHashMap(), Self.pageContext));
-            method_ := TJava.ToObject(anyType).ClassType.getMethod('install', nil);
-            result_ := TJava.UnboxString(TJava.ToObject(method_.invoke(anyType, nil)));
-            Exit(result_);
-        except
-            on e: TLicensingException do begin
-            raise e;
-            end;
-            on e: SysUtils.Exception do begin
-            error := 'Failed to generate storefronts select';
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'generateSelect()', TJava.Box(e));
-            end;
-            Exit(error);
-            end;
-        end;
-end;
-    
-
-// throws LicensingException
-function TStoreFrontsTag.sendStoreCreatedEmails: string;
-var
-  anyType: TObject;
-  method_: TMethod;
-  result_: string;
-  error: string;
-begin
-        try
-            anyType := TJava.Box(Self.getTagRequestHelperFactoryInterface().getInstance(Self.getPropertiesHashMap(), Self.pageContext));
-            method_ := TJava.ToObject(anyType).ClassType.getMethod('sendStoreCreatedEmails', nil);
-            result_ := TJava.UnboxString(TJava.ToObject(method_.invoke(anyType, nil)));
-            Exit(result_);
-        except
-            on e: TLicensingException do begin
-            raise e;
-            end;
-            on e: SysUtils.Exception do begin
-            error := 'Failed to send email';
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'sendStoreCreatedEmails()', TJava.Box(e));
-            end;
-            Exit(error);
-            end;
-        end;
-end;
-    
-
-// throws JspTagException
-function TStoreFrontsTag.doStartTag: Integer;
-var
-  storeFrontData_: TStoreFrontData;
-begin
-        try
-            if Self.isEnabled() then begin
-                if not TJava.IsNull(Self.getCommand()) then begin
-                    storeFrontData_ := TStoreFrontData.getInstance();
-                    if (Self.getCommand().compareTo(storeFrontData_.SELECT)) = (0) then begin
-                        Self.pageContext.getOut().print(Self.generateSelect());
-                    end else if (Self.getCommand().compareTo(storeFrontData_.INSTALL)) = (0) then begin
-                        Self.getPropertiesHashMap().put('current', Self.getCurrent());
-                        Self.getPropertiesHashMap().put('total', Self.getTotal());
-                        if (Self.getCurrent().intValue()) = (Self.getTotal().intValue()) then begin
-                            Exit(TTagSupport.EVAL_BODY_INCLUDE);
-                        end;
-                        Self.install();
-                    end else if (Self.getCommand().compareTo(storeFrontData_.INSTALL_COMPLETE)) = (0) then begin
-                        Self.sendStoreCreatedEmails();
-                    end else begin
-                        Exit(inherited doStartTag());
-                    end;
-                end;
-            end;
-            Exit(SKIP_BODY);
-        except
-            on e: TLicensingException do begin
-            TAbResponseHandler.sendJspTagLicensingRedirect(Self.pageContext, e);
-            Exit(SKIP_BODY);
-            end;
-            on e: SysUtils.Exception do begin
-            TAbResponseHandler.sendJspTagRedirect(Self.pageContext, e);
-            Exit(SKIP_BODY);
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass StoreFrontsTag extends TableTag*)
+TYPE
+  StoreFrontsTag* = POINTER TO RECORD (TableTag)
+    f_logUtil*: Object
+  END
+VAR
+  StoreFrontsTag__sinit: BOOLEAN
+PROCEDURE StoreFrontsTag__clinit*();
+BEGIN
+    IF StoreFrontsTag__sinit THEN RETURN END
+    StoreFrontsTag__sinit := TRUE
+    TableTag__clinit()
+END StoreFrontsTag__clinit;
+PROCEDURE StoreFrontsTag__initFields*(this: StoreFrontsTag);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+END StoreFrontsTag__initFields;
+PROCEDURE StoreFrontsTag__init_0__p*(this: StoreFrontsTag);
+BEGIN
+    TableTag__init_0__h(this)
+    StoreFrontsTag__initFields(this)
+        StoreFrontsTag__u_setTagHelperFactory_1__hO(this, StoreFrontsHelperFactory__new_0__h())
+        StoreFrontsTag__u_setTagRequestHelperFactory_1__hO(this, StoreFrontsRequestHelperFactory__new_0__h())
+END StoreFrontsTag__init_0__p;
+PROCEDURE StoreFrontsTag__new_0__p*(): Object;
+  VAR this: StoreFrontsTag
+BEGIN
+    StoreFrontsTag__clinit()
+    NEW(this)
+    StoreFrontsTag__init_0__p(this)
+    RETURN this
+END StoreFrontsTag__new_0__p;
+PROCEDURE (this: StoreFrontsTag) m_generateSelect_0__p_rT*(): Object;
+  VAR
+    l_anyType: Object
+    l_method: Object
+    l_result: Object
+    l_e: Object
+    l_error: Object
+    jres_N70180: JAny
+    jexc_N70180: Object
+    jtbrk_N70180: BOOLEAN
+    jtcont_N70180: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N70180();
+  BEGIN
+            l_anyType := jm_getInstance_2__hOU__cTagHelperFactoryInterface(StoreFrontsTag__u_getTagHelperFactoryInterface_0__h(this), StoreFrontsTag__u_getPropertiesHashMap_0__h(this), StoreFrontsTag__uget_pageContext(this))
+            l_method := jm_getMethod_2__hTN__cClass(jr_classOf(l_anyType), jr_str("generateSelect"), NIL)
+            l_result := jcast_String(jm_invoke_2__hON__cMethod(l_method, l_anyType, NIL))
+            jretv := l_result; jret := TRUE; RETURN
+  END jtry_N70180;
+BEGIN
+        jtbrk_N70180 := FALSE; jtcont_N70180 := FALSE
+        PCALL(jres_N70180, jtry_N70180)
+        IF jres_N70180 # NIL THEN
+            jexc_N70180 := jr_excObj(jres_N70180)
+            IF jisa_LicensingException(jexc_N70180) THEN
+                l_e := jexc_N70180
+            jr_throw(l_e)
+            ELSIF jisa_Exception(jexc_N70180) THEN
+                l_e := jexc_N70180
+            l_error := jr_str("Failed to generate storefronts select")
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("generateSelect()"), l_e)
+            END
+            RETURN l_error
+            ELSE
+                RAISE(jres_N70180)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_generateSelect_0__p_rT;
+PROCEDURE (this: StoreFrontsTag) m_install_0__p_rT*(): Object;
+  VAR
+    l_anyType: Object
+    l_method: Object
+    l_result: Object
+    l_e: Object
+    l_error: Object
+    jres_N70678: JAny
+    jexc_N70678: Object
+    jtbrk_N70678: BOOLEAN
+    jtcont_N70678: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N70678();
+  BEGIN
+            l_anyType := jm_getInstance_2__hOU__cTagHelperFactoryInterface(StoreFrontsTag__u_getTagRequestHelperFactoryInterface_0__h(this), StoreFrontsTag__u_getPropertiesHashMap_0__h(this), StoreFrontsTag__uget_pageContext(this))
+            l_method := jm_getMethod_2__hTN__cClass(jr_classOf(l_anyType), jr_str("install"), NIL)
+            l_result := jcast_String(jm_invoke_2__hON__cMethod(l_method, l_anyType, NIL))
+            jretv := l_result; jret := TRUE; RETURN
+  END jtry_N70678;
+BEGIN
+        jtbrk_N70678 := FALSE; jtcont_N70678 := FALSE
+        PCALL(jres_N70678, jtry_N70678)
+        IF jres_N70678 # NIL THEN
+            jexc_N70678 := jr_excObj(jres_N70678)
+            IF jisa_LicensingException(jexc_N70678) THEN
+                l_e := jexc_N70678
+            jr_throw(l_e)
+            ELSIF jisa_Exception(jexc_N70678) THEN
+                l_e := jexc_N70678
+            l_error := jr_str("Failed to generate storefronts select")
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("generateSelect()"), l_e)
+            END
+            RETURN l_error
+            ELSE
+                RAISE(jres_N70678)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_install_0__p_rT;
+PROCEDURE (this: StoreFrontsTag) m_sendStoreCreatedEmails_0__p_rT*(): Object;
+  VAR
+    l_anyType: Object
+    l_method: Object
+    l_result: Object
+    l_e: Object
+    l_error: Object
+    jres_N71176: JAny
+    jexc_N71176: Object
+    jtbrk_N71176: BOOLEAN
+    jtcont_N71176: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N71176();
+  BEGIN
+            l_anyType := jm_getInstance_2__hOU__cTagHelperFactoryInterface(StoreFrontsTag__u_getTagRequestHelperFactoryInterface_0__h(this), StoreFrontsTag__u_getPropertiesHashMap_0__h(this), StoreFrontsTag__uget_pageContext(this))
+            l_method := jm_getMethod_2__hTN__cClass(jr_classOf(l_anyType), jr_str("sendStoreCreatedEmails"), NIL)
+            l_result := jcast_String(jm_invoke_2__hON__cMethod(l_method, l_anyType, NIL))
+            jretv := l_result; jret := TRUE; RETURN
+  END jtry_N71176;
+BEGIN
+        jtbrk_N71176 := FALSE; jtcont_N71176 := FALSE
+        PCALL(jres_N71176, jtry_N71176)
+        IF jres_N71176 # NIL THEN
+            jexc_N71176 := jr_excObj(jres_N71176)
+            IF jisa_LicensingException(jexc_N71176) THEN
+                l_e := jexc_N71176
+            jr_throw(l_e)
+            ELSIF jisa_Exception(jexc_N71176) THEN
+                l_e := jexc_N71176
+            l_error := jr_str("Failed to send email")
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("sendStoreCreatedEmails()"), l_e)
+            END
+            RETURN l_error
+            ELSE
+                RAISE(jres_N71176)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_sendStoreCreatedEmails_0__p_rT;
+PROCEDURE (this: StoreFrontsTag) m_doStartTag_0__p_rI*(): INT32;
+  VAR
+    l_storeFrontData: Object
+    l_e: Object
+    jres_N71674: JAny
+    jexc_N71674: Object
+    jtbrk_N71674: BOOLEAN
+    jtcont_N71674: BOOLEAN
+    jret: BOOLEAN
+    jretv: INT32
+  PROCEDURE jtry_N71674();
+  BEGIN
+            IF StoreFrontsTag__u_isEnabled_0__h(this) THEN
+                IF (StoreFrontsTag__u_getCommand_0__h(this) # NIL) THEN
+                    l_storeFrontData := StoreFrontData__s_getInstance_0__h()
+                    IF (jm_compareTo_1__hT__cString(StoreFrontsTag__u_getCommand_0__h(this), jgetf_SELECT__cStoreFrontData(l_storeFrontData)) = 0) THEN
+                        jm_print_1__hO(jm_getOut_0__h(this.f_pageContext), StoreFrontsTag__u_generateSelect_0__h(this))
+                    ELSIF (jm_compareTo_1__hT__cString(StoreFrontsTag__u_getCommand_0__h(this), jgetf_INSTALL__cStoreFrontData(l_storeFrontData)) = 0) THEN
+                        jm_put_2__hTO__cHashMap(StoreFrontsTag__u_getPropertiesHashMap_0__h(this), jr_str("current"), StoreFrontsTag__u_getCurrent_0__h(this))
+                        jm_put_2__hTO__cHashMap(StoreFrontsTag__u_getPropertiesHashMap_0__h(this), jr_str("total"), StoreFrontsTag__u_getTotal_0__h(this))
+                        IF (jm_intValue_0__h__cInteger(StoreFrontsTag__u_getCurrent_0__h(this)) = jm_intValue_0__h__cInteger(StoreFrontsTag__u_getTotal_0__h(this))) THEN
+                            jretv := TagSupport__sget_EVAL_BODY_INCLUDE(); jret := TRUE; RETURN
+                        END
+                        StoreFrontsTag__u_install_0__h(this)
+                    ELSIF (jm_compareTo_1__hT__cString(StoreFrontsTag__u_getCommand_0__h(this), jgetf_INSTALL_COMPLETE__cStoreFrontData(l_storeFrontData)) = 0) THEN
+                        StoreFrontsTag__u_sendStoreCreatedEmails_0__h(this)
+                    ELSE
+                        jretv := StoreFrontsTag__super_doStartTag_0__h(this); jret := TRUE; RETURN
+                    END
+                END
+            END
+            jretv := StoreFrontsTag__uget_SKIP_BODY(this); jret := TRUE; RETURN
+  END jtry_N71674;
+BEGIN
+        jtbrk_N71674 := FALSE; jtcont_N71674 := FALSE
+        PCALL(jres_N71674, jtry_N71674)
+        IF jres_N71674 # NIL THEN
+            jexc_N71674 := jr_excObj(jres_N71674)
+            IF jisa_LicensingException(jexc_N71674) THEN
+                l_e := jexc_N71674
+            AbResponseHandler__s_sendJspTagLicensingRedirect_2__hUU(this.f_pageContext, l_e)
+            RETURN StoreFrontsTag__uget_SKIP_BODY(this)
+            ELSIF jisa_Exception(jexc_N71674) THEN
+                l_e := jexc_N71674
+            AbResponseHandler__s_sendJspTagRedirect_2__hUU(this.f_pageContext, l_e)
+            RETURN StoreFrontsTag__uget_SKIP_BODY(this)
+            ELSE
+                RAISE(jres_N71674)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN 0
+END m_doStartTag_0__p_rI;
 

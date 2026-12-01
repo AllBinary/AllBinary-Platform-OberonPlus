@@ -1,497 +1,384 @@
-{
- 
-  AllBinary Open License Version 1 
-  Copyright (c) 2006 AllBinary 
-   
-  By agreeing to this license you and any business entity you represent are 
-  legally bound to the AllBinary Open License Version 1 legal agreement. 
-   
-  You may obtain the AllBinary Open License Version 1 legal agreement from 
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository. 
-   
-  Created By: Travis Berthelot 
-    
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.layer.building
-unit BuildingLayer;
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.layer.building*)
 
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Graphics, RTSFormInput, AdvancedRTSGameLayer, AdvancedRTSProperties, RTSPlayerLayerInterface, SelectionHudPaintable, BasicArrayList, AnimationInterfaceFactoryInterface, ProceduralAnimationInterfaceFactoryInterface, RotationAnimationInterfaceCompositeInterface, DamageFloaters, Health, Group, TrackingEvent, TrackingEventListenerInterface, Rectangle, Paintable, AllBinaryLayerManager, GeographicMapCellPosition, TimeDelayHelper, RemoteInfo, ABHashtable, RotationAnimation, BuildingPropertiesFactory, IndexedAnimationInterfaceCompositeInterface, EventListenerInterface;
-
-type
-  {AB:TYPES}
-  TBuildingLayer = class(TAdvancedRTSGameLayer, IRotationAnimationInterfaceCompositeInterface, ITrackingEventListenerInterface, IIndexedAnimationInterfaceCompositeInterface, IEventListenerInterface)
-  public
-    buildingLevelCost: Integer;
-    productivity: Integer;
-    efficiency: Integer;
-    efficiencyPerLevel: Integer;
-    trackingEvent: TTrackingEvent;
-    damageFloaters: TDamageFloaters;
-    damageFloatersPaintableInterface: TPaintable;
-    healthBar: TPaintable;
-    pathsHashtable: TABHashtable<TObject, TObject>;
-    local: Boolean;
-    timeDelayHelper: TTimeDelayHelper;
-    procedure InitFields;
-    function JavaObject: TObject;
-        class function createSimulated: TBuildingLayer; static;
-        constructor Create(remoteInfo_: TRemoteInfo; buildingPropertiesFactory_: TBuildingPropertiesFactory; advancedRTSProperties_: TAdvancedRTSProperties; groupInterface: TArray<TGroup>; rootName: string; name: string; healthInterface: THealth; rtsFormInput_: TRTSFormInput; animationInterfaceFactoryInterface_: IAnimationInterfaceFactoryInterface; emptyAnimationInterfaceFactoryInterface: IAnimationInterfaceFactoryInterface; baseAnimationInterfaceFactoryInterface: IAnimationInterfaceFactoryInterface; buildAnimationInterfaceFactoryInterface: IAnimationInterfaceFactoryInterface; verticleBuildAnimationInterfaceFactoryInterface: IAnimationInterfaceFactoryInterface; proceduralAnimationInterfaceFactoryInterface_: IProceduralAnimationInterfaceFactoryInterface; rectangle_: TRectangle; x: Integer; y: Integer);
-        procedure initVisibility(rtsPlayerLayerInterface_: IRTSPlayerLayerInterface); virtual;
-        procedure construct(rtsPlayerLayerInterface_: IRTSPlayerLayerInterface); virtual;
-        procedure onMovement(trackingEvent_: TTrackingEvent); virtual;
-        procedure processBuiltTick(allBinaryLayerManager_: TAllBinaryLayerManager); virtual;
-        function calculateEfficiency: Integer;
-        function getCost: Integer; virtual;
-        function getDowngradeCost: Integer; virtual;
-        function getUpgradeCost: Integer; virtual;
-        procedure downgrade; virtual;
-        procedure upgrade; virtual;
-        function getBuildingLevelCost: Integer;
-        procedure setBuildingLevelCost(buildingLevelCost: Integer); virtual;
-        function getProductivity: Integer; virtual;
-        procedure setProductivity(productivity: Integer); virtual;
-        function getEfficiency: Integer; virtual;
-        procedure setEfficiency(efficiency: Integer); virtual;
-        procedure generateMoveOutOfBuildAreaPaths;
-        function getMoveOutOfBuildAreaPath(geographicMapCellPosition_: TGeographicMapCellPosition): TBasicArrayList; virtual;
-        function getEndGeographicMapCellPositionList: TBasicArrayList; virtual;
-        function shouldHandleStartSameAsEnd: Boolean; virtual;
-        procedure paint(graphics_: TGraphics); virtual;
-        procedure damage(damage: Integer; damageType: Integer); virtual;
-        function getDamage(damageType: Integer): Integer; virtual;
-        procedure addVisibility; virtual;
-        procedure removeVisibility; virtual;
-        procedure setDestroyed(destroyed: Boolean); virtual;
-        function createHudPaintable: TSelectionHudPaintable; virtual;
-        function getHudPaintable: TSelectionHudPaintable; virtual;
-        function getType: Integer; virtual;
-        class function getStaticType: Integer; static;
-        function getRotationAnimationInterface: TRotationAnimation; virtual;
-        procedure setFrame(index: Integer); virtual;
-  end;
-
-implementation
-uses
-  SimulatedBuildingPropertiesFactory, BuildingInfoHudPaintable, ExplosionBasicSound, NullAnimationFactory, NullIndexedAnimationFactory, GroupFactory, NullRTSFormInputFactory, VisibleCellPositionsSingleton, AdvancedRTSPlayerLayerInterface, CollidableRTSBehavior, RTSLayerUtil, Waypoint, TileLayerPositionIntoViewPosition, RectangleFactory, StringUtil, BasicArrayListD, Direction, DirectionFactory, GeographicMapCellPositionAreaBase, NullPathFindingLayer, TrackingEventHandler, SecondaryPlayerQueueFactory, SelectSound, GeographicMapDirectionUtil, DropCellPositionHistory, BasicArrayListS;
-
-
-{AB:CODE}
-
-procedure TBuildingLayer.InitFields;
-begin
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  Self.timeDelayHelper := TTimeDelayHelper.Create(3000);
-end;
-
-function TBuildingLayer.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-// throws Exception
-class function TBuildingLayer.createSimulated: TBuildingLayer;
-var
-  nullAnimationInterfaceFactoryInterface: IAnimationInterfaceFactoryInterface;
-  nullIndexedAnimationInterfaceFactoryInterface: IAnimationInterfaceFactoryInterface;
-begin
-        nullAnimationInterfaceFactoryInterface := TNullAnimationFactory.getFactoryInstance();
-        nullIndexedAnimationInterfaceFactoryInterface := TNullIndexedAnimationFactory.getFactoryInstance();
-        Exit(TBuildingLayer.Create(TRemoteInfo.REMOTE_INFO, TSimulatedBuildingPropertiesFactory.getInstance(), TAdvancedRTSProperties.createPropertiesSimulated(), TGroupFactory.getInstance().NULL_GROUP_ARRAY, TStringUtil.getInstance().EMPTY_STRING, TStringUtil.getInstance().EMPTY_STRING, THealth.NULL_HEALTH, TNullRTSFormInputFactory.getInstance(), nullAnimationInterfaceFactoryInterface, nullIndexedAnimationInterfaceFactoryInterface, nullAnimationInterfaceFactoryInterface, nullAnimationInterfaceFactoryInterface, nullIndexedAnimationInterfaceFactoryInterface, TNullIndexedAnimationFactory.getFactoryInstance(), TRectangleFactory.SINGLETON, 0, 0));
-end;
-    
-
-constructor TBuildingLayer.Create(remoteInfo_: TRemoteInfo; buildingPropertiesFactory_: TBuildingPropertiesFactory; advancedRTSProperties_: TAdvancedRTSProperties; groupInterface: TArray<TGroup>; rootName: string; name: string; healthInterface: THealth; rtsFormInput_: TRTSFormInput; animationInterfaceFactoryInterface_: IAnimationInterfaceFactoryInterface; emptyAnimationInterfaceFactoryInterface: IAnimationInterfaceFactoryInterface; baseAnimationInterfaceFactoryInterface: IAnimationInterfaceFactoryInterface; buildAnimationInterfaceFactoryInterface: IAnimationInterfaceFactoryInterface; verticleBuildAnimationInterfaceFactoryInterface: IAnimationInterfaceFactoryInterface; proceduralAnimationInterfaceFactoryInterface_: IProceduralAnimationInterfaceFactoryInterface; rectangle_: TRectangle; x: Integer; y: Integer);
-begin
-        inherited Create(remoteInfo_, TNullPathFindingLayer.NULL_PATH_FINDING_LAYER, advancedRTSProperties_, groupInterface, rootName, name, healthInterface, rtsFormInput_, animationInterfaceFactoryInterface_, emptyAnimationInterfaceFactoryInterface, baseAnimationInterfaceFactoryInterface, buildAnimationInterfaceFactoryInterface, verticleBuildAnimationInterfaceFactoryInterface, proceduralAnimationInterfaceFactoryInterface_, rectangle_, x, y, TTileLayerPositionIntoViewPosition.Create());
-        InitFields;
-        Self.setCollidableInferface(TCollidableRTSBehavior.Create(True));
-        Self.getWaypointBehavior().setWaypoint(TWaypoint.Create(Self, TSelectSound.getInstance()));
-        Self.damageFloaters := buildingPropertiesFactory_.getDamageFloaters(Self);
-        Self.damageFloatersPaintableInterface := buildingPropertiesFactory_.damageFloatersPaintableInterface;
-        Self.healthBar := buildingPropertiesFactory_.getHealthBar(Self);
-        Self.pathsHashtable := buildingPropertiesFactory_.getHashtable();
-        Self.setMaxLevel(30);
-        Self.setProductivity(1);
-        Self.setEfficiency(Self.calculateEfficiency());
-        Self.efficiencyPerLevel := buildingPropertiesFactory_.getEfficiencyPerLevel(Self);
-        Self.efficiency := Self.efficiencyPerLevel;
-        Self.generateMoveOutOfBuildAreaPaths();
-        Self.trackingEvent := buildingPropertiesFactory_.getTrackingEvent(Self);
-end;
-    
-
-procedure TBuildingLayer.initVisibility(rtsPlayerLayerInterface_: IRTSPlayerLayerInterface);
-var
-  advancedRTSPlayerLayerInterface_: IAdvancedRTSPlayerLayerInterface;
-begin
-        advancedRTSPlayerLayerInterface_ := (TJava.ToObject(rtsPlayerLayerInterface_) as IAdvancedRTSPlayerLayerInterface);
-        if advancedRTSPlayerLayerInterface_.isLocalPlayer() then begin
-            Self.local := True;
-            Self.addVisibility();
-        end else begin
-            Self.local := False;
-        end;
-        inherited initVisibility(rtsPlayerLayerInterface_);
-end;
-    
-
-// throws Exception
-procedure TBuildingLayer.construct(rtsPlayerLayerInterface_: IRTSPlayerLayerInterface);
-begin
-        inherited construct(rtsPlayerLayerInterface_);
-        TTrackingEventHandler.getInstance().addListenerInterface(Self);
-end;
-    
-
-procedure TBuildingLayer.onMovement(trackingEvent_: TTrackingEvent);
-var
-  layerInterface: TAdvancedRTSGameLayer;
-begin
-        try
-            layerInterface := TAdvancedRTSGameLayer(TJava.ToObject(trackingEvent_.getLayerInterface()));
-            if (layerInterface.getGroupInterface()[0]) <> (Self.getGroupInterface()[0]) then begin
-                layerInterface.onMovementFound(Self.trackingEvent);
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'onMovement', TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-// throws Exception
-procedure TBuildingLayer.processBuiltTick(allBinaryLayerManager_: TAllBinaryLayerManager);
-var
-  currentFrame: Integer;
-  size: Integer;
-begin
-        if Self.getHealthInterface().isDamaged() then begin
-            Self.setAnimationInterface(Self.destroyAnimationInterface);
-        end;
-        if not (Self.getHealthInterface().isAlive()) then begin
-            if Self.isReadyForExplosion() then begin
-                currentFrame := Self.destroyAnimationInterface.getFrame();
-                size := (Self.destroyAnimationInterface.getSize()) - (1);
-                if ((currentFrame) = (size)) and (not (Self.timeDelayHelper.isTimeTNT())) then begin
-                    if not (Self.getHealthInterface().isAlive()) then begin
-                        Self.setDestroyed(True);
-                    end;
-                end else begin
-                    Self.destroyAnimationInterface.nextFrame();
-                end;
-            end else begin
-                Self.setAnimationInterface(Self.destroyAnimationInterface);
-                TSecondaryPlayerQueueFactory.getInstance().add(TExplosionBasicSound.getInstance());
-                Self.shakeListener.onSmallShakeEvent();
-                Self.vibration.vibrate(Self.duration, 0, 0);
-                Self.timeDelayHelper.setStartTimeTNT();
-                Self.setReadyForExplosion(True);
-            end;
-        end else begin
-            inherited processBuiltTick(allBinaryLayerManager_);
-        end;
-        Self.indexedButShouldBeRotationAnimationInterface.nextFrame();
-end;
-    
-
-function TBuildingLayer.calculateEfficiency: Integer;
-begin
-        Exit(Self.efficiencyPerLevel);
-end;
-    
-
-function TBuildingLayer.getCost: Integer;
-var
-  total: Int64;
-begin
-        total := TRTSLayerUtil.getInstance().getCostExponential(Int64(Trunc(((Self.getLevel()) * (Self.getBuildingLevelCost())))));
-        Exit(Integer(total));
-end;
-    
-
-function TBuildingLayer.getDowngradeCost: Integer;
-var
-  downgradeCost: Int64;
-begin
-        downgradeCost := TRTSLayerUtil.getInstance().getCostExponential(Int64(Trunc(((((Self.getLevel()) - (1))) * (Self.getBuildingLevelCost())))));
-        Self.logUtil.putF('Cost: ' + IntToStr(downgradeCost), TJava.Box(Self), 'getDowngradeCost');
-        Exit(((Integer(downgradeCost)) * (9)) div (10));
-end;
-    
-
-function TBuildingLayer.getUpgradeCost: Integer;
-var
-  upgradeCost: Int64;
-begin
-        upgradeCost := TRTSLayerUtil.getInstance().getCostExponential(Int64(Trunc(((((Self.getLevel()) + (1))) * (Self.getBuildingLevelCost())))));
-        Exit(Integer(upgradeCost));
-end;
-    
-
-procedure TBuildingLayer.downgrade;
-begin
-        inherited downgrade();
-        Self.setProductivity((Self.getProductivity()) - (1));
-        Self.setEfficiency((Self.getEfficiency()) - (Self.calculateEfficiency()));
-        Self.getHealthInterface().setMaxHealth((Self.getHealthInterface().getMaxHealth()) - (((((Self.getLevel()) + (1))) * (100))));
-end;
-    
-
-procedure TBuildingLayer.upgrade;
-begin
-        inherited upgrade();
-        Self.setProductivity((Self.getProductivity()) + (1));
-        Self.setEfficiency((Self.getEfficiency()) + (Self.calculateEfficiency()));
-        Self.getHealthInterface().setMaxHealth((Self.getHealthInterface().getMaxHealth()) + (((Self.getLevel()) * (100))));
-end;
-    
-
-function TBuildingLayer.getBuildingLevelCost: Integer;
-begin
-        Exit(Self.buildingLevelCost);
-end;
-    
-
-procedure TBuildingLayer.setBuildingLevelCost(buildingLevelCost: Integer);
-begin
-        Self.buildingLevelCost := buildingLevelCost;
-end;
-    
-
-function TBuildingLayer.getProductivity: Integer;
-begin
-        Exit(Self.productivity);
-end;
-    
-
-procedure TBuildingLayer.setProductivity(productivity: Integer);
-begin
-        Self.productivity := productivity;
-end;
-    
-
-function TBuildingLayer.getEfficiency: Integer;
-begin
-        Exit(Self.efficiency);
-end;
-    
-
-procedure TBuildingLayer.setEfficiency(efficiency: Integer);
-begin
-        Self.efficiency := efficiency;
-end;
-    
-
-// throws Exception
-procedure TBuildingLayer.generateMoveOutOfBuildAreaPaths;
-var
-  occupyList: TBasicArrayList;
-  surroundList: TBasicArrayList;
-  NO_DIRECTION: TDirection;
-  geographicMapDirectionUtil_: TGeographicMapDirectionUtil;
-  pathsList: TBasicArrayList;
-  occupyGeographicMapCellPosition: TGeographicMapCellPosition;
-  surroundGeographicMapCellPosition: TGeographicMapCellPosition;
-  list: TBasicArrayList;
-  index: Integer;
-  index2: Integer;
-begin
-        occupyList := Self.geographicMapCellPositionAreaBase.getOccupyingGeographicMapCellPositionList();
-        surroundList := Self.geographicMapCellPositionAreaBase.getSurroundingGeographicMapCellPositionList();
-        NO_DIRECTION := TDirectionFactory.getInstance().NO_DIRECTION;
-        geographicMapDirectionUtil_ := TGeographicMapDirectionUtil.getInstance();
+(*jclass BuildingLayer extends AdvancedRTSGameLayer implements RotationAnimationInterfaceCompositeInterface TrackingEventListenerInterface*)
+TYPE
+  BuildingLayer* = POINTER TO RECORD (AdvancedRTSGameLayer)
+    f_buildingLevelCost*: INT32
+    f_productivity*: INT32
+    f_efficiency*: INT32
+    f_efficiencyPerLevel*: INT32
+    f_trackingEvent*: Object
+    f_damageFloaters*: Object
+    f_damageFloatersPaintableInterface*: Object
+    f_healthBar*: Object
+    f_pathsHashtable*: Object
+    f_local*: BOOLEAN
+    f_timeDelayHelper*: Object
+  END
+VAR
+  BuildingLayer__sinit: BOOLEAN
+PROCEDURE BuildingLayer__clinit*();
+BEGIN
+    IF BuildingLayer__sinit THEN RETURN END
+    BuildingLayer__sinit := TRUE
+    AdvancedRTSGameLayer__clinit()
+END BuildingLayer__clinit;
+PROCEDURE BuildingLayer__initFields*(this: BuildingLayer);
+BEGIN
+    this.f_timeDelayHelper := TimeDelayHelper__new_1__hI(3000)
+END BuildingLayer__initFields;
+PROCEDURE BuildingLayer__s_createSimulated_0__p*(): Object;
+  VAR
+    l_nullAnimationInterfaceFactoryInterface: Object
+    l_nullIndexedAnimationInterfaceFactoryInterface: Object
+BEGIN
+    BuildingLayer__clinit()
+        l_nullAnimationInterfaceFactoryInterface := NullAnimationFactory__s_getFactoryInstance_0__h()
+        l_nullIndexedAnimationInterfaceFactoryInterface := NullIndexedAnimationFactory__s_getFactoryInstance_0__h()
+        RETURN BuildingLayer__new_17__hOOOAOTTOOOOOOOOOII(RemoteInfo__sget_REMOTE_INFO(), SimulatedBuildingPropertiesFactory__s_getInstance_0__h(), AdvancedRTSProperties__s_createPropertiesSimulated_0__h(), jgetf_NULL_GROUP_ARRAY__cGroupFactory(GroupFactory__s_getInstance_0__h()), jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h()), jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h()), Health__sget_NULL_HEALTH(), NullRTSFormInputFactory__s_getInstance_0__h(), l_nullAnimationInterfaceFactoryInterface, l_nullIndexedAnimationInterfaceFactoryInterface, l_nullAnimationInterfaceFactoryInterface, l_nullAnimationInterfaceFactoryInterface, l_nullIndexedAnimationInterfaceFactoryInterface, NullIndexedAnimationFactory__s_getFactoryInstance_0__h(), RectangleFactory__sget_SINGLETON(), 0, 0)
+    RETURN NIL
+END BuildingLayer__s_createSimulated_0__p;
+PROCEDURE BuildingLayer__init_17__pOOOAOTTOOOOOOOOOII*(this: BuildingLayer; l_remoteInfo: Object; l_buildingPropertiesFactory: Object; l_advancedRTSProperties: Object; l_groupInterface: JObjArray; l_rootName: Object; l_name: Object; l_healthInterface: Object; l_rtsFormInput: Object; l_animationInterfaceFactoryInterface: Object; l_emptyAnimationInterfaceFactoryInterface: Object; l_baseAnimationInterfaceFactoryInterface: Object; l_buildAnimationInterfaceFactoryInterface: Object; l_verticleBuildAnimationInterfaceFactoryInterface: Object; l_proceduralAnimationInterfaceFactoryInterface: Object; l_rectangle: Object; l_x: INT32; l_y: INT32);
+BEGIN
+        AdvancedRTSGameLayer__init_18__hOOOAOTTOOOOOOOOOIIO(this, l_remoteInfo, NullPathFindingLayer__sget_NULL_PATH_FINDING_LAYER(), l_advancedRTSProperties, l_groupInterface, l_rootName, l_name, l_healthInterface, l_rtsFormInput, l_animationInterfaceFactoryInterface, l_emptyAnimationInterfaceFactoryInterface, l_baseAnimationInterfaceFactoryInterface, l_buildAnimationInterfaceFactoryInterface, l_verticleBuildAnimationInterfaceFactoryInterface, l_proceduralAnimationInterfaceFactoryInterface, l_rectangle, l_x, l_y, TileLayerPositionIntoViewPosition__new_0__h())
+        BuildingLayer__initFields(this)
+        BuildingLayer__u_setCollidableInferface_1__hO(this, CollidableRTSBehavior__new_1__hZ(TRUE))
+        jm_setWaypoint_1__hO__cWaypointBehaviorBase(BuildingLayer__u_getWaypointBehavior_0__h(this), Waypoint__new_2__hOO(this, SelectSound__s_getInstance_0__h()))
+        this.f_damageFloaters := jm_getDamageFloaters_1__hO__cBuildingPropertiesFactory(l_buildingPropertiesFactory, this)
+        this.f_damageFloatersPaintableInterface := jgetf_damageFloatersPaintableInterface__cBuildingPropertiesFactory(l_buildingPropertiesFactory)
+        this.f_healthBar := jm_getHealthBar_1__hO__cBuildingPropertiesFactory(l_buildingPropertiesFactory, this)
+        this.f_pathsHashtable := jm_getHashtable_0__h__cBuildingPropertiesFactory(l_buildingPropertiesFactory)
+        BuildingLayer__u_setMaxLevel_1__hI(this, 30)
+        BuildingLayer__u_setProductivity_1__hI(this, 1)
+        BuildingLayer__u_setEfficiency_1__hI(this, BuildingLayer__u_calculateEfficiency_0__h(this))
+        this.f_efficiencyPerLevel := jm_getEfficiencyPerLevel_1__hO__cBuildingPropertiesFactory(l_buildingPropertiesFactory, this)
+        this.f_efficiency := this.f_efficiencyPerLevel
+        BuildingLayer__u_generateMoveOutOfBuildAreaPaths_0__h(this)
+        this.f_trackingEvent := jm_getTrackingEvent_1__hO__cBuildingPropertiesFactory(l_buildingPropertiesFactory, this)
+END BuildingLayer__init_17__pOOOAOTTOOOOOOOOOII;
+PROCEDURE BuildingLayer__new_17__pOOOAOTTOOOOOOOOOII*(l_remoteInfo: Object; l_buildingPropertiesFactory: Object; l_advancedRTSProperties: Object; l_groupInterface: JObjArray; l_rootName: Object; l_name: Object; l_healthInterface: Object; l_rtsFormInput: Object; l_animationInterfaceFactoryInterface: Object; l_emptyAnimationInterfaceFactoryInterface: Object; l_baseAnimationInterfaceFactoryInterface: Object; l_buildAnimationInterfaceFactoryInterface: Object; l_verticleBuildAnimationInterfaceFactoryInterface: Object; l_proceduralAnimationInterfaceFactoryInterface: Object; l_rectangle: Object; l_x: INT32; l_y: INT32): Object;
+  VAR this: BuildingLayer
+BEGIN
+    BuildingLayer__clinit()
+    NEW(this)
+    BuildingLayer__init_17__pOOOAOTTOOOOOOOOOII(this, l_remoteInfo, l_buildingPropertiesFactory, l_advancedRTSProperties, l_groupInterface, l_rootName, l_name, l_healthInterface, l_rtsFormInput, l_animationInterfaceFactoryInterface, l_emptyAnimationInterfaceFactoryInterface, l_baseAnimationInterfaceFactoryInterface, l_buildAnimationInterfaceFactoryInterface, l_verticleBuildAnimationInterfaceFactoryInterface, l_proceduralAnimationInterfaceFactoryInterface, l_rectangle, l_x, l_y)
+    RETURN this
+END BuildingLayer__new_17__pOOOAOTTOOOOOOOOOII;
+PROCEDURE (this: BuildingLayer) m_initVisibility_1__pO_rV*(l_rtsPlayerLayerInterface: Object);
+  VAR
+    l_advancedRTSPlayerLayerInterface: Object
+BEGIN
+        l_advancedRTSPlayerLayerInterface := jcast_AdvancedRTSPlayerLayerInterface(l_rtsPlayerLayerInterface)
+        IF jm_isLocalPlayer_0__h__cAdvancedRTSPlayerLayerInterface(l_advancedRTSPlayerLayerInterface) THEN
+            this.f_local := TRUE
+            BuildingLayer__u_addVisibility_0__h(this)
+        ELSE
+            this.f_local := FALSE
+        END
+        BuildingLayer__super_initVisibility_1__hO(this, l_rtsPlayerLayerInterface)
+END m_initVisibility_1__pO_rV;
+PROCEDURE (this: BuildingLayer) m_construct_1__pO_rV*(l_rtsPlayerLayerInterface: Object);
+BEGIN
+        BuildingLayer__super_construct_1__hO(this, l_rtsPlayerLayerInterface)
+        jm_addListenerInterface_1__hO__cTrackingEventHandler(TrackingEventHandler__s_getInstance_0__h(), this)
+END m_construct_1__pO_rV;
+PROCEDURE (this: BuildingLayer) m_onMovement_1__pO_rV*(l_trackingEvent: Object);
+  VAR
+    l_layerInterface: Object
+    l_e: Object
+    jres_N89223: JAny
+    jexc_N89223: Object
+    jtbrk_N89223: BOOLEAN
+    jtcont_N89223: BOOLEAN
+  PROCEDURE jtry_N89223();
+  BEGIN
+            l_layerInterface := jcast_AdvancedRTSGameLayer(jm_getLayerInterface_0__h__cTrackingEvent(l_trackingEvent))
+            IF (jr_elemObjArray(jm_getGroupInterface_0__h__cAdvancedRTSGameLayer(l_layerInterface), 0) # jr_elemObjArray(BuildingLayer__u_getGroupInterface_0__h(this), 0)) THEN
+                jm_onMovementFound_1__hO__cAdvancedRTSGameLayer(l_layerInterface, this.f_trackingEvent)
+            END
+  END jtry_N89223;
+BEGIN
+        jtbrk_N89223 := FALSE; jtcont_N89223 := FALSE
+        PCALL(jres_N89223, jtry_N89223)
+        IF jres_N89223 # NIL THEN
+            jexc_N89223 := jr_excObj(jres_N89223)
+            IF jisa_Exception(jexc_N89223) THEN
+                l_e := jexc_N89223
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("onMovement"), l_e)
+            ELSE
+                RAISE(jres_N89223)
+            END
+        END
+END m_onMovement_1__pO_rV;
+PROCEDURE (this: BuildingLayer) m_processBuiltTick_1__pO_rV*(l_allBinaryLayerManager: Object);
+  VAR
+    l_currentFrame: INT32
+    l_size: INT32
+BEGIN
+        IF jm_isDamaged_0__h__cHealth(BuildingLayer__u_getHealthInterface_0__h(this)) THEN
+            BuildingLayer__u_setAnimationInterface_1__hU(this, this.f_destroyAnimationInterface)
+        END
+        IF (~jm_isAlive_0__h__cHealth(BuildingLayer__u_getHealthInterface_0__h(this))) THEN
+            IF BuildingLayer__u_isReadyForExplosion_0__h(this) THEN
+                l_currentFrame := jm_getFrame_0__h__cIndexedAnimation(this.f_destroyAnimationInterface)
+                l_size := (jm_getSize_0__h__cIndexedAnimation(this.f_destroyAnimationInterface) - 1)
+                IF ((l_currentFrame = l_size) & (~jm_isTimeTNT_0__h__cTimeDelayHelper(this.f_timeDelayHelper))) THEN
+                    IF (~jm_isAlive_0__h__cHealth(BuildingLayer__u_getHealthInterface_0__h(this))) THEN
+                        BuildingLayer__u_setDestroyed_1__hZ(this, TRUE)
+                    END
+                ELSE
+                    jm_nextFrame_0__h__cIndexedAnimation(this.f_destroyAnimationInterface)
+                END
+            ELSE
+                BuildingLayer__u_setAnimationInterface_1__hU(this, this.f_destroyAnimationInterface)
+                jm_add_1__hO__cPlayerQueue(SecondaryPlayerQueueFactory__s_getInstance_0__h(), ExplosionBasicSound__s_getInstance_0__h())
+                jm_onSmallShakeEvent_0__h__cShakeAnimationListener(this.f_shakeListener)
+                jm_vibrate_3__hUII__cAllBinaryVibrationME(this.f_vibration, this.f_duration, 0, 0)
+                jm_setStartTimeTNT_0__h__cTimeDelayHelper(this.f_timeDelayHelper)
+                BuildingLayer__u_setReadyForExplosion_1__hZ(this, TRUE)
+            END
+        ELSE
+            BuildingLayer__super_processBuiltTick_1__hO(this, l_allBinaryLayerManager)
+        END
+        jm_nextFrame_0__h__cIndexedAnimation(this.f_indexedButShouldBeRotationAnimationInterface)
+END m_processBuiltTick_1__pO_rV;
+PROCEDURE (this: BuildingLayer) m_calculateEfficiency_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_efficiencyPerLevel
+    RETURN 0
+END m_calculateEfficiency_0__p_rI;
+PROCEDURE (this: BuildingLayer) m_getCost_0__p_rI*(): INT32;
+  VAR
+    l_total: INT64
+BEGIN
+        l_total := jm_getCostExponential_1__hJ__cRTSLayerUtil(RTSLayerUtil__s_getInstance_0__h(), ((BuildingLayer__u_getLevel_0__h(this) * BuildingLayer__u_getBuildingLevelCost_0__h(this))))
+        RETURN jr_l2i(l_total)
+    RETURN 0
+END m_getCost_0__p_rI;
+PROCEDURE (this: BuildingLayer) m_getDowngradeCost_0__p_rI*(): INT32;
+  VAR
+    l_downgradeCost: INT64
+BEGIN
+        l_downgradeCost := jm_getCostExponential_1__hJ__cRTSLayerUtil(RTSLayerUtil__s_getInstance_0__h(), ((((BuildingLayer__u_getLevel_0__h(this) - 1)) * BuildingLayer__u_getBuildingLevelCost_0__h(this))))
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Cost: "), jr_strJ(l_downgradeCost)), this, jr_str("getDowngradeCost"))
+        RETURN jr_idiv((jr_l2i(l_downgradeCost) * 9), 10)
+    RETURN 0
+END m_getDowngradeCost_0__p_rI;
+PROCEDURE (this: BuildingLayer) m_getUpgradeCost_0__p_rI*(): INT32;
+  VAR
+    l_upgradeCost: INT64
+BEGIN
+        l_upgradeCost := jm_getCostExponential_1__hJ__cRTSLayerUtil(RTSLayerUtil__s_getInstance_0__h(), ((((BuildingLayer__u_getLevel_0__h(this) + 1)) * BuildingLayer__u_getBuildingLevelCost_0__h(this))))
+        RETURN jr_l2i(l_upgradeCost)
+    RETURN 0
+END m_getUpgradeCost_0__p_rI;
+PROCEDURE (this: BuildingLayer) m_downgrade_0__p_rV*();
+BEGIN
+        BuildingLayer__super_downgrade_0__h(this)
+        BuildingLayer__u_setProductivity_1__hI(this, (BuildingLayer__u_getProductivity_0__h(this) - 1))
+        BuildingLayer__u_setEfficiency_1__hI(this, (BuildingLayer__u_getEfficiency_0__h(this) - BuildingLayer__u_calculateEfficiency_0__h(this)))
+        jm_setMaxHealth_1__hI__cHealth(BuildingLayer__u_getHealthInterface_0__h(this), (jm_getMaxHealth_0__h__cHealth(BuildingLayer__u_getHealthInterface_0__h(this)) - ((((BuildingLayer__u_getLevel_0__h(this) + 1)) * 100))))
+END m_downgrade_0__p_rV;
+PROCEDURE (this: BuildingLayer) m_upgrade_0__p_rV*();
+BEGIN
+        BuildingLayer__super_upgrade_0__h(this)
+        BuildingLayer__u_setProductivity_1__hI(this, (BuildingLayer__u_getProductivity_0__h(this) + 1))
+        BuildingLayer__u_setEfficiency_1__hI(this, (BuildingLayer__u_getEfficiency_0__h(this) + BuildingLayer__u_calculateEfficiency_0__h(this)))
+        jm_setMaxHealth_1__hI__cHealth(BuildingLayer__u_getHealthInterface_0__h(this), (jm_getMaxHealth_0__h__cHealth(BuildingLayer__u_getHealthInterface_0__h(this)) + ((BuildingLayer__u_getLevel_0__h(this) * 100))))
+END m_upgrade_0__p_rV;
+PROCEDURE (this: BuildingLayer) m_getBuildingLevelCost_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_buildingLevelCost
+    RETURN 0
+END m_getBuildingLevelCost_0__p_rI;
+PROCEDURE (this: BuildingLayer) m_setBuildingLevelCost_1__pI_rV*(l_buildingLevelCost: INT32);
+BEGIN
+        this.f_buildingLevelCost := l_buildingLevelCost
+END m_setBuildingLevelCost_1__pI_rV;
+PROCEDURE (this: BuildingLayer) m_getProductivity_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_productivity
+    RETURN 0
+END m_getProductivity_0__p_rI;
+PROCEDURE (this: BuildingLayer) m_setProductivity_1__pI_rV*(l_productivity: INT32);
+BEGIN
+        this.f_productivity := l_productivity
+END m_setProductivity_1__pI_rV;
+PROCEDURE (this: BuildingLayer) m_getEfficiency_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_efficiency
+    RETURN 0
+END m_getEfficiency_0__p_rI;
+PROCEDURE (this: BuildingLayer) m_setEfficiency_1__pI_rV*(l_efficiency: INT32);
+BEGIN
+        this.f_efficiency := l_efficiency
+END m_setEfficiency_1__pI_rV;
+PROCEDURE (this: BuildingLayer) m_generateMoveOutOfBuildAreaPaths_0__p_rV*();
+  VAR
+    l_occupyList: Object
+    l_surroundList: Object
+    l_NO_DIRECTION: Object
+    l_geographicMapDirectionUtil: Object
+    l_pathsList: Object
+    l_occupyGeographicMapCellPosition: Object
+    l_surroundGeographicMapCellPosition: Object
+    l_list: Object
+    l_index: INT32
+    l_index2: INT32
+BEGIN
+        l_occupyList := jm_getOccupyingGeographicMapCellPositionList_0__h__cGeographicMapCellPositionAreaBase(this.f_geographicMapCellPositionAreaBase)
+        l_surroundList := jm_getSurroundingGeographicMapCellPositionList_0__h__cGeographicMapCellPositionAreaBase(this.f_geographicMapCellPositionAreaBase)
+        l_NO_DIRECTION := jgetf_NO_DIRECTION__cDirectionFactory(DirectionFactory__s_getInstance_0__h())
+        l_geographicMapDirectionUtil := GeographicMapDirectionUtil__s_getInstance_0__h()
         
         
         
         
-        for index2 := (occupyList.size()) - (1) downto 0 do begin
-            pathsList := TBasicArrayListD.Create();
-            occupyGeographicMapCellPosition := TGeographicMapCellPosition(TJava.ToObject(occupyList.get(index2)));
-            for index := (surroundList.size()) - (1) downto 0 do begin
-                surroundGeographicMapCellPosition := TGeographicMapCellPosition(TJava.ToObject(surroundList.get(index)));
-                if (geographicMapDirectionUtil_.getEightDirectionFromCellPositionToAdjacentCellPosition(surroundGeographicMapCellPosition, occupyGeographicMapCellPosition)) <> (NO_DIRECTION) then begin
-                    list := TBasicArrayListS.Create(1);
-                    list.add(TJava.Box(surroundGeographicMapCellPosition));
-                    pathsList.add(TJava.Box(list));
-                end;
-            end;
-            Self.pathsHashtable.put(TJava.Box(occupyGeographicMapCellPosition), TJava.Box(pathsList));
-        end;
-end;
-    
-
-function TBuildingLayer.getMoveOutOfBuildAreaPath(geographicMapCellPosition_: TGeographicMapCellPosition): TBasicArrayList;
-var
-  pathsList: TBasicArrayList;
-begin
-        pathsList := TBasicArrayList(TJava.ToObject(Self.pathsHashtable.get(TJava.Box(geographicMapCellPosition_))));
-        Exit(pathsList);
-end;
-    
-
-function TBuildingLayer.getEndGeographicMapCellPositionList: TBasicArrayList;
-begin
-        Exit(Self.geographicMapCellPositionAreaBase.getSurroundingGeographicMapCellPositionList());
-end;
-    
-
-function TBuildingLayer.shouldHandleStartSameAsEnd: Boolean;
-begin
-        Exit(False);
-end;
-    
-
-procedure TBuildingLayer.paint(graphics_: TGraphics);
-begin
-        if Self.isVisible() then begin
-            inherited paint(graphics_);
-            Self.damageFloatersPaintableInterface.paint(graphics_);
-            Self.healthBar.paint(graphics_);
-        end;
-end;
-    
-
-// throws Exception
-procedure TBuildingLayer.damage(damage: Integer; damageType: Integer);
-begin
-        inherited damage(damage, damageType);
-        Self.damageFloaters.add(damage);
-        if (damage) > (0) then begin
-            Self.getHealthInterface().damage(damage);
-        end;
-end;
-    
-
-// throws Exception
-function TBuildingLayer.getDamage(damageType: Integer): Integer;
-begin
-        Exit(0);
-end;
-    
-
-procedure TBuildingLayer.addVisibility;
-var
-  geographicMapCellPositionArea: TGeographicMapCellPositionAreaBase;
-  occupyList: TBasicArrayList;
-  surroundList: TBasicArrayList;
-begin
-        geographicMapCellPositionArea := Self.geographicMapCellPositionAreaBase;
-        occupyList := geographicMapCellPositionArea.getOccupyingGeographicMapCellPositionList();
-        TVisibleCellPositionsSingleton.getInstance().addStationaryCellPositions(occupyList);
-        surroundList := geographicMapCellPositionArea.getSurroundingGeographicMapCellPositionList();
-        TVisibleCellPositionsSingleton.getInstance().addStationaryCellPositions(surroundList);
-end;
-    
-
-procedure TBuildingLayer.removeVisibility;
-var
-  occupyList: TBasicArrayList;
-  surroundList: TBasicArrayList;
-begin
-        occupyList := Self.geographicMapCellPositionAreaBase.getOccupyingGeographicMapCellPositionList();
-        TVisibleCellPositionsSingleton.getInstance().removeStationaryCellPositions(occupyList);
-        surroundList := Self.geographicMapCellPositionAreaBase.getSurroundingGeographicMapCellPositionList();
-        TVisibleCellPositionsSingleton.getInstance().removeStationaryCellPositions(surroundList);
-end;
-    
-
-// throws Exception
-procedure TBuildingLayer.setDestroyed(destroyed: Boolean);
-var
-  damage: Integer;
-begin
-        inherited setDestroyed(destroyed);
-        if Self.isDestroyed() then begin
-            TDropCellPositionHistory.getInstance().removeAll(Self);
-            TTrackingEventHandler.getInstance().removeListener(Self);
-            if Self.local then begin
-                Self.removeVisibility();
-            end;
-            if not (Self.getHealthInterface().isAlive()) then begin
-                damage := Self.getHealthInterface().getMaxHealth();
-                if (damage) > (10) then begin
-                    TSecondaryPlayerQueueFactory.getInstance().add(TExplosionBasicSound.getInstance());
-                    if (damage) < (100) then begin
-                        Self.shakeListener.onSmallShakeEvent();
-                        Self.vibration.vibrate(Self.duration, 0, 0);
-                    end else if (damage) < (1000) then begin
-                        Self.shakeListener.onMediumShakeEvent();
-                        Self.vibration.vibrate((Self.duration) * (2), 0, 0);
-                    end else if (damage) < (3000) then begin
-                        Self.shakeListener.onLargeShakeEvent();
-                        Self.vibration.vibrate((Self.duration) * (4), 0, 0);
-                    end;
-                end;
-            end;
-        end;
-end;
-    
-
-function TBuildingLayer.createHudPaintable: TSelectionHudPaintable;
-var
-  buildingInfoHudPaintable_: TBuildingInfoHudPaintable;
-begin
-        buildingInfoHudPaintable_ := TBuildingInfoHudPaintable.getInstance();
-        buildingInfoHudPaintable_.setBasicColorP(Self.allBinaryGameLayerManagerP.getForegroundBasicColor());
-        buildingInfoHudPaintable_.setRtsLayer(Self);
-        Exit(buildingInfoHudPaintable_);
-end;
-    
-
-function TBuildingLayer.getHudPaintable: TSelectionHudPaintable;
-var
-  buildingInfoHudPaintable_: TBuildingInfoHudPaintable;
-begin
-        buildingInfoHudPaintable_ := TBuildingInfoHudPaintable.getInstance();
-        Exit(buildingInfoHudPaintable_);
-end;
-    
-
-function TBuildingLayer.getType: Integer;
-begin
-        Exit(TBuildingLayer.getStaticType());
-end;
-    
-
-class function TBuildingLayer.getStaticType: Integer;
-begin
-        Exit(2);
-end;
-    
-
-function TBuildingLayer.getRotationAnimationInterface: TRotationAnimation;
-begin
-        Exit(inherited getRotationAnimationInterface());
-end;
-    
-
-procedure TBuildingLayer.setFrame(index: Integer);
-begin
-        inherited setFrame(index);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+        l_index2 := (jm_size_0__h__cBasicArrayList(l_occupyList) - 1)
+        WHILE (l_index2 >= 0) DO
+            l_pathsList := BasicArrayListD__new_0__h()
+            l_occupyGeographicMapCellPosition := jcast_GeographicMapCellPosition(jm_get_1__hI__cBasicArrayList(l_occupyList, l_index2))
+            l_index := (jm_size_0__h__cBasicArrayList(l_surroundList) - 1)
+        WHILE (l_index >= 0) DO
+                l_surroundGeographicMapCellPosition := jcast_GeographicMapCellPosition(jm_get_1__hI__cBasicArrayList(l_surroundList, l_index))
+                IF (jm_getEightDirectionFromCellPositionToAdjacentCellPosition_2__hOO__cGeographicMapDirectionUtil(l_geographicMapDirectionUtil, l_surroundGeographicMapCellPosition, l_occupyGeographicMapCellPosition) # l_NO_DIRECTION) THEN
+                    l_list := BasicArrayListS__new_1__hI(1)
+                    jm_add_1__hO__cBasicArrayList(l_list, l_surroundGeographicMapCellPosition)
+                    jm_add_1__hO__cBasicArrayList(l_pathsList, l_list)
+                END
+            l_index := l_index - 1
+            END
+            jm_put_2__hOO__cABHashtable(this.f_pathsHashtable, l_occupyGeographicMapCellPosition, l_pathsList)
+            l_index2 := l_index2 - 1
+        END
+END m_generateMoveOutOfBuildAreaPaths_0__p_rV;
+PROCEDURE (this: BuildingLayer) m_getMoveOutOfBuildAreaPath_1__pO_rO*(l_geographicMapCellPosition: Object): Object;
+  VAR
+    l_pathsList: Object
+BEGIN
+        l_pathsList := jcast_BasicArrayList(jm_get_1__hO__cABHashtable(this.f_pathsHashtable, l_geographicMapCellPosition))
+        RETURN l_pathsList
+    RETURN NIL
+END m_getMoveOutOfBuildAreaPath_1__pO_rO;
+PROCEDURE (this: BuildingLayer) m_getEndGeographicMapCellPositionList_0__p_rO*(): Object;
+BEGIN
+        RETURN jm_getSurroundingGeographicMapCellPositionList_0__h__cGeographicMapCellPositionAreaBase(this.f_geographicMapCellPositionAreaBase)
+    RETURN NIL
+END m_getEndGeographicMapCellPositionList_0__p_rO;
+PROCEDURE (this: BuildingLayer) m_shouldHandleStartSameAsEnd_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN FALSE
+    RETURN FALSE
+END m_shouldHandleStartSameAsEnd_0__p_rZ;
+PROCEDURE (this: BuildingLayer) m_paint_1__pO_rV*(l_graphics: Object);
+BEGIN
+        IF BuildingLayer__u_isVisible_0__h(this) THEN
+            BuildingLayer__super_paint_1__hO(this, l_graphics)
+            jm_paint_1__hO__cPaintable(this.f_damageFloatersPaintableInterface, l_graphics)
+            jm_paint_1__hO__cPaintable(this.f_healthBar, l_graphics)
+        END
+END m_paint_1__pO_rV;
+PROCEDURE (this: BuildingLayer) m_damage_2__pII_rV*(l_damage: INT32; l_damageType: INT32);
+BEGIN
+        BuildingLayer__super_damage_2__hII(this, l_damage, l_damageType)
+        jm_add_1__hI__cDamageFloaters(this.f_damageFloaters, l_damage)
+        IF (l_damage > 0) THEN
+            jm_damage_1__hI__cHealth(BuildingLayer__u_getHealthInterface_0__h(this), l_damage)
+        END
+END m_damage_2__pII_rV;
+PROCEDURE (this: BuildingLayer) m_getDamage_1__pI_rI*(l_damageType: INT32): INT32;
+BEGIN
+        RETURN 0
+    RETURN 0
+END m_getDamage_1__pI_rI;
+PROCEDURE (this: BuildingLayer) m_addVisibility_0__p_rV*();
+  VAR
+    l_geographicMapCellPositionArea: Object
+    l_occupyList: Object
+    l_surroundList: Object
+BEGIN
+        l_geographicMapCellPositionArea := this.f_geographicMapCellPositionAreaBase
+        l_occupyList := jm_getOccupyingGeographicMapCellPositionList_0__h__cGeographicMapCellPositionAreaBase(l_geographicMapCellPositionArea)
+        jm_addStationaryCellPositions_1__hO__cVisibleCellPositionsSingleton(VisibleCellPositionsSingleton__s_getInstance_0__h(), l_occupyList)
+        l_surroundList := jm_getSurroundingGeographicMapCellPositionList_0__h__cGeographicMapCellPositionAreaBase(l_geographicMapCellPositionArea)
+        jm_addStationaryCellPositions_1__hO__cVisibleCellPositionsSingleton(VisibleCellPositionsSingleton__s_getInstance_0__h(), l_surroundList)
+END m_addVisibility_0__p_rV;
+PROCEDURE (this: BuildingLayer) m_removeVisibility_0__p_rV*();
+  VAR
+    l_occupyList: Object
+    l_surroundList: Object
+BEGIN
+        l_occupyList := jm_getOccupyingGeographicMapCellPositionList_0__h__cGeographicMapCellPositionAreaBase(this.f_geographicMapCellPositionAreaBase)
+        jm_removeStationaryCellPositions_1__hO__cVisibleCellPositionsSingleton(VisibleCellPositionsSingleton__s_getInstance_0__h(), l_occupyList)
+        l_surroundList := jm_getSurroundingGeographicMapCellPositionList_0__h__cGeographicMapCellPositionAreaBase(this.f_geographicMapCellPositionAreaBase)
+        jm_removeStationaryCellPositions_1__hO__cVisibleCellPositionsSingleton(VisibleCellPositionsSingleton__s_getInstance_0__h(), l_surroundList)
+END m_removeVisibility_0__p_rV;
+PROCEDURE (this: BuildingLayer) m_setDestroyed_1__pZ_rV*(l_destroyed: BOOLEAN);
+  VAR
+    l_damage: INT32
+BEGIN
+        BuildingLayer__super_setDestroyed_1__hZ(this, l_destroyed)
+        IF BuildingLayer__u_isDestroyed_0__h(this) THEN
+            jm_removeAll_1__hO__cDropCellPositionHistory(DropCellPositionHistory__s_getInstance_0__h(), this)
+            jm_removeListener_1__hO__cTrackingEventHandler(TrackingEventHandler__s_getInstance_0__h(), this)
+            IF this.f_local THEN
+                BuildingLayer__u_removeVisibility_0__h(this)
+            END
+            IF (~jm_isAlive_0__h__cHealth(BuildingLayer__u_getHealthInterface_0__h(this))) THEN
+                l_damage := jm_getMaxHealth_0__h__cHealth(BuildingLayer__u_getHealthInterface_0__h(this))
+                IF (l_damage > 10) THEN
+                    jm_add_1__hO__cPlayerQueue(SecondaryPlayerQueueFactory__s_getInstance_0__h(), ExplosionBasicSound__s_getInstance_0__h())
+                    IF (l_damage < 100) THEN
+                        jm_onSmallShakeEvent_0__h__cShakeAnimationListener(this.f_shakeListener)
+                        jm_vibrate_3__hUII__cAllBinaryVibrationME(this.f_vibration, this.f_duration, 0, 0)
+                    ELSIF (l_damage < 1000) THEN
+                        jm_onMediumShakeEvent_0__h__cShakeAnimationListener(this.f_shakeListener)
+                        jm_vibrate_3__hUII__cAllBinaryVibrationME(this.f_vibration, (this.f_duration * 2), 0, 0)
+                    ELSIF (l_damage < 3000) THEN
+                        jm_onLargeShakeEvent_0__h__cShakeAnimationListener(this.f_shakeListener)
+                        jm_vibrate_3__hUII__cAllBinaryVibrationME(this.f_vibration, (this.f_duration * 4), 0, 0)
+                    END
+                END
+            END
+        END
+END m_setDestroyed_1__pZ_rV;
+PROCEDURE (this: BuildingLayer) m_createHudPaintable_0__p_rO*(): Object;
+  VAR
+    l_buildingInfoHudPaintable: Object
+BEGIN
+        l_buildingInfoHudPaintable := BuildingInfoHudPaintable__s_getInstance_0__h()
+        jm_setBasicColorP_1__hU__cBuildingInfoHudPaintable(l_buildingInfoHudPaintable, jm_getForegroundBasicColor_0__h__cAllBinaryGameLayerManager(this.f_allBinaryGameLayerManagerP))
+        jm_setRtsLayer_1__hO__cBuildingInfoHudPaintable(l_buildingInfoHudPaintable, this)
+        RETURN l_buildingInfoHudPaintable
+    RETURN NIL
+END m_createHudPaintable_0__p_rO;
+PROCEDURE (this: BuildingLayer) m_getHudPaintable_0__p_rO*(): Object;
+  VAR
+    l_buildingInfoHudPaintable: Object
+BEGIN
+        l_buildingInfoHudPaintable := BuildingInfoHudPaintable__s_getInstance_0__h()
+        RETURN l_buildingInfoHudPaintable
+    RETURN NIL
+END m_getHudPaintable_0__p_rO;
+PROCEDURE (this: BuildingLayer) m_getType_0__p_rI*(): INT32;
+BEGIN
+        RETURN BuildingLayer__s_getStaticType_0__h()
+    RETURN 0
+END m_getType_0__p_rI;
+PROCEDURE BuildingLayer__s_getStaticType_0__p*(): INT32;
+BEGIN
+    BuildingLayer__clinit()
+        RETURN 2
+    RETURN 0
+END BuildingLayer__s_getStaticType_0__p;
+PROCEDURE (this: BuildingLayer) m_getRotationAnimationInterface_0__p_rO*(): Object;
+BEGIN
+        RETURN BuildingLayer__super_getRotationAnimationInterface_0__h(this)
+    RETURN NIL
+END m_getRotationAnimationInterface_0__p_rO;
+PROCEDURE (this: BuildingLayer) m_setFrame_1__pI_rV*(l_index: INT32);
+BEGIN
+        BuildingLayer__super_setFrame_1__hI(this, l_index)
+END m_setFrame_1__pI_rV;
 

@@ -1,285 +1,291 @@
-{
- 
-  AllBinary Open License Version 1 
-  Copyright (c) 2011 AllBinary 
-   
-  By agreeing to this license you and any business entity you represent are 
-  legally bound to the AllBinary Open License Version 1 legal agreement. 
-   
-  You may obtain the AllBinary Open License Version 1 legal agreement from 
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository. 
-   
-  Created By: Travis Berthelot 
-    
-}
-// Generated Code Do Not Modify
-// package org.allbinary.business.init.db
-unit DbInitInfo;
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.business.init.db*)
 
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, HttpData, Directory, CommonStrings, DbConnectionInfo;
-
-type
-  {AB:TYPES}
-  TDbInitInfo = class(TDbConnectionInfo)
-  public
-    commonStrings: TCommonStrings;
-    directory: TDirectory;
-    httpData: THttpData;
-    GET_URL: string;
-    PACKAGE: string;
-    initFileName: string;
-    hasRead: Boolean;
-    procedure InitFields;
-        constructor Create(initFileName: string; read: Boolean);
-        function getUrl: string; virtual;
-        procedure write; virtual;
-        procedure load;
-        procedure setHasRead(value: Boolean); virtual;
-        procedure updateIfNeeded;
-        function getName: string; virtual;
-        function getUserName: string; virtual;
-        function getPassword: string; virtual;
-        function getSchema: string; virtual;
-        function getServer: string; virtual;
-        function getPort: string; virtual;
-  end;
-
-implementation
-uses
-  FREEBLISKET_PATH_GLOBALS, URLGLOBALS, PreLogUtil, LogConfigTypeFactory, LogConfigTypes, AbDataInputStream, AbDataOutputStream, AbFileInputStream, DataOutputStreamFactory, StreamUtil, AbFile, AbPath, StringUtil, DatabaseEncoder, WeakCrypt;
-
-
-{AB:CODE}
-
-procedure TDbInitInfo.InitFields;
-begin
-  Self.commonStrings := TCommonStrings.getInstance();
-  Self.directory := TDirectory.getInstance();
-  Self.httpData := THttpData.getInstance();
-  Self.GET_URL := 'getUrl';
-  Self.PACKAGE := FREEBLISKET_PATH_GLOBALS.getInstance().DBINITPATH;
-  
-  Self.hasRead := False;
-end;
-    
-
-constructor TDbInitInfo.Create(initFileName: string; read: Boolean);
-begin
-        inherited Create();
-        InitFields;
-        Self.initFileName := initFileName;
-        if read then begin
-            Self.updateIfNeeded();
-        end else begin
-            Self.setHasRead(True);
-        end;
-end;
-    
-
-function TDbInitInfo.getUrl: string;
-var
-  url: string;
-begin
-        url := inherited getUrl();
-        if TLogConfigTypes.LOGGING.contains(TLogConfigTypeFactory.getInstance().PRELOADER) then begin
-            TPreLogUtil.put(TJava.ToString(Self.httpData.URL_LABEL) + url, TJava.Box(Self), Self.GET_URL);
-        end;
-        Exit(url);
-end;
-    
-
-// throws Exception
-procedure TDbInitInfo.write;
-var
-  PATH: TAbPath;
-  FILEABPATH: TAbPath;
-  newFile: TAbFile;
-  dataOutputStream: TAbDataOutputStream;
-  cryptedJdbcDriver: TArray<ShortInt>;
-  cryptedName: TArray<ShortInt>;
-  cryptedUserName: TArray<ShortInt>;
-  cryptedPassword: TArray<ShortInt>;
-  cryptedSchema: TArray<ShortInt>;
-  cryptedServer: TArray<ShortInt>;
-  cryptedPort: TArray<ShortInt>;
-begin
-        PATH := TAbPath.Create(TJava.ToString(TURLGLOBALS.getWebappPath()) + Self.PACKAGE, TStringUtil.getInstance().EMPTY_STRING);
-        Self.directory.create_(PATH);
-        FILEABPATH := TAbPath.Create(TJava.ToString(TURLGLOBALS.getWebappPath()) + Self.PACKAGE, Self.initFileName);
-        try
-            newFile := TAbFile.createAbFileFromAbPath(FILEABPATH);
-            newFile.createNewFile();
-            dataOutputStream := TDataOutputStreamFactory.getInstance().getInstanceForAbFile(newFile);
-            try
-            begin
-                cryptedJdbcDriver := TWeakCrypt.Create(1).encrypt(Self.getJdbcDriver()).getBytes();
-                cryptedName := TWeakCrypt.Create(2).encrypt(Self.getName()).getBytes();
-                cryptedUserName := TWeakCrypt.Create(3).encrypt(Self.getUserName()).getBytes();
-                cryptedPassword := TWeakCrypt.Create(4).encrypt(Self.getPassword()).getBytes();
-                cryptedSchema := TWeakCrypt.Create(5).encrypt(Self.getSchema()).getBytes();
-                cryptedServer := TWeakCrypt.Create(6).encrypt(Self.getServer()).getBytes();
-                cryptedPort := TWeakCrypt.Create(7).encrypt(Self.getPort()).getBytes();
-                dataOutputStream.writeUTF(TDatabaseEncoder.encode(cryptedJdbcDriver));
-                dataOutputStream.writeUTF(TDatabaseEncoder.encode(cryptedName));
-                dataOutputStream.writeUTF(TDatabaseEncoder.encode(cryptedUserName));
-                dataOutputStream.writeUTF(TDatabaseEncoder.encode(cryptedPassword));
-                dataOutputStream.writeUTF(TDatabaseEncoder.encode(cryptedSchema));
-                dataOutputStream.writeUTF(TDatabaseEncoder.encode(cryptedServer));
-                dataOutputStream.writeUTF(TDatabaseEncoder.encode(cryptedPort));
-                Self.hasRead := False;
-            end;
-            finally
-                TStreamUtil.getInstance().close(dataOutputStream);
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            if TLogConfigTypes.LOGGING.contains(TLogConfigTypeFactory.getInstance().PRELOADERERROR) then begin
-                TPreLogUtil.putOE('Failed Write: ' + FILEABPATH.toString(), TJava.Box(Self), 'write', TJava.Box(e));
-            end;
-            end;
-        end;
-end;
-    
-
-// throws Exception
-procedure TDbInitInfo.load;
-var
-  FILEABPATH: TAbPath;
-  file_: TAbFile;
-  iFile: TAbFileInputStream;
-  iData: TAbDataInputStream;
-  decryptedJdbcDriver: string;
-  decryptedName: string;
-  decryptedUserName: string;
-  decryptedPassword: string;
-  decryptedSchema: string;
-  decryptedServer: string;
-  decryptedPort: string;
-  stringUtil_: TStringUtil;
-begin
-        FILEABPATH := TAbPath.Create(TJava.ToString(TURLGLOBALS.getWebappPath()) + Self.PACKAGE, Self.initFileName);
-        try
-            file_ := TAbFile.createAbFileFromAbPath(FILEABPATH);
-            if file_.isFile() then begin
-                iFile := TAbFileInputStream.createFromAbFile(file_);
-                iData := TAbDataInputStream.Create(iFile);
-                try
-                begin
-                    decryptedJdbcDriver := TJava.NewString(TDatabaseEncoder.decode(iData.readUTF()));
-                    decryptedName := TJava.NewString(TDatabaseEncoder.decode(iData.readUTF()));
-                    decryptedUserName := TJava.NewString(TDatabaseEncoder.decode(iData.readUTF()));
-                    decryptedPassword := TJava.NewString(TDatabaseEncoder.decode(iData.readUTF()));
-                    decryptedSchema := TJava.NewString(TDatabaseEncoder.decode(iData.readUTF()));
-                    decryptedServer := TJava.NewString(TDatabaseEncoder.decode(iData.readUTF()));
-                    decryptedPort := TJava.NewString(TDatabaseEncoder.decode(iData.readUTF()));
-                    Self.setJdbcDriver(TWeakCrypt.Create(1).decrypt(decryptedJdbcDriver));
-                    Self.setName(TWeakCrypt.Create(2).decrypt(decryptedName));
-                    Self.setUserName(TWeakCrypt.Create(3).decrypt(decryptedUserName));
-                    Self.setPassword(TWeakCrypt.Create(4).decrypt(decryptedPassword));
-                    Self.setSchema(TWeakCrypt.Create(5).decrypt(decryptedSchema));
-                    Self.setServer(TWeakCrypt.Create(6).decrypt(decryptedServer));
-                    Self.setPort(TWeakCrypt.Create(7).decrypt(decryptedPort));
-                    stringUtil_ := TStringUtil.getInstance();
-                end;
-                finally
-                    TStreamUtil.getInstance().close(iData);
-                end;
-            end else begin
-                Self.hasRead := False;
-                if TLogConfigTypes.LOGGING.contains(TLogConfigTypeFactory.getInstance().PRELOADER) then begin
-                    TPreLogUtil.put('Not a File - Failed Loading: ' + FILEABPATH.toString(), TJava.Box(Self), Self.commonStrings.LOAD);
-                end;
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            if TLogConfigTypes.LOGGING.contains(TLogConfigTypeFactory.getInstance().PRELOADERERROR) then begin
-                TPreLogUtil.putOE('Failed Loading: ' + FILEABPATH.toString(), TJava.Box(Self), Self.commonStrings.LOAD, TJava.Box(e));
-            end;
-            end;
-        end;
-end;
-    
-
-procedure TDbInitInfo.setHasRead(value: Boolean);
-begin
-        Self.hasRead := value;
-end;
-    
-
-procedure TDbInitInfo.updateIfNeeded;
-begin
-        try
-            if not (Self.hasRead) then begin
-                Self.hasRead := True;
-                Self.load();
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            if TLogConfigTypes.LOGGING.contains(TLogConfigTypeFactory.getInstance().PRELOADERERROR) then begin
-                TPreLogUtil.putOE(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'updateIfNeeded', TJava.Box(e));
-            end;
-            end;
-        end;
-end;
-    
-
-function TDbInitInfo.getName: string;
-begin
-        Self.updateIfNeeded();
-        if TLogConfigTypes.LOGGING.contains(TLogConfigTypeFactory.getInstance().PRELOADER) then begin
-            TPreLogUtil.put('Name: ' + inherited getName(), TJava.Box(Self), 'getName');
-        end;
-        Exit(inherited getName());
-end;
-    
-
-function TDbInitInfo.getUserName: string;
-begin
-        Self.updateIfNeeded();
-        if TLogConfigTypes.LOGGING.contains(TLogConfigTypeFactory.getInstance().PRELOADER) then begin
-            TPreLogUtil.put('Name: ' + TJava.ToString(inherited getUserName()), TJava.Box(Self), 'getUserName');
-        end;
-        Exit(inherited getUserName());
-end;
-    
-
-function TDbInitInfo.getPassword: string;
-begin
-        Self.updateIfNeeded();
-        Exit(inherited getPassword());
-end;
-    
-
-function TDbInitInfo.getSchema: string;
-begin
-        Self.updateIfNeeded();
-        Exit(inherited getSchema());
-end;
-    
-
-function TDbInitInfo.getServer: string;
-begin
-        Self.updateIfNeeded();
-        Exit(inherited getServer());
-end;
-    
-
-function TDbInitInfo.getPort: string;
-begin
-        Self.updateIfNeeded();
-        Exit(inherited getPort());
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass DbInitInfo extends DbConnectionInfo*)
+TYPE
+  DbInitInfo* = POINTER TO RECORD (DbConnectionInfo)
+    f_commonStrings*: Object
+    f_directory*: Object
+    f_httpData*: Object
+    f_GET_URL*: Object
+    f_PACKAGE*: Object
+    f_initFileName*: Object
+    f_hasRead*: BOOLEAN
+  END
+VAR
+  DbInitInfo__sinit: BOOLEAN
+PROCEDURE DbInitInfo__clinit*();
+BEGIN
+    IF DbInitInfo__sinit THEN RETURN END
+    DbInitInfo__sinit := TRUE
+    DbConnectionInfo__clinit()
+END DbInitInfo__clinit;
+PROCEDURE DbInitInfo__initFields*(this: DbInitInfo);
+BEGIN
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+    this.f_directory := Directory__s_getInstance_0__h()
+    this.f_httpData := HttpData__s_getInstance_0__h()
+    this.f_GET_URL := jr_str("getUrl")
+    this.f_PACKAGE := jgetf_DBINITPATH__cFREEBLISKET_PATH_GLOBALS(FREEBLISKET_PATH_GLOBALS__s_getInstance_0__h())
+    this.f_hasRead := FALSE
+END DbInitInfo__initFields;
+PROCEDURE DbInitInfo__init_2__pTZ*(this: DbInitInfo; l_initFileName: Object; l_read: BOOLEAN);
+BEGIN
+        DbConnectionInfo__init_0__h(this)
+        DbInitInfo__initFields(this)
+        this.f_initFileName := l_initFileName
+        IF l_read THEN
+            DbInitInfo__u_updateIfNeeded_0__h(this)
+        ELSE
+            DbInitInfo__u_setHasRead_1__hZ(this, TRUE)
+        END
+END DbInitInfo__init_2__pTZ;
+PROCEDURE DbInitInfo__new_2__pTZ*(l_initFileName: Object; l_read: BOOLEAN): Object;
+  VAR this: DbInitInfo
+BEGIN
+    DbInitInfo__clinit()
+    NEW(this)
+    DbInitInfo__init_2__pTZ(this, l_initFileName, l_read)
+    RETURN this
+END DbInitInfo__new_2__pTZ;
+PROCEDURE (this: DbInitInfo) m_getUrl_0__p_rT*(): Object;
+  VAR
+    l_url: Object
+BEGIN
+        l_url := DbInitInfo__super_getUrl_0__h(this)
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_PRELOADER__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+            PreLogUtil__s_put_3__hTOT(jr_concat(jgetf_URL_LABEL__cHttpData(this.f_httpData), l_url), this, DbInitInfo__uget_GET_URL(this))
+        END
+        RETURN l_url
+    RETURN NIL
+END m_getUrl_0__p_rT;
+PROCEDURE (this: DbInitInfo) m_write_0__p_rV*();
+  VAR
+    l_PATH: Object
+    l_FILEABPATH: Object
+    l_newFile: Object
+    l_dataOutputStream: Object
+    l_cryptedJdbcDriver: JIntArray
+    l_cryptedName: JIntArray
+    l_cryptedUserName: JIntArray
+    l_cryptedPassword: JIntArray
+    l_cryptedSchema: JIntArray
+    l_cryptedServer: JIntArray
+    l_cryptedPort: JIntArray
+    l_e: Object
+    jres_N75382: JAny
+    jexc_N75382: Object
+    jtbrk_N75382: BOOLEAN
+    jtcont_N75382: BOOLEAN
+    jres_N75544: JAny
+    jexc_N75544: Object
+    jtbrk_N75544: BOOLEAN
+    jtcont_N75544: BOOLEAN
+  PROCEDURE jtry_N75382();
+  BEGIN
+            l_newFile := AbFile__s_createAbFileFromAbPath_1__hO(l_FILEABPATH)
+            jm_createNewFile_0__h__cAbFile(l_newFile)
+            l_dataOutputStream := jm_getInstanceForAbFile_1__hO__cDataOutputStreamFactory(DataOutputStreamFactory__s_getInstance_0__h(), l_newFile)
+            jtbrk_N75544 := FALSE; jtcont_N75544 := FALSE
+            PCALL(jres_N75544, jtry_N75544)
+            IF jres_N75544 # NIL THEN
+                jexc_N75544 := jr_excObj(jres_N75544)
+            IF TRUE THEN
+                jm_close_1__hO__cStreamUtil(StreamUtil__s_getInstance_0__h(), l_dataOutputStream)
+                    RAISE(jres_N75544)
+                END
+            END
+                jm_close_1__hO__cStreamUtil(StreamUtil__s_getInstance_0__h(), l_dataOutputStream)
+  END jtry_N75382;
+  PROCEDURE jtry_N75544();
+  BEGIN
+                l_cryptedJdbcDriver := jm_getBytes_0__h__cString(jm_encrypt_1__hT__cWeakCrypt(WeakCrypt__new_1__hI(1), DbInitInfo__u_getJdbcDriver_0__h(this)))
+                l_cryptedName := jm_getBytes_0__h__cString(jm_encrypt_1__hT__cWeakCrypt(WeakCrypt__new_1__hI(2), DbInitInfo__u_getName_0__h(this)))
+                l_cryptedUserName := jm_getBytes_0__h__cString(jm_encrypt_1__hO__cWeakCrypt(WeakCrypt__new_1__hI(3), DbInitInfo__u_getUserName_0__h(this)))
+                l_cryptedPassword := jm_getBytes_0__h__cString(jm_encrypt_1__hO__cWeakCrypt(WeakCrypt__new_1__hI(4), DbInitInfo__u_getPassword_0__h(this)))
+                l_cryptedSchema := jm_getBytes_0__h__cString(jm_encrypt_1__hO__cWeakCrypt(WeakCrypt__new_1__hI(5), DbInitInfo__u_getSchema_0__h(this)))
+                l_cryptedServer := jm_getBytes_0__h__cString(jm_encrypt_1__hO__cWeakCrypt(WeakCrypt__new_1__hI(6), DbInitInfo__u_getServer_0__h(this)))
+                l_cryptedPort := jm_getBytes_0__h__cString(jm_encrypt_1__hO__cWeakCrypt(WeakCrypt__new_1__hI(7), DbInitInfo__u_getPort_0__h(this)))
+                jm_writeUTF_1__hT__cAbDataOutputStream(l_dataOutputStream, DatabaseEncoder__s_encode_1__hAB(l_cryptedJdbcDriver))
+                jm_writeUTF_1__hT__cAbDataOutputStream(l_dataOutputStream, DatabaseEncoder__s_encode_1__hAB(l_cryptedName))
+                jm_writeUTF_1__hT__cAbDataOutputStream(l_dataOutputStream, DatabaseEncoder__s_encode_1__hAB(l_cryptedUserName))
+                jm_writeUTF_1__hT__cAbDataOutputStream(l_dataOutputStream, DatabaseEncoder__s_encode_1__hAB(l_cryptedPassword))
+                jm_writeUTF_1__hT__cAbDataOutputStream(l_dataOutputStream, DatabaseEncoder__s_encode_1__hAB(l_cryptedSchema))
+                jm_writeUTF_1__hT__cAbDataOutputStream(l_dataOutputStream, DatabaseEncoder__s_encode_1__hAB(l_cryptedServer))
+                jm_writeUTF_1__hT__cAbDataOutputStream(l_dataOutputStream, DatabaseEncoder__s_encode_1__hAB(l_cryptedPort))
+                this.f_hasRead := FALSE
+  END jtry_N75544;
+BEGIN
+        l_PATH := AbPath__new_2__hTT(jr_concat(URLGLOBALS__s_getWebappPath_0__h(), this.f_PACKAGE), jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h()))
+        jm_create_1__hO__cDirectory(this.f_directory, l_PATH)
+        l_FILEABPATH := AbPath__new_2__hTT(jr_concat(URLGLOBALS__s_getWebappPath_0__h(), this.f_PACKAGE), this.f_initFileName)
+        jtbrk_N75382 := FALSE; jtcont_N75382 := FALSE
+        PCALL(jres_N75382, jtry_N75382)
+        IF jres_N75382 # NIL THEN
+            jexc_N75382 := jr_excObj(jres_N75382)
+            IF jisa_Exception(jexc_N75382) THEN
+                l_e := jexc_N75382
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_PRELOADERERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                PreLogUtil__s_putOE_4__hTOTU(jr_concat(jr_str("Failed Write: "), jm_toString_0__h__cAbPath(l_FILEABPATH)), this, jr_str("write"), l_e)
+            END
+            ELSE
+                RAISE(jres_N75382)
+            END
+        END
+END m_write_0__p_rV;
+PROCEDURE (this: DbInitInfo) m_load_0__p_rV*();
+  VAR
+    l_FILEABPATH: Object
+    l_file: Object
+    l_iFile: Object
+    l_iData: Object
+    l_decryptedJdbcDriver: Object
+    l_decryptedName: Object
+    l_decryptedUserName: Object
+    l_decryptedPassword: Object
+    l_decryptedSchema: Object
+    l_decryptedServer: Object
+    l_decryptedPort: Object
+    l_stringUtil: Object
+    l_e: Object
+    jres_N76850: JAny
+    jexc_N76850: Object
+    jtbrk_N76850: BOOLEAN
+    jtcont_N76850: BOOLEAN
+    jres_N77224: JAny
+    jexc_N77224: Object
+    jtbrk_N77224: BOOLEAN
+    jtcont_N77224: BOOLEAN
+  PROCEDURE jtry_N76850();
+  BEGIN
+            l_file := AbFile__s_createAbFileFromAbPath_1__hO(l_FILEABPATH)
+            IF jm_isFile_0__h__cAbFile(l_file) THEN
+                l_iFile := AbFileInputStream__s_createFromAbFile_1__hO(l_file)
+                l_iData := AbDataInputStream__new_1__hO(l_iFile)
+                jtbrk_N77224 := FALSE; jtcont_N77224 := FALSE
+                PCALL(jres_N77224, jtry_N77224)
+                IF jres_N77224 # NIL THEN
+                    jexc_N77224 := jr_excObj(jres_N77224)
+            IF TRUE THEN
+                    jm_close_1__hO__cStreamUtil(StreamUtil__s_getInstance_0__h(), l_iData)
+                        RAISE(jres_N77224)
+                    END
+                END
+                    jm_close_1__hO__cStreamUtil(StreamUtil__s_getInstance_0__h(), l_iData)
+            ELSE
+                this.f_hasRead := FALSE
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_PRELOADER__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    PreLogUtil__s_put_3__hTOT(jr_concat(jr_str("Not a File - Failed Loading: "), jm_toString_0__h__cAbPath(l_FILEABPATH)), this, jgetf_LOAD__cCommonStrings(this.f_commonStrings))
+                END
+            END
+  END jtry_N76850;
+  PROCEDURE jtry_N77224();
+  BEGIN
+                    l_decryptedJdbcDriver := String__new_1__hAB(DatabaseEncoder__s_decode_1__hT(jm_readUTF_0__h__cAbDataInputStream(l_iData)))
+                    l_decryptedName := String__new_1__hAB(DatabaseEncoder__s_decode_1__hT(jm_readUTF_0__h__cAbDataInputStream(l_iData)))
+                    l_decryptedUserName := String__new_1__hAB(DatabaseEncoder__s_decode_1__hT(jm_readUTF_0__h__cAbDataInputStream(l_iData)))
+                    l_decryptedPassword := String__new_1__hAB(DatabaseEncoder__s_decode_1__hT(jm_readUTF_0__h__cAbDataInputStream(l_iData)))
+                    l_decryptedSchema := String__new_1__hAB(DatabaseEncoder__s_decode_1__hT(jm_readUTF_0__h__cAbDataInputStream(l_iData)))
+                    l_decryptedServer := String__new_1__hAB(DatabaseEncoder__s_decode_1__hT(jm_readUTF_0__h__cAbDataInputStream(l_iData)))
+                    l_decryptedPort := String__new_1__hAB(DatabaseEncoder__s_decode_1__hT(jm_readUTF_0__h__cAbDataInputStream(l_iData)))
+                    DbInitInfo__u_setJdbcDriver_1__hT(this, jm_decrypt_1__hT__cWeakCrypt(WeakCrypt__new_1__hI(1), l_decryptedJdbcDriver))
+                    DbInitInfo__u_setName_1__hT(this, jm_decrypt_1__hT__cWeakCrypt(WeakCrypt__new_1__hI(2), l_decryptedName))
+                    DbInitInfo__u_setUserName_1__hT(this, jm_decrypt_1__hT__cWeakCrypt(WeakCrypt__new_1__hI(3), l_decryptedUserName))
+                    DbInitInfo__u_setPassword_1__hT(this, jm_decrypt_1__hT__cWeakCrypt(WeakCrypt__new_1__hI(4), l_decryptedPassword))
+                    DbInitInfo__u_setSchema_1__hT(this, jm_decrypt_1__hT__cWeakCrypt(WeakCrypt__new_1__hI(5), l_decryptedSchema))
+                    DbInitInfo__u_setServer_1__hT(this, jm_decrypt_1__hT__cWeakCrypt(WeakCrypt__new_1__hI(6), l_decryptedServer))
+                    DbInitInfo__u_setPort_1__hT(this, jm_decrypt_1__hT__cWeakCrypt(WeakCrypt__new_1__hI(7), l_decryptedPort))
+                    l_stringUtil := StringUtil__s_getInstance_0__h()
+  END jtry_N77224;
+BEGIN
+        l_FILEABPATH := AbPath__new_2__hTT(jr_concat(URLGLOBALS__s_getWebappPath_0__h(), this.f_PACKAGE), this.f_initFileName)
+        jtbrk_N76850 := FALSE; jtcont_N76850 := FALSE
+        PCALL(jres_N76850, jtry_N76850)
+        IF jres_N76850 # NIL THEN
+            jexc_N76850 := jr_excObj(jres_N76850)
+            IF jisa_Exception(jexc_N76850) THEN
+                l_e := jexc_N76850
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_PRELOADERERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                PreLogUtil__s_putOE_4__hTOTU(jr_concat(jr_str("Failed Loading: "), jm_toString_0__h__cAbPath(l_FILEABPATH)), this, jgetf_LOAD__cCommonStrings(this.f_commonStrings), l_e)
+            END
+            ELSE
+                RAISE(jres_N76850)
+            END
+        END
+END m_load_0__p_rV;
+PROCEDURE (this: DbInitInfo) m_setHasRead_1__pZ_rV*(l_value: BOOLEAN);
+BEGIN
+        this.f_hasRead := l_value
+END m_setHasRead_1__pZ_rV;
+PROCEDURE (this: DbInitInfo) m_updateIfNeeded_0__p_rV*();
+  VAR
+    l_e: Object
+    jres_N78593: JAny
+    jexc_N78593: Object
+    jtbrk_N78593: BOOLEAN
+    jtcont_N78593: BOOLEAN
+  PROCEDURE jtry_N78593();
+  BEGIN
+            IF (~this.f_hasRead) THEN
+                this.f_hasRead := TRUE
+                DbInitInfo__u_load_0__h(this)
+            END
+  END jtry_N78593;
+BEGIN
+        jtbrk_N78593 := FALSE; jtcont_N78593 := FALSE
+        PCALL(jres_N78593, jtry_N78593)
+        IF jres_N78593 # NIL THEN
+            jexc_N78593 := jr_excObj(jres_N78593)
+            IF jisa_Exception(jexc_N78593) THEN
+                l_e := jexc_N78593
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_PRELOADERERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                PreLogUtil__s_putOE_4__hTOTU(jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("updateIfNeeded"), l_e)
+            END
+            ELSE
+                RAISE(jres_N78593)
+            END
+        END
+END m_updateIfNeeded_0__p_rV;
+PROCEDURE (this: DbInitInfo) m_getName_0__p_rT*(): Object;
+BEGIN
+        DbInitInfo__u_updateIfNeeded_0__h(this)
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_PRELOADER__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+            PreLogUtil__s_put_3__hTOT(jr_concat(jr_str("Name: "), DbInitInfo__super_getName_0__h(this)), this, jr_str("getName"))
+        END
+        RETURN DbInitInfo__super_getName_0__h(this)
+    RETURN NIL
+END m_getName_0__p_rT;
+PROCEDURE (this: DbInitInfo) m_getUserName_0__p_rT*(): Object;
+BEGIN
+        DbInitInfo__u_updateIfNeeded_0__h(this)
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_PRELOADER__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+            PreLogUtil__s_put_3__hTOT(jr_concat(jr_str("Name: "), jr_strO(DbInitInfo__super_getUserName_0__h(this))), this, jr_str("getUserName"))
+        END
+        RETURN DbInitInfo__super_getUserName_0__h(this)
+    RETURN NIL
+END m_getUserName_0__p_rT;
+PROCEDURE (this: DbInitInfo) m_getPassword_0__p_rT*(): Object;
+BEGIN
+        DbInitInfo__u_updateIfNeeded_0__h(this)
+        RETURN DbInitInfo__super_getPassword_0__h(this)
+    RETURN NIL
+END m_getPassword_0__p_rT;
+PROCEDURE (this: DbInitInfo) m_getSchema_0__p_rT*(): Object;
+BEGIN
+        DbInitInfo__u_updateIfNeeded_0__h(this)
+        RETURN DbInitInfo__super_getSchema_0__h(this)
+    RETURN NIL
+END m_getSchema_0__p_rT;
+PROCEDURE (this: DbInitInfo) m_getServer_0__p_rT*(): Object;
+BEGIN
+        DbInitInfo__u_updateIfNeeded_0__h(this)
+        RETURN DbInitInfo__super_getServer_0__h(this)
+    RETURN NIL
+END m_getServer_0__p_rT;
+PROCEDURE (this: DbInitInfo) m_getPort_0__p_rT*(): Object;
+BEGIN
+        DbInitInfo__u_updateIfNeeded_0__h(this)
+        RETURN DbInitInfo__super_getPort_0__h(this)
+    RETURN NIL
+END m_getPort_0__p_rT;
 

@@ -1,184 +1,122 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.ai.path*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.ai.path
-unit BasicAIProcessor;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicArrayList, AllBinaryLayerManager, AngleInfo, GeographicMapCellHistory, GeographicMapCellPosition, GeographicMapDirectionUtil, GeographicMapCellPathHistoryInfo, BasicDirectionAIHelper;
-
-type
-  {AB:TYPES}
-  TBasicAIProcessor = class(TObject)
-  public
-    name: string;
-    geographicMapCellHistory: TGeographicMapCellHistory;
-    geographicMapCellPositionBasicArrayList: TBasicArrayList;
-    geographicMapCellPathHistoryInfo: TGeographicMapCellPathHistoryInfo;
-    basicAI: TBasicDirectionAIHelper;
-    geographicMapDirectionUtil: TGeographicMapDirectionUtil;
-    procedure InitFields;
-        constructor Create(name: string; geographicMapCellHistory_: TGeographicMapCellHistory; geographicMapCellPathHistoryInfo_: TGeographicMapCellPathHistoryInfo; chosenPathList: TBasicArrayList; angleInfo_: TAngleInfo; seed: Integer);
-        procedure setNewPath(geographicMapCellHistory_: TGeographicMapCellHistory; chosenPathList: TBasicArrayList);
-        procedure init; virtual;
-        function goTowardNextChosenOnPathPosition(currentGeographicMapCellPosition: TGeographicMapCellPosition): Integer;
-        procedure update;
-        function processAI(myManager: TAllBinaryLayerManager; currentGeographicMapCellPosition: TGeographicMapCellPosition): Integer; virtual;
-        function getName: string; virtual;
-        procedure setName(name: string); virtual;
-        function getGeographicMapCellPathHistoryInfo: TGeographicMapCellPathHistoryInfo; virtual;
-        procedure setGeographicMapCellPathHistoryInfo(geographicMapCellPathHistoryInfo_: TGeographicMapCellPathHistoryInfo); virtual;
-        function getGeographicMapCellHistory: TGeographicMapCellHistory; virtual;
-        procedure setGeographicMapCellHistory(geographicMapCellHistory_: TGeographicMapCellHistory); virtual;
-  end;
-
-implementation
-uses
-  Direction, DirectionFactory;
-
-
-{AB:CODE}
-
-procedure TBasicAIProcessor.InitFields;
-begin
-  
-  
-  
-  
-  
-  Self.geographicMapDirectionUtil := TGeographicMapDirectionUtil.getInstance();
-end;
-    
-
-constructor TBasicAIProcessor.Create(name: string; geographicMapCellHistory_: TGeographicMapCellHistory; geographicMapCellPathHistoryInfo_: TGeographicMapCellPathHistoryInfo; chosenPathList: TBasicArrayList; angleInfo_: TAngleInfo; seed: Integer);
-begin
-    inherited Create;
-    InitFields;
-        Self.name := name;
-        Self.geographicMapCellHistory := geographicMapCellHistory_;
-        Self.geographicMapCellPositionBasicArrayList := chosenPathList;
-        Self.geographicMapCellPathHistoryInfo := geographicMapCellPathHistoryInfo_;
-        Self.setName(name);
-        Self.setNewPath(geographicMapCellHistory_, chosenPathList);
-        Self.basicAI := TBasicDirectionAIHelper.Create(Self.getName(), angleInfo_);
-end;
-    
-
-procedure TBasicAIProcessor.setNewPath(geographicMapCellHistory_: TGeographicMapCellHistory; chosenPathList: TBasicArrayList);
-begin
-        Self.setGeographicMapCellHistory(geographicMapCellHistory_);
-        Self.geographicMapCellPositionBasicArrayList := chosenPathList;
-        Self.init();
-end;
-    
-
-procedure TBasicAIProcessor.init;
-begin
-        Self.geographicMapCellPathHistoryInfo := TGeographicMapCellPathHistoryInfo.Create();
-        Self.geographicMapCellPathHistoryInfo.setPreviousOnPathGeographicMapCellPosition(TGeographicMapCellPosition(TJava.ToObject(Self.geographicMapCellPositionBasicArrayList.get((Self.geographicMapCellPositionBasicArrayList.size()) - (1)))));
-        Self.geographicMapCellPathHistoryInfo.setNextOnPathGeographicMapCellPosition(TGeographicMapCellPosition(TJava.ToObject(Self.geographicMapCellPositionBasicArrayList.get((Self.geographicMapCellPositionBasicArrayList.size()) - (1)))));
-        Self.update();
-end;
-    
-
-// throws Exception
-function TBasicAIProcessor.goTowardNextChosenOnPathPosition(currentGeographicMapCellPosition: TGeographicMapCellPosition): Integer;
-var
-  keyDirection: Integer;
-  goToGeographicMapCellPosition: TGeographicMapCellPosition;
-  geographicMapDirectionData: TDirection;
-begin
-        keyDirection := -1;
-        goToGeographicMapCellPosition := Self.geographicMapCellPathHistoryInfo.getNextChosenOnPathGeographicMapCellPosition();
-        geographicMapDirectionData := Self.geographicMapDirectionUtil.getDirectionFromCellPositionToAdjacentCellPosition(currentGeographicMapCellPosition, goToGeographicMapCellPosition);
-        if (geographicMapDirectionData) = (TDirectionFactory.getInstance().NOT_BORDERED_WITH) then begin
-            geographicMapDirectionData := Self.geographicMapDirectionUtil.getDirectionFromCellPositionToCellPosition(currentGeographicMapCellPosition, goToGeographicMapCellPosition);
-        end;
-        keyDirection := Self.basicAI.getAIKeyPressedFromDirection(geographicMapDirectionData);
-        Exit(keyDirection);
-end;
-    
-
-procedure TBasicAIProcessor.update;
-begin
-        Self.geographicMapCellPathHistoryInfo.setNextUnvisitedOnPathGeographicMapCellPosition(Self.getGeographicMapCellHistory().getFirstUnvisited());
-        Self.geographicMapCellPathHistoryInfo.setNextChosenOnPathGeographicMapCellPosition(Self.geographicMapCellPathHistoryInfo.getNextUnvisitedOnPathGeographicMapCellPosition());
-end;
-    
-
-// throws Exception
-function TBasicAIProcessor.processAI(myManager: TAllBinaryLayerManager; currentGeographicMapCellPosition: TGeographicMapCellPosition): Integer;
-var
-  keyDirection: Integer;
-begin
-        keyDirection := -1;
-        if Self.geographicMapCellPositionBasicArrayList.contains(TJava.Box(currentGeographicMapCellPosition)) then begin
-            Self.update();
-            keyDirection := Self.goTowardNextChosenOnPathPosition(currentGeographicMapCellPosition);
-            Self.geographicMapCellPathHistoryInfo.setPreviousOnPathGeographicMapCellPosition(currentGeographicMapCellPosition);
-        end else begin
-            keyDirection := Self.goTowardNextChosenOnPathPosition(currentGeographicMapCellPosition);
-        end;
-        Exit(keyDirection);
-end;
-    
-
-function TBasicAIProcessor.getName: string;
-begin
-        Exit(Self.name);
-end;
-    
-
-procedure TBasicAIProcessor.setName(name: string);
-begin
-        Self.name := name;
-end;
-    
-
-function TBasicAIProcessor.getGeographicMapCellPathHistoryInfo: TGeographicMapCellPathHistoryInfo;
-begin
-        Exit(Self.geographicMapCellPathHistoryInfo);
-end;
-    
-
-procedure TBasicAIProcessor.setGeographicMapCellPathHistoryInfo(geographicMapCellPathHistoryInfo_: TGeographicMapCellPathHistoryInfo);
-begin
-        Self.geographicMapCellPathHistoryInfo := geographicMapCellPathHistoryInfo_;
-end;
-    
-
-function TBasicAIProcessor.getGeographicMapCellHistory: TGeographicMapCellHistory;
-begin
-        Exit(Self.geographicMapCellHistory);
-end;
-    
-
-procedure TBasicAIProcessor.setGeographicMapCellHistory(geographicMapCellHistory_: TGeographicMapCellHistory);
-begin
-        Self.geographicMapCellHistory := geographicMapCellHistory_;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass BasicAIProcessor extends Object*)
+TYPE
+  BasicAIProcessor* = POINTER TO RECORD (Object)
+    f_name*: Object
+    f_geographicMapCellHistory*: Object
+    f_geographicMapCellPositionBasicArrayList*: Object
+    f_geographicMapCellPathHistoryInfo*: Object
+    f_basicAI*: Object
+    f_geographicMapDirectionUtil*: Object
+  END
+VAR
+  BasicAIProcessor__sinit: BOOLEAN
+PROCEDURE BasicAIProcessor__clinit*();
+BEGIN
+    IF BasicAIProcessor__sinit THEN RETURN END
+    BasicAIProcessor__sinit := TRUE
+    Object__clinit()
+END BasicAIProcessor__clinit;
+PROCEDURE BasicAIProcessor__initFields*(this: BasicAIProcessor);
+BEGIN
+    this.f_geographicMapDirectionUtil := GeographicMapDirectionUtil__s_getInstance_0__h()
+END BasicAIProcessor__initFields;
+PROCEDURE BasicAIProcessor__init_6__pTOOOOI*(this: BasicAIProcessor; l_name: Object; l_geographicMapCellHistory: Object; l_geographicMapCellPathHistoryInfo: Object; l_chosenPathList: Object; l_angleInfo: Object; l_seed: INT32);
+BEGIN
+    Object__init_0__h(this)
+    BasicAIProcessor__initFields(this)
+        this.f_name := l_name
+        this.f_geographicMapCellHistory := l_geographicMapCellHistory
+        this.f_geographicMapCellPositionBasicArrayList := l_chosenPathList
+        this.f_geographicMapCellPathHistoryInfo := l_geographicMapCellPathHistoryInfo
+        BasicAIProcessor__u_setName_1__hT(this, l_name)
+        BasicAIProcessor__u_setNewPath_2__hOO(this, l_geographicMapCellHistory, l_chosenPathList)
+        this.f_basicAI := BasicDirectionAIHelper__new_2__hTO(BasicAIProcessor__u_getName_0__h(this), l_angleInfo)
+END BasicAIProcessor__init_6__pTOOOOI;
+PROCEDURE BasicAIProcessor__new_6__pTOOOOI*(l_name: Object; l_geographicMapCellHistory: Object; l_geographicMapCellPathHistoryInfo: Object; l_chosenPathList: Object; l_angleInfo: Object; l_seed: INT32): Object;
+  VAR this: BasicAIProcessor
+BEGIN
+    BasicAIProcessor__clinit()
+    NEW(this)
+    BasicAIProcessor__init_6__pTOOOOI(this, l_name, l_geographicMapCellHistory, l_geographicMapCellPathHistoryInfo, l_chosenPathList, l_angleInfo, l_seed)
+    RETURN this
+END BasicAIProcessor__new_6__pTOOOOI;
+PROCEDURE (this: BasicAIProcessor) m_setNewPath_2__pOO_rV*(l_geographicMapCellHistory: Object; l_chosenPathList: Object);
+BEGIN
+        BasicAIProcessor__u_setGeographicMapCellHistory_1__hO(this, l_geographicMapCellHistory)
+        this.f_geographicMapCellPositionBasicArrayList := l_chosenPathList
+        BasicAIProcessor__u_init_0__h(this)
+END m_setNewPath_2__pOO_rV;
+PROCEDURE (this: BasicAIProcessor) m_init_0__p_rV*();
+BEGIN
+        this.f_geographicMapCellPathHistoryInfo := GeographicMapCellPathHistoryInfo__new_0__h()
+        jm_setPreviousOnPathGeographicMapCellPosition_1__hO__cGeographicMapCellPathHistoryInfo(this.f_geographicMapCellPathHistoryInfo, jcast_GeographicMapCellPosition(jm_get_1__hI__cBasicArrayList(this.f_geographicMapCellPositionBasicArrayList, (jm_size_0__h__cBasicArrayList(this.f_geographicMapCellPositionBasicArrayList) - 1))))
+        jm_setNextOnPathGeographicMapCellPosition_1__hO__cGeographicMapCellPathHistoryInfo(this.f_geographicMapCellPathHistoryInfo, jcast_GeographicMapCellPosition(jm_get_1__hI__cBasicArrayList(this.f_geographicMapCellPositionBasicArrayList, (jm_size_0__h__cBasicArrayList(this.f_geographicMapCellPositionBasicArrayList) - 1))))
+        BasicAIProcessor__u_update_0__h(this)
+END m_init_0__p_rV;
+PROCEDURE (this: BasicAIProcessor) m_goTowardNextChosenOnPathPosition_1__pO_rI*(l_currentGeographicMapCellPosition: Object): INT32;
+  VAR
+    l_keyDirection: INT32
+    l_goToGeographicMapCellPosition: Object
+    l_geographicMapDirectionData: Object
+BEGIN
+        l_keyDirection := (-1)
+        l_goToGeographicMapCellPosition := jm_getNextChosenOnPathGeographicMapCellPosition_0__h__cGeographicMapCellPathHistoryInfo(this.f_geographicMapCellPathHistoryInfo)
+        l_geographicMapDirectionData := jm_getDirectionFromCellPositionToAdjacentCellPosition_2__hOO__cGeographicMapDirectionUtil(this.f_geographicMapDirectionUtil, l_currentGeographicMapCellPosition, l_goToGeographicMapCellPosition)
+        IF (l_geographicMapDirectionData = jgetf_NOT_BORDERED_WITH__cDirectionFactory(DirectionFactory__s_getInstance_0__h())) THEN
+            l_geographicMapDirectionData := jm_getDirectionFromCellPositionToCellPosition_2__hOO__cGeographicMapDirectionUtil(this.f_geographicMapDirectionUtil, l_currentGeographicMapCellPosition, l_goToGeographicMapCellPosition)
+        END
+        l_keyDirection := jm_getAIKeyPressedFromDirection_1__hO__cBasicDirectionAIHelper(this.f_basicAI, l_geographicMapDirectionData)
+        RETURN l_keyDirection
+    RETURN 0
+END m_goTowardNextChosenOnPathPosition_1__pO_rI;
+PROCEDURE (this: BasicAIProcessor) m_update_0__p_rV*();
+BEGIN
+        jm_setNextUnvisitedOnPathGeographicMapCellPosition_1__hO__cGeographicMapCellPathHistoryInfo(this.f_geographicMapCellPathHistoryInfo, jm_getFirstUnvisited_0__h__cGeographicMapCellHistory(BasicAIProcessor__u_getGeographicMapCellHistory_0__h(this)))
+        jm_setNextChosenOnPathGeographicMapCellPosition_1__hO__cGeographicMapCellPathHistoryInfo(this.f_geographicMapCellPathHistoryInfo, jm_getNextUnvisitedOnPathGeographicMapCellPosition_0__h__cGeographicMapCellPathHistoryInfo(this.f_geographicMapCellPathHistoryInfo))
+END m_update_0__p_rV;
+PROCEDURE (this: BasicAIProcessor) m_processAI_2__pOO_rI*(l_myManager: Object; l_currentGeographicMapCellPosition: Object): INT32;
+  VAR
+    l_keyDirection: INT32
+BEGIN
+        l_keyDirection := (-1)
+        IF jm_contains_1__hO__cBasicArrayList(this.f_geographicMapCellPositionBasicArrayList, l_currentGeographicMapCellPosition) THEN
+            BasicAIProcessor__u_update_0__h(this)
+            l_keyDirection := BasicAIProcessor__u_goTowardNextChosenOnPathPosition_1__hO(this, l_currentGeographicMapCellPosition)
+            jm_setPreviousOnPathGeographicMapCellPosition_1__hO__cGeographicMapCellPathHistoryInfo(this.f_geographicMapCellPathHistoryInfo, l_currentGeographicMapCellPosition)
+        ELSE
+            l_keyDirection := BasicAIProcessor__u_goTowardNextChosenOnPathPosition_1__hO(this, l_currentGeographicMapCellPosition)
+        END
+        RETURN l_keyDirection
+    RETURN 0
+END m_processAI_2__pOO_rI;
+PROCEDURE (this: BasicAIProcessor) m_getName_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_name
+    RETURN NIL
+END m_getName_0__p_rT;
+PROCEDURE (this: BasicAIProcessor) m_setName_1__pT_rV*(l_name: Object);
+BEGIN
+        this.f_name := l_name
+END m_setName_1__pT_rV;
+PROCEDURE (this: BasicAIProcessor) m_getGeographicMapCellPathHistoryInfo_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_geographicMapCellPathHistoryInfo
+    RETURN NIL
+END m_getGeographicMapCellPathHistoryInfo_0__p_rO;
+PROCEDURE (this: BasicAIProcessor) m_setGeographicMapCellPathHistoryInfo_1__pO_rV*(l_geographicMapCellPathHistoryInfo: Object);
+BEGIN
+        this.f_geographicMapCellPathHistoryInfo := l_geographicMapCellPathHistoryInfo
+END m_setGeographicMapCellPathHistoryInfo_1__pO_rV;
+PROCEDURE (this: BasicAIProcessor) m_getGeographicMapCellHistory_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_geographicMapCellHistory
+    RETURN NIL
+END m_getGeographicMapCellHistory_0__p_rO;
+PROCEDURE (this: BasicAIProcessor) m_setGeographicMapCellHistory_1__pO_rV*(l_geographicMapCellHistory: Object);
+BEGIN
+        this.f_geographicMapCellHistory := l_geographicMapCellHistory
+END m_setGeographicMapCellHistory_1__pO_rV;
 

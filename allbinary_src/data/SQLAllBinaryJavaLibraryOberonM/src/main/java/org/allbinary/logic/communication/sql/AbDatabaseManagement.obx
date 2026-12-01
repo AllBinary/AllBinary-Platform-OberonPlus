@@ -1,179 +1,207 @@
-{
- 
-  To change this license header, choose License Headers in Project Properties. 
-  To change this template file, choose Tools | Templates 
-  and open the template in the editor.  
-}
-// Generated Code Do Not Modify
-// package org.allbinary.logic.communication.sql
-unit AbDatabaseManagement;
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.logic.communication.sql*)
 
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, DatabaseConnectionInfoInterface, DbConnectionInfo, LogUtil, StringMaker, CommonStrings, AbSqlBean;
-
-type
-  {AB:TYPES}
-  TAbDatabaseManagement = class(TAbSqlBean)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    sqlCommandLog: TStringMaker;
-    GRANT_ALL: string;
-    DOT_STAR: string;
-    TO_: string;
-    AT_LOCALHOST: string;
-    IDENTIFIED_BY: string;
-    WITH_GRANT_OPTION: string;
-    FAILED: string;
-    GET_HOST_NAME: string;
-    METHOD_ADD_USER: string;
-    METHOD_ADD_USERS: string;
-    METHOD_ADD_DB: string;
-    METHOD_ADD_DATABASES: string;
-    METHOD_ADD_TABLES: string;
-    UNABLE_TO_CREATE_USER: string;
-    UNABLE_TO_CREATE_DATABASE: string;
-    UNABLE_TO_CREATE_TABLES: string;
-    ADD_TABLES_RESULTS_LABEL: string;
-    procedure InitFields;
-        constructor Create(databaseConnectionInfoInterface_: IDatabaseConnectionInfoInterface); overload;
-        constructor Create(connectionInfo: TDbConnectionInfo); overload;
-        function getHostName: string;
-        function addDbUser(hostName: string; db: string; userName: string; password: string): Boolean; overload; virtual;
-        function addDbUser(db: string; userName: string; password: string): Boolean; overload; virtual;
-        function addDb(db: string): Boolean; virtual;
-  end;
-
-implementation
-
-{AB:CODE}
-
-procedure TAbDatabaseManagement.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  Self.sqlCommandLog := TStringMaker.Create();
-  Self.GRANT_ALL := 'GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, DROP, INDEX, ALTER ON ';
-  Self.DOT_STAR := '.*';
-  Self.TO_ := ' TO ';
-  Self.AT_LOCALHOST := '@localhost';
-  Self.IDENTIFIED_BY := ' IDENTIFIED BY ''';
-  Self.WITH_GRANT_OPTION := ''' WITH GRANT OPTION';
-  Self.FAILED := 'Failed';
-  Self.GET_HOST_NAME := 'getHostName()';
-  Self.METHOD_ADD_USER := 'addUser()';
-  Self.METHOD_ADD_USERS := 'addUsers()';
-  Self.METHOD_ADD_DB := 'addDb()';
-  Self.METHOD_ADD_DATABASES := 'addDatabases()';
-  Self.METHOD_ADD_TABLES := 'addTables()';
-  Self.UNABLE_TO_CREATE_USER := 'Unable to Create User: ';
-  Self.UNABLE_TO_CREATE_DATABASE := 'Unable to Create Database: ';
-  Self.UNABLE_TO_CREATE_TABLES := 'Unable to Create Tables';
-  Self.ADD_TABLES_RESULTS_LABEL := 'Add Table Results: ';
-end;
-    
-
-constructor TAbDatabaseManagement.Create(databaseConnectionInfoInterface_: IDatabaseConnectionInfoInterface);
-begin
-        inherited Create(TDbConnectionInfo(TJava.ToObject(databaseConnectionInfoInterface_)));
-        InitFields;
-end;
-    
-
-constructor TAbDatabaseManagement.Create(connectionInfo: TDbConnectionInfo);
-begin
-        inherited Create(connectionInfo);
-        InitFields;
-end;
-    
-
-function TAbDatabaseManagement.getHostName: string;
-var
-  addr: TInetAddress;
-begin
-        try
-            addr := TInetAddress.getLocalHost();
-            Exit(addr.getHostName());
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.FAILED, TJava.Box(Self), Self.GET_HOST_NAME, TJava.Box(e));
-            Exit(nil);
-            end;
-        end;
-end;
-    
-
-// throws Exception
-function TAbDatabaseManagement.addDbUser(hostName: string; db: string; userName: string; password: string): Boolean;
-var
-  stringBuffer: TStringMaker;
-  sqlStatement: string;
-begin
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append(Self.GRANT_ALL);
-        stringBuffer.append(db);
-        stringBuffer.append(Self.DOT_STAR);
-        stringBuffer.append(Self.TO_);
-        stringBuffer.append(userName);
-        stringBuffer.append(hostName);
-        stringBuffer.append(Self.IDENTIFIED_BY);
-        stringBuffer.append(password);
-        stringBuffer.append(Self.WITH_GRANT_OPTION);
-        sqlStatement := stringBuffer.toString();
-        Self.sqlCommandLog.append(sqlStatement);
-        Self.sqlCommandLog.append(Self.commonSeps.NEW_LINE);
-        inherited executeSQLStatement(sqlStatement);
-        Exit(True);
-end;
-    
-
-function TAbDatabaseManagement.addDbUser(db: string; userName: string; password: string): Boolean;
-var
-  hostName: string;
-begin
-        try
-            Self.addDbUser(Self.AT_LOCALHOST, db, userName, password);
-            hostName := Self.getHostName();
-            if (hostName) <> ('') then begin
-                Self.addDbUser(hostName, db, userName, password);
-            end;
-            Exit(True);
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.UNABLE_TO_CREATE_USER + userName, TJava.Box(Self), Self.METHOD_ADD_USER, TJava.Box(e));
-            Exit(False);
-            end;
-        end;
-end;
-    
-
-function TAbDatabaseManagement.addDb(db: string): Boolean;
-var
-  sqlStatement: string;
-begin
-        try
-            sqlStatement := TJava.ToString(Self.sqlStrings.CREATE_DATABASE) + db;
-            Self.sqlCommandLog.append(sqlStatement);
-            Self.sqlCommandLog.append(Self.commonSeps.NEW_LINE);
-            inherited executeSQLStatement(sqlStatement);
-            Exit(True);
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.UNABLE_TO_CREATE_DATABASE + db, TJava.Box(Self), Self.METHOD_ADD_DB, TJava.Box(e));
-            Exit(False);
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass AbDatabaseManagement extends AbSqlBean*)
+TYPE
+  AbDatabaseManagement* = POINTER TO RECORD (AbSqlBean)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+    f_sqlCommandLog*: Object
+    f_GRANT_ALL*: Object
+    f_DOT_STAR*: Object
+    f_TO*: Object
+    f_AT_LOCALHOST*: Object
+    f_IDENTIFIED_BY*: Object
+    f_WITH_GRANT_OPTION*: Object
+    f_FAILED*: Object
+    f_GET_HOST_NAME*: Object
+    f_METHOD_ADD_USER*: Object
+    f_METHOD_ADD_USERS*: Object
+    f_METHOD_ADD_DB*: Object
+    f_METHOD_ADD_DATABASES*: Object
+    f_METHOD_ADD_TABLES*: Object
+    f_UNABLE_TO_CREATE_USER*: Object
+    f_UNABLE_TO_CREATE_DATABASE*: Object
+    f_UNABLE_TO_CREATE_TABLES*: Object
+    f_ADD_TABLES_RESULTS_LABEL*: Object
+  END
+VAR
+  AbDatabaseManagement__sinit: BOOLEAN
+PROCEDURE AbDatabaseManagement__clinit*();
+BEGIN
+    IF AbDatabaseManagement__sinit THEN RETURN END
+    AbDatabaseManagement__sinit := TRUE
+    AbSqlBean__clinit()
+END AbDatabaseManagement__clinit;
+PROCEDURE AbDatabaseManagement__initFields*(this: AbDatabaseManagement);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+    this.f_sqlCommandLog := StringMaker__new_0__h()
+    this.f_GRANT_ALL := jr_str("GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, DROP, INDEX, ALTER ON ")
+    this.f_DOT_STAR := jr_str(".*")
+    this.f_TO := jr_str(" TO ")
+    this.f_AT_LOCALHOST := jr_str("@localhost")
+    this.f_IDENTIFIED_BY := jr_str(" IDENTIFIED BY '")
+    this.f_WITH_GRANT_OPTION := jr_str("' WITH GRANT OPTION")
+    this.f_FAILED := jr_str("Failed")
+    this.f_GET_HOST_NAME := jr_str("getHostName()")
+    this.f_METHOD_ADD_USER := jr_str("addUser()")
+    this.f_METHOD_ADD_USERS := jr_str("addUsers()")
+    this.f_METHOD_ADD_DB := jr_str("addDb()")
+    this.f_METHOD_ADD_DATABASES := jr_str("addDatabases()")
+    this.f_METHOD_ADD_TABLES := jr_str("addTables()")
+    this.f_UNABLE_TO_CREATE_USER := jr_str("Unable to Create User: ")
+    this.f_UNABLE_TO_CREATE_DATABASE := jr_str("Unable to Create Database: ")
+    this.f_UNABLE_TO_CREATE_TABLES := jr_str("Unable to Create Tables")
+    this.f_ADD_TABLES_RESULTS_LABEL := jr_str("Add Table Results: ")
+END AbDatabaseManagement__initFields;
+PROCEDURE AbDatabaseManagement__init_1__pO*(this: AbDatabaseManagement; l_databaseConnectionInfoInterface: Object);
+BEGIN
+        AbSqlBean__init_1__hO(this, jcast_DbConnectionInfo(l_databaseConnectionInfoInterface))
+        AbDatabaseManagement__initFields(this)
+END AbDatabaseManagement__init_1__pO;
+PROCEDURE AbDatabaseManagement__new_1__pO*(l_databaseConnectionInfoInterface: Object): Object;
+  VAR this: AbDatabaseManagement
+BEGIN
+    AbDatabaseManagement__clinit()
+    NEW(this)
+    AbDatabaseManagement__init_1__pO(this, l_databaseConnectionInfoInterface)
+    RETURN this
+END AbDatabaseManagement__new_1__pO;
+PROCEDURE AbDatabaseManagement__init_1__pO*(this: AbDatabaseManagement; l_connectionInfo: Object);
+BEGIN
+        AbSqlBean__init_1__hO(this, l_connectionInfo)
+        AbDatabaseManagement__initFields(this)
+END AbDatabaseManagement__init_1__pO;
+PROCEDURE AbDatabaseManagement__new_1__pO*(l_connectionInfo: Object): Object;
+  VAR this: AbDatabaseManagement
+BEGIN
+    AbDatabaseManagement__clinit()
+    NEW(this)
+    AbDatabaseManagement__init_1__pO(this, l_connectionInfo)
+    RETURN this
+END AbDatabaseManagement__new_1__pO;
+PROCEDURE (this: AbDatabaseManagement) m_getHostName_0__p_rT*(): Object;
+  VAR
+    l_addr: Object
+    l_e: Object
+    jres_N71726: JAny
+    jexc_N71726: Object
+    jtbrk_N71726: BOOLEAN
+    jtcont_N71726: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N71726();
+  BEGIN
+            l_addr := InetAddress__s_getLocalHost_0__h()
+            jretv := jm_getHostName_0__h__cInetAddress(l_addr); jret := TRUE; RETURN
+  END jtry_N71726;
+BEGIN
+        jtbrk_N71726 := FALSE; jtcont_N71726 := FALSE
+        PCALL(jres_N71726, jtry_N71726)
+        IF jres_N71726 # NIL THEN
+            jexc_N71726 := jr_excObj(jres_N71726)
+            IF jisa_Exception(jexc_N71726) THEN
+                l_e := jexc_N71726
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, this.f_FAILED, this, AbDatabaseManagement__uget_GET_HOST_NAME(this), l_e)
+            RETURN NIL
+            ELSE
+                RAISE(jres_N71726)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_getHostName_0__p_rT;
+PROCEDURE (this: AbDatabaseManagement) m_addDbUser_4__pTTTT_rZ*(l_hostName: Object; l_db: Object; l_userName: Object; l_password: Object): BOOLEAN;
+  VAR
+    l_stringBuffer: Object
+    l_sqlStatement: Object
+BEGIN
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_GRANT_ALL)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, l_db)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_DOT_STAR)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_TO)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, l_userName)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, l_hostName)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_IDENTIFIED_BY)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, l_password)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_WITH_GRANT_OPTION)
+        l_sqlStatement := jm_toString_0__h__cStringMaker(l_stringBuffer)
+        jm_append_1__hT__cStringMaker(this.f_sqlCommandLog, l_sqlStatement)
+        jm_append_1__hT__cStringMaker(this.f_sqlCommandLog, jgetf_NEW_LINE__cCommonSeps(this.f_commonSeps))
+        AbDatabaseManagement__super_executeSQLStatement_1__hT(this, l_sqlStatement)
+        RETURN TRUE
+    RETURN FALSE
+END m_addDbUser_4__pTTTT_rZ;
+PROCEDURE (this: AbDatabaseManagement) m_addDbUser_3__pTTT_rZ*(l_db: Object; l_userName: Object; l_password: Object): BOOLEAN;
+  VAR
+    l_hostName: Object
+    l_e: Object
+    jres_N72528: JAny
+    jexc_N72528: Object
+    jtbrk_N72528: BOOLEAN
+    jtcont_N72528: BOOLEAN
+    jret: BOOLEAN
+    jretv: BOOLEAN
+  PROCEDURE jtry_N72528();
+  BEGIN
+            AbDatabaseManagement__u_addDbUser_4__hTTTT(this, this.f_AT_LOCALHOST, l_db, l_userName, l_password)
+            l_hostName := AbDatabaseManagement__u_getHostName_0__h(this)
+            IF (l_hostName # NIL) THEN
+                AbDatabaseManagement__u_addDbUser_4__hTTTT(this, l_hostName, l_db, l_userName, l_password)
+            END
+            jretv := TRUE; jret := TRUE; RETURN
+  END jtry_N72528;
+BEGIN
+        jtbrk_N72528 := FALSE; jtcont_N72528 := FALSE
+        PCALL(jres_N72528, jtry_N72528)
+        IF jres_N72528 # NIL THEN
+            jexc_N72528 := jr_excObj(jres_N72528)
+            IF jisa_Exception(jexc_N72528) THEN
+                l_e := jexc_N72528
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_concat(this.f_UNABLE_TO_CREATE_USER, l_userName), this, this.f_METHOD_ADD_USER, l_e)
+            RETURN FALSE
+            ELSE
+                RAISE(jres_N72528)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN FALSE
+END m_addDbUser_3__pTTT_rZ;
+PROCEDURE (this: AbDatabaseManagement) m_addDb_1__pT_rO*(l_db: Object): Object;
+  VAR
+    l_sqlStatement: Object
+    l_e: Object
+    jres_N72906: JAny
+    jexc_N72906: Object
+    jtbrk_N72906: BOOLEAN
+    jtcont_N72906: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N72906();
+  BEGIN
+            l_sqlStatement := jr_concat(jgetf_CREATE_DATABASE__cSqlStrings(this.f_sqlStrings), l_db)
+            jm_append_1__hT__cStringMaker(this.f_sqlCommandLog, l_sqlStatement)
+            jm_append_1__hT__cStringMaker(this.f_sqlCommandLog, jgetf_NEW_LINE__cCommonSeps(this.f_commonSeps))
+            AbDatabaseManagement__super_executeSQLStatement_1__hT(this, l_sqlStatement)
+            jretv := TRUE; jret := TRUE; RETURN
+  END jtry_N72906;
+BEGIN
+        jtbrk_N72906 := FALSE; jtcont_N72906 := FALSE
+        PCALL(jres_N72906, jtry_N72906)
+        IF jres_N72906 # NIL THEN
+            jexc_N72906 := jr_excObj(jres_N72906)
+            IF jisa_Exception(jexc_N72906) THEN
+                l_e := jexc_N72906
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_concat(this.f_UNABLE_TO_CREATE_DATABASE, l_db), this, this.f_METHOD_ADD_DB, l_e)
+            RETURN FALSE
+            ELSE
+                RAISE(jres_N72906)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_addDb_1__pT_rO;
 

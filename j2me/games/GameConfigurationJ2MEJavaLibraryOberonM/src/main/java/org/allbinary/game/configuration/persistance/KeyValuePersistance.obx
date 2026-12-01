@@ -1,194 +1,185 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.configuration.persistance*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.configuration.persistance
-unit KeyValuePersistance;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, TsUtil, AbeClientInformationInterface, ABHashtable, BasicPersitance;
-
-type
-  {AB:TYPES}
-  TKeyValuePersistance = class(TBasicPersitance)
-  public
-    tsUtil: TTsUtil;
-    procedure InitFields;
-        constructor Create(recordId: string);
-        procedure loadAll(abeClientInformation: IAbeClientInformationInterface); virtual;
-        procedure loadAllSize(abeClientInformation: IAbeClientInformationInterface; size: Integer); virtual;
-        procedure save(abeClientInformation: IAbeClientInformationInterface; hashtable: TABHashtable<TObject, TObject>); virtual;
-        function get(index: Integer): TABHashtable<TObject, TObject>; virtual;
-  end;
-
-implementation
-uses
-  NullRecordStore, NullRecordFilter, NullRecordComparator, RecordEnumeration, RecordStore, PreLogUtil, SmallIntegerSingletonFactory, StringMaker, StringUtil, CommonSeps, HashtableUtil;
-
-
-{AB:CODE}
-
-procedure TKeyValuePersistance.InitFields;
-begin
-  Self.tsUtil := TTsUtil.getInstance();
-end;
-    
-
-constructor TKeyValuePersistance.Create(recordId: string);
-begin
-        inherited Create(recordId);
-        InitFields;
-end;
-    
-
-// throws Exception
-procedure TKeyValuePersistance.loadAll(abeClientInformation: IAbeClientInformationInterface);
-begin
-        Self.loadAllSize(abeClientInformation, 1);
-end;
-    
-
-// throws Exception
-procedure TKeyValuePersistance.loadAllSize(abeClientInformation: IAbeClientInformationInterface; size: Integer);
-var
-  recordStore_: TRecordStore;
-  recordEnum: IRecordEnumeration;
-  hashtable: TABHashtable<string, string>;
-  name: string;
-  value: string;
-  smallIntegerSingletonFactory_: TSmallIntegerSingletonFactory;
-  stringBuffer: TStringMaker;
-  recordAsBytes: TArray<ShortInt>;
-  byteArrayInputStream_: TByteArrayInputStream;
-  inputStream: TDataInputStream;
-  id: Integer;
-  index: Integer;
-begin
-        recordStore_ := TNullRecordStore.NULL_RECORD_STORE;
-        try
-        try
-            recordStore_ := TRecordStore.openRecordStore(Self.getRecordId(abeClientInformation), True);
-            recordEnum := recordStore_.enumerateRecords(TNullRecordFilter.NULL_RECORD_FILTER, TNullRecordComparator.NULL_RECORD_COMPARATOR, True);
+(*jclass KeyValuePersistance extends BasicPersitance*)
+TYPE
+  KeyValuePersistance* = POINTER TO RECORD (BasicPersitance)
+    f_tsUtil*: Object
+  END
+VAR
+  KeyValuePersistance__sinit: BOOLEAN
+PROCEDURE KeyValuePersistance__clinit*();
+BEGIN
+    IF KeyValuePersistance__sinit THEN RETURN END
+    KeyValuePersistance__sinit := TRUE
+    BasicPersitance__clinit()
+END KeyValuePersistance__clinit;
+PROCEDURE KeyValuePersistance__initFields*(this: KeyValuePersistance);
+BEGIN
+    this.f_tsUtil := TsUtil__s_getInstance_0__h()
+END KeyValuePersistance__initFields;
+PROCEDURE KeyValuePersistance__init_1__pT*(this: KeyValuePersistance; l_recordId: Object);
+BEGIN
+        BasicPersitance__init_1__hT(this, l_recordId)
+        KeyValuePersistance__initFields(this)
+END KeyValuePersistance__init_1__pT;
+PROCEDURE KeyValuePersistance__new_1__pT*(l_recordId: Object): Object;
+  VAR this: KeyValuePersistance
+BEGIN
+    KeyValuePersistance__clinit()
+    NEW(this)
+    KeyValuePersistance__init_1__pT(this, l_recordId)
+    RETURN this
+END KeyValuePersistance__new_1__pT;
+PROCEDURE (this: KeyValuePersistance) m_loadAll_1__pO_rV*(l_abeClientInformation: Object);
+BEGIN
+        KeyValuePersistance__u_loadAllSize_2__hOI(this, l_abeClientInformation, 1)
+END m_loadAll_1__pO_rV;
+PROCEDURE (this: KeyValuePersistance) m_loadAllSize_2__pOI_rV*(l_abeClientInformation: Object; l_size: INT32);
+  VAR
+    l_recordStore: Object
+    l_recordEnum: Object
+    l_hashtable: Object
+    l_name: Object
+    l_value: Object
+    l_smallIntegerSingletonFactory: Object
+    l_stringBuffer: Object
+    l_recordAsBytes: JIntArray
+    l_byteArrayInputStream: Object
+    l_inputStream: Object
+    l_id: INT32
+    l_index: INT32
+    l_e: Object
+    jres_N72306: JAny
+    jexc_N72306: Object
+    jtbrk_N72306: BOOLEAN
+    jtcont_N72306: BOOLEAN
+  PROCEDURE jtry_N72306();
+  BEGIN
+            l_recordStore := RecordStore__s_openRecordStore_2__hTZ(KeyValuePersistance__u_getRecordId_1__hO(this, l_abeClientInformation), TRUE)
+            l_recordEnum := jm_enumerateRecords_3__hOOZ__cRecordStore(l_recordStore, NullRecordFilter__sget_NULL_RECORD_FILTER(), NullRecordComparator__sget_NULL_RECORD_COMPARATOR(), TRUE)
             
             
             
-            smallIntegerSingletonFactory_ := TSmallIntegerSingletonFactory.getInstance();
-            stringBuffer := TStringMaker.Create();
+            l_smallIntegerSingletonFactory := SmallIntegerSingletonFactory__s_getInstance_0__h()
+            l_stringBuffer := StringMaker__new_0__h()
             
             
             
-            while recordEnum.hasNextElement() do begin
-                id := recordEnum.nextRecordId();
-                stringBuffer.delete_(0, stringBuffer.length());
-                Self.logUtil.putF(stringBuffer.append(Self.persistanceStrings.LOADING_ID).appendint(id).toString(), TJava.Box(Self), Self.persistanceStrings.LOAD_ALL);
-                recordAsBytes := Self.tsUtil.getRecord(TJava.Box(recordStore_), id);
-                if (recordAsBytes) <> (nil) then begin
-                    byteArrayInputStream_ := TByteArrayInputStream.Create(recordAsBytes);
-                    inputStream := TDataInputStream.Create(byteArrayInputStream_);
-                    hashtable := TABHashtable<string, string>.Create();
-                    for index := 0 to size - 1 do begin
-                        name := inputStream.readUTF();
-                        inputStream.readUTF();
-                        value := inputStream.readUTF();
-                        hashtable.put(name, value);
-                    end;
-                    Self.valueList.add(TJava.Box(hashtable));
-                    Self.idList.add(TJava.Box(smallIntegerSingletonFactory_.getAt(id)));
-                end;
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            raise e;
-            end;
-        end;
-        finally
-            if (recordStore_) <> (nil) then begin
-                TPreLogUtil.put(Self.persistanceStrings.CLOSING_RECORDSTORE, TJava.Box(Self), Self.persistanceStrings.LOAD_ALL);
-                recordStore_.closeRecordStore();
-            end;
-        end;
-end;
-    
-
-// throws Exception
-procedure TKeyValuePersistance.save(abeClientInformation: IAbeClientInformationInterface; hashtable: TABHashtable<TObject, TObject>);
-var
-  recordStore_: TRecordStore;
-  byteArrayOutputStream: TByteArrayOutputStream;
-  outputStream: TDataOutputStream;
-  value: string;
-  commonSeps_: TCommonSeps;
-  objectArray: TArray<TObject>;
-  anyType: TObject;
-  size: Integer;
-  index: Integer;
-  tsUtil_: TTsUtil;
-  savedGameBytes: TArray<ShortInt>;
-begin
-        recordStore_ := TNullRecordStore.NULL_RECORD_STORE;
-        try
-        try
-            Self.logUtil.putF(TStringMaker.Create().append(Self.persistanceStrings.SAVING).append(TStringUtil.getInstance().toString(hashtable)).toString(), TJava.Box(Self), Self.commonStrings.SAVE);
-            recordStore_ := TRecordStore.openRecordStore(Self.getRecordId(abeClientInformation), True);
-            byteArrayOutputStream := TByteArrayOutputStream.Create;
-            outputStream := TDataOutputStream.Create(byteArrayOutputStream);
+            WHILE jm_hasNextElement_0__h__cRecordEnumeration(l_recordEnum) DO
+                l_id := jm_nextRecordId_0__h__cRecordEnumeration(l_recordEnum)
+                jm_delete_2__hII__cStringMaker(l_stringBuffer, 0, jm_length_0__h__cStringMaker(l_stringBuffer))
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_LOADING_ID__cPersistanceStrings(this.f_persistanceStrings)), l_id)), this, jgetf_LOAD_ALL__cPersistanceStrings(this.f_persistanceStrings))
+                l_recordAsBytes := jm_getRecord_2__hOI__cTsUtil(this.f_tsUtil, l_recordStore, l_id)
+                IF (l_recordAsBytes # NIL) THEN
+                    l_byteArrayInputStream := ByteArrayInputStream__new_1__hAB(l_recordAsBytes)
+                    l_inputStream := DataInputStream__new_1__hO(l_byteArrayInputStream)
+                    l_hashtable := ABHashtable__new_0__h()
+                    l_index := 0
+                    WHILE (l_index < l_size) DO
+                        l_name := jm_readUTF_0__h__cDataInputStream(l_inputStream)
+                        jm_readUTF_0__h__cDataInputStream(l_inputStream)
+                        l_value := jm_readUTF_0__h__cDataInputStream(l_inputStream)
+                        jm_put_2__hTT__cABHashtable(l_hashtable, l_name, l_value)
+                        l_index := l_index + 1
+                    END
+                    jm_add_1__hO__cBasicArrayList(this.f_valueList, l_hashtable)
+                    jm_add_1__hO__cBasicArrayList(this.f_idList, jm_getAt_1__hI__cSmallIntegerSingletonFactory(l_smallIntegerSingletonFactory, l_id))
+                END
+            END
+  END jtry_N72306;
+BEGIN
+        l_recordStore := NullRecordStore__sget_NULL_RECORD_STORE()
+        jtbrk_N72306 := FALSE; jtcont_N72306 := FALSE
+        PCALL(jres_N72306, jtry_N72306)
+        IF jres_N72306 # NIL THEN
+            jexc_N72306 := jr_excObj(jres_N72306)
+            IF jisa_Exception(jexc_N72306) THEN
+                l_e := jexc_N72306
+            jr_throw(l_e)
+            ELSE
+            IF (l_recordStore # NIL) THEN
+                PreLogUtil__s_put_3__hTOT(jgetf_CLOSING_RECORDSTORE__cPersistanceStrings(this.f_persistanceStrings), this, jgetf_LOAD_ALL__cPersistanceStrings(this.f_persistanceStrings))
+                jm_closeRecordStore_0__h__cRecordStore(l_recordStore)
+            END
+                RAISE(jres_N72306)
+            END
+        END
+            IF (l_recordStore # NIL) THEN
+                PreLogUtil__s_put_3__hTOT(jgetf_CLOSING_RECORDSTORE__cPersistanceStrings(this.f_persistanceStrings), this, jgetf_LOAD_ALL__cPersistanceStrings(this.f_persistanceStrings))
+                jm_closeRecordStore_0__h__cRecordStore(l_recordStore)
+            END
+END m_loadAllSize_2__pOI_rV;
+PROCEDURE (this: KeyValuePersistance) m_save_2__pOO_rV*(l_abeClientInformation: Object; l_hashtable: Object);
+  VAR
+    l_recordStore: Object
+    l_byteArrayOutputStream: Object
+    l_outputStream: Object
+    l_value: Object
+    l_commonSeps: Object
+    l_objectArray: JObjArray
+    l_anyType: Object
+    l_size: INT32
+    l_index: INT32
+    l_tsUtil: Object
+    l_savedGameBytes: JIntArray
+    l_e: Object
+    jres_N73751: JAny
+    jexc_N73751: Object
+    jtbrk_N73751: BOOLEAN
+    jtcont_N73751: BOOLEAN
+  PROCEDURE jtry_N73751();
+  BEGIN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jgetf_SAVING__cPersistanceStrings(this.f_persistanceStrings)), jm_toString_1__hO__cStringUtil(StringUtil__s_getInstance_0__h(), l_hashtable))), this, jgetf_SAVE__cCommonStrings(this.f_commonStrings))
+            l_recordStore := RecordStore__s_openRecordStore_2__hTZ(KeyValuePersistance__u_getRecordId_1__hO(this, l_abeClientInformation), TRUE)
+            l_byteArrayOutputStream := ByteArrayOutputStream__new_0__h()
+            l_outputStream := DataOutputStream__new_1__hO(l_byteArrayOutputStream)
             
-            commonSeps_ := TCommonSeps.getInstance();
-            objectArray := THashtableUtil.getInstance().getKeysAsArray(hashtable);
+            l_commonSeps := CommonSeps__s_getInstance_0__h()
+            l_objectArray := jm_getKeysAsArray_1__hO__cHashtableUtil(HashtableUtil__s_getInstance_0__h(), l_hashtable)
             
-            size := System.Length(objectArray);
-            for index := 0 to size - 1 do begin
-                outputStream.writeUTF(TJava.UnboxString(TJava.ToObject(objectArray[index])));
-                outputStream.writeUTF(commonSeps_.EQUALS);
-                anyType := TJava.Box(TJava.Box(objectArray[index]));
-                value := TJava.UnboxString(TJava.ToObject(hashtable.get(TJava.Box(anyType))));
-                outputStream.writeUTF(value);
-            end;
-            tsUtil_ := TTsUtil.getInstance();
-            savedGameBytes := tsUtil_.getByteArray(byteArrayOutputStream.toString());
-            recordStore_.addRecord(savedGameBytes, 0, System.Length(savedGameBytes));
-        except
-            on e: SysUtils.Exception do begin
-            raise e;
-            end;
-        end;
-        finally
-            if (recordStore_) <> (nil) then begin
-                TPreLogUtil.put(Self.persistanceStrings.CLOSING_RECORDSTORE, TJava.Box(Self), Self.commonStrings.SAVE);
-                recordStore_.closeRecordStore();
-            end;
-        end;
-end;
-    
-
-function TKeyValuePersistance.get(index: Integer): TABHashtable<TObject, TObject>;
-var
-  hashtable: TABHashtable<TObject, TObject>;
-begin
-        hashtable := TABHashtable<TObject, TObject>(TJava.ToObject(Self.valueList.objectArray[index]));
-        Exit(hashtable);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+            l_size := jr_alen(l_objectArray)
+            l_index := 0
+            WHILE (l_index < l_size) DO
+                jm_writeUTF_1__hT__cDataOutputStream(l_outputStream, jcast_String(l_objectArray.a[l_index]))
+                jm_writeUTF_1__hT__cDataOutputStream(l_outputStream, jgetf_EQUALS__cCommonSeps(l_commonSeps))
+                l_anyType := l_objectArray.a[l_index]
+                l_value := jcast_String(jm_get_1__hO__cABHashtable(l_hashtable, l_anyType))
+                jm_writeUTF_1__hT__cDataOutputStream(l_outputStream, l_value)
+                l_index := l_index + 1
+            END
+            l_tsUtil := TsUtil__s_getInstance_0__h()
+            l_savedGameBytes := jm_getByteArray_1__hT__cTsUtil(l_tsUtil, jm_toString_0__h__cByteArrayOutputStream(l_byteArrayOutputStream))
+            jm_addRecord_3__hABII__cRecordStore(l_recordStore, l_savedGameBytes, 0, jr_alen(l_savedGameBytes))
+  END jtry_N73751;
+BEGIN
+        l_recordStore := NullRecordStore__sget_NULL_RECORD_STORE()
+        jtbrk_N73751 := FALSE; jtcont_N73751 := FALSE
+        PCALL(jres_N73751, jtry_N73751)
+        IF jres_N73751 # NIL THEN
+            jexc_N73751 := jr_excObj(jres_N73751)
+            IF jisa_Exception(jexc_N73751) THEN
+                l_e := jexc_N73751
+            jr_throw(l_e)
+            ELSE
+            IF (l_recordStore # NIL) THEN
+                PreLogUtil__s_put_3__hTOT(jgetf_CLOSING_RECORDSTORE__cPersistanceStrings(this.f_persistanceStrings), this, jgetf_SAVE__cCommonStrings(this.f_commonStrings))
+                jm_closeRecordStore_0__h__cRecordStore(l_recordStore)
+            END
+                RAISE(jres_N73751)
+            END
+        END
+            IF (l_recordStore # NIL) THEN
+                PreLogUtil__s_put_3__hTOT(jgetf_CLOSING_RECORDSTORE__cPersistanceStrings(this.f_persistanceStrings), this, jgetf_SAVE__cCommonStrings(this.f_commonStrings))
+                jm_closeRecordStore_0__h__cRecordStore(l_recordStore)
+            END
+END m_save_2__pOO_rV;
+PROCEDURE (this: KeyValuePersistance) m_get_1__pI_rO*(l_index: INT32): Object;
+  VAR
+    l_hashtable: Object
+BEGIN
+        l_hashtable := jcast_ABHashtable(jr_elemObjArray(jgetf_objectArray__cBasicArrayList(this.f_valueList), l_index))
+        RETURN l_hashtable
+    RETURN NIL
+END m_get_1__pI_rO;
 

@@ -1,126 +1,108 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.displayable.canvas*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.displayable.canvas
-unit CheatGameInputProcessor;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, GameKeyFactory, PlayerGameInput, SpecialGameInputInterface, AllBinaryGameCanvas;
-
-type
-  {AB:TYPES}
-  TCheatGameInputProcessor = class(TPlayerGameInput)
-  public
-    PROCESS_GAME: string;
-    gameCanvas: TAllBinaryGameCanvas;
-    gameKeyFactory: TGameKeyFactory;
-    class var inputProcessor: ISpecialGameInputInterface;
-    procedure InitFields;
-        constructor Create(gameCanvas: TAllBinaryGameCanvas);
-        procedure update; override;
-  end;
-
-implementation
-uses
-  GameKeyEvent, GameKeyEventUtil, AllBinaryGameLayerManager, SpecialGameInputFactory, StringMaker, BasicArrayList, BasicArrayListD;
-
-
-{AB:CODE}
-
-procedure TCheatGameInputProcessor.InitFields;
-begin
-  Self.PROCESS_GAME := 'processGame';
-  
-  Self.gameKeyFactory := TGameKeyFactory.getInstance();
-end;
-    
-
-constructor TCheatGameInputProcessor.Create(gameCanvas: TAllBinaryGameCanvas);
-begin
-        inherited Create(TBasicArrayListD.Create(), TBasicArrayListD.Create(), -1);
-        InitFields;
-        Self.gameCanvas := gameCanvas;
-end;
-    
-
-procedure TCheatGameInputProcessor.update;
-var
-  gameLayerManager: TAllBinaryGameLayerManager;
-  list: TBasicArrayList;
-  size: Integer;
-  anyType: TObject;
-  key: Integer;
-  index: Integer;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        try
-            gameLayerManager := Self.gameCanvas.getLayerManager();
-            list := Self.getGameKeyEventList();
-            size := list.size();
-            for index := 0 to size - 1 do begin
-                anyType := TJava.Box(list.objectArray[index]);
-                key := TGameKeyEventUtil.getKey(TJava.Box(anyType));
-                if (key) = (Self.gameKeyFactory.LEVEL_DOWN.getId()) then begin
-                    TCheatGameInputProcessor.inputProcessor.strafeLeft();
-                    Break;
-                end else if (key) = (Self.gameKeyFactory.LEVEL_UP.getId()) then begin
-                    TCheatGameInputProcessor.inputProcessor.strafeRight();
-                    Break;
-                end;
-                if (key) = (Self.gameKeyFactory.LEFT.getId()) then begin
-                    TCheatGameInputProcessor.inputProcessor.left();
-                    Break;
-                end else if (key) = (Self.gameKeyFactory.RIGHT.getId()) then begin
-                    TCheatGameInputProcessor.inputProcessor.right();
-                    Break;
-                end else if (key) = (Self.gameKeyFactory.UP.getId()) then begin
-                    TCheatGameInputProcessor.inputProcessor.up();
-                    Break;
-                end else if (key) = (Self.gameKeyFactory.DOWN.getId()) then begin
-                    TCheatGameInputProcessor.inputProcessor.down();
-                    Break;
-                end else if (key) = (Self.gameKeyFactory.KEY_NUM1.getId()) then begin
-                    TCheatGameInputProcessor.inputProcessor.special1(gameLayerManager, TGameKeyEvent.NONE);
-                    Break;
-                end else if (key) = (Self.gameKeyFactory.KEY_NUM3.getId()) then begin
-                    TCheatGameInputProcessor.inputProcessor.special2(gameLayerManager, TGameKeyEvent.NONE);
-                    Break;
-                end;
-            end;
-            list.clear();
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.UPDATE, TJava.Box(e));
-            end;
-        end;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TCheatGameInputProcessor.inputProcessor := TSpecialGameInputFactory.NO_SPECIAL_GAME_INPUT;
-  {AB:END}
-
-end.
+(*jclass CheatGameInputProcessor extends PlayerGameInput*)
+TYPE
+  CheatGameInputProcessor* = POINTER TO RECORD (PlayerGameInput)
+    f_PROCESS_GAME*: Object
+    f_gameCanvas*: Object
+    f_gameKeyFactory*: Object
+  END
+VAR
+  CheatGameInputProcessor__sinit: BOOLEAN
+  CheatGameInputProcessor__sv_inputProcessor*: Object
+PROCEDURE CheatGameInputProcessor__sget_inputProcessor*(): Object; BEGIN CheatGameInputProcessor__clinit(); RETURN CheatGameInputProcessor__sv_inputProcessor END CheatGameInputProcessor__sget_inputProcessor;
+PROCEDURE CheatGameInputProcessor__sset_inputProcessor*(v: Object): Object; BEGIN CheatGameInputProcessor__clinit(); CheatGameInputProcessor__sv_inputProcessor := v; RETURN v END CheatGameInputProcessor__sset_inputProcessor;
+PROCEDURE CheatGameInputProcessor__clinit*();
+BEGIN
+    IF CheatGameInputProcessor__sinit THEN RETURN END
+    CheatGameInputProcessor__sinit := TRUE
+    PlayerGameInput__clinit()
+    CheatGameInputProcessor__sv_inputProcessor := SpecialGameInputFactory__sget_NO_SPECIAL_GAME_INPUT()
+END CheatGameInputProcessor__clinit;
+PROCEDURE CheatGameInputProcessor__initFields*(this: CheatGameInputProcessor);
+BEGIN
+    this.f_PROCESS_GAME := jr_str("processGame")
+    this.f_gameKeyFactory := GameKeyFactory__s_getInstance_0__h()
+END CheatGameInputProcessor__initFields;
+PROCEDURE CheatGameInputProcessor__init_1__pO*(this: CheatGameInputProcessor; l_gameCanvas: Object);
+BEGIN
+        PlayerGameInput__init_3__hOOI(this, BasicArrayListD__new_0__h(), BasicArrayListD__new_0__h(), (-1))
+        CheatGameInputProcessor__initFields(this)
+        this.f_gameCanvas := l_gameCanvas
+END CheatGameInputProcessor__init_1__pO;
+PROCEDURE CheatGameInputProcessor__new_1__pO*(l_gameCanvas: Object): Object;
+  VAR this: CheatGameInputProcessor
+BEGIN
+    CheatGameInputProcessor__clinit()
+    NEW(this)
+    CheatGameInputProcessor__init_1__pO(this, l_gameCanvas)
+    RETURN this
+END CheatGameInputProcessor__new_1__pO;
+PROCEDURE (this: CheatGameInputProcessor) m_update_0__p_rV*();
+  VAR
+    l_gameLayerManager: Object
+    l_list: Object
+    l_size: INT32
+    l_anyType: Object
+    l_key: INT32
+    l_index: INT32
+    l_e: Object
+    jres_N84488: JAny
+    jexc_N84488: Object
+    jtbrk_N84488: BOOLEAN
+    jtcont_N84488: BOOLEAN
+  PROCEDURE jtry_N84488();
+  BEGIN
+            l_gameLayerManager := jm_getLayerManager_0__h__cAllBinaryGameCanvas(this.f_gameCanvas)
+            l_list := CheatGameInputProcessor__u_getGameKeyEventList_0__h(this)
+            l_size := jm_size_0__h__cBasicArrayList(l_list)
+            l_index := 0
+            LOOP
+                IF ~((l_index < l_size)) THEN EXIT END
+                l_anyType := jr_elemObjArray(jgetf_objectArray__cBasicArrayList(l_list), l_index)
+                l_key := GameKeyEventUtil__s_getKey_1__hO(l_anyType)
+                IF (l_key = jm_getId_0__h__cGameKey(jgetf_LEVEL_DOWN__cGameKeyFactory(this.f_gameKeyFactory))) THEN
+                    jm_strafeLeft_0__h__cSpecialGameInputInterface(CheatGameInputProcessor__sget_inputProcessor())
+                    EXIT
+                ELSIF (l_key = jm_getId_0__h__cGameKey(jgetf_LEVEL_UP__cGameKeyFactory(this.f_gameKeyFactory))) THEN
+                    jm_strafeRight_0__h__cSpecialGameInputInterface(CheatGameInputProcessor__sget_inputProcessor())
+                    EXIT
+                END
+                IF (l_key = jm_getId_0__h__cGameKey(jgetf_LEFT__cGameKeyFactory(this.f_gameKeyFactory))) THEN
+                    jm_left_0__h__cSpecialGameInputInterface(CheatGameInputProcessor__sget_inputProcessor())
+                    EXIT
+                ELSIF (l_key = jm_getId_0__h__cGameKey(jgetf_RIGHT__cGameKeyFactory(this.f_gameKeyFactory))) THEN
+                    jm_right_0__h__cSpecialGameInputInterface(CheatGameInputProcessor__sget_inputProcessor())
+                    EXIT
+                ELSIF (l_key = jm_getId_0__h__cGameKey(jgetf_UP__cGameKeyFactory(this.f_gameKeyFactory))) THEN
+                    jm_up_0__h__cSpecialGameInputInterface(CheatGameInputProcessor__sget_inputProcessor())
+                    EXIT
+                ELSIF (l_key = jm_getId_0__h__cGameKey(jgetf_DOWN__cGameKeyFactory(this.f_gameKeyFactory))) THEN
+                    jm_down_0__h__cSpecialGameInputInterface(CheatGameInputProcessor__sget_inputProcessor())
+                    EXIT
+                ELSIF (l_key = jm_getId_0__h__cGameKey(jgetf_KEY_NUM1__cGameKeyFactory(this.f_gameKeyFactory))) THEN
+                    jm_special1_2__hOO__cSpecialGameInputInterface(CheatGameInputProcessor__sget_inputProcessor(), l_gameLayerManager, GameKeyEvent__sget_NONE())
+                    EXIT
+                ELSIF (l_key = jm_getId_0__h__cGameKey(jgetf_KEY_NUM3__cGameKeyFactory(this.f_gameKeyFactory))) THEN
+                    jm_special2_2__hOO__cSpecialGameInputInterface(CheatGameInputProcessor__sget_inputProcessor(), l_gameLayerManager, GameKeyEvent__sget_NONE())
+                    EXIT
+                END
+                l_index := l_index + 1
+            END
+            jm_clear_0__h__cBasicArrayList(l_list)
+  END jtry_N84488;
+BEGIN
+        jtbrk_N84488 := FALSE; jtcont_N84488 := FALSE
+        PCALL(jres_N84488, jtry_N84488)
+        IF jres_N84488 # NIL THEN
+            jexc_N84488 := jr_excObj(jres_N84488)
+            IF jisa_Exception(jexc_N84488) THEN
+                l_e := jexc_N84488
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_UPDATE__cCommonStrings(this.f_commonStrings), l_e)
+            ELSE
+                RAISE(jres_N84488)
+            END
+        END
+END m_update_0__p_rV;
 

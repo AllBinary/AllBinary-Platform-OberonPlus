@@ -1,251 +1,198 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.business.category.properties*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.business.category.properties
-unit CategoryProperties;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, CategoryHierarchyInterface, LogUtil, AbPath, BasicArrayList, Document, Node, CategoryPropertiesInterface;
-
-type
-  {AB:TYPES}
-  TCategoryProperties = class(TInterfacedObject, ICategoryPropertiesInterface)
-  public
-    logUtil: TLogUtil;
-    category: string;
-    class var MAXDEPTH: Integer;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(name: string); overload;
-        constructor Create(node_: TNode); overload;
-        constructor Create(categoryPropertiesHashMap: TJavaHashMap<TObject, TObject>); overload;
-        function isRealRoot: Boolean; virtual;
-        function isRoot: Boolean; virtual;
-        function getKey: TObject; virtual;
-        function getValue: string; virtual;
-        function getPath(categoryHierarchyInterface_: ICategoryHierarchyInterface): TAbPath; virtual;
-        function getFileName: string; virtual;
-        function getWebAppPath: TAbPath; virtual;
-        procedure setValue(value: string); virtual;
-        function isValid: Boolean; virtual;
-        function toHashMap: TJavaHashMap<TObject, TObject>; virtual;
-        function toVector: TBasicArrayList; virtual;
-        function toValidationInfoDoc: TDocument; virtual;
-        function toValidationInfoNode(document_: TDocument): TNode; virtual;
-        function validationInfo: string; virtual;
-  end;
-
-implementation
-uses
-  CategoryData, CategoryInterface, CategoryUtil, StdUtil, AbSqlData, AbPathData, StringMaker, StringUtil, BasicArrayListD;
-
-
-{AB:CODE}
-
-procedure TCategoryProperties.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  
-end;
-
-function TCategoryProperties.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TCategoryProperties.Create(name: string);
-begin
-    inherited Create;
-    InitFields;
-        Self.category := name;
-end;
-    
-
-constructor TCategoryProperties.Create(node_: TNode);
-begin
-    inherited Create;
-    InitFields;
-        Self.category := TCategoryUtil.getNameFromNode(node_);
-end;
-    
-
-constructor TCategoryProperties.Create(categoryPropertiesHashMap: TJavaHashMap<TObject, TObject>);
-begin
-    inherited Create;
-    InitFields;
-        Self.category := TJava.NewString(TJava.UnboxString(TJava.ToObject(categoryPropertiesHashMap.get(TJava.Box(TCategoryData.getInstance().NAME)))));
-end;
-    
-
-function TCategoryProperties.isRealRoot: Boolean;
-begin
-        Exit(False);
-end;
-    
-
-function TCategoryProperties.isRoot: Boolean;
-begin
-        Exit(False);
-end;
-    
-
-function TCategoryProperties.getKey: TObject;
-begin
-        Exit(TJava.Box(TJava.Box(Self.getValue())));
-end;
-    
-
-function TCategoryProperties.getValue: string;
-begin
-        Exit(Self.category);
-end;
-    
-
-// throws Exception
-function TCategoryProperties.getPath(categoryHierarchyInterface_: ICategoryHierarchyInterface): TAbPath;
-var
-  abPathData_: TAbPathData;
-  pathStringBuffer: TStringMaker;
-  list: TBasicArrayList;
-  nextParentCategoryInterface: ICategoryInterface;
-  depthIndex: Integer;
-  size: Integer;
-  index: Integer;
-begin
-        abPathData_ := TAbPathData.getInstance();
-        pathStringBuffer := TStringMaker.Create();
-        list := TBasicArrayListD.Create();
-        nextParentCategoryInterface := categoryHierarchyInterface_.getParent();
-        if (Self) <> (nextParentCategoryInterface.getProperties()) then begin
-            depthIndex := 0;
-            while (nextParentCategoryInterface) <> (nil) do begin
-                if nextParentCategoryInterface.getProperties().isRealRoot() then begin
-                    Break;
-                end;
-                if nextParentCategoryInterface.getProperties().isRoot() then begin
-                    list.addAt(0, TJava.Box(nextParentCategoryInterface.getPath().toString()));
-                end else begin
-                    pathStringBuffer.delete_(0, pathStringBuffer.length());
-                    list.addAt(0, TJava.Box(pathStringBuffer.append(abPathData_.SEPARATOR).append(nextParentCategoryInterface.getProperties().getValue()).toString()));
-                end;
-                if TJava.ToObject(nextParentCategoryInterface) = TJava.ToObject(nextParentCategoryInterface.getHierarchy().getParent()) then begin
-                    Break;
-                end;
-                nextParentCategoryInterface := nextParentCategoryInterface.getHierarchy().getParent();
-                Inc(depthIndex);
-                if (depthIndex) > (TCategoryProperties.MAXDEPTH) then begin
-                    raise SysUtils.Exception.Create('Probably Major Error');
-                end;
-            end;
-        end;
-        pathStringBuffer.delete_(0, pathStringBuffer.length());
-        pathStringBuffer.append(abPathData_.SEPARATOR).append(Self.getValue());
-        size := list.size();
-        for index := 0 to size - 1 do begin
-            pathStringBuffer.append(TJava.UnboxString(TJava.ToObject(list.get(index))));
-        end;
-        pathStringBuffer.append(abPathData_.SEPARATOR);
-        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().CATEGORY) then begin
-            Self.logUtil.putF('path = ' + pathStringBuffer.toString(), TJava.Box(Self), 'getPath');
-        end;
-        Exit(TAbPath.Create(pathStringBuffer.toString(), TStringUtil.getInstance().EMPTY_STRING));
-end;
-    
-
-function TCategoryProperties.getFileName: string;
-begin
-        Exit(((Self.getValue()) + (TAbPathData.getInstance().EXTENSION_SEP)) + (TCategoryData.getInstance().UNCRYPTED_EXTENSION));
-end;
-    
-
-// throws Exception
-function TCategoryProperties.getWebAppPath: TAbPath;
-begin
-        raise SysUtils.Exception.Create('Not Root');
-end;
-    
-
-procedure TCategoryProperties.setValue(value: string);
-begin
-        Self.category := value;
-end;
-    
-
-function TCategoryProperties.isValid: Boolean;
-var
-  returnBoolean: Boolean;
-begin
-        returnBoolean := False;
-        if nil.isValidRequired(Self.category, 1, TAbSqlData.MAXSTRING) then begin
-            returnBoolean := True;
-        end;
-        Exit(returnBoolean);
-end;
-    
-
-function TCategoryProperties.toHashMap: TJavaHashMap<TObject, TObject>;
-var
-  categoryHashMap: TJavaHashMap<TObject, TObject>;
-begin
-        categoryHashMap := TStdUtil.getInstance().createHashMap();
-        categoryHashMap.put(TJava.Box(TCategoryData.getInstance().NAME), TJava.Box(Self.category));
-        Exit(categoryHashMap);
-end;
-    
-
-function TCategoryProperties.toVector: TBasicArrayList;
-var
-  categoryVector: TBasicArrayList;
-begin
-        categoryVector := TBasicArrayListD.Create();
-        categoryVector.add(TJava.Box(Self.category));
-        Exit(categoryVector);
-end;
-    
-
-// throws Exception
-function TCategoryProperties.toValidationInfoDoc: TDocument;
-begin
-        Exit(nil);
-end;
-    
-
-// throws Exception
-function TCategoryProperties.toValidationInfoNode(document_: TDocument): TNode;
-begin
-        Exit(nil);
-end;
-    
-
-// throws Exception
-function TCategoryProperties.validationInfo: string;
-begin
-        Exit(nil);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TCategoryProperties.MAXDEPTH := 100;
-  {AB:END}
-
-end.
+(*jclass CategoryProperties extends Object implements CategoryPropertiesInterface*)
+TYPE
+  CategoryProperties* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_category*: Object
+  END
+VAR
+  CategoryProperties__sinit: BOOLEAN
+  CategoryProperties__sv_MAXDEPTH*: INT32
+PROCEDURE CategoryProperties__sget_MAXDEPTH*(): INT32; BEGIN CategoryProperties__clinit(); RETURN CategoryProperties__sv_MAXDEPTH END CategoryProperties__sget_MAXDEPTH;
+PROCEDURE CategoryProperties__sset_MAXDEPTH*(v: INT32): INT32; BEGIN CategoryProperties__clinit(); CategoryProperties__sv_MAXDEPTH := v; RETURN v END CategoryProperties__sset_MAXDEPTH;
+PROCEDURE CategoryProperties__clinit*();
+BEGIN
+    IF CategoryProperties__sinit THEN RETURN END
+    CategoryProperties__sinit := TRUE
+    Object__clinit()
+    CategoryProperties__sv_MAXDEPTH := 100
+END CategoryProperties__clinit;
+PROCEDURE CategoryProperties__initFields*(this: CategoryProperties);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+END CategoryProperties__initFields;
+PROCEDURE CategoryProperties__init_1__pT*(this: CategoryProperties; l_name: Object);
+BEGIN
+    Object__init_0__h(this)
+    CategoryProperties__initFields(this)
+        this.f_category := l_name
+END CategoryProperties__init_1__pT;
+PROCEDURE CategoryProperties__new_1__pT*(l_name: Object): Object;
+  VAR this: CategoryProperties
+BEGIN
+    CategoryProperties__clinit()
+    NEW(this)
+    CategoryProperties__init_1__pT(this, l_name)
+    RETURN this
+END CategoryProperties__new_1__pT;
+PROCEDURE CategoryProperties__init_1__pO*(this: CategoryProperties; l_node: Object);
+BEGIN
+    Object__init_0__h(this)
+    CategoryProperties__initFields(this)
+        this.f_category := CategoryUtil__s_getNameFromNode_1__hO(l_node)
+END CategoryProperties__init_1__pO;
+PROCEDURE CategoryProperties__new_1__pO*(l_node: Object): Object;
+  VAR this: CategoryProperties
+BEGIN
+    CategoryProperties__clinit()
+    NEW(this)
+    CategoryProperties__init_1__pO(this, l_node)
+    RETURN this
+END CategoryProperties__new_1__pO;
+PROCEDURE CategoryProperties__init_1__pO*(this: CategoryProperties; l_categoryPropertiesHashMap: Object);
+BEGIN
+    Object__init_0__h(this)
+    CategoryProperties__initFields(this)
+        this.f_category := String__new_1__hT(jcast_String(jm_get_1__hT__cHashMap(l_categoryPropertiesHashMap, jgetf_NAME__cCategoryData(CategoryData__s_getInstance_0__h()))))
+END CategoryProperties__init_1__pO;
+PROCEDURE CategoryProperties__new_1__pO*(l_categoryPropertiesHashMap: Object): Object;
+  VAR this: CategoryProperties
+BEGIN
+    CategoryProperties__clinit()
+    NEW(this)
+    CategoryProperties__init_1__pO(this, l_categoryPropertiesHashMap)
+    RETURN this
+END CategoryProperties__new_1__pO;
+PROCEDURE (this: CategoryProperties) m_isRealRoot_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN FALSE
+    RETURN FALSE
+END m_isRealRoot_0__p_rZ;
+PROCEDURE (this: CategoryProperties) m_isRoot_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN FALSE
+    RETURN FALSE
+END m_isRoot_0__p_rZ;
+PROCEDURE (this: CategoryProperties) m_getKey_0__p_rO*(): Object;
+BEGIN
+        RETURN CategoryProperties__u_getValue_0__h(this)
+    RETURN NIL
+END m_getKey_0__p_rO;
+PROCEDURE (this: CategoryProperties) m_getValue_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_category
+    RETURN NIL
+END m_getValue_0__p_rT;
+PROCEDURE (this: CategoryProperties) m_getPath_1__pO_rO*(l_categoryHierarchyInterface: Object): Object;
+  VAR
+    l_abPathData: Object
+    l_pathStringBuffer: Object
+    l_list: Object
+    l_nextParentCategoryInterface: Object
+    l_depthIndex: INT32
+    l_size: INT32
+    l_index: INT32
+BEGIN
+        l_abPathData := AbPathData__s_getInstance_0__h()
+        l_pathStringBuffer := StringMaker__new_0__h()
+        l_list := BasicArrayListD__new_0__h()
+        l_nextParentCategoryInterface := jm_getParent_0__h__cCategoryHierarchyInterface(l_categoryHierarchyInterface)
+        IF (this # jm_getProperties_0__h__cCategoryInterface(l_nextParentCategoryInterface)) THEN
+            l_depthIndex := 0
+            LOOP
+                IF ~((l_nextParentCategoryInterface # NIL)) THEN EXIT END
+                IF jm_isRealRoot_0__h__cCategoryPropertiesInterface(jm_getProperties_0__h__cCategoryInterface(l_nextParentCategoryInterface)) THEN
+                    EXIT
+                END
+                IF jm_isRoot_0__h__cCategoryPropertiesInterface(jm_getProperties_0__h__cCategoryInterface(l_nextParentCategoryInterface)) THEN
+                    jm_addAt_2__hIT__cBasicArrayList(l_list, 0, jm_toString_0__h__cAbPath(jm_getPath_0__h__cCategoryInterface(l_nextParentCategoryInterface)))
+                ELSE
+                    jm_delete_2__hII__cStringMaker(l_pathStringBuffer, 0, jm_length_0__h__cStringMaker(l_pathStringBuffer))
+                    jm_addAt_2__hIT__cBasicArrayList(l_list, 0, jm_toString_0__h__cStringMaker(jm_append_1__hU__cStringMaker(jm_append_1__hT__cStringMaker(l_pathStringBuffer, jgetf_SEPARATOR__cAbPathData(l_abPathData)), jm_getValue_0__h__cCategoryPropertiesInterface(jm_getProperties_0__h__cCategoryInterface(l_nextParentCategoryInterface)))))
+                END
+                IF (l_nextParentCategoryInterface = jm_getParent_0__h__cCategoryHierarchyInterface(jm_getHierarchy_0__h__cCategoryInterface(l_nextParentCategoryInterface))) THEN
+                    EXIT
+                END
+                l_nextParentCategoryInterface := jm_getParent_0__h__cCategoryHierarchyInterface(jm_getHierarchy_0__h__cCategoryInterface(l_nextParentCategoryInterface))
+                l_depthIndex := l_depthIndex + 1
+                IF (l_depthIndex > CategoryProperties__sget_MAXDEPTH()) THEN
+                    jr_throw(Exception__new_1__hT(jr_str("Probably Major Error")))
+                END
+            END
+        END
+        jm_delete_2__hII__cStringMaker(l_pathStringBuffer, 0, jm_length_0__h__cStringMaker(l_pathStringBuffer))
+        jm_append_1__hO__cStringMaker(jm_append_1__hT__cStringMaker(l_pathStringBuffer, jgetf_SEPARATOR__cAbPathData(l_abPathData)), CategoryProperties__u_getValue_0__h(this))
+        l_size := jm_size_0__h__cBasicArrayList(l_list)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            jm_append_1__hT__cStringMaker(l_pathStringBuffer, jcast_String(jm_get_1__hI__cBasicArrayList(l_list, l_index)))
+            l_index := l_index + 1
+        END
+        jm_append_1__hT__cStringMaker(l_pathStringBuffer, jgetf_SEPARATOR__cAbPathData(l_abPathData))
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_CATEGORY__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("path = "), jm_toString_0__h__cStringMaker(l_pathStringBuffer)), this, jr_str("getPath"))
+        END
+        RETURN AbPath__new_2__hTT(jm_toString_0__h__cStringMaker(l_pathStringBuffer), jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h()))
+    RETURN NIL
+END m_getPath_1__pO_rO;
+PROCEDURE (this: CategoryProperties) m_getFileName_0__p_rT*(): Object;
+BEGIN
+        RETURN jr_concat(jr_concat(jr_strO(CategoryProperties__u_getValue_0__h(this)), jgetf_EXTENSION_SEP__cAbPathData(AbPathData__s_getInstance_0__h())), jgetf_UNCRYPTED_EXTENSION__cCategoryData(CategoryData__s_getInstance_0__h()))
+    RETURN NIL
+END m_getFileName_0__p_rT;
+PROCEDURE (this: CategoryProperties) m_getWebAppPath_0__p_rO*(): Object;
+BEGIN
+        jr_throw(Exception__new_1__hT(jr_str("Not Root")))
+    RETURN NIL
+END m_getWebAppPath_0__p_rO;
+PROCEDURE (this: CategoryProperties) m_setValue_1__pT_rV*(l_value: Object);
+BEGIN
+        this.f_category := l_value
+END m_setValue_1__pT_rV;
+PROCEDURE (this: CategoryProperties) m_isValid_0__p_rO*(): Object;
+  VAR
+    l_returnBoolean: Object
+BEGIN
+        l_returnBoolean := FALSE
+        IF jm_isValidRequired_3__hTII__cStringValidationUtil(StringValidationUtil__s_getInstance_0__h(), this.f_category, 1, AbSqlData__sget_MAXSTRING()) THEN
+            l_returnBoolean := TRUE
+        END
+        RETURN l_returnBoolean
+    RETURN NIL
+END m_isValid_0__p_rO;
+PROCEDURE (this: CategoryProperties) m_toHashMap_0__p_rO*(): Object;
+  VAR
+    l_categoryHashMap: Object
+BEGIN
+        l_categoryHashMap := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+        jm_put_2__hTT__cHashMap(l_categoryHashMap, jgetf_NAME__cCategoryData(CategoryData__s_getInstance_0__h()), this.f_category)
+        RETURN l_categoryHashMap
+    RETURN NIL
+END m_toHashMap_0__p_rO;
+PROCEDURE (this: CategoryProperties) m_toVector_0__p_rO*(): Object;
+  VAR
+    l_categoryVector: Object
+BEGIN
+        l_categoryVector := BasicArrayListD__new_0__h()
+        jm_add_1__hT__cBasicArrayList(l_categoryVector, this.f_category)
+        RETURN l_categoryVector
+    RETURN NIL
+END m_toVector_0__p_rO;
+PROCEDURE (this: CategoryProperties) m_toValidationInfoDoc_0__p_rO*(): Object;
+BEGIN
+        RETURN NIL
+    RETURN NIL
+END m_toValidationInfoDoc_0__p_rO;
+PROCEDURE (this: CategoryProperties) m_toValidationInfoNode_1__pO_rO*(l_document: Object): Object;
+BEGIN
+        RETURN NIL
+    RETURN NIL
+END m_toValidationInfoNode_1__pO_rO;
+PROCEDURE (this: CategoryProperties) m_validationInfo_0__p_rT*(): Object;
+BEGIN
+        RETURN NIL
+    RETURN NIL
+END m_validationInfo_0__p_rT;
 

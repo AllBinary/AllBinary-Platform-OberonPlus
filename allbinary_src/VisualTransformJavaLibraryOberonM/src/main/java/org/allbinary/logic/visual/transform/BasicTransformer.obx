@@ -1,249 +1,247 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.logic.visual.transform*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-    
-}
-// Generated Code Do Not Modify
-// package org.allbinary.logic.visual.transform
-unit BasicTransformer;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, StreamUtil, AbFile, AbeClientInformationInterface, TransformInfoInterface, AbTransformer;
-
-type
-  {AB:TYPES}
-  TBasicTransformer = class(TAbTransformer)
-  public
-    logUtil: TLogUtil;
-    streamUtil: TStreamUtil;
-    abeClientInformation: IAbeClientInformationInterface;
-    procedure InitFields;
-        constructor Create(abeClientInformation: IAbeClientInformationInterface; transformInfoInterface_: ITransformInfoInterface);
-        procedure setEncryptedTemplateFileAsInputStream(file_: TAbFile);
-        procedure setEncryptedTemplateAsInputStream;
-        procedure setTemplateAsInputStream;
-  end;
-
-implementation
-uses
-  BasicUriResolver, AbCrypt, KeySpecFactory, AbFileInputStream, AbPathData, PathUtil, StringMaker, AbKeys, TransformInfoTemplateData;
-
-
-{AB:CODE}
-
-procedure TBasicTransformer.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.streamUtil := TStreamUtil.getInstance();
-  
-end;
-    
-
-constructor TBasicTransformer.Create(abeClientInformation: IAbeClientInformationInterface; transformInfoInterface_: ITransformInfoInterface);
-begin
-        inherited Create(transformInfoInterface_);
-        InitFields;
-        Self.abeClientInformation := abeClientInformation;
-        Self.setTemplateAsInputStream();
-end;
-    
-
-// throws Exception
-procedure TBasicTransformer.setEncryptedTemplateFileAsInputStream(file_: TAbFile);
-var
-  outputStream: TByteArrayOutputStream;
-  inputStream_: TAbFileInputStream;
-  abCrypt_: TAbCrypt;
-  decrypted: TArray<ShortInt>;
-  stringBuffer: TStringMaker;
-begin
-        outputStream := nil;
-        inputStream_ := nil;
-        try
-        try
-            outputStream := TByteArrayOutputStream.Create;
-            inputStream_ := TAbFileInputStream.createFromAbFile(file_);
-            outputStream := TByteArrayOutputStream(TJava.ToObject(Self.streamUtil.get(inputStream_, outputStream, TJava.NewArray<ShortInt>(16384))));
-            abCrypt_ := TAbCrypt.Create(TKeySpecFactory.DESEDE, TAbKeys.getInstance().getKey(Self.abeClientInformation, file_.getAbsolutePath()));
-            decrypted := abCrypt_.decrypt(outputStream.toByteArray());
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().TAGHELPERFACTORY) then begin
-                Self.logUtil.putF('Decrypted Template: '#10'' + TJava.ToString(TJava.NewString(decrypted)), TJava.Box(Self), 'setEncryptedTemplateFileAsInputStream(file)');
-            end;
-            Self.setInputStream(TInputStream(TJava.ToObject(TByteArrayInputStream.Create(decrypted))));
-            Self.setURIResolver(TURIResolver(TJava.ToObject(TBasicUriResolver.Create(TTransformInfoTemplateData.getInstance().ENCRYPTED_EXTENSION))));
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().TAGHELPERFACTORYERROR) then begin
-                stringBuffer := TStringMaker.Create();
-                stringBuffer.append('Failed to get Encrypted File: ');
-                stringBuffer.append(file_.getPath());
-                stringBuffer.append(' '#10'Name:');
-                stringBuffer.append(file_.getName());
-                Self.logUtil.put(stringBuffer.toString(), TJava.Box(Self), 'setEncryptedTemplateFileAsInputStream()', TJava.Box(e));
-            end;
-            raise e;
-            end;
-        end;
-        finally
-            Self.streamUtil.close(outputStream);
-            Self.streamUtil.close(inputStream_);
-        end;
-end;
-    
-
-// throws Exception
-procedure TBasicTransformer.setEncryptedTemplateAsInputStream;
-var
-  outputStream: TByteArrayOutputStream;
-  inputStream_: TByteArrayInputStream;
-  abCrypt_: TAbCrypt;
-  decrypted: TArray<ShortInt>;
-begin
-        outputStream := nil;
-        inputStream_ := nil;
-        try
-        try
-            outputStream := TByteArrayOutputStream.Create;
-            inputStream_ := TByteArrayInputStream.Create(Self.getTransformInfoInterface().getTemplate().getBytes());
-            outputStream := TByteArrayOutputStream(TJava.ToObject(Self.streamUtil.get(inputStream_, outputStream, TJava.NewArray<ShortInt>(16384))));
-            abCrypt_ := TAbCrypt.Create(TKeySpecFactory.DESEDE, TAbKeys.getInstance().getKey(Self.abeClientInformation, Self.getTransformInfoInterface().getName()));
-            decrypted := abCrypt_.decrypt(outputStream.toByteArray());
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().TAGHELPERFACTORY) then begin
-                Self.logUtil.putF('Decrypted Template: '#10'' + decrypted.toString(), TJava.Box(Self), 'setEncryptedTemplateAsInputStream()');
-            end;
-            Self.setInputStream(TInputStream(TJava.ToObject(TByteArrayInputStream.Create(decrypted))));
-            Self.setURIResolver(TURIResolver(TJava.ToObject(TBasicUriResolver.Create(TTransformInfoTemplateData.getInstance().ENCRYPTED_EXTENSION))));
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().TAGHELPERFACTORYERROR) then begin
-                Self.logUtil.put('Failed to set with template: ' + TJava.ToString(Self.getTransformInfoInterface().getTemplateFilePath()), TJava.Box(Self), 'setEncryptedTemplateFileAsInputStream()', TJava.Box(e));
-            end;
-            raise e;
-            end;
-        end;
-        finally
-            Self.streamUtil.close(outputStream);
-            Self.streamUtil.close(inputStream_);
-        end;
-end;
-    
-
-// throws Exception
-procedure TBasicTransformer.setTemplateAsInputStream;
-var
-  inputStream_: TAbFileInputStream;
-  outputStream: TByteArrayOutputStream;
-  transformInfoTemplateData_: TTransformInfoTemplateData;
-  pathUtil_: TPathUtil;
-  extension: string;
-  filePath: string;
-  stringBuffer: TStringMaker;
-  file_: TAbFile;
-  encFile: TAbFile;
-begin
-        inputStream_ := nil;
-        outputStream := nil;
-        try
-        try
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().TAGHELPERFACTORY) then begin
-                Self.logUtil.putF(Self.getTransformInfoInterface().log(), TJava.Box(Self), 'setTemplateAsInputStream()');
-            end;
-            transformInfoTemplateData_ := TTransformInfoTemplateData.getInstance();
-            pathUtil_ := TPathUtil.getInstance();
-            if not TJava.IsNull(Self.getTransformInfoInterface().getTemplateFilePath()) then begin
-                extension := pathUtil_.getExtensionWithAbPath(Self.getTransformInfoInterface().getTemplateFilePath());
-                filePath := pathUtil_.getWithoutExtensionWithAbPath(Self.getTransformInfoInterface().getTemplateFilePath());
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().TAGHELPERFACTORY) then begin
-                    Self.logUtil.putF(Self.getTransformInfoInterface().log(), TJava.Box(Self), 'setTemplateAsInputStream()');
-                end;
-                if (CompareStr(extension, transformInfoTemplateData_.UNCRYPTED_EXTENSION)) = (0) then begin
-                    stringBuffer := TStringMaker.Create();
-                    stringBuffer.append(filePath);
-                    stringBuffer.append(TAbPathData.getInstance().EXTENSION_SEP);
-                    stringBuffer.append(transformInfoTemplateData_.ENCRYPTED_EXTENSION);
-                    encFile := TAbFile.createAbFile(stringBuffer.toString());
-                    if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().TAGHELPERFACTORY) then begin
-                        Self.logUtil.putF(Self.getTransformInfoInterface().log(), TJava.Box(Self), 'setTemplateAsInputStream()');
-                    end;
-                    if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().TAGHELPERFACTORY) then begin
-                        stringBuffer := TStringMaker.Create();
-                        stringBuffer.append('Encrypted Template File isFile=');
-                        stringBuffer.appendboolean(encFile.isFile());
-                        stringBuffer.append(''#10'EncTemplateFilePath: ');
-                        stringBuffer.append(encFile.getPath());
-                        Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'setTemplateAsInputStream()');
-                    end;
-                    if encFile.isFile() then begin
-                        Self.setEncryptedTemplateFileAsInputStream(encFile);
-                        Exit;
-                    end else begin
-                        file_ := TAbFile.createAbFileFromAbPath(Self.getTransformInfoInterface().getTemplateFilePath());
-                        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().TAGHELPERFACTORY) then begin
-                            Self.logUtil.putF(Self.getTransformInfoInterface().log(), TJava.Box(Self), 'setTemplateAsInputStream()');
-                        end;
-                        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().TAGHELPERFACTORY) then begin
-                            Self.logUtil.putF('Template File isFile=' + TJava.ToString(file_.isFile()), TJava.Box(Self), 'setTemplateAsInputStream()');
-                        end;
-                        if file_.isFile() then begin
-                            inputStream_ := TAbFileInputStream.createFromAbFile(file_);
-                            outputStream := TByteArrayOutputStream.Create;
-                            outputStream := TByteArrayOutputStream(TJava.ToObject(Self.streamUtil.get(inputStream_, outputStream, TJava.NewArray<ShortInt>(16384))));
-                            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().TAGHELPERFACTORY) then begin
-                                Self.logUtil.putF('Template: ' + outputStream.toString(), TJava.Box(Self), 'getTemplateAsInputStream()');
-                            end;
-                            Self.setInputStream(TInputStream(TJava.ToObject(TByteArrayInputStream.Create(outputStream.toByteArray()))));
-                            Self.setURIResolver(TURIResolver(TJava.ToObject(TBasicUriResolver.Create(transformInfoTemplateData_.UNCRYPTED_EXTENSION))));
-                            Exit;
-                        end;
-                    end;
-                end else if (CompareStr(extension, transformInfoTemplateData_.ENCRYPTED_EXTENSION)) = (0) then begin
-                    stringBuffer := TStringMaker.Create();
-                    stringBuffer.append(filePath);
-                    stringBuffer.append(TAbPathData.getInstance().EXTENSION_SEP);
-                    stringBuffer.append(transformInfoTemplateData_.ENCRYPTED_EXTENSION);
-                    file_ := TAbFile.createAbFile(stringBuffer.toString());
-                    if file_.isFile() then begin
-                        Self.setEncryptedTemplateFileAsInputStream(file_);
-                    end;
-                end else begin
-                    raise SysUtils.Exception.Create('View Template File Type Is Not Recognized: ' + TJava.ToString(Self.getTransformInfoInterface().getTemplateFilePath()));
-                end;
-            end else begin
-                Self.setEncryptedTemplateAsInputStream();
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().TAGHELPERFACTORYERROR) then begin
-                Self.logUtil.put('Failed to get Template Data', TJava.Box(Self), 'setTemplateAsInputStream()', TJava.Box(e));
-            end;
-            raise e;
-            end;
-        end;
-        finally
-            Self.streamUtil.close(outputStream);
-            Self.streamUtil.close(inputStream_);
-        end;
-        raise SysUtils.Exception.Create('Error setTemplateAsInputStream()');
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass BasicTransformer extends AbTransformer*)
+TYPE
+  BasicTransformer* = POINTER TO RECORD (AbTransformer)
+    f_logUtil*: Object
+    f_streamUtil*: Object
+    f_abeClientInformation*: Object
+  END
+VAR
+  BasicTransformer__sinit: BOOLEAN
+PROCEDURE BasicTransformer__clinit*();
+BEGIN
+    IF BasicTransformer__sinit THEN RETURN END
+    BasicTransformer__sinit := TRUE
+    AbTransformer__clinit()
+END BasicTransformer__clinit;
+PROCEDURE BasicTransformer__initFields*(this: BasicTransformer);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_streamUtil := StreamUtil__s_getInstance_0__h()
+END BasicTransformer__initFields;
+PROCEDURE BasicTransformer__init_2__pOO*(this: BasicTransformer; l_abeClientInformation: Object; l_transformInfoInterface: Object);
+BEGIN
+        AbTransformer__init_1__hO(this, l_transformInfoInterface)
+        BasicTransformer__initFields(this)
+        this.f_abeClientInformation := l_abeClientInformation
+        BasicTransformer__u_setTemplateAsInputStream_0__h(this)
+END BasicTransformer__init_2__pOO;
+PROCEDURE BasicTransformer__new_2__pOO*(l_abeClientInformation: Object; l_transformInfoInterface: Object): Object;
+  VAR this: BasicTransformer
+BEGIN
+    BasicTransformer__clinit()
+    NEW(this)
+    BasicTransformer__init_2__pOO(this, l_abeClientInformation, l_transformInfoInterface)
+    RETURN this
+END BasicTransformer__new_2__pOO;
+PROCEDURE (this: BasicTransformer) m_setEncryptedTemplateFileAsInputStream_1__pO_rV*(l_file: Object);
+  VAR
+    l_outputStream: Object
+    l_inputStream: Object
+    l_abCrypt: Object
+    l_decrypted: JIntArray
+    l_stringBuffer: Object
+    l_e: Object
+    jres_N75407: JAny
+    jexc_N75407: Object
+    jtbrk_N75407: BOOLEAN
+    jtcont_N75407: BOOLEAN
+  PROCEDURE jtry_N75407();
+  BEGIN
+            l_outputStream := ByteArrayOutputStream__new_0__h()
+            l_inputStream := AbFileInputStream__s_createFromAbFile_1__hO(l_file)
+            l_outputStream := jcast_ByteArrayOutputStream(jm_get_3__hOOAI__cStreamUtil(this.f_streamUtil, l_inputStream, l_outputStream, jr_newIntArray(16384)))
+            l_abCrypt := AbCrypt__new_2__hTT(KeySpecFactory__sget_DESEDE(), jm_getKey_2__hOT__cAbKeys(AbKeys__s_getInstance_0__h(), this.f_abeClientInformation, jm_getAbsolutePath_0__h__cAbFile(l_file)))
+            l_decrypted := jm_decrypt_1__hAB__cAbCrypt(l_abCrypt, jm_toByteArray_0__h__cByteArrayOutputStream(l_outputStream))
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_TAGHELPERFACTORY__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_strx("Decrypted Template: \n"), jr_strO(String__new_1__hAB(l_decrypted))), this, jr_str("setEncryptedTemplateFileAsInputStream(file)"))
+            END
+            BasicTransformer__u_setInputStream_1__hO(this, jcast_InputStream(ByteArrayInputStream__new_1__hAB(l_decrypted)))
+            BasicTransformer__u_setURIResolver_1__hO(this, jcast_URIResolver(BasicUriResolver__new_1__hT(jgetf_ENCRYPTED_EXTENSION__cTransformInfoTemplateData(TransformInfoTemplateData__s_getInstance_0__h()))))
+  END jtry_N75407;
+BEGIN
+        l_outputStream := NIL
+        l_inputStream := NIL
+        jtbrk_N75407 := FALSE; jtcont_N75407 := FALSE
+        PCALL(jres_N75407, jtry_N75407)
+        IF jres_N75407 # NIL THEN
+            jexc_N75407 := jr_excObj(jres_N75407)
+            IF jisa_Exception(jexc_N75407) THEN
+                l_e := jexc_N75407
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_TAGHELPERFACTORYERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                l_stringBuffer := StringMaker__new_0__h()
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Failed to get Encrypted File: "))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getPath_0__h__cAbFile(l_file))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_strx(" \nName:"))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getName_0__h__cAbFile(l_file))
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jr_str("setEncryptedTemplateFileAsInputStream()"), l_e)
+            END
+            jr_throw(l_e)
+            ELSE
+            jm_close_1__hO__cStreamUtil(this.f_streamUtil, l_outputStream)
+            jm_close_1__hO__cStreamUtil(this.f_streamUtil, l_inputStream)
+                RAISE(jres_N75407)
+            END
+        END
+            jm_close_1__hO__cStreamUtil(this.f_streamUtil, l_outputStream)
+            jm_close_1__hO__cStreamUtil(this.f_streamUtil, l_inputStream)
+END m_setEncryptedTemplateFileAsInputStream_1__pO_rV;
+PROCEDURE (this: BasicTransformer) m_setEncryptedTemplateAsInputStream_0__p_rV*();
+  VAR
+    l_outputStream: Object
+    l_inputStream: Object
+    l_abCrypt: Object
+    l_decrypted: JIntArray
+    l_e: Object
+    jres_N76550: JAny
+    jexc_N76550: Object
+    jtbrk_N76550: BOOLEAN
+    jtcont_N76550: BOOLEAN
+  PROCEDURE jtry_N76550();
+  BEGIN
+            l_outputStream := ByteArrayOutputStream__new_0__h()
+            l_inputStream := ByteArrayInputStream__new_1__hU(jm_getBytes_0__h__cString(jm_getTemplate_0__h__cTransformInfoInterface(BasicTransformer__u_getTransformInfoInterface_0__h(this))))
+            l_outputStream := jcast_ByteArrayOutputStream(jm_get_3__hOOAI__cStreamUtil(this.f_streamUtil, l_inputStream, l_outputStream, jr_newIntArray(16384)))
+            l_abCrypt := AbCrypt__new_2__hTT(KeySpecFactory__sget_DESEDE(), jm_getKey_2__hOT__cAbKeys(AbKeys__s_getInstance_0__h(), this.f_abeClientInformation, jm_getName_0__h__cTransformInfoInterface(BasicTransformer__u_getTransformInfoInterface_0__h(this))))
+            l_decrypted := jm_decrypt_1__hAB__cAbCrypt(l_abCrypt, jm_toByteArray_0__h__cByteArrayOutputStream(l_outputStream))
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_TAGHELPERFACTORY__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_strx("Decrypted Template: \n"), jm_toString_0__h(l_decrypted)), this, jr_str("setEncryptedTemplateAsInputStream()"))
+            END
+            BasicTransformer__u_setInputStream_1__hO(this, jcast_InputStream(ByteArrayInputStream__new_1__hAB(l_decrypted)))
+            BasicTransformer__u_setURIResolver_1__hO(this, jcast_URIResolver(BasicUriResolver__new_1__hT(jgetf_ENCRYPTED_EXTENSION__cTransformInfoTemplateData(TransformInfoTemplateData__s_getInstance_0__h()))))
+  END jtry_N76550;
+BEGIN
+        l_outputStream := NIL
+        l_inputStream := NIL
+        jtbrk_N76550 := FALSE; jtcont_N76550 := FALSE
+        PCALL(jres_N76550, jtry_N76550)
+        IF jres_N76550 # NIL THEN
+            jexc_N76550 := jr_excObj(jres_N76550)
+            IF jisa_Exception(jexc_N76550) THEN
+                l_e := jexc_N76550
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_TAGHELPERFACTORYERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_concat(jr_str("Failed to set with template: "), jr_strO(jm_getTemplateFilePath_0__h__cTransformInfoInterface(BasicTransformer__u_getTransformInfoInterface_0__h(this)))), this, jr_str("setEncryptedTemplateFileAsInputStream()"), l_e)
+            END
+            jr_throw(l_e)
+            ELSE
+            jm_close_1__hO__cStreamUtil(this.f_streamUtil, l_outputStream)
+            jm_close_1__hO__cStreamUtil(this.f_streamUtil, l_inputStream)
+                RAISE(jres_N76550)
+            END
+        END
+            jm_close_1__hO__cStreamUtil(this.f_streamUtil, l_outputStream)
+            jm_close_1__hO__cStreamUtil(this.f_streamUtil, l_inputStream)
+END m_setEncryptedTemplateAsInputStream_0__p_rV;
+PROCEDURE (this: BasicTransformer) m_setTemplateAsInputStream_0__p_rV*();
+  VAR
+    l_inputStream: Object
+    l_outputStream: Object
+    l_transformInfoTemplateData: Object
+    l_pathUtil: Object
+    l_extension: Object
+    l_filePath: Object
+    l_stringBuffer: Object
+    l_file: Object
+    l_encFile: Object
+    l_e: Object
+    jres_N77514: JAny
+    jexc_N77514: Object
+    jtbrk_N77514: BOOLEAN
+    jtcont_N77514: BOOLEAN
+    jret: BOOLEAN
+  PROCEDURE jtry_N77514();
+  BEGIN
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_TAGHELPERFACTORY__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_log_0__h__cTransformInfoInterface(BasicTransformer__u_getTransformInfoInterface_0__h(this)), this, jr_str("setTemplateAsInputStream()"))
+            END
+            l_transformInfoTemplateData := TransformInfoTemplateData__s_getInstance_0__h()
+            l_pathUtil := PathUtil__s_getInstance_0__h()
+            IF (jm_getTemplateFilePath_0__h__cTransformInfoInterface(BasicTransformer__u_getTransformInfoInterface_0__h(this)) # NIL) THEN
+                l_extension := jm_getExtensionWithAbPath_1__hU__cPathUtil(l_pathUtil, jm_getTemplateFilePath_0__h__cTransformInfoInterface(BasicTransformer__u_getTransformInfoInterface_0__h(this)))
+                l_filePath := jm_getWithoutExtensionWithAbPath_1__hU__cPathUtil(l_pathUtil, jm_getTemplateFilePath_0__h__cTransformInfoInterface(BasicTransformer__u_getTransformInfoInterface_0__h(this)))
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_TAGHELPERFACTORY__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_log_0__h__cTransformInfoInterface(BasicTransformer__u_getTransformInfoInterface_0__h(this)), this, jr_str("setTemplateAsInputStream()"))
+                END
+                IF (jm_compareTo_1__hT__cString(l_extension, jgetf_UNCRYPTED_EXTENSION__cTransformInfoTemplateData(l_transformInfoTemplateData)) = 0) THEN
+                    l_stringBuffer := StringMaker__new_0__h()
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, l_filePath)
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_EXTENSION_SEP__cAbPathData(AbPathData__s_getInstance_0__h()))
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_ENCRYPTED_EXTENSION__cTransformInfoTemplateData(l_transformInfoTemplateData))
+                    l_encFile := AbFile__s_createAbFile_1__hT(jm_toString_0__h__cStringMaker(l_stringBuffer))
+                    IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_TAGHELPERFACTORY__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_log_0__h__cTransformInfoInterface(BasicTransformer__u_getTransformInfoInterface_0__h(this)), this, jr_str("setTemplateAsInputStream()"))
+                    END
+                    IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_TAGHELPERFACTORY__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                        l_stringBuffer := StringMaker__new_0__h()
+                        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Encrypted Template File isFile="))
+                        jm_appendboolean_1__hZ__cStringMaker(l_stringBuffer, jm_isFile_0__h__cAbFile(l_encFile))
+                        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_strx("\nEncTemplateFilePath: "))
+                        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getPath_0__h__cAbFile(l_encFile))
+                        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jr_str("setTemplateAsInputStream()"))
+                    END
+                    IF jm_isFile_0__h__cAbFile(l_encFile) THEN
+                        BasicTransformer__u_setEncryptedTemplateFileAsInputStream_1__hO(this, l_encFile)
+                        jret := TRUE; RETURN
+                    ELSE
+                        l_file := AbFile__s_createAbFileFromAbPath_1__hU(jm_getTemplateFilePath_0__h__cTransformInfoInterface(BasicTransformer__u_getTransformInfoInterface_0__h(this)))
+                        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_TAGHELPERFACTORY__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_log_0__h__cTransformInfoInterface(BasicTransformer__u_getTransformInfoInterface_0__h(this)), this, jr_str("setTemplateAsInputStream()"))
+                        END
+                        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_TAGHELPERFACTORY__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Template File isFile="), jr_strZ(jm_isFile_0__h__cAbFile(l_file))), this, jr_str("setTemplateAsInputStream()"))
+                        END
+                        IF jm_isFile_0__h__cAbFile(l_file) THEN
+                            l_inputStream := AbFileInputStream__s_createFromAbFile_1__hO(l_file)
+                            l_outputStream := ByteArrayOutputStream__new_0__h()
+                            l_outputStream := jcast_ByteArrayOutputStream(jm_get_3__hOOAI__cStreamUtil(this.f_streamUtil, l_inputStream, l_outputStream, jr_newIntArray(16384)))
+                            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_TAGHELPERFACTORY__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Template: "), jm_toString_0__h__cByteArrayOutputStream(l_outputStream)), this, jr_str("getTemplateAsInputStream()"))
+                            END
+                            BasicTransformer__u_setInputStream_1__hO(this, jcast_InputStream(ByteArrayInputStream__new_1__hAB(jm_toByteArray_0__h__cByteArrayOutputStream(l_outputStream))))
+                            BasicTransformer__u_setURIResolver_1__hO(this, jcast_URIResolver(BasicUriResolver__new_1__hT(jgetf_UNCRYPTED_EXTENSION__cTransformInfoTemplateData(l_transformInfoTemplateData))))
+                            jret := TRUE; RETURN
+                        END
+                    END
+                ELSIF (jm_compareTo_1__hT__cString(l_extension, jgetf_ENCRYPTED_EXTENSION__cTransformInfoTemplateData(l_transformInfoTemplateData)) = 0) THEN
+                    l_stringBuffer := StringMaker__new_0__h()
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, l_filePath)
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_EXTENSION_SEP__cAbPathData(AbPathData__s_getInstance_0__h()))
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_ENCRYPTED_EXTENSION__cTransformInfoTemplateData(l_transformInfoTemplateData))
+                    l_file := AbFile__s_createAbFile_1__hT(jm_toString_0__h__cStringMaker(l_stringBuffer))
+                    IF jm_isFile_0__h__cAbFile(l_file) THEN
+                        BasicTransformer__u_setEncryptedTemplateFileAsInputStream_1__hO(this, l_file)
+                    END
+                ELSE
+                    jr_throw(Exception__new_1__hT(jr_concat(jr_str("View Template File Type Is Not Recognized: "), jr_strO(jm_getTemplateFilePath_0__h__cTransformInfoInterface(BasicTransformer__u_getTransformInfoInterface_0__h(this))))))
+                END
+            ELSE
+                BasicTransformer__u_setEncryptedTemplateAsInputStream_0__h(this)
+            END
+  END jtry_N77514;
+BEGIN
+        l_inputStream := NIL
+        l_outputStream := NIL
+        jtbrk_N77514 := FALSE; jtcont_N77514 := FALSE
+        PCALL(jres_N77514, jtry_N77514)
+        IF jres_N77514 # NIL THEN
+            jexc_N77514 := jr_excObj(jres_N77514)
+            IF jisa_Exception(jexc_N77514) THEN
+                l_e := jexc_N77514
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_TAGHELPERFACTORYERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_str("Failed to get Template Data"), this, jr_str("setTemplateAsInputStream()"), l_e)
+            END
+            jr_throw(l_e)
+            ELSE
+            jm_close_1__hO__cStreamUtil(this.f_streamUtil, l_outputStream)
+            jm_close_1__hO__cStreamUtil(this.f_streamUtil, l_inputStream)
+                RAISE(jres_N77514)
+            END
+        END
+            jm_close_1__hO__cStreamUtil(this.f_streamUtil, l_outputStream)
+            jm_close_1__hO__cStreamUtil(this.f_streamUtil, l_inputStream)
+        IF jret THEN RETURN END
+        jr_throw(Exception__new_1__hT(jr_str("Error setTemplateAsInputStream()")))
+END m_setTemplateAsInputStream_0__p_rV;
 

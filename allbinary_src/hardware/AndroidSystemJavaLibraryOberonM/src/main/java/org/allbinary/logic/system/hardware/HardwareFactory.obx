@@ -1,97 +1,84 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.logic.system.hardware*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.logic.system.hardware
-unit HardwareFactory;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, TsUtil, LogUtil, GenericOperatingSystem, HardwareInterface;
-
-type
-  {AB:TYPES}
-  THardwareFactory = class(TObject)
-  public
-    logUtil: TLogUtil;
-    tsUtil: TTsUtil;
-    class var instance: THardwareFactory;
-    procedure InitFields;
-        class function getInstance: THardwareFactory; overload; static;
-        constructor Create;
-        function getInstance(os: TGenericOperatingSystem): IHardwareInterface; overload; virtual;
-  end;
-
-implementation
-uses
-  NoHardware, AndroidHardware, OperatingSystems, CommonStrings;
-
-
-{AB:CODE}
-
-procedure THardwareFactory.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.tsUtil := TTsUtil.getInstance();
-end;
-    
-
-class function THardwareFactory.getInstance: THardwareFactory;
-begin
-        Exit(THardwareFactory.instance);
-end;
-    
-
-constructor THardwareFactory.Create;
-begin
-    inherited Create;
-    InitFields;
-end;
-    
-
-// throws Exception
-function THardwareFactory.getInstance(os: TGenericOperatingSystem): IHardwareInterface;
-var
-  operatingSystems_: TOperatingSystems;
-  commonStrings_: TCommonStrings;
-begin
-        try
-            operatingSystems_ := TOperatingSystems.getInstance();
-            if (Self.tsUtil.compareTo(os.getName(), operatingSystems_.ANDROID)) = (0) then begin
-                Exit(TAndroidHardware.Create());
-            end else if (Self.tsUtil.compareTo(os.getName(), operatingSystems_.HARMONY)) = (0) then begin
-                Exit(TAndroidHardware.Create());
-            end;
-            raise SysUtils.Exception.Create('No Hardware Imp for: ' + os.getName());
-        except
-            on e: SysUtils.Exception do begin
-            commonStrings_ := TCommonStrings.getInstance();
-            Self.logUtil.put('Ignoring Exception Returning NoHardware', TJava.Box(Self), commonStrings_.GET_INSTANCE, TJava.Box(e));
-            Exit(TNoHardware.Create());
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  THardwareFactory.instance := THardwareFactory.Create();
-  {AB:END}
-
-end.
+(*jclass HardwareFactory extends Object*)
+TYPE
+  HardwareFactory* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_tsUtil*: Object
+  END
+VAR
+  HardwareFactory__sinit: BOOLEAN
+  HardwareFactory__sv_instance*: Object
+PROCEDURE HardwareFactory__sget_instance*(): Object; BEGIN HardwareFactory__clinit(); RETURN HardwareFactory__sv_instance END HardwareFactory__sget_instance;
+PROCEDURE HardwareFactory__sset_instance*(v: Object): Object; BEGIN HardwareFactory__clinit(); HardwareFactory__sv_instance := v; RETURN v END HardwareFactory__sset_instance;
+PROCEDURE HardwareFactory__clinit*();
+BEGIN
+    IF HardwareFactory__sinit THEN RETURN END
+    HardwareFactory__sinit := TRUE
+    Object__clinit()
+    HardwareFactory__sv_instance := HardwareFactory__new_0__h()
+END HardwareFactory__clinit;
+PROCEDURE HardwareFactory__initFields*(this: HardwareFactory);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_tsUtil := TsUtil__s_getInstance_0__h()
+END HardwareFactory__initFields;
+PROCEDURE HardwareFactory__s_getInstance_0__p*(): Object;
+BEGIN
+    HardwareFactory__clinit()
+        RETURN HardwareFactory__sget_instance()
+    RETURN NIL
+END HardwareFactory__s_getInstance_0__p;
+PROCEDURE HardwareFactory__init_0__p*(this: HardwareFactory);
+BEGIN
+    Object__init_0__h(this)
+    HardwareFactory__initFields(this)
+END HardwareFactory__init_0__p;
+PROCEDURE HardwareFactory__new_0__p*(): Object;
+  VAR this: HardwareFactory
+BEGIN
+    HardwareFactory__clinit()
+    NEW(this)
+    HardwareFactory__init_0__p(this)
+    RETURN this
+END HardwareFactory__new_0__p;
+PROCEDURE (this: HardwareFactory) m_getInstance_1__pO_rO*(l_os: Object): Object;
+  VAR
+    l_operatingSystems: Object
+    l_commonStrings: Object
+    l_e: Object
+    jres_N68952: JAny
+    jexc_N68952: Object
+    jtbrk_N68952: BOOLEAN
+    jtcont_N68952: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N68952();
+  BEGIN
+            l_operatingSystems := OperatingSystems__s_getInstance_0__h()
+            IF (jm_compareTo_2__hTT__cTsUtil(this.f_tsUtil, jm_getName_0__h__cGenericOperatingSystem(l_os), jgetf_ANDROID__cOperatingSystems(l_operatingSystems)) = 0) THEN
+                jretv := AndroidHardware__new_0__h(); jret := TRUE; RETURN
+            ELSIF (jm_compareTo_2__hTT__cTsUtil(this.f_tsUtil, jm_getName_0__h__cGenericOperatingSystem(l_os), jgetf_HARMONY__cOperatingSystems(l_operatingSystems)) = 0) THEN
+                jretv := AndroidHardware__new_0__h(); jret := TRUE; RETURN
+            END
+            jr_throw(Exception__new_1__hT(jr_concat(jr_str("No Hardware Imp for: "), jm_getName_0__h__cGenericOperatingSystem(l_os))))
+  END jtry_N68952;
+BEGIN
+        jtbrk_N68952 := FALSE; jtcont_N68952 := FALSE
+        PCALL(jres_N68952, jtry_N68952)
+        IF jres_N68952 # NIL THEN
+            jexc_N68952 := jr_excObj(jres_N68952)
+            IF jisa_Exception(jexc_N68952) THEN
+                l_e := jexc_N68952
+            l_commonStrings := CommonStrings__s_getInstance_0__h()
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_str("Ignoring Exception Returning NoHardware"), this, jgetf_GET_INSTANCE__cCommonStrings(l_commonStrings), l_e)
+            RETURN NoHardware__new_0__h()
+            ELSE
+                RAISE(jres_N68952)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_getInstance_1__pO_rO;
 

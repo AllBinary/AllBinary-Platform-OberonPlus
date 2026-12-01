@@ -1,277 +1,240 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.configuration.feature*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.configuration.feature
-unit GameFeatureUtil;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, ChoiceGroup, TsUtil, LogUtil, BasicArrayList, EnumerationUtil, Feature;
-
-type
-  {AB:TYPES}
-  TGameFeatureUtil = class(TObject)
-  public
-    logUtil: TLogUtil;
-    tsUtil: TTsUtil;
-    enumerationUtil: TEnumerationUtil;
-    ON_GAME_FEATURE_CHANGE: string;
-    GAME_FEATURE_CHANGED: string;
-    class var instance: TGameFeatureUtil;
-    procedure InitFields;
-    constructor Create;
-        class function getInstance: TGameFeatureUtil; static;
-        procedure setDefault(choiceGroup_: TChoiceGroup); virtual;
-        procedure updateMultiple(choiceGroup_: TChoiceGroup); virtual;
-        procedure updateExclusiveForChoiceGroup(choiceGroup_: TChoiceGroup); virtual;
-        function isExclusive(itemLabel: string): Boolean; virtual;
-        procedure updateExclusive(selectedChoiceLabel: string);
-        procedure updateExclusiveList(gameFeature: TFeature; list: TBasicArrayList); virtual;
-  end;
-
-implementation
-uses
-  Features, GameFeatureChoiceGroups, StringMaker, CommonLabels, ABHashtable, HashtableUtil;
-
-
-{AB:CODE}
-
-procedure TGameFeatureUtil.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.tsUtil := TTsUtil.getInstance();
-  Self.enumerationUtil := TEnumerationUtil.getInstance();
-  Self.ON_GAME_FEATURE_CHANGE := 'onGameFeatureChange';
-  Self.GAME_FEATURE_CHANGED := 'Game Feature Changed: ';
-end;
-
-constructor TGameFeatureUtil.Create;
-begin
-  inherited Create;
-  InitFields;
-end;
-    
-
-class function TGameFeatureUtil.getInstance: TGameFeatureUtil;
-begin
-        Exit(TGameFeatureUtil.instance);
-end;
-    
-
-// throws Exception
-procedure TGameFeatureUtil.setDefault(choiceGroup_: TChoiceGroup);
-var
-  stringBuffer: TStringMaker;
-  METHOD_NAME: string;
-  SELECTED_ARRAY_RETURN: string;
-  SELECTED_SEP: string;
-  selectedArray_return: TArray<Boolean>;
-  total: Integer;
-  features_: TFeatures;
-  isSelected: Boolean;
-  selectedChoiceLabel: string;
-  gameFeature: TFeature;
-  index: Integer;
-begin
-        stringBuffer := TStringMaker.Create();
-        METHOD_NAME := 'setDefault';
-        SELECTED_ARRAY_RETURN := 'selectedArray_return[';
-        SELECTED_SEP := '] = ';
-        selectedArray_return := TJava.NewArray<Boolean>(choiceGroup_.size());
-        total := choiceGroup_.getSelectedFlags(selectedArray_return);
-        stringBuffer.append('Multiple Total Choices: ');
-        stringBuffer.appendint(total);
-        Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), METHOD_NAME);
-        features_ := TFeatures.getInstance();
-        for index := 0 to System.Length(selectedArray_return) - 1 do begin
-            isSelected := selectedArray_return[index];
-            stringBuffer.delete_(0, stringBuffer.length());
-            stringBuffer.append(SELECTED_ARRAY_RETURN);
-            stringBuffer.appendint(index);
-            stringBuffer.append(SELECTED_SEP);
-            stringBuffer.appendboolean(isSelected);
-            Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), METHOD_NAME);
-            selectedChoiceLabel := choiceGroup_.getString(index);
-            gameFeature := TFeature.getInstance(selectedChoiceLabel);
-            if features_.isDefault(gameFeature) then begin
-                features_.add(gameFeature);
-                choiceGroup_.setSelectedIndex(index, True);
-            end else begin
-                features_.remove(gameFeature);
-                choiceGroup_.setSelectedIndex(index, False);
-            end;
-        end;
-end;
-    
-
-// throws Exception
-procedure TGameFeatureUtil.updateMultiple(choiceGroup_: TChoiceGroup);
-var
-  stringBuffer: TStringMaker;
-  METHOD_NAME: string;
-  SELECTED_ARRAY_RETURN: string;
-  SELECTED_SEP: string;
-  selectedArray_return: TArray<Boolean>;
-  total: Integer;
-  features_: TFeatures;
-  isSelected: Boolean;
-  selectedChoiceLabel: string;
-  gameFeature: TFeature;
-  index: Integer;
-begin
-        stringBuffer := TStringMaker.Create();
-        METHOD_NAME := 'updateMultiple';
-        SELECTED_ARRAY_RETURN := 'selectedArray_return[';
-        SELECTED_SEP := '] = ';
-        selectedArray_return := TJava.NewArray<Boolean>(choiceGroup_.size());
-        total := choiceGroup_.getSelectedFlags(selectedArray_return);
-        stringBuffer.append('Multiple Total Choices: ');
-        stringBuffer.appendint(total);
-        Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), METHOD_NAME);
-        features_ := TFeatures.getInstance();
-        for index := 0 to System.Length(selectedArray_return) - 1 do begin
-            isSelected := selectedArray_return[index];
-            stringBuffer.delete_(0, stringBuffer.length());
-            stringBuffer.append(SELECTED_ARRAY_RETURN);
-            stringBuffer.appendint(index);
-            stringBuffer.append(SELECTED_SEP);
-            stringBuffer.appendboolean(isSelected);
-            Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), METHOD_NAME);
-            selectedChoiceLabel := choiceGroup_.getString(index);
-            gameFeature := TFeature.getInstance(selectedChoiceLabel);
-            if (not (isSelected)) and (features_.isFeature(gameFeature)) then begin
-                features_.remove(gameFeature);
-            end else if (isSelected) and (not (features_.isFeature(gameFeature))) then begin
-                features_.add(gameFeature);
-            end;
-        end;
-end;
-    
-
-// throws Exception
-procedure TGameFeatureUtil.updateExclusiveForChoiceGroup(choiceGroup_: TChoiceGroup);
-var
-  stringBuffer: TStringMaker;
-  METHOD_NAME: string;
-  SELECTED_ARRAY_RETURN: string;
-  SELECTED_SEP: string;
-  selectedArray_return: TArray<Boolean>;
-  total: Integer;
-  isSelected: Boolean;
-  selectedChoiceLabel: string;
-  index: Integer;
-begin
-        stringBuffer := TStringMaker.Create();
-        METHOD_NAME := 'updateExclusive';
-        SELECTED_ARRAY_RETURN := 'selectedArray_return[';
-        SELECTED_SEP := '] = ';
-        selectedArray_return := TJava.NewArray<Boolean>(choiceGroup_.size());
-        total := choiceGroup_.getSelectedFlags(selectedArray_return);
-        stringBuffer.append('Exclusive Total Choices: 1==');
-        stringBuffer.appendint(total);
-        Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), METHOD_NAME);
-        for index := 0 to System.Length(selectedArray_return) - 1 do begin
-            isSelected := selectedArray_return[index];
-            stringBuffer.delete_(0, stringBuffer.length());
-            stringBuffer.append(SELECTED_ARRAY_RETURN);
-            stringBuffer.appendint(index);
-            stringBuffer.append(SELECTED_SEP);
-            stringBuffer.appendboolean(isSelected);
-            Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), METHOD_NAME);
-            if isSelected then begin
-                selectedChoiceLabel := choiceGroup_.getString(index);
-                Self.updateExclusive(selectedChoiceLabel);
-            end;
-        end;
-end;
-    
-
-function TGameFeatureUtil.isExclusive(itemLabel: string): Boolean;
-var
-  enumeration: TObject;
-  name: string;
-begin
-        enumeration := TGameFeatureChoiceGroups.getExclusiveInstance().get().keys();
+(*jclass GameFeatureUtil extends Object*)
+TYPE
+  GameFeatureUtil* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_tsUtil*: Object
+    f_enumerationUtil*: Object
+    f_ON_GAME_FEATURE_CHANGE*: Object
+    f_GAME_FEATURE_CHANGED*: Object
+  END
+VAR
+  GameFeatureUtil__sinit: BOOLEAN
+  GameFeatureUtil__sv_instance*: Object
+PROCEDURE GameFeatureUtil__sget_instance*(): Object; BEGIN GameFeatureUtil__clinit(); RETURN GameFeatureUtil__sv_instance END GameFeatureUtil__sget_instance;
+PROCEDURE GameFeatureUtil__sset_instance*(v: Object): Object; BEGIN GameFeatureUtil__clinit(); GameFeatureUtil__sv_instance := v; RETURN v END GameFeatureUtil__sset_instance;
+PROCEDURE GameFeatureUtil__clinit*();
+BEGIN
+    IF GameFeatureUtil__sinit THEN RETURN END
+    GameFeatureUtil__sinit := TRUE
+    Object__clinit()
+    GameFeatureUtil__sv_instance := GameFeatureUtil__new_0__h()
+END GameFeatureUtil__clinit;
+PROCEDURE GameFeatureUtil__initFields*(this: GameFeatureUtil);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_tsUtil := TsUtil__s_getInstance_0__h()
+    this.f_enumerationUtil := EnumerationUtil__s_getInstance_0__h()
+    this.f_ON_GAME_FEATURE_CHANGE := jr_str("onGameFeatureChange")
+    this.f_GAME_FEATURE_CHANGED := jr_str("Game Feature Changed: ")
+END GameFeatureUtil__initFields;
+PROCEDURE GameFeatureUtil__init_0__p*(this: GameFeatureUtil);
+BEGIN
+    Object__init_0__h(this)
+    GameFeatureUtil__initFields(this)
+END GameFeatureUtil__init_0__p;
+PROCEDURE GameFeatureUtil__new_0__p*(): Object;
+  VAR this: GameFeatureUtil
+BEGIN
+    GameFeatureUtil__clinit()
+    NEW(this)
+    GameFeatureUtil__init_0__p(this)
+    RETURN this
+END GameFeatureUtil__new_0__p;
+PROCEDURE GameFeatureUtil__s_getInstance_0__p*(): Object;
+BEGIN
+    GameFeatureUtil__clinit()
+        RETURN GameFeatureUtil__sget_instance()
+    RETURN NIL
+END GameFeatureUtil__s_getInstance_0__p;
+PROCEDURE (this: GameFeatureUtil) m_setDefault_1__pO_rV*(l_choiceGroup: Object);
+  VAR
+    l_stringBuffer: Object
+    l_METHOD_NAME: Object
+    l_SELECTED_ARRAY_RETURN: Object
+    l_SELECTED_SEP: Object
+    l_selectedArray_return: JBoolArray
+    l_total: INT32
+    l_features: Object
+    l_isSelected: BOOLEAN
+    l_selectedChoiceLabel: Object
+    l_gameFeature: Object
+    l_index: INT32
+BEGIN
+        l_stringBuffer := StringMaker__new_0__h()
+        l_METHOD_NAME := jr_str("setDefault")
+        l_SELECTED_ARRAY_RETURN := jr_str("selectedArray_return[")
+        l_SELECTED_SEP := jr_str("] = ")
+        l_selectedArray_return := jr_newBoolArray(jm_size_0__h__cChoiceGroup(l_choiceGroup))
+        l_total := jm_getSelectedFlags_1__hAZ__cChoiceGroup(l_choiceGroup, l_selectedArray_return)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Multiple Total Choices: "))
+        jm_appendint_1__hI__cStringMaker(l_stringBuffer, l_total)
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, l_METHOD_NAME)
+        l_features := Features__s_getInstance_0__h()
+        l_index := 0
+        WHILE (l_index < jr_alen(l_selectedArray_return)) DO
+            l_isSelected := l_selectedArray_return.a[l_index]
+            jm_delete_2__hII__cStringMaker(l_stringBuffer, 0, jm_length_0__h__cStringMaker(l_stringBuffer))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, l_SELECTED_ARRAY_RETURN)
+            jm_appendint_1__hI__cStringMaker(l_stringBuffer, l_index)
+            jm_append_1__hT__cStringMaker(l_stringBuffer, l_SELECTED_SEP)
+            jm_appendboolean_1__hZ__cStringMaker(l_stringBuffer, l_isSelected)
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, l_METHOD_NAME)
+            l_selectedChoiceLabel := jm_getString_1__hI__cChoiceGroup(l_choiceGroup, l_index)
+            l_gameFeature := Feature__s_getInstance_1__hT(l_selectedChoiceLabel)
+            IF jm_isDefault_1__hO__cFeatures(l_features, l_gameFeature) THEN
+                jm_add_1__hO__cFeatures(l_features, l_gameFeature)
+                jm_setSelectedIndex_2__hIZ__cChoiceGroup(l_choiceGroup, l_index, TRUE)
+            ELSE
+                jm_remove_1__hO__cFeatures(l_features, l_gameFeature)
+                jm_setSelectedIndex_2__hIZ__cChoiceGroup(l_choiceGroup, l_index, FALSE)
+            END
+            l_index := l_index + 1
+        END
+END m_setDefault_1__pO_rV;
+PROCEDURE (this: GameFeatureUtil) m_updateMultiple_1__pO_rV*(l_choiceGroup: Object);
+  VAR
+    l_stringBuffer: Object
+    l_METHOD_NAME: Object
+    l_SELECTED_ARRAY_RETURN: Object
+    l_SELECTED_SEP: Object
+    l_selectedArray_return: JBoolArray
+    l_total: INT32
+    l_features: Object
+    l_isSelected: BOOLEAN
+    l_selectedChoiceLabel: Object
+    l_gameFeature: Object
+    l_index: INT32
+BEGIN
+        l_stringBuffer := StringMaker__new_0__h()
+        l_METHOD_NAME := jr_str("updateMultiple")
+        l_SELECTED_ARRAY_RETURN := jr_str("selectedArray_return[")
+        l_SELECTED_SEP := jr_str("] = ")
+        l_selectedArray_return := jr_newBoolArray(jm_size_0__h__cChoiceGroup(l_choiceGroup))
+        l_total := jm_getSelectedFlags_1__hAZ__cChoiceGroup(l_choiceGroup, l_selectedArray_return)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Multiple Total Choices: "))
+        jm_appendint_1__hI__cStringMaker(l_stringBuffer, l_total)
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, l_METHOD_NAME)
+        l_features := Features__s_getInstance_0__h()
+        l_index := 0
+        WHILE (l_index < jr_alen(l_selectedArray_return)) DO
+            l_isSelected := l_selectedArray_return.a[l_index]
+            jm_delete_2__hII__cStringMaker(l_stringBuffer, 0, jm_length_0__h__cStringMaker(l_stringBuffer))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, l_SELECTED_ARRAY_RETURN)
+            jm_appendint_1__hI__cStringMaker(l_stringBuffer, l_index)
+            jm_append_1__hT__cStringMaker(l_stringBuffer, l_SELECTED_SEP)
+            jm_appendboolean_1__hZ__cStringMaker(l_stringBuffer, l_isSelected)
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, l_METHOD_NAME)
+            l_selectedChoiceLabel := jm_getString_1__hI__cChoiceGroup(l_choiceGroup, l_index)
+            l_gameFeature := Feature__s_getInstance_1__hT(l_selectedChoiceLabel)
+            IF ((~l_isSelected) & jm_isFeature_1__hO__cFeatures(l_features, l_gameFeature)) THEN
+                jm_remove_1__hO__cFeatures(l_features, l_gameFeature)
+            ELSIF (l_isSelected & (~jm_isFeature_1__hO__cFeatures(l_features, l_gameFeature))) THEN
+                jm_add_1__hO__cFeatures(l_features, l_gameFeature)
+            END
+            l_index := l_index + 1
+        END
+END m_updateMultiple_1__pO_rV;
+PROCEDURE (this: GameFeatureUtil) m_updateExclusiveForChoiceGroup_1__pO_rV*(l_choiceGroup: Object);
+  VAR
+    l_stringBuffer: Object
+    l_METHOD_NAME: Object
+    l_SELECTED_ARRAY_RETURN: Object
+    l_SELECTED_SEP: Object
+    l_selectedArray_return: JBoolArray
+    l_total: INT32
+    l_isSelected: BOOLEAN
+    l_selectedChoiceLabel: Object
+    l_index: INT32
+BEGIN
+        l_stringBuffer := StringMaker__new_0__h()
+        l_METHOD_NAME := jr_str("updateExclusive")
+        l_SELECTED_ARRAY_RETURN := jr_str("selectedArray_return[")
+        l_SELECTED_SEP := jr_str("] = ")
+        l_selectedArray_return := jr_newBoolArray(jm_size_0__h__cChoiceGroup(l_choiceGroup))
+        l_total := jm_getSelectedFlags_1__hAZ__cChoiceGroup(l_choiceGroup, l_selectedArray_return)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Exclusive Total Choices: 1=="))
+        jm_appendint_1__hI__cStringMaker(l_stringBuffer, l_total)
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, l_METHOD_NAME)
+        l_index := 0
+        WHILE (l_index < jr_alen(l_selectedArray_return)) DO
+            l_isSelected := l_selectedArray_return.a[l_index]
+            jm_delete_2__hII__cStringMaker(l_stringBuffer, 0, jm_length_0__h__cStringMaker(l_stringBuffer))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, l_SELECTED_ARRAY_RETURN)
+            jm_appendint_1__hI__cStringMaker(l_stringBuffer, l_index)
+            jm_append_1__hT__cStringMaker(l_stringBuffer, l_SELECTED_SEP)
+            jm_appendboolean_1__hZ__cStringMaker(l_stringBuffer, l_isSelected)
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, l_METHOD_NAME)
+            IF l_isSelected THEN
+                l_selectedChoiceLabel := jm_getString_1__hI__cChoiceGroup(l_choiceGroup, l_index)
+                GameFeatureUtil__u_updateExclusive_1__hT(this, l_selectedChoiceLabel)
+            END
+            l_index := l_index + 1
+        END
+END m_updateExclusiveForChoiceGroup_1__pO_rV;
+PROCEDURE (this: GameFeatureUtil) m_isExclusive_1__pT_rZ*(l_itemLabel: Object): BOOLEAN;
+  VAR
+    l_enumeration: Object
+    l_name: Object
+BEGIN
+        l_enumeration := jm_keys_0__h__cABHashtable(jm_get_0__h__cGameFeatureChoiceGroups(GameFeatureChoiceGroups__s_getExclusiveInstance_0__h()))
         
-        while Self.enumerationUtil.hasMoreElements(enumeration) do begin
-            name := TJava.UnboxString(TJava.ToObject(Self.enumerationUtil.nextElement(enumeration)));
-            if (Self.tsUtil.compareTo(itemLabel, name)) = (0) then begin
-                Exit(True);
-            end;
-        end;
-        Exit(False);
-end;
-    
-
-// throws Exception
-procedure TGameFeatureUtil.updateExclusive(selectedChoiceLabel: string);
-var
-  gameFeature: TFeature;
-  hashtable: TABHashtable<TObject, TObject>;
-  objectArray: TArray<TObject>;
-  basicArrayList_: TBasicArrayList;
-  anyType: TObject;
-  size: Integer;
-  index: Integer;
-begin
-        Self.logUtil.putF(TStringMaker.Create().append(TCommonLabels.getInstance().ITEM_LABEL).append(selectedChoiceLabel).toString(), TJava.Box(Self), 'updateExclusive');
-        gameFeature := TFeature.getInstance(selectedChoiceLabel);
-        hashtable := TGameFeatureChoiceGroups.getExclusiveInstance().get();
-        objectArray := THashtableUtil.getInstance().getKeysAsArray(hashtable);
+        WHILE jm_hasMoreElements_1__hO__cEnumerationUtil(this.f_enumerationUtil, l_enumeration) DO
+            l_name := jcast_String(jm_nextElement_1__hO__cEnumerationUtil(this.f_enumerationUtil, l_enumeration))
+            IF (jm_compareTo_2__hTT__cTsUtil(this.f_tsUtil, l_itemLabel, l_name) = 0) THEN
+                RETURN TRUE
+            END
+        END
+        RETURN FALSE
+    RETURN FALSE
+END m_isExclusive_1__pT_rZ;
+PROCEDURE (this: GameFeatureUtil) m_updateExclusive_1__pT_rV*(l_selectedChoiceLabel: Object);
+  VAR
+    l_gameFeature: Object
+    l_hashtable: Object
+    l_objectArray: JObjArray
+    l_basicArrayList: Object
+    l_anyType: Object
+    l_size: INT32
+    l_index: INT32
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jgetf_ITEM_LABEL__cCommonLabels(CommonLabels__s_getInstance_0__h())), l_selectedChoiceLabel)), this, jr_str("updateExclusive"))
+        l_gameFeature := Feature__s_getInstance_1__hT(l_selectedChoiceLabel)
+        l_hashtable := jm_get_0__h__cGameFeatureChoiceGroups(GameFeatureChoiceGroups__s_getExclusiveInstance_0__h())
+        l_objectArray := jm_getKeysAsArray_1__hO__cHashtableUtil(HashtableUtil__s_getInstance_0__h(), l_hashtable)
         
         
-        size := System.Length(objectArray);
-        for index := 0 to size - 1 do begin
-            anyType := TJava.Box(TJava.Box(objectArray[index]));
-            basicArrayList_ := TBasicArrayList(TJava.ToObject(hashtable.get(TJava.Box(anyType))));
-            Self.updateExclusiveList(gameFeature, basicArrayList_);
-        end;
-end;
-    
-
-// throws Exception
-procedure TGameFeatureUtil.updateExclusiveList(gameFeature: TFeature; list: TBasicArrayList);
-var
-  features_: TFeatures;
-  addIndex: Integer;
-  size: Integer;
-  index: Integer;
-begin
-        if list.contains(TJava.Box(gameFeature)) then begin
-            features_ := TFeatures.getInstance();
-            addIndex := list.indexOf(TJava.Box(gameFeature));
-            size := list.size();
-            for index := 0 to size - 1 do begin
-                if (addIndex) <> (index) then begin
-                    features_.remove(TFeature(TJava.ToObject(list.objectArray[index])));
-                end else begin
-                    features_.add(TFeature(TJava.ToObject(list.objectArray[index])));
-                end;
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TGameFeatureUtil.instance := TGameFeatureUtil.Create();
-  {AB:END}
-
-end.
+        l_size := jr_alen(l_objectArray)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_anyType := l_objectArray.a[l_index]
+            l_basicArrayList := jcast_BasicArrayList(jm_get_1__hO__cABHashtable(l_hashtable, l_anyType))
+            GameFeatureUtil__u_updateExclusiveList_2__hOO(this, l_gameFeature, l_basicArrayList)
+            l_index := l_index + 1
+        END
+END m_updateExclusive_1__pT_rV;
+PROCEDURE (this: GameFeatureUtil) m_updateExclusiveList_2__pOO_rV*(l_gameFeature: Object; l_list: Object);
+  VAR
+    l_features: Object
+    l_addIndex: INT32
+    l_size: INT32
+    l_index: INT32
+BEGIN
+        IF jm_contains_1__hO__cBasicArrayList(l_list, l_gameFeature) THEN
+            l_features := Features__s_getInstance_0__h()
+            l_addIndex := jm_indexOf_1__hO__cBasicArrayList(l_list, l_gameFeature)
+            l_size := jm_size_0__h__cBasicArrayList(l_list)
+            l_index := 0
+            WHILE (l_index < l_size) DO
+                IF (l_addIndex # l_index) THEN
+                    jm_remove_1__hO__cFeatures(l_features, jcast_Feature(jr_elemObjArray(jgetf_objectArray__cBasicArrayList(l_list), l_index)))
+                ELSE
+                    jm_add_1__hO__cFeatures(l_features, jcast_Feature(jr_elemObjArray(jgetf_objectArray__cBasicArrayList(l_list), l_index)))
+                END
+                l_index := l_index + 1
+            END
+        END
+END m_updateExclusiveList_2__pOO_rV;
 

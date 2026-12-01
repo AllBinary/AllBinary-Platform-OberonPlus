@@ -1,228 +1,180 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.image*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.image
-unit ImageCacheBase;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Image, LogUtil, ABHashtable, BasicArrayList, ImageFactory;
-
-type
-  {AB:TYPES}
-  TImageCacheBase = class(TObject)
-  public
-    logUtil: TLogUtil;
-    imageFactory: TImageFactory;
-    hashtable: TABHashtable<TObject, TObject>;
-    SIZE: Integer;
-    widths: TArray<Integer>;
-    heights: TArray<Integer>;
-    listOfList: TArray<TBasicArrayList>;
-    availableListOfList: TArray<TBasicArrayList>;
-    volume: Integer;
-    nextIndex: Integer;
-    procedure InitFields;
-        constructor Create;
-        function getImage(resourceId: TObject): TImage; virtual;
-        procedure releaseAll; virtual;
-        function getIndexWH(width: Integer; height: Integer): Integer; virtual;
-        function getFromAvailable(foundIndex: Integer; width: Integer; height: Integer): TImage; virtual;
-        function get(caller: string; width: Integer; height: Integer): TImage; virtual;
-        function getWithKey(key: TObject): TImage; virtual;
-        function createImage(caller: string; width: Integer; height: Integer): TImage; virtual;
-        function createImageFromInputStream(key: TObject; inputStream_: TInputStream): TImage; virtual;
-        function toString: string; virtual;
-        function getHashtableP: TABHashtable<TObject, TObject>; virtual;
-        procedure init(image_: TImage); virtual;
-        procedure initProgress; virtual;
-  end;
-
-implementation
-uses
-  NullImage, StdUtil, StringMaker, CommonLabels, CommonSeps, BasicArrayListD;
-
-
-{AB:CODE}
-
-procedure TImageCacheBase.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.imageFactory := TImageFactory.getInstance();
-  Self.hashtable := TStdUtil.getInstance().createHashtable();
-  Self.SIZE := 128;
-  Self.widths := TJava.NewArray<Integer>(Self.SIZE);
-  Self.heights := TJava.NewArray<Integer>(Self.SIZE);
-  Self.listOfList := TJava.NewArray<TBasicArrayList>(Self.SIZE);
-  Self.availableListOfList := TJava.NewArray<TBasicArrayList>(Self.SIZE);
-  Self.volume := 0;
-  Self.nextIndex := 0;
-end;
-    
-
-constructor TImageCacheBase.Create;
-var
-  index: Integer;
-begin
-    inherited Create;
-    InitFields;
-        for index := (System.Length(Self.listOfList)) - (1) downto 0 do begin
-            Self.listOfList[index] := TBasicArrayListD.Create();
-        end;
-        for index := (System.Length(Self.availableListOfList)) - (1) downto 0 do begin
-            Self.availableListOfList[index] := TBasicArrayListD.Create();
-        end;
-end;
-    
-
-function TImageCacheBase.getImage(resourceId: TObject): TImage;
-var
-  imageCanBeNull: TObject;
-begin
-        imageCanBeNull := TJava.Box(Self.hashtable.get(TJava.Box(resourceId)));
-        if (imageCanBeNull) = (nil) then begin
-            Exit(TNullImage.NULL_IMAGE);
-        end;
-        Exit(TImage(TJava.ToObject(imageCanBeNull)));
-end;
-    
-
-procedure TImageCacheBase.releaseAll;
-var
-  index: Integer;
-begin
-        for index := (System.Length(Self.listOfList)) - (1) downto 0 do begin
-            Self.availableListOfList[index].clear();
-            Self.availableListOfList[index].addAllList(Self.listOfList[index]);
-        end;
-        Self.logUtil.putF(TStringMaker.Create().append('ImageCache: ').append(Self.toString()).toString(), TJava.Box(Self), 'releaseAll');
-end;
-    
-
-function TImageCacheBase.getIndexWH(width: Integer; height: Integer): Integer;
-var
-  foundIndex: Integer;
-  size: Integer;
-  index: Integer;
-begin
-        foundIndex := -1;
-        size := System.Length(Self.widths);
-        for index := 0 to size - 1 do begin
-            if ((Self.widths[index]) = (width)) and ((Self.heights[index]) = (height)) then begin
-                foundIndex := index;
-                Exit(foundIndex);
-            end;
-        end;
-        Exit(foundIndex);
-end;
-    
-
-function TImageCacheBase.getFromAvailable(foundIndex: Integer; width: Integer; height: Integer): TImage;
-var
-  list: TBasicArrayList;
-begin
-        if (foundIndex) <> (-1) then begin
-            if (Self.availableListOfList[foundIndex].size()) > (0) then begin
-                list := Self.availableListOfList[foundIndex];
-                Exit(TImage(TJava.ToObject(list.removeAt((list.size()) - (1)))));
-            end;
-        end;
-        Exit(TNullImage.NULL_IMAGE);
-end;
-    
-
-// throws Exception
-function TImageCacheBase.get(caller: string; width: Integer; height: Integer): TImage;
-begin
-        raise SysUtils.Exception.Create('');
-end;
-    
-
-// throws Exception
-function TImageCacheBase.getWithKey(key: TObject): TImage;
-begin
-        raise SysUtils.Exception.Create('');
-end;
-    
-
-// throws Exception
-function TImageCacheBase.createImage(caller: string; width: Integer; height: Integer): TImage;
-begin
-        Exit(Self.imageFactory.createImage(caller, width, height));
-end;
-    
-
-// throws Exception
-function TImageCacheBase.createImageFromInputStream(key: TObject; inputStream_: TInputStream): TImage;
-begin
-        Exit(Self.imageFactory.createImageFromInputStream(TJava.Box(key), inputStream_));
-end;
-    
-
-function TImageCacheBase.toString: string;
-var
-  stringBuffer: TStringMaker;
-  width: Integer;
-  height: Integer;
-  total: Integer;
-  totalAvailable: Integer;
-  index: Integer;
-begin
-        stringBuffer := TStringMaker.Create();
-        for index := (Self.nextIndex) - (1) downto 0 do begin
-            width := Self.widths[index];
-            height := Self.heights[index];
-            total := Self.listOfList[index].size();
-            totalAvailable := Self.availableListOfList[index].size();
-            stringBuffer.append(' w: ');
-            stringBuffer.appendint(width);
-            stringBuffer.append(' h: ');
-            stringBuffer.appendint(height);
-            stringBuffer.append(TCommonSeps.getInstance().SPACE);
-            stringBuffer.append(TCommonLabels.getInstance().TOTAL_LABEL);
-            stringBuffer.appendint(total);
-            stringBuffer.append(' available: ');
-            stringBuffer.appendint(totalAvailable);
-        end;
-        Exit(stringBuffer.toString());
-end;
-    
-
-function TImageCacheBase.getHashtableP: TABHashtable<TObject, TObject>;
-begin
-        Exit(Self.hashtable);
-end;
-    
-
-procedure TImageCacheBase.init(image_: TImage);
-begin
-end;
-    
-
-procedure TImageCacheBase.initProgress;
-begin
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass ImageCacheBase extends Object*)
+TYPE
+  ImageCacheBase* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_imageFactory*: Object
+    f_hashtable*: Object
+    f_SIZE*: INT32
+    f_widths*: JIntArray
+    f_heights*: JIntArray
+    f_listOfList*: JObjArray
+    f_availableListOfList*: JObjArray
+    f_volume*: INT32
+    f_nextIndex*: INT32
+  END
+VAR
+  ImageCacheBase__sinit: BOOLEAN
+PROCEDURE ImageCacheBase__clinit*();
+BEGIN
+    IF ImageCacheBase__sinit THEN RETURN END
+    ImageCacheBase__sinit := TRUE
+    Object__clinit()
+END ImageCacheBase__clinit;
+PROCEDURE ImageCacheBase__initFields*(this: ImageCacheBase);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_imageFactory := ImageFactory__s_getInstance_0__h()
+    this.f_hashtable := jm_createHashtable_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+    this.f_SIZE := 128
+    this.f_widths := jr_newIntArray(this.f_SIZE)
+    this.f_heights := jr_newIntArray(this.f_SIZE)
+    this.f_listOfList := jr_newObjArray(this.f_SIZE)
+    this.f_availableListOfList := jr_newObjArray(this.f_SIZE)
+    this.f_volume := 0
+    this.f_nextIndex := 0
+END ImageCacheBase__initFields;
+PROCEDURE ImageCacheBase__init_0__p*(this: ImageCacheBase);
+  VAR
+    l_index: INT32
+BEGIN
+    Object__init_0__h(this)
+    ImageCacheBase__initFields(this)
+        l_index := (jr_alen(this.f_listOfList) - 1)
+        WHILE (l_index >= 0) DO
+            this.f_listOfList.a[l_index] := BasicArrayListD__new_0__h()
+            l_index := l_index - 1
+        END
+        l_index := (jr_alen(this.f_availableListOfList) - 1)
+        WHILE (l_index >= 0) DO
+            this.f_availableListOfList.a[l_index] := BasicArrayListD__new_0__h()
+            l_index := l_index - 1
+        END
+END ImageCacheBase__init_0__p;
+PROCEDURE ImageCacheBase__new_0__p*(): Object;
+  VAR this: ImageCacheBase
+BEGIN
+    ImageCacheBase__clinit()
+    NEW(this)
+    ImageCacheBase__init_0__p(this)
+    RETURN this
+END ImageCacheBase__new_0__p;
+PROCEDURE (this: ImageCacheBase) m_getImage_1__pO_rO*(l_resourceId: Object): Object;
+  VAR
+    l_imageCanBeNull: Object
+BEGIN
+        l_imageCanBeNull := jm_get_1__hO__cABHashtable(this.f_hashtable, l_resourceId)
+        IF (l_imageCanBeNull = NIL) THEN
+            RETURN NullImage__sget_NULL_IMAGE()
+        END
+        RETURN jcast_Image(l_imageCanBeNull)
+    RETURN NIL
+END m_getImage_1__pO_rO;
+PROCEDURE (this: ImageCacheBase) m_releaseAll_0__p_rV*();
+  VAR
+    l_index: INT32
+BEGIN
+        l_index := (jr_alen(this.f_listOfList) - 1)
+        WHILE (l_index >= 0) DO
+            jm_clear_0__h(this.f_availableListOfList.a[l_index])
+            jm_addAllList_1__hO(this.f_availableListOfList.a[l_index], this.f_listOfList.a[l_index])
+            l_index := l_index - 1
+        END
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jr_str("ImageCache: ")), ImageCacheBase__u_toString_0__h(this))), this, jr_str("releaseAll"))
+END m_releaseAll_0__p_rV;
+PROCEDURE (this: ImageCacheBase) m_getIndexWH_2__pII_rI*(l_width: INT32; l_height: INT32): INT32;
+  VAR
+    l_foundIndex: INT32
+    l_size: INT32
+    l_index: INT32
+BEGIN
+        l_foundIndex := (-1)
+        l_size := jr_alen(this.f_widths)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            IF ((this.f_widths.a[l_index] = l_width) & (this.f_heights.a[l_index] = l_height)) THEN
+                l_foundIndex := l_index
+                RETURN l_foundIndex
+            END
+            l_index := l_index + 1
+        END
+        RETURN l_foundIndex
+    RETURN 0
+END m_getIndexWH_2__pII_rI;
+PROCEDURE (this: ImageCacheBase) m_getFromAvailable_3__pIII_rO*(l_foundIndex: INT32; l_width: INT32; l_height: INT32): Object;
+  VAR
+    l_list: Object
+BEGIN
+        IF (l_foundIndex # (-1)) THEN
+            IF (jm_size_0__h(this.f_availableListOfList.a[l_foundIndex]) > 0) THEN
+                l_list := this.f_availableListOfList.a[l_foundIndex]
+                RETURN jcast_Image(jm_removeAt_1__hI__cBasicArrayList(l_list, (jm_size_0__h__cBasicArrayList(l_list) - 1)))
+            END
+        END
+        RETURN NullImage__sget_NULL_IMAGE()
+    RETURN NIL
+END m_getFromAvailable_3__pIII_rO;
+PROCEDURE (this: ImageCacheBase) m_get_3__pTII_rO*(l_caller: Object; l_width: INT32; l_height: INT32): Object;
+BEGIN
+        jr_throw(RuntimeException__new_0__h())
+    RETURN NIL
+END m_get_3__pTII_rO;
+PROCEDURE (this: ImageCacheBase) m_getWithKey_1__pO_rO*(l_key: Object): Object;
+BEGIN
+        jr_throw(RuntimeException__new_0__h())
+    RETURN NIL
+END m_getWithKey_1__pO_rO;
+PROCEDURE (this: ImageCacheBase) m_createImage_3__pTII_rO*(l_caller: Object; l_width: INT32; l_height: INT32): Object;
+BEGIN
+        RETURN jm_createImage_3__hTII__cImageFactory(this.f_imageFactory, l_caller, l_width, l_height)
+    RETURN NIL
+END m_createImage_3__pTII_rO;
+PROCEDURE (this: ImageCacheBase) m_createImageFromInputStream_2__pOO_rO*(l_key: Object; l_inputStream: Object): Object;
+BEGIN
+        RETURN jm_createImageFromInputStream_2__hOO__cImageFactory(this.f_imageFactory, l_key, l_inputStream)
+    RETURN NIL
+END m_createImageFromInputStream_2__pOO_rO;
+PROCEDURE (this: ImageCacheBase) m_toString_0__p_rT*(): Object;
+  VAR
+    l_stringBuffer: Object
+    l_width: INT32
+    l_height: INT32
+    l_total: INT32
+    l_totalAvailable: INT32
+    l_index: INT32
+BEGIN
+        l_stringBuffer := StringMaker__new_0__h()
+        l_index := (this.f_nextIndex - 1)
+        WHILE (l_index >= 0) DO
+            l_width := this.f_widths.a[l_index]
+            l_height := this.f_heights.a[l_index]
+            l_total := jm_size_0__h(this.f_listOfList.a[l_index])
+            l_totalAvailable := jm_size_0__h(this.f_availableListOfList.a[l_index])
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" w: "))
+            jm_appendint_1__hI__cStringMaker(l_stringBuffer, l_width)
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" h: "))
+            jm_appendint_1__hI__cStringMaker(l_stringBuffer, l_height)
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_SPACE__cCommonSeps(CommonSeps__s_getInstance_0__h()))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_TOTAL_LABEL__cCommonLabels(CommonLabels__s_getInstance_0__h()))
+            jm_appendint_1__hI__cStringMaker(l_stringBuffer, l_total)
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" available: "))
+            jm_appendint_1__hI__cStringMaker(l_stringBuffer, l_totalAvailable)
+            l_index := l_index - 1
+        END
+        RETURN jm_toString_0__h__cStringMaker(l_stringBuffer)
+    RETURN NIL
+END m_toString_0__p_rT;
+PROCEDURE (this: ImageCacheBase) m_getHashtableP_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_hashtable
+    RETURN NIL
+END m_getHashtableP_0__p_rO;
+PROCEDURE (this: ImageCacheBase) m_init_1__pO_rV*(l_image: Object);
+BEGIN
+END m_init_1__pO_rV;
+PROCEDURE (this: ImageCacheBase) m_initProgress_0__p_rV*();
+BEGIN
+END m_initProgress_0__p_rV;
 

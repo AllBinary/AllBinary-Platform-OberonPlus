@@ -1,103 +1,86 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage admin.taghelpers*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package admin.taghelpers
-unit BasketHelper;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, StoreFrontInterface, WeblisketSession, LogUtil, TagHelper;
-
-type
-  {AB:TYPES}
-  TBasketHelper = class(TTagHelper)
-  public
-    logUtil: TLogUtil;
-    weblisketSession: TWeblisketSession;
-    storeFrontInterface: IStoreFrontInterface;
-    propertiesHashMap: TJavaHashMap<TObject, TObject>;
-    pageContext: TPageContext;
-    MAX: Integer;
-    procedure InitFields;
-        constructor Create(hashMap_: TJavaHashMap<TObject, TObject>; pageContext_: TPageContext);
-        function isBasketEmpty: Boolean; virtual;
-  end;
-
-implementation
-uses
-  StoreFrontData, StoreFrontFactory, BasketInterface;
-
-
-{AB:CODE}
-
-procedure TBasketHelper.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  
-  
-  
-  
-  Self.MAX := 200;
-end;
-    
-
-constructor TBasketHelper.Create(hashMap_: TJavaHashMap<TObject, TObject>; pageContext_: TPageContext);
-var
-  storeName: string;
-begin
-    inherited Create;
-    InitFields;
-        Self.propertiesHashMap := hashMap_;
-        Self.pageContext := pageContext_;
-        storeName := TJava.UnboxString(TJava.ToObject(Self.propertiesHashMap.get(TJava.Box(TStoreFrontData.getInstance().NAME))));
-        if (storeName) <> ('') then begin
-            Self.storeFrontInterface := TStoreFrontFactory.getInstance(storeName);
-        end;
-        Self.weblisketSession := TWeblisketSession.Create(hashMap_, pageContext_);
-end;
-    
-
-function TBasketHelper.isBasketEmpty: Boolean;
-var
-  basket: IBasketInterface;
-begin
-        try
-            basket := Self.weblisketSession.getOrder().getBasket();
-            if (basket.getNumberOfItems().intValue()) <= (0) then begin
-                Exit(True);
-            end else begin
-                Exit(False);
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'isBasketEmpty()', TJava.Box(e));
-            end;
-            Exit(True);
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass BasketHelper extends TagHelper*)
+TYPE
+  BasketHelper* = POINTER TO RECORD (TagHelper)
+    f_logUtil*: Object
+    f_weblisketSession*: Object
+    f_storeFrontInterface*: Object
+    f_propertiesHashMap*: Object
+    f_pageContext*: Object
+    f_MAX*: INT32
+  END
+VAR
+  BasketHelper__sinit: BOOLEAN
+PROCEDURE BasketHelper__clinit*();
+BEGIN
+    IF BasketHelper__sinit THEN RETURN END
+    BasketHelper__sinit := TRUE
+    TagHelper__clinit()
+END BasketHelper__clinit;
+PROCEDURE BasketHelper__initFields*(this: BasketHelper);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_MAX := 200
+END BasketHelper__initFields;
+PROCEDURE BasketHelper__init_2__pOO*(this: BasketHelper; l_hashMap: Object; l_pageContext: Object);
+  VAR
+    l_storeName: Object
+BEGIN
+    TagHelper__init_0__h(this)
+    BasketHelper__initFields(this)
+        this.f_propertiesHashMap := l_hashMap
+        this.f_pageContext := l_pageContext
+        l_storeName := jcast_String(jm_get_1__hT__cHashMap(this.f_propertiesHashMap, jgetf_NAME__cStoreFrontData(StoreFrontData__s_getInstance_0__h())))
+        IF (l_storeName # NIL) THEN
+            this.f_storeFrontInterface := StoreFrontFactory__s_getInstance_1__hT(l_storeName)
+        END
+        this.f_weblisketSession := WeblisketSession__new_2__hOO(l_hashMap, l_pageContext)
+END BasketHelper__init_2__pOO;
+PROCEDURE BasketHelper__new_2__pOO*(l_hashMap: Object; l_pageContext: Object): Object;
+  VAR this: BasketHelper
+BEGIN
+    BasketHelper__clinit()
+    NEW(this)
+    BasketHelper__init_2__pOO(this, l_hashMap, l_pageContext)
+    RETURN this
+END BasketHelper__new_2__pOO;
+PROCEDURE (this: BasketHelper) m_isBasketEmpty_0__p_rO*(): Object;
+  VAR
+    l_basket: Object
+    l_e: Object
+    jres_N71746: JAny
+    jexc_N71746: Object
+    jtbrk_N71746: BOOLEAN
+    jtcont_N71746: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N71746();
+  BEGIN
+            l_basket := jm_getBasket_0__h__cOrderInterface(jm_getOrder_0__h__cWeblisketSession(this.f_weblisketSession))
+            IF (jm_intValue_0__h__cInteger(jm_getNumberOfItems_0__h__cBasketInterface(l_basket)) <= 0) THEN
+                jretv := TRUE; jret := TRUE; RETURN
+            ELSE
+                jretv := FALSE; jret := TRUE; RETURN
+            END
+  END jtry_N71746;
+BEGIN
+        jtbrk_N71746 := FALSE; jtcont_N71746 := FALSE
+        PCALL(jres_N71746, jtry_N71746)
+        IF jres_N71746 # NIL THEN
+            jexc_N71746 := jr_excObj(jres_N71746)
+            IF jisa_Exception(jexc_N71746) THEN
+                l_e := jexc_N71746
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("isBasketEmpty()"), l_e)
+            END
+            RETURN TRUE
+            ELSE
+                RAISE(jres_N71746)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_isBasketEmpty_0__p_rO;
 

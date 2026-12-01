@@ -1,115 +1,96 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.logic.system.security.licensing.client*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.logic.system.security.licensing.client
-unit AbeLicenseClient;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, AbeClientInformationInterface, AbeLicenseInterface, CommonStrings;
-
-type
-  {AB:TYPES}
-  TAbeLicenseClient = class(TObject)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    MINSERVERS: Integer;
-    procedure InitFields;
-        constructor Create;
-        function get(abeClientInformation: IAbeClientInformationInterface): IAbeLicenseInterface; virtual;
-  end;
-
-implementation
-uses
-  XmlRpcAbeLicenseRetrievalClient, LicenseInitInfo, LicenseInitInfoUtil, XmlRpcAbeClient, BasicArrayList;
-
-
-{AB:CODE}
-
-procedure TAbeLicenseClient.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  Self.MINSERVERS := 3;
-end;
-    
-
-constructor TAbeLicenseClient.Create;
-begin
-    inherited Create;
-    InitFields;
-end;
-    
-
-// throws Exception
-function TAbeLicenseClient.get(abeClientInformation: IAbeClientInformationInterface): IAbeLicenseInterface;
-var
-  xmlRpcAbeLicenseClient: TXmlRpcAbeClient;
-  abeLicenseInterface_: IAbeLicenseInterface;
-  licenseId: string;
-  servers: TBasicArrayList;
-  isNewLicenseId: Boolean;
-  isBetterServerList: Boolean;
-  stringValidationUtil_: TObject;
-  initInfo: TLicenseInitInfo;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        try
-            Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), Self.commonStrings.GET);
-            xmlRpcAbeLicenseClient := TXmlRpcAbeLicenseRetrievalClient.Create(abeClientInformation);
-            abeLicenseInterface_ := (TJava.ToObject(xmlRpcAbeLicenseClient.get(nil)) as IAbeLicenseInterface);
-            licenseId := abeLicenseInterface_.getLicenseId();
-            servers := abeLicenseInterface_.getServers();
-            isNewLicenseId := False;
-            isBetterServerList := False;
-            stringValidationUtil_ := nil;
-            if ((abeClientInformation.getLicenseId() = '')) and (not (abeClientInformation.isSameId(licenseId))) then begin
-                isNewLicenseId := True;
-            end;
-            if ((servers.size()) >= (Self.MINSERVERS)) and (abeClientInformation.isLargerOrDifferentServerList(servers)) then begin
-                isBetterServerList := True;
-            end;
-            if (isBetterServerList) or (isNewLicenseId) then begin
-                initInfo := TLicenseInitInfoUtil.getInstance().read();
-                initInfo.setLicenseId(licenseId);
-                initInfo.setServerList(servers);
-                TLicenseInitInfoUtil.getInstance().write(initInfo);
-                abeClientInformation.init();
-            end;
-            Self.logUtil.putF(Self.commonStrings.END_, TJava.Box(Self), Self.commonStrings.GET);
-            Exit(abeLicenseInterface_);
-        except
-            on e: SysUtils.Exception do begin
-            raise e;
-            end;
-        end;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass AbeLicenseClient extends Object*)
+TYPE
+  AbeLicenseClient* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+    f_MINSERVERS*: INT32
+  END
+VAR
+  AbeLicenseClient__sinit: BOOLEAN
+PROCEDURE AbeLicenseClient__clinit*();
+BEGIN
+    IF AbeLicenseClient__sinit THEN RETURN END
+    AbeLicenseClient__sinit := TRUE
+    Object__clinit()
+END AbeLicenseClient__clinit;
+PROCEDURE AbeLicenseClient__initFields*(this: AbeLicenseClient);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+    this.f_MINSERVERS := 3
+END AbeLicenseClient__initFields;
+PROCEDURE AbeLicenseClient__init_0__p*(this: AbeLicenseClient);
+BEGIN
+    Object__init_0__h(this)
+    AbeLicenseClient__initFields(this)
+END AbeLicenseClient__init_0__p;
+PROCEDURE AbeLicenseClient__new_0__p*(): Object;
+  VAR this: AbeLicenseClient
+BEGIN
+    AbeLicenseClient__clinit()
+    NEW(this)
+    AbeLicenseClient__init_0__p(this)
+    RETURN this
+END AbeLicenseClient__new_0__p;
+PROCEDURE (this: AbeLicenseClient) m_get_1__pO_rO*(l_abeClientInformation: Object): Object;
+  VAR
+    l_xmlRpcAbeLicenseClient: Object
+    l_abeLicenseInterface: Object
+    l_licenseId: Object
+    l_servers: Object
+    l_isNewLicenseId: BOOLEAN
+    l_isBetterServerList: BOOLEAN
+    l_stringValidationUtil: Object
+    l_initInfo: Object
+    l_e: Object
+    jres_N69593: JAny
+    jexc_N69593: Object
+    jtbrk_N69593: BOOLEAN
+    jtcont_N69593: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N69593();
+  BEGIN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jgetf_GET__cCommonStrings(this.f_commonStrings))
+            l_xmlRpcAbeLicenseClient := XmlRpcAbeLicenseRetrievalClient__new_1__hO(l_abeClientInformation)
+            l_abeLicenseInterface := jcast_AbeLicenseInterface(jm_get_1__hN__cXmlRpcAbeClient(l_xmlRpcAbeLicenseClient, NIL))
+            l_licenseId := jm_getLicenseId_0__h__cAbeLicenseInterface(l_abeLicenseInterface)
+            l_servers := jm_getServers_0__h__cAbeLicenseInterface(l_abeLicenseInterface)
+            l_isNewLicenseId := FALSE
+            l_isBetterServerList := FALSE
+            l_stringValidationUtil := StringValidationUtil__s_getInstance_0__h()
+            IF (jm_isEmpty_1__hT__cStringValidationUtil(l_stringValidationUtil, jm_getLicenseId_0__h__cAbeClientInformationInterface(l_abeClientInformation)) & (~jm_isSameId_1__hT__cAbeClientInformationInterface(l_abeClientInformation, l_licenseId))) THEN
+                l_isNewLicenseId := TRUE
+            END
+            IF ((jm_size_0__h__cBasicArrayList(l_servers) >= this.f_MINSERVERS) & jm_isLargerOrDifferentServerList_1__hO__cAbeClientInformationInterface(l_abeClientInformation, l_servers)) THEN
+                l_isBetterServerList := TRUE
+            END
+            IF (l_isBetterServerList OR l_isNewLicenseId) THEN
+                l_initInfo := jm_read_0__h__cLicenseInitInfoUtil(LicenseInitInfoUtil__s_getInstance_0__h())
+                jm_setLicenseId_1__hT__cLicenseInitInfo(l_initInfo, l_licenseId)
+                jm_setServerList_1__hO__cLicenseInitInfo(l_initInfo, l_servers)
+                jm_write_1__hO__cLicenseInitInfoUtil(LicenseInitInfoUtil__s_getInstance_0__h(), l_initInfo)
+                jm_init_0__h__cAbeClientInformationInterface(l_abeClientInformation)
+            END
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_END__cCommonStrings(this.f_commonStrings), this, jgetf_GET__cCommonStrings(this.f_commonStrings))
+            jretv := l_abeLicenseInterface; jret := TRUE; RETURN
+  END jtry_N69593;
+BEGIN
+        jtbrk_N69593 := FALSE; jtcont_N69593 := FALSE
+        PCALL(jres_N69593, jtry_N69593)
+        IF jres_N69593 # NIL THEN
+            jexc_N69593 := jr_excObj(jres_N69593)
+            IF jisa_Exception(jexc_N69593) THEN
+                l_e := jexc_N69593
+            jr_throw(l_e)
+            ELSE
+                RAISE(jres_N69593)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_get_1__pO_rO;
 

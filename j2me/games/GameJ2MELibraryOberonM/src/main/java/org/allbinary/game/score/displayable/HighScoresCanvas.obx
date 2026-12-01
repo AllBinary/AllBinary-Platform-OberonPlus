@@ -1,236 +1,198 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.score.displayable*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.score.displayable
-unit HighScoresCanvas;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Command, CommandListener, Graphics, GameInfo, GameCommandCanvas, AllBinaryGameLayerManager, ColorFillBasePaintable, HighScoreCommandsFactory, HighScores, HighScoresCanvasInputProcessor, HighScoresCanvasInputProcessorFactoryInterface, HighScoresFactoryInterface, HighScoresHelperBase, HighScoresPaintable, HighScoresResultsListener, Paintable, SimpleTextPaintable;
-
-type
-  {AB:TYPES}
-  THighScoresCanvas = class(TGameCommandCanvas, IHighScoresResultsListener)
-  public
-    paintable: TPaintable;
-    highScoreCommandsFactory: THighScoreCommandsFactory;
-    waitPaintable: TSimpleTextPaintable;
-    highScoresPaintable: THighScoresPaintable;
-    highScoresFactoryInterface: IHighScoresFactoryInterface;
-    colorFillPaintable: TColorFillBasePaintable;
-    highScoresHelper: THighScoresHelperBase;
-    gameInfo: TGameInfo;
-    highScoresCanvasInputProcessor: THighScoresCanvasInputProcessor;
-    currentCommand: TCommand;
-    hasPainted: Boolean;
-    class var NAME: string;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(commandListener_: ICommandListener; allBinaryGameLayerManager_: TAllBinaryGameLayerManager; gameInfo_: TGameInfo; paintable_: THighScoresPaintable; highScoresFactoryInterface_: IHighScoresFactoryInterface; highScoresCanvasInputProcessorFactoryInterface_: IHighScoresCanvasInputProcessorFactoryInterface);
-        procedure initCommands(cmdListener: ICommandListener); virtual;
-        procedure open; virtual;
-        procedure close; virtual;
-        procedure paint(graphics_: TGraphics); virtual;
-        procedure executeUpdate; virtual;
-        function getHighScoresPaintable: THighScoresPaintable;
-        procedure setHighScoresArray(highScoresArray: TArray<THighScores>); virtual;
-        procedure updateCommand(command_: TCommand); virtual;
-        function getGameInfo: TGameInfo; virtual;
-        procedure setPaintable(paintable_: TPaintable);
-  end;
-
-implementation
-uses
-  HighScoreRunnable, GameCommandsFactory, ColorFillPaintableFactory, NoHighScoresFactory, NullHighScoresSingletonFactory, BasicColorFactory, NullPaintable, LogUtil, StringMaker, CommonStrings, SecondaryThreadPool;
-
-
-{AB:CODE}
-
-procedure THighScoresCanvas.InitFields;
-begin
-  Self.paintable := TNullPaintable.getInstance();
-  Self.highScoreCommandsFactory := THighScoreCommandsFactory.getInstance();
-  Self.waitPaintable := TSimpleTextPaintable.Create(Self.commonStrings.PLEASE_WAIT_FOR_SERVER, TBasicColorFactory.getInstance().WHITE);
-  
-  
-  
-  Self.highScoresHelper := THighScoresHelperBase.Create();
-  
-  
-  Self.currentCommand := Self.highScoreCommandsFactory.HIGH_SCORE_COMMANDS[0];
-  Self.hasPainted := False;
-end;
-
-function THighScoresCanvas.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor THighScoresCanvas.Create(commandListener_: ICommandListener; allBinaryGameLayerManager_: TAllBinaryGameLayerManager; gameInfo_: TGameInfo; paintable_: THighScoresPaintable; highScoresFactoryInterface_: IHighScoresFactoryInterface; highScoresCanvasInputProcessorFactoryInterface_: IHighScoresCanvasInputProcessorFactoryInterface);
-begin
-        inherited Create(commandListener_, THighScoresCanvas.NAME, allBinaryGameLayerManager_.getBackgroundBasicColor(), allBinaryGameLayerManager_.getForegroundBasicColor());
-        InitFields;
-        Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), Self.commonStrings.CONSTRUCTOR_);
-        Self.highScoresPaintable := paintable_;
-        Self.highScoresFactoryInterface := highScoresFactoryInterface_;
-        Self.highScoresCanvasInputProcessor := highScoresCanvasInputProcessorFactoryInterface_.getInstance(Self);
-        Self.gameInfo := gameInfo_;
-        Self.waitPaintable.setBasicColorP(allBinaryGameLayerManager_.getForegroundBasicColor());
-        Self.getHighScoresPaintable().setBasicColorP(allBinaryGameLayerManager_.getForegroundBasicColor());
-        Self.colorFillPaintable := TColorFillPaintableFactory.getInstance().getInstance(allBinaryGameLayerManager_.getBackgroundBasicColor(), False);
-        if (System.Length(Self.highScoresHelper.getHighScoresArray())) = (System.Length(TNoHighScoresFactory.getInstance().NO_HIGH_SCORES)) then begin
-            Self.setPaintable(Self.waitPaintable);
-        end else begin
-            Self.logUtil.putF('Show HighScores that are already loaded', TJava.Box(Self), Self.commonStrings.CONSTRUCTOR_);
-            Self.updateCommand(Self.currentCommand);
-            Self.setPaintable(Self.getHighScoresPaintable());
-        end;
-        TSecondaryThreadPool.getInstance().runTask(THighScoreRunnable.Create(Self));
-end;
-    
-
-procedure THighScoresCanvas.initCommands(cmdListener: ICommandListener);
-begin
-        Self.removeAllCommands();
-        Self.addCommand(TGameCommandsFactory.getInstance().CLOSE_AND_SHOW_GAME_CANVAS);
-        Self.setCommandListener(cmdListener);
-end;
-    
-
-procedure THighScoresCanvas.open;
-begin
-        inherited open();
-        Self.highScoresCanvasInputProcessor.open();
-end;
-    
-
-// throws Exception
-procedure THighScoresCanvas.close;
-begin
-        inherited close();
-        Self.highScoresCanvasInputProcessor.close();
-end;
-    
-
-procedure THighScoresCanvas.paint(graphics_: TGraphics);
-begin
-        Self.colorFillPaintable.paint(graphics_);
-        Self.paintable.paint(graphics_);
-        if (Self.waitPaintable) <> (Self.paintable) then begin
-            Self.highScoresCanvasInputProcessor.paint(graphics_);
-        end;
-        inherited paint(graphics_);
-        Self.hasPainted := True;
-end;
-    
-
-procedure THighScoresCanvas.executeUpdate;
-begin
-        try
-            Self.highScoresFactoryInterface.fetchHighScores(Self.getGameInfo(), Self);
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.UPDATE, TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-function THighScoresCanvas.getHighScoresPaintable: THighScoresPaintable;
-begin
-        Exit(Self.highScoresPaintable);
-end;
-    
-
-procedure THighScoresCanvas.setHighScoresArray(highScoresArray: TArray<THighScores>);
-begin
-        try
-            if (highScoresArray) <> (nil) then begin
-                Self.logUtil.putF(TStringMaker.Create().append(Self.commonStrings.START).appendint(System.Length(highScoresArray)).toString(), TJava.Box(Self), 'setHighScoresArray');
-            end else begin
-                Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), 'setHighScoresArray');
-            end;
-            Self.highScoresHelper.setHighScoresArray(highScoresArray);
-            Self.updateCommand(Self.currentCommand);
-            Self.setPaintable(Self.getHighScoresPaintable());
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.UPDATE, TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-// throws Exception
-procedure THighScoresCanvas.updateCommand(command_: TCommand);
-var
-  gameCommandsFactory_: TGameCommandsFactory;
-  index: Integer;
-  nextIndex: Integer;
-  highScoresArray: TArray<THighScores>;
-begin
-        Self.logUtil.putF(TStringMaker.Create().append(Self.commonStrings.START).append(Self.stringUtil.toString(command_)).toString(), TJava.Box(Self), Self.commonStrings.UPDATE);
-        gameCommandsFactory_ := TGameCommandsFactory.getInstance();
-        if Self.highScoreCommandsFactory.isHighScoreCommand(command_) then begin
-            index := Self.highScoreCommandsFactory.getIndex(command_);
-            nextIndex := (index) + (1);
-            highScoresArray := Self.highScoresHelper.getHighScoresArray();
-            if (nextIndex) >= (System.Length(highScoresArray)) then begin
-                nextIndex := 0;
-            end;
-            if (System.Length(highScoresArray)) > (0) then begin
-                Self.getHighScoresPaintable().setHighScores(highScoresArray[index]);
-            end else begin
-                Self.getHighScoresPaintable().setHighScores(TNullHighScoresSingletonFactory.getInstance());
-            end;
-            if (index) <> (nextIndex) then begin
-                Self.removeAllCommands();
-                Self.addCommand(gameCommandsFactory_.CLOSE_AND_SHOW_GAME_CANVAS);
-                Self.addCommand(Self.highScoreCommandsFactory.HIGH_SCORE_COMMANDS[nextIndex]);
-            end;
-        end;
-        Self.currentCommand := command_;
-        Self.close();
-        inherited initMenu();
-        Self.open();
-        Self.repaintBehavior.onChangeRepaint(Self);
-end;
-    
-
-function THighScoresCanvas.getGameInfo: TGameInfo;
-begin
-        Exit(Self.gameInfo);
-end;
-    
-
-procedure THighScoresCanvas.setPaintable(paintable_: TPaintable);
-begin
-        Self.paintable := paintable_;
-        Self.repaintBehavior.onChangeRepaint(Self);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  THighScoresCanvas.NAME := 'HighScoresCanvas';
-  {AB:END}
-
-end.
+(*jclass HighScoresCanvas extends GameCommandCanvas implements HighScoresResultsListener*)
+TYPE
+  HighScoresCanvas* = POINTER TO RECORD (GameCommandCanvas)
+    f_paintable*: Object
+    f_highScoreCommandsFactory*: Object
+    f_waitPaintable*: Object
+    f_highScoresPaintable*: Object
+    f_highScoresFactoryInterface*: Object
+    f_colorFillPaintable*: Object
+    f_highScoresHelper*: Object
+    f_gameInfo*: Object
+    f_highScoresCanvasInputProcessor*: Object
+    f_currentCommand*: Object
+    f_hasPainted*: BOOLEAN
+  END
+VAR
+  HighScoresCanvas__sinit: BOOLEAN
+  HighScoresCanvas__sv_NAME*: Object
+PROCEDURE HighScoresCanvas__sget_NAME*(): Object; BEGIN HighScoresCanvas__clinit(); RETURN HighScoresCanvas__sv_NAME END HighScoresCanvas__sget_NAME;
+PROCEDURE HighScoresCanvas__sset_NAME*(v: Object): Object; BEGIN HighScoresCanvas__clinit(); HighScoresCanvas__sv_NAME := v; RETURN v END HighScoresCanvas__sset_NAME;
+PROCEDURE HighScoresCanvas__clinit*();
+BEGIN
+    IF HighScoresCanvas__sinit THEN RETURN END
+    HighScoresCanvas__sinit := TRUE
+    GameCommandCanvas__clinit()
+    HighScoresCanvas__sv_NAME := jr_str("HighScoresCanvas")
+END HighScoresCanvas__clinit;
+PROCEDURE HighScoresCanvas__initFields*(this: HighScoresCanvas);
+BEGIN
+    this.f_paintable := NullPaintable__s_getInstance_0__h()
+    this.f_highScoreCommandsFactory := HighScoreCommandsFactory__s_getInstance_0__h()
+    this.f_waitPaintable := SimpleTextPaintable__new_2__hTO(jgetf_PLEASE_WAIT_FOR_SERVER__cCommonStrings(this.f_commonStrings), jgetf_WHITE__cBasicColorFactory(BasicColorFactory__s_getInstance_0__h()))
+    this.f_highScoresHelper := HighScoresHelperBase__new_0__h()
+    this.f_currentCommand := jr_elemObjArray(jgetf_HIGH_SCORE_COMMANDS__cHighScoreCommandsFactory(this.f_highScoreCommandsFactory), 0)
+    this.f_hasPainted := FALSE
+END HighScoresCanvas__initFields;
+PROCEDURE HighScoresCanvas__init_6__pOOOOOO*(this: HighScoresCanvas; l_commandListener: Object; l_allBinaryGameLayerManager: Object; l_gameInfo: Object; l_paintable: Object; l_highScoresFactoryInterface: Object; l_highScoresCanvasInputProcessorFactoryInterface: Object);
+BEGIN
+        GameCommandCanvas__init_4__hOTOO(this, l_commandListener, HighScoresCanvas__sget_NAME(), jm_getBackgroundBasicColor_0__h__cAllBinaryGameLayerManager(l_allBinaryGameLayerManager), jm_getForegroundBasicColor_0__h__cAllBinaryGameLayerManager(l_allBinaryGameLayerManager))
+        HighScoresCanvas__initFields(this)
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jgetf_CONSTRUCTOR__cCommonStrings(this.f_commonStrings))
+        this.f_highScoresPaintable := l_paintable
+        this.f_highScoresFactoryInterface := l_highScoresFactoryInterface
+        this.f_highScoresCanvasInputProcessor := jm_getInstance_1__hO__cHighScoresCanvasInputProcessorFactoryInterface(l_highScoresCanvasInputProcessorFactoryInterface, this)
+        this.f_gameInfo := l_gameInfo
+        jm_setBasicColorP_1__hO__cSimpleTextPaintable(this.f_waitPaintable, jm_getForegroundBasicColor_0__h__cAllBinaryGameLayerManager(l_allBinaryGameLayerManager))
+        jm_setBasicColorP_1__hO__cHighScoresPaintable(HighScoresCanvas__u_getHighScoresPaintable_0__h(this), jm_getForegroundBasicColor_0__h__cAllBinaryGameLayerManager(l_allBinaryGameLayerManager))
+        this.f_colorFillPaintable := jm_getInstance_2__hOZ__cColorFillPaintableFactory(ColorFillPaintableFactory__s_getInstance_0__h(), jm_getBackgroundBasicColor_0__h__cAllBinaryGameLayerManager(l_allBinaryGameLayerManager), FALSE)
+        IF (jr_alen(jm_getHighScoresArray_0__h__cHighScoresHelperBase(this.f_highScoresHelper)) = jr_alen(jgetf_NO_HIGH_SCORES__cNoHighScoresFactory(NoHighScoresFactory__s_getInstance_0__h()))) THEN
+            HighScoresCanvas__u_setPaintable_1__hO(this, this.f_waitPaintable)
+        ELSE
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Show HighScores that are already loaded"), this, jgetf_CONSTRUCTOR__cCommonStrings(this.f_commonStrings))
+            HighScoresCanvas__u_updateCommand_1__hO(this, this.f_currentCommand)
+            HighScoresCanvas__u_setPaintable_1__hO(this, HighScoresCanvas__u_getHighScoresPaintable_0__h(this))
+        END
+        jm_runTask_1__hO__cThreadPool(SecondaryThreadPool__s_getInstance_0__h(), HighScoreRunnable__new_1__hO(this))
+END HighScoresCanvas__init_6__pOOOOOO;
+PROCEDURE HighScoresCanvas__new_6__pOOOOOO*(l_commandListener: Object; l_allBinaryGameLayerManager: Object; l_gameInfo: Object; l_paintable: Object; l_highScoresFactoryInterface: Object; l_highScoresCanvasInputProcessorFactoryInterface: Object): Object;
+  VAR this: HighScoresCanvas
+BEGIN
+    HighScoresCanvas__clinit()
+    NEW(this)
+    HighScoresCanvas__init_6__pOOOOOO(this, l_commandListener, l_allBinaryGameLayerManager, l_gameInfo, l_paintable, l_highScoresFactoryInterface, l_highScoresCanvasInputProcessorFactoryInterface)
+    RETURN this
+END HighScoresCanvas__new_6__pOOOOOO;
+PROCEDURE (this: HighScoresCanvas) m_initCommands_1__pO_rV*(l_cmdListener: Object);
+BEGIN
+        HighScoresCanvas__u_removeAllCommands_0__h(this)
+        HighScoresCanvas__u_addCommand_1__hO(this, jgetf_CLOSE_AND_SHOW_GAME_CANVAS__cGameCommandsFactory(GameCommandsFactory__s_getInstance_0__h()))
+        HighScoresCanvas__u_setCommandListener_1__hO(this, l_cmdListener)
+END m_initCommands_1__pO_rV;
+PROCEDURE (this: HighScoresCanvas) m_open_0__p_rV*();
+BEGIN
+        HighScoresCanvas__super_open_0__h(this)
+        jm_open_0__h__cHighScoresCanvasInputProcessor(this.f_highScoresCanvasInputProcessor)
+END m_open_0__p_rV;
+PROCEDURE (this: HighScoresCanvas) m_close_0__p_rV*();
+BEGIN
+        HighScoresCanvas__super_close_0__h(this)
+        jm_close_0__h__cHighScoresCanvasInputProcessor(this.f_highScoresCanvasInputProcessor)
+END m_close_0__p_rV;
+PROCEDURE (this: HighScoresCanvas) m_paint_1__pO_rV*(l_graphics: Object);
+BEGIN
+        jm_paint_1__hO__cColorFillBasePaintable(this.f_colorFillPaintable, l_graphics)
+        jm_paint_1__hO__cPaintable(this.f_paintable, l_graphics)
+        IF (this.f_waitPaintable # this.f_paintable) THEN
+            jm_paint_1__hO__cHighScoresCanvasInputProcessor(this.f_highScoresCanvasInputProcessor, l_graphics)
+        END
+        HighScoresCanvas__super_paint_1__hO(this, l_graphics)
+        this.f_hasPainted := TRUE
+END m_paint_1__pO_rV;
+PROCEDURE (this: HighScoresCanvas) m_executeUpdate_0__p_rV*();
+  VAR
+    l_e: Object
+    jres_N87333: JAny
+    jexc_N87333: Object
+    jtbrk_N87333: BOOLEAN
+    jtcont_N87333: BOOLEAN
+  PROCEDURE jtry_N87333();
+  BEGIN
+            jm_fetchHighScores_2__hOO__cHighScoresFactoryInterface(this.f_highScoresFactoryInterface, HighScoresCanvas__u_getGameInfo_0__h(this), this)
+  END jtry_N87333;
+BEGIN
+        jtbrk_N87333 := FALSE; jtcont_N87333 := FALSE
+        PCALL(jres_N87333, jtry_N87333)
+        IF jres_N87333 # NIL THEN
+            jexc_N87333 := jr_excObj(jres_N87333)
+            IF jisa_Exception(jexc_N87333) THEN
+                l_e := jexc_N87333
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_UPDATE__cCommonStrings(this.f_commonStrings), l_e)
+            ELSE
+                RAISE(jres_N87333)
+            END
+        END
+END m_executeUpdate_0__p_rV;
+PROCEDURE (this: HighScoresCanvas) m_getHighScoresPaintable_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_highScoresPaintable
+    RETURN NIL
+END m_getHighScoresPaintable_0__p_rO;
+PROCEDURE (this: HighScoresCanvas) m_setHighScoresArray_1__pAO_rV*(l_highScoresArray: JObjArray);
+  VAR
+    l_e: Object
+    jres_N87560: JAny
+    jexc_N87560: Object
+    jtbrk_N87560: BOOLEAN
+    jtcont_N87560: BOOLEAN
+  PROCEDURE jtry_N87560();
+  BEGIN
+            IF (l_highScoresArray # NIL) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jgetf_START__cCommonStrings(this.f_commonStrings)), jr_alen(l_highScoresArray))), this, jr_str("setHighScoresArray"))
+            ELSE
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jr_str("setHighScoresArray"))
+            END
+            jm_setHighScoresArray_1__hAO__cHighScoresHelperBase(this.f_highScoresHelper, l_highScoresArray)
+            HighScoresCanvas__u_updateCommand_1__hO(this, this.f_currentCommand)
+            HighScoresCanvas__u_setPaintable_1__hO(this, HighScoresCanvas__u_getHighScoresPaintable_0__h(this))
+  END jtry_N87560;
+BEGIN
+        jtbrk_N87560 := FALSE; jtcont_N87560 := FALSE
+        PCALL(jres_N87560, jtry_N87560)
+        IF jres_N87560 # NIL THEN
+            jexc_N87560 := jr_excObj(jres_N87560)
+            IF jisa_Exception(jexc_N87560) THEN
+                l_e := jexc_N87560
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_UPDATE__cCommonStrings(this.f_commonStrings), l_e)
+            ELSE
+                RAISE(jres_N87560)
+            END
+        END
+END m_setHighScoresArray_1__pAO_rV;
+PROCEDURE (this: HighScoresCanvas) m_updateCommand_1__pO_rV*(l_command: Object);
+  VAR
+    l_gameCommandsFactory: Object
+    l_index: INT32
+    l_nextIndex: INT32
+    l_highScoresArray: JObjArray
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jgetf_START__cCommonStrings(this.f_commonStrings)), jm_toString_1__hO__cStringUtil(this.f_stringUtil, l_command))), this, jgetf_UPDATE__cCommonStrings(this.f_commonStrings))
+        l_gameCommandsFactory := GameCommandsFactory__s_getInstance_0__h()
+        IF jm_isHighScoreCommand_1__hO__cHighScoreCommandsFactory(this.f_highScoreCommandsFactory, l_command) THEN
+            l_index := jm_getIndex_1__hO__cHighScoreCommandsFactory(this.f_highScoreCommandsFactory, l_command)
+            l_nextIndex := (l_index + 1)
+            l_highScoresArray := jm_getHighScoresArray_0__h__cHighScoresHelperBase(this.f_highScoresHelper)
+            IF (l_nextIndex >= jr_alen(l_highScoresArray)) THEN
+                l_nextIndex := 0
+            END
+            IF (jr_alen(l_highScoresArray) > 0) THEN
+                jm_setHighScores_1__hO__cHighScoresPaintable(HighScoresCanvas__u_getHighScoresPaintable_0__h(this), l_highScoresArray.a[l_index])
+            ELSE
+                jm_setHighScores_1__hO__cHighScoresPaintable(HighScoresCanvas__u_getHighScoresPaintable_0__h(this), NullHighScoresSingletonFactory__s_getInstance_0__h())
+            END
+            IF (l_index # l_nextIndex) THEN
+                HighScoresCanvas__u_removeAllCommands_0__h(this)
+                HighScoresCanvas__u_addCommand_1__hO(this, jgetf_CLOSE_AND_SHOW_GAME_CANVAS__cGameCommandsFactory(l_gameCommandsFactory))
+                HighScoresCanvas__u_addCommand_1__hU(this, jr_elemObjArray(jgetf_HIGH_SCORE_COMMANDS__cHighScoreCommandsFactory(this.f_highScoreCommandsFactory), l_nextIndex))
+            END
+        END
+        this.f_currentCommand := l_command
+        HighScoresCanvas__u_close_0__h(this)
+        HighScoresCanvas__super_initMenu_0__h(this)
+        HighScoresCanvas__u_open_0__h(this)
+        jm_onChangeRepaint_1__hO__cRepaintBehavior(this.f_repaintBehavior, this)
+END m_updateCommand_1__pO_rV;
+PROCEDURE (this: HighScoresCanvas) m_getGameInfo_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_gameInfo
+    RETURN NIL
+END m_getGameInfo_0__p_rO;
+PROCEDURE (this: HighScoresCanvas) m_setPaintable_1__pO_rV*(l_paintable: Object);
+BEGIN
+        this.f_paintable := l_paintable
+        jm_onChangeRepaint_1__hO__cRepaintBehavior(this.f_repaintBehavior, this)
+END m_setPaintable_1__pO_rV;
 

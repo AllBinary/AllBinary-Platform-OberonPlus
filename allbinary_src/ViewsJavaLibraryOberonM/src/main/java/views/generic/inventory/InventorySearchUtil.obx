@@ -1,281 +1,273 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage views.generic.inventory*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package views.generic.inventory
-unit InventorySearchUtil;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicItemData, LogUtil, SearchRequest, AbeClientInformationInterface, TransformDocumentInterface, CommonPhoneStrings, CommonStrings, BasicArrayList, Node;
-
-type
-  {AB:TYPES}
-  TInventorySearchUtil = class(TObject)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    commonPhoneStrings: TCommonPhoneStrings;
-    basicItemData: TBasicItemData;
-    class var instance: TInventorySearchUtil;
-    procedure InitFields;
-    constructor Create;
-        class function getInstance: TInventorySearchUtil; static;
-        function getBasicItemIdColumn(searchRequest_: TSearchRequest): TBasicArrayList; virtual;
-        function getNoResults(viewDocumentInterface: ITransformDocumentInterface; inventoryNode: TNode): string;
-        function search(abeClientInformation: IAbeClientInformationInterface; searchRequest_: TSearchRequest; column: TBasicArrayList): TArray<string>; virtual;
-  end;
-
-implementation
-uses
-  InventoryColumnUtil, BasicArrayListD, StoreFrontInterface, InventoryData, BasketData, BasicItemView, ItemInterface, InventoryEntity, InventoryEntityFactory, ModDomHelper, XmlDocumentHelper, SearchData, SearchParams, StringMaker, Replace, StoreTransformer, TransformStoreDocumentFactory, TransformInfoHttpSearch, TransformInfoInterface, CommonSeps, Document;
-
-
-{AB:CODE}
-
-procedure TInventorySearchUtil.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  Self.commonPhoneStrings := TCommonPhoneStrings.getInstance();
-  Self.basicItemData := TBasicItemData.getInstance();
-end;
-
-constructor TInventorySearchUtil.Create;
-begin
-  inherited Create;
-  InitFields;
-end;
-    
-
-class function TInventorySearchUtil.getInstance: TInventorySearchUtil;
-begin
-        Exit(TInventorySearchUtil.instance);
-end;
-    
-
-// throws Exception
-function TInventorySearchUtil.getBasicItemIdColumn(searchRequest_: TSearchRequest): TBasicArrayList;
-var
-  inventoryEntityInterface: TInventoryEntity;
-  storeFrontInterface_: IStoreFrontInterface;
-  inventorySearchUtil_: TInventoryColumnUtil;
-  column: TBasicArrayList;
-  subStoreVector: TBasicArrayList;
-  size: Integer;
-  subStore: string;
-  substoreIdColumn: TBasicArrayList;
-  index: Integer;
-begin
-        inventoryEntityInterface := TInventoryEntityFactory.getInstance().getInventoryEntityInstance();
-        storeFrontInterface_ := searchRequest_.getStoreFront();
-        inventorySearchUtil_ := TInventoryColumnUtil.getInstance();
-        column := inventorySearchUtil_.getColumnWhereLike(inventoryEntityInterface, storeFrontInterface_.getCategoryPath(), Self.basicItemData.ID);
-        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().PRODUCTSEARCHLOGGING) then begin
-            Self.logUtil.putF('Number Of Items Found: ' + IntToStr(column.size()), TJava.Box(Self), 'search');
-        end;
-        subStoreVector := storeFrontInterface_.getSubStores();
-        size := subStoreVector.size();
-        for index := 0 to size - 1 do begin
-            subStore := TJava.UnboxString(TJava.ToObject(subStoreVector.get(index)));
-            substoreIdColumn := inventorySearchUtil_.getColumnWhereLike(inventoryEntityInterface, subStore, Self.basicItemData.ID);
-            column.addAllList(substoreIdColumn);
-        end;
-        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().PRODUCTSEARCHLOGGING) then begin
-            Self.logUtil.putF('Number Of Items Found Including SubStores: ' + IntToStr(column.size()), TJava.Box(Self), 'search');
-        end;
-        Exit(column);
-end;
-    
-
-// throws Exception
-function TInventorySearchUtil.getNoResults(viewDocumentInterface: ITransformDocumentInterface; inventoryNode: TNode): string;
-var
-  success: string;
-begin
-        inventoryNode.appendChild(TModDomHelper.createNameValueNodes(viewDocumentInterface.getDoc(), TSearchData.TOTAL_NUMBER_PAGES, Self.commonPhoneStrings.ZERO));
-        inventoryNode.appendChild(TModDomHelper.createNameValueNodes(viewDocumentInterface.getDoc(), TSearchData.TOTAL_NUMBER_ITEMS, Self.commonPhoneStrings.ZERO));
-        success := TXmlDocumentHelper.toString(viewDocumentInterface.getDoc());
-        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().PRODUCTSEARCHLOGGING) then begin
-            Self.logUtil.putF('No Results Xml: ' + success, TJava.Box(Self), 'search');
-        end;
-        Exit(success);
-end;
-    
-
-function TInventorySearchUtil.search(abeClientInformation: IAbeClientInformationInterface; searchRequest_: TSearchRequest; column: TBasicArrayList): TArray<string>;
-var
-  inventoryEntityInterface: TInventoryEntity;
-  searchParams_: TSearchParams;
-  startPage: Integer;
-  endPage: Integer;
-  pageLength: Integer;
-  savedPagesInRange: Integer;
-  columnValueHashMap: TJavaHashMap<TObject, TObject>;
-  keyword: string;
-  stringBuffer: TStringMaker;
-  MAXPAGES: Integer;
-  productListingPages: TArray<string>;
-  documents: TArray<TDocument>;
-  inventoryNodes: TArray<TNode>;
-  lastPage: Integer;
-  numberOfResultsOnCurrentPage: Integer;
-  numberOfResults: Integer;
-  viewDocumentInterface: ITransformDocumentInterface;
-  inventoryNode: TNode;
-  currentPage: Integer;
-  size: Integer;
-  product: string;
-  itemInterface_: IItemInterface;
-  keywords: string;
-  itemNode: TNode;
-  index: Integer;
-  tempDocument: TDocument;
-  pageIndex: Integer;
-  success: string;
-  result_: string;
-begin
-        try
-            inventoryEntityInterface := TInventoryEntityFactory.getInstance().getInventoryEntityInstance();
-            searchParams_ := searchRequest_.getParams();
-            startPage := searchParams_.getStartPageInt().intValue();
-            endPage := searchParams_.getEndPageInt().intValue();
-            pageLength := searchParams_.getLengthInt().intValue();
-            savedPagesInRange := 0;
-            columnValueHashMap := searchParams_.get();
-            keyword := TReplace.Create('-', TCommonSeps.getInstance().SPACE).all(TJava.UnboxString(TJava.ToObject(columnValueHashMap.get(TJava.Box(Self.basicItemData.KEYWORDS)))));
-            if (keyword = '') then begin
-                Exit(nil);
-            end;
-            stringBuffer := TStringMaker.Create();
-            if (startPage) >= (0) then begin
-                if (pageLength) = (0) then begin
-                    pageLength := TSearchData.DEFAULT_PAGE_LENGTH;
-                end;
-                MAXPAGES := 100;
-                productListingPages := TJava.NewArray<string>(MAXPAGES);
-                documents := TJava.NewArray<TDocument>(MAXPAGES);
-                inventoryNodes := TJava.NewArray<TNode>(MAXPAGES);
-                keyword := UpperCase(keyword);
-                lastPage := -1;
-                numberOfResultsOnCurrentPage := 0;
-                numberOfResults := 0;
-                viewDocumentInterface := TTransformStoreDocumentFactory.getInstance(searchRequest_);
-                inventoryNode := viewDocumentInterface.getDoc().createElement(TInventoryData.INVENTORY);
-                viewDocumentInterface.getBaseNode().appendChild(inventoryNode);
-                inventoryNode.appendChild(TModDomHelper.createNameValueNodes(viewDocumentInterface.getDoc(), TSearchData.PAGE, startPage.toString()));
-                if not TJava.IsNull(searchRequest_.getFileBaseName()) then begin
-                    inventoryNode.appendChild(searchRequest_.getFileBaseNameNode(viewDocumentInterface.getDoc()));
-                end;
-                currentPage := -1;
-                size := column.size();
-                for index := 0 to size - 1 do begin
-                    product := TJava.NewString(TJava.UnboxString(TJava.ToObject(column.get(index))));
-                    itemInterface_ := inventoryEntityInterface.getItem(product);
-                    keywords := itemInterface_.getKeywords();
-                    keywords := UpperCase(keywords);
-                    if ((Pos(TJava.ToString(keyword), keywords) - 1)) <> (-1) then begin
-                        if (((currentPage) + (1)) >= (startPage)) and (((currentPage) + (1)) <= (endPage)) then begin
-                            itemNode := TBasicItemView.Create(itemInterface_, TBasicArrayListD.Create()).toXmlNode(viewDocumentInterface.getDoc());
-                            itemNode.appendChild(TModDomHelper.createNameValueNodes(viewDocumentInterface.getDoc(), TBasketData.ITEMTOTALINBASKET, Self.commonPhoneStrings.ONE));
-                            inventoryNode.appendChild(itemNode.cloneNode(True));
-                        end;
-                        currentPage := (((((numberOfResults) + (1))) div (pageLength))) - (1);
-                        Inc(numberOfResultsOnCurrentPage);
-                        if (lastPage) < (currentPage) then begin
-                            if ((currentPage) >= (startPage)) and ((currentPage) <= (endPage)) then begin
-                                inventoryNode.appendChild(TModDomHelper.createNameValueNodes(viewDocumentInterface.getDoc(), TSearchData.TOTAL_NUMBER_ITEMS_ON_THIS_PAGE, numberOfResultsOnCurrentPage.toString()));
-                                documents[currentPage] := viewDocumentInterface.getDoc();
-                                inventoryNodes[currentPage] := inventoryNode;
-                                Inc(savedPagesInRange);
-                                viewDocumentInterface := TTransformStoreDocumentFactory.getInstance(searchRequest_);
-                                inventoryNode := viewDocumentInterface.getDoc().createElement(TInventoryData.INVENTORY);
-                                viewDocumentInterface.getBaseNode().appendChild(inventoryNode);
-                                inventoryNode.appendChild(TModDomHelper.createNameValueNodes(viewDocumentInterface.getDoc(), TSearchData.PAGE, (currentPage) + (1).toString()));
-                                if not TJava.IsNull(searchRequest_.getFileBaseName()) then begin
-                                    inventoryNode.appendChild(searchRequest_.getFileBaseNameNode(viewDocumentInterface.getDoc()));
-                                end;
-                            end;
-                            lastPage := currentPage;
-                            numberOfResultsOnCurrentPage := 0;
-                        end;
-                        Inc(numberOfResults);
-                        if (lastPage) >= ((MAXPAGES) - (1)) then begin
-                            Break;
-                        end;
-                    end;
-                end;
-                if ((numberOfResultsOnCurrentPage) > (0)) and (((((currentPage) + (1)) >= (startPage)) and (((currentPage) + (1)) <= (endPage)))) then begin
-                    inventoryNode.appendChild(TModDomHelper.createNameValueNodes(viewDocumentInterface.getDoc(), TSearchData.TOTAL_NUMBER_ITEMS_ON_THIS_PAGE, (numberOfResultsOnCurrentPage) - (1).toString()));
-                    documents[(lastPage) + (1)] := viewDocumentInterface.getDoc();
-                    inventoryNodes[(lastPage) + (1)] := inventoryNode;
-                    Inc(savedPagesInRange);
-                end;
-                if (numberOfResultsOnCurrentPage) > (0) then begin
-                    Inc(lastPage);
-                end;
-                if (endPage) > ((MAXPAGES) - (1)) then begin
-                    endPage := (MAXPAGES) - (1);
-                end;
-                for index := startPage to endPage do begin
-                    if (index) <= (lastPage) then begin
-                        tempDocument := documents[index];
-                        inventoryNodes[index].appendChild(TModDomHelper.createNameValueNodes(tempDocument, TSearchData.TOTAL_NUMBER_PAGES, (lastPage) + (1).toString()));
-                        inventoryNodes[index].appendChild(TModDomHelper.createNameValueNodes(tempDocument, TSearchData.TOTAL_NUMBER_ITEMS, numberOfResults.toString()));
-                        for pageIndex := 0 to lastPage do begin
-                            stringBuffer.delete_(0, stringBuffer.length());
-                            stringBuffer.append(searchRequest_.getFileBaseName());
-                            if (stringBuffer.length()) > (0) then begin
-                                if (pageIndex) <> (0) then begin
-                                    stringBuffer.append(IntToStr(pageIndex));
-                                end;
-                                inventoryNodes[index].appendChild(TModDomHelper.createNameValueNodes(tempDocument, TSearchData.PAGE_INFO, IntToStr(pageIndex), stringBuffer.toString()));
-                            end else begin
-                                inventoryNodes[index].appendChild(TModDomHelper.createNameValueNodes(tempDocument, TSearchData.PAGE_INFO, IntToStr(pageIndex), TSearchData.SEARCH));
-                            end;
-                        end;
-                        success := TXmlDocumentHelper.toString(tempDocument);
-                        productListingPages[index] := TStoreTransformer.Create(abeClientInformation, (TJava.ToObject(TTransformInfoHttpSearch.Create(searchRequest_)) as ITransformInfoInterface)).translate(success);
-                    end;
-                end;
-                if (savedPagesInRange) = (0) then begin
-                    result_ := Self.getNoResults(viewDocumentInterface, inventoryNode);
-                    productListingPages[0] := TStoreTransformer.Create(abeClientInformation, TTransformInfoHttpSearch.Create(searchRequest_)).translate(result_);
-                end;
-                Exit(productListingPages);
-            end else begin
-                Exit(nil);
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().PRODUCTSEARCHLOGGINGERROR) then begin
-                Self.logUtil.put(Self.commonStrings.FAILURE, TJava.Box(Self), 'search', TJava.Box(e));
-            end;
-            Exit(nil);
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TInventorySearchUtil.instance := TInventorySearchUtil.Create();
-  {AB:END}
-
-end.
+(*jclass InventorySearchUtil extends Object*)
+TYPE
+  InventorySearchUtil* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+    f_commonPhoneStrings*: Object
+    f_basicItemData*: Object
+  END
+VAR
+  InventorySearchUtil__sinit: BOOLEAN
+  InventorySearchUtil__sv_instance*: Object
+PROCEDURE InventorySearchUtil__sget_instance*(): Object; BEGIN InventorySearchUtil__clinit(); RETURN InventorySearchUtil__sv_instance END InventorySearchUtil__sget_instance;
+PROCEDURE InventorySearchUtil__sset_instance*(v: Object): Object; BEGIN InventorySearchUtil__clinit(); InventorySearchUtil__sv_instance := v; RETURN v END InventorySearchUtil__sset_instance;
+PROCEDURE InventorySearchUtil__clinit*();
+BEGIN
+    IF InventorySearchUtil__sinit THEN RETURN END
+    InventorySearchUtil__sinit := TRUE
+    Object__clinit()
+    InventorySearchUtil__sv_instance := InventorySearchUtil__new_0__h()
+END InventorySearchUtil__clinit;
+PROCEDURE InventorySearchUtil__initFields*(this: InventorySearchUtil);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+    this.f_commonPhoneStrings := CommonPhoneStrings__s_getInstance_0__h()
+    this.f_basicItemData := BasicItemData__s_getInstance_0__h()
+END InventorySearchUtil__initFields;
+PROCEDURE InventorySearchUtil__init_0__p*(this: InventorySearchUtil);
+BEGIN
+    Object__init_0__h(this)
+    InventorySearchUtil__initFields(this)
+END InventorySearchUtil__init_0__p;
+PROCEDURE InventorySearchUtil__new_0__p*(): Object;
+  VAR this: InventorySearchUtil
+BEGIN
+    InventorySearchUtil__clinit()
+    NEW(this)
+    InventorySearchUtil__init_0__p(this)
+    RETURN this
+END InventorySearchUtil__new_0__p;
+PROCEDURE InventorySearchUtil__s_getInstance_0__p*(): Object;
+BEGIN
+    InventorySearchUtil__clinit()
+        RETURN InventorySearchUtil__sget_instance()
+    RETURN NIL
+END InventorySearchUtil__s_getInstance_0__p;
+PROCEDURE (this: InventorySearchUtil) m_getBasicItemIdColumn_1__pO_rO*(l_searchRequest: Object): Object;
+  VAR
+    l_inventoryEntityInterface: Object
+    l_storeFrontInterface: Object
+    l_inventorySearchUtil: Object
+    l_column: Object
+    l_subStoreVector: Object
+    l_size: INT32
+    l_subStore: Object
+    l_substoreIdColumn: Object
+    l_index: INT32
+BEGIN
+        l_inventoryEntityInterface := jm_getInventoryEntityInstance_0__h__cInventoryEntityFactory(InventoryEntityFactory__s_getInstance_0__h())
+        l_storeFrontInterface := jm_getStoreFront_0__h__cSearchRequest(l_searchRequest)
+        l_inventorySearchUtil := InventoryColumnUtil__s_getInstance_0__h()
+        l_column := jm_getColumnWhereLike_3__hOTT__cInventoryColumnUtil(l_inventorySearchUtil, l_inventoryEntityInterface, jm_getCategoryPath_0__h__cStoreFrontInterface(l_storeFrontInterface), jgetf_ID__cBasicItemData(InventorySearchUtil__uget_basicItemData(this)))
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_PRODUCTSEARCHLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Number Of Items Found: "), jr_strI(jm_size_0__h__cBasicArrayList(l_column))), this, jr_str("search"))
+        END
+        l_subStoreVector := jm_getSubStores_0__h__cStoreFrontInterface(l_storeFrontInterface)
+        l_size := jm_size_0__h__cBasicArrayList(l_subStoreVector)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_subStore := jcast_String(jm_get_1__hI__cBasicArrayList(l_subStoreVector, l_index))
+            l_substoreIdColumn := jm_getColumnWhereLike_3__hOTT__cInventoryColumnUtil(l_inventorySearchUtil, l_inventoryEntityInterface, l_subStore, jgetf_ID__cBasicItemData(InventorySearchUtil__uget_basicItemData(this)))
+            jm_addAllList_1__hO__cBasicArrayList(l_column, l_substoreIdColumn)
+            l_index := l_index + 1
+        END
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_PRODUCTSEARCHLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Number Of Items Found Including SubStores: "), jr_strI(jm_size_0__h__cBasicArrayList(l_column))), this, jr_str("search"))
+        END
+        RETURN l_column
+    RETURN NIL
+END m_getBasicItemIdColumn_1__pO_rO;
+PROCEDURE (this: InventorySearchUtil) m_getNoResults_2__pOO_rT*(l_viewDocumentInterface: Object; l_inventoryNode: Object): Object;
+  VAR
+    l_success: Object
+BEGIN
+        jm_appendChild_1__hO__cNode(l_inventoryNode, ModDomHelper__s_createNameValueNodes_3__hOTT(jm_getDoc_0__h__cTransformDocumentInterface(l_viewDocumentInterface), SearchData__sget_TOTAL_NUMBER_PAGES(), jgetf_ZERO__cCommonPhoneStrings(this.f_commonPhoneStrings)))
+        jm_appendChild_1__hO__cNode(l_inventoryNode, ModDomHelper__s_createNameValueNodes_3__hOTT(jm_getDoc_0__h__cTransformDocumentInterface(l_viewDocumentInterface), SearchData__sget_TOTAL_NUMBER_ITEMS(), jgetf_ZERO__cCommonPhoneStrings(this.f_commonPhoneStrings)))
+        l_success := XmlDocumentHelper__s_toString_1__hO(jm_getDoc_0__h__cTransformDocumentInterface(l_viewDocumentInterface))
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_PRODUCTSEARCHLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("No Results Xml: "), l_success), this, jr_str("search"))
+        END
+        RETURN l_success
+    RETURN NIL
+END m_getNoResults_2__pOO_rT;
+PROCEDURE (this: InventorySearchUtil) m_search_3__pOOO_rAT*(l_abeClientInformation: Object; l_searchRequest: Object; l_column: Object): JObjArray;
+  VAR
+    l_inventoryEntityInterface: Object
+    l_searchParams: Object
+    l_startPage: INT32
+    l_endPage: INT32
+    l_pageLength: INT32
+    l_savedPagesInRange: INT32
+    l_columnValueHashMap: Object
+    l_keyword: Object
+    l_stringBuffer: Object
+    l_MAXPAGES: INT32
+    l_productListingPages: JObjArray
+    l_documents: JObjArray
+    l_inventoryNodes: JObjArray
+    l_lastPage: INT32
+    l_numberOfResultsOnCurrentPage: INT32
+    l_numberOfResults: INT32
+    l_viewDocumentInterface: Object
+    l_inventoryNode: Object
+    l_currentPage: INT32
+    l_size: INT32
+    l_product: Object
+    l_itemInterface: Object
+    l_keywords: Object
+    l_itemNode: Object
+    l_index: INT32
+    l_tempDocument: Object
+    l_pageIndex: INT32
+    l_success: Object
+    l_result: Object
+    l_e: Object
+    jres_N80952: JAny
+    jexc_N80952: Object
+    jtbrk_N80952: BOOLEAN
+    jtcont_N80952: BOOLEAN
+    jret: BOOLEAN
+    jretv: JObjArray
+  PROCEDURE jtry_N80952();
+  BEGIN
+            l_inventoryEntityInterface := jm_getInventoryEntityInstance_0__h__cInventoryEntityFactory(InventoryEntityFactory__s_getInstance_0__h())
+            l_searchParams := jm_getParams_0__h__cSearchRequest(l_searchRequest)
+            l_startPage := jm_intValue_0__h__cInteger(jm_getStartPageInt_0__h__cSearchParams(l_searchParams))
+            l_endPage := jm_intValue_0__h__cInteger(jm_getEndPageInt_0__h__cSearchParams(l_searchParams))
+            l_pageLength := jm_intValue_0__h__cInteger(jm_getLengthInt_0__h__cSearchParams(l_searchParams))
+            l_savedPagesInRange := 0
+            l_columnValueHashMap := jm_get_0__h__cSearchParams(l_searchParams)
+            l_keyword := jm_all_1__hT__cReplace(Replace__new_2__hTT(jr_str("-"), jgetf_SPACE__cCommonSeps(CommonSeps__s_getInstance_0__h())), jcast_String(jm_get_1__hT__cHashMap(l_columnValueHashMap, jgetf_KEYWORDS__cBasicItemData(InventorySearchUtil__uget_basicItemData(this)))))
+            IF jm_isEmpty_1__hT__cStringValidationUtil(StringValidationUtil__s_getInstance_0__h(), l_keyword) THEN
+                jretv := NIL; jret := TRUE; RETURN
+            END
+            l_stringBuffer := StringMaker__new_0__h()
+            IF (l_startPage >= 0) THEN
+                IF (l_pageLength = 0) THEN
+                    l_pageLength := SearchData__sget_DEFAULT_PAGE_LENGTH()
+                END
+                l_MAXPAGES := 100
+                l_productListingPages := jr_newObjArray(l_MAXPAGES)
+                l_documents := jr_newObjArray(l_MAXPAGES)
+                l_inventoryNodes := jr_newObjArray(l_MAXPAGES)
+                l_keyword := jm_toUpperCase_0__h__cString(l_keyword)
+                l_lastPage := (-1)
+                l_numberOfResultsOnCurrentPage := 0
+                l_numberOfResults := 0
+                l_viewDocumentInterface := TransformStoreDocumentFactory__s_getInstance_1__hO(l_searchRequest)
+                l_inventoryNode := jm_createElement_1__hT__cDocument(jm_getDoc_0__h__cTransformDocumentInterface(l_viewDocumentInterface), InventoryData__sget_INVENTORY())
+                jm_appendChild_1__hO__cNode(jm_getBaseNode_0__h__cTransformDocumentInterface(l_viewDocumentInterface), l_inventoryNode)
+                jm_appendChild_1__hO__cNode(l_inventoryNode, ModDomHelper__s_createNameValueNodes_3__hOTT(jm_getDoc_0__h__cTransformDocumentInterface(l_viewDocumentInterface), SearchData__sget_PAGE(), jm_toString_0__h__cInteger(Integer__new_1__hI(l_startPage))))
+                IF (jm_getFileBaseName_0__h__cSearchRequest(l_searchRequest) # NIL) THEN
+                    jm_appendChild_1__hO__cNode(l_inventoryNode, jm_getFileBaseNameNode_1__hO__cSearchRequest(l_searchRequest, jm_getDoc_0__h__cTransformDocumentInterface(l_viewDocumentInterface)))
+                END
+                l_currentPage := (-1)
+                l_size := jm_size_0__h__cBasicArrayList(l_column)
+                l_index := 0
+                LOOP
+                    IF ~((l_index < l_size)) THEN EXIT END
+                    l_product := String__new_1__hT(jcast_String(jm_get_1__hI__cBasicArrayList(l_column, l_index)))
+                    l_itemInterface := jm_getItem_1__hT__cInventoryEntity(l_inventoryEntityInterface, l_product)
+                    l_keywords := jm_getKeywords_0__h__cItemInterface(l_itemInterface)
+                    l_keywords := jm_toUpperCase_0__h__cString(l_keywords)
+                    IF (jm_indexOf_1__hT__cString(l_keywords, l_keyword) # (-1)) THEN
+                        IF (((l_currentPage + 1) >= l_startPage) & ((l_currentPage + 1) <= l_endPage)) THEN
+                            l_itemNode := jm_toXmlNode_1__hO__cBasicItemView(BasicItemView__new_2__hOO(l_itemInterface, BasicArrayListD__new_0__h()), jm_getDoc_0__h__cTransformDocumentInterface(l_viewDocumentInterface))
+                            jm_appendChild_1__hO__cNode(l_itemNode, ModDomHelper__s_createNameValueNodes_3__hOTT(jm_getDoc_0__h__cTransformDocumentInterface(l_viewDocumentInterface), BasketData__sget_ITEMTOTALINBASKET(), jgetf_ONE__cCommonPhoneStrings(this.f_commonPhoneStrings)))
+                            jm_appendChild_1__hU__cNode(l_inventoryNode, jm_cloneNode_1__hZ__cNode(l_itemNode, TRUE))
+                        END
+                        l_currentPage := ((jr_idiv(((l_numberOfResults + 1)), l_pageLength)) - 1)
+                        l_numberOfResultsOnCurrentPage := l_numberOfResultsOnCurrentPage + 1
+                        IF (l_lastPage < l_currentPage) THEN
+                            IF ((l_currentPage >= l_startPage) & (l_currentPage <= l_endPage)) THEN
+                                jm_appendChild_1__hO__cNode(l_inventoryNode, ModDomHelper__s_createNameValueNodes_3__hOTT(jm_getDoc_0__h__cTransformDocumentInterface(l_viewDocumentInterface), SearchData__sget_TOTAL_NUMBER_ITEMS_ON_THIS_PAGE(), jm_toString_0__h__cInteger(Integer__new_1__hI(l_numberOfResultsOnCurrentPage))))
+                                l_documents.a[l_currentPage] := jm_getDoc_0__h__cTransformDocumentInterface(l_viewDocumentInterface)
+                                l_inventoryNodes.a[l_currentPage] := l_inventoryNode
+                                l_savedPagesInRange := l_savedPagesInRange + 1
+                                l_viewDocumentInterface := TransformStoreDocumentFactory__s_getInstance_1__hO(l_searchRequest)
+                                l_inventoryNode := jm_createElement_1__hT__cDocument(jm_getDoc_0__h__cTransformDocumentInterface(l_viewDocumentInterface), InventoryData__sget_INVENTORY())
+                                jm_appendChild_1__hO__cNode(jm_getBaseNode_0__h__cTransformDocumentInterface(l_viewDocumentInterface), l_inventoryNode)
+                                jm_appendChild_1__hO__cNode(l_inventoryNode, ModDomHelper__s_createNameValueNodes_3__hOTT(jm_getDoc_0__h__cTransformDocumentInterface(l_viewDocumentInterface), SearchData__sget_PAGE(), jm_toString_0__h__cInteger(Integer__new_1__hI((l_currentPage + 1)))))
+                                IF (jm_getFileBaseName_0__h__cSearchRequest(l_searchRequest) # NIL) THEN
+                                    jm_appendChild_1__hO__cNode(l_inventoryNode, jm_getFileBaseNameNode_1__hO__cSearchRequest(l_searchRequest, jm_getDoc_0__h__cTransformDocumentInterface(l_viewDocumentInterface)))
+                                END
+                            END
+                            l_lastPage := l_currentPage
+                            l_numberOfResultsOnCurrentPage := 0
+                        END
+                        l_numberOfResults := l_numberOfResults + 1
+                        IF (l_lastPage >= (l_MAXPAGES - 1)) THEN
+                            EXIT
+                        END
+                    END
+                    l_index := l_index + 1
+                END
+                IF ((l_numberOfResultsOnCurrentPage > 0) & ((((l_currentPage + 1) >= l_startPage) & ((l_currentPage + 1) <= l_endPage)))) THEN
+                    jm_appendChild_1__hO__cNode(l_inventoryNode, ModDomHelper__s_createNameValueNodes_3__hOTT(jm_getDoc_0__h__cTransformDocumentInterface(l_viewDocumentInterface), SearchData__sget_TOTAL_NUMBER_ITEMS_ON_THIS_PAGE(), jm_toString_0__h__cInteger(Integer__new_1__hI((l_numberOfResultsOnCurrentPage - 1)))))
+                    l_documents.a[(l_lastPage + 1)] := jm_getDoc_0__h__cTransformDocumentInterface(l_viewDocumentInterface)
+                    l_inventoryNodes.a[(l_lastPage + 1)] := l_inventoryNode
+                    l_savedPagesInRange := l_savedPagesInRange + 1
+                END
+                IF (l_numberOfResultsOnCurrentPage > 0) THEN
+                    l_lastPage := l_lastPage + 1
+                END
+                IF (l_endPage > (l_MAXPAGES - 1)) THEN
+                    l_endPage := (l_MAXPAGES - 1)
+                END
+                l_index := l_startPage
+                WHILE (l_index <= l_endPage) DO
+                    IF (l_index <= l_lastPage) THEN
+                        l_tempDocument := l_documents.a[l_index]
+                        jm_appendChild_1__hO(l_inventoryNodes.a[l_index], ModDomHelper__s_createNameValueNodes_3__hOTT(l_tempDocument, SearchData__sget_TOTAL_NUMBER_PAGES(), jm_toString_0__h__cInteger(Integer__new_1__hI((l_lastPage + 1)))))
+                        jm_appendChild_1__hO(l_inventoryNodes.a[l_index], ModDomHelper__s_createNameValueNodes_3__hOTT(l_tempDocument, SearchData__sget_TOTAL_NUMBER_ITEMS(), jm_toString_0__h__cInteger(Integer__new_1__hI(l_numberOfResults))))
+                        l_pageIndex := 0
+                WHILE (l_pageIndex <= l_lastPage) DO
+                            jm_delete_2__hII__cStringMaker(l_stringBuffer, 0, jm_length_0__h__cStringMaker(l_stringBuffer))
+                            jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getFileBaseName_0__h__cSearchRequest(l_searchRequest))
+                            IF (jm_length_0__h__cStringMaker(l_stringBuffer) > 0) THEN
+                                IF (l_pageIndex # 0) THEN
+                                    jm_append_1__hT__cStringMaker(l_stringBuffer, Integer__s_toString_1__hI(l_pageIndex))
+                                END
+                                jm_appendChild_1__hO(l_inventoryNodes.a[l_index], ModDomHelper__s_createNameValueNodes_4__hOTTT(l_tempDocument, SearchData__sget_PAGE_INFO(), Integer__s_toString_1__hI(l_pageIndex), jm_toString_0__h__cStringMaker(l_stringBuffer)))
+                            ELSE
+                                jm_appendChild_1__hO(l_inventoryNodes.a[l_index], ModDomHelper__s_createNameValueNodes_4__hOTTT(l_tempDocument, SearchData__sget_PAGE_INFO(), Integer__s_toString_1__hI(l_pageIndex), SearchData__sget_SEARCH()))
+                            END
+                    l_pageIndex := l_pageIndex + 1
+                        END
+                        l_success := XmlDocumentHelper__s_toString_1__hO(l_tempDocument)
+                        l_productListingPages.a[l_index] := jm_translate_1__hT__cStoreTransformer(StoreTransformer__new_2__hOO(l_abeClientInformation, jcast_TransformInfoInterface(TransformInfoHttpSearch__new_1__hO(l_searchRequest))), l_success)
+                    END
+                    l_index := l_index + 1
+                END
+                IF (l_savedPagesInRange = 0) THEN
+                    l_result := InventorySearchUtil__u_getNoResults_2__hOO(this, l_viewDocumentInterface, l_inventoryNode)
+                    l_productListingPages.a[0] := jm_translate_1__hT__cStoreTransformer(StoreTransformer__new_2__hOO(l_abeClientInformation, TransformInfoHttpSearch__new_1__hO(l_searchRequest)), l_result)
+                END
+                jretv := l_productListingPages; jret := TRUE; RETURN
+            ELSE
+                jretv := NIL; jret := TRUE; RETURN
+            END
+  END jtry_N80952;
+BEGIN
+        jtbrk_N80952 := FALSE; jtcont_N80952 := FALSE
+        PCALL(jres_N80952, jtry_N80952)
+        IF jres_N80952 # NIL THEN
+            jexc_N80952 := jr_excObj(jres_N80952)
+            IF jisa_Exception(jexc_N80952) THEN
+                l_e := jexc_N80952
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_PRODUCTSEARCHLOGGINGERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_FAILURE__cCommonStrings(this.f_commonStrings), this, jr_str("search"), l_e)
+            END
+            RETURN NIL
+            ELSE
+                RAISE(jres_N80952)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_search_3__pOOO_rAT;
 

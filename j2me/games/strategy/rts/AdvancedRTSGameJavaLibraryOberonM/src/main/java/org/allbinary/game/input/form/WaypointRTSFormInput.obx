@@ -1,287 +1,230 @@
-{
- 
-  AllBinary Open License Version 1 
-  Copyright (c) 2006 AllBinary 
-   
-  By agreeing to this license you and any business entity you represent are 
-  legally bound to the AllBinary Open License Version 1 legal agreement. 
-   
-  You may obtain the AllBinary Open License Version 1 legal agreement from 
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository. 
-   
-  Created By: Travis Berthelot 
-    
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.input.form
-unit WaypointRTSFormInput;
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.input.form*)
 
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, RTSLayer, RTSLayerEvent, RTSPlayerLayerInterface, WaypointLayer, ABCustomItem, Group, AllBinaryGameLayerManager, PathFindingLayerInterface, GameNotificationEvent, CollidableDestroyableDamageableLayer, GPoint, AllBinaryLayerManager, GeographicMapCellPosition, RTSFormInput;
-
-type
-  {AB:TYPES}
-  TWaypointRTSFormInput = class(TRTSFormInput)
-  public
-    WAYPOINT_EVENT: TRTSLayerEvent;
-    dragToSpotGameNotificationEvent: TGameNotificationEvent;
-    spotTakenGameNotificationEvent: TGameNotificationEvent;
-    buildingCollisionGameNotificationEvent: TGameNotificationEvent;
-    roadCollisionGameNotificationEvent: TGameNotificationEvent;
-    newWaypointGameNotificationEvent: TGameNotificationEvent;
-    noMoneyGameNotificationEvent: TGameNotificationEvent;
-    isPrimaryWaypointCreator: Boolean;
-    stickyAssociatedRtsLayer: IPathFindingLayerInterface;
-    procedure InitFields;
-        constructor Create(groupInterface: TArray<TGroup>; isPrimaryWaypointCreator: Boolean);
-        procedure setAllBinaryGameLayerManager(allBinaryGameLayerManager_: TAllBinaryGameLayerManager); override;
-        procedure processAtPoint(associatedRtsLayer: TCollidableDestroyableDamageableLayer; rtsPlayerLayerInterface_: IRTSPlayerLayerInterface; layerManager: TAllBinaryLayerManager; point: TGPoint); override;
-        procedure processCellPosition(rtsPlayerLayerInterface_: IRTSPlayerLayerInterface; layerManager: TAllBinaryLayerManager; geographicMapCellPosition_: TGeographicMapCellPosition);
-        procedure processStickyGameSpecific(associatedRtsLayer: TCollidableDestroyableDamageableLayer; rtsPlayerLayerInterface_: IRTSPlayerLayerInterface; layerManager: TAllBinaryLayerManager; item: TABCustomItem; index: Integer); override;
-        function attemptBuild(rtsPlayerLayerInterface_: IRTSPlayerLayerInterface; layerManager: TAllBinaryLayerManager; layerInterface: TRTSLayer; itemIndex: Integer): Boolean; virtual;
-        procedure addWayPoint(layerInterface: TWaypointLayer);
-  end;
-
-implementation
-uses
-  PrimaryWaypointHelper, StringMaker, RTSPlayerGameInput, AdvancedRTSGameLayer, AdvancedRTSPlayerLayerInterface, RTSGameStrings, RTSLayerUtil, Capital, WaypointCellPositionHistory, WaypointEventHandlerFactory, BasicArrayList, BooleanFactory, AllBinaryTiledLayer, GeographicMapCellPositionAreaBase, NullPathFindingLayer, NullRTSLayer, GameNotificationEventHandler, BasicColorFactory, ABLayer, SmallIntegerSingletonFactory, ErrorSound, BasicGeographicMap, GeographicMapCellType, GeographicMapCompositeInterface, DropCellPositionHistory, RaceTrackGeographicMapCellTypeFactory;
-
-
-{AB:CODE}
-
-procedure TWaypointRTSFormInput.InitFields;
-begin
-  Self.WAYPOINT_EVENT := TRTSLayerEvent.Create(TNullRTSLayer.NULL_RTS_LAYER);
-  
-  
-  
-  
-  
-  
-  
-  Self.stickyAssociatedRtsLayer := TNullPathFindingLayer.NULL_PATH_FINDING_LAYER;
-end;
-    
-
-constructor TWaypointRTSFormInput.Create(groupInterface: TArray<TGroup>; isPrimaryWaypointCreator: Boolean);
-var
-  smallIntegerSingletonFactory_: TSmallIntegerSingletonFactory;
-  basicColorFactory_: TBasicColorFactory;
-begin
-        inherited Create(groupInterface);
-        InitFields;
-        Self.isPrimaryWaypointCreator := isPrimaryWaypointCreator;
-        smallIntegerSingletonFactory_ := TSmallIntegerSingletonFactory.getInstance();
-        basicColorFactory_ := TBasicColorFactory.getInstance();
-        Self.dragToSpotGameNotificationEvent := TGameNotificationEvent.Create(TJava.Box(Self), TRTSGameStrings.getInstance().DRAG_TO_SPOT, smallIntegerSingletonFactory_.getAt(2), basicColorFactory_.WHITE, TBooleanFactory.getInstance().FALSE_);
-        Self.spotTakenGameNotificationEvent := TGameNotificationEvent.Create(TJava.Box(Self), TRTSGameStrings.getInstance().SPOT_TAKEN, smallIntegerSingletonFactory_.getAt(2), basicColorFactory_.WHITE, TBooleanFactory.getInstance().FALSE_);
-        Self.buildingCollisionGameNotificationEvent := TGameNotificationEvent.Create(TJava.Box(Self), TRTSGameStrings.getInstance().BUILDING_COLLISION, smallIntegerSingletonFactory_.getAt(2), basicColorFactory_.WHITE, TBooleanFactory.getInstance().FALSE_);
-        Self.roadCollisionGameNotificationEvent := TGameNotificationEvent.Create(TJava.Box(Self), TRTSGameStrings.getInstance().ROAD_COLLISION, smallIntegerSingletonFactory_.getAt(2), basicColorFactory_.WHITE, TBooleanFactory.getInstance().FALSE_);
-        Self.newWaypointGameNotificationEvent := TGameNotificationEvent.Create(TJava.Box(Self), TRTSGameStrings.getInstance().NEW_WAYPOINT, smallIntegerSingletonFactory_.getAt(2), basicColorFactory_.WHITE, TBooleanFactory.getInstance().FALSE_);
-        Self.noMoneyGameNotificationEvent := TGameNotificationEvent.Create(TJava.Box(Self), TRTSGameStrings.getInstance().NO_MONEY, smallIntegerSingletonFactory_.getAt(2), basicColorFactory_.WHITE, TBooleanFactory.getInstance().FALSE_);
-end;
-    
-
-// throws Exception
-procedure TWaypointRTSFormInput.setAllBinaryGameLayerManager(allBinaryGameLayerManager_: TAllBinaryGameLayerManager);
-var
-  geographicMapCompositeInterface_: IGeographicMapCompositeInterface;
-  geographicMapInterface: TBasicGeographicMap;
-begin
-        inherited setAllBinaryGameLayerManager(allBinaryGameLayerManager_);
-        geographicMapCompositeInterface_ := (TJava.ToObject(allBinaryGameLayerManager_) as IGeographicMapCompositeInterface);
-        geographicMapInterface := geographicMapCompositeInterface_.getGeographicMapInterface()[0];
-        Self.dragToSpotGameNotificationEvent.setBasicColorP(geographicMapInterface.getForegroundBasicColor());
-        Self.spotTakenGameNotificationEvent.setBasicColorP(geographicMapInterface.getForegroundBasicColor());
-        Self.buildingCollisionGameNotificationEvent.setBasicColorP(geographicMapInterface.getForegroundBasicColor());
-        Self.roadCollisionGameNotificationEvent.setBasicColorP(geographicMapInterface.getForegroundBasicColor());
-        Self.newWaypointGameNotificationEvent.setBasicColorP(geographicMapInterface.getForegroundBasicColor());
-        Self.noMoneyGameNotificationEvent.setBasicColorP(geographicMapInterface.getForegroundBasicColor());
-end;
-    
-
-// throws Exception
-procedure TWaypointRTSFormInput.processAtPoint(associatedRtsLayer: TCollidableDestroyableDamageableLayer; rtsPlayerLayerInterface_: IRTSPlayerLayerInterface; layerManager: TAllBinaryLayerManager; point: TGPoint);
-var
-  geographicMapCompositeInterface_: IGeographicMapCompositeInterface;
-  geographicMapInterface: TBasicGeographicMap;
-  allBinaryTiledLayer_: TAllBinaryTiledLayer;
-  x: Integer;
-  y: Integer;
-  geographicMapCellPosition_: TGeographicMapCellPosition;
-begin
-        inherited process(layerManager);
-        if (Self.isStickyItemSelected()) or ((associatedRtsLayer) = (TCollidableDestroyableDamageableLayer.getNullInstance())) then begin
-            if (Self.isStickyItemSelected()) and ((associatedRtsLayer) = (TCollidableDestroyableDamageableLayer.getNullInstance())) then begin
-                geographicMapCompositeInterface_ := (TJava.ToObject(layerManager) as IGeographicMapCompositeInterface);
-                geographicMapInterface := geographicMapCompositeInterface_.getGeographicMapInterface()[0];
-                allBinaryTiledLayer_ := geographicMapInterface.getAllBinaryTiledLayer();
-                x := (point.getX()) + (allBinaryTiledLayer_.getXP());
-                y := (point.getY()) + (allBinaryTiledLayer_.getYP());
-                geographicMapCellPosition_ := geographicMapInterface.getCellPositionAtXY(x, y);
-                Self.processCellPosition(rtsPlayerLayerInterface_, layerManager, geographicMapCellPosition_);
-            end else begin
-                if not (rtsPlayerLayerInterface_.implmentsArtificialIntelligenceCompositeInterface()) then begin
-                    TGameNotificationEventHandler.getInstance().fireEvent(Self.dragToSpotGameNotificationEvent);
-                end;
-            end;
-        end else begin
-            if not (rtsPlayerLayerInterface_.implmentsArtificialIntelligenceCompositeInterface()) then begin
-                TGameNotificationEventHandler.getInstance().fireEvent(Self.spotTakenGameNotificationEvent);
-            end;
-        end;
-end;
-    
-
-// throws Exception
-procedure TWaypointRTSFormInput.processCellPosition(rtsPlayerLayerInterface_: IRTSPlayerLayerInterface; layerManager: TAllBinaryLayerManager; geographicMapCellPosition_: TGeographicMapCellPosition);
-var
-  itemIndex: Integer;
-  cellPoint: TGPoint;
-  rtsLayer_: TRTSLayer;
-  geographicMapCompositeInterface_: IGeographicMapCompositeInterface;
-  geographicMapInterface: TBasicGeographicMap;
-begin
-        itemIndex := Self.getSelectedStickyItemIndex();
-        if (Self.newUnconstructedRTSLayerInterfaceArray[itemIndex]) = (TCollidableDestroyableDamageableLayer.getNullInstance()) then begin
-            Self.newUnconstructedRTSLayerInterfaceArray[itemIndex] := Self.getInstance(layerManager, Self.getSelectedStickyItem(), geographicMapCellPosition_);
-        end else begin
-            cellPoint := geographicMapCellPosition_.getPoint();
-            rtsLayer_ := TRTSLayer(TJava.ToObject(Self.newUnconstructedRTSLayerInterfaceArray[itemIndex]));
-            rtsLayer_.setPosition(cellPoint.getX(), cellPoint.getY(), rtsLayer_.getZP());
-            geographicMapCompositeInterface_ := (TJava.ToObject(rtsLayer_.allBinaryGameLayerManagerP) as IGeographicMapCompositeInterface);
-            geographicMapInterface := geographicMapCompositeInterface_.getGeographicMapInterface()[0];
-            rtsLayer_.geographicMapCellPositionAreaBase.update(geographicMapInterface);
-        end;
-        Self.attemptBuild(rtsPlayerLayerInterface_, layerManager, TRTSLayer(TJava.ToObject(Self.newUnconstructedRTSLayerInterfaceArray[itemIndex])), itemIndex);
-end;
-    
-
-// throws Exception
-procedure TWaypointRTSFormInput.processStickyGameSpecific(associatedRtsLayer: TCollidableDestroyableDamageableLayer; rtsPlayerLayerInterface_: IRTSPlayerLayerInterface; layerManager: TAllBinaryLayerManager; item: TABCustomItem; index: Integer);
-begin
-        Self.logUtil.putF('Set Sticking Item: ' + TJava.ToString(item), TJava.Box(Self), 'processSticky');
-        Self.setSelectedStickyItem(item);
-        Self.setSelectedStickyItemIndex(index);
-        Self.setStickyItemSelected(True);
-        Self.stickyAssociatedRtsLayer := TRTSLayer(TJava.ToObject(associatedRtsLayer));
-        Self.getHashtable().put(TJava.Box(TABLayer.ID), TJava.Box(associatedRtsLayer));
-end;
-    
-
-// throws Exception
-function TWaypointRTSFormInput.attemptBuild(rtsPlayerLayerInterface_: IRTSPlayerLayerInterface; layerManager: TAllBinaryLayerManager; layerInterface: TRTSLayer; itemIndex: Integer): Boolean;
-var
-  geographicMapCellPositionArea: TGeographicMapCellPositionAreaBase;
-  list: TBasicArrayList;
-  geographicMapCompositeInterface_: IGeographicMapCompositeInterface;
-  geographicMapInterface: TBasicGeographicMap;
-  raceTrackGeographicMapCellTypeFactory_: TRaceTrackGeographicMapCellTypeFactory;
-  geographicMapCellType_: TGeographicMapCellType;
-  index: Integer;
-  cost: Integer;
-  capital_: TCapital;
-  stringBuffer: TStringMaker;
-  geographicMapCellPosition_: TGeographicMapCellPosition;
-  waypointLayer_: TWaypointLayer;
-  rtsPlayerGameInput_: TRTSPlayerGameInput;
-  advancedRTSPlayerLayerInterface_: IAdvancedRTSPlayerLayerInterface;
-  waypointAvancedRTSGameLayer: TAdvancedRTSGameLayer;
-begin
-        Self.logUtil.putF('Layer: ' + TJava.ToString(layerInterface), TJava.Box(Self), 'attemptBuild');
-        if (layerInterface) = (nil) then begin
-            Self.logUtil.put('Layer was null', TJava.Box(Self), 'attemptBuild', TJava.Box(SysUtils.Exception.Create('')));
-            Exit(False);
-        end;
-        geographicMapCellPositionArea := layerInterface.geographicMapCellPositionAreaBase;
-        list := geographicMapCellPositionArea.getOccupyingGeographicMapCellPositionList();
-        if (TDropCellPositionHistory.getInstance().anyCellPositionWithDrop(list)) or (TWaypointCellPositionHistory.getInstance().anyCellPositionWithDrop(list)) then begin
-            rtsPlayerLayerInterface_.add(TErrorSound.getInstance());
-            if not (rtsPlayerLayerInterface_.implmentsArtificialIntelligenceCompositeInterface()) then begin
-                TGameNotificationEventHandler.getInstance().fireEvent(Self.buildingCollisionGameNotificationEvent);
-            end;
-            Exit(False);
-        end;
-        geographicMapCompositeInterface_ := (TJava.ToObject(layerManager) as IGeographicMapCompositeInterface);
-        geographicMapInterface := geographicMapCompositeInterface_.getGeographicMapInterface()[0];
-        raceTrackGeographicMapCellTypeFactory_ := TRaceTrackGeographicMapCellTypeFactory(TJava.ToObject(geographicMapInterface.getGeographicMapCellTypeFactory()));
+(*jclass WaypointRTSFormInput extends RTSFormInput*)
+TYPE
+  WaypointRTSFormInput* = POINTER TO RECORD (RTSFormInput)
+    f_WAYPOINT_EVENT*: Object
+    f_dragToSpotGameNotificationEvent*: Object
+    f_spotTakenGameNotificationEvent*: Object
+    f_buildingCollisionGameNotificationEvent*: Object
+    f_roadCollisionGameNotificationEvent*: Object
+    f_newWaypointGameNotificationEvent*: Object
+    f_noMoneyGameNotificationEvent*: Object
+    f_isPrimaryWaypointCreator*: BOOLEAN
+    f_stickyAssociatedRtsLayer*: Object
+  END
+VAR
+  WaypointRTSFormInput__sinit: BOOLEAN
+PROCEDURE WaypointRTSFormInput__clinit*();
+BEGIN
+    IF WaypointRTSFormInput__sinit THEN RETURN END
+    WaypointRTSFormInput__sinit := TRUE
+    RTSFormInput__clinit()
+END WaypointRTSFormInput__clinit;
+PROCEDURE WaypointRTSFormInput__initFields*(this: WaypointRTSFormInput);
+BEGIN
+    this.f_WAYPOINT_EVENT := RTSLayerEvent__new_1__hO(NullRTSLayer__sget_NULL_RTS_LAYER())
+    this.f_stickyAssociatedRtsLayer := NullPathFindingLayer__sget_NULL_PATH_FINDING_LAYER()
+END WaypointRTSFormInput__initFields;
+PROCEDURE WaypointRTSFormInput__init_2__pAOZ*(this: WaypointRTSFormInput; l_groupInterface: JObjArray; l_isPrimaryWaypointCreator: BOOLEAN);
+  VAR
+    l_smallIntegerSingletonFactory: Object
+    l_basicColorFactory: Object
+BEGIN
+        RTSFormInput__init_1__hAO(this, l_groupInterface)
+        WaypointRTSFormInput__initFields(this)
+        this.f_isPrimaryWaypointCreator := l_isPrimaryWaypointCreator
+        l_smallIntegerSingletonFactory := SmallIntegerSingletonFactory__s_getInstance_0__h()
+        l_basicColorFactory := BasicColorFactory__s_getInstance_0__h()
+        this.f_dragToSpotGameNotificationEvent := GameNotificationEvent__new_5__hOTOOO(this, jgetf_DRAG_TO_SPOT__cRTSGameStrings(RTSGameStrings__s_getInstance_0__h()), jm_getAt_1__hI__cSmallIntegerSingletonFactory(l_smallIntegerSingletonFactory, 2), jgetf_WHITE__cBasicColorFactory(l_basicColorFactory), jgetf_FALSE__cBooleanFactory(BooleanFactory__s_getInstance_0__h()))
+        this.f_spotTakenGameNotificationEvent := GameNotificationEvent__new_5__hOTOOO(this, jgetf_SPOT_TAKEN__cRTSGameStrings(RTSGameStrings__s_getInstance_0__h()), jm_getAt_1__hI__cSmallIntegerSingletonFactory(l_smallIntegerSingletonFactory, 2), jgetf_WHITE__cBasicColorFactory(l_basicColorFactory), jgetf_FALSE__cBooleanFactory(BooleanFactory__s_getInstance_0__h()))
+        this.f_buildingCollisionGameNotificationEvent := GameNotificationEvent__new_5__hOTOOO(this, jgetf_BUILDING_COLLISION__cRTSGameStrings(RTSGameStrings__s_getInstance_0__h()), jm_getAt_1__hI__cSmallIntegerSingletonFactory(l_smallIntegerSingletonFactory, 2), jgetf_WHITE__cBasicColorFactory(l_basicColorFactory), jgetf_FALSE__cBooleanFactory(BooleanFactory__s_getInstance_0__h()))
+        this.f_roadCollisionGameNotificationEvent := GameNotificationEvent__new_5__hOTOOO(this, jgetf_ROAD_COLLISION__cRTSGameStrings(RTSGameStrings__s_getInstance_0__h()), jm_getAt_1__hI__cSmallIntegerSingletonFactory(l_smallIntegerSingletonFactory, 2), jgetf_WHITE__cBasicColorFactory(l_basicColorFactory), jgetf_FALSE__cBooleanFactory(BooleanFactory__s_getInstance_0__h()))
+        this.f_newWaypointGameNotificationEvent := GameNotificationEvent__new_5__hOTOOO(this, jgetf_NEW_WAYPOINT__cRTSGameStrings(RTSGameStrings__s_getInstance_0__h()), jm_getAt_1__hI__cSmallIntegerSingletonFactory(l_smallIntegerSingletonFactory, 2), jgetf_WHITE__cBasicColorFactory(l_basicColorFactory), jgetf_FALSE__cBooleanFactory(BooleanFactory__s_getInstance_0__h()))
+        this.f_noMoneyGameNotificationEvent := GameNotificationEvent__new_5__hOTOOO(this, jgetf_NO_MONEY__cRTSGameStrings(RTSGameStrings__s_getInstance_0__h()), jm_getAt_1__hI__cSmallIntegerSingletonFactory(l_smallIntegerSingletonFactory, 2), jgetf_WHITE__cBasicColorFactory(l_basicColorFactory), jgetf_FALSE__cBooleanFactory(BooleanFactory__s_getInstance_0__h()))
+END WaypointRTSFormInput__init_2__pAOZ;
+PROCEDURE WaypointRTSFormInput__new_2__pAOZ*(l_groupInterface: JObjArray; l_isPrimaryWaypointCreator: BOOLEAN): Object;
+  VAR this: WaypointRTSFormInput
+BEGIN
+    WaypointRTSFormInput__clinit()
+    NEW(this)
+    WaypointRTSFormInput__init_2__pAOZ(this, l_groupInterface, l_isPrimaryWaypointCreator)
+    RETURN this
+END WaypointRTSFormInput__new_2__pAOZ;
+PROCEDURE (this: WaypointRTSFormInput) m_setAllBinaryGameLayerManager_1__pO_rV*(l_allBinaryGameLayerManager: Object);
+  VAR
+    l_geographicMapCompositeInterface: Object
+    l_geographicMapInterface: Object
+BEGIN
+        WaypointRTSFormInput__super_setAllBinaryGameLayerManager_1__hO(this, l_allBinaryGameLayerManager)
+        l_geographicMapCompositeInterface := jcast_GeographicMapCompositeInterface(l_allBinaryGameLayerManager)
+        l_geographicMapInterface := jr_elemObjArray(jm_getGeographicMapInterface_0__h__cGeographicMapCompositeInterface(l_geographicMapCompositeInterface), 0)
+        jm_setBasicColorP_1__hO__cGameNotificationEvent(this.f_dragToSpotGameNotificationEvent, jm_getForegroundBasicColor_0__h__cBasicGeographicMap(l_geographicMapInterface))
+        jm_setBasicColorP_1__hO__cGameNotificationEvent(this.f_spotTakenGameNotificationEvent, jm_getForegroundBasicColor_0__h__cBasicGeographicMap(l_geographicMapInterface))
+        jm_setBasicColorP_1__hO__cGameNotificationEvent(this.f_buildingCollisionGameNotificationEvent, jm_getForegroundBasicColor_0__h__cBasicGeographicMap(l_geographicMapInterface))
+        jm_setBasicColorP_1__hO__cGameNotificationEvent(this.f_roadCollisionGameNotificationEvent, jm_getForegroundBasicColor_0__h__cBasicGeographicMap(l_geographicMapInterface))
+        jm_setBasicColorP_1__hO__cGameNotificationEvent(this.f_newWaypointGameNotificationEvent, jm_getForegroundBasicColor_0__h__cBasicGeographicMap(l_geographicMapInterface))
+        jm_setBasicColorP_1__hO__cGameNotificationEvent(this.f_noMoneyGameNotificationEvent, jm_getForegroundBasicColor_0__h__cBasicGeographicMap(l_geographicMapInterface))
+END m_setAllBinaryGameLayerManager_1__pO_rV;
+PROCEDURE (this: WaypointRTSFormInput) m_processAtPoint_4__pOOOO_rV*(l_associatedRtsLayer: Object; l_rtsPlayerLayerInterface: Object; l_layerManager: Object; l_point: Object);
+  VAR
+    l_geographicMapCompositeInterface: Object
+    l_geographicMapInterface: Object
+    l_allBinaryTiledLayer: Object
+    l_x: INT32
+    l_y: INT32
+    l_geographicMapCellPosition: Object
+BEGIN
+        WaypointRTSFormInput__super_process_1__hO(this, l_layerManager)
+        IF (WaypointRTSFormInput__u_isStickyItemSelected_0__h(this) OR (l_associatedRtsLayer = CollidableDestroyableDamageableLayer__s_getNullInstance_0__h())) THEN
+            IF (WaypointRTSFormInput__u_isStickyItemSelected_0__h(this) & (l_associatedRtsLayer = CollidableDestroyableDamageableLayer__s_getNullInstance_0__h())) THEN
+                l_geographicMapCompositeInterface := jcast_GeographicMapCompositeInterface(l_layerManager)
+                l_geographicMapInterface := jr_elemObjArray(jm_getGeographicMapInterface_0__h__cGeographicMapCompositeInterface(l_geographicMapCompositeInterface), 0)
+                l_allBinaryTiledLayer := jm_getAllBinaryTiledLayer_0__h__cBasicGeographicMap(l_geographicMapInterface)
+                l_x := (jm_getX_0__h__cGPoint(l_point) + jm_getXP_0__h__cAllBinaryTiledLayer(l_allBinaryTiledLayer))
+                l_y := (jm_getY_0__h__cGPoint(l_point) + jm_getYP_0__h__cAllBinaryTiledLayer(l_allBinaryTiledLayer))
+                l_geographicMapCellPosition := jm_getCellPositionAtXY_2__hII__cBasicGeographicMap(l_geographicMapInterface, l_x, l_y)
+                WaypointRTSFormInput__u_processCellPosition_3__hOOO(this, l_rtsPlayerLayerInterface, l_layerManager, l_geographicMapCellPosition)
+            ELSE
+                IF (~jm_implmentsArtificialIntelligenceCompositeInterface_0__h__cRTSPlayerLayerInterface(l_rtsPlayerLayerInterface)) THEN
+                    jm_fireEvent_1__hO__cGameNotificationEventHandler(GameNotificationEventHandler__s_getInstance_0__h(), this.f_dragToSpotGameNotificationEvent)
+                END
+            END
+        ELSE
+            IF (~jm_implmentsArtificialIntelligenceCompositeInterface_0__h__cRTSPlayerLayerInterface(l_rtsPlayerLayerInterface)) THEN
+                jm_fireEvent_1__hO__cGameNotificationEventHandler(GameNotificationEventHandler__s_getInstance_0__h(), this.f_spotTakenGameNotificationEvent)
+            END
+        END
+END m_processAtPoint_4__pOOOO_rV;
+PROCEDURE (this: WaypointRTSFormInput) m_processCellPosition_3__pOOO_rV*(l_rtsPlayerLayerInterface: Object; l_layerManager: Object; l_geographicMapCellPosition: Object);
+  VAR
+    l_itemIndex: INT32
+    l_cellPoint: Object
+    l_rtsLayer: Object
+    l_geographicMapCompositeInterface: Object
+    l_geographicMapInterface: Object
+BEGIN
+        l_itemIndex := WaypointRTSFormInput__u_getSelectedStickyItemIndex_0__h(this)
+        IF (this.f_newUnconstructedRTSLayerInterfaceArray.a[l_itemIndex] = CollidableDestroyableDamageableLayer__s_getNullInstance_0__h()) THEN
+            this.f_newUnconstructedRTSLayerInterfaceArray.a[l_itemIndex] := WaypointRTSFormInput__u_getInstance_3__hOOO(this, l_layerManager, WaypointRTSFormInput__u_getSelectedStickyItem_0__h(this), l_geographicMapCellPosition)
+        ELSE
+            l_cellPoint := jm_getPoint_0__h__cGeographicMapCellPosition(l_geographicMapCellPosition)
+            l_rtsLayer := jcast_RTSLayer(this.f_newUnconstructedRTSLayerInterfaceArray.a[l_itemIndex])
+            jm_setPosition_3__hIII__cRTSLayer(l_rtsLayer, jm_getX_0__h__cGPoint(l_cellPoint), jm_getY_0__h__cGPoint(l_cellPoint), jm_getZP_0__h__cRTSLayer(l_rtsLayer))
+            l_geographicMapCompositeInterface := jcast_GeographicMapCompositeInterface(jgetf_allBinaryGameLayerManagerP__cRTSLayer(l_rtsLayer))
+            l_geographicMapInterface := jr_elemObjArray(jm_getGeographicMapInterface_0__h__cGeographicMapCompositeInterface(l_geographicMapCompositeInterface), 0)
+            jm_update_1__hO__cGeographicMapCellPositionAreaBase(jgetf_geographicMapCellPositionAreaBase__cRTSLayer(l_rtsLayer), l_geographicMapInterface)
+        END
+        WaypointRTSFormInput__u_attemptBuild_4__hOOOI(this, l_rtsPlayerLayerInterface, l_layerManager, jcast_RTSLayer(this.f_newUnconstructedRTSLayerInterfaceArray.a[l_itemIndex]), l_itemIndex)
+END m_processCellPosition_3__pOOO_rV;
+PROCEDURE (this: WaypointRTSFormInput) m_processStickyGameSpecific_5__pOOOOI_rV*(l_associatedRtsLayer: Object; l_rtsPlayerLayerInterface: Object; l_layerManager: Object; l_item: Object; l_index: INT32);
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Set Sticking Item: "), jr_strO(l_item)), this, jr_str("processSticky"))
+        WaypointRTSFormInput__u_setSelectedStickyItem_1__hO(this, l_item)
+        WaypointRTSFormInput__u_setSelectedStickyItemIndex_1__hI(this, l_index)
+        WaypointRTSFormInput__u_setStickyItemSelected_1__hZ(this, TRUE)
+        this.f_stickyAssociatedRtsLayer := jcast_RTSLayer(l_associatedRtsLayer)
+        jm_put_2__hOO__cABHashtable(WaypointRTSFormInput__u_getHashtable_0__h(this), Layer__sget_ID(), l_associatedRtsLayer)
+END m_processStickyGameSpecific_5__pOOOOI_rV;
+PROCEDURE (this: WaypointRTSFormInput) m_attemptBuild_4__pOOOI_rZ*(l_rtsPlayerLayerInterface: Object; l_layerManager: Object; l_layerInterface: Object; l_itemIndex: INT32): BOOLEAN;
+  VAR
+    l_geographicMapCellPositionArea: Object
+    l_list: Object
+    l_geographicMapCompositeInterface: Object
+    l_geographicMapInterface: Object
+    l_raceTrackGeographicMapCellTypeFactory: Object
+    l_geographicMapCellType: Object
+    l_index: INT32
+    l_cost: INT32
+    l_capital: Object
+    l_stringBuffer: Object
+    l_geographicMapCellPosition: Object
+    l_waypointLayer: Object
+    l_rtsPlayerGameInput: Object
+    l_advancedRTSPlayerLayerInterface: Object
+    l_waypointAvancedRTSGameLayer: Object
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Layer: "), jr_strO(l_layerInterface)), this, jr_str("attemptBuild"))
+        IF (l_layerInterface = NIL) THEN
+            jm_put_4__hTOTO__cLogUtil(this.f_logUtil, jr_str("Layer was null"), this, jr_str("attemptBuild"), Exception__new_0__h())
+            RETURN FALSE
+        END
+        l_geographicMapCellPositionArea := jgetf_geographicMapCellPositionAreaBase__cRTSLayer(l_layerInterface)
+        l_list := jm_getOccupyingGeographicMapCellPositionList_0__h__cGeographicMapCellPositionAreaBase(l_geographicMapCellPositionArea)
+        IF (jm_anyCellPositionWithDrop_1__hO__cDropCellPositionHistory(DropCellPositionHistory__s_getInstance_0__h(), l_list) OR jm_anyCellPositionWithDrop_1__hO__cWaypointCellPositionHistory(WaypointCellPositionHistory__s_getInstance_0__h(), l_list)) THEN
+            jm_add_1__hO__cRTSPlayerLayerInterface(l_rtsPlayerLayerInterface, ErrorSound__s_getInstance_0__h())
+            IF (~jm_implmentsArtificialIntelligenceCompositeInterface_0__h__cRTSPlayerLayerInterface(l_rtsPlayerLayerInterface)) THEN
+                jm_fireEvent_1__hO__cGameNotificationEventHandler(GameNotificationEventHandler__s_getInstance_0__h(), this.f_buildingCollisionGameNotificationEvent)
+            END
+            RETURN FALSE
+        END
+        l_geographicMapCompositeInterface := jcast_GeographicMapCompositeInterface(l_layerManager)
+        l_geographicMapInterface := jr_elemObjArray(jm_getGeographicMapInterface_0__h__cGeographicMapCompositeInterface(l_geographicMapCompositeInterface), 0)
+        l_raceTrackGeographicMapCellTypeFactory := jcast_RaceTrackGeographicMapCellTypeFactory(jm_getGeographicMapCellTypeFactory_0__h__cBasicGeographicMap(l_geographicMapInterface))
         
-        index := list.size();
-        while (TJava.PreDec(index)) >= (0) do begin
-            geographicMapCellType_ := geographicMapInterface.getCellTypeAt(TGeographicMapCellPosition(TJava.ToObject(list.get(index))));
-            if raceTrackGeographicMapCellTypeFactory_.isPath(geographicMapCellType_) then begin
-                rtsPlayerLayerInterface_.add(TErrorSound.getInstance());
-                if not (rtsPlayerLayerInterface_.implmentsArtificialIntelligenceCompositeInterface()) then begin
-                    TGameNotificationEventHandler.getInstance().fireEvent(Self.roadCollisionGameNotificationEvent);
-                end;
-                Exit(False);
-            end;
-        end;
-        cost := layerInterface.getCost();
-        capital_ := rtsPlayerLayerInterface_.getCapital();
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append('Trying to Build: ');
-        stringBuffer.append(layerInterface.getName());
-        stringBuffer.append(' for: $');
-        stringBuffer.appendint(cost);
-        stringBuffer.append(' with ');
-        stringBuffer.appendint(Integer(Trunc(capital_.getTotalMoney())));
-        Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'attemptBuild');
-        if (cost) <= (capital_.getTotalMoney()) then begin
-            layerInterface.construct(rtsPlayerLayerInterface_);
-            Self.newUnconstructedRTSLayerInterfaceArray[itemIndex] := TCollidableDestroyableDamageableLayer.getNullInstance();
-            capital_.removeMoney(cost);
-            TWaypointCellPositionHistory.getInstance().addList(list, layerInterface);
-            geographicMapCellPosition_ := geographicMapInterface.getCellPositionAtXY(layerInterface.getXP(), layerInterface.getYP());
-            waypointLayer_ := TWaypointLayer(TJava.ToObject(layerInterface));
-            Self.addWayPoint(waypointLayer_);
-            rtsPlayerGameInput_ := TRTSPlayerGameInput(TJava.ToObject(rtsPlayerLayerInterface_.getPlayerGameInput()));
-            rtsPlayerGameInput_.setSelectedRTSLayer(layerInterface, geographicMapCellPosition_);
-            advancedRTSPlayerLayerInterface_ := (TJava.ToObject(rtsPlayerLayerInterface_) as IAdvancedRTSPlayerLayerInterface);
-            advancedRTSPlayerLayerInterface_.getAdvancedPlayerOwnedRTSLayers().addWaypoint(layerInterface);
-            layerManager.append(layerInterface);
-            waypointAvancedRTSGameLayer := TAdvancedRTSGameLayer(TJava.ToObject(waypointLayer_));
-            rtsPlayerLayerInterface_.add(waypointAvancedRTSGameLayer.getWaypointBehavior().getWaypoint().getSound());
-            if not (rtsPlayerLayerInterface_.implmentsArtificialIntelligenceCompositeInterface()) then begin
-                TGameNotificationEventHandler.getInstance().fireEvent(Self.newWaypointGameNotificationEvent);
-            end;
-            Exit(True);
-        end else begin
-            rtsPlayerLayerInterface_.add(TErrorSound.getInstance());
-            if not (rtsPlayerLayerInterface_.implmentsArtificialIntelligenceCompositeInterface()) then begin
-                TGameNotificationEventHandler.getInstance().fireEvent(Self.noMoneyGameNotificationEvent);
-            end;
-            Exit(False);
-        end;
-end;
-    
-
-// throws Exception
-procedure TWaypointRTSFormInput.addWayPoint(layerInterface: TWaypointLayer);
-var
-  stickyAssociatedAdvandedRtsLayer: TAdvancedRTSGameLayer;
-  list: TBasicArrayList;
-begin
-        stickyAssociatedAdvandedRtsLayer := TAdvancedRTSGameLayer(TJava.ToObject(Self.stickyAssociatedRtsLayer));
-        list := stickyAssociatedAdvandedRtsLayer.getWaypointBehavior().getOwnedWaypointList();
-        TRTSLayerUtil.getInstance().destroyAndClear(list);
-        list.add(TJava.Box(layerInterface));
-        if Self.isPrimaryWaypointCreator then begin
-            TPrimaryWaypointHelper.getInstance().setWaypointLayer(layerInterface);
-        end;
-        Self.WAYPOINT_EVENT.setRtsLayer(layerInterface);
-        TWaypointEventHandlerFactory.getInstance(layerInterface.getGroupInterface()[0]).fireEvent(Self.WAYPOINT_EVENT);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+        l_index := jm_size_0__h__cBasicArrayList(l_list)
+        WHILE (jr_predecI(l_index) >= 0) DO
+            l_geographicMapCellType := jm_getCellTypeAt_1__hO__cBasicGeographicMap(l_geographicMapInterface, jcast_GeographicMapCellPosition(jm_get_1__hI__cBasicArrayList(l_list, l_index)))
+            IF jm_isPath_1__hO__cRaceTrackGeographicMapCellTypeFactory(l_raceTrackGeographicMapCellTypeFactory, l_geographicMapCellType) THEN
+                jm_add_1__hO__cRTSPlayerLayerInterface(l_rtsPlayerLayerInterface, ErrorSound__s_getInstance_0__h())
+                IF (~jm_implmentsArtificialIntelligenceCompositeInterface_0__h__cRTSPlayerLayerInterface(l_rtsPlayerLayerInterface)) THEN
+                    jm_fireEvent_1__hO__cGameNotificationEventHandler(GameNotificationEventHandler__s_getInstance_0__h(), this.f_roadCollisionGameNotificationEvent)
+                END
+                RETURN FALSE
+            END
+        END
+        l_cost := jm_getCost_0__h__cRTSLayer(l_layerInterface)
+        l_capital := jm_getCapital_0__h__cRTSPlayerLayerInterface(l_rtsPlayerLayerInterface)
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Trying to Build: "))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getName_0__h__cRTSLayer(l_layerInterface))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" for: $"))
+        jm_appendint_1__hI__cStringMaker(l_stringBuffer, l_cost)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" with "))
+        jm_appendint_1__hI__cStringMaker(l_stringBuffer, jm_getTotalMoney_0__h__cCapital(l_capital))
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jr_str("attemptBuild"))
+        IF (l_cost <= jm_getTotalMoney_0__h__cCapital(l_capital)) THEN
+            jm_construct_1__hO__cRTSLayer(l_layerInterface, l_rtsPlayerLayerInterface)
+            this.f_newUnconstructedRTSLayerInterfaceArray.a[l_itemIndex] := CollidableDestroyableDamageableLayer__s_getNullInstance_0__h()
+            jm_removeMoney_1__hI__cCapital(l_capital, l_cost)
+            jm_addList_2__hOO__cWaypointCellPositionHistory(WaypointCellPositionHistory__s_getInstance_0__h(), l_list, l_layerInterface)
+            l_geographicMapCellPosition := jm_getCellPositionAtXY_2__hII__cBasicGeographicMap(l_geographicMapInterface, jm_getXP_0__h__cRTSLayer(l_layerInterface), jm_getYP_0__h__cRTSLayer(l_layerInterface))
+            l_waypointLayer := jcast_WaypointLayer(l_layerInterface)
+            WaypointRTSFormInput__u_addWayPoint_1__hO(this, l_waypointLayer)
+            l_rtsPlayerGameInput := jcast_RTSPlayerGameInput(jm_getPlayerGameInput_0__h__cRTSPlayerLayerInterface(l_rtsPlayerLayerInterface))
+            jm_setSelectedRTSLayer_2__hOO__cRTSPlayerGameInput(l_rtsPlayerGameInput, l_layerInterface, l_geographicMapCellPosition)
+            l_advancedRTSPlayerLayerInterface := jcast_AdvancedRTSPlayerLayerInterface(l_rtsPlayerLayerInterface)
+            jm_addWaypoint_1__hO__cAdvancedPlayerOwnedRTSLayers(jm_getAdvancedPlayerOwnedRTSLayers_0__h__cAdvancedRTSPlayerLayerInterface(l_advancedRTSPlayerLayerInterface), l_layerInterface)
+            jm_append_1__hO__cAllBinaryLayerManager(l_layerManager, l_layerInterface)
+            l_waypointAvancedRTSGameLayer := jcast_AdvancedRTSGameLayer(l_waypointLayer)
+            jm_add_1__hU__cRTSPlayerLayerInterface(l_rtsPlayerLayerInterface, jm_getSound_0__h__cWaypointBase(jm_getWaypoint_0__h__cWaypointBehaviorBase(jm_getWaypointBehavior_0__h__cAdvancedRTSGameLayer(l_waypointAvancedRTSGameLayer))))
+            IF (~jm_implmentsArtificialIntelligenceCompositeInterface_0__h__cRTSPlayerLayerInterface(l_rtsPlayerLayerInterface)) THEN
+                jm_fireEvent_1__hO__cGameNotificationEventHandler(GameNotificationEventHandler__s_getInstance_0__h(), this.f_newWaypointGameNotificationEvent)
+            END
+            RETURN TRUE
+        ELSE
+            jm_add_1__hO__cRTSPlayerLayerInterface(l_rtsPlayerLayerInterface, ErrorSound__s_getInstance_0__h())
+            IF (~jm_implmentsArtificialIntelligenceCompositeInterface_0__h__cRTSPlayerLayerInterface(l_rtsPlayerLayerInterface)) THEN
+                jm_fireEvent_1__hO__cGameNotificationEventHandler(GameNotificationEventHandler__s_getInstance_0__h(), this.f_noMoneyGameNotificationEvent)
+            END
+            RETURN FALSE
+        END
+    RETURN FALSE
+END m_attemptBuild_4__pOOOI_rZ;
+PROCEDURE (this: WaypointRTSFormInput) m_addWayPoint_1__pO_rV*(l_layerInterface: Object);
+  VAR
+    l_stickyAssociatedAdvandedRtsLayer: Object
+    l_list: Object
+BEGIN
+        l_stickyAssociatedAdvandedRtsLayer := jcast_AdvancedRTSGameLayer(this.f_stickyAssociatedRtsLayer)
+        l_list := jm_getOwnedWaypointList_0__h__cWaypointBehaviorBase(jm_getWaypointBehavior_0__h__cAdvancedRTSGameLayer(l_stickyAssociatedAdvandedRtsLayer))
+        jm_destroyAndClear_1__hO__cRTSLayerUtil(RTSLayerUtil__s_getInstance_0__h(), l_list)
+        jm_add_1__hO__cBasicArrayList(l_list, l_layerInterface)
+        IF this.f_isPrimaryWaypointCreator THEN
+            jm_setWaypointLayer_1__hO__cPrimaryWaypointHelper(PrimaryWaypointHelper__s_getInstance_0__h(), l_layerInterface)
+        END
+        jm_setRtsLayer_1__hO__cRTSLayerEvent(this.f_WAYPOINT_EVENT, l_layerInterface)
+        jm_fireEvent_1__hO__cWaypointEventHandler(WaypointEventHandlerFactory__s_getInstance_1__hU(jr_elemObjArray(jm_getGroupInterface_0__h__cWaypointLayer(l_layerInterface), 0)), this.f_WAYPOINT_EVENT)
+END m_addWayPoint_1__pO_rV;
 

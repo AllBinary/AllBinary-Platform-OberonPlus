@@ -1,258 +1,275 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage admin.taghelpers*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package admin.taghelpers
-unit AuthenticationRequestHelper;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicArrayList, WeblisketSession, LogUtil, AbeClientInformationInterface, TagHelper;
-
-type
-  {AB:TYPES}
-  TAuthenticationRequestHelper = class(TTagHelper)
-  public
-    logUtil: TLogUtil;
-    abeClientInformation: IAbeClientInformationInterface;
-    weblisketSession: TWeblisketSession;
-    request: THttpServletRequest;
-    procedure InitFields;
-        constructor Create(hashMap_: TJavaHashMap<TObject, TObject>; pageContext_: TPageContext); overload;
-        constructor Create(hashMap_: TJavaHashMap<TObject, TObject>; httpServletRequest_: THttpServletRequest); overload;
-        function generateNewPassword: string;
-        function newPassword: Boolean; virtual;
-        function changePassword: Boolean; virtual;
-        function isRoleValid(userName: string; password_: string; roles: TBasicArrayList): Boolean; virtual;
-  end;
-
-implementation
-uses
-  BasicArrayListD, UserData, UserInterface, Password, BasicUserRole, UserEntityFactory, UserEntityInterface, GLOBALS2, WeblisketSessionData, WeblisketSessionInterface, NewPasswordEmail, StringMaker, ServiceClientInformationInterfaceFactory;
-
-
-{AB:CODE}
-
-procedure TAuthenticationRequestHelper.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.abeClientInformation := TServiceClientInformationInterfaceFactory.getInstance();
-  
-  
-end;
-    
-
-constructor TAuthenticationRequestHelper.Create(hashMap_: TJavaHashMap<TObject, TObject>; pageContext_: TPageContext);
-begin
-    inherited Create;
-    InitFields;
-        Self.weblisketSession := TWeblisketSession.Create(hashMap_, pageContext_);
-        Self.request := THttpServletRequest(TJava.ToObject(pageContext_.getRequest()));
-end;
-    
-
-constructor TAuthenticationRequestHelper.Create(hashMap_: TJavaHashMap<TObject, TObject>; httpServletRequest_: THttpServletRequest);
-begin
-    inherited Create;
-    InitFields;
-        Self.weblisketSession := TWeblisketSession.Create(hashMap_, httpServletRequest_);
-        Self.request := httpServletRequest_;
-end;
-    
-
-// throws Exception
-function TAuthenticationRequestHelper.generateNewPassword: string;
-var
-  startIndex: Integer;
-begin
-        if ((Self.weblisketSession) <> (nil)) and (not TJava.IsNull(Self.weblisketSession.getId())) then begin
-            startIndex := Self.weblisketSession.getId().length();
-            if (startIndex) >= (8) then begin
-                Exit(Self.weblisketSession.getId().substring((startIndex) - (8)));
-            end else begin
-                raise SysUtils.Exception.Create('Error Generating New Password');
-            end;
-        end else begin
-            raise SysUtils.Exception.Create('No Session Available For Generating New Password');
-        end;
-end;
-    
-
-function TAuthenticationRequestHelper.newPassword: Boolean;
-var
-  userName: string;
-  email: string;
-  userEntityInterface_: IUserEntityInterface;
-  userInterface_: IUserInterface;
-  newPassword: string;
-  newPasswordHashMap: TJavaHashMap<TObject, TObject>;
-begin
-        try
-            userName := Self.request.getParameter(TWeblisketSessionData.REMOVABLEUSERNAME);
-            email := Self.request.getParameter(TUserData.MAINEMAIL);
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().TAGHELPER) then begin
-                Self.logUtil.putF('Generating New Password For: ' + userName, TJava.Box(Self), 'newPassword()');
-            end;
-            userEntityInterface_ := TUserEntityFactory.getInstance();
-            userInterface_ := userEntityInterface_.getUser(userName);
-            if (userInterface_.getMainEmail().compareTo(email)) <> (0) then begin
-                if (not TJava.IsNull(userInterface_.getSecondaryEmail())) and ((userInterface_.getSecondaryEmail().compareTo(email)) <> (0)) then begin
-                    if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().TAGHELPER) then begin
-                        Self.logUtil.putF('Requested Email Is Not In User Profile', TJava.Box(Self), 'newPassword()');
-                    end;
-                    Exit(False);
-                end;
-            end;
-            newPassword := Self.generateNewPassword();
-            userInterface_.setPassword(newPassword);
-            newPasswordHashMap := userInterface_.toPasswordHashMap();
-            TUserEntityFactory.getInstance().update(userName, newPasswordHashMap);
-            TNewPasswordEmail.Create(Self.abeClientInformation, userInterface_, newPassword).process();
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().TAGHELPER) then begin
-                Self.logUtil.putF('Generated New Password For: ' + userName, TJava.Box(Self), 'newPassword()');
-            end;
-            Exit(True);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().TAGHELPERERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'newPassword()', TJava.Box(e));
-            end;
-            Exit(False);
-            end;
-        end;
-end;
-    
-
-function TAuthenticationRequestHelper.changePassword: Boolean;
-var
-  userName: string;
-  passwordString: string;
-  newPassword: string;
-  newReenteredPassword: string;
-  password_: TPassword;
-  sessionPassword: string;
-  userEntityInterface_: IUserEntityInterface;
-  userInterface_: IUserInterface;
-  login: string;
-  newPasswordHashMap: TJavaHashMap<TObject, TObject>;
-begin
-        try
-            userName := Self.request.getParameter(TWeblisketSessionData.REMOVABLEUSERNAME);
-            passwordString := Self.request.getParameter(TWeblisketSessionData.REMOVABLEPASSWORD);
-            newPassword := Self.request.getParameter(TWeblisketSessionData.REMOVABLENEWPASSWORD);
-            newReenteredPassword := Self.request.getParameter(TWeblisketSessionData.REMOVABLEREENTERNEWPASSWORD);
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().TAGHELPER) then begin
-                Self.logUtil.putF('Changing Password For User: ' + userName, TJava.Box(Self), 'changePassword()');
-            end;
-            password_ := TPassword.Create(newPassword);
-            if not ((password_.isValid())) then begin
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().TAGHELPER) then begin
-                    Self.logUtil.putF('New Password Is Not Valid', TJava.Box(Self), 'changePassword()');
-                end;
-                Exit(False);
-            end;
-            if (CompareStr(newPassword, newReenteredPassword)) <> (0) then begin
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().TAGHELPER) then begin
-                    Self.logUtil.putF('New Password Fields Do Not Match', TJava.Box(Self), 'changePassword()');
-                end;
-                Exit(False);
-            end;
-            sessionPassword := Self.weblisketSession.getPassword();
-            userEntityInterface_ := TUserEntityFactory.getInstance();
-            userInterface_ := userEntityInterface_.getUser(userName);
-            login := userEntityInterface_.login(userName, passwordString);
-            if (CompareStr(login, GLOBALS2.LOGINSUCCESS)) = (0) then begin
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().TAGHELPER) then begin
-                    Self.logUtil.putF('Authentication Successful', TJava.Box(Self), 'changePassword()');
-                end;
-                newPasswordHashMap := password_.toHashMap(nil);
-                TUserEntityFactory.getInstance().update(userName, newPasswordHashMap);
-                TNewPasswordEmail.Create(Self.abeClientInformation, userInterface_, newPassword).process();
-                Exit(True);
-            end;
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().TAGHELPER) then begin
-                Self.logUtil.putF('Authentication Failed', TJava.Box(Self), 'changePassword()');
-            end;
-            Exit(False);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().TAGHELPERERROR) then begin
-                Self.logUtil.put('Authentication Failed', TJava.Box(Self), 'changePassword()', TJava.Box(e));
-            end;
-            Exit(False);
-            end;
-        end;
-end;
-    
-
-function TAuthenticationRequestHelper.isRoleValid(userName: string; password_: string; roles: TBasicArrayList): Boolean;
-var
-  userEntityInterface_: IUserEntityInterface;
-  userInterface_: IUserInterface;
-  basicUserRoleArray: TArray<TObject>;
-  size: Integer;
-  nextRole: TBasicUserRole;
-  index: Integer;
-  stringBuffer: TStringMaker;
-begin
-        try
-            userEntityInterface_ := TUserEntityFactory.getInstance();
-            userInterface_ := userEntityInterface_.getUser(userName);
-            if TJava.IsNull(userInterface_.getRole()) then begin
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().TAGHELPER) then begin
-                    Self.logUtil.putF('Role is null: ' + TJava.ToString(userInterface_.getRole()) + ' Valid Roles: ' + roles.toString(), TJava.Box(Self), 'isRoleValid()');
-                end;
-                Exit(False);
-            end;
-            basicUserRoleArray := roles.toArray();
-            size := System.Length(basicUserRoleArray);
-            for index := 0 to size - 1 do begin
-                nextRole := TBasicUserRole(TJava.ToObject(basicUserRoleArray[index]));
-                if TJava.Equals(userInterface_.getRole().getBasicUserRole(), nextRole) then begin
-                    userInterface_.validateSession((TJava.ToObject(Self.weblisketSession) as IWeblisketSessionInterface));
-                    Self.request.removeAttribute(TWeblisketSessionData.REMOVABLEUSERNAME);
-                    Self.request.removeAttribute(TWeblisketSessionData.REMOVABLEPASSWORD);
-                    Exit(True);
-                end;
-            end;
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().TAGHELPER) then begin
-                stringBuffer := TStringMaker.Create();
-                stringBuffer.append('Role is not valid: ');
-                stringBuffer.append(userInterface_.getRole().toString());
-                stringBuffer.append(' Valid Roles: ');
-                stringBuffer.append(roles.toString());
-                Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'isRoleValid()');
-            end;
-            Exit(False);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().TAGHELPERERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'isRoleValid()', TJava.Box(e));
-            end;
-            Exit(False);
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass AuthenticationRequestHelper extends TagHelper*)
+TYPE
+  AuthenticationRequestHelper* = POINTER TO RECORD (TagHelper)
+    f_logUtil*: Object
+    f_abeClientInformation*: Object
+    f_weblisketSession*: Object
+    f_request*: Object
+  END
+VAR
+  AuthenticationRequestHelper__sinit: BOOLEAN
+PROCEDURE AuthenticationRequestHelper__clinit*();
+BEGIN
+    IF AuthenticationRequestHelper__sinit THEN RETURN END
+    AuthenticationRequestHelper__sinit := TRUE
+    TagHelper__clinit()
+END AuthenticationRequestHelper__clinit;
+PROCEDURE AuthenticationRequestHelper__initFields*(this: AuthenticationRequestHelper);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_abeClientInformation := ServiceClientInformationInterfaceFactory__s_getInstance_0__h()
+END AuthenticationRequestHelper__initFields;
+PROCEDURE AuthenticationRequestHelper__init_2__pOO*(this: AuthenticationRequestHelper; l_hashMap: Object; l_pageContext: Object);
+BEGIN
+    TagHelper__init_0__h(this)
+    AuthenticationRequestHelper__initFields(this)
+        this.f_weblisketSession := WeblisketSession__new_2__hOO(l_hashMap, l_pageContext)
+        this.f_request := jcast_HttpServletRequest(jm_getRequest_0__h__cPageContext(l_pageContext))
+END AuthenticationRequestHelper__init_2__pOO;
+PROCEDURE AuthenticationRequestHelper__new_2__pOO*(l_hashMap: Object; l_pageContext: Object): Object;
+  VAR this: AuthenticationRequestHelper
+BEGIN
+    AuthenticationRequestHelper__clinit()
+    NEW(this)
+    AuthenticationRequestHelper__init_2__pOO(this, l_hashMap, l_pageContext)
+    RETURN this
+END AuthenticationRequestHelper__new_2__pOO;
+PROCEDURE AuthenticationRequestHelper__init_2__pOO*(this: AuthenticationRequestHelper; l_hashMap: Object; l_httpServletRequest: Object);
+BEGIN
+    TagHelper__init_0__h(this)
+    AuthenticationRequestHelper__initFields(this)
+        this.f_weblisketSession := WeblisketSession__new_2__hOO(l_hashMap, l_httpServletRequest)
+        this.f_request := l_httpServletRequest
+END AuthenticationRequestHelper__init_2__pOO;
+PROCEDURE AuthenticationRequestHelper__new_2__pOO*(l_hashMap: Object; l_httpServletRequest: Object): Object;
+  VAR this: AuthenticationRequestHelper
+BEGIN
+    AuthenticationRequestHelper__clinit()
+    NEW(this)
+    AuthenticationRequestHelper__init_2__pOO(this, l_hashMap, l_httpServletRequest)
+    RETURN this
+END AuthenticationRequestHelper__new_2__pOO;
+PROCEDURE (this: AuthenticationRequestHelper) m_generateNewPassword_0__p_rT*(): Object;
+  VAR
+    l_startIndex: INT32
+BEGIN
+        IF ((this.f_weblisketSession # NIL) & (jm_getId_0__h__cWeblisketSession(this.f_weblisketSession) # NIL)) THEN
+            l_startIndex := jm_length_0__h__cString(jm_getId_0__h__cWeblisketSession(this.f_weblisketSession))
+            IF (l_startIndex >= 8) THEN
+                RETURN jm_substring_1__hI__cString(jm_getId_0__h__cWeblisketSession(this.f_weblisketSession), (l_startIndex - 8))
+            ELSE
+                jr_throw(Exception__new_1__hT(jr_str("Error Generating New Password")))
+            END
+        ELSE
+            jr_throw(Exception__new_1__hT(jr_str("No Session Available For Generating New Password")))
+        END
+    RETURN NIL
+END m_generateNewPassword_0__p_rT;
+PROCEDURE (this: AuthenticationRequestHelper) m_newPassword_0__p_rO*(): Object;
+  VAR
+    l_userName: Object
+    l_email: Object
+    l_userEntityInterface: Object
+    l_userInterface: Object
+    l_newPassword: Object
+    l_newPasswordHashMap: Object
+    l_e: Object
+    jres_N73943: JAny
+    jexc_N73943: Object
+    jtbrk_N73943: BOOLEAN
+    jtcont_N73943: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N73943();
+  BEGIN
+            l_userName := jm_getParameter_1__hT__cHttpServletRequest(this.f_request, WeblisketSessionData__sget_REMOVABLEUSERNAME())
+            l_email := jm_getParameter_1__hT__cHttpServletRequest(this.f_request, UserData__sget_MAINEMAIL())
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_TAGHELPER__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Generating New Password For: "), l_userName), this, jr_str("newPassword()"))
+            END
+            l_userEntityInterface := UserEntityFactory__s_getInstance_0__h()
+            l_userInterface := jm_getUser_1__hT__cUserEntityInterface(l_userEntityInterface, l_userName)
+            IF (jm_compareTo_1__hT__cString(jm_getMainEmail_0__h__cUserInterface(l_userInterface), l_email) # 0) THEN
+                IF ((jm_getSecondaryEmail_0__h__cUserInterface(l_userInterface) # NIL) & (jm_compareTo_1__hT__cString(jm_getSecondaryEmail_0__h__cUserInterface(l_userInterface), l_email) # 0)) THEN
+                    IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_TAGHELPER__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Requested Email Is Not In User Profile"), this, jr_str("newPassword()"))
+                    END
+                    jretv := FALSE; jret := TRUE; RETURN
+                END
+            END
+            l_newPassword := AuthenticationRequestHelper__u_generateNewPassword_0__h(this)
+            jm_setPassword_1__hT__cUserInterface(l_userInterface, l_newPassword)
+            l_newPasswordHashMap := jm_toPasswordHashMap_0__h__cUserInterface(l_userInterface)
+            jm_update_2__hTO__cUserEntity(UserEntityFactory__s_getInstance_0__h(), l_userName, l_newPasswordHashMap)
+            jm_process_0__h__cNewPasswordEmail(NewPasswordEmail__new_3__hOOT(this.f_abeClientInformation, l_userInterface, l_newPassword))
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_TAGHELPER__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Generated New Password For: "), l_userName), this, jr_str("newPassword()"))
+            END
+            jretv := TRUE; jret := TRUE; RETURN
+  END jtry_N73943;
+BEGIN
+        jtbrk_N73943 := FALSE; jtcont_N73943 := FALSE
+        PCALL(jres_N73943, jtry_N73943)
+        IF jres_N73943 # NIL THEN
+            jexc_N73943 := jr_excObj(jres_N73943)
+            IF jisa_Exception(jexc_N73943) THEN
+                l_e := jexc_N73943
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_TAGHELPERERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("newPassword()"), l_e)
+            END
+            RETURN FALSE
+            ELSE
+                RAISE(jres_N73943)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_newPassword_0__p_rO;
+PROCEDURE (this: AuthenticationRequestHelper) m_changePassword_0__p_rO*(): Object;
+  VAR
+    l_userName: Object
+    l_passwordString: Object
+    l_newPassword: Object
+    l_newReenteredPassword: Object
+    l_password: Object
+    l_sessionPassword: Object
+    l_userEntityInterface: Object
+    l_userInterface: Object
+    l_login: Object
+    l_newPasswordHashMap: Object
+    l_e: Object
+    jres_N75111: JAny
+    jexc_N75111: Object
+    jtbrk_N75111: BOOLEAN
+    jtcont_N75111: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N75111();
+  BEGIN
+            l_userName := jm_getParameter_1__hT__cHttpServletRequest(this.f_request, WeblisketSessionData__sget_REMOVABLEUSERNAME())
+            l_passwordString := jm_getParameter_1__hT__cHttpServletRequest(this.f_request, WeblisketSessionData__sget_REMOVABLEPASSWORD())
+            l_newPassword := jm_getParameter_1__hT__cHttpServletRequest(this.f_request, WeblisketSessionData__sget_REMOVABLENEWPASSWORD())
+            l_newReenteredPassword := jm_getParameter_1__hT__cHttpServletRequest(this.f_request, WeblisketSessionData__sget_REMOVABLEREENTERNEWPASSWORD())
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_TAGHELPER__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Changing Password For User: "), l_userName), this, jr_str("changePassword()"))
+            END
+            l_password := Password__new_1__hT(l_newPassword)
+            IF (~jm_booleanValue_0__h__cBoolean(jm_isValid_0__h__cPassword(l_password))) THEN
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_TAGHELPER__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("New Password Is Not Valid"), this, jr_str("changePassword()"))
+                END
+                jretv := FALSE; jret := TRUE; RETURN
+            END
+            IF (jm_compareTo_1__hT__cString(l_newPassword, l_newReenteredPassword) # 0) THEN
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_TAGHELPER__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("New Password Fields Do Not Match"), this, jr_str("changePassword()"))
+                END
+                jretv := FALSE; jret := TRUE; RETURN
+            END
+            l_sessionPassword := jm_getPassword_0__h__cWeblisketSession(this.f_weblisketSession)
+            l_userEntityInterface := UserEntityFactory__s_getInstance_0__h()
+            l_userInterface := jm_getUser_1__hT__cUserEntityInterface(l_userEntityInterface, l_userName)
+            l_login := jm_login_2__hTT__cUserEntityInterface(l_userEntityInterface, l_userName, l_passwordString)
+            IF (jm_compareTo_1__hT__cString(l_login, GLOBALS2__sget_LOGINSUCCESS()) = 0) THEN
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_TAGHELPER__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Authentication Successful"), this, jr_str("changePassword()"))
+                END
+                l_newPasswordHashMap := jm_toHashMap_1__hN__cPassword(l_password, NIL)
+                jm_update_2__hTO__cUserEntity(UserEntityFactory__s_getInstance_0__h(), l_userName, l_newPasswordHashMap)
+                jm_process_0__h__cNewPasswordEmail(NewPasswordEmail__new_3__hOOT(this.f_abeClientInformation, l_userInterface, l_newPassword))
+                jretv := TRUE; jret := TRUE; RETURN
+            END
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_TAGHELPER__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Authentication Failed"), this, jr_str("changePassword()"))
+            END
+            jretv := FALSE; jret := TRUE; RETURN
+  END jtry_N75111;
+BEGIN
+        jtbrk_N75111 := FALSE; jtcont_N75111 := FALSE
+        PCALL(jres_N75111, jtry_N75111)
+        IF jres_N75111 # NIL THEN
+            jexc_N75111 := jr_excObj(jres_N75111)
+            IF jisa_Exception(jexc_N75111) THEN
+                l_e := jexc_N75111
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_TAGHELPERERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_str("Authentication Failed"), this, jr_str("changePassword()"), l_e)
+            END
+            RETURN FALSE
+            ELSE
+                RAISE(jres_N75111)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_changePassword_0__p_rO;
+PROCEDURE (this: AuthenticationRequestHelper) m_isRoleValid_3__pTTO_rO*(l_userName: Object; l_password: Object; l_roles: Object): Object;
+  VAR
+    l_userEntityInterface: Object
+    l_userInterface: Object
+    l_basicUserRoleArray: JObjArray
+    l_size: INT32
+    l_nextRole: Object
+    l_index: INT32
+    l_stringBuffer: Object
+    l_e: Object
+    jres_N76713: JAny
+    jexc_N76713: Object
+    jtbrk_N76713: BOOLEAN
+    jtcont_N76713: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N76713();
+  BEGIN
+            l_userEntityInterface := UserEntityFactory__s_getInstance_0__h()
+            l_userInterface := jm_getUser_1__hT__cUserEntityInterface(l_userEntityInterface, l_userName)
+            IF (jm_getRole_0__h__cUserInterface(l_userInterface) = NIL) THEN
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_TAGHELPER__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_concat(jr_concat(jr_str("Role is null: "), jr_strO(jm_getRole_0__h__cUserInterface(l_userInterface))), jr_str(" Valid Roles: ")), jm_toString_0__h__cBasicArrayList(l_roles)), this, jr_str("isRoleValid()"))
+                END
+                jretv := FALSE; jret := TRUE; RETURN
+            END
+            l_basicUserRoleArray := jm_toArray_0__h__cBasicArrayList(l_roles)
+            l_size := jr_alen(l_basicUserRoleArray)
+            l_index := 0
+            WHILE (l_index < l_size) DO
+                l_nextRole := jcast_BasicUserRole(l_basicUserRoleArray.a[l_index])
+                IF jm_equals_1__hO__cBasicUserRole(jm_getBasicUserRole_0__h__cUserRole(jm_getRole_0__h__cUserInterface(l_userInterface)), l_nextRole) THEN
+                    jm_validateSession_1__hO__cUserInterface(l_userInterface, jcast_WeblisketSessionInterface(this.f_weblisketSession))
+                    jm_removeAttribute_1__hT__cHttpServletRequest(this.f_request, WeblisketSessionData__sget_REMOVABLEUSERNAME())
+                    jm_removeAttribute_1__hT__cHttpServletRequest(this.f_request, WeblisketSessionData__sget_REMOVABLEPASSWORD())
+                    jretv := TRUE; jret := TRUE; RETURN
+                END
+                l_index := l_index + 1
+            END
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_TAGHELPER__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                l_stringBuffer := StringMaker__new_0__h()
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Role is not valid: "))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cUserRole(jm_getRole_0__h__cUserInterface(l_userInterface)))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" Valid Roles: "))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cBasicArrayList(l_roles))
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jr_str("isRoleValid()"))
+            END
+            jretv := FALSE; jret := TRUE; RETURN
+  END jtry_N76713;
+BEGIN
+        jtbrk_N76713 := FALSE; jtcont_N76713 := FALSE
+        PCALL(jres_N76713, jtry_N76713)
+        IF jres_N76713 # NIL THEN
+            jexc_N76713 := jr_excObj(jres_N76713)
+            IF jisa_Exception(jexc_N76713) THEN
+                l_e := jexc_N76713
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_TAGHELPERERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("isRoleValid()"), l_e)
+            END
+            RETURN FALSE
+            ELSE
+                RAISE(jres_N76713)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_isRoleValid_3__pTTO_rO;
 

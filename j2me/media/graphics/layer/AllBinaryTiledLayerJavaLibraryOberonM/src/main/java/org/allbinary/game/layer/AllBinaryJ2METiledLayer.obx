@@ -1,208 +1,152 @@
-{
- 
-  AllBinary Open License Version 1 
-  Copyright (c) 2006 AllBinary 
-   
-  By agreeing to this license you and any business entity you represent are 
-  legally bound to the AllBinary Open License Version 1 legal agreement. 
-   
-  You may obtain the AllBinary Open License Version 1 legal agreement from 
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository. 
-   
-  Created By: Travis Berthelot 
-    
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.layer
-unit AllBinaryJ2METiledLayer;
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.layer*)
 
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Font, Graphics, TiledLayer, AllBinaryTiledLayer;
-
-type
-  {AB:TYPES}
-  TAllBinaryJ2METiledLayer = class(TAllBinaryTiledLayer)
-  public
-    tiledLayerP: TTiledLayer;
-    debugColor: Integer;
-    font2: TFont;
-    procedure InitFields;
-        constructor Create(dataId: Integer; tiledLayer_: TTiledLayer; mapTwoDArray: TArray<TArray<Integer>>; debugColor: Integer);
-        procedure paint(graphics_: TGraphics); override;
-        procedure paintDebug(graphics_: TGraphics); virtual;
-        procedure moveDXY(dx: Integer; dy: Integer); override;
-        procedure setPosition(x: Integer; y: Integer; z: Integer); override;
-        function getTiledLayer: TTiledLayer; virtual;
-        function getCellWidth: Integer; override;
-        function getCellHeight: Integer; override;
-        function getCell(col: Integer; row: Integer): Integer; override;
-        function getColumns: Integer; override;
-        function getRows: Integer; override;
-        procedure setCell(col: Integer; row: Integer; index: Integer); override;
-        function getAnimatedTile(animationTileIndex: Integer): Integer; override;
-  end;
-
-implementation
-uses
-  CommonSeps, StringMaker;
-
-
-{AB:CODE}
-
-procedure TAllBinaryJ2METiledLayer.InitFields;
-begin
-  
-  
-  Self.font2 := TFont.getFont(TFont.FACE_SYSTEM, TFont.STYLE_PLAIN, 4);
-end;
-    
-
-constructor TAllBinaryJ2METiledLayer.Create(dataId: Integer; tiledLayer_: TTiledLayer; mapTwoDArray: TArray<TArray<Integer>>; debugColor: Integer);
-begin
-        inherited Create(dataId, tiledLayer_.getWidth(), tiledLayer_.getHeight(), tiledLayer_.getCellWidth(), tiledLayer_.getCellHeight());
-        InitFields;
-        Self.tiledLayerP := tiledLayer_;
-        Self.debugColor := debugColor;
-        Self.setCells(mapTwoDArray);
-end;
-    
-
-procedure TAllBinaryJ2METiledLayer.paint(graphics_: TGraphics);
-begin
-        Self.tiledLayerP.paint(graphics_);
-end;
-    
-
-procedure TAllBinaryJ2METiledLayer.paintDebug(graphics_: TGraphics);
-var
-  font_: TFont;
-  x: Integer;
-  y: Integer;
-  firstColumn: Integer;
-  firstRow: Integer;
-  totalColumns: Integer;
-  totalRows: Integer;
-  x0: Integer;
-  tile: Integer;
-  tileHeight: Integer;
-  tileWidth: Integer;
-  commonSeps_: TCommonSeps;
-  stringMaker_: TStringMaker;
-  columnIndex: Integer;
-  rowIndex: Integer;
-begin
-        font_ := graphics_.getFont();
-        graphics_.setFont(Self.font2);
-        graphics_.setColor(Self.debugColor);
-        x := Self.tiledLayerP.getX();
-        y := Self.tiledLayerP.getY();
-        firstColumn := 0;
-        firstRow := 0;
-        totalColumns := Self.tiledLayerP.getColumns();
-        totalRows := Self.tiledLayerP.getRows();
-        x0 := x;
-        tile := 0;
-        tileHeight := Self.tiledLayerP.getCellHeight();
-        tileWidth := Self.tiledLayerP.getCellWidth();
-        commonSeps_ := TCommonSeps.getInstance();
-        stringMaker_ := TStringMaker.Create();
-        rowIndex := firstRow;
-        while (rowIndex) < (totalRows) do begin
-            { Continue skips the update below }
-            x := x0;
-            columnIndex := firstColumn;
-            while (columnIndex) < (totalColumns) do begin
-                { Continue skips the update below }
-                tile := Self.tiledLayerP.getCell(columnIndex, rowIndex);
-                if (tile) < (0) then begin
-                    tile := Self.tiledLayerP.getAnimatedTile(tile);
-                end;
-                if (tile) = (0) then begin
-                    Continue;
-                end;
-                Dec(tile);
-                stringMaker_.delete_(0, stringMaker_.length());
-                graphics_.drawString(stringMaker_.appendint(columnIndex).append(commonSeps_.COMMA).appendint(rowIndex).append(commonSeps_.COLON).appendint(tile).toString(), (x) + (5), (y) + (10), 0);
-                Inc(columnIndex);
-                x := (x) + (tileWidth);
-            end;
-            Inc(rowIndex);
-            y := (y) + (tileHeight);
-        end;
-        graphics_.setFont(font_);
-end;
-    
-
-procedure TAllBinaryJ2METiledLayer.moveDXY(dx: Integer; dy: Integer);
-begin
-        Self.tiledLayerP.move(dx, dy);
-        inherited moveDXY(-dx, -dy);
-end;
-    
-
-procedure TAllBinaryJ2METiledLayer.setPosition(x: Integer; y: Integer; z: Integer);
-begin
-        Self.tiledLayerP.setPosition(x, y);
-        inherited setPosition(-x, -y, z);
-end;
-    
-
-function TAllBinaryJ2METiledLayer.getTiledLayer: TTiledLayer;
-begin
-        Exit(Self.tiledLayerP);
-end;
-    
-
-function TAllBinaryJ2METiledLayer.getCellWidth: Integer;
-begin
-        Exit(Self.tiledLayerP.getCellWidth());
-end;
-    
-
-function TAllBinaryJ2METiledLayer.getCellHeight: Integer;
-begin
-        Exit(Self.tiledLayerP.getCellHeight());
-end;
-    
-
-function TAllBinaryJ2METiledLayer.getCell(col: Integer; row: Integer): Integer;
-begin
-        Exit(Self.tiledLayerP.getCell(col, row));
-end;
-    
-
-function TAllBinaryJ2METiledLayer.getColumns: Integer;
-begin
-        Exit(Self.tiledLayerP.getColumns());
-end;
-    
-
-function TAllBinaryJ2METiledLayer.getRows: Integer;
-begin
-        Exit(Self.tiledLayerP.getRows());
-end;
-    
-
-procedure TAllBinaryJ2METiledLayer.setCell(col: Integer; row: Integer; index: Integer);
-begin
-        Self.tiledLayerP.setCell(col, row, index);
-end;
-    
-
-function TAllBinaryJ2METiledLayer.getAnimatedTile(animationTileIndex: Integer): Integer;
-begin
-        Exit(Self.tiledLayerP.getAnimatedTile(animationTileIndex));
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass AllBinaryJ2METiledLayer extends AllBinaryTiledLayer*)
+TYPE
+  AllBinaryJ2METiledLayer* = POINTER TO RECORD (AllBinaryTiledLayer)
+    f_tiledLayerP*: Object
+    f_debugColor*: INT32
+    f_font2*: Object
+  END
+VAR
+  AllBinaryJ2METiledLayer__sinit: BOOLEAN
+PROCEDURE AllBinaryJ2METiledLayer__clinit*();
+BEGIN
+    IF AllBinaryJ2METiledLayer__sinit THEN RETURN END
+    AllBinaryJ2METiledLayer__sinit := TRUE
+    AllBinaryTiledLayer__clinit()
+END AllBinaryJ2METiledLayer__clinit;
+PROCEDURE AllBinaryJ2METiledLayer__initFields*(this: AllBinaryJ2METiledLayer);
+BEGIN
+    this.f_font2 := Font__s_getFont_3__hIII(Font__sget_FACE_SYSTEM(), Font__sget_STYLE_PLAIN(), 4)
+END AllBinaryJ2METiledLayer__initFields;
+PROCEDURE AllBinaryJ2METiledLayer__init_4__pOOAI2I*(this: AllBinaryJ2METiledLayer; l_dataId: Object; l_tiledLayer: Object; l_mapTwoDArray: JObjArray; l_debugColor: INT32);
+BEGIN
+        AllBinaryTiledLayer__init_5__hOIIII(this, l_dataId, jm_getWidth_0__h__cTiledLayer(l_tiledLayer), jm_getHeight_0__h__cTiledLayer(l_tiledLayer), jm_getCellWidth_0__h__cTiledLayer(l_tiledLayer), jm_getCellHeight_0__h__cTiledLayer(l_tiledLayer))
+        AllBinaryJ2METiledLayer__initFields(this)
+        this.f_tiledLayerP := l_tiledLayer
+        this.f_debugColor := l_debugColor
+        AllBinaryJ2METiledLayer__u_setCells_1__hAI2(this, l_mapTwoDArray)
+END AllBinaryJ2METiledLayer__init_4__pOOAI2I;
+PROCEDURE AllBinaryJ2METiledLayer__new_4__pOOAI2I*(l_dataId: Object; l_tiledLayer: Object; l_mapTwoDArray: JObjArray; l_debugColor: INT32): Object;
+  VAR this: AllBinaryJ2METiledLayer
+BEGIN
+    AllBinaryJ2METiledLayer__clinit()
+    NEW(this)
+    AllBinaryJ2METiledLayer__init_4__pOOAI2I(this, l_dataId, l_tiledLayer, l_mapTwoDArray, l_debugColor)
+    RETURN this
+END AllBinaryJ2METiledLayer__new_4__pOOAI2I;
+PROCEDURE (this: AllBinaryJ2METiledLayer) m_paint_1__pO_rV*(l_graphics: Object);
+BEGIN
+        jm_paint_1__hO__cTiledLayer(this.f_tiledLayerP, l_graphics)
+END m_paint_1__pO_rV;
+PROCEDURE (this: AllBinaryJ2METiledLayer) m_paintDebug_1__pO_rV*(l_graphics: Object);
+  VAR
+    l_font: Object
+    l_x: INT32
+    l_y: INT32
+    l_firstColumn: INT32
+    l_firstRow: INT32
+    l_totalColumns: INT32
+    l_totalRows: INT32
+    l_x0: INT32
+    l_tile: INT32
+    l_tileHeight: INT32
+    l_tileWidth: INT32
+    l_commonSeps: Object
+    l_stringMaker: Object
+    l_columnIndex: INT32
+    l_rowIndex: INT32
+BEGIN
+        l_font := jm_getFont_0__h__cGraphics(l_graphics)
+        jm_setFont_1__hO__cGraphics(l_graphics, this.f_font2)
+        jm_setColor_1__hI__cGraphics(l_graphics, this.f_debugColor)
+        l_x := jm_getX_0__h__cTiledLayer(this.f_tiledLayerP)
+        l_y := jm_getY_0__h__cTiledLayer(this.f_tiledLayerP)
+        l_firstColumn := 0
+        l_firstRow := 0
+        l_totalColumns := jm_getColumns_0__h__cTiledLayer(this.f_tiledLayerP)
+        l_totalRows := jm_getRows_0__h__cTiledLayer(this.f_tiledLayerP)
+        l_x0 := l_x
+        l_tile := 0
+        l_tileHeight := jm_getCellHeight_0__h__cTiledLayer(this.f_tiledLayerP)
+        l_tileWidth := jm_getCellWidth_0__h__cTiledLayer(this.f_tiledLayerP)
+        l_commonSeps := CommonSeps__s_getInstance_0__h()
+        l_stringMaker := StringMaker__new_0__h()
+        l_rowIndex := l_firstRow
+        WHILE (l_rowIndex < l_totalRows) DO
+            l_x := l_x0
+            l_columnIndex := l_firstColumn
+        LOOP
+                IF ~((l_columnIndex < l_totalColumns)) THEN EXIT END
+                LOOP
+                l_tile := jm_getCell_2__hII__cTiledLayer(this.f_tiledLayerP, l_columnIndex, l_rowIndex)
+                IF (l_tile < 0) THEN
+                    l_tile := jm_getAnimatedTile_1__hI__cTiledLayer(this.f_tiledLayerP, l_tile)
+                END
+                IF (l_tile = 0) THEN
+                    EXIT
+                END
+                l_tile := l_tile - 1
+                jm_delete_2__hII__cStringMaker(l_stringMaker, 0, jm_length_0__h__cStringMaker(l_stringMaker))
+                jm_drawString_4__hTIII__cGraphics(l_graphics, jm_toString_0__h__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(jm_appendint_1__hI__cStringMaker(l_stringMaker, l_columnIndex), jgetf_COMMA__cCommonSeps(l_commonSeps)), l_rowIndex), jgetf_COLON__cCommonSeps(l_commonSeps)), l_tile)), (l_x + 5), (l_y + 10), 0)
+                    EXIT
+                END
+            l_columnIndex := l_columnIndex + 1
+            l_x := (l_x + l_tileWidth)
+            END
+            l_rowIndex := l_rowIndex + 1
+            l_y := (l_y + l_tileHeight)
+        END
+        jm_setFont_1__hO__cGraphics(l_graphics, l_font)
+END m_paintDebug_1__pO_rV;
+PROCEDURE (this: AllBinaryJ2METiledLayer) m_moveDXY_2__pII_rV*(l_dx: INT32; l_dy: INT32);
+BEGIN
+        jm_move_2__hII__cTiledLayer(this.f_tiledLayerP, l_dx, l_dy)
+        AllBinaryJ2METiledLayer__super_moveDXY_2__hII(this, (-l_dx), (-l_dy))
+END m_moveDXY_2__pII_rV;
+PROCEDURE (this: AllBinaryJ2METiledLayer) m_setPosition_3__pIII_rV*(l_x: INT32; l_y: INT32; l_z: INT32);
+BEGIN
+        jm_setPosition_2__hII__cTiledLayer(this.f_tiledLayerP, l_x, l_y)
+        AllBinaryJ2METiledLayer__super_setPosition_3__hIII(this, (-l_x), (-l_y), l_z)
+END m_setPosition_3__pIII_rV;
+PROCEDURE (this: AllBinaryJ2METiledLayer) m_getTiledLayer_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_tiledLayerP
+    RETURN NIL
+END m_getTiledLayer_0__p_rO;
+PROCEDURE (this: AllBinaryJ2METiledLayer) m_getCellWidth_0__p_rI*(): INT32;
+BEGIN
+        RETURN jm_getCellWidth_0__h__cTiledLayer(this.f_tiledLayerP)
+    RETURN 0
+END m_getCellWidth_0__p_rI;
+PROCEDURE (this: AllBinaryJ2METiledLayer) m_getCellHeight_0__p_rI*(): INT32;
+BEGIN
+        RETURN jm_getCellHeight_0__h__cTiledLayer(this.f_tiledLayerP)
+    RETURN 0
+END m_getCellHeight_0__p_rI;
+PROCEDURE (this: AllBinaryJ2METiledLayer) m_getCell_2__pII_rI*(l_col: INT32; l_row: INT32): INT32;
+BEGIN
+        RETURN jm_getCell_2__hII__cTiledLayer(this.f_tiledLayerP, l_col, l_row)
+    RETURN 0
+END m_getCell_2__pII_rI;
+PROCEDURE (this: AllBinaryJ2METiledLayer) m_getColumns_0__p_rI*(): INT32;
+BEGIN
+        RETURN jm_getColumns_0__h__cTiledLayer(this.f_tiledLayerP)
+    RETURN 0
+END m_getColumns_0__p_rI;
+PROCEDURE (this: AllBinaryJ2METiledLayer) m_getRows_0__p_rI*(): INT32;
+BEGIN
+        RETURN jm_getRows_0__h__cTiledLayer(this.f_tiledLayerP)
+    RETURN 0
+END m_getRows_0__p_rI;
+PROCEDURE (this: AllBinaryJ2METiledLayer) m_setCell_3__pIII_rV*(l_col: INT32; l_row: INT32; l_index: INT32);
+BEGIN
+        jm_setCell_3__hIII__cTiledLayer(this.f_tiledLayerP, l_col, l_row, l_index)
+END m_setCell_3__pIII_rV;
+PROCEDURE (this: AllBinaryJ2METiledLayer) m_getAnimatedTile_1__pI_rI*(l_animationTileIndex: INT32): INT32;
+BEGIN
+        RETURN jm_getAnimatedTile_1__hI__cTiledLayer(this.f_tiledLayerP, l_animationTileIndex)
+    RETURN 0
+END m_getAnimatedTile_1__pI_rI;
 

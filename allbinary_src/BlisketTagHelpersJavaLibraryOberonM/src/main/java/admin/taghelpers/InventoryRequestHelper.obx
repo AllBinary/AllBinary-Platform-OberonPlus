@@ -1,170 +1,181 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage admin.taghelpers*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package admin.taghelpers
-unit InventoryRequestHelper;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicItemData, ItemInterface, LogUtil, ModifyTable;
-
-type
-  {AB:TYPES}
-  TInventoryRequestHelper = class(TModifyTable)
-  public
-    logUtil: TLogUtil;
-    basicItemData: TBasicItemData;
-    itemInterface: IItemInterface;
-    procedure InitFields;
-        constructor Create(propertiesHashMap: TJavaHashMap<TObject, TObject>; pageContext_: TPageContext);
-        function insert: string; virtual;
-        function delete_: string; virtual;
-        function update: string; virtual;
-        function getItemInterface: IItemInterface; virtual;
-  end;
-
-implementation
-uses
-  InventoryItemViewParentTagHelper, BasicArrayList, BasicArrayListD, AbTagData, TableMappingInterface, InventoryEntityFactory, StringMaker, HelperTag, InventoryItemView;
-
-
-{AB:CODE}
-
-procedure TInventoryRequestHelper.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.basicItemData := TBasicItemData.getInstance();
-  
-end;
-    
-
-constructor TInventoryRequestHelper.Create(propertiesHashMap: TJavaHashMap<TObject, TObject>; pageContext_: TPageContext);
-var
-  inventoryTag: THelperTag;
-  itemView: TInventoryItemView;
-begin
-    inherited Create;
-    InitFields;
-        inventoryTag := THelperTag(TJava.ToObject(propertiesHashMap.get(TJava.Box(TAbTagData.PARENT))));
-        itemView := TInventoryItemViewParentTagHelper.getInstance().getInventoryItemView(inventoryTag);
-        Self.itemInterface := itemView.getItemInterface();
-end;
-    
-
-// throws Exception
-function TInventoryRequestHelper.insert: string;
-var
-  dataMappingInterface: ITableMappingInterface;
-  values: TBasicArrayList;
-  success: string;
-  error: string;
-begin
-        try
-            dataMappingInterface := (TJava.ToObject(Self.getItemInterface()) as ITableMappingInterface);
-            values := dataMappingInterface.toVector();
-            TInventoryEntityFactory.getInstance().getInventoryEntityInstance().insert(values);
-            success := 'Successfully Added Product';
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGS) then begin
-                Self.logUtil.putF(success, TJava.Box(Self), 'insert()');
-            end;
-            Exit(success);
-        except
-            on e: SysUtils.Exception do begin
-            error := 'Failed to add item to Inventory';
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'insert()', TJava.Box(e));
-            end;
-            Exit(error);
-            end;
-        end;
-end;
-    
-
-function TInventoryRequestHelper.delete_: string;
-var
-  dataMappingInterface: ITableMappingInterface;
-  id: string;
-  stringBuffer: TStringMaker;
-  success: string;
-  error: string;
-begin
-        try
-            dataMappingInterface := (TJava.ToObject(Self.getItemInterface()) as ITableMappingInterface);
-            id := TJava.UnboxString(TJava.ToObject(dataMappingInterface.getKey()));
-            TInventoryEntityFactory.getInstance().getInventoryEntityInstance().deleteWhere(Self.basicItemData.ID, id);
-            stringBuffer := TStringMaker.Create();
-            stringBuffer.append('Successfully Removed the item with ');
-            stringBuffer.append(Self.basicItemData.ID);
-            stringBuffer.append('=');
-            stringBuffer.append(id);
-            stringBuffer.append(' from to the Inventory table');
-            success := stringBuffer.toString();
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGS) then begin
-                Self.logUtil.putF(success, TJava.Box(Self), Self.tagStrings.DO_START_TAG);
-            end;
-            Exit(success);
-        except
-            on e: SysUtils.Exception do begin
-            error := 'Failed to remove item with from Inventory';
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.tagStrings.DO_START_TAG, TJava.Box(e));
-            end;
-            Exit(error);
-            end;
-        end;
-end;
-    
-
-function TInventoryRequestHelper.update: string;
-var
-  success: string;
-  error: string;
-begin
-        try
-            Self.delete_();
-            Self.insert();
-            success := 'Item Successfully Updated';
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGS) then begin
-                Self.logUtil.putF(success, TJava.Box(Self), 'update()');
-            end;
-            Exit(success);
-        except
-            on e: SysUtils.Exception do begin
-            error := 'Failed To Update Item';
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'update()', TJava.Box(e));
-            end;
-            Exit(error);
-            end;
-        end;
-end;
-    
-
-function TInventoryRequestHelper.getItemInterface: IItemInterface;
-begin
-        Exit(Self.itemInterface);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass InventoryRequestHelper extends ModifyTable*)
+TYPE
+  InventoryRequestHelper* = POINTER TO RECORD (ModifyTable)
+    f_logUtil*: Object
+    f_basicItemData*: Object
+    f_itemInterface*: Object
+  END
+VAR
+  InventoryRequestHelper__sinit: BOOLEAN
+PROCEDURE InventoryRequestHelper__clinit*();
+BEGIN
+    IF InventoryRequestHelper__sinit THEN RETURN END
+    InventoryRequestHelper__sinit := TRUE
+    ModifyTable__clinit()
+END InventoryRequestHelper__clinit;
+PROCEDURE InventoryRequestHelper__initFields*(this: InventoryRequestHelper);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_basicItemData := BasicItemData__s_getInstance_0__h()
+END InventoryRequestHelper__initFields;
+PROCEDURE InventoryRequestHelper__init_2__pOO*(this: InventoryRequestHelper; l_propertiesHashMap: Object; l_pageContext: Object);
+  VAR
+    l_inventoryTag: Object
+    l_itemView: Object
+BEGIN
+    ModifyTable__init_0__h(this)
+    InventoryRequestHelper__initFields(this)
+        l_inventoryTag := jcast_HelperTag(jm_get_1__hT__cHashMap(l_propertiesHashMap, AbTagData__sget_PARENT()))
+        l_itemView := jm_getInventoryItemView_1__hO__cInventoryItemViewParentTagHelper(InventoryItemViewParentTagHelper__s_getInstance_0__h(), l_inventoryTag)
+        this.f_itemInterface := jm_getItemInterface_0__h__cInventoryItemView(l_itemView)
+END InventoryRequestHelper__init_2__pOO;
+PROCEDURE InventoryRequestHelper__new_2__pOO*(l_propertiesHashMap: Object; l_pageContext: Object): Object;
+  VAR this: InventoryRequestHelper
+BEGIN
+    InventoryRequestHelper__clinit()
+    NEW(this)
+    InventoryRequestHelper__init_2__pOO(this, l_propertiesHashMap, l_pageContext)
+    RETURN this
+END InventoryRequestHelper__new_2__pOO;
+PROCEDURE (this: InventoryRequestHelper) m_insert_0__p_rT*(): Object;
+  VAR
+    l_dataMappingInterface: Object
+    l_values: Object
+    l_success: Object
+    l_error: Object
+    l_e: Object
+    jres_N72457: JAny
+    jexc_N72457: Object
+    jtbrk_N72457: BOOLEAN
+    jtcont_N72457: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N72457();
+  BEGIN
+            l_dataMappingInterface := jcast_TableMappingInterface(InventoryRequestHelper__u_getItemInterface_0__h(this))
+            l_values := jm_toVector_0__h__cTableMappingInterface(l_dataMappingInterface)
+            jm_insert_1__hO__cInventoryEntity(jm_getInventoryEntityInstance_0__h__cInventoryEntityFactory(InventoryEntityFactory__s_getInstance_0__h()), l_values)
+            l_success := jr_str("Successfully Added Product")
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGS__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, l_success, this, jr_str("insert()"))
+            END
+            jretv := l_success; jret := TRUE; RETURN
+  END jtry_N72457;
+BEGIN
+        jtbrk_N72457 := FALSE; jtcont_N72457 := FALSE
+        PCALL(jres_N72457, jtry_N72457)
+        IF jres_N72457 # NIL THEN
+            jexc_N72457 := jr_excObj(jres_N72457)
+            IF jisa_Exception(jexc_N72457) THEN
+                l_e := jexc_N72457
+            l_error := jr_str("Failed to add item to Inventory")
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("insert()"), l_e)
+            END
+            RETURN l_error
+            ELSE
+                RAISE(jres_N72457)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_insert_0__p_rT;
+PROCEDURE (this: InventoryRequestHelper) m_delete_0__p_rT*(): Object;
+  VAR
+    l_dataMappingInterface: Object
+    l_id: Object
+    l_stringBuffer: Object
+    l_success: Object
+    l_error: Object
+    l_e: Object
+    jres_N72991: JAny
+    jexc_N72991: Object
+    jtbrk_N72991: BOOLEAN
+    jtcont_N72991: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N72991();
+  BEGIN
+            l_dataMappingInterface := jcast_TableMappingInterface(InventoryRequestHelper__u_getItemInterface_0__h(this))
+            l_id := jcast_String(jm_getKey_0__h__cTableMappingInterface(l_dataMappingInterface))
+            jm_deleteWhere_2__hTT__cInventoryEntity(jm_getInventoryEntityInstance_0__h__cInventoryEntityFactory(InventoryEntityFactory__s_getInstance_0__h()), jgetf_ID__cBasicItemData(InventoryRequestHelper__uget_basicItemData(this)), l_id)
+            l_stringBuffer := StringMaker__new_0__h()
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Successfully Removed the item with "))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_ID__cBasicItemData(InventoryRequestHelper__uget_basicItemData(this)))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("="))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, l_id)
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" from to the Inventory table"))
+            l_success := jm_toString_0__h__cStringMaker(l_stringBuffer)
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGS__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, l_success, this, jgetf_DO_START_TAG__cTagStrings(InventoryRequestHelper__uget_tagStrings(this)))
+            END
+            jretv := l_success; jret := TRUE; RETURN
+  END jtry_N72991;
+BEGIN
+        jtbrk_N72991 := FALSE; jtcont_N72991 := FALSE
+        PCALL(jres_N72991, jtry_N72991)
+        IF jres_N72991 # NIL THEN
+            jexc_N72991 := jr_excObj(jres_N72991)
+            IF jisa_Exception(jexc_N72991) THEN
+                l_e := jexc_N72991
+            l_error := jr_str("Failed to remove item with from Inventory")
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_DO_START_TAG__cTagStrings(InventoryRequestHelper__uget_tagStrings(this)), l_e)
+            END
+            RETURN l_error
+            ELSE
+                RAISE(jres_N72991)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_delete_0__p_rT;
+PROCEDURE (this: InventoryRequestHelper) m_update_0__p_rT*(): Object;
+  VAR
+    l_success: Object
+    l_error: Object
+    l_e: Object
+    jres_N73768: JAny
+    jexc_N73768: Object
+    jtbrk_N73768: BOOLEAN
+    jtcont_N73768: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N73768();
+  BEGIN
+            InventoryRequestHelper__u_delete_0__h(this)
+            InventoryRequestHelper__u_insert_0__h(this)
+            l_success := jr_str("Item Successfully Updated")
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGS__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, l_success, this, jr_str("update()"))
+            END
+            jretv := l_success; jret := TRUE; RETURN
+  END jtry_N73768;
+BEGIN
+        jtbrk_N73768 := FALSE; jtcont_N73768 := FALSE
+        PCALL(jres_N73768, jtry_N73768)
+        IF jres_N73768 # NIL THEN
+            jexc_N73768 := jr_excObj(jres_N73768)
+            IF jisa_Exception(jexc_N73768) THEN
+                l_e := jexc_N73768
+            l_error := jr_str("Failed To Update Item")
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("update()"), l_e)
+            END
+            RETURN l_error
+            ELSE
+                RAISE(jres_N73768)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_update_0__p_rT;
+PROCEDURE (this: InventoryRequestHelper) m_getItemInterface_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_itemInterface
+    RETURN NIL
+END m_getItemInterface_0__p_rO;
 

@@ -1,314 +1,405 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage admin.taghelpers*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package admin.taghelpers
-unit ShippingAddressHelper;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Portion, StreetAddress, WeblisketSession, LogUtil, StringUtil, BasicTable;
-
-type
-  {AB:TYPES}
-  TShippingAddressHelper = class(TBasicTable)
-  public
-    logUtil: TLogUtil;
-    stringUtil: TStringUtil;
-    weblisketSession: TWeblisketSession;
-    request: THttpServletRequest;
-    userName: string;
-    streetAddress: TStreetAddress;
-    portion: TPortion;
-    procedure InitFields;
-        constructor Create(hashMap_: TJavaHashMap<TObject, TObject>; pageContext_: TPageContext);
-        procedure getAddressForm;
-        function drop: string; virtual;
-        function create_: string; virtual;
-        function restore: string; virtual;
-        function backup: string; virtual;
-        function insert: string; virtual;
-        function update: string; virtual;
-        function setToBillingAddress: string;
-        function delete_: string; virtual;
-        function set_: string; virtual;
-  end;
-
-implementation
-uses
-  UserData, BillingAddressesEntityFactory, ShippingAddressesEntity, ShippingAddressesEntityFactory, WeblisketSessionData, AbSqlTableUtil;
-
-
-{AB:CODE}
-
-procedure TShippingAddressHelper.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.stringUtil := TStringUtil.getInstance();
-  
-  
-  
-  
-  
-end;
-    
-
-constructor TShippingAddressHelper.Create(hashMap_: TJavaHashMap<TObject, TObject>; pageContext_: TPageContext);
-begin
-    inherited Create;
-    InitFields;
-        Self.request := THttpServletRequest(TJava.ToObject(pageContext_.getRequest()));
-        Self.weblisketSession := TWeblisketSession.Create(hashMap_, pageContext_);
-        Self.portion := TPortion.Create(hashMap_);
-        Self.getAddressForm();
-end;
-    
-
-procedure TShippingAddressHelper.getAddressForm;
-begin
-        Self.userName := Self.request.getParameter(TUserData.USERNAME);
-        if (Self.userName) = ('') then begin
-            Self.userName := Self.request.getParameter(TWeblisketSessionData.REMOVABLEUSERNAME);
-        end;
-        Self.streetAddress := TStreetAddress.Create(Self.request);
-end;
-    
-
-function TShippingAddressHelper.drop: string;
-var
-  success: string;
-  error: string;
-begin
-        try
-            success := TShippingAddressesEntity.Create(Self.stringUtil.EMPTY_STRING).drop();
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGS) then begin
-                Self.logUtil.putF(success, TJava.Box(Self), Self.commonStrings.DROP);
-            end;
-            Exit(success);
-        except
-            on e: SysUtils.Exception do begin
-            error := 'Failed to drop Admin table';
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.DROP, TJava.Box(e));
-            end;
-            Exit(error);
-            end;
-        end;
-end;
-    
-
-function TShippingAddressHelper.create_: string;
-var
-  success: string;
-  error: string;
-begin
-        try
-            success := TShippingAddressesEntity.Create(Self.stringUtil.EMPTY_STRING).createTable();
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGS) then begin
-                Self.logUtil.putF(success, TJava.Box(Self), 'create()');
-            end;
-            Exit(success);
-        except
-            on e: SysUtils.Exception do begin
-            error := 'Failed to create user table';
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'create()', TJava.Box(e));
-            end;
-            Exit(error);
-            end;
-        end;
-end;
-    
-
-function TShippingAddressHelper.restore: string;
-var
-  success: string;
-  result_: string;
-  error: string;
-begin
-        try
-            success := 'Restore Successful';
-            result_ := TAbSqlTableUtil.getInstance().restoreTable(TShippingAddressesEntity.Create(TStringUtil.getInstance().EMPTY_STRING), Self.portion);
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGS) then begin
-                Self.logUtil.putF(success, TJava.Box(Self), 'restore()');
-            end;
-            Exit(result_);
-        except
-            on e: SysUtils.Exception do begin
-            error := 'Failed to restore backup';
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'restore()', TJava.Box(e));
-            end;
-            Exit(error);
-            end;
-        end;
-end;
-    
-
-function TShippingAddressHelper.backup: string;
-var
-  success: string;
-  result_: string;
-  error: string;
-begin
-        try
-            success := 'Backup Successful';
-            result_ := TAbSqlTableUtil.getInstance().backupTable(TShippingAddressesEntity.Create(TStringUtil.getInstance().EMPTY_STRING));
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGS) then begin
-                Self.logUtil.putF(success, TJava.Box(Self), 'backup()');
-            end;
-            Exit(result_);
-        except
-            on e: SysUtils.Exception do begin
-            error := 'Failed to make backup';
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'backup()', TJava.Box(e));
-            end;
-            Exit(error);
-            end;
-        end;
-end;
-    
-
-function TShippingAddressHelper.insert: string;
-var
-  success: string;
-  error: string;
-begin
-        try
-            success := 'Successfully Added Shipping Address';
-            TShippingAddressesEntityFactory.getInstance().getInstance(Self.weblisketSession.getUserName()).add(Self.streetAddress);
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGS) then begin
-                Self.logUtil.putF(success, TJava.Box(Self), 'insert');
-            end;
-            Exit(success);
-        except
-            on e: SysUtils.Exception do begin
-            error := 'Failed to add Shipping streetAddress';
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'insert', TJava.Box(e));
-            end;
-            Exit(error);
-            end;
-        end;
-end;
-    
-
-function TShippingAddressHelper.update: string;
-var
-  success: string;
-  error: string;
-begin
-        try
-            success := 'Successfully Updated Shipping Address';
-            TShippingAddressesEntityFactory.getInstance().getInstance(Self.weblisketSession.getUserName()).update(Self.streetAddress);
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGS) then begin
-                Self.logUtil.putF('Successfull update of a Users Shipping Address table', TJava.Box(Self), 'update()');
-            end;
-            Exit(success);
-        except
-            on e: SysUtils.Exception do begin
-            error := 'Failed update of a Users Shipping Address Table';
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'update', TJava.Box(e));
-            end;
-            Exit(error);
-            end;
-        end;
-end;
-    
-
-function TShippingAddressHelper.setToBillingAddress: string;
-var
-  streetAddress_: TStreetAddress;
-  error: string;
-begin
-        try
-            streetAddress_ := TBillingAddressesEntityFactory.getInstance().getInstance(Self.weblisketSession.getUserName()).getDefault();
-            if (streetAddress_) <> (nil) then begin
-                TShippingAddressesEntityFactory.getInstance().getInstance(Self.weblisketSession.getUserName()).add(streetAddress_);
-            end else begin
-                Exit('No Billing Address');
-            end;
-            Exit(TStringUtil.getInstance().EMPTY_STRING);
-        except
-            on e: SysUtils.Exception do begin
-            error := 'Failed Setting Shipping address to Billing Address';
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'setToBillingAddress()', TJava.Box(e));
-            end;
-            Exit(error);
-            end;
-        end;
-end;
-    
-
-function TShippingAddressHelper.delete_: string;
-var
-  success: string;
-  error: string;
-begin
-        try
-            success := 'Successfully Removed Shipping Address';
-            TShippingAddressesEntityFactory.getInstance().getInstance(Self.weblisketSession.getUserName()).remove(Self.streetAddress.getId());
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGS) then begin
-                Self.logUtil.putF(success, TJava.Box(Self), 'remove()');
-            end;
-            Exit(success);
-        except
-            on e: SysUtils.Exception do begin
-            error := 'Failed to remove Shipping Address';
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'remove()', TJava.Box(e));
-            end;
-            Exit(error);
-            end;
-        end;
-end;
-    
-
-function TShippingAddressHelper.set_: string;
-var
-  success: string;
-  error: string;
-begin
-        try
-            success := 'Successfully Set Shipping Address';
-            TShippingAddressesEntityFactory.getInstance().getInstance(Self.weblisketSession.getUserName()).setDefault(Self.streetAddress.getId());
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGS) then begin
-                Self.logUtil.putF(success, TJava.Box(Self), 'set()');
-            end;
-            Exit(success);
-        except
-            on e: SysUtils.Exception do begin
-            error := 'Failed to set Shipping Address';
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'set()', TJava.Box(e));
-            end;
-            Exit(error);
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass ShippingAddressHelper extends BasicTable*)
+TYPE
+  ShippingAddressHelper* = POINTER TO RECORD (BasicTable)
+    f_logUtil*: Object
+    f_stringUtil*: Object
+    f_weblisketSession*: Object
+    f_request*: Object
+    f_userName*: Object
+    f_streetAddress*: Object
+    f_portion*: Object
+  END
+VAR
+  ShippingAddressHelper__sinit: BOOLEAN
+PROCEDURE ShippingAddressHelper__clinit*();
+BEGIN
+    IF ShippingAddressHelper__sinit THEN RETURN END
+    ShippingAddressHelper__sinit := TRUE
+    BasicTable__clinit()
+END ShippingAddressHelper__clinit;
+PROCEDURE ShippingAddressHelper__initFields*(this: ShippingAddressHelper);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_stringUtil := StringUtil__s_getInstance_0__h()
+END ShippingAddressHelper__initFields;
+PROCEDURE ShippingAddressHelper__init_2__pOO*(this: ShippingAddressHelper; l_hashMap: Object; l_pageContext: Object);
+BEGIN
+    BasicTable__init_0__h(this)
+    ShippingAddressHelper__initFields(this)
+        this.f_request := jcast_HttpServletRequest(jm_getRequest_0__h__cPageContext(l_pageContext))
+        this.f_weblisketSession := WeblisketSession__new_2__hOO(l_hashMap, l_pageContext)
+        this.f_portion := Portion__new_1__hO(l_hashMap)
+        ShippingAddressHelper__u_getAddressForm_0__h(this)
+END ShippingAddressHelper__init_2__pOO;
+PROCEDURE ShippingAddressHelper__new_2__pOO*(l_hashMap: Object; l_pageContext: Object): Object;
+  VAR this: ShippingAddressHelper
+BEGIN
+    ShippingAddressHelper__clinit()
+    NEW(this)
+    ShippingAddressHelper__init_2__pOO(this, l_hashMap, l_pageContext)
+    RETURN this
+END ShippingAddressHelper__new_2__pOO;
+PROCEDURE (this: ShippingAddressHelper) m_getAddressForm_0__p_rV*();
+BEGIN
+        this.f_userName := jm_getParameter_1__hT__cHttpServletRequest(this.f_request, UserData__sget_USERNAME())
+        IF (this.f_userName = NIL) THEN
+            this.f_userName := jm_getParameter_1__hT__cHttpServletRequest(this.f_request, WeblisketSessionData__sget_REMOVABLEUSERNAME())
+        END
+        this.f_streetAddress := StreetAddress__new_1__hO(this.f_request)
+END m_getAddressForm_0__p_rV;
+PROCEDURE (this: ShippingAddressHelper) m_drop_0__p_rT*(): Object;
+  VAR
+    l_success: Object
+    l_error: Object
+    l_e: Object
+    jres_N74659: JAny
+    jexc_N74659: Object
+    jtbrk_N74659: BOOLEAN
+    jtcont_N74659: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N74659();
+  BEGIN
+            l_success := jm_drop_0__h__cShippingAddressesEntity(ShippingAddressesEntity__new_1__hT(jgetf_EMPTY_STRING__cStringUtil(this.f_stringUtil)))
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGS__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, l_success, this, jgetf_DROP__cCommonStrings(this.f_commonStrings))
+            END
+            jretv := l_success; jret := TRUE; RETURN
+  END jtry_N74659;
+BEGIN
+        jtbrk_N74659 := FALSE; jtcont_N74659 := FALSE
+        PCALL(jres_N74659, jtry_N74659)
+        IF jres_N74659 # NIL THEN
+            jexc_N74659 := jr_excObj(jres_N74659)
+            IF jisa_Exception(jexc_N74659) THEN
+                l_e := jexc_N74659
+            l_error := jr_str("Failed to drop Admin table")
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_DROP__cCommonStrings(this.f_commonStrings), l_e)
+            END
+            RETURN l_error
+            ELSE
+                RAISE(jres_N74659)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_drop_0__p_rT;
+PROCEDURE (this: ShippingAddressHelper) m_create_0__p_rT*(): Object;
+  VAR
+    l_success: Object
+    l_error: Object
+    l_e: Object
+    jres_N75110: JAny
+    jexc_N75110: Object
+    jtbrk_N75110: BOOLEAN
+    jtcont_N75110: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N75110();
+  BEGIN
+            l_success := jm_createTable_0__h__cShippingAddressesEntity(ShippingAddressesEntity__new_1__hT(jgetf_EMPTY_STRING__cStringUtil(this.f_stringUtil)))
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGS__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, l_success, this, jr_str("create()"))
+            END
+            jretv := l_success; jret := TRUE; RETURN
+  END jtry_N75110;
+BEGIN
+        jtbrk_N75110 := FALSE; jtcont_N75110 := FALSE
+        PCALL(jres_N75110, jtry_N75110)
+        IF jres_N75110 # NIL THEN
+            jexc_N75110 := jr_excObj(jres_N75110)
+            IF jisa_Exception(jexc_N75110) THEN
+                l_e := jexc_N75110
+            l_error := jr_str("Failed to create user table")
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("create()"), l_e)
+            END
+            RETURN l_error
+            ELSE
+                RAISE(jres_N75110)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_create_0__p_rT;
+PROCEDURE (this: ShippingAddressHelper) m_restore_0__p_rT*(): Object;
+  VAR
+    l_success: Object
+    l_result: Object
+    l_error: Object
+    l_e: Object
+    jres_N75531: JAny
+    jexc_N75531: Object
+    jtbrk_N75531: BOOLEAN
+    jtcont_N75531: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N75531();
+  BEGIN
+            l_success := jr_str("Restore Successful")
+            l_result := jm_restoreTable_2__hOO__cAbSqlTableUtil(AbSqlTableUtil__s_getInstance_0__h(), ShippingAddressesEntity__new_1__hT(jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h())), ShippingAddressHelper__uget_portion(this))
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGS__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, l_success, this, jr_str("restore()"))
+            END
+            jretv := l_result; jret := TRUE; RETURN
+  END jtry_N75531;
+BEGIN
+        jtbrk_N75531 := FALSE; jtcont_N75531 := FALSE
+        PCALL(jres_N75531, jtry_N75531)
+        IF jres_N75531 # NIL THEN
+            jexc_N75531 := jr_excObj(jres_N75531)
+            IF jisa_Exception(jexc_N75531) THEN
+                l_e := jexc_N75531
+            l_error := jr_str("Failed to restore backup")
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("restore()"), l_e)
+            END
+            RETURN l_error
+            ELSE
+                RAISE(jres_N75531)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_restore_0__p_rT;
+PROCEDURE (this: ShippingAddressHelper) m_backup_0__p_rT*(): Object;
+  VAR
+    l_success: Object
+    l_result: Object
+    l_error: Object
+    l_e: Object
+    jres_N76029: JAny
+    jexc_N76029: Object
+    jtbrk_N76029: BOOLEAN
+    jtcont_N76029: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N76029();
+  BEGIN
+            l_success := jr_str("Backup Successful")
+            l_result := jm_backupTable_1__hO__cAbSqlTableUtil(AbSqlTableUtil__s_getInstance_0__h(), ShippingAddressesEntity__new_1__hT(jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h())))
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGS__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, l_success, this, jr_str("backup()"))
+            END
+            jretv := l_result; jret := TRUE; RETURN
+  END jtry_N76029;
+BEGIN
+        jtbrk_N76029 := FALSE; jtcont_N76029 := FALSE
+        PCALL(jres_N76029, jtry_N76029)
+        IF jres_N76029 # NIL THEN
+            jexc_N76029 := jr_excObj(jres_N76029)
+            IF jisa_Exception(jexc_N76029) THEN
+                l_e := jexc_N76029
+            l_error := jr_str("Failed to make backup")
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("backup()"), l_e)
+            END
+            RETURN l_error
+            ELSE
+                RAISE(jres_N76029)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_backup_0__p_rT;
+PROCEDURE (this: ShippingAddressHelper) m_insert_0__p_rT*(): Object;
+  VAR
+    l_success: Object
+    l_error: Object
+    l_e: Object
+    jres_N76519: JAny
+    jexc_N76519: Object
+    jtbrk_N76519: BOOLEAN
+    jtcont_N76519: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N76519();
+  BEGIN
+            l_success := jr_str("Successfully Added Shipping Address")
+            jm_add_1__hO__cStreetAddressesEntity(jm_getInstance_1__hT__cShippingAddressesEntityFactory(ShippingAddressesEntityFactory__s_getInstance_0__h(), jm_getUserName_0__h__cWeblisketSession(this.f_weblisketSession)), this.f_streetAddress)
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGS__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, l_success, this, jr_str("insert"))
+            END
+            jretv := l_success; jret := TRUE; RETURN
+  END jtry_N76519;
+BEGIN
+        jtbrk_N76519 := FALSE; jtcont_N76519 := FALSE
+        PCALL(jres_N76519, jtry_N76519)
+        IF jres_N76519 # NIL THEN
+            jexc_N76519 := jr_excObj(jres_N76519)
+            IF jisa_Exception(jexc_N76519) THEN
+                l_e := jexc_N76519
+            l_error := jr_str("Failed to add Shipping streetAddress")
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("insert"), l_e)
+            END
+            RETURN l_error
+            ELSE
+                RAISE(jres_N76519)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_insert_0__p_rT;
+PROCEDURE (this: ShippingAddressHelper) m_update_0__p_rT*(): Object;
+  VAR
+    l_success: Object
+    l_error: Object
+    l_e: Object
+    jres_N76974: JAny
+    jexc_N76974: Object
+    jtbrk_N76974: BOOLEAN
+    jtcont_N76974: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N76974();
+  BEGIN
+            l_success := jr_str("Successfully Updated Shipping Address")
+            jm_update_1__hO__cStreetAddressesEntity(jm_getInstance_1__hT__cShippingAddressesEntityFactory(ShippingAddressesEntityFactory__s_getInstance_0__h(), jm_getUserName_0__h__cWeblisketSession(this.f_weblisketSession)), this.f_streetAddress)
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGS__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Successfull update of a Users Shipping Address table"), this, jr_str("update()"))
+            END
+            jretv := l_success; jret := TRUE; RETURN
+  END jtry_N76974;
+BEGIN
+        jtbrk_N76974 := FALSE; jtcont_N76974 := FALSE
+        PCALL(jres_N76974, jtry_N76974)
+        IF jres_N76974 # NIL THEN
+            jexc_N76974 := jr_excObj(jres_N76974)
+            IF jisa_Exception(jexc_N76974) THEN
+                l_e := jexc_N76974
+            l_error := jr_str("Failed update of a Users Shipping Address Table")
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("update"), l_e)
+            END
+            RETURN l_error
+            ELSE
+                RAISE(jres_N76974)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_update_0__p_rT;
+PROCEDURE (this: ShippingAddressHelper) m_setToBillingAddress_0__p_rT*(): Object;
+  VAR
+    l_streetAddress: Object
+    l_error: Object
+    l_e: Object
+    jres_N77425: JAny
+    jexc_N77425: Object
+    jtbrk_N77425: BOOLEAN
+    jtcont_N77425: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N77425();
+  BEGIN
+            l_streetAddress := jm_getDefault_0__h__cStreetAddressesEntity(jm_getInstance_1__hT__cBillingAddressesEntityFactory(BillingAddressesEntityFactory__s_getInstance_0__h(), jm_getUserName_0__h__cWeblisketSession(this.f_weblisketSession)))
+            IF (l_streetAddress # NIL) THEN
+                jm_add_1__hO__cStreetAddressesEntity(jm_getInstance_1__hT__cShippingAddressesEntityFactory(ShippingAddressesEntityFactory__s_getInstance_0__h(), jm_getUserName_0__h__cWeblisketSession(this.f_weblisketSession)), l_streetAddress)
+            ELSE
+                jretv := jr_str("No Billing Address"); jret := TRUE; RETURN
+            END
+            jretv := jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h()); jret := TRUE; RETURN
+  END jtry_N77425;
+BEGIN
+        jtbrk_N77425 := FALSE; jtcont_N77425 := FALSE
+        PCALL(jres_N77425, jtry_N77425)
+        IF jres_N77425 # NIL THEN
+            jexc_N77425 := jr_excObj(jres_N77425)
+            IF jisa_Exception(jexc_N77425) THEN
+                l_e := jexc_N77425
+            l_error := jr_str("Failed Setting Shipping address to Billing Address")
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("setToBillingAddress()"), l_e)
+            END
+            RETURN l_error
+            ELSE
+                RAISE(jres_N77425)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_setToBillingAddress_0__p_rT;
+PROCEDURE (this: ShippingAddressHelper) m_delete_0__p_rT*(): Object;
+  VAR
+    l_success: Object
+    l_error: Object
+    l_e: Object
+    jres_N77882: JAny
+    jexc_N77882: Object
+    jtbrk_N77882: BOOLEAN
+    jtcont_N77882: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N77882();
+  BEGIN
+            l_success := jr_str("Successfully Removed Shipping Address")
+            jm_remove_1__hO__cStreetAddressesEntity(jm_getInstance_1__hT__cShippingAddressesEntityFactory(ShippingAddressesEntityFactory__s_getInstance_0__h(), jm_getUserName_0__h__cWeblisketSession(this.f_weblisketSession)), Integer__new_1__hT(jm_getId_0__h__cStreetAddress(this.f_streetAddress)))
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGS__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, l_success, this, jr_str("remove()"))
+            END
+            jretv := l_success; jret := TRUE; RETURN
+  END jtry_N77882;
+BEGIN
+        jtbrk_N77882 := FALSE; jtcont_N77882 := FALSE
+        PCALL(jres_N77882, jtry_N77882)
+        IF jres_N77882 # NIL THEN
+            jexc_N77882 := jr_excObj(jres_N77882)
+            IF jisa_Exception(jexc_N77882) THEN
+                l_e := jexc_N77882
+            l_error := jr_str("Failed to remove Shipping Address")
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("remove()"), l_e)
+            END
+            RETURN l_error
+            ELSE
+                RAISE(jres_N77882)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_delete_0__p_rT;
+PROCEDURE (this: ShippingAddressHelper) m_set_0__p_rT*(): Object;
+  VAR
+    l_success: Object
+    l_error: Object
+    l_e: Object
+    jres_N78360: JAny
+    jexc_N78360: Object
+    jtbrk_N78360: BOOLEAN
+    jtcont_N78360: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N78360();
+  BEGIN
+            l_success := jr_str("Successfully Set Shipping Address")
+            jm_setDefault_1__hT__cStreetAddressesEntity(jm_getInstance_1__hT__cShippingAddressesEntityFactory(ShippingAddressesEntityFactory__s_getInstance_0__h(), jm_getUserName_0__h__cWeblisketSession(this.f_weblisketSession)), jm_getId_0__h__cStreetAddress(this.f_streetAddress))
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGS__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, l_success, this, jr_str("set()"))
+            END
+            jretv := l_success; jret := TRUE; RETURN
+  END jtry_N78360;
+BEGIN
+        jtbrk_N78360 := FALSE; jtcont_N78360 := FALSE
+        PCALL(jres_N78360, jtry_N78360)
+        IF jres_N78360 # NIL THEN
+            jexc_N78360 := jr_excObj(jres_N78360)
+            IF jisa_Exception(jexc_N78360) THEN
+                l_e := jexc_N78360
+            l_error := jr_str("Failed to set Shipping Address")
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("set()"), l_e)
+            END
+            RETURN l_error
+            ELSE
+                RAISE(jres_N78360)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_set_0__p_rT;
 

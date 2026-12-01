@@ -1,179 +1,181 @@
-// Generated Code Do Not Modify
-// package org.allbinary.animation
-unit PolygonRasterizer;
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.animation*)
 
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto;
-
-type
-  {AB:TYPES}
-  TPolygonRasterizer = class(TObject)
-  public
-    class var instance: TPolygonRasterizer;
-    constructor Create;
-        class function getInstance: TPolygonRasterizer; static;
-        function getPixelBuffer(svgPath: string; pathX: TArray<Integer>; pathY: TArray<Integer>; pixelBuffer: TArray<Integer>; width: Integer; height: Integer): TArray<Integer>; virtual;
-        procedure fillPolygon(polyX: TArray<Integer>; polyY: TArray<Integer>; numPoints: Integer; buffer: TArray<Integer>; width: Integer; height: Integer; colorRGB: Integer); virtual;
-        procedure main(args: TArray<string>); virtual;
-  end;
-
-implementation
-uses
-  PathParser, FixedPoint;
-
-
-{AB:CODE}
-
-constructor TPolygonRasterizer.Create;
-begin
-  inherited Create;
-end;
-    
-
-class function TPolygonRasterizer.getInstance: TPolygonRasterizer;
-begin
-        Exit(TPolygonRasterizer.instance);
-end;
-    
-
-function TPolygonRasterizer.getPixelBuffer(svgPath: string; pathX: TArray<Integer>; pathY: TArray<Integer>; pixelBuffer: TArray<Integer>; width: Integer; height: Integer): TArray<Integer>;
-var
-  pointCount: Integer;
-  i: Integer;
-begin
-        pointCount := TPathParser.parsePath(svgPath, pathX, pathY, System.Length(pathX));
-        for i := 0 to System.Length(pixelBuffer) - 1 do begin
-            pixelBuffer[i] := $FFFFFFFF;
-        end;
-        TPolygonRasterizer.getInstance().fillPolygon(pathX, pathY, pointCount, pixelBuffer, width, height, $FFFF00FF);
-        Exit(pixelBuffer);
-end;
-    
-
-procedure TPolygonRasterizer.fillPolygon(polyX: TArray<Integer>; polyY: TArray<Integer>; numPoints: Integer; buffer: TArray<Integer>; width: Integer; height: Integer; colorRGB: Integer);
-var
-  fixedPoint_: TFixedPoint;
-  x: TArray<Integer>;
-  y: TArray<Integer>;
-  minY: Integer;
-  maxY: Integer;
-  i: Integer;
-  scanlineX: TArray<Integer>;
-  intersectCount: Integer;
-  next: Integer;
-  x1: Integer;
-  y1: Integer;
-  x2: Integer;
-  y2: Integer;
-  interX: Integer;
-  temp: Integer;
-  j: Integer;
-  startX: Integer;
-  endX: Integer;
-  rowOffset: Integer;
-  pixelX: Integer;
-  scanY: Integer;
-begin
-        if (numPoints) < (3) then begin
-            Exit;
-        end;
-        fixedPoint_ := TFixedPoint.getInstance();
-        x := TJava.NewArray<Integer>(numPoints);
-        y := TJava.NewArray<Integer>(numPoints);
-        minY := height;
-        maxY := 0;
-        for i := 0 to numPoints - 1 do begin
-            x[i] := fixedPoint_.toInt(polyX[i]);
-            y[i] := fixedPoint_.toInt(polyY[i]);
-            if (y[i]) < (minY) then begin
-                minY := y[i];
-            end;
-            if (y[i]) > (maxY) then begin
-                maxY := y[i];
-            end;
-        end;
-        if (minY) < (0) then begin
-            minY := 0;
-        end;
-        if (maxY) >= (height) then begin
-            maxY := (height) - (1);
-        end;
-        scanlineX := TJava.NewArray<Integer>(numPoints);
-        for scanY := minY to maxY do begin
-            intersectCount := 0;
-            for i := 0 to numPoints - 1 do begin
-                next := (((i) + (1))) mod (numPoints);
-                x1 := x[i];
-                y1 := y[i];
-                x2 := x[next];
-                y2 := y[next];
-                if ((((y1) < (scanY)) and ((y2) >= (scanY)))) or ((((y2) < (scanY)) and ((y1) >= (scanY)))) then begin
-                    if (y2) <> (y1) then begin
-                        interX := (x1) + (((((scanY) - (y1))) * (((x2) - (x1)))) div (((y2) - (y1))));
-                        scanlineX[TJava.PostInc(intersectCount)] := interX;
-                    end;
-                end;
-            end;
-            for i := 0 to (intersectCount) - (1) - 1 do begin
-                for j := (i) + (1) to intersectCount - 1 do begin
-                    if (scanlineX[i]) > (scanlineX[j]) then begin
-                        temp := scanlineX[i];
-                        scanlineX[i] := scanlineX[j];
-                        scanlineX[j] := temp;
-                    end;
-                end;
-            end;
-            i := 0;
-            while (i) < (intersectCount) do begin
-                if ((i) + (1)) >= (intersectCount) then begin
-                    Break;
-                end;
-                startX := scanlineX[i];
-                endX := scanlineX[(i) + (1)];
-                if (startX) < (0) then begin
-                    startX := 0;
-                end;
-                if (endX) >= (width) then begin
-                    endX := (width) - (1);
-                end;
-                rowOffset := (scanY) * (width);
-                for pixelX := startX to endX do begin
-                    buffer[(rowOffset) + (pixelX)] := colorRGB;
-                end;
-                i := (i) + (2);
-            end;
-        end;
-end;
-    
-
-procedure TPolygonRasterizer.main(args: TArray<string>);
-var
-  width: Integer;
-  height: Integer;
-  pathX: TArray<Integer>;
-  pathY: TArray<Integer>;
-  pixelBuffer: TArray<Integer>;
-  svgPath: string;
-begin
-        width := 100;
-        height := 100;
-        pathX := TJava.NewArray<Integer>(200);
-        pathY := TJava.NewArray<Integer>(200);
-        pixelBuffer := TJava.NewArray<Integer>((width) * (height));
-        svgPath := 'M 32.139812,81.554575 14.450128,74.294372 V 50.000034 25.705697 l 17.73231,-7.268329 C 41.935209,14.439788 49.953112,11.168898 50,11.168723 c 0.04689,-1.74e-4 8.064791,3.270238 17.817562,7.267583 l 17.73231,7.267899 V 50 74.295795 l -17.73231,7.2679 c -9.752771,3.997344 -17.789855,7.264116 -17.860188,7.259492 -0.07033,-0.0046 -8.088235,-3.275499 -17.817562,-7.268612 z';
-        TPolygonRasterizer.getInstance().getPixelBuffer(svgPath, pathX, pathY, pixelBuffer, width, height);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TPolygonRasterizer.instance := TPolygonRasterizer.Create();
-  {AB:END}
-
-end.
+(*jclass PolygonRasterizer extends Object*)
+TYPE
+  PolygonRasterizer* = POINTER TO RECORD (Object)
+  END
+VAR
+  PolygonRasterizer__sinit: BOOLEAN
+  PolygonRasterizer__sv_instance*: Object
+PROCEDURE PolygonRasterizer__sget_instance*(): Object; BEGIN PolygonRasterizer__clinit(); RETURN PolygonRasterizer__sv_instance END PolygonRasterizer__sget_instance;
+PROCEDURE PolygonRasterizer__sset_instance*(v: Object): Object; BEGIN PolygonRasterizer__clinit(); PolygonRasterizer__sv_instance := v; RETURN v END PolygonRasterizer__sset_instance;
+PROCEDURE PolygonRasterizer__clinit*();
+BEGIN
+    IF PolygonRasterizer__sinit THEN RETURN END
+    PolygonRasterizer__sinit := TRUE
+    Object__clinit()
+    PolygonRasterizer__sv_instance := PolygonRasterizer__new_0__h()
+END PolygonRasterizer__clinit;
+PROCEDURE PolygonRasterizer__initFields*(this: PolygonRasterizer);
+BEGIN
+END PolygonRasterizer__initFields;
+PROCEDURE PolygonRasterizer__init_0__p*(this: PolygonRasterizer);
+BEGIN
+    Object__init_0__h(this)
+    PolygonRasterizer__initFields(this)
+END PolygonRasterizer__init_0__p;
+PROCEDURE PolygonRasterizer__new_0__p*(): Object;
+  VAR this: PolygonRasterizer
+BEGIN
+    PolygonRasterizer__clinit()
+    NEW(this)
+    PolygonRasterizer__init_0__p(this)
+    RETURN this
+END PolygonRasterizer__new_0__p;
+PROCEDURE PolygonRasterizer__s_getInstance_0__p*(): Object;
+BEGIN
+    PolygonRasterizer__clinit()
+        RETURN PolygonRasterizer__sget_instance()
+    RETURN NIL
+END PolygonRasterizer__s_getInstance_0__p;
+PROCEDURE (this: PolygonRasterizer) m_getPixelBuffer_6__pTAIAIAIII_rAI*(l_svgPath: Object; l_pathX: JIntArray; l_pathY: JIntArray; l_pixelBuffer: JIntArray; l_width: INT32; l_height: INT32): JIntArray;
+  VAR
+    l_pointCount: INT32
+    l_i: INT32
+BEGIN
+        l_pointCount := PathParser__s_parsePath_4__hTAIAII(l_svgPath, l_pathX, l_pathY, jr_alen(l_pathX))
+        l_i := 0
+        WHILE (l_i < jr_alen(l_pixelBuffer)) DO
+            l_pixelBuffer.a[l_i] := (-1)
+            l_i := l_i + 1
+        END
+        jm_fillPolygon_7__hAIAIIAIIII__cPolygonRasterizer(PolygonRasterizer__s_getInstance_0__h(), l_pathX, l_pathY, l_pointCount, l_pixelBuffer, l_width, l_height, (-65281))
+        RETURN l_pixelBuffer
+    RETURN NIL
+END m_getPixelBuffer_6__pTAIAIAIII_rAI;
+PROCEDURE (this: PolygonRasterizer) m_fillPolygon_7__pAIAIIAIIII_rV*(l_polyX: JIntArray; l_polyY: JIntArray; l_numPoints: INT32; l_buffer: JIntArray; l_width: INT32; l_height: INT32; l_colorRGB: INT32);
+  VAR
+    l_fixedPoint: Object
+    l_x: JIntArray
+    l_y: JIntArray
+    l_minY: INT32
+    l_maxY: INT32
+    l_i: INT32
+    l_scanlineX: JIntArray
+    l_intersectCount: INT32
+    l_next: INT32
+    l_x1: INT32
+    l_y1: INT32
+    l_x2: INT32
+    l_y2: INT32
+    l_interX: INT32
+    l_temp: INT32
+    l_j: INT32
+    l_startX: INT32
+    l_endX: INT32
+    l_rowOffset: INT32
+    l_pixelX: INT32
+    l_scanY: INT32
+BEGIN
+        IF (l_numPoints < 3) THEN
+            RETURN
+        END
+        l_fixedPoint := FixedPoint__s_getInstance_0__h()
+        l_x := jr_newIntArray(l_numPoints)
+        l_y := jr_newIntArray(l_numPoints)
+        l_minY := l_height
+        l_maxY := 0
+        l_i := 0
+        WHILE (l_i < l_numPoints) DO
+            l_x.a[l_i] := jm_toInt_1__hI__cFixedPoint(l_fixedPoint, l_polyX.a[l_i])
+            l_y.a[l_i] := jm_toInt_1__hI__cFixedPoint(l_fixedPoint, l_polyY.a[l_i])
+            IF (l_y.a[l_i] < l_minY) THEN
+                l_minY := l_y.a[l_i]
+            END
+            IF (l_y.a[l_i] > l_maxY) THEN
+                l_maxY := l_y.a[l_i]
+            END
+            l_i := l_i + 1
+        END
+        IF (l_minY < 0) THEN
+            l_minY := 0
+        END
+        IF (l_maxY >= l_height) THEN
+            l_maxY := (l_height - 1)
+        END
+        l_scanlineX := jr_newIntArray(l_numPoints)
+        l_scanY := l_minY
+        WHILE (l_scanY <= l_maxY) DO
+            l_intersectCount := 0
+            l_i := 0
+        WHILE (l_i < l_numPoints) DO
+                l_next := jr_irem(((l_i + 1)), l_numPoints)
+                l_x1 := l_x.a[l_i]
+                l_y1 := l_y.a[l_i]
+                l_x2 := l_x.a[l_next]
+                l_y2 := l_y.a[l_next]
+                IF ((((l_y1 < l_scanY) & (l_y2 >= l_scanY))) OR (((l_y2 < l_scanY) & (l_y1 >= l_scanY)))) THEN
+                    IF (l_y2 # l_y1) THEN
+                        l_interX := (l_x1 + jr_idiv((((l_scanY - l_y1)) * ((l_x2 - l_x1))), ((l_y2 - l_y1))))
+                        l_scanlineX.a[jr_postincI(l_intersectCount)] := l_interX
+                    END
+                END
+            l_i := l_i + 1
+            END
+            l_i := 0
+        WHILE (l_i < (l_intersectCount - 1)) DO
+                l_j := (l_i + 1)
+        WHILE (l_j < l_intersectCount) DO
+                    IF (l_scanlineX.a[l_i] > l_scanlineX.a[l_j]) THEN
+                        l_temp := l_scanlineX.a[l_i]
+                        l_scanlineX.a[l_i] := l_scanlineX.a[l_j]
+                        l_scanlineX.a[l_j] := l_temp
+                    END
+            l_j := l_j + 1
+                END
+            l_i := l_i + 1
+            END
+            l_i := 0
+        LOOP
+                IF ~((l_i < l_intersectCount)) THEN EXIT END
+                IF ((l_i + 1) >= l_intersectCount) THEN
+                    EXIT
+                END
+                l_startX := l_scanlineX.a[l_i]
+                l_endX := l_scanlineX.a[(l_i + 1)]
+                IF (l_startX < 0) THEN
+                    l_startX := 0
+                END
+                IF (l_endX >= l_width) THEN
+                    l_endX := (l_width - 1)
+                END
+                l_rowOffset := (l_scanY * l_width)
+                l_pixelX := l_startX
+        WHILE (l_pixelX <= l_endX) DO
+                    l_buffer.a[(l_rowOffset + l_pixelX)] := l_colorRGB
+            l_pixelX := l_pixelX + 1
+                END
+            l_i := (l_i + 2)
+            END
+            l_scanY := l_scanY + 1
+        END
+END m_fillPolygon_7__pAIAIIAIIII_rV;
+PROCEDURE (this: PolygonRasterizer) m_main_1__pAT_rV*(l_args: JObjArray);
+  VAR
+    l_width: INT32
+    l_height: INT32
+    l_pathX: JIntArray
+    l_pathY: JIntArray
+    l_pixelBuffer: JIntArray
+    l_svgPath: Object
+BEGIN
+        l_width := 100
+        l_height := 100
+        l_pathX := jr_newIntArray(200)
+        l_pathY := jr_newIntArray(200)
+        l_pixelBuffer := jr_newIntArray((l_width * l_height))
+        l_svgPath := jr_str("M 32.139812,81.554575 14.450128,74.294372 V 50.000034 25.705697 l 17.73231,-7.268329 C 41.935209,14.439788 49.953112,11.168898 50,11.168723 c 0.04689,-1.74e-4 8.064791,3.270238 17.817562,7.267583 l 17.73231,7.267899 V 50 74.295795 l -17.73231,7.2679 c -9.752771,3.997344 -17.789855,7.264116 -17.860188,7.259492 -0.07033,-0.0046 -8.088235,-3.275499 -17.817562,-7.268612 z")
+        jm_getPixelBuffer_6__hTAIAIAIII__cPolygonRasterizer(PolygonRasterizer__s_getInstance_0__h(), l_svgPath, l_pathX, l_pathY, l_pixelBuffer, l_width, l_height)
+END m_main_1__pAT_rV;
 

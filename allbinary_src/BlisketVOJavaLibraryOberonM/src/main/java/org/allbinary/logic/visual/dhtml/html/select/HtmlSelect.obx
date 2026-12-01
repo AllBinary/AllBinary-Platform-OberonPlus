@@ -1,215 +1,181 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.logic.visual.dhtml.html.select*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.logic.visual.dhtml.html.select
-unit HtmlSelect;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicArrayList, HtmlTag;
-
-type
-  {AB:TYPES}
-  THtmlSelect = class(THtmlTag)
-  public
-    END_: string;
-    STARTSELECT: string;
-    ENDSELECT: string;
-    SIZE_: string;
-    NAME_: string;
-    STARTOPTION: string;
-    SELETED: string;
-    ENDOPTION: string;
-    before: string;
-    name: string;
-    after: string;
-    size: string;
-    selected: string;
-    options: TBasicArrayList;
-    multiple: string;
-    isMultipleSelect: Boolean;
-    procedure InitFields;
-        constructor Create(before: string; size: string; name: string; after: string);
-        procedure addOption(key: string); virtual;
-        procedure addOptions(fileName: string); virtual;
-        procedure setSelected(selected: string); virtual;
-        function isMultiple: Boolean; virtual;
-        procedure setMultiple(value: Boolean); virtual;
-        function getOptions: string;
-        function toString: string; override;
-  end;
-
-implementation
-uses
-  BasicArrayListD, StdUtil, LineReader, StringUtil;
-
-
-{AB:CODE}
-
-procedure THtmlSelect.InitFields;
-begin
-  Self.END_ := '>';
-  Self.STARTSELECT := '<SELECT ';
-  Self.ENDSELECT := '</SELECT>';
-  Self.SIZE_ := 'SIZE="';
-  Self.NAME_ := 'NAME="';
-  Self.STARTOPTION := '<OPTION';
-  Self.SELETED := 'SELECTED';
-  Self.ENDOPTION := '</OPTION>';
-  
-  
-  
-  
-  
-  
-  Self.multiple := 'multiple';
-  Self.isMultipleSelect := False;
-end;
-    
-
-constructor THtmlSelect.Create(before: string; size: string; name: string; after: string);
-begin
-    inherited Create;
-    InitFields;
-        Self.before := before;
-        Self.size := size;
-        Self.name := name;
-        Self.after := after;
-        Self.options := TBasicArrayListD.Create();
-end;
-    
-
-procedure THtmlSelect.addOption(key: string);
-begin
-        Self.options.add(TJava.Box(key));
-end;
-    
-
-procedure THtmlSelect.addOptions(fileName: string);
-var
-  lineReader_: TLineReader;
-  option: string;
-begin
-        try
-            lineReader_ := TLineReader.Create(fileName);
-            while lineReader_.hasNext() do begin
-                option := lineReader_.next();
-                Self.addOption(option);
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            Self.addOption('Error');
-            end;
-        end;
-end;
-    
-
-procedure THtmlSelect.setSelected(selected: string);
-begin
-        Self.selected := selected;
-end;
-    
-
-function THtmlSelect.isMultiple: Boolean;
-begin
-        Exit(Self.isMultipleSelect);
-end;
-    
-
-procedure THtmlSelect.setMultiple(value: Boolean);
-begin
-        Self.isMultipleSelect := value;
-end;
-    
-
-function THtmlSelect.getOptions: string;
-var
-  stringUtil_: TStringUtil;
-  result_: string;
-  optionsArray: TArray<TObject>;
-  optionsSize: Integer;
-  value: string;
-  i: Integer;
-begin
-        stringUtil_ := TStringUtil.getInstance();
-        result_ := stringUtil_.EMPTY_STRING;
-        optionsArray := Self.options.toArray();
-        optionsSize := System.Length(optionsArray);
-        for i := 0 to optionsSize - 1 do begin
-            value := TJava.UnboxString(TJava.ToObject(optionsArray[i]));
-            if ((value) <> (nil)) and ((value.compareTo(stringUtil_.EMPTY_STRING)) <> (0)) then begin
-                result_ := result_ + Self.STARTOPTION;
-                result_ := result_ + Self.END_;
-                result_ := result_ + value;
-                result_ := result_ + Self.ENDOPTION;
-            end;
-        end;
-        Exit(result_);
-end;
-    
-
-function THtmlSelect.toString: string;
-var
-  stringUtil_: TStringUtil;
-  result_: string;
-  attributeKeys: TArray<TObject>;
-  attributeSize: Integer;
-  key: string;
-  value: string;
-  i: Integer;
-begin
-        stringUtil_ := TStringUtil.getInstance();
-        result_ := stringUtil_.EMPTY_STRING;
-        attributeKeys := Self.otherAttributes.keySet().toArray();
-        attributeSize := System.Length(attributeKeys);
-        result_ := Self.before;
-        result_ := result_ + Self.STARTSELECT;
-        result_ := result_ + Self.NAME_;
-        result_ := result_ + Self.name;
-        result_ := result_ + '" ';
-        result_ := result_ + Self.SIZE_;
-        result_ := result_ + Self.size;
-        result_ := result_ + '" ';
-        for i := 0 to attributeSize - 1 do begin
-            key := TJava.UnboxString(TJava.ToObject(attributeKeys[i]));
-            value := TJava.UnboxString(TJava.ToObject(Self.otherAttributes.get(key)));
-            if ((value) <> (nil)) and ((value.compareTo(stringUtil_.EMPTY_STRING)) <> (0)) then begin
-                result_ := result_ + key;
-                result_ := result_ + '="';
-                result_ := result_ + value;
-                result_ := result_ + '" ';
-            end;
-        end;
-        if Self.isMultiple() then begin
-            result_ := result_ + ' ' + Self.multiple + ' ';
-        end;
-        result_ := result_ + Self.END_;
-        result_ := result_ + Self.getOptions();
-        result_ := result_ + Self.ENDSELECT;
-        result_ := result_ + Self.after;
-        Exit(result_);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass HtmlSelect extends HtmlTag*)
+TYPE
+  HtmlSelect* = POINTER TO RECORD (HtmlTag)
+    f_END*: Object
+    f_STARTSELECT*: Object
+    f_ENDSELECT*: Object
+    f_SIZE*: Object
+    f_NAME*: Object
+    f_STARTOPTION*: Object
+    f_SELETED*: Object
+    f_ENDOPTION*: Object
+    f_before*: Object
+    f_name*: Object
+    f_after*: Object
+    f_size*: Object
+    f_selected*: Object
+    f_options*: Object
+    f_multiple*: Object
+    f_isMultipleSelect*: BOOLEAN
+  END
+VAR
+  HtmlSelect__sinit: BOOLEAN
+PROCEDURE HtmlSelect__clinit*();
+BEGIN
+    IF HtmlSelect__sinit THEN RETURN END
+    HtmlSelect__sinit := TRUE
+    HtmlTag__clinit()
+END HtmlSelect__clinit;
+PROCEDURE HtmlSelect__initFields*(this: HtmlSelect);
+BEGIN
+    this.f_END := jr_str(">")
+    this.f_STARTSELECT := jr_str("<SELECT ")
+    this.f_ENDSELECT := jr_str("</SELECT>")
+    this.f_SIZE := jr_strx('SIZE=\"')
+    this.f_NAME := jr_strx('NAME=\"')
+    this.f_STARTOPTION := jr_str("<OPTION")
+    this.f_SELETED := jr_str("SELECTED")
+    this.f_ENDOPTION := jr_str("</OPTION>")
+    this.f_multiple := jr_str("multiple")
+    this.f_isMultipleSelect := FALSE
+END HtmlSelect__initFields;
+PROCEDURE HtmlSelect__init_4__pTTTT*(this: HtmlSelect; l_before: Object; l_size: Object; l_name: Object; l_after: Object);
+BEGIN
+    HtmlTag__init_0__h(this)
+    HtmlSelect__initFields(this)
+        this.f_before := l_before
+        this.f_size := l_size
+        this.f_name := l_name
+        this.f_after := l_after
+        this.f_options := BasicArrayListD__new_0__h()
+END HtmlSelect__init_4__pTTTT;
+PROCEDURE HtmlSelect__new_4__pTTTT*(l_before: Object; l_size: Object; l_name: Object; l_after: Object): Object;
+  VAR this: HtmlSelect
+BEGIN
+    HtmlSelect__clinit()
+    NEW(this)
+    HtmlSelect__init_4__pTTTT(this, l_before, l_size, l_name, l_after)
+    RETURN this
+END HtmlSelect__new_4__pTTTT;
+PROCEDURE (this: HtmlSelect) m_addOption_1__pT_rV*(l_key: Object);
+BEGIN
+        jm_add_1__hT__cBasicArrayList(this.f_options, l_key)
+END m_addOption_1__pT_rV;
+PROCEDURE (this: HtmlSelect) m_addOptions_1__pT_rV*(l_fileName: Object);
+  VAR
+    l_lineReader: Object
+    l_option: Object
+    l_e: Object
+    jres_N71583: JAny
+    jexc_N71583: Object
+    jtbrk_N71583: BOOLEAN
+    jtcont_N71583: BOOLEAN
+  PROCEDURE jtry_N71583();
+  BEGIN
+            l_lineReader := LineReader__new_1__hT(l_fileName)
+            WHILE jm_hasNext_0__h__cLineReader(l_lineReader) DO
+                l_option := jm_next_0__h__cLineReader(l_lineReader)
+                HtmlSelect__u_addOption_1__hT(this, l_option)
+            END
+  END jtry_N71583;
+BEGIN
+        jtbrk_N71583 := FALSE; jtcont_N71583 := FALSE
+        PCALL(jres_N71583, jtry_N71583)
+        IF jres_N71583 # NIL THEN
+            jexc_N71583 := jr_excObj(jres_N71583)
+            IF jisa_Exception(jexc_N71583) THEN
+                l_e := jexc_N71583
+            HtmlSelect__u_addOption_1__hT(this, jr_str("Error"))
+            ELSE
+                RAISE(jres_N71583)
+            END
+        END
+END m_addOptions_1__pT_rV;
+PROCEDURE (this: HtmlSelect) m_setSelected_1__pT_rV*(l_selected: Object);
+BEGIN
+        this.f_selected := l_selected
+END m_setSelected_1__pT_rV;
+PROCEDURE (this: HtmlSelect) m_isMultiple_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN this.f_isMultipleSelect
+    RETURN FALSE
+END m_isMultiple_0__p_rZ;
+PROCEDURE (this: HtmlSelect) m_setMultiple_1__pZ_rV*(l_value: BOOLEAN);
+BEGIN
+        this.f_isMultipleSelect := l_value
+END m_setMultiple_1__pZ_rV;
+PROCEDURE (this: HtmlSelect) m_getOptions_0__p_rT*(): Object;
+  VAR
+    l_stringUtil: Object
+    l_result: Object
+    l_optionsArray: JObjArray
+    l_optionsSize: INT32
+    l_value: Object
+    l_i: INT32
+BEGIN
+        l_stringUtil := StringUtil__s_getInstance_0__h()
+        l_result := jgetf_EMPTY_STRING__cStringUtil(l_stringUtil)
+        l_optionsArray := jm_toArray_0__h__cBasicArrayList(this.f_options)
+        l_optionsSize := jr_alen(l_optionsArray)
+        l_i := 0
+        WHILE (l_i < l_optionsSize) DO
+            l_value := jcast_String(l_optionsArray.a[l_i])
+            IF ((l_value # NIL) & (jm_compareTo_1__hT__cString(l_value, jgetf_EMPTY_STRING__cStringUtil(l_stringUtil)) # 0)) THEN
+                l_result := jr_concat(l_result, this.f_STARTOPTION)
+                l_result := jr_concat(l_result, this.f_END)
+                l_result := jr_concat(l_result, l_value)
+                l_result := jr_concat(l_result, this.f_ENDOPTION)
+            END
+            l_i := l_i + 1
+        END
+        RETURN l_result
+    RETURN NIL
+END m_getOptions_0__p_rT;
+PROCEDURE (this: HtmlSelect) m_toString_0__p_rT*(): Object;
+  VAR
+    l_stringUtil: Object
+    l_result: Object
+    l_attributeKeys: JObjArray
+    l_attributeSize: INT32
+    l_key: Object
+    l_value: Object
+    l_i: INT32
+BEGIN
+        l_stringUtil := StringUtil__s_getInstance_0__h()
+        l_result := jgetf_EMPTY_STRING__cStringUtil(l_stringUtil)
+        l_attributeKeys := jm_toArray_0__h__cSet(jm_keySet_0__h__cHashMap(this.f_otherAttributes))
+        l_attributeSize := jr_alen(l_attributeKeys)
+        l_result := this.f_before
+        l_result := jr_concat(l_result, this.f_STARTSELECT)
+        l_result := jr_concat(l_result, this.f_NAME)
+        l_result := jr_concat(l_result, this.f_name)
+        l_result := jr_concat(l_result, jr_strx('\" '))
+        l_result := jr_concat(l_result, this.f_SIZE)
+        l_result := jr_concat(l_result, this.f_size)
+        l_result := jr_concat(l_result, jr_strx('\" '))
+        l_i := 0
+        WHILE (l_i < l_attributeSize) DO
+            l_key := jcast_String(l_attributeKeys.a[l_i])
+            l_value := jcast_String(jm_get_1__hT__cHashMap(HtmlSelect__uget_otherAttributes(this), l_key))
+            IF ((l_value # NIL) & (jm_compareTo_1__hT__cString(l_value, jgetf_EMPTY_STRING__cStringUtil(l_stringUtil)) # 0)) THEN
+                l_result := jr_concat(l_result, l_key)
+                l_result := jr_concat(l_result, jr_strx('=\"'))
+                l_result := jr_concat(l_result, l_value)
+                l_result := jr_concat(l_result, jr_strx('\" '))
+            END
+            l_i := l_i + 1
+        END
+        IF HtmlSelect__u_isMultiple_0__h(this) THEN
+            l_result := jr_concat(l_result, jr_concat(jr_concat(jr_str(" "), this.f_multiple), jr_str(" ")))
+        END
+        l_result := jr_concat(l_result, this.f_END)
+        l_result := jr_concat(l_result, jr_strO(HtmlSelect__u_getOptions_0__h(this)))
+        l_result := jr_concat(l_result, this.f_ENDSELECT)
+        l_result := jr_concat(l_result, this.f_after)
+        RETURN l_result
+    RETURN NIL
+END m_toString_0__p_rT;
 

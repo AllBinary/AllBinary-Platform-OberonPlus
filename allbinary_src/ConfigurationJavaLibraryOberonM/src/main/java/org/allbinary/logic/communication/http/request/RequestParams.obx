@@ -1,177 +1,168 @@
-{
- 
-  AllBinary Open License Version 1 
-  Copyright (c) 2011 AllBinary 
-   
-  By agreeing to this license you and any business entity you represent are 
-  legally bound to the AllBinary Open License Version 1 legal agreement. 
-   
-  You may obtain the AllBinary Open License Version 1 legal agreement from 
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository. 
-   
-  Created By: Travis Berthelot 
-    
-}
-// Generated Code Do Not Modify
-// package org.allbinary.logic.communication.http.request
-unit RequestParams;
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.logic.communication.http.request*)
 
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, CommonStrings, Document, Node;
-
-type
-  {AB:TYPES}
-  // Note: if request is destroyed or messed up this will not work. Use fileRequestParams
-  TRequestParams = class(TObject)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    map: IMap;
-    KEY: string;
-    VALUE: string;
-    procedure InitFields;
-        constructor Create; overload;
-        constructor Create(request: THttpServletRequest); overload;
-        constructor Create(pageContext_: TPageContext); overload;
-        procedure setMap(map: IMap); virtual;
-        function getMap: IMap; virtual;
-        function toXmlNode(document_: TDocument): TNode; virtual;
-        function toHashMap: TJavaHashMap<TObject, TObject>; virtual;
-  end;
-
-implementation
-uses
-  RequestData, ModDomHelper, StdUtil, StringMaker;
-
-
-{AB:CODE}
-
-procedure TRequestParams.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  
-  Self.KEY := 'Key: ';
-  Self.VALUE := ' Value: ';
-end;
-    
-
-constructor TRequestParams.Create;
-begin
-    inherited Create;
-    InitFields;
-        Self.logUtil.putF('New RequestParams Size: 0', TJava.Box(Self), Self.commonStrings.CONSTRUCTOR_);
-end;
-    
-
-constructor TRequestParams.Create(request: THttpServletRequest);
-begin
-    inherited Create;
-    InitFields;
-        Self.map := request.getParameterMap();
-        Self.logUtil.putF('RequestParams Size: ' + IntToStr(Self.getMap().keySet().size()), TJava.Box(Self), Self.commonStrings.CONSTRUCTOR_);
-end;
-    
-
-constructor TRequestParams.Create(pageContext_: TPageContext);
-begin
-    inherited Create;
-    InitFields;
-        Self.map := pageContext_.getRequest().getParameterMap();
-        Self.logUtil.putF('Request Params Size: ' + IntToStr(Self.getMap().keySet().size()), TJava.Box(Self), Self.commonStrings.CONSTRUCTOR_);
-end;
-    
-
-procedure TRequestParams.setMap(map: IMap);
-begin
-        Self.map := map;
-end;
-    
-
-function TRequestParams.getMap: IMap;
-begin
-        Exit(Self.map);
-end;
-    
-
-function TRequestParams.toXmlNode(document_: TDocument): TNode;
-var
-  node_: TNode;
-  stringBuffer: TStringMaker;
-  keys: ISet;
-  keyArray: TArray<TObject>;
-  size: Integer;
-  key: string;
-  values: TArray<string>;
-  i: Integer;
-begin
-        try
-            node_ := document_.createElement(TRequestData.REQUEST);
-            stringBuffer := TStringMaker.Create();
-            keys := Self.map.keySet();
-            keyArray := keys.toArray();
-            size := System.Length(keyArray);
-            for i := 0 to size - 1 do begin
-                key := TJava.UnboxString(TJava.ToObject(keyArray[i]));
-                values := TJava.UnboxArray<string>(TJava.ToObject(Self.map.get(TJava.Box(key))));
-                stringBuffer.delete_(0, stringBuffer.length());
-                stringBuffer.append(Self.KEY);
-                stringBuffer.append(key);
-                stringBuffer.append(Self.VALUE);
-                stringBuffer.append(values[0]);
-                Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'toXmlNode(document)');
-                node_.appendChild(TModDomHelper.createNameValueNodes(document_, TRequestData.PARAMETER, TJava.NewString(key), TJava.NewString(values[0])));
-            end;
-            Exit(node_);
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'toXmlNode(document)', TJava.Box(e));
-            Exit(nil);
-            end;
-        end;
-end;
-    
-
-// throws Exception
-function TRequestParams.toHashMap: TJavaHashMap<TObject, TObject>;
-var
-  hashMap_: TJavaHashMap<TObject, TObject>;
-  keys: ISet;
-  keyArray: TArray<TObject>;
-  size: Integer;
-  stringBuffer: TStringMaker;
-  key: string;
-  values: TArray<string>;
-  i: Integer;
-begin
-        hashMap_ := TStdUtil.getInstance().createHashMap();
-        keys := Self.map.keySet();
-        keyArray := keys.toArray();
-        size := System.Length(keyArray);
-        stringBuffer := TStringMaker.Create();
-        for i := 0 to size - 1 do begin
-            key := TJava.UnboxString(TJava.ToObject(keyArray[i]));
-            values := TJava.UnboxArray<string>(TJava.ToObject(Self.map.get(TJava.Box(key))));
-            hashMap_.put(TJava.Box(TJava.NewString(key)), TJava.Box(TJava.NewString(values[0])));
-        end;
-        stringBuffer.delete_(0, stringBuffer.length());
-        stringBuffer.append('RequestParams: ');
-        stringBuffer.append(TJava.ToString(TJava.ToObject(Self.map)));
-        stringBuffer.append(''#10'toHashMap: ');
-        stringBuffer.append(hashMap_.toString());
-        Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'toHashMap()');
-        Exit(hashMap_);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass RequestParams extends Object*)
+TYPE
+  RequestParams* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+    f_map*: Object
+    f_KEY*: Object
+    f_VALUE*: Object
+  END
+VAR
+  RequestParams__sinit: BOOLEAN
+PROCEDURE RequestParams__clinit*();
+BEGIN
+    IF RequestParams__sinit THEN RETURN END
+    RequestParams__sinit := TRUE
+    Object__clinit()
+END RequestParams__clinit;
+PROCEDURE RequestParams__initFields*(this: RequestParams);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+    this.f_KEY := jr_str("Key: ")
+    this.f_VALUE := jr_str(" Value: ")
+END RequestParams__initFields;
+PROCEDURE RequestParams__init_0__p*(this: RequestParams);
+BEGIN
+    Object__init_0__h(this)
+    RequestParams__initFields(this)
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("New RequestParams Size: 0"), this, jgetf_CONSTRUCTOR__cCommonStrings(this.f_commonStrings))
+END RequestParams__init_0__p;
+PROCEDURE RequestParams__new_0__p*(): Object;
+  VAR this: RequestParams
+BEGIN
+    RequestParams__clinit()
+    NEW(this)
+    RequestParams__init_0__p(this)
+    RETURN this
+END RequestParams__new_0__p;
+PROCEDURE RequestParams__init_1__pO*(this: RequestParams; l_request: Object);
+BEGIN
+    Object__init_0__h(this)
+    RequestParams__initFields(this)
+        this.f_map := jm_getParameterMap_0__h__cHttpServletRequest(l_request)
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("RequestParams Size: "), jr_strI(jm_size_0__h__cSet(jm_keySet_0__h__cMap(RequestParams__u_getMap_0__h(this))))), this, jgetf_CONSTRUCTOR__cCommonStrings(this.f_commonStrings))
+END RequestParams__init_1__pO;
+PROCEDURE RequestParams__new_1__pO*(l_request: Object): Object;
+  VAR this: RequestParams
+BEGIN
+    RequestParams__clinit()
+    NEW(this)
+    RequestParams__init_1__pO(this, l_request)
+    RETURN this
+END RequestParams__new_1__pO;
+PROCEDURE RequestParams__init_1__pO*(this: RequestParams; l_pageContext: Object);
+BEGIN
+    Object__init_0__h(this)
+    RequestParams__initFields(this)
+        this.f_map := jm_getParameterMap_0__h(jm_getRequest_0__h__cPageContext(l_pageContext))
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Request Params Size: "), jr_strI(jm_size_0__h__cSet(jm_keySet_0__h__cMap(RequestParams__u_getMap_0__h(this))))), this, jgetf_CONSTRUCTOR__cCommonStrings(this.f_commonStrings))
+END RequestParams__init_1__pO;
+PROCEDURE RequestParams__new_1__pO*(l_pageContext: Object): Object;
+  VAR this: RequestParams
+BEGIN
+    RequestParams__clinit()
+    NEW(this)
+    RequestParams__init_1__pO(this, l_pageContext)
+    RETURN this
+END RequestParams__new_1__pO;
+PROCEDURE (this: RequestParams) m_setMap_1__pO_rV*(l_map: Object);
+BEGIN
+        this.f_map := l_map
+END m_setMap_1__pO_rV;
+PROCEDURE (this: RequestParams) m_getMap_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_map
+    RETURN NIL
+END m_getMap_0__p_rO;
+PROCEDURE (this: RequestParams) m_toXmlNode_1__pO_rO*(l_document: Object): Object;
+  VAR
+    l_node: Object
+    l_stringBuffer: Object
+    l_keys: Object
+    l_keyArray: JObjArray
+    l_size: INT32
+    l_key: Object
+    l_values: JObjArray
+    l_i: INT32
+    l_e: Object
+    jres_N71783: JAny
+    jexc_N71783: Object
+    jtbrk_N71783: BOOLEAN
+    jtcont_N71783: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N71783();
+  BEGIN
+            l_node := jm_createElement_1__hT__cDocument(l_document, RequestData__sget_REQUEST())
+            l_stringBuffer := StringMaker__new_0__h()
+            l_keys := jm_keySet_0__h__cMap(this.f_map)
+            l_keyArray := jm_toArray_0__h__cSet(l_keys)
+            l_size := jr_alen(l_keyArray)
+            l_i := 0
+            WHILE (l_i < l_size) DO
+                l_key := jcast_String(l_keyArray.a[l_i])
+                l_values := jr_toObjArray(jm_get_1__hT__cMap(this.f_map, l_key))
+                jm_delete_2__hII__cStringMaker(l_stringBuffer, 0, jm_length_0__h__cStringMaker(l_stringBuffer))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_KEY)
+                jm_append_1__hT__cStringMaker(l_stringBuffer, l_key)
+                jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_VALUE)
+                jm_append_1__hT__cStringMaker(l_stringBuffer, l_values.a[0])
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jr_str("toXmlNode(document)"))
+                jm_appendChild_1__hO__cNode(l_node, ModDomHelper__s_createNameValueNodes_4__hOTOO(l_document, RequestData__sget_PARAMETER(), String__new_1__hT(l_key), String__new_1__hT(l_values.a[0])))
+                l_i := l_i + 1
+            END
+            jretv := l_node; jret := TRUE; RETURN
+  END jtry_N71783;
+BEGIN
+        jtbrk_N71783 := FALSE; jtcont_N71783 := FALSE
+        PCALL(jres_N71783, jtry_N71783)
+        IF jres_N71783 # NIL THEN
+            jexc_N71783 := jr_excObj(jres_N71783)
+            IF jisa_Exception(jexc_N71783) THEN
+                l_e := jexc_N71783
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("toXmlNode(document)"), l_e)
+            RETURN NIL
+            ELSE
+                RAISE(jres_N71783)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_toXmlNode_1__pO_rO;
+PROCEDURE (this: RequestParams) m_toHashMap_0__p_rO*(): Object;
+  VAR
+    l_hashMap: Object
+    l_keys: Object
+    l_keyArray: JObjArray
+    l_size: INT32
+    l_stringBuffer: Object
+    l_key: Object
+    l_values: JObjArray
+    l_i: INT32
+BEGIN
+        l_hashMap := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+        l_keys := jm_keySet_0__h__cMap(this.f_map)
+        l_keyArray := jm_toArray_0__h__cSet(l_keys)
+        l_size := jr_alen(l_keyArray)
+        l_stringBuffer := StringMaker__new_0__h()
+        l_i := 0
+        WHILE (l_i < l_size) DO
+            l_key := jcast_String(l_keyArray.a[l_i])
+            l_values := jr_toObjArray(jm_get_1__hT__cMap(this.f_map, l_key))
+            jm_put_2__hOO__cHashMap(l_hashMap, String__new_1__hT(l_key), String__new_1__hT(l_values.a[0]))
+            l_i := l_i + 1
+        END
+        jm_delete_2__hII__cStringMaker(l_stringBuffer, 0, jm_length_0__h__cStringMaker(l_stringBuffer))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("RequestParams: "))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cMap(this.f_map))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_strx("\ntoHashMap: "))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cHashMap(l_hashMap))
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jr_str("toHashMap()"))
+        RETURN l_hashMap
+    RETURN NIL
+END m_toHashMap_0__p_rO;
 

@@ -1,290 +1,337 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.data.tree.category*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.data.tree.category
-unit CategoryLoader;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, CategoryFactoryInterface, CategoryInterface, LogUtil, Document, NodeList, CategoryModifierTree, CategoryLoaderInterface;
-
-type
-  {AB:TYPES}
-  TCategoryLoader = class(TCategoryModifierTree, ICategoryLoaderInterface)
-  public
-    logUtil: TLogUtil;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(categoryFactoryInterface_: ICategoryFactoryInterface);
-        function getDoc(categoryInterface_: ICategoryInterface): TDocument; virtual;
-        function get(categoryInterface_: ICategoryInterface): ICategoryInterface; overload; virtual;
-        function get(document_: TDocument): ICategoryInterface; overload; virtual;
-        function getAll(categoryInterface_: ICategoryInterface): ICategoryInterface; overload; virtual;
-        function getAll(document_: TDocument): ICategoryInterface; overload;
-        function getAll(parentCategoryInterface: ICategoryInterface; categoryNodeList: TNodeList): ICategoryInterface; overload;
-        function addProperties(loadedCategoryInterface: ICategoryInterface; categoryNodeList: TNodeList): ICategoryInterface;
-  end;
-
-implementation
-uses
-  CategoryData, CategoryProperties, CategoryPropertiesInterface, DomSearchHelper, DomDocumentHelper, CryptFileReader, AbFile, AbPath, Node;
-
-
-{AB:CODE}
-
-procedure TCategoryLoader.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-end;
-
-function TCategoryLoader.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TCategoryLoader.Create(categoryFactoryInterface_: ICategoryFactoryInterface);
-begin
-        inherited Create(categoryFactoryInterface_);
-        InitFields;
-        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().CATEGORY) then begin
-            Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), 'CategoryLoader(CategoryFactoryInterface categoryFactoryInterface)');
-        end;
-end;
-    
-
-function TCategoryLoader.getDoc(categoryInterface_: ICategoryInterface): TDocument;
-var
-  rootAbFile: TAbFile;
-  fileAbPath: TAbPath;
-  cryptFileReader_: TCryptFileReader;
-  document_: TDocument;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        try
-            if not TJava.IsNull(categoryInterface_.getProperties().getPath(categoryInterface_.getHierarchy())) then begin
-                if (categoryInterface_.getHierarchy().getLevel()) = (1) then begin
-                    rootAbFile := TAbFile.createAbFileFromAbPath(categoryInterface_.getRootFilePath());
-                    if not (rootAbFile.isDirectory()) then begin
-                        rootAbFile.mkdirs();
-                        if not (rootAbFile.isDirectory()) then begin
-                            raise SysUtils.Exception.Create('Could Not Create Directory');
-                        end;
-                        Self.save(categoryInterface_);
-                    end;
-                end;
-                fileAbPath := categoryInterface_.getFilePath();
-                cryptFileReader_ := TCryptFileReader.Create(TCategoryData.getInstance().UNCRYPTED_EXTENSION, TCategoryData.getInstance().ENCRYPTED_EXTENSION);
-                document_ := TDomDocumentHelper.create_(cryptFileReader_.get(fileAbPath));
-                Exit(document_);
-            end else begin
-                raise SysUtils.Exception.Create('Null Category');
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                try
-                    categoryInterface_.log();
-                except
-                    on e2: SysUtils.Exception do begin
-                    Self.logUtil.put('Could Not Log Category', TJava.Box(Self), 'getDoc', TJava.Box(e));
-                    end;
-                end;
-                Self.logUtil.put(Self.commonStrings.FAILURE, TJava.Box(Self), 'getDoc', TJava.Box(e));
-            end;
-            Exit(nil);
-            end;
-        end;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-function TCategoryLoader.get(categoryInterface_: ICategoryInterface): ICategoryInterface;
-var
-  document_: TDocument;
-  categoryNode: TNode;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        try
-            document_ := Self.getDoc(categoryInterface_);
-            categoryNode := TDomSearchHelper.getNode(TCategoryData.getInstance().NAME, document_.getChildNodes());
-            Exit(Self.addProperties(categoryInterface_, categoryNode.getChildNodes()));
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.put(Self.commonStrings.FAILURE, TJava.Box(Self), Self.commonStrings.GET, TJava.Box(e));
-            end;
-            Exit(nil);
-            end;
-        end;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-function TCategoryLoader.get(document_: TDocument): ICategoryInterface;
-var
-  categoryNode: TNode;
-  loadedCategoryInterface: ICategoryInterface;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        try
-            categoryNode := TDomSearchHelper.getNode(TCategoryData.getInstance().NAME, document_.getChildNodes());
-            loadedCategoryInterface := Self.categoryFactoryInterface.getRootInstanceFromNode(categoryNode);
-            Exit(Self.addProperties(loadedCategoryInterface, categoryNode.getChildNodes()));
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.put(Self.commonStrings.FAILURE, TJava.Box(Self), Self.commonStrings.GET, TJava.Box(e));
-            end;
-            Exit(nil);
-            end;
-        end;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-function TCategoryLoader.getAll(categoryInterface_: ICategoryInterface): ICategoryInterface;
-var
-  document_: TDocument;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        try
-            document_ := Self.getDoc(categoryInterface_);
-            Exit(Self.getAll(document_));
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.put(Self.commonStrings.FAILURE, TJava.Box(Self), Self.commonStrings.GET, TJava.Box(e));
-            end;
-            Exit(nil);
-            end;
-        end;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-function TCategoryLoader.getAll(document_: TDocument): ICategoryInterface;
-var
-  categoryNode: TNode;
-  loadedCategoryInterface: ICategoryInterface;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        try
-            categoryNode := TDomSearchHelper.getNode(TCategoryData.getInstance().NAME, document_.getChildNodes());
-            loadedCategoryInterface := Self.categoryFactoryInterface.getRootInstanceFromNode(categoryNode);
-            Exit(Self.addProperties(loadedCategoryInterface, categoryNode.getChildNodes()));
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.put(Self.commonStrings.FAILURE, TJava.Box(Self), Self.commonStrings.GET, TJava.Box(e));
-            end;
-            Exit(nil);
-            end;
-        end;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-function TCategoryLoader.getAll(parentCategoryInterface: ICategoryInterface; categoryNodeList: TNodeList): ICategoryInterface;
-var
-  categoryNode: TNode;
-  categoryInterface_: ICategoryInterface;
-  index: Integer;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        try
-            if (categoryNodeList) <> (nil) then begin
-                for index := 0 to categoryNodeList.getLength() - 1 do begin
-                    categoryNode := categoryNodeList.item(index);
-                    if ((categoryNode) <> (nil)) and ((categoryNode.getNodeName().compareTo(TCategoryData.getInstance().NAME)) = (0)) then begin
-                        categoryInterface_ := (TJava.ToObject(Self.categoryFactoryInterface.getInstance(parentCategoryInterface.getHierarchy().getRoot(), parentCategoryInterface, categoryNode)) as ICategoryInterface);
-                        parentCategoryInterface.addChild(categoryInterface_);
-                    end;
-                end;
-            end;
-            Exit(parentCategoryInterface);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.put(Self.commonStrings.FAILURE, TJava.Box(Self), Self.commonStrings.GET, TJava.Box(e));
-            end;
-            Exit(nil);
-            end;
-        end;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-function TCategoryLoader.addProperties(loadedCategoryInterface: ICategoryInterface; categoryNodeList: TNodeList): ICategoryInterface;
-var
-  categoryNode: TNode;
-  categoryPropertiesInterface_: ICategoryPropertiesInterface;
-  index: Integer;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        try
-            if (categoryNodeList) <> (nil) then begin
-                for index := 0 to categoryNodeList.getLength() - 1 do begin
-                    categoryNode := categoryNodeList.item(index);
-                    if ((categoryNode) <> (nil)) and ((categoryNode.getNodeName().compareTo(TCategoryData.getInstance().NAME)) = (0)) then begin
-                        categoryPropertiesInterface_ := (TJava.ToObject(TCategoryProperties.Create(categoryNode)) as ICategoryPropertiesInterface);
-                        loadedCategoryInterface.addChildProperty(categoryPropertiesInterface_);
-                    end;
-                end;
-            end;
-            Exit(loadedCategoryInterface);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.put(Self.commonStrings.FAILURE, TJava.Box(Self), Self.commonStrings.GET, TJava.Box(e));
-            end;
-            Exit(nil);
-            end;
-        end;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass CategoryLoader extends CategoryModifierTree implements CategoryLoaderInterface*)
+TYPE
+  CategoryLoader* = POINTER TO RECORD (CategoryModifierTree)
+    f_logUtil*: Object
+  END
+VAR
+  CategoryLoader__sinit: BOOLEAN
+PROCEDURE CategoryLoader__clinit*();
+BEGIN
+    IF CategoryLoader__sinit THEN RETURN END
+    CategoryLoader__sinit := TRUE
+    CategoryModifierTree__clinit()
+END CategoryLoader__clinit;
+PROCEDURE CategoryLoader__initFields*(this: CategoryLoader);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+END CategoryLoader__initFields;
+PROCEDURE CategoryLoader__init_1__pO*(this: CategoryLoader; l_categoryFactoryInterface: Object);
+BEGIN
+        CategoryModifierTree__init_1__hO(this, l_categoryFactoryInterface)
+        CategoryLoader__initFields(this)
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_CATEGORY__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jr_str("CategoryLoader(CategoryFactoryInterface categoryFactoryInterface)"))
+        END
+END CategoryLoader__init_1__pO;
+PROCEDURE CategoryLoader__new_1__pO*(l_categoryFactoryInterface: Object): Object;
+  VAR this: CategoryLoader
+BEGIN
+    CategoryLoader__clinit()
+    NEW(this)
+    CategoryLoader__init_1__pO(this, l_categoryFactoryInterface)
+    RETURN this
+END CategoryLoader__new_1__pO;
+PROCEDURE (this: CategoryLoader) m_getDoc_1__pO_rO*(l_categoryInterface: Object): Object;
+  VAR
+    l_rootAbFile: Object
+    l_fileAbPath: Object
+    l_cryptFileReader: Object
+    l_document: Object
+    l_e2: Object
+    l_e: Object
+    jres_N73832: JAny
+    jexc_N73832: Object
+    jtbrk_N73832: BOOLEAN
+    jtcont_N73832: BOOLEAN
+    jres_N74464: JAny
+    jexc_N74464: Object
+    jtbrk_N74464: BOOLEAN
+    jtcont_N74464: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N73832();
+  BEGIN
+            IF (jm_getPath_1__hO__cCategoryPropertiesInterface(jm_getProperties_0__h__cCategoryInterface(l_categoryInterface), jm_getHierarchy_0__h__cCategoryInterface(l_categoryInterface)) # NIL) THEN
+                IF (jm_getLevel_0__h__cCategoryHierarchyInterface(jm_getHierarchy_0__h__cCategoryInterface(l_categoryInterface)) = 1) THEN
+                    l_rootAbFile := AbFile__s_createAbFileFromAbPath_1__hO(jm_getRootFilePath_0__h__cCategoryInterface(l_categoryInterface))
+                    IF (~jm_isDirectory_0__h__cAbFile(l_rootAbFile)) THEN
+                        jm_mkdirs_0__h__cAbFile(l_rootAbFile)
+                        IF (~jm_isDirectory_0__h__cAbFile(l_rootAbFile)) THEN
+                            jr_throw(Exception__new_1__hT(jr_str("Could Not Create Directory")))
+                        END
+                        CategoryLoader__u_save_1__hO(this, l_categoryInterface)
+                    END
+                END
+                l_fileAbPath := jm_getFilePath_0__h__cCategoryInterface(l_categoryInterface)
+                l_cryptFileReader := CryptFileReader__new_2__hTT(jgetf_UNCRYPTED_EXTENSION__cCategoryData(CategoryData__s_getInstance_0__h()), jgetf_ENCRYPTED_EXTENSION__cCategoryData(CategoryData__s_getInstance_0__h()))
+                l_document := DomDocumentHelper__s_create_1__hT(jm_get_1__hO__cCryptFileReader(l_cryptFileReader, l_fileAbPath))
+                jretv := l_document; jret := TRUE; RETURN
+            ELSE
+                jr_throw(Exception__new_1__hT(jr_str("Null Category")))
+            END
+  END jtry_N73832;
+  PROCEDURE jtry_N74464();
+  BEGIN
+                    jm_log_0__h__cCategoryInterface(l_categoryInterface)
+  END jtry_N74464;
+BEGIN
+        jtbrk_N73832 := FALSE; jtcont_N73832 := FALSE
+        PCALL(jres_N73832, jtry_N73832)
+        IF jres_N73832 # NIL THEN
+            jexc_N73832 := jr_excObj(jres_N73832)
+            IF jisa_Exception(jexc_N73832) THEN
+                l_e := jexc_N73832
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jtbrk_N74464 := FALSE; jtcont_N74464 := FALSE
+                PCALL(jres_N74464, jtry_N74464)
+                IF jres_N74464 # NIL THEN
+                    jexc_N74464 := jr_excObj(jres_N74464)
+            IF jisa_Exception(jexc_N74464) THEN
+                        l_e2 := jexc_N74464
+                    jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_str("Could Not Log Category"), this, jr_str("getDoc"), l_e)
+            ELSE
+                        RAISE(jres_N74464)
+                    END
+                END
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_FAILURE__cCommonStrings(this.f_commonStrings), this, jr_str("getDoc"), l_e)
+            END
+            RETURN NIL
+            ELSE
+                RAISE(jres_N73832)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_getDoc_1__pO_rO;
+PROCEDURE (this: CategoryLoader) m_get_1__pO_rO*(l_categoryInterface: Object): Object;
+  VAR
+    l_document: Object
+    l_categoryNode: Object
+    l_e: Object
+    jres_N74721: JAny
+    jexc_N74721: Object
+    jtbrk_N74721: BOOLEAN
+    jtcont_N74721: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N74721();
+  BEGIN
+            l_document := CategoryLoader__u_getDoc_1__hO(this, l_categoryInterface)
+            l_categoryNode := DomSearchHelper__s_getNode_2__hTU(jgetf_NAME__cCategoryData(CategoryData__s_getInstance_0__h()), jm_getChildNodes_0__h__cDocument(l_document))
+            jretv := CategoryLoader__u_addProperties_2__hOU(this, l_categoryInterface, jm_getChildNodes_0__h__cNode(l_categoryNode)); jret := TRUE; RETURN
+  END jtry_N74721;
+BEGIN
+        jtbrk_N74721 := FALSE; jtcont_N74721 := FALSE
+        PCALL(jres_N74721, jtry_N74721)
+        IF jres_N74721 # NIL THEN
+            jexc_N74721 := jr_excObj(jres_N74721)
+            IF jisa_Exception(jexc_N74721) THEN
+                l_e := jexc_N74721
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_FAILURE__cCommonStrings(this.f_commonStrings), this, jgetf_GET__cCommonStrings(this.f_commonStrings), l_e)
+            END
+            RETURN NIL
+            ELSE
+                RAISE(jres_N74721)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_get_1__pO_rO;
+PROCEDURE (this: CategoryLoader) m_get_1__pO_rO*(l_document: Object): Object;
+  VAR
+    l_categoryNode: Object
+    l_loadedCategoryInterface: Object
+    l_e: Object
+    jres_N75142: JAny
+    jexc_N75142: Object
+    jtbrk_N75142: BOOLEAN
+    jtcont_N75142: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N75142();
+  BEGIN
+            l_categoryNode := DomSearchHelper__s_getNode_2__hTU(jgetf_NAME__cCategoryData(CategoryData__s_getInstance_0__h()), jm_getChildNodes_0__h__cDocument(l_document))
+            l_loadedCategoryInterface := jm_getRootInstanceFromNode_1__hO__cCategoryFactoryInterface(this.f_categoryFactoryInterface, l_categoryNode)
+            jretv := CategoryLoader__u_addProperties_2__hOU(this, l_loadedCategoryInterface, jm_getChildNodes_0__h__cNode(l_categoryNode)); jret := TRUE; RETURN
+  END jtry_N75142;
+BEGIN
+        jtbrk_N75142 := FALSE; jtcont_N75142 := FALSE
+        PCALL(jres_N75142, jtry_N75142)
+        IF jres_N75142 # NIL THEN
+            jexc_N75142 := jr_excObj(jres_N75142)
+            IF jisa_Exception(jexc_N75142) THEN
+                l_e := jexc_N75142
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_FAILURE__cCommonStrings(this.f_commonStrings), this, jgetf_GET__cCommonStrings(this.f_commonStrings), l_e)
+            END
+            RETURN NIL
+            ELSE
+                RAISE(jres_N75142)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_get_1__pO_rO;
+PROCEDURE (this: CategoryLoader) m_getAll_1__pO_rO*(l_categoryInterface: Object): Object;
+  VAR
+    l_document: Object
+    l_e: Object
+    jres_N75571: JAny
+    jexc_N75571: Object
+    jtbrk_N75571: BOOLEAN
+    jtcont_N75571: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N75571();
+  BEGIN
+            l_document := CategoryLoader__u_getDoc_1__hO(this, l_categoryInterface)
+            jretv := CategoryLoader__u_getAll_1__hO(this, l_document); jret := TRUE; RETURN
+  END jtry_N75571;
+BEGIN
+        jtbrk_N75571 := FALSE; jtcont_N75571 := FALSE
+        PCALL(jres_N75571, jtry_N75571)
+        IF jres_N75571 # NIL THEN
+            jexc_N75571 := jr_excObj(jres_N75571)
+            IF jisa_Exception(jexc_N75571) THEN
+                l_e := jexc_N75571
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_FAILURE__cCommonStrings(this.f_commonStrings), this, jgetf_GET__cCommonStrings(this.f_commonStrings), l_e)
+            END
+            RETURN NIL
+            ELSE
+                RAISE(jres_N75571)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_getAll_1__pO_rO;
+PROCEDURE (this: CategoryLoader) m_getAll_1__pO_rO*(l_document: Object): Object;
+  VAR
+    l_categoryNode: Object
+    l_loadedCategoryInterface: Object
+    l_e: Object
+    jres_N75890: JAny
+    jexc_N75890: Object
+    jtbrk_N75890: BOOLEAN
+    jtcont_N75890: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N75890();
+  BEGIN
+            l_categoryNode := DomSearchHelper__s_getNode_2__hTU(jgetf_NAME__cCategoryData(CategoryData__s_getInstance_0__h()), jm_getChildNodes_0__h__cDocument(l_document))
+            l_loadedCategoryInterface := jm_getRootInstanceFromNode_1__hO__cCategoryFactoryInterface(this.f_categoryFactoryInterface, l_categoryNode)
+            jretv := CategoryLoader__u_addProperties_2__hOU(this, l_loadedCategoryInterface, jm_getChildNodes_0__h__cNode(l_categoryNode)); jret := TRUE; RETURN
+  END jtry_N75890;
+BEGIN
+        jtbrk_N75890 := FALSE; jtcont_N75890 := FALSE
+        PCALL(jres_N75890, jtry_N75890)
+        IF jres_N75890 # NIL THEN
+            jexc_N75890 := jr_excObj(jres_N75890)
+            IF jisa_Exception(jexc_N75890) THEN
+                l_e := jexc_N75890
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_FAILURE__cCommonStrings(this.f_commonStrings), this, jgetf_GET__cCommonStrings(this.f_commonStrings), l_e)
+            END
+            RETURN NIL
+            ELSE
+                RAISE(jres_N75890)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_getAll_1__pO_rO;
+PROCEDURE (this: CategoryLoader) m_getAll_2__pOO_rO*(l_parentCategoryInterface: Object; l_categoryNodeList: Object): Object;
+  VAR
+    l_categoryNode: Object
+    l_categoryInterface: Object
+    l_index: INT32
+    l_e: Object
+    jres_N76319: JAny
+    jexc_N76319: Object
+    jtbrk_N76319: BOOLEAN
+    jtcont_N76319: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N76319();
+  BEGIN
+            IF (l_categoryNodeList # NIL) THEN
+                l_index := 0
+                WHILE (l_index < jm_getLength_0__h__cNodeList(l_categoryNodeList)) DO
+                    l_categoryNode := jm_item_1__hI__cNodeList(l_categoryNodeList, l_index)
+                    IF ((l_categoryNode # NIL) & (jm_compareTo_1__hT(jm_getNodeName_0__h__cNode(l_categoryNode), jgetf_NAME__cCategoryData(CategoryData__s_getInstance_0__h())) = 0)) THEN
+                        l_categoryInterface := jcast_CategoryInterface(jm_getInstance_3__hUOO__cCategoryFactoryInterface(this.f_categoryFactoryInterface, jm_getRoot_0__h__cCategoryHierarchyInterface(jm_getHierarchy_0__h__cCategoryInterface(l_parentCategoryInterface)), l_parentCategoryInterface, l_categoryNode))
+                        jm_addChild_1__hO__cCategoryInterface(l_parentCategoryInterface, l_categoryInterface)
+                    END
+                    l_index := l_index + 1
+                END
+            END
+            jretv := l_parentCategoryInterface; jret := TRUE; RETURN
+  END jtry_N76319;
+BEGIN
+        jtbrk_N76319 := FALSE; jtcont_N76319 := FALSE
+        PCALL(jres_N76319, jtry_N76319)
+        IF jres_N76319 # NIL THEN
+            jexc_N76319 := jr_excObj(jres_N76319)
+            IF jisa_Exception(jexc_N76319) THEN
+                l_e := jexc_N76319
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_FAILURE__cCommonStrings(this.f_commonStrings), this, jgetf_GET__cCommonStrings(this.f_commonStrings), l_e)
+            END
+            RETURN NIL
+            ELSE
+                RAISE(jres_N76319)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_getAll_2__pOO_rO;
+PROCEDURE (this: CategoryLoader) m_addProperties_2__pOO_rO*(l_loadedCategoryInterface: Object; l_categoryNodeList: Object): Object;
+  VAR
+    l_categoryNode: Object
+    l_categoryPropertiesInterface: Object
+    l_index: INT32
+    l_e: Object
+    jres_N76975: JAny
+    jexc_N76975: Object
+    jtbrk_N76975: BOOLEAN
+    jtcont_N76975: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N76975();
+  BEGIN
+            IF (l_categoryNodeList # NIL) THEN
+                l_index := 0
+                WHILE (l_index < jm_getLength_0__h__cNodeList(l_categoryNodeList)) DO
+                    l_categoryNode := jm_item_1__hI__cNodeList(l_categoryNodeList, l_index)
+                    IF ((l_categoryNode # NIL) & (jm_compareTo_1__hT(jm_getNodeName_0__h__cNode(l_categoryNode), jgetf_NAME__cCategoryData(CategoryData__s_getInstance_0__h())) = 0)) THEN
+                        l_categoryPropertiesInterface := jcast_CategoryPropertiesInterface(CategoryProperties__new_1__hO(l_categoryNode))
+                        jm_addChildProperty_1__hO__cCategoryInterface(l_loadedCategoryInterface, l_categoryPropertiesInterface)
+                    END
+                    l_index := l_index + 1
+                END
+            END
+            jretv := l_loadedCategoryInterface; jret := TRUE; RETURN
+  END jtry_N76975;
+BEGIN
+        jtbrk_N76975 := FALSE; jtcont_N76975 := FALSE
+        PCALL(jres_N76975, jtry_N76975)
+        IF jres_N76975 # NIL THEN
+            jexc_N76975 := jr_excObj(jres_N76975)
+            IF jisa_Exception(jexc_N76975) THEN
+                l_e := jexc_N76975
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_FAILURE__cCommonStrings(this.f_commonStrings), this, jgetf_GET__cCommonStrings(this.f_commonStrings), l_e)
+            END
+            RETURN NIL
+            ELSE
+                RAISE(jres_N76975)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_addProperties_2__pOO_rO;
 

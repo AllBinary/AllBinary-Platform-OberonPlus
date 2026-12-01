@@ -1,169 +1,147 @@
-{
- 
-  AllBinary Open License Version 1 
-  Copyright (c) 2022 AllBinary 
-   
-  By agreeing to this license you and any business entity you represent are 
-  legally bound to the AllBinary Open License Version 1 legal agreement. 
-   
-  You may obtain the AllBinary Open License Version 1 legal agreement from 
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository. 
-   
-  Created By: Travis Berthelot 
-    
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.behavior.topview.placement
-unit PropsTileMapPlacementVisitor;
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.behavior.topview.placement*)
 
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, MyRandomFactory, LogUtil, TiledMap, TileMapPlacementVisitor;
-
-type
-  {AB:TYPES}
-  TPropsTileMapPlacementVisitor = class(TTileMapPlacementVisitor)
-  public
-    logUtil: TLogUtil;
-    randomFactory: TMyRandomFactory;
-    procedure InitFields;
-    constructor Create;
-        procedure visit(lastMap: TTiledMap; mapData: TArray<TArray<Integer>>); override;
-        procedure visit2(mapArray: TArray<TArray<Integer>>; mapData: TArray<TArray<Integer>>; index: Integer; index2: Integer); virtual;
-  end;
-
-implementation
-uses
-  CommonStrings, TileLayer;
-
-
-{AB:CODE}
-
-procedure TPropsTileMapPlacementVisitor.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.randomFactory := TMyRandomFactory.getInstance();
-end;
-
-constructor TPropsTileMapPlacementVisitor.Create;
-begin
-  inherited Create;
-  InitFields;
-end;
-    
-
-procedure TPropsTileMapPlacementVisitor.visit(lastMap: TTiledMap; mapData: TArray<TArray<Integer>>);
-var
-  layerIndex: Integer;
-  tileLayer_: TTileLayer;
-  mapArray: TArray<TArray<Integer>>;
-  size: Integer;
-  size2: Integer;
-  randomInt: Integer;
-  index2: Integer;
-  index: Integer;
-begin
-        layerIndex := 0;
-        tileLayer_ := (TTileLayer(TJava.ToObject(lastMap.getLayer(layerIndex))));
-        mapArray := tileLayer_.getMapArray();
-        size := System.Length(mapData);
-        size2 := System.Length(mapData[0]);
-        for index := 0 to size - 1 do begin
-            for index2 := 0 to size2 - 1 do begin
-                if (mapArray[index][index2]) = (14) then begin
-                end else begin
-                    Self.visit2(mapArray, mapData, index, index2);
-                end;
-                if ((index) mod (7)) = (0) then begin
-                    if (mapArray[index][index2]) = (19) then begin
-                        randomInt := Self.randomFactory.getAbsoluteNextIntAllowZero(3);
-                        if (randomInt) = (0) then begin
-                            mapData[index][index2] := 1;
-                        end else if (randomInt) = (1) then begin
-                            mapData[index][index2] := 81;
-                        end else if (randomInt) = (2) then begin
-                            mapData[index][index2] := 97;
-                        end;
-                    end else if (mapArray[index][index2]) = (17) then begin
-                        randomInt := Self.randomFactory.getAbsoluteNextIntAllowZero(3);
-                        if (randomInt) = (0) then begin
-                            mapData[index][index2] := 17;
-                        end else if (randomInt) = (1) then begin
-                            mapData[index][index2] := 81;
-                        end else if (randomInt) = (2) then begin
-                            mapData[index][index2] := 97;
-                        end;
-                    end;
-                end;
-                if ((index2) mod (7)) = (0) then begin
-                    if (mapArray[index][index2]) = (34) then begin
-                        randomInt := Self.randomFactory.getAbsoluteNextIntAllowZero(4);
-                        if (randomInt) = (0) then begin
-                            mapData[index][index2] := 33;
-                        end else if (randomInt) = (1) then begin
-                            mapData[index][index2] := 65;
-                        end else if (randomInt) = (2) then begin
-                            mapData[index][index2] := 81;
-                        end else if (randomInt) = (3) then begin
-                            mapData[index][index2] := 97;
-                        end;
-                    end;
-                end;
-            end;
-        end;
-end;
-    
-
-procedure TPropsTileMapPlacementVisitor.visit2(mapArray: TArray<TArray<Integer>>; mapData: TArray<TArray<Integer>>; index: Integer; index2: Integer);
-var
-  commonStrings_: TCommonStrings;
-  countX: Integer;
-  countY: Integer;
-  index3: Integer;
-  index6: Integer;
-  index5: Integer;
-  x: Integer;
-  y: Integer;
-  index4: Integer;
-begin
-        commonStrings_ := TCommonStrings.getInstance();
-        countX := 0;
-        countY := 0;
-        index3 := (index) - (1);
-        for index4 := (index2) - (1) downto 0 + 1 do begin
-            Dec(index3);
-            if ((index3) < (0)) or ((index4) < (0)) then begin
-                Exit;
-            end;
-            if ((mapArray[index3][index4]) <> (14)) or ((mapData[index3][index4]) <> (0)) then begin
-                if ((countX) > (10)) and ((countY) > (10)) then begin
-                    for index5 := (index3) + (1) to (index) - (1) - 1 do begin
-                        for index6 := (index4) + (1) to (index2) - (1) - 1 do begin
-                            if ((mapArray[index5][index6]) <> (14)) or ((mapData[index5][index6]) <> (0)) then begin
-                                Exit;
-                            end;
-                        end;
-                    end;
-                    x := (index) - (((countX) div (2)));
-                    y := (index2) - (((countY) div (2)));
-                    if ((((x) >= (0)) and ((y) >= (0))) and ((x) < (System.Length(mapData)))) and ((y) < (System.Length(mapData[0]))) then begin
-                    end;
-                end;
-                Exit;
-            end;
-            Inc(countY);
-            Inc(countX);
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass PropsTileMapPlacementVisitor extends TileMapPlacementVisitor*)
+TYPE
+  PropsTileMapPlacementVisitor* = POINTER TO RECORD (TileMapPlacementVisitor)
+    f_logUtil*: Object
+    f_randomFactory*: Object
+  END
+VAR
+  PropsTileMapPlacementVisitor__sinit: BOOLEAN
+PROCEDURE PropsTileMapPlacementVisitor__clinit*();
+BEGIN
+    IF PropsTileMapPlacementVisitor__sinit THEN RETURN END
+    PropsTileMapPlacementVisitor__sinit := TRUE
+    TileMapPlacementVisitor__clinit()
+END PropsTileMapPlacementVisitor__clinit;
+PROCEDURE PropsTileMapPlacementVisitor__initFields*(this: PropsTileMapPlacementVisitor);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_randomFactory := MyRandomFactory__s_getInstance_0__h()
+END PropsTileMapPlacementVisitor__initFields;
+PROCEDURE PropsTileMapPlacementVisitor__init_0__p*(this: PropsTileMapPlacementVisitor);
+BEGIN
+    TileMapPlacementVisitor__init_0__h(this)
+    PropsTileMapPlacementVisitor__initFields(this)
+END PropsTileMapPlacementVisitor__init_0__p;
+PROCEDURE PropsTileMapPlacementVisitor__new_0__p*(): Object;
+  VAR this: PropsTileMapPlacementVisitor
+BEGIN
+    PropsTileMapPlacementVisitor__clinit()
+    NEW(this)
+    PropsTileMapPlacementVisitor__init_0__p(this)
+    RETURN this
+END PropsTileMapPlacementVisitor__new_0__p;
+PROCEDURE (this: PropsTileMapPlacementVisitor) m_visit_2__pOAI2_rV*(l_lastMap: Object; l_mapData: JObjArray);
+  VAR
+    l_layerIndex: INT32
+    l_tileLayer: Object
+    l_mapArray: JObjArray
+    l_size: INT32
+    l_size2: INT32
+    l_randomInt: INT32
+    l_index2: INT32
+    l_index: INT32
+BEGIN
+        l_layerIndex := 0
+        l_tileLayer := (jcast_TileLayer(jm_getLayer_1__hI__cTiledMap(l_lastMap, l_layerIndex)))
+        l_mapArray := jm_getMapArray_0__h__cTileLayer(l_tileLayer)
+        l_size := jr_alen(l_mapData)
+        l_size2 := jr_alen(jr_toIntArray(l_mapData.a[0]))
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_index2 := 0
+        WHILE (l_index2 < l_size2) DO
+                IF (l_mapArray.a[l_index](JIntArray).a[l_index2] = 14) THEN
+                ELSE
+                    PropsTileMapPlacementVisitor__u_visit2_4__hAI2AI2II(this, l_mapArray, l_mapData, l_index, l_index2)
+                END
+                IF (jr_irem(l_index, 7) = 0) THEN
+                    IF (l_mapArray.a[l_index](JIntArray).a[l_index2] = 19) THEN
+                        l_randomInt := jm_getAbsoluteNextIntAllowZero_1__hI__cMyRandomFactory(this.f_randomFactory, 3)
+                        IF (l_randomInt = 0) THEN
+                            l_mapData.a[l_index](JIntArray).a[l_index2] := 1
+                        ELSIF (l_randomInt = 1) THEN
+                            l_mapData.a[l_index](JIntArray).a[l_index2] := 81
+                        ELSIF (l_randomInt = 2) THEN
+                            l_mapData.a[l_index](JIntArray).a[l_index2] := 97
+                        END
+                    ELSIF (l_mapArray.a[l_index](JIntArray).a[l_index2] = 17) THEN
+                        l_randomInt := jm_getAbsoluteNextIntAllowZero_1__hI__cMyRandomFactory(this.f_randomFactory, 3)
+                        IF (l_randomInt = 0) THEN
+                            l_mapData.a[l_index](JIntArray).a[l_index2] := 17
+                        ELSIF (l_randomInt = 1) THEN
+                            l_mapData.a[l_index](JIntArray).a[l_index2] := 81
+                        ELSIF (l_randomInt = 2) THEN
+                            l_mapData.a[l_index](JIntArray).a[l_index2] := 97
+                        END
+                    END
+                END
+                IF (jr_irem(l_index2, 7) = 0) THEN
+                    IF (l_mapArray.a[l_index](JIntArray).a[l_index2] = 34) THEN
+                        l_randomInt := jm_getAbsoluteNextIntAllowZero_1__hI__cMyRandomFactory(this.f_randomFactory, 4)
+                        IF (l_randomInt = 0) THEN
+                            l_mapData.a[l_index](JIntArray).a[l_index2] := 33
+                        ELSIF (l_randomInt = 1) THEN
+                            l_mapData.a[l_index](JIntArray).a[l_index2] := 65
+                        ELSIF (l_randomInt = 2) THEN
+                            l_mapData.a[l_index](JIntArray).a[l_index2] := 81
+                        ELSIF (l_randomInt = 3) THEN
+                            l_mapData.a[l_index](JIntArray).a[l_index2] := 97
+                        END
+                    END
+                END
+            l_index2 := l_index2 + 1
+            END
+            l_index := l_index + 1
+        END
+END m_visit_2__pOAI2_rV;
+PROCEDURE (this: PropsTileMapPlacementVisitor) m_visit2_4__pAI2AI2II_rV*(l_mapArray: JObjArray; l_mapData: JObjArray; l_index: INT32; l_index2: INT32);
+  VAR
+    l_commonStrings: Object
+    l_countX: INT32
+    l_countY: INT32
+    l_index3: INT32
+    l_index6: INT32
+    l_index5: INT32
+    l_x: INT32
+    l_y: INT32
+    l_index4: INT32
+BEGIN
+        l_commonStrings := CommonStrings__s_getInstance_0__h()
+        l_countX := 0
+        l_countY := 0
+        l_index3 := (l_index - 1)
+        l_index4 := (l_index2 - 1)
+        WHILE (l_index4 > 0) DO
+            l_index3 := l_index3 - 1
+            IF ((l_index3 < 0) OR (l_index4 < 0)) THEN
+                RETURN
+            END
+            IF ((l_mapArray.a[l_index3](JIntArray).a[l_index4] # 14) OR (l_mapData.a[l_index3](JIntArray).a[l_index4] # 0)) THEN
+                IF ((l_countX > 10) & (l_countY > 10)) THEN
+                    l_index5 := (l_index3 + 1)
+        WHILE (l_index5 < (l_index - 1)) DO
+                        l_index6 := (l_index4 + 1)
+        WHILE (l_index6 < (l_index2 - 1)) DO
+                            IF ((l_mapArray.a[l_index5](JIntArray).a[l_index6] # 14) OR (l_mapData.a[l_index5](JIntArray).a[l_index6] # 0)) THEN
+                                RETURN
+                            END
+            l_index6 := l_index6 + 1
+                        END
+            l_index5 := l_index5 + 1
+                    END
+                    l_x := (l_index - (jr_idiv(l_countX, 2)))
+                    l_y := (l_index2 - (jr_idiv(l_countY, 2)))
+                    IF ((((l_x >= 0) & (l_y >= 0)) & (l_x < jr_alen(l_mapData))) & (l_y < jr_alen(jr_toIntArray(l_mapData.a[0])))) THEN
+                    END
+                END
+                RETURN
+            END
+            l_countY := l_countY + 1
+            l_countX := l_countX + 1
+            l_index4 := l_index4 - 1
+        END
+END m_visit2_4__pAI2AI2II_rV;
 

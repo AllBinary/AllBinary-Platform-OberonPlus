@@ -1,228 +1,249 @@
-{
- 
-  AllBinary Open License Version 1 
-  Copyright (c) 2011 AllBinary 
-   
-  By agreeing to this license you and any business entity you represent are 
-  legally bound to the AllBinary Open License Version 1 legal agreement. 
-   
-  You may obtain the AllBinary Open License Version 1 legal agreement from 
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository. 
-   
-  Created By: Travis Berthelot 
-    
-}
-// Generated Code Do Not Modify
-// package org.allbinary.data.tables.workflow
-unit WorkFlowEntity;
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.data.tables.workflow*)
 
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicArrayList, LogUtil, AbSqlBean, WorkFlowInterface, AbeClientInformationInterface, WorkFlowEntityInterface;
-
-type
-  {AB:TYPES}
-  TWorkFlowEntity = class(TAbSqlBean, IWorkFlowEntityInterface)
-  public
-    logUtil: TLogUtil;
-    abeClientInformation: IAbeClientInformationInterface;
-    tableName: string;
-    METHOD_GET: string;
-    METHOD_UPDATE: string;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create;
-        procedure insert(values: TBasicArrayList); virtual;
-        procedure delete_(name: string; storeName: string); virtual;
-        function get(name: string; storeName: string): IWorkFlowInterface; overload; virtual;
-        function get(storeName: string): TBasicArrayList; overload; virtual;
-        procedure update(updatedValues: TJavaHashMap<TObject, TObject>); virtual;
-        function createTableStatement: string;
-        function createTable: string; virtual;
-        function dropTable: string; virtual;
-  end;
-
-implementation
-uses
-  BasicArrayListD, DynamicObjectData, StoreFrontData, EntryData, UserDbInitInfo, StdUtil, DbWorkFlowFactory, WorkFlowData, StringMaker, LicensingException, ServiceClientInformationInterfaceFactory;
-
-
-{AB:CODE}
-
-procedure TWorkFlowEntity.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.abeClientInformation := TServiceClientInformationInterfaceFactory.getInstance();
-  Self.tableName := 'workflows';
-  Self.METHOD_GET := 'get()';
-  Self.METHOD_UPDATE := 'update';
-end;
-
-function TWorkFlowEntity.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TWorkFlowEntity.Create;
-begin
-        inherited Create(TUserDbInitInfo.Create());
-        InitFields;
-        Self.setTableName(Self.tableName);
-end;
-    
-
-procedure TWorkFlowEntity.insert(values: TBasicArrayList);
-begin
-        try
-            inherited insert(values);
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.putF(Self.commonStrings.SUCCESS, TJava.Box(Self), INSERT);
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.put(Self.commonStrings.FAILURE, TJava.Box(Self), INSERT, TJava.Box(e));
-            end;
-            end;
-        end;
-end;
-    
-
-procedure TWorkFlowEntity.delete_(name: string; storeName: string);
-var
-  keysAndValues: TJavaHashMap<TObject, TObject>;
-begin
-        try
-            keysAndValues := TStdUtil.getInstance().createHashMap();
-            keysAndValues.put(TJava.Box(TWorkFlowData.getInstance().NAME), TJava.Box(name));
-            keysAndValues.put(TJava.Box(TStoreFrontData.getInstance().NAME), TJava.Box(storeName));
-            inherited deleteWhere(keysAndValues);
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.putF(Self.commonStrings.SUCCESS, TJava.Box(Self), Self.commonStrings.delete_);
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.put(Self.commonStrings.FAILURE, TJava.Box(Self), Self.commonStrings.delete_, TJava.Box(e));
-            end;
-            end;
-        end;
-end;
-    
-
-// throws Exception, LicensingException
-function TWorkFlowEntity.get(name: string; storeName: string): IWorkFlowInterface;
-var
-  keysAndValues: TJavaHashMap<TObject, TObject>;
-  hashMap_: TJavaHashMap<TObject, TObject>;
-begin
-        try
-            keysAndValues := TStdUtil.getInstance().createHashMap();
-            keysAndValues.put(TJava.Box(TWorkFlowData.getInstance().NAME), TJava.Box(name));
-            keysAndValues.put(TJava.Box(TStoreFrontData.getInstance().NAME), TJava.Box(storeName));
-            hashMap_ := inherited getRow(keysAndValues);
-            Exit((TJava.ToObject(TDbWorkFlowFactory.getInstance().getInstance(Self.abeClientInformation, hashMap_)) as IWorkFlowInterface));
-        except
-            on e: TLicensingException do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.put(Self.commonStrings.FAILURE, TJava.Box(Self), Self.METHOD_GET, TJava.Box(e));
-            end;
-            raise e;
-            end;
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.put(Self.commonStrings.FAILURE, TJava.Box(Self), Self.METHOD_GET, TJava.Box(e));
-            end;
-            raise e;
-            end;
-        end;
-end;
-    
-
-function TWorkFlowEntity.get(storeName: string): TBasicArrayList;
-var
-  workFlowsVector: TBasicArrayList;
-  keysAndValues: TJavaHashMap<TObject, TObject>;
-  hashMapVector: TBasicArrayList;
-  size: Integer;
-  workFlowHashMap: TJavaHashMap<TObject, TObject>;
-  i: Integer;
-begin
-        try
-            workFlowsVector := TBasicArrayListD.Create();
-            keysAndValues := TStdUtil.getInstance().createHashMap();
-            keysAndValues.put(TJava.Box(TStoreFrontData.getInstance().NAME), TJava.Box(storeName));
-            hashMapVector := inherited getRows(keysAndValues);
-            size := hashMapVector.size();
-            for i := 0 to size - 1 do begin
-                workFlowHashMap := TJavaHashMap<TObject, TObject>(TJava.ToObject(hashMapVector.get(i)));
-                if (workFlowHashMap) <> (nil) then begin
-                    workFlowsVector.add(TJava.Box(TDbWorkFlowFactory.getInstance().getInstance(Self.abeClientInformation, workFlowHashMap)));
-                end;
-            end;
-            Exit(workFlowsVector);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.put(Self.commonStrings.FAILURE, TJava.Box(Self), Self.METHOD_GET, TJava.Box(e));
-            end;
-            Exit(nil);
-            end;
-        end;
-end;
-    
-
-procedure TWorkFlowEntity.update(updatedValues: TJavaHashMap<TObject, TObject>);
-var
-  wherekeysAndValues: TJavaHashMap<TObject, TObject>;
-begin
-        try
-            wherekeysAndValues := TStdUtil.getInstance().createHashMap();
-            wherekeysAndValues.put(TJava.Box(TWorkFlowData.getInstance().NAME), TJava.Box(TJava.UnboxString(TJava.ToObject(updatedValues.get(TJava.Box(TWorkFlowData.getInstance().NAME))))));
-            wherekeysAndValues.put(TJava.Box(TStoreFrontData.getInstance().NAME), TJava.Box(TJava.UnboxString(TJava.ToObject(updatedValues.get(TJava.Box(TStoreFrontData.getInstance().NAME))))));
-            inherited updateWhere(wherekeysAndValues, updatedValues);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.put(Self.commonStrings.FAILURE, TJava.Box(Self), Self.METHOD_UPDATE, TJava.Box(e));
-            end;
-            end;
-        end;
-end;
-    
-
-function TWorkFlowEntity.createTableStatement: string;
-var
-  workFlowData_: TWorkFlowData;
-  stringBuffer: TStringMaker;
-begin
-        workFlowData_ := TWorkFlowData.getInstance();
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append(Self.sqlStrings.CREATE_TABLE).append(Self.tableName).append(Self.sqlStrings.START).append(workFlowData_.NAME).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(TStoreFrontData.getInstance().NAME).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(TDynamicObjectData.NAME).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(workFlowData_.DATA).append(Self.sqlTypeStrings.BLOB_NOT_NULL).append(TEntryData.getInstance().TIMECREATED).append(Self.sqlTypeStrings.MAX_BIG_INT_UNSIGNED_NOT_NULL).append(TEntryData.getInstance().LASTMODIFIED).append(Self.sqlTypeStrings.MAX_BIG_INT_UNSIGNED_NOT_NULL).append(Self.sqlStrings.PRIMARY_KEY).append(workFlowData_.NAME).append(Self.sqlStrings.END_);
-        Exit(stringBuffer.toString());
-end;
-    
-
-function TWorkFlowEntity.createTable: string;
-begin
-        Exit(inherited createTable(Self.createTableStatement()));
-end;
-    
-
-function TWorkFlowEntity.dropTable: string;
-begin
-        Exit(inherited dropTable());
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass WorkFlowEntity extends AbSqlBean implements WorkFlowEntityInterface*)
+TYPE
+  WorkFlowEntity* = POINTER TO RECORD (AbSqlBean)
+    f_logUtil*: Object
+    f_abeClientInformation*: Object
+    f_tableName*: Object
+    f_METHOD_GET*: Object
+    f_METHOD_UPDATE*: Object
+  END
+VAR
+  WorkFlowEntity__sinit: BOOLEAN
+PROCEDURE WorkFlowEntity__clinit*();
+BEGIN
+    IF WorkFlowEntity__sinit THEN RETURN END
+    WorkFlowEntity__sinit := TRUE
+    AbSqlBean__clinit()
+END WorkFlowEntity__clinit;
+PROCEDURE WorkFlowEntity__initFields*(this: WorkFlowEntity);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_abeClientInformation := ServiceClientInformationInterfaceFactory__s_getInstance_0__h()
+    this.f_tableName := jr_str("workflows")
+    this.f_METHOD_GET := jr_str("get()")
+    this.f_METHOD_UPDATE := jr_str("update")
+END WorkFlowEntity__initFields;
+PROCEDURE WorkFlowEntity__init_0__p*(this: WorkFlowEntity);
+BEGIN
+        AbSqlBean__init_1__hO(this, UserDbInitInfo__new_0__h())
+        WorkFlowEntity__initFields(this)
+        WorkFlowEntity__u_setTableName_1__hT(this, this.f_tableName)
+END WorkFlowEntity__init_0__p;
+PROCEDURE WorkFlowEntity__new_0__p*(): Object;
+  VAR this: WorkFlowEntity
+BEGIN
+    WorkFlowEntity__clinit()
+    NEW(this)
+    WorkFlowEntity__init_0__p(this)
+    RETURN this
+END WorkFlowEntity__new_0__p;
+PROCEDURE (this: WorkFlowEntity) m_insert_1__pO_rV*(l_values: Object);
+  VAR
+    l_e: Object
+    jres_N75924: JAny
+    jexc_N75924: Object
+    jtbrk_N75924: BOOLEAN
+    jtcont_N75924: BOOLEAN
+  PROCEDURE jtry_N75924();
+  BEGIN
+            WorkFlowEntity__super_insert_1__hO(this, l_values)
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOU__cLogUtil(this.f_logUtil, jgetf_SUCCESS__cCommonStrings(this.f_commonStrings), this, WorkFlowEntity__uget_INSERT(this))
+            END
+  END jtry_N75924;
+BEGIN
+        jtbrk_N75924 := FALSE; jtcont_N75924 := FALSE
+        PCALL(jres_N75924, jtry_N75924)
+        IF jres_N75924 # NIL THEN
+            jexc_N75924 := jr_excObj(jres_N75924)
+            IF jisa_Exception(jexc_N75924) THEN
+                l_e := jexc_N75924
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOUU__cLogUtil(this.f_logUtil, jgetf_FAILURE__cCommonStrings(this.f_commonStrings), this, WorkFlowEntity__uget_INSERT(this), l_e)
+            END
+            ELSE
+                RAISE(jres_N75924)
+            END
+        END
+END m_insert_1__pO_rV;
+PROCEDURE (this: WorkFlowEntity) m_delete_2__pTT_rV*(l_name: Object; l_storeName: Object);
+  VAR
+    l_keysAndValues: Object
+    l_e: Object
+    jres_N76288: JAny
+    jexc_N76288: Object
+    jtbrk_N76288: BOOLEAN
+    jtcont_N76288: BOOLEAN
+  PROCEDURE jtry_N76288();
+  BEGIN
+            l_keysAndValues := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+            jm_put_2__hTT__cHashMap(l_keysAndValues, jgetf_NAME__cWorkFlowData(WorkFlowData__s_getInstance_0__h()), l_name)
+            jm_put_2__hTT__cHashMap(l_keysAndValues, jgetf_NAME__cStoreFrontData(StoreFrontData__s_getInstance_0__h()), l_storeName)
+            WorkFlowEntity__super_deleteWhere_1__hO(this, l_keysAndValues)
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_SUCCESS__cCommonStrings(this.f_commonStrings), this, jgetf_delete__cCommonStrings(this.f_commonStrings))
+            END
+  END jtry_N76288;
+BEGIN
+        jtbrk_N76288 := FALSE; jtcont_N76288 := FALSE
+        PCALL(jres_N76288, jtry_N76288)
+        IF jres_N76288 # NIL THEN
+            jexc_N76288 := jr_excObj(jres_N76288)
+            IF jisa_Exception(jexc_N76288) THEN
+                l_e := jexc_N76288
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_FAILURE__cCommonStrings(this.f_commonStrings), this, jgetf_delete__cCommonStrings(this.f_commonStrings), l_e)
+            END
+            ELSE
+                RAISE(jres_N76288)
+            END
+        END
+END m_delete_2__pTT_rV;
+PROCEDURE (this: WorkFlowEntity) m_get_2__pTT_rO*(l_name: Object; l_storeName: Object): Object;
+  VAR
+    l_keysAndValues: Object
+    l_hashMap: Object
+    l_e: Object
+    jres_N76866: JAny
+    jexc_N76866: Object
+    jtbrk_N76866: BOOLEAN
+    jtcont_N76866: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N76866();
+  BEGIN
+            l_keysAndValues := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+            jm_put_2__hTT__cHashMap(l_keysAndValues, jgetf_NAME__cWorkFlowData(WorkFlowData__s_getInstance_0__h()), l_name)
+            jm_put_2__hTT__cHashMap(l_keysAndValues, jgetf_NAME__cStoreFrontData(StoreFrontData__s_getInstance_0__h()), l_storeName)
+            l_hashMap := WorkFlowEntity__super_getRow_1__hO(this, l_keysAndValues)
+            jretv := jcast_WorkFlowInterface(jm_getInstance_2__hOO__cDbWorkFlowFactory(DbWorkFlowFactory__s_getInstance_0__h(), this.f_abeClientInformation, l_hashMap)); jret := TRUE; RETURN
+  END jtry_N76866;
+BEGIN
+        jtbrk_N76866 := FALSE; jtcont_N76866 := FALSE
+        PCALL(jres_N76866, jtry_N76866)
+        IF jres_N76866 # NIL THEN
+            jexc_N76866 := jr_excObj(jres_N76866)
+            IF jisa_LicensingException(jexc_N76866) THEN
+                l_e := jexc_N76866
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_FAILURE__cCommonStrings(this.f_commonStrings), this, WorkFlowEntity__uget_METHOD_GET(this), l_e)
+            END
+            jr_throw(l_e)
+            ELSIF jisa_Exception(jexc_N76866) THEN
+                l_e := jexc_N76866
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_FAILURE__cCommonStrings(this.f_commonStrings), this, WorkFlowEntity__uget_METHOD_GET(this), l_e)
+            END
+            jr_throw(l_e)
+            ELSE
+                RAISE(jres_N76866)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_get_2__pTT_rO;
+PROCEDURE (this: WorkFlowEntity) m_get_1__pT_rO*(l_storeName: Object): Object;
+  VAR
+    l_workFlowsVector: Object
+    l_keysAndValues: Object
+    l_hashMapVector: Object
+    l_size: INT32
+    l_workFlowHashMap: Object
+    l_i: INT32
+    l_e: Object
+    jres_N77598: JAny
+    jexc_N77598: Object
+    jtbrk_N77598: BOOLEAN
+    jtcont_N77598: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N77598();
+  BEGIN
+            l_workFlowsVector := BasicArrayListD__new_0__h()
+            l_keysAndValues := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+            jm_put_2__hTT__cHashMap(l_keysAndValues, jgetf_NAME__cStoreFrontData(StoreFrontData__s_getInstance_0__h()), l_storeName)
+            l_hashMapVector := WorkFlowEntity__super_getRows_1__hO(this, l_keysAndValues)
+            l_size := jm_size_0__h__cBasicArrayList(l_hashMapVector)
+            l_i := 0
+            WHILE (l_i < l_size) DO
+                l_workFlowHashMap := jcast_HashMap(jm_get_1__hI__cBasicArrayList(l_hashMapVector, l_i))
+                IF (l_workFlowHashMap # NIL) THEN
+                    jm_add_1__hO__cBasicArrayList(l_workFlowsVector, jm_getInstance_2__hOO__cDbWorkFlowFactory(DbWorkFlowFactory__s_getInstance_0__h(), WorkFlowEntity__uget_abeClientInformation(this), l_workFlowHashMap))
+                END
+                l_i := l_i + 1
+            END
+            jretv := l_workFlowsVector; jret := TRUE; RETURN
+  END jtry_N77598;
+BEGIN
+        jtbrk_N77598 := FALSE; jtcont_N77598 := FALSE
+        PCALL(jres_N77598, jtry_N77598)
+        IF jres_N77598 # NIL THEN
+            jexc_N77598 := jr_excObj(jres_N77598)
+            IF jisa_Exception(jexc_N77598) THEN
+                l_e := jexc_N77598
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_FAILURE__cCommonStrings(this.f_commonStrings), this, this.f_METHOD_GET, l_e)
+            END
+            RETURN NIL
+            ELSE
+                RAISE(jres_N77598)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_get_1__pT_rO;
+PROCEDURE (this: WorkFlowEntity) m_update_1__pO_rV*(l_updatedValues: Object);
+  VAR
+    l_wherekeysAndValues: Object
+    l_e: Object
+    jres_N78304: JAny
+    jexc_N78304: Object
+    jtbrk_N78304: BOOLEAN
+    jtcont_N78304: BOOLEAN
+  PROCEDURE jtry_N78304();
+  BEGIN
+            l_wherekeysAndValues := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+            jm_put_2__hTT__cHashMap(l_wherekeysAndValues, jgetf_NAME__cWorkFlowData(WorkFlowData__s_getInstance_0__h()), jcast_String(jm_get_1__hT__cHashMap(l_updatedValues, jgetf_NAME__cWorkFlowData(WorkFlowData__s_getInstance_0__h()))))
+            jm_put_2__hTT__cHashMap(l_wherekeysAndValues, jgetf_NAME__cStoreFrontData(StoreFrontData__s_getInstance_0__h()), jcast_String(jm_get_1__hT__cHashMap(l_updatedValues, jgetf_NAME__cStoreFrontData(StoreFrontData__s_getInstance_0__h()))))
+            WorkFlowEntity__super_updateWhere_2__hOO(this, l_wherekeysAndValues, l_updatedValues)
+  END jtry_N78304;
+BEGIN
+        jtbrk_N78304 := FALSE; jtcont_N78304 := FALSE
+        PCALL(jres_N78304, jtry_N78304)
+        IF jres_N78304 # NIL THEN
+            jexc_N78304 := jr_excObj(jres_N78304)
+            IF jisa_Exception(jexc_N78304) THEN
+                l_e := jexc_N78304
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_FAILURE__cCommonStrings(this.f_commonStrings), this, WorkFlowEntity__uget_METHOD_UPDATE(this), l_e)
+            END
+            ELSE
+                RAISE(jres_N78304)
+            END
+        END
+END m_update_1__pO_rV;
+PROCEDURE (this: WorkFlowEntity) m_createTableStatement_0__p_rT*(): Object;
+  VAR
+    l_workFlowData: Object
+    l_stringBuffer: Object
+BEGIN
+        l_workFlowData := WorkFlowData__s_getInstance_0__h()
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_CREATE_TABLE__cSqlStrings(this.f_sqlStrings)), WorkFlowEntity__uget_tableName(this)), jgetf_START__cSqlStrings(this.f_sqlStrings)), jgetf_NAME__cWorkFlowData(l_workFlowData)), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jgetf_NAME__cStoreFrontData(StoreFrontData__s_getInstance_0__h())), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), DynamicObjectData__sget_NAME()), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jgetf_DATA__cWorkFlowData(l_workFlowData)), jgetf_BLOB_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jgetf_TIMECREATED__cEntryData(EntryData__s_getInstance_0__h())), jgetf_MAX_BIG_INT_UNSIGNED_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jgetf_LASTMODIFIED__cEntryData(EntryData__s_getInstance_0__h())), jgetf_MAX_BIG_INT_UNSIGNED_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jgetf_PRIMARY_KEY__cSqlStrings(this.f_sqlStrings)), jgetf_NAME__cWorkFlowData(l_workFlowData)), jgetf_END__cSqlStrings(this.f_sqlStrings))
+        RETURN jm_toString_0__h__cStringMaker(l_stringBuffer)
+    RETURN NIL
+END m_createTableStatement_0__p_rT;
+PROCEDURE (this: WorkFlowEntity) m_createTable_0__p_rT*(): Object;
+BEGIN
+        RETURN WorkFlowEntity__super_createTable_1__hO(this, WorkFlowEntity__u_createTableStatement_0__h(this))
+    RETURN NIL
+END m_createTable_0__p_rT;
+PROCEDURE (this: WorkFlowEntity) m_dropTable_0__p_rT*(): Object;
+BEGIN
+        RETURN WorkFlowEntity__super_dropTable_0__h(this)
+    RETURN NIL
+END m_dropTable_0__p_rT;
 

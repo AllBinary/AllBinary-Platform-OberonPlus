@@ -1,195 +1,194 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.logic.system.loader*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.logic.system.loader
-unit AbeFactory;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, AbeClientInformationInterface;
-
-type
-  {AB:TYPES}
-  TAbeFactory = class(TObject)
-  public
-    logUtil: TLogUtil;
-    useCustomLoader: Boolean;
-    class var instance: TAbeFactory;
-    procedure InitFields;
-        class function getInstance: TAbeFactory; overload; static;
-        constructor Create;
-        function getInstance(abeClientInformation: IAbeClientInformationInterface; className: string): TObject; overload; virtual;
-        function getInstance(abeClientInformation: IAbeClientInformationInterface; className: string; classes: TArray<TClass>; params: TArray<TObject>): TObject; overload; virtual;
-        function getClass(abeClientInformation: IAbeClientInformationInterface; className: string): TClass; virtual;
-  end;
-
-implementation
-uses
-  WebappClassLoaderInfo, AbeClassLoader, ConstructorUtil, StringMaker, AbKeys, LicensingException, CommonSeps;
-
-
-{AB:CODE}
-
-procedure TAbeFactory.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.useCustomLoader := False;
-end;
-    
-
-class function TAbeFactory.getInstance: TAbeFactory;
-begin
-        Exit(TAbeFactory.instance);
-end;
-    
-
-constructor TAbeFactory.Create;
-begin
-    inherited Create;
-    InitFields;
-end;
-    
-
-// throws LicensingException
-function TAbeFactory.getInstance(abeClientInformation: IAbeClientInformationInterface; className: string): TObject;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        try
-            Exit(TJava.Box(Self.getClass(abeClientInformation, className).newInstance()));
-        except
-            on e: TLicensingException do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().LOADERERROR) then begin
-                Self.logUtil.put('Failure for: ' + className, TJava.Box(Self), 'getInstance(classname)', TJava.Box(e));
-            end;
-            raise e;
-            end;
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().LOADERERROR) then begin
-                Self.logUtil.put('Failure for: ' + className, TJava.Box(Self), 'getInstance(classname)', TJava.Box(e));
-            end;
-            Exit(nil);
-            end;
-        end;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-// throws LicensingException
-function TAbeFactory.getInstance(abeClientInformation: IAbeClientInformationInterface; className: string; classes: TArray<TClass>; params: TArray<TObject>): TObject;
-var
-  constructor_: TConstructor;
-  parent: TClassLoader;
-  myClass: TClass;
-  loader: TClassLoader;
-  stringBuffer: TStringMaker;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        constructor_ := nil;
-        try
-            parent := TWebappClassLoaderInfo.getLoader();
-            if Self.useCustomLoader then begin
-                loader := TAbeClassLoader.Create(parent, TAbKeys.getInstance().getKey(abeClientInformation, className));
-                myClass := loader.loadClass(className);
-                constructor_ := myClass.getConstructor(classes);
-                Exit(TJava.Box(constructor_.newInstance(params)));
-            end else begin
-                myClass := parent.loadClass(className);
-                constructor_ := myClass.getConstructor(classes);
-                Exit(TJava.Box(constructor_.newInstance(params)));
-            end;
-        except
-            on e: TLicensingException do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().LOADERERROR) then begin
-                stringBuffer := TStringMaker.Create();
-                stringBuffer.append('Failure for: ');
-                stringBuffer.append(className);
-                stringBuffer.append(TCommonSeps.getInstance().SPACE);
-                stringBuffer.append(TConstructorUtil.view(constructor_, TCommonSeps.getInstance().NEW_LINE));
-                Self.logUtil.put(stringBuffer.toString(), TJava.Box(Self), 'getInstance(className,params)', TJava.Box(e));
-            end;
-            raise e;
-            end;
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().LOADERERROR) then begin
-                stringBuffer := TStringMaker.Create();
-                stringBuffer.append('Failure for: ');
-                stringBuffer.append(className);
-                stringBuffer.append(TCommonSeps.getInstance().SPACE);
-                stringBuffer.append(TConstructorUtil.view(constructor_, TCommonSeps.getInstance().NEW_LINE));
-                Self.logUtil.put(stringBuffer.toString(), TJava.Box(Self), 'getInstance(className,params)', TJava.Box(e));
-            end;
-            Exit(nil);
-            end;
-        end;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-// throws LicensingException
-function TAbeFactory.getClass(abeClientInformation: IAbeClientInformationInterface; className: string): TClass;
-var
-  parent: TClassLoader;
-  c: TClass;
-  loader: TClassLoader;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        try
-            parent := TWebappClassLoaderInfo.getLoader();
-            if Self.useCustomLoader then begin
-                loader := TAbeClassLoader.Create(parent, TAbKeys.getInstance().getKey(abeClientInformation, className));
-                c := loader.loadClass(className);
-                Exit(c);
-            end else begin
-                c := parent.loadClass(className);
-                Exit(c);
-            end;
-        except
-            on e: TLicensingException do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().LOADERERROR) then begin
-                Self.logUtil.put('Failure for: ' + className, TJava.Box(Self), 'getClass(className)', TJava.Box(e));
-            end;
-            raise e;
-            end;
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().LOADERERROR) then begin
-                Self.logUtil.put('Failure for: ' + className, TJava.Box(Self), 'getClass(className)', TJava.Box(e));
-            end;
-            Exit(nil);
-            end;
-        end;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TAbeFactory.instance := TAbeFactory.Create();
-  {AB:END}
-
-end.
+(*jclass AbeFactory extends Object*)
+TYPE
+  AbeFactory* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_useCustomLoader*: BOOLEAN
+  END
+VAR
+  AbeFactory__sinit: BOOLEAN
+  AbeFactory__sv_instance*: Object
+PROCEDURE AbeFactory__sget_instance*(): Object; BEGIN AbeFactory__clinit(); RETURN AbeFactory__sv_instance END AbeFactory__sget_instance;
+PROCEDURE AbeFactory__sset_instance*(v: Object): Object; BEGIN AbeFactory__clinit(); AbeFactory__sv_instance := v; RETURN v END AbeFactory__sset_instance;
+PROCEDURE AbeFactory__clinit*();
+BEGIN
+    IF AbeFactory__sinit THEN RETURN END
+    AbeFactory__sinit := TRUE
+    Object__clinit()
+    AbeFactory__sv_instance := AbeFactory__new_0__h()
+END AbeFactory__clinit;
+PROCEDURE AbeFactory__initFields*(this: AbeFactory);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_useCustomLoader := FALSE
+END AbeFactory__initFields;
+PROCEDURE AbeFactory__s_getInstance_0__p*(): Object;
+BEGIN
+    AbeFactory__clinit()
+        RETURN AbeFactory__sget_instance()
+    RETURN NIL
+END AbeFactory__s_getInstance_0__p;
+PROCEDURE AbeFactory__init_0__p*(this: AbeFactory);
+BEGIN
+    Object__init_0__h(this)
+    AbeFactory__initFields(this)
+END AbeFactory__init_0__p;
+PROCEDURE AbeFactory__new_0__p*(): Object;
+  VAR this: AbeFactory
+BEGIN
+    AbeFactory__clinit()
+    NEW(this)
+    AbeFactory__init_0__p(this)
+    RETURN this
+END AbeFactory__new_0__p;
+PROCEDURE (this: AbeFactory) m_getInstance_2__pOT_rO*(l_abeClientInformation: Object; l_className: Object): Object;
+  VAR
+    l_e: Object
+    jres_N69718: JAny
+    jexc_N69718: Object
+    jtbrk_N69718: BOOLEAN
+    jtcont_N69718: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N69718();
+  BEGIN
+            jretv := jm_newInstance_0__h__cClass(AbeFactory__u_getClass_2__hOT(this, l_abeClientInformation, l_className)); jret := TRUE; RETURN
+  END jtry_N69718;
+BEGIN
+        jtbrk_N69718 := FALSE; jtcont_N69718 := FALSE
+        PCALL(jres_N69718, jtry_N69718)
+        IF jres_N69718 # NIL THEN
+            jexc_N69718 := jr_excObj(jres_N69718)
+            IF jisa_LicensingException(jexc_N69718) THEN
+                l_e := jexc_N69718
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_LOADERERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_concat(jr_str("Failure for: "), l_className), this, jr_str("getInstance(classname)"), l_e)
+            END
+            jr_throw(l_e)
+            ELSIF jisa_Exception(jexc_N69718) THEN
+                l_e := jexc_N69718
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_LOADERERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_concat(jr_str("Failure for: "), l_className), this, jr_str("getInstance(classname)"), l_e)
+            END
+            RETURN NIL
+            ELSE
+                RAISE(jres_N69718)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_getInstance_2__pOT_rO;
+PROCEDURE (this: AbeFactory) m_getInstance_4__pOTAOAO_rO*(l_abeClientInformation: Object; l_className: Object; l_classes: JObjArray; l_params: JObjArray): Object;
+  VAR
+    l_constructor: Object
+    l_parent: Object
+    l_myClass: Object
+    l_loader: Object
+    l_stringBuffer: Object
+    l_e: Object
+    jres_N70219: JAny
+    jexc_N70219: Object
+    jtbrk_N70219: BOOLEAN
+    jtcont_N70219: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N70219();
+  BEGIN
+            l_parent := WebappClassLoaderInfo__s_getLoader_0__h()
+            IF this.f_useCustomLoader THEN
+                l_loader := AbeClassLoader__new_2__hOT(l_parent, jm_getKey_2__hOT__cAbKeys(AbKeys__s_getInstance_0__h(), l_abeClientInformation, l_className))
+                l_myClass := jm_loadClass_1__hT__cClassLoader(l_loader, l_className)
+                l_constructor := jm_getConstructor_1__hAO__cClass(l_myClass, l_classes)
+                jretv := jm_newInstance_1__hAO__cConstructor(l_constructor, l_params); jret := TRUE; RETURN
+            ELSE
+                l_myClass := jm_loadClass_1__hT__cClassLoader(l_parent, l_className)
+                l_constructor := jm_getConstructor_1__hAO__cClass(l_myClass, l_classes)
+                jretv := jm_newInstance_1__hAO__cConstructor(l_constructor, l_params); jret := TRUE; RETURN
+            END
+  END jtry_N70219;
+BEGIN
+        l_constructor := NIL
+        jtbrk_N70219 := FALSE; jtcont_N70219 := FALSE
+        PCALL(jres_N70219, jtry_N70219)
+        IF jres_N70219 # NIL THEN
+            jexc_N70219 := jr_excObj(jres_N70219)
+            IF jisa_LicensingException(jexc_N70219) THEN
+                l_e := jexc_N70219
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_LOADERERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                l_stringBuffer := StringMaker__new_0__h()
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Failure for: "))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, l_className)
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_SPACE__cCommonSeps(CommonSeps__s_getInstance_0__h()))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, ConstructorUtil__s_view_2__hOT(l_constructor, jgetf_NEW_LINE__cCommonSeps(CommonSeps__s_getInstance_0__h())))
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jr_str("getInstance(className,params)"), l_e)
+            END
+            jr_throw(l_e)
+            ELSIF jisa_Exception(jexc_N70219) THEN
+                l_e := jexc_N70219
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_LOADERERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                l_stringBuffer := StringMaker__new_0__h()
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Failure for: "))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, l_className)
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_SPACE__cCommonSeps(CommonSeps__s_getInstance_0__h()))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, ConstructorUtil__s_view_2__hOT(l_constructor, jgetf_NEW_LINE__cCommonSeps(CommonSeps__s_getInstance_0__h())))
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jr_str("getInstance(className,params)"), l_e)
+            END
+            RETURN NIL
+            ELSE
+                RAISE(jres_N70219)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_getInstance_4__pOTAOAO_rO;
+PROCEDURE (this: AbeFactory) m_getClass_2__pOT_rO*(l_abeClientInformation: Object; l_className: Object): Object;
+  VAR
+    l_parent: Object
+    l_c: Object
+    l_loader: Object
+    l_e: Object
+    jres_N71546: JAny
+    jexc_N71546: Object
+    jtbrk_N71546: BOOLEAN
+    jtcont_N71546: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N71546();
+  BEGIN
+            l_parent := WebappClassLoaderInfo__s_getLoader_0__h()
+            IF this.f_useCustomLoader THEN
+                l_loader := AbeClassLoader__new_2__hOT(l_parent, jm_getKey_2__hOT__cAbKeys(AbKeys__s_getInstance_0__h(), l_abeClientInformation, l_className))
+                l_c := jm_loadClass_1__hT__cClassLoader(l_loader, l_className)
+                jretv := l_c; jret := TRUE; RETURN
+            ELSE
+                l_c := jm_loadClass_1__hT__cClassLoader(l_parent, l_className)
+                jretv := l_c; jret := TRUE; RETURN
+            END
+  END jtry_N71546;
+BEGIN
+        jtbrk_N71546 := FALSE; jtcont_N71546 := FALSE
+        PCALL(jres_N71546, jtry_N71546)
+        IF jres_N71546 # NIL THEN
+            jexc_N71546 := jr_excObj(jres_N71546)
+            IF jisa_LicensingException(jexc_N71546) THEN
+                l_e := jexc_N71546
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_LOADERERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_concat(jr_str("Failure for: "), l_className), this, jr_str("getClass(className)"), l_e)
+            END
+            jr_throw(l_e)
+            ELSIF jisa_Exception(jexc_N71546) THEN
+                l_e := jexc_N71546
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_LOADERERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_concat(jr_str("Failure for: "), l_className), this, jr_str("getClass(className)"), l_e)
+            END
+            RETURN NIL
+            ELSE
+                RAISE(jres_N71546)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_getClass_2__pOT_rO;
 

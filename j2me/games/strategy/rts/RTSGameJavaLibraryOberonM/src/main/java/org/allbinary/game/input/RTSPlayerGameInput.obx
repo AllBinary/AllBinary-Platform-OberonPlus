@@ -1,355 +1,293 @@
-{
- 
-  AllBinary Open License Version 1 
-  Copyright (c) 2003 AllBinary 
-   
-  By agreeing to this license you and any business entity you represent are 
-  legally bound to the AllBinary Open License Version 1 legal agreement. 
-   
-  You may obtain the AllBinary Open License Version 1 legal agreement from 
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository. 
-   
-  Created By: Travis Berthelot 
-    
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.input
-unit RTSPlayerGameInput;
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.input*)
 
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Graphics, RTSFormInput, RTSLayerInfoPaintable, RTSPlayerLayerInterface, BasicArrayList, AllBinaryGameCanvas, AllBinaryGameLayerManager, CollidableDestroyableDamageableLayer, DisplayChangeEvent, MotionGestureEvent, AllBinaryLayerManager, GeographicMapCellPosition, ScrollMapPlayerGameInput, SelectedRTSLayersPlayerGameInput, LayerPositionFinderInterface, SelectRTSLayerVisitorFactoryInterface, GameInputProcessor, PlayerGameInput;
-
-type
-  {AB:TYPES}
-  TRTSPlayerGameInput = class(TPlayerGameInput)
-  public
-    inputProcessorArray: TArray<TGameInputProcessor>;
-    removeInputProcessorArray: TArray<TGameInputProcessor>;
-    inputList: TBasicArrayList;
-    isSingleKeyProcessing: Boolean;
-    gameCanvas: TAllBinaryGameCanvas;
-    motionGestureInputList: TBasicArrayList;
-    scrollPlayerGameInput: TScrollMapPlayerGameInput;
-    selectedRTSLayerPlayerGameInput: TSelectedRTSLayersPlayerGameInput;
-    towerInfoPaintable: TRTSLayerInfoPaintable;
-    rtsPlayerLayerInterface: IRTSPlayerLayerInterface;
-    layerPositionFinderInterface: ILayerPositionFinderInterface;
-    selectedRtsFormInput: TRTSFormInput;
-    procedure InitFields;
-        constructor Create(gameCanvas: TAllBinaryGameCanvas; inputList: TBasicArrayList; playerInputId: Integer; towerInfoPaintable: TRTSLayerInfoPaintable; rtsPlayerLayerInterface_: IRTSPlayerLayerInterface; layerPositionFinderInterface_: ILayerPositionFinderInterface; selectRTSLayerVisitorFactoryInterface_: ISelectRTSLayerVisitorFactoryInterface);
-        procedure setAllBinaryGameLayerManager(allBinaryGameLayerManager_: TAllBinaryGameLayerManager); virtual;
-        procedure onDisplayChangeEvent(displayChangeEvent_: TDisplayChangeEvent); virtual;
-        procedure left; virtual;
-        procedure right; virtual;
-        procedure initInputProcessors; virtual;
-        procedure processInput(layerManager: TAllBinaryLayerManager); virtual;
-        procedure processMotionInput(layerManager: TAllBinaryLayerManager); virtual;
-        procedure select(motionGestureEvent_: TMotionGestureEvent); virtual;
-        procedure setSelectedRTSLayer(rtsLayer_: TCollidableDestroyableDamageableLayer; geographicMapCellPosition_: TGeographicMapCellPosition); virtual;
-        procedure paint(graphics_: TGraphics); virtual;
-        procedure updatePaintable; virtual;
-        function getSelectedBuildingPlayerGameInput: TSelectedRTSLayersPlayerGameInput; virtual;
-        function getSelectedRtsFormInput: TRTSFormInput; virtual;
-        procedure setSelectedRtsFormInput(selectedRtsFormInput: TRTSFormInput); virtual;
-        function getRtsPlayerLayerInterface: IRTSPlayerLayerInterface; virtual;
-        function getRTSLayerInfoPaintable: TRTSLayerInfoPaintable; virtual;
-        function getMotionGestureInputList: TBasicArrayList; virtual;
-        function getGameCanvas: TAllBinaryGameCanvas; virtual;
-        function isIsSingleKeyProcessing: Boolean; virtual;
-        function getScrollPlayerGameInput: TScrollMapPlayerGameInput; virtual;
-  end;
-
-implementation
-uses
-  InputFactory, RTSPlayerLeftGameInputProcessor, RTSPlayerRightGameInputProcessor, RTSPlayerFireGameInputProcessor, GameInputProcessorUtil, Canvas, RTSLayer, BasicArrayListD, Features, InputFeatureFactory, GameKeyEvent, NullRTSFormInputFactory, AllBinaryTiledLayer, NullRTSLayer, GPoint, BasicColorFactory, AllBinaryLayer, StringMaker, StringUtil, SecondaryPlayerQueueFactory, SelectSound, BasicGeographicMap, GeographicMapCompositeInterface, SimpleGeographicMapCellPositionFactory, CommonLabels;
-
-
-{AB:CODE}
-
-procedure TRTSPlayerGameInput.InitFields;
-begin
-  Self.inputProcessorArray := TJava.NewArray<TGameInputProcessor>(TInputFactory.getInstance().MAX);
-  Self.removeInputProcessorArray := TJava.NewArray<TGameInputProcessor>(TInputFactory.getInstance().MAX);
-  
-  Self.isSingleKeyProcessing := (TFeatures.getInstance().isFeature(TInputFeatureFactory.getInstance().SINGLE_KEY_REPEAT_PRESS)) or (TFeatures.getInstance().isFeature(TInputFeatureFactory.getInstance().SINGLE_KEY_PRESS));
-  
-  Self.motionGestureInputList := TBasicArrayListD.Create();
-  
-  
-  
-  
-  
-  Self.selectedRtsFormInput := TNullRTSFormInputFactory.getInstance();
-end;
-    
-
-constructor TRTSPlayerGameInput.Create(gameCanvas: TAllBinaryGameCanvas; inputList: TBasicArrayList; playerInputId: Integer; towerInfoPaintable: TRTSLayerInfoPaintable; rtsPlayerLayerInterface_: IRTSPlayerLayerInterface; layerPositionFinderInterface_: ILayerPositionFinderInterface; selectRTSLayerVisitorFactoryInterface_: ISelectRTSLayerVisitorFactoryInterface);
-var
-  geographicMapCompositeInterface_: IGeographicMapCompositeInterface;
-  geographicMapInterface: TBasicGeographicMap;
-begin
-        inherited Create(inputList, TBasicArrayListD.Create(), playerInputId);
-        InitFields;
-        Self.initInputProcessors();
-        Self.gameCanvas := gameCanvas;
-        Self.inputList := inputList;
-        Self.towerInfoPaintable := towerInfoPaintable;
-        Self.rtsPlayerLayerInterface := rtsPlayerLayerInterface_;
-        Self.selectedRTSLayerPlayerGameInput := TSelectedRTSLayersPlayerGameInput.Create(Self.getRTSLayerInfoPaintable(), Self.getRtsPlayerLayerInterface(), Self.inputList, playerInputId, selectRTSLayerVisitorFactoryInterface_);
-        if TJava.ToObject(Self.rtsPlayerLayerInterface) <> TJava.ToObject(TNullRTSLayer.NULL_RTS_LAYER) then begin
-            Self.setSelectedRtsFormInput(Self.rtsPlayerLayerInterface.getRTSFormInput());
-        end;
-        geographicMapCompositeInterface_ := (TJava.ToObject(Self.gameCanvas.getLayerManager()) as IGeographicMapCompositeInterface);
-        geographicMapInterface := geographicMapCompositeInterface_.getGeographicMapInterface()[0];
-        Self.scrollPlayerGameInput := TScrollMapPlayerGameInput.Create(geographicMapInterface, Self.inputList, playerInputId);
-        Self.layerPositionFinderInterface := layerPositionFinderInterface_;
-end;
-    
-
-// throws Exception
-procedure TRTSPlayerGameInput.setAllBinaryGameLayerManager(allBinaryGameLayerManager_: TAllBinaryGameLayerManager);
-begin
-        Self.selectedRTSLayerPlayerGameInput.setAllBinaryGameLayerManager(allBinaryGameLayerManager_);
-        if (Self.selectedRtsFormInput) <> (TNullRTSFormInputFactory.getInstance()) then begin
-            Self.selectedRtsFormInput.setAllBinaryGameLayerManager(allBinaryGameLayerManager_);
-        end;
-end;
-    
-
-procedure TRTSPlayerGameInput.onDisplayChangeEvent(displayChangeEvent_: TDisplayChangeEvent);
-begin
-        try
-            Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), 'onDisplayChangeEvent');
-            Self.getRTSLayerInfoPaintable().update();
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'onDisplayChangeEvent', TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-// throws Exception
-procedure TRTSPlayerGameInput.left;
-begin
-        Self.rtsPlayerLayerInterface.getCurrentScrollSelectionForm().processInputKey(TCanvas.LEFT);
-end;
-    
-
-// throws Exception
-procedure TRTSPlayerGameInput.right;
-begin
-        Self.rtsPlayerLayerInterface.getCurrentScrollSelectionForm().processInputKey(TCanvas.RIGHT);
-end;
-    
-
-procedure TRTSPlayerGameInput.initInputProcessors;
-begin
-        Self.inputProcessorArray[TCanvas.LEFT] := TRTSPlayerLeftGameInputProcessor.Create(Self);
-        Self.inputProcessorArray[TCanvas.KEY_NUM0] := Self.inputProcessorArray[TCanvas.LEFT];
-        Self.inputProcessorArray[TCanvas.RIGHT] := TRTSPlayerRightGameInputProcessor.Create(Self);
-        Self.inputProcessorArray[TCanvas.KEY_POUND] := Self.inputProcessorArray[TCanvas.RIGHT];
-        Self.removeInputProcessorArray[TCanvas.KEY_NUM1] := TRTSPlayerFireGameInputProcessor.Create(Self);
-        Self.removeInputProcessorArray[TCanvas.KEY_NUM3] := Self.removeInputProcessorArray[TCanvas.KEY_NUM1];
-        Self.removeInputProcessorArray[TCanvas.KEY_NUM3] := Self.removeInputProcessorArray[TCanvas.KEY_NUM1];
-        Self.removeInputProcessorArray[TCanvas.LEFT] := Self.removeInputProcessorArray[TCanvas.KEY_NUM1];
-        Self.removeInputProcessorArray[TCanvas.RIGHT] := Self.removeInputProcessorArray[TCanvas.KEY_NUM1];
-        Self.removeInputProcessorArray[TCanvas.KEY_NUM0] := Self.removeInputProcessorArray[TCanvas.KEY_NUM1];
-        Self.removeInputProcessorArray[TCanvas.KEY_POUND] := Self.removeInputProcessorArray[TCanvas.KEY_NUM1];
-        TGameInputProcessorUtil.init(Self.inputProcessorArray);
-        TGameInputProcessorUtil.init(Self.removeInputProcessorArray);
-end;
-    
-
-// throws Exception
-procedure TRTSPlayerGameInput.processInput(layerManager: TAllBinaryLayerManager);
-var
-  size: Integer;
-  key: Integer;
-  gameKeyEvent_: TGameKeyEvent;
-  index: Integer;
-begin
-        try
-            Self.processMotionInput(layerManager);
-            size := Self.inputList.size();
-            key := 0;
-            for index := 0 to size - 1 do begin
-                gameKeyEvent_ := TGameKeyEvent(TJava.ToObject(Self.inputList.get(index)));
-                key := gameKeyEvent_.getKey();
-                Self.getScrollPlayerGameInput().processInputKey(key);
-                Self.getSelectedBuildingPlayerGameInput().processInputKey(key);
-                Self.inputProcessorArray[key].processEvent(layerManager, gameKeyEvent_);
-                Self.removeInputProcessorArray[key].processEvent(layerManager, gameKeyEvent_);
-            end;
-            if Self.isIsSingleKeyProcessing() then begin
-                Self.clear();
-            end else begin
-                Self.update();
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.gameInputStrings.PROCESS_INPUT, TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-// throws Exception
-procedure TRTSPlayerGameInput.processMotionInput(layerManager: TAllBinaryLayerManager);
-begin
-end;
-    
-
-// throws Exception
-procedure TRTSPlayerGameInput.select(motionGestureEvent_: TMotionGestureEvent);
-var
-  point: TGPoint;
-  geographicMapCompositeInterface_: IGeographicMapCompositeInterface;
-  geographicMapInterface: TBasicGeographicMap;
-  allBinaryTiledLayer_: TAllBinaryTiledLayer;
-  x: Integer;
-  y: Integer;
-  geographicMapCellPosition_: TGeographicMapCellPosition;
-  commonLabels_: TCommonLabels;
-  layer: TAllBinaryLayer;
-  foundRTSLayer: TCollidableDestroyableDamageableLayer;
-begin
-        point := motionGestureEvent_.getCurrentPoint();
-        geographicMapCompositeInterface_ := (TJava.ToObject(Self.gameCanvas.getLayerManager()) as IGeographicMapCompositeInterface);
-        geographicMapInterface := geographicMapCompositeInterface_.getGeographicMapInterface()[0];
-        allBinaryTiledLayer_ := geographicMapInterface.getAllBinaryTiledLayer();
-        x := (point.getX()) + (allBinaryTiledLayer_.getXP());
-        y := (point.getY()) + (allBinaryTiledLayer_.getYP());
-        geographicMapCellPosition_ := geographicMapInterface.getCellPositionAtXYNoThrow(x, y);
-        if (geographicMapCellPosition_) <> (TSimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION) then begin
-            TSecondaryPlayerQueueFactory.getInstance().add(TSelectSound.getInstance());
-            layer := Self.layerPositionFinderInterface.getLayerInterface(geographicMapCellPosition_);
-            if (layer) = (TAllBinaryLayer.NULL_ALLBINARY_LAYER) then begin
-                layer := TCollidableDestroyableDamageableLayer.getNullInstance();
-            end else begin
-                geographicMapCellPosition_ := geographicMapInterface.getCellPositionAtXY(layer.getXP(), layer.getYP());
-            end;
-            foundRTSLayer := TCollidableDestroyableDamageableLayer(TJava.ToObject(layer));
-            Self.setSelectedRTSLayer(foundRTSLayer, geographicMapCellPosition_);
-        end else begin
-            commonLabels_ := TCommonLabels.getInstance();
-            Self.logUtil.putF(TStringMaker.Create().append('Off Of Map -').append(commonLabels_.WIDTH_LABEL).appendint(Integer(Trunc(allBinaryTiledLayer_.getWidth()))).append(commonLabels_.HEIGHT_LABEL).appendint(Integer(Trunc(allBinaryTiledLayer_.getHeight()))).toString(), TJava.Box(Self), 'select');
-        end;
-end;
-    
-
-// throws Exception
-procedure TRTSPlayerGameInput.setSelectedRTSLayer(rtsLayer_: TCollidableDestroyableDamageableLayer; geographicMapCellPosition_: TGeographicMapCellPosition);
-begin
-        Self.getSelectedBuildingPlayerGameInput().setSelectedRTSLayer(rtsLayer_);
-end;
-    
-
-procedure TRTSPlayerGameInput.paint(graphics_: TGraphics);
-var
-  geographicMapCellPosition_: TGeographicMapCellPosition;
-  geographicMapCompositeInterface_: IGeographicMapCompositeInterface;
-  geographicMapInterface: TBasicGeographicMap;
-  allBinaryTiledLayer_: TAllBinaryTiledLayer;
-  list: TBasicArrayList;
-  width: Integer;
-  height: Integer;
-  point: TGPoint;
-  rtsLayer_: TRTSLayer;
-  index: Integer;
-begin
-        geographicMapCellPosition_ := Self.getSelectedRtsFormInput().getSelectedGeographicCellPosition();
-        geographicMapCompositeInterface_ := (TJava.ToObject(Self.gameCanvas.getLayerManager()) as IGeographicMapCompositeInterface);
-        geographicMapInterface := geographicMapCompositeInterface_.getGeographicMapInterface()[0];
-        allBinaryTiledLayer_ := geographicMapInterface.getAllBinaryTiledLayer();
-        graphics_.setColor(TBasicColorFactory.getInstance().GREEN.intValue());
-        list := Self.getSelectedBuildingPlayerGameInput().getPaintSelectedRTSLayersList();
-        width := 0;
-        height := 0;
-        if (list.size()) > (0) then begin
-            for index := (list.size()) - (1) downto 0 do begin
-                rtsLayer_ := TRTSLayer(TJava.ToObject(list.get(index)));
-                width := rtsLayer_.getWidth();
-                height := rtsLayer_.getHeight();
-                graphics_.drawRect((rtsLayer_.getXP()) - (allBinaryTiledLayer_.getXP()), (rtsLayer_.getYP()) - (allBinaryTiledLayer_.getYP()), width, height);
-            end;
-        end else if (geographicMapCellPosition_) <> (TSimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION) then begin
-            point := geographicMapCellPosition_.getPoint();
-            width := allBinaryTiledLayer_.getCellWidth();
-            height := allBinaryTiledLayer_.getCellHeight();
-            graphics_.drawRect((point.getX()) - (allBinaryTiledLayer_.getXP()), (point.getY()) - (allBinaryTiledLayer_.getYP()), width, height);
-        end;
-end;
-    
-
-procedure TRTSPlayerGameInput.updatePaintable;
-begin
-end;
-    
-
-function TRTSPlayerGameInput.getSelectedBuildingPlayerGameInput: TSelectedRTSLayersPlayerGameInput;
-begin
-        Exit(Self.selectedRTSLayerPlayerGameInput);
-end;
-    
-
-function TRTSPlayerGameInput.getSelectedRtsFormInput: TRTSFormInput;
-begin
-        Exit(Self.selectedRtsFormInput);
-end;
-    
-
-procedure TRTSPlayerGameInput.setSelectedRtsFormInput(selectedRtsFormInput: TRTSFormInput);
-begin
-        Self.logUtil.putF(TStringMaker.Create().append('RTSFormInput: ').append(TStringUtil.getInstance().toString(selectedRtsFormInput)).toString(), TJava.Box(Self), 'setSelectedRtsFormInput');
-        Self.selectedRtsFormInput := selectedRtsFormInput;
-end;
-    
-
-function TRTSPlayerGameInput.getRtsPlayerLayerInterface: IRTSPlayerLayerInterface;
-begin
-        Exit(Self.rtsPlayerLayerInterface);
-end;
-    
-
-function TRTSPlayerGameInput.getRTSLayerInfoPaintable: TRTSLayerInfoPaintable;
-begin
-        Exit(Self.towerInfoPaintable);
-end;
-    
-
-function TRTSPlayerGameInput.getMotionGestureInputList: TBasicArrayList;
-begin
-        Exit(Self.motionGestureInputList);
-end;
-    
-
-function TRTSPlayerGameInput.getGameCanvas: TAllBinaryGameCanvas;
-begin
-        Exit(Self.gameCanvas);
-end;
-    
-
-function TRTSPlayerGameInput.isIsSingleKeyProcessing: Boolean;
-begin
-        Exit(Self.isSingleKeyProcessing);
-end;
-    
-
-function TRTSPlayerGameInput.getScrollPlayerGameInput: TScrollMapPlayerGameInput;
-begin
-        Exit(Self.scrollPlayerGameInput);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass RTSPlayerGameInput extends PlayerGameInput*)
+TYPE
+  RTSPlayerGameInput* = POINTER TO RECORD (PlayerGameInput)
+    f_inputProcessorArray*: JObjArray
+    f_removeInputProcessorArray*: JObjArray
+    f_inputList*: Object
+    f_isSingleKeyProcessing*: BOOLEAN
+    f_gameCanvas*: Object
+    f_motionGestureInputList*: Object
+    f_scrollPlayerGameInput*: Object
+    f_selectedRTSLayerPlayerGameInput*: Object
+    f_towerInfoPaintable*: Object
+    f_rtsPlayerLayerInterface*: Object
+    f_layerPositionFinderInterface*: Object
+    f_selectedRtsFormInput*: Object
+  END
+VAR
+  RTSPlayerGameInput__sinit: BOOLEAN
+PROCEDURE RTSPlayerGameInput__clinit*();
+BEGIN
+    IF RTSPlayerGameInput__sinit THEN RETURN END
+    RTSPlayerGameInput__sinit := TRUE
+    PlayerGameInput__clinit()
+END RTSPlayerGameInput__clinit;
+PROCEDURE RTSPlayerGameInput__initFields*(this: RTSPlayerGameInput);
+BEGIN
+    this.f_inputProcessorArray := jr_newObjArray(jgetf_MAX__cInputFactory(InputFactory__s_getInstance_0__h()))
+    this.f_removeInputProcessorArray := jr_newObjArray(jgetf_MAX__cInputFactory(InputFactory__s_getInstance_0__h()))
+    this.f_isSingleKeyProcessing := (jm_isFeature_1__hO__cFeatures(Features__s_getInstance_0__h(), jgetf_SINGLE_KEY_REPEAT_PRESS__cInputFeatureFactory(InputFeatureFactory__s_getInstance_0__h())) OR jm_isFeature_1__hO__cFeatures(Features__s_getInstance_0__h(), jgetf_SINGLE_KEY_PRESS__cInputFeatureFactory(InputFeatureFactory__s_getInstance_0__h())))
+    this.f_motionGestureInputList := BasicArrayListD__new_0__h()
+    this.f_selectedRtsFormInput := NullRTSFormInputFactory__s_getInstance_0__h()
+END RTSPlayerGameInput__initFields;
+PROCEDURE RTSPlayerGameInput__init_7__pOOIOOOO*(this: RTSPlayerGameInput; l_gameCanvas: Object; l_inputList: Object; l_playerInputId: INT32; l_towerInfoPaintable: Object; l_rtsPlayerLayerInterface: Object; l_layerPositionFinderInterface: Object; l_selectRTSLayerVisitorFactoryInterface: Object);
+  VAR
+    l_geographicMapCompositeInterface: Object
+    l_geographicMapInterface: Object
+BEGIN
+        PlayerGameInput__init_3__hOOI(this, l_inputList, BasicArrayListD__new_0__h(), l_playerInputId)
+        RTSPlayerGameInput__initFields(this)
+        RTSPlayerGameInput__u_initInputProcessors_0__h(this)
+        this.f_gameCanvas := l_gameCanvas
+        this.f_inputList := l_inputList
+        this.f_towerInfoPaintable := l_towerInfoPaintable
+        this.f_rtsPlayerLayerInterface := l_rtsPlayerLayerInterface
+        this.f_selectedRTSLayerPlayerGameInput := SelectedRTSLayersPlayerGameInput__new_5__hOOOIO(RTSPlayerGameInput__u_getRTSLayerInfoPaintable_0__h(this), RTSPlayerGameInput__u_getRtsPlayerLayerInterface_0__h(this), this.f_inputList, l_playerInputId, l_selectRTSLayerVisitorFactoryInterface)
+        IF (this.f_rtsPlayerLayerInterface # NullRTSLayer__sget_NULL_RTS_LAYER()) THEN
+            RTSPlayerGameInput__u_setSelectedRtsFormInput_1__hO(this, jm_getRTSFormInput_0__h__cRTSPlayerLayerInterface(this.f_rtsPlayerLayerInterface))
+        END
+        l_geographicMapCompositeInterface := jcast_GeographicMapCompositeInterface(jm_getLayerManager_0__h__cAllBinaryGameCanvas(this.f_gameCanvas))
+        l_geographicMapInterface := jr_elemObjArray(jm_getGeographicMapInterface_0__h__cGeographicMapCompositeInterface(l_geographicMapCompositeInterface), 0)
+        this.f_scrollPlayerGameInput := ScrollMapPlayerGameInput__new_3__hOOI(l_geographicMapInterface, this.f_inputList, l_playerInputId)
+        this.f_layerPositionFinderInterface := l_layerPositionFinderInterface
+END RTSPlayerGameInput__init_7__pOOIOOOO;
+PROCEDURE RTSPlayerGameInput__new_7__pOOIOOOO*(l_gameCanvas: Object; l_inputList: Object; l_playerInputId: INT32; l_towerInfoPaintable: Object; l_rtsPlayerLayerInterface: Object; l_layerPositionFinderInterface: Object; l_selectRTSLayerVisitorFactoryInterface: Object): Object;
+  VAR this: RTSPlayerGameInput
+BEGIN
+    RTSPlayerGameInput__clinit()
+    NEW(this)
+    RTSPlayerGameInput__init_7__pOOIOOOO(this, l_gameCanvas, l_inputList, l_playerInputId, l_towerInfoPaintable, l_rtsPlayerLayerInterface, l_layerPositionFinderInterface, l_selectRTSLayerVisitorFactoryInterface)
+    RETURN this
+END RTSPlayerGameInput__new_7__pOOIOOOO;
+PROCEDURE (this: RTSPlayerGameInput) m_setAllBinaryGameLayerManager_1__pO_rV*(l_allBinaryGameLayerManager: Object);
+BEGIN
+        jm_setAllBinaryGameLayerManager_1__hO__cSelectedRTSLayersPlayerGameInput(this.f_selectedRTSLayerPlayerGameInput, l_allBinaryGameLayerManager)
+        IF (this.f_selectedRtsFormInput # NullRTSFormInputFactory__s_getInstance_0__h()) THEN
+            jm_setAllBinaryGameLayerManager_1__hO__cRTSFormInput(this.f_selectedRtsFormInput, l_allBinaryGameLayerManager)
+        END
+END m_setAllBinaryGameLayerManager_1__pO_rV;
+PROCEDURE (this: RTSPlayerGameInput) m_onDisplayChangeEvent_1__pO_rV*(l_displayChangeEvent: Object);
+  VAR
+    l_e: Object
+    jres_N97848: JAny
+    jexc_N97848: Object
+    jtbrk_N97848: BOOLEAN
+    jtcont_N97848: BOOLEAN
+  PROCEDURE jtry_N97848();
+  BEGIN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jr_str("onDisplayChangeEvent"))
+            jm_update_0__h__cRTSLayerInfoPaintable(RTSPlayerGameInput__u_getRTSLayerInfoPaintable_0__h(this))
+  END jtry_N97848;
+BEGIN
+        jtbrk_N97848 := FALSE; jtcont_N97848 := FALSE
+        PCALL(jres_N97848, jtry_N97848)
+        IF jres_N97848 # NIL THEN
+            jexc_N97848 := jr_excObj(jres_N97848)
+            IF jisa_Exception(jexc_N97848) THEN
+                l_e := jexc_N97848
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("onDisplayChangeEvent"), l_e)
+            ELSE
+                RAISE(jres_N97848)
+            END
+        END
+END m_onDisplayChangeEvent_1__pO_rV;
+PROCEDURE (this: RTSPlayerGameInput) m_left_0__p_rV*();
+BEGIN
+        jm_processInputKey_1__hI(jm_getCurrentScrollSelectionForm_0__h__cRTSPlayerLayerInterface(this.f_rtsPlayerLayerInterface), Canvas__sget_LEFT())
+END m_left_0__p_rV;
+PROCEDURE (this: RTSPlayerGameInput) m_right_0__p_rV*();
+BEGIN
+        jm_processInputKey_1__hI(jm_getCurrentScrollSelectionForm_0__h__cRTSPlayerLayerInterface(this.f_rtsPlayerLayerInterface), Canvas__sget_RIGHT())
+END m_right_0__p_rV;
+PROCEDURE (this: RTSPlayerGameInput) m_initInputProcessors_0__p_rV*();
+BEGIN
+        this.f_inputProcessorArray.a[Canvas__sget_LEFT()] := RTSPlayerLeftGameInputProcessor__new_1__hO(this)
+        this.f_inputProcessorArray.a[Canvas__sget_KEY_NUM0()] := this.f_inputProcessorArray.a[Canvas__sget_LEFT()]
+        this.f_inputProcessorArray.a[Canvas__sget_RIGHT()] := RTSPlayerRightGameInputProcessor__new_1__hO(this)
+        this.f_inputProcessorArray.a[Canvas__sget_KEY_POUND()] := this.f_inputProcessorArray.a[Canvas__sget_RIGHT()]
+        this.f_removeInputProcessorArray.a[Canvas__sget_KEY_NUM1()] := RTSPlayerFireGameInputProcessor__new_1__hO(this)
+        this.f_removeInputProcessorArray.a[Canvas__sget_KEY_NUM3()] := this.f_removeInputProcessorArray.a[Canvas__sget_KEY_NUM1()]
+        this.f_removeInputProcessorArray.a[Canvas__sget_KEY_NUM3()] := this.f_removeInputProcessorArray.a[Canvas__sget_KEY_NUM1()]
+        this.f_removeInputProcessorArray.a[Canvas__sget_LEFT()] := this.f_removeInputProcessorArray.a[Canvas__sget_KEY_NUM1()]
+        this.f_removeInputProcessorArray.a[Canvas__sget_RIGHT()] := this.f_removeInputProcessorArray.a[Canvas__sget_KEY_NUM1()]
+        this.f_removeInputProcessorArray.a[Canvas__sget_KEY_NUM0()] := this.f_removeInputProcessorArray.a[Canvas__sget_KEY_NUM1()]
+        this.f_removeInputProcessorArray.a[Canvas__sget_KEY_POUND()] := this.f_removeInputProcessorArray.a[Canvas__sget_KEY_NUM1()]
+        GameInputProcessorUtil__s_init_1__hAO(this.f_inputProcessorArray)
+        GameInputProcessorUtil__s_init_1__hAO(this.f_removeInputProcessorArray)
+END m_initInputProcessors_0__p_rV;
+PROCEDURE (this: RTSPlayerGameInput) m_processInput_1__pO_rV*(l_layerManager: Object);
+  VAR
+    l_size: INT32
+    l_key: INT32
+    l_gameKeyEvent: Object
+    l_index: INT32
+    l_e: Object
+    jres_N99077: JAny
+    jexc_N99077: Object
+    jtbrk_N99077: BOOLEAN
+    jtcont_N99077: BOOLEAN
+  PROCEDURE jtry_N99077();
+  BEGIN
+            RTSPlayerGameInput__u_processMotionInput_1__hO(this, l_layerManager)
+            l_size := jm_size_0__h__cBasicArrayList(this.f_inputList)
+            l_key := 0
+            l_index := 0
+            WHILE (l_index < l_size) DO
+                l_gameKeyEvent := jcast_GameKeyEvent(jm_get_1__hI__cBasicArrayList(this.f_inputList, l_index))
+                l_key := jm_getKey_0__h__cGameKeyEvent(l_gameKeyEvent)
+                jm_processInputKey_1__hI__cScrollMapPlayerGameInput(RTSPlayerGameInput__u_getScrollPlayerGameInput_0__h(this), l_key)
+                jm_processInputKey_1__hI__cSelectedRTSLayersPlayerGameInput(RTSPlayerGameInput__u_getSelectedBuildingPlayerGameInput_0__h(this), l_key)
+                jm_processEvent_2__hOO(this.f_inputProcessorArray.a[l_key], l_layerManager, l_gameKeyEvent)
+                jm_processEvent_2__hOO(this.f_removeInputProcessorArray.a[l_key], l_layerManager, l_gameKeyEvent)
+                l_index := l_index + 1
+            END
+            IF RTSPlayerGameInput__u_isIsSingleKeyProcessing_0__h(this) THEN
+                RTSPlayerGameInput__u_clear_0__h(this)
+            ELSE
+                RTSPlayerGameInput__u_update_0__h(this)
+            END
+  END jtry_N99077;
+BEGIN
+        jtbrk_N99077 := FALSE; jtcont_N99077 := FALSE
+        PCALL(jres_N99077, jtry_N99077)
+        IF jres_N99077 # NIL THEN
+            jexc_N99077 := jr_excObj(jres_N99077)
+            IF jisa_Exception(jexc_N99077) THEN
+                l_e := jexc_N99077
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_PROCESS_INPUT__cGameInputStrings(this.f_gameInputStrings), l_e)
+            ELSE
+                RAISE(jres_N99077)
+            END
+        END
+END m_processInput_1__pO_rV;
+PROCEDURE (this: RTSPlayerGameInput) m_processMotionInput_1__pO_rV*(l_layerManager: Object);
+BEGIN
+END m_processMotionInput_1__pO_rV;
+PROCEDURE (this: RTSPlayerGameInput) m_select_1__pO_rV*(l_motionGestureEvent: Object);
+  VAR
+    l_point: Object
+    l_geographicMapCompositeInterface: Object
+    l_geographicMapInterface: Object
+    l_allBinaryTiledLayer: Object
+    l_x: INT32
+    l_y: INT32
+    l_geographicMapCellPosition: Object
+    l_commonLabels: Object
+    l_layer: Object
+    l_foundRTSLayer: Object
+BEGIN
+        l_point := jm_getCurrentPoint_0__h__cMotionGestureEvent(l_motionGestureEvent)
+        l_geographicMapCompositeInterface := jcast_GeographicMapCompositeInterface(jm_getLayerManager_0__h__cAllBinaryGameCanvas(this.f_gameCanvas))
+        l_geographicMapInterface := jr_elemObjArray(jm_getGeographicMapInterface_0__h__cGeographicMapCompositeInterface(l_geographicMapCompositeInterface), 0)
+        l_allBinaryTiledLayer := jm_getAllBinaryTiledLayer_0__h__cBasicGeographicMap(l_geographicMapInterface)
+        l_x := (jm_getX_0__h__cGPoint(l_point) + jm_getXP_0__h__cAllBinaryTiledLayer(l_allBinaryTiledLayer))
+        l_y := (jm_getY_0__h__cGPoint(l_point) + jm_getYP_0__h__cAllBinaryTiledLayer(l_allBinaryTiledLayer))
+        l_geographicMapCellPosition := jm_getCellPositionAtXYNoThrow_2__hII__cBasicGeographicMap(l_geographicMapInterface, l_x, l_y)
+        IF (l_geographicMapCellPosition # SimpleGeographicMapCellPositionFactory__sget_NULL_GEOGRAPHIC_MAP_CELL_POSITION()) THEN
+            jm_add_1__hO__cPlayerQueue(SecondaryPlayerQueueFactory__s_getInstance_0__h(), SelectSound__s_getInstance_0__h())
+            l_layer := jm_getLayerInterface_1__hO__cLayerPositionFinderInterface(this.f_layerPositionFinderInterface, l_geographicMapCellPosition)
+            IF (l_layer = AllBinaryLayer__sget_NULL_ALLBINARY_LAYER()) THEN
+                l_layer := CollidableDestroyableDamageableLayer__s_getNullInstance_0__h()
+            ELSE
+                l_geographicMapCellPosition := jm_getCellPositionAtXY_2__hII__cBasicGeographicMap(l_geographicMapInterface, jm_getXP_0__h__cAllBinaryLayer(l_layer), jm_getYP_0__h__cAllBinaryLayer(l_layer))
+            END
+            l_foundRTSLayer := jcast_CollidableDestroyableDamageableLayer(l_layer)
+            RTSPlayerGameInput__u_setSelectedRTSLayer_2__hOO(this, l_foundRTSLayer, l_geographicMapCellPosition)
+        ELSE
+            l_commonLabels := CommonLabels__s_getInstance_0__h()
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jr_str("Off Of Map -")), jgetf_WIDTH_LABEL__cCommonLabels(l_commonLabels)), jm_getWidth_0__h__cAllBinaryTiledLayer(l_allBinaryTiledLayer)), jgetf_HEIGHT_LABEL__cCommonLabels(l_commonLabels)), jm_getHeight_0__h__cAllBinaryTiledLayer(l_allBinaryTiledLayer))), this, jr_str("select"))
+        END
+END m_select_1__pO_rV;
+PROCEDURE (this: RTSPlayerGameInput) m_setSelectedRTSLayer_2__pOO_rV*(l_rtsLayer: Object; l_geographicMapCellPosition: Object);
+BEGIN
+        jm_setSelectedRTSLayer_1__hO__cSelectedRTSLayersPlayerGameInput(RTSPlayerGameInput__u_getSelectedBuildingPlayerGameInput_0__h(this), l_rtsLayer)
+END m_setSelectedRTSLayer_2__pOO_rV;
+PROCEDURE (this: RTSPlayerGameInput) m_paint_1__pO_rV*(l_graphics: Object);
+  VAR
+    l_geographicMapCellPosition: Object
+    l_geographicMapCompositeInterface: Object
+    l_geographicMapInterface: Object
+    l_allBinaryTiledLayer: Object
+    l_list: Object
+    l_width: INT32
+    l_height: INT32
+    l_point: Object
+    l_rtsLayer: Object
+    l_index: INT32
+BEGIN
+        l_geographicMapCellPosition := jm_getSelectedGeographicCellPosition_0__h__cRTSFormInput(RTSPlayerGameInput__u_getSelectedRtsFormInput_0__h(this))
+        l_geographicMapCompositeInterface := jcast_GeographicMapCompositeInterface(jm_getLayerManager_0__h__cAllBinaryGameCanvas(this.f_gameCanvas))
+        l_geographicMapInterface := jr_elemObjArray(jm_getGeographicMapInterface_0__h__cGeographicMapCompositeInterface(l_geographicMapCompositeInterface), 0)
+        l_allBinaryTiledLayer := jm_getAllBinaryTiledLayer_0__h__cBasicGeographicMap(l_geographicMapInterface)
+        jm_setColor_1__hI__cGraphics(l_graphics, jm_intValue_0__h__cBasicColor(jgetf_GREEN__cBasicColorFactory(BasicColorFactory__s_getInstance_0__h())))
+        l_list := jm_getPaintSelectedRTSLayersList_0__h__cSelectedRTSLayersPlayerGameInput(RTSPlayerGameInput__u_getSelectedBuildingPlayerGameInput_0__h(this))
+        l_width := 0
+        l_height := 0
+        IF (jm_size_0__h__cBasicArrayList(l_list) > 0) THEN
+            l_index := (jm_size_0__h__cBasicArrayList(l_list) - 1)
+            WHILE (l_index >= 0) DO
+                l_rtsLayer := jcast_RTSLayer(jm_get_1__hI__cBasicArrayList(l_list, l_index))
+                l_width := jm_getWidth_0__h__cRTSLayer(l_rtsLayer)
+                l_height := jm_getHeight_0__h__cRTSLayer(l_rtsLayer)
+                jm_drawRect_4__hIIII__cGraphics(l_graphics, (jm_getXP_0__h__cRTSLayer(l_rtsLayer) - jm_getXP_0__h__cAllBinaryTiledLayer(l_allBinaryTiledLayer)), (jm_getYP_0__h__cRTSLayer(l_rtsLayer) - jm_getYP_0__h__cAllBinaryTiledLayer(l_allBinaryTiledLayer)), l_width, l_height)
+                l_index := l_index - 1
+            END
+        ELSIF (l_geographicMapCellPosition # SimpleGeographicMapCellPositionFactory__sget_NULL_GEOGRAPHIC_MAP_CELL_POSITION()) THEN
+            l_point := jm_getPoint_0__h__cGeographicMapCellPosition(l_geographicMapCellPosition)
+            l_width := jm_getCellWidth_0__h__cAllBinaryTiledLayer(l_allBinaryTiledLayer)
+            l_height := jm_getCellHeight_0__h__cAllBinaryTiledLayer(l_allBinaryTiledLayer)
+            jm_drawRect_4__hIIII__cGraphics(l_graphics, (jm_getX_0__h__cGPoint(l_point) - jm_getXP_0__h__cAllBinaryTiledLayer(l_allBinaryTiledLayer)), (jm_getY_0__h__cGPoint(l_point) - jm_getYP_0__h__cAllBinaryTiledLayer(l_allBinaryTiledLayer)), l_width, l_height)
+        END
+END m_paint_1__pO_rV;
+PROCEDURE (this: RTSPlayerGameInput) m_updatePaintable_0__p_rV*();
+BEGIN
+END m_updatePaintable_0__p_rV;
+PROCEDURE (this: RTSPlayerGameInput) m_getSelectedBuildingPlayerGameInput_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_selectedRTSLayerPlayerGameInput
+    RETURN NIL
+END m_getSelectedBuildingPlayerGameInput_0__p_rO;
+PROCEDURE (this: RTSPlayerGameInput) m_getSelectedRtsFormInput_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_selectedRtsFormInput
+    RETURN NIL
+END m_getSelectedRtsFormInput_0__p_rO;
+PROCEDURE (this: RTSPlayerGameInput) m_setSelectedRtsFormInput_1__pO_rV*(l_selectedRtsFormInput: Object);
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jr_str("RTSFormInput: ")), jm_toString_1__hO__cStringUtil(StringUtil__s_getInstance_0__h(), l_selectedRtsFormInput))), this, jr_str("setSelectedRtsFormInput"))
+        this.f_selectedRtsFormInput := l_selectedRtsFormInput
+END m_setSelectedRtsFormInput_1__pO_rV;
+PROCEDURE (this: RTSPlayerGameInput) m_getRtsPlayerLayerInterface_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_rtsPlayerLayerInterface
+    RETURN NIL
+END m_getRtsPlayerLayerInterface_0__p_rO;
+PROCEDURE (this: RTSPlayerGameInput) m_getRTSLayerInfoPaintable_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_towerInfoPaintable
+    RETURN NIL
+END m_getRTSLayerInfoPaintable_0__p_rO;
+PROCEDURE (this: RTSPlayerGameInput) m_getMotionGestureInputList_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_motionGestureInputList
+    RETURN NIL
+END m_getMotionGestureInputList_0__p_rO;
+PROCEDURE (this: RTSPlayerGameInput) m_getGameCanvas_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_gameCanvas
+    RETURN NIL
+END m_getGameCanvas_0__p_rO;
+PROCEDURE (this: RTSPlayerGameInput) m_isIsSingleKeyProcessing_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN this.f_isSingleKeyProcessing
+    RETURN FALSE
+END m_isIsSingleKeyProcessing_0__p_rZ;
+PROCEDURE (this: RTSPlayerGameInput) m_getScrollPlayerGameInput_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_scrollPlayerGameInput
+    RETURN NIL
+END m_getScrollPlayerGameInput_0__p_rO;
 

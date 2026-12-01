@@ -1,230 +1,207 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.layer.pickup*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.layer.pickup
-unit PickupBehavior;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, CollidableCompositeLayer, CountedLayerInterfaceFactoryPart, LogUtil, PickupProcessorInterface, PickedUpLayerInterface, CountedPickedUpLayerInterfaceFactoryInterface, PickedUpLayerType, PickupBehaviorInterface;
-
-type
-  {AB:TYPES}
-  TPickupBehavior = class(TInterfacedObject, IPickupBehaviorInterface)
-  public
-    logUtil: TLogUtil;
-    countedIndex: Integer;
-    ownerLayerInterface: TCollidableCompositeLayer;
-    class var NULL_PICKUP_BEHAVIOR: TObject;
-    procedure InitFields;
-    function JavaObject: TObject;
-        class function getNullInstance: TPickupBehavior; static;
-        constructor Create(ownerLayerInterface: TCollidableCompositeLayer; countedIndex: Integer);
-        procedure doPickup(pickupProcessorInterface_: IPickupProcessorInterface); virtual;
-        procedure doPickupLayer(pickupLayerInterface: IPickedUpLayerInterface); virtual;
-        procedure add(countedPickedUpLayerInterfaceFactoryInterface_: ICountedPickedUpLayerInterfaceFactoryInterface); virtual;
-        procedure addAt(countedPickedUpLayerInterfaceFactoryInterface_: ICountedPickedUpLayerInterfaceFactoryInterface; partIndex: Integer); virtual;
-        function getFirstAvailableCountedLayerInterfaceFactory(pickedUpLayerTypeArray: TArray<TPickedUpLayerType>): TCountedLayerInterfaceFactoryPart; virtual;
-        function getCountedLayerInterfaceFactoryForSlot(slotIndex: Integer): TCountedLayerInterfaceFactoryPart; virtual;
-        function getCountedIndex: Integer; virtual;
-  end;
-
-implementation
-uses
-  PickedUpLayerInterfaceFactoryInterface, PickedUpLayerTypeFactory, CountedPickedUpLayerInterfaceFactory, HealthInterfaceCompositeInterface, CollidableDestroyableDamageableLayer, PartInterface, NullUtil, PreLogUtil, CommonStrings;
-
-
-{AB:CODE}
-
-procedure TPickupBehavior.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  
-  
-end;
-
-function TPickupBehavior.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-class function TPickupBehavior.getNullInstance: TPickupBehavior;
-begin
-        if (TPickupBehavior.NULL_PICKUP_BEHAVIOR) = (TNullUtil.getInstance().NULL_OBJECT) then begin
-            TPickupBehavior.NULL_PICKUP_BEHAVIOR := TPickupBehavior.Create(TCollidableCompositeLayer.getNullInstance(), 0);
-        end;
-        Exit(TPickupBehavior(TJava.ToObject(TPickupBehavior.NULL_PICKUP_BEHAVIOR)));
-end;
-    
-
-constructor TPickupBehavior.Create(ownerLayerInterface: TCollidableCompositeLayer; countedIndex: Integer);
-begin
-    inherited Create;
-    InitFields;
-        Self.ownerLayerInterface := ownerLayerInterface;
-        Self.countedIndex := countedIndex;
-end;
-    
-
-procedure TPickupBehavior.doPickup(pickupProcessorInterface_: IPickupProcessorInterface);
-var
-  healthInterfaceCompositeInterface_: IHealthInterfaceCompositeInterface;
-  commonStrings_: TCommonStrings;
-begin
-        try
-            healthInterfaceCompositeInterface_ := (TJava.ToObject(Self.ownerLayerInterface) as IHealthInterfaceCompositeInterface);
-            if healthInterfaceCompositeInterface_.getHealthInterface().isAlive() then begin
-                pickupProcessorInterface_.process(Self.ownerLayerInterface);
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            commonStrings_ := TCommonStrings.getInstance();
-            Self.logUtil.put(commonStrings_.EXCEPTION, TJava.Box(Self), 'doPickup', TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-procedure TPickupBehavior.doPickupLayer(pickupLayerInterface: IPickedUpLayerInterface);
-var
-  pickedUpLayerInterfaceFactoryInterface_: IPickedUpLayerInterfaceFactoryInterface;
-  pickedUpLayerType_: TPickedUpLayerType;
-  pickedUpLayerTypeFactory_: TPickedUpLayerTypeFactory;
-  pickupProcessorInterface_: IPickupProcessorInterface;
-  collidableDestroyableDamageableLayer_: TCollidableDestroyableDamageableLayer;
-  commonStrings_: TCommonStrings;
-begin
-        try
-            pickedUpLayerInterfaceFactoryInterface_ := pickupLayerInterface.getPickedUpLayerInterfaceFactoryInterface();
-            pickedUpLayerType_ := pickedUpLayerInterfaceFactoryInterface_.getPickedUpLayerType();
-            pickedUpLayerTypeFactory_ := TPickedUpLayerTypeFactory.getInstance();
-            if ((((pickedUpLayerType_) = (pickedUpLayerTypeFactory_.BEAM)) or ((pickedUpLayerType_) = (pickedUpLayerTypeFactory_.MINE))) or ((pickedUpLayerType_) = (pickedUpLayerTypeFactory_.PROJECTILE))) or ((pickedUpLayerType_) = (pickedUpLayerTypeFactory_.ENHANCEMENT)) then begin
-                Self.add((TJava.ToObject(pickedUpLayerInterfaceFactoryInterface_) as ICountedPickedUpLayerInterfaceFactoryInterface));
-            end else if (pickedUpLayerInterfaceFactoryInterface_.getPickedUpLayerType()) = (pickedUpLayerTypeFactory_.PART) then begin
-                collidableDestroyableDamageableLayer_ := TCollidableDestroyableDamageableLayer(TJava.ToObject(Self.ownerLayerInterface));
-                collidableDestroyableDamageableLayer_.addPart(pickedUpLayerInterfaceFactoryInterface_);
-            end else if (pickedUpLayerType_) = (pickedUpLayerTypeFactory_.NONE) then begin
-            end else begin
-                pickupProcessorInterface_ := (TJava.ToObject(pickedUpLayerInterfaceFactoryInterface_) as IPickupProcessorInterface);
-                Self.doPickup(pickupProcessorInterface_);
-            end;
-            pickupLayerInterface.setPickedUp();
-        except
-            on e: SysUtils.Exception do begin
-            commonStrings_ := TCommonStrings.getInstance();
-            TPreLogUtil.putOE(commonStrings_.EXCEPTION, TJava.Box(Self), 'doPickup', TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-procedure TPickupBehavior.add(countedPickedUpLayerInterfaceFactoryInterface_: ICountedPickedUpLayerInterfaceFactoryInterface);
-var
-  partIndex: Integer;
-begin
-        partIndex := (countedPickedUpLayerInterfaceFactoryInterface_.getId()) + (Self.countedIndex);
-        Self.addAt(countedPickedUpLayerInterfaceFactoryInterface_, partIndex);
-end;
-    
-
-procedure TPickupBehavior.addAt(countedPickedUpLayerInterfaceFactoryInterface_: ICountedPickedUpLayerInterfaceFactoryInterface; partIndex: Integer);
-var
-  collidableDestroyableDamageableLayer_: TCollidableDestroyableDamageableLayer;
-  countedLayerInterfaceFactory: TCountedLayerInterfaceFactoryPart;
-begin
-        collidableDestroyableDamageableLayer_ := TCollidableDestroyableDamageableLayer(TJava.ToObject(Self.ownerLayerInterface));
-        countedLayerInterfaceFactory := TCountedLayerInterfaceFactoryPart(TJava.ToObject(collidableDestroyableDamageableLayer_.getPartInterfaceArray()[partIndex]));
-        countedLayerInterfaceFactory.setTotal((countedLayerInterfaceFactory.getTotal()) + (countedPickedUpLayerInterfaceFactoryInterface_.getTotal()));
-end;
-    
-
-function TPickupBehavior.getFirstAvailableCountedLayerInterfaceFactory(pickedUpLayerTypeArray: TArray<TPickedUpLayerType>): TCountedLayerInterfaceFactoryPart;
-var
-  collidableDestroyableDamageableLayer_: TCollidableDestroyableDamageableLayer;
-  partInterfaceArray: TArray<IPartInterface>;
-  size: Integer;
-  nextCountedLayerInterfaceFactory: TCountedLayerInterfaceFactoryPart;
-  countedPickedUpLayerInterfaceFactory_: TCountedPickedUpLayerInterfaceFactory;
-  index2: Integer;
-  index: Integer;
-begin
-        collidableDestroyableDamageableLayer_ := TCollidableDestroyableDamageableLayer(TJava.ToObject(Self.ownerLayerInterface));
-        partInterfaceArray := collidableDestroyableDamageableLayer_.getPartInterfaceArray();
-        size := System.Length(partInterfaceArray);
+(*jclass PickupBehavior extends Object implements PickupBehaviorInterface*)
+TYPE
+  PickupBehavior* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_countedIndex*: INT32
+    f_ownerLayerInterface*: Object
+  END
+VAR
+  PickupBehavior__sinit: BOOLEAN
+  PickupBehavior__sv_NULL_PICKUP_BEHAVIOR*: Object
+PROCEDURE PickupBehavior__sget_NULL_PICKUP_BEHAVIOR*(): Object; BEGIN PickupBehavior__clinit(); RETURN PickupBehavior__sv_NULL_PICKUP_BEHAVIOR END PickupBehavior__sget_NULL_PICKUP_BEHAVIOR;
+PROCEDURE PickupBehavior__sset_NULL_PICKUP_BEHAVIOR*(v: Object): Object; BEGIN PickupBehavior__clinit(); PickupBehavior__sv_NULL_PICKUP_BEHAVIOR := v; RETURN v END PickupBehavior__sset_NULL_PICKUP_BEHAVIOR;
+PROCEDURE PickupBehavior__clinit*();
+BEGIN
+    IF PickupBehavior__sinit THEN RETURN END
+    PickupBehavior__sinit := TRUE
+    Object__clinit()
+    PickupBehavior__sv_NULL_PICKUP_BEHAVIOR := jgetf_NULL_OBJECT__cNullUtil(NullUtil__s_getInstance_0__h())
+END PickupBehavior__clinit;
+PROCEDURE PickupBehavior__initFields*(this: PickupBehavior);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+END PickupBehavior__initFields;
+PROCEDURE PickupBehavior__s_getNullInstance_0__p*(): Object;
+BEGIN
+    PickupBehavior__clinit()
+        IF (PickupBehavior__sget_NULL_PICKUP_BEHAVIOR() = jgetf_NULL_OBJECT__cNullUtil(NullUtil__s_getInstance_0__h())) THEN
+            PickupBehavior__sget_NULL_PICKUP_BEHAVIOR() := PickupBehavior__new_2__hOI(CollidableCompositeLayer__s_getNullInstance_0__h(), 0)
+        END
+        RETURN jcast_PickupBehavior(PickupBehavior__sget_NULL_PICKUP_BEHAVIOR())
+    RETURN NIL
+END PickupBehavior__s_getNullInstance_0__p;
+PROCEDURE PickupBehavior__init_2__pOI*(this: PickupBehavior; l_ownerLayerInterface: Object; l_countedIndex: INT32);
+BEGIN
+    Object__init_0__h(this)
+    PickupBehavior__initFields(this)
+        this.f_ownerLayerInterface := l_ownerLayerInterface
+        this.f_countedIndex := l_countedIndex
+END PickupBehavior__init_2__pOI;
+PROCEDURE PickupBehavior__new_2__pOI*(l_ownerLayerInterface: Object; l_countedIndex: INT32): Object;
+  VAR this: PickupBehavior
+BEGIN
+    PickupBehavior__clinit()
+    NEW(this)
+    PickupBehavior__init_2__pOI(this, l_ownerLayerInterface, l_countedIndex)
+    RETURN this
+END PickupBehavior__new_2__pOI;
+PROCEDURE (this: PickupBehavior) m_doPickup_1__pO_rV*(l_pickupProcessorInterface: Object);
+  VAR
+    l_healthInterfaceCompositeInterface: Object
+    l_commonStrings: Object
+    l_e: Object
+    jres_N73135: JAny
+    jexc_N73135: Object
+    jtbrk_N73135: BOOLEAN
+    jtcont_N73135: BOOLEAN
+  PROCEDURE jtry_N73135();
+  BEGIN
+            l_healthInterfaceCompositeInterface := jcast_HealthInterfaceCompositeInterface(this.f_ownerLayerInterface)
+            IF jm_isAlive_0__h__cHealth(jm_getHealthInterface_0__h__cHealthInterfaceCompositeInterface(l_healthInterfaceCompositeInterface)) THEN
+                jm_process_1__hO__cPickupProcessorInterface(l_pickupProcessorInterface, this.f_ownerLayerInterface)
+            END
+  END jtry_N73135;
+BEGIN
+        jtbrk_N73135 := FALSE; jtcont_N73135 := FALSE
+        PCALL(jres_N73135, jtry_N73135)
+        IF jres_N73135 # NIL THEN
+            jexc_N73135 := jr_excObj(jres_N73135)
+            IF jisa_Exception(jexc_N73135) THEN
+                l_e := jexc_N73135
+            l_commonStrings := CommonStrings__s_getInstance_0__h()
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(l_commonStrings), this, jr_str("doPickup"), l_e)
+            ELSE
+                RAISE(jres_N73135)
+            END
+        END
+END m_doPickup_1__pO_rV;
+PROCEDURE (this: PickupBehavior) m_doPickupLayer_1__pO_rV*(l_pickupLayerInterface: Object);
+  VAR
+    l_pickedUpLayerInterfaceFactoryInterface: Object
+    l_pickedUpLayerType: Object
+    l_pickedUpLayerTypeFactory: Object
+    l_pickupProcessorInterface: Object
+    l_collidableDestroyableDamageableLayer: Object
+    l_commonStrings: Object
+    l_e: Object
+    jres_N73485: JAny
+    jexc_N73485: Object
+    jtbrk_N73485: BOOLEAN
+    jtcont_N73485: BOOLEAN
+  PROCEDURE jtry_N73485();
+  BEGIN
+            l_pickedUpLayerInterfaceFactoryInterface := jm_getPickedUpLayerInterfaceFactoryInterface_0__h__cPickedUpLayerInterface(l_pickupLayerInterface)
+            l_pickedUpLayerType := jm_getPickedUpLayerType_0__h__cPickedUpLayerInterfaceFactoryInterface(l_pickedUpLayerInterfaceFactoryInterface)
+            l_pickedUpLayerTypeFactory := PickedUpLayerTypeFactory__s_getInstance_0__h()
+            IF ((((l_pickedUpLayerType = jgetf_BEAM__cPickedUpLayerTypeFactory(l_pickedUpLayerTypeFactory)) OR (l_pickedUpLayerType = jgetf_MINE__cPickedUpLayerTypeFactory(l_pickedUpLayerTypeFactory))) OR (l_pickedUpLayerType = jgetf_PROJECTILE__cPickedUpLayerTypeFactory(l_pickedUpLayerTypeFactory))) OR (l_pickedUpLayerType = jgetf_ENHANCEMENT__cPickedUpLayerTypeFactory(l_pickedUpLayerTypeFactory))) THEN
+                PickupBehavior__u_add_1__hO(this, jcast_CountedPickedUpLayerInterfaceFactoryInterface(l_pickedUpLayerInterfaceFactoryInterface))
+            ELSIF (jm_getPickedUpLayerType_0__h__cPickedUpLayerInterfaceFactoryInterface(l_pickedUpLayerInterfaceFactoryInterface) = jgetf_PART__cPickedUpLayerTypeFactory(l_pickedUpLayerTypeFactory)) THEN
+                l_collidableDestroyableDamageableLayer := jcast_CollidableDestroyableDamageableLayer(this.f_ownerLayerInterface)
+                jm_addPart_1__hO__cCollidableDestroyableDamageableLayer(l_collidableDestroyableDamageableLayer, l_pickedUpLayerInterfaceFactoryInterface)
+            ELSIF (l_pickedUpLayerType = jgetf_NONE__cPickedUpLayerTypeFactory(l_pickedUpLayerTypeFactory)) THEN
+            ELSE
+                l_pickupProcessorInterface := jcast_PickupProcessorInterface(l_pickedUpLayerInterfaceFactoryInterface)
+                PickupBehavior__u_doPickup_1__hO(this, l_pickupProcessorInterface)
+            END
+            jm_setPickedUp_0__h__cPickedUpLayerInterface(l_pickupLayerInterface)
+  END jtry_N73485;
+BEGIN
+        jtbrk_N73485 := FALSE; jtcont_N73485 := FALSE
+        PCALL(jres_N73485, jtry_N73485)
+        IF jres_N73485 # NIL THEN
+            jexc_N73485 := jr_excObj(jres_N73485)
+            IF jisa_Exception(jexc_N73485) THEN
+                l_e := jexc_N73485
+            l_commonStrings := CommonStrings__s_getInstance_0__h()
+            PreLogUtil__s_putOE_4__hTOTU(jgetf_EXCEPTION__cCommonStrings(l_commonStrings), this, jr_str("doPickup"), l_e)
+            ELSE
+                RAISE(jres_N73485)
+            END
+        END
+END m_doPickupLayer_1__pO_rV;
+PROCEDURE (this: PickupBehavior) m_add_1__pO_rV*(l_countedPickedUpLayerInterfaceFactoryInterface: Object);
+  VAR
+    l_partIndex: INT32
+BEGIN
+        l_partIndex := (jm_getId_0__h__cCountedPickedUpLayerInterfaceFactoryInterface(l_countedPickedUpLayerInterfaceFactoryInterface) + this.f_countedIndex)
+        PickupBehavior__u_addAt_2__hOI(this, l_countedPickedUpLayerInterfaceFactoryInterface, l_partIndex)
+END m_add_1__pO_rV;
+PROCEDURE (this: PickupBehavior) m_addAt_2__pOI_rV*(l_countedPickedUpLayerInterfaceFactoryInterface: Object; l_partIndex: INT32);
+  VAR
+    l_collidableDestroyableDamageableLayer: Object
+    l_countedLayerInterfaceFactory: Object
+BEGIN
+        l_collidableDestroyableDamageableLayer := jcast_CollidableDestroyableDamageableLayer(this.f_ownerLayerInterface)
+        l_countedLayerInterfaceFactory := jcast_CountedLayerInterfaceFactoryPart(jr_elemObjArray(jm_getPartInterfaceArray_0__h__cCollidableDestroyableDamageableLayer(l_collidableDestroyableDamageableLayer), l_partIndex))
+        jm_setTotal_1__hI__cCountedLayerInterfaceFactoryPart(l_countedLayerInterfaceFactory, (jm_getTotal_0__h__cCountedLayerInterfaceFactoryPart(l_countedLayerInterfaceFactory) + jm_getTotal_0__h__cCountedPickedUpLayerInterfaceFactoryInterface(l_countedPickedUpLayerInterfaceFactoryInterface)))
+END m_addAt_2__pOI_rV;
+PROCEDURE (this: PickupBehavior) m_getFirstAvailableCountedLayerInterfaceFactory_1__pAO_rO*(l_pickedUpLayerTypeArray: JObjArray): Object;
+  VAR
+    l_collidableDestroyableDamageableLayer: Object
+    l_partInterfaceArray: JObjArray
+    l_size: INT32
+    l_nextCountedLayerInterfaceFactory: Object
+    l_countedPickedUpLayerInterfaceFactory: Object
+    l_index2: INT32
+    l_index: INT32
+BEGIN
+        l_collidableDestroyableDamageableLayer := jcast_CollidableDestroyableDamageableLayer(this.f_ownerLayerInterface)
+        l_partInterfaceArray := jm_getPartInterfaceArray_0__h__cCollidableDestroyableDamageableLayer(l_collidableDestroyableDamageableLayer)
+        l_size := jr_alen(l_partInterfaceArray)
         
         
-        for index := Self.countedIndex to size - 1 do begin
-            nextCountedLayerInterfaceFactory := TCountedLayerInterfaceFactoryPart(TJava.ToObject(collidableDestroyableDamageableLayer_.getPartInterfaceArray()[index]));
-            countedPickedUpLayerInterfaceFactory_ := nextCountedLayerInterfaceFactory.getCountedPickedUpLayerInterfaceFactory();
-            index2 := System.Length(pickedUpLayerTypeArray);
-            while (TJava.PreDec(index2)) >= (0) do begin
-                if (countedPickedUpLayerInterfaceFactory_.getPickedUpLayerType()) = (pickedUpLayerTypeArray[index2]) then begin
-                    if (nextCountedLayerInterfaceFactory.getTotal()) > (0) then begin
-                        Exit(nextCountedLayerInterfaceFactory);
-                    end;
-                end;
-            end;
-        end;
-        Exit(TCountedLayerInterfaceFactoryPart.NULL_COUNTED_LAYER_INTERFACE_FACTORY);
-end;
-    
-
-// throws Exception
-function TPickupBehavior.getCountedLayerInterfaceFactoryForSlot(slotIndex: Integer): TCountedLayerInterfaceFactoryPart;
-var
-  currentSlot: Integer;
-  collidableDestroyableDamageableLayer_: TCollidableDestroyableDamageableLayer;
-  partInterfaceArray: TArray<IPartInterface>;
-  size: Integer;
-  nextCountedLayerInterfaceFactory: TCountedLayerInterfaceFactoryPart;
-  index: Integer;
-begin
-        currentSlot := 0;
-        collidableDestroyableDamageableLayer_ := TCollidableDestroyableDamageableLayer(TJava.ToObject(Self.ownerLayerInterface));
-        partInterfaceArray := collidableDestroyableDamageableLayer_.getPartInterfaceArray();
-        size := System.Length(partInterfaceArray);
+        l_index := this.f_countedIndex
+        WHILE (l_index < l_size) DO
+            l_nextCountedLayerInterfaceFactory := jcast_CountedLayerInterfaceFactoryPart(jr_elemObjArray(jm_getPartInterfaceArray_0__h__cCollidableDestroyableDamageableLayer(l_collidableDestroyableDamageableLayer), l_index))
+            l_countedPickedUpLayerInterfaceFactory := jm_getCountedPickedUpLayerInterfaceFactory_0__h__cCountedLayerInterfaceFactoryPart(l_nextCountedLayerInterfaceFactory)
+            l_index2 := jr_alen(l_pickedUpLayerTypeArray)
+        WHILE (jr_predecI(l_index2) >= 0) DO
+                IF (jm_getPickedUpLayerType_0__h__cCountedPickedUpLayerInterfaceFactory(l_countedPickedUpLayerInterfaceFactory) = l_pickedUpLayerTypeArray.a[l_index2]) THEN
+                    IF (jm_getTotal_0__h__cCountedLayerInterfaceFactoryPart(l_nextCountedLayerInterfaceFactory) > 0) THEN
+                        RETURN l_nextCountedLayerInterfaceFactory
+                    END
+                END
+            END
+            l_index := l_index + 1
+        END
+        RETURN CountedLayerInterfaceFactoryPart__sget_NULL_COUNTED_LAYER_INTERFACE_FACTORY()
+    RETURN NIL
+END m_getFirstAvailableCountedLayerInterfaceFactory_1__pAO_rO;
+PROCEDURE (this: PickupBehavior) m_getCountedLayerInterfaceFactoryForSlot_1__pI_rO*(l_slotIndex: INT32): Object;
+  VAR
+    l_currentSlot: INT32
+    l_collidableDestroyableDamageableLayer: Object
+    l_partInterfaceArray: JObjArray
+    l_size: INT32
+    l_nextCountedLayerInterfaceFactory: Object
+    l_index: INT32
+BEGIN
+        l_currentSlot := 0
+        l_collidableDestroyableDamageableLayer := jcast_CollidableDestroyableDamageableLayer(this.f_ownerLayerInterface)
+        l_partInterfaceArray := jm_getPartInterfaceArray_0__h__cCollidableDestroyableDamageableLayer(l_collidableDestroyableDamageableLayer)
+        l_size := jr_alen(l_partInterfaceArray)
         
-        for index := Self.countedIndex to size - 1 do begin
-            nextCountedLayerInterfaceFactory := TCountedLayerInterfaceFactoryPart(TJava.ToObject(collidableDestroyableDamageableLayer_.getPartInterfaceArray()[index]));
-            if (nextCountedLayerInterfaceFactory.getTotal()) > (0) then begin
-                if (currentSlot) = (slotIndex) then begin
-                    Exit(nextCountedLayerInterfaceFactory);
-                end else begin
-                    Inc(currentSlot);
-                end;
-            end;
-        end;
-        Exit(TCountedLayerInterfaceFactoryPart.NULL_COUNTED_LAYER_INTERFACE_FACTORY);
-end;
-    
-
-function TPickupBehavior.getCountedIndex: Integer;
-begin
-        Exit(Self.countedIndex);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TPickupBehavior.NULL_PICKUP_BEHAVIOR := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
-  {AB:END}
-
-end.
+        l_index := this.f_countedIndex
+        WHILE (l_index < l_size) DO
+            l_nextCountedLayerInterfaceFactory := jcast_CountedLayerInterfaceFactoryPart(jr_elemObjArray(jm_getPartInterfaceArray_0__h__cCollidableDestroyableDamageableLayer(l_collidableDestroyableDamageableLayer), l_index))
+            IF (jm_getTotal_0__h__cCountedLayerInterfaceFactoryPart(l_nextCountedLayerInterfaceFactory) > 0) THEN
+                IF (l_currentSlot = l_slotIndex) THEN
+                    RETURN l_nextCountedLayerInterfaceFactory
+                ELSE
+                    l_currentSlot := l_currentSlot + 1
+                END
+            END
+            l_index := l_index + 1
+        END
+        RETURN CountedLayerInterfaceFactoryPart__sget_NULL_COUNTED_LAYER_INTERFACE_FACTORY()
+    RETURN NIL
+END m_getCountedLayerInterfaceFactoryForSlot_1__pI_rO;
+PROCEDURE (this: PickupBehavior) m_getCountedIndex_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_countedIndex
+    RETURN 0
+END m_getCountedIndex_0__p_rI;
 

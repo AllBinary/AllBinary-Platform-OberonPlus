@@ -1,184 +1,151 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.media.image*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.media.image
-unit ImageJ2SERotationUtil;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, ImageUtil, ImageJ2SEUtil;
-
-type
-  {AB:TYPES}
-  TImageJ2SERotationUtil = class(TObject)
-  public
-    imageUtil: TImageUtil;
-    imageJ2SEUtil: TImageJ2SEUtil;
-    TWO_PIE: Double;
-    class var instance: TImageJ2SERotationUtil;
-    procedure InitFields;
-        class function getInstance: TImageJ2SERotationUtil; static;
-        constructor Create;
-        function getRotatedImage(bufferedImage_: TImage; totalAngle: Integer): TBufferedImage; virtual;
-        function getRotatedImageRadians(bufferedImage_: TImage; radians: Double): TBufferedImage; virtual;
-        function drawRotatedImageRadians(bufferedImage_: TImage; newBufferedImage: TBufferedImage; g: TGraphics2D; radians: Double): TBufferedImage;
-        function rotateImage(bufferedImage_: TImage; newBufferedImage: TBufferedImage; totalAngle: Integer): TBufferedImage; virtual;
-        function createRotatedImage(bufferedImage_: TImage; newBufferedImage: TBufferedImage; totalAngle: Integer): TBufferedImage; virtual;
-        function getRotatedImages(bufferedImage_: TImage; numberOfFrames: Integer; totalAngle: Integer): TArray<TBufferedImage>; virtual;
-        function createSpriteImage(bufferedImageArray: TArray<TBufferedImage>): TBufferedImage; virtual;
-  end;
-
-implementation
-
-{AB:CODE}
-
-procedure TImageJ2SERotationUtil.InitFields;
-begin
-  Self.imageUtil := TImageUtil.getInstance();
-  Self.imageJ2SEUtil := TImageJ2SEUtil.getInstance();
-  Self.TWO_PIE := (2) * (TMath.PI);
-end;
-    
-
-class function TImageJ2SERotationUtil.getInstance: TImageJ2SERotationUtil;
-begin
-        Exit(TImageJ2SERotationUtil.instance);
-end;
-    
-
-constructor TImageJ2SERotationUtil.Create;
-begin
-    inherited Create;
-    InitFields;
-end;
-    
-
-function TImageJ2SERotationUtil.getRotatedImage(bufferedImage_: TImage; totalAngle: Integer): TBufferedImage;
-begin
-        Exit(Self.getRotatedImageRadians(bufferedImage_, ((Self.TWO_PIE) * (totalAngle)) / (360.0)));
-end;
-    
-
-function TImageJ2SERotationUtil.getRotatedImageRadians(bufferedImage_: TImage; radians: Double): TBufferedImage;
-var
-  newBufferedImage: TBufferedImage;
-begin
-        newBufferedImage := Self.imageUtil.create_(bufferedImage_.getWidth(nil), bufferedImage_.getHeight(nil));
-        Exit(Self.drawRotatedImageRadians(bufferedImage_, newBufferedImage, newBufferedImage.createGraphics(), radians));
-end;
-    
-
-function TImageJ2SERotationUtil.drawRotatedImageRadians(bufferedImage_: TImage; newBufferedImage: TBufferedImage; g: TGraphics2D; radians: Double): TBufferedImage;
-begin
-        g.rotate(radians, TJava.Divide(newBufferedImage.getWidth(nil), 2), TJava.Divide(newBufferedImage.getHeight(nil), 2));
-        g.drawImage(bufferedImage_, 0, 0, bufferedImage_.getWidth(nil), bufferedImage_.getHeight(nil), nil);
-        g.dispose_();
-        Exit(newBufferedImage);
-end;
-    
-
-function TImageJ2SERotationUtil.rotateImage(bufferedImage_: TImage; newBufferedImage: TBufferedImage; totalAngle: Integer): TBufferedImage;
-var
-  g: TGraphics2D;
-begin
-        g := newBufferedImage.createGraphics();
-        g.setBackground(Self.imageJ2SEUtil.TRANSPARENT_COLOR);
-        g.clearRect(0, 0, newBufferedImage.getWidth(), newBufferedImage.getHeight());
-        Exit(Self.drawRotatedImageRadians(bufferedImage_, newBufferedImage, g, ((Self.TWO_PIE) * (totalAngle)) / (360.0)));
-end;
-    
-
-function TImageJ2SERotationUtil.createRotatedImage(bufferedImage_: TImage; newBufferedImage: TBufferedImage; totalAngle: Integer): TBufferedImage;
-var
-  g: TGraphics2D;
-begin
-        g := newBufferedImage.createGraphics();
-        Exit(Self.drawRotatedImageRadians(bufferedImage_, newBufferedImage, g, ((Self.TWO_PIE) * (totalAngle)) / (360.0)));
-end;
-    
-
-function TImageJ2SERotationUtil.getRotatedImages(bufferedImage_: TImage; numberOfFrames: Integer; totalAngle: Integer): TArray<TBufferedImage>;
-var
-  bufferedImageArray: TArray<TBufferedImage>;
-  arc: Double;
-  size: Integer;
-  radians: Double;
-  index: Integer;
-begin
-        bufferedImageArray := TJava.NewArray<TBufferedImage>(numberOfFrames);
-        arc := (((Self.TWO_PIE)) * (totalAngle)) / (360.0);
-        size := System.Length(bufferedImageArray);
-        for index := 0 to size - 1 do begin
-            radians := (((arc) / (size))) * (index);
-            bufferedImageArray[index] := Self.getRotatedImageRadians(bufferedImage_, radians);
-        end;
-        Exit(bufferedImageArray);
-end;
-    
-
-function TImageJ2SERotationUtil.createSpriteImage(bufferedImageArray: TArray<TBufferedImage>): TBufferedImage;
-var
-  columns: Integer;
-  rows: Integer;
-  size: Integer;
-  firstBufferedImage: TBufferedImage;
-  bufferedImage_: TBufferedImage;
-  g: TGraphics2D;
-  columnIndex: Integer;
-  rowIndex: Integer;
-  nextBufferedImage: TBufferedImage;
-  index: Integer;
-begin
-        columns := 9;
-        rows := 0;
-        size := System.Length(bufferedImageArray);
-        if (size) < (columns) then begin
-            columns := size;
-        end;
-        rows := ((size) div (columns));
-        if ((size) mod (columns)) <> (0) then begin
-            Inc(rows);
-        end;
-        firstBufferedImage := bufferedImageArray[0];
-        bufferedImage_ := Self.imageUtil.create_((firstBufferedImage.getWidth(nil)) * (columns), (firstBufferedImage.getHeight(nil)) * (rows));
-        g := bufferedImage_.createGraphics();
-        columnIndex := 0;
-        rowIndex := 0;
+(*jclass ImageJ2SERotationUtil extends Object*)
+TYPE
+  ImageJ2SERotationUtil* = POINTER TO RECORD (Object)
+    f_imageUtil*: Object
+    f_imageJ2SEUtil*: Object
+    f_TWO_PIE*: LONGREAL
+  END
+VAR
+  ImageJ2SERotationUtil__sinit: BOOLEAN
+  ImageJ2SERotationUtil__sv_instance*: Object
+PROCEDURE ImageJ2SERotationUtil__sget_instance*(): Object; BEGIN ImageJ2SERotationUtil__clinit(); RETURN ImageJ2SERotationUtil__sv_instance END ImageJ2SERotationUtil__sget_instance;
+PROCEDURE ImageJ2SERotationUtil__sset_instance*(v: Object): Object; BEGIN ImageJ2SERotationUtil__clinit(); ImageJ2SERotationUtil__sv_instance := v; RETURN v END ImageJ2SERotationUtil__sset_instance;
+PROCEDURE ImageJ2SERotationUtil__clinit*();
+BEGIN
+    IF ImageJ2SERotationUtil__sinit THEN RETURN END
+    ImageJ2SERotationUtil__sinit := TRUE
+    Object__clinit()
+    ImageJ2SERotationUtil__sv_instance := ImageJ2SERotationUtil__new_0__h()
+END ImageJ2SERotationUtil__clinit;
+PROCEDURE ImageJ2SERotationUtil__initFields*(this: ImageJ2SERotationUtil);
+BEGIN
+    this.f_imageUtil := ImageUtil__s_getInstance_0__h()
+    this.f_imageJ2SEUtil := ImageJ2SEUtil__s_getInstance_0__h()
+    this.f_TWO_PIE := (2.0D0 * Math__sget_PI())
+END ImageJ2SERotationUtil__initFields;
+PROCEDURE ImageJ2SERotationUtil__s_getInstance_0__p*(): Object;
+BEGIN
+    ImageJ2SERotationUtil__clinit()
+        RETURN ImageJ2SERotationUtil__sget_instance()
+    RETURN NIL
+END ImageJ2SERotationUtil__s_getInstance_0__p;
+PROCEDURE ImageJ2SERotationUtil__init_0__p*(this: ImageJ2SERotationUtil);
+BEGIN
+    Object__init_0__h(this)
+    ImageJ2SERotationUtil__initFields(this)
+END ImageJ2SERotationUtil__init_0__p;
+PROCEDURE ImageJ2SERotationUtil__new_0__p*(): Object;
+  VAR this: ImageJ2SERotationUtil
+BEGIN
+    ImageJ2SERotationUtil__clinit()
+    NEW(this)
+    ImageJ2SERotationUtil__init_0__p(this)
+    RETURN this
+END ImageJ2SERotationUtil__new_0__p;
+PROCEDURE (this: ImageJ2SERotationUtil) m_getRotatedImage_2__pOI_rO*(l_bufferedImage: Object; l_totalAngle: INT32): Object;
+BEGIN
+        RETURN ImageJ2SERotationUtil__u_getRotatedImageRadians_2__hOD(this, l_bufferedImage, ((ImageJ2SERotationUtil__uget_TWO_PIE(this) * jr_d(l_totalAngle)) / 360.0D0))
+    RETURN NIL
+END m_getRotatedImage_2__pOI_rO;
+PROCEDURE (this: ImageJ2SERotationUtil) m_getRotatedImageRadians_2__pOD_rO*(l_bufferedImage: Object; l_radians: LONGREAL): Object;
+  VAR
+    l_newBufferedImage: Object
+BEGIN
+        l_newBufferedImage := jm_create_2__hUU__cImageUtil(this.f_imageUtil, jm_getWidth_1__hN__cImage(l_bufferedImage, NIL), jm_getHeight_1__hN__cImage(l_bufferedImage, NIL))
+        RETURN ImageJ2SERotationUtil__u_drawRotatedImageRadians_4__hOOUD(this, l_bufferedImage, l_newBufferedImage, jm_createGraphics_0__h__cBufferedImage(l_newBufferedImage), l_radians)
+    RETURN NIL
+END m_getRotatedImageRadians_2__pOD_rO;
+PROCEDURE (this: ImageJ2SERotationUtil) m_drawRotatedImageRadians_4__pOOOD_rO*(l_bufferedImage: Object; l_newBufferedImage: Object; l_g: Object; l_radians: LONGREAL): Object;
+BEGIN
+        jm_rotate_3__hDUU__cGraphics2D(l_g, l_radians, jr_idiv(jm_getWidth_1__hN__cBufferedImage(l_newBufferedImage, NIL), 2), jr_idiv(jm_getHeight_1__hN__cBufferedImage(l_newBufferedImage, NIL), 2))
+        jm_drawImage_6__hOIIUUN__cGraphics2D(l_g, l_bufferedImage, 0, 0, jm_getWidth_1__hN__cImage(l_bufferedImage, NIL), jm_getHeight_1__hN__cImage(l_bufferedImage, NIL), NIL)
+        jm_dispose_0__h__cGraphics2D(l_g)
+        RETURN l_newBufferedImage
+    RETURN NIL
+END m_drawRotatedImageRadians_4__pOOOD_rO;
+PROCEDURE (this: ImageJ2SERotationUtil) m_rotateImage_3__pOOI_rO*(l_bufferedImage: Object; l_newBufferedImage: Object; l_totalAngle: INT32): Object;
+  VAR
+    l_g: Object
+BEGIN
+        l_g := jm_createGraphics_0__h__cBufferedImage(l_newBufferedImage)
+        jm_setBackground_1__hO__cGraphics2D(l_g, jgetf_TRANSPARENT_COLOR__cImageJ2SEUtil(this.f_imageJ2SEUtil))
+        jm_clearRect_4__hIIII__cGraphics2D(l_g, 0, 0, jm_getWidth_0__h__cBufferedImage(l_newBufferedImage), jm_getHeight_0__h__cBufferedImage(l_newBufferedImage))
+        RETURN ImageJ2SERotationUtil__u_drawRotatedImageRadians_4__hOOOD(this, l_bufferedImage, l_newBufferedImage, l_g, ((ImageJ2SERotationUtil__uget_TWO_PIE(this) * jr_d(l_totalAngle)) / 360.0D0))
+    RETURN NIL
+END m_rotateImage_3__pOOI_rO;
+PROCEDURE (this: ImageJ2SERotationUtil) m_createRotatedImage_3__pOOI_rO*(l_bufferedImage: Object; l_newBufferedImage: Object; l_totalAngle: INT32): Object;
+  VAR
+    l_g: Object
+BEGIN
+        l_g := jm_createGraphics_0__h__cBufferedImage(l_newBufferedImage)
+        RETURN ImageJ2SERotationUtil__u_drawRotatedImageRadians_4__hOOOD(this, l_bufferedImage, l_newBufferedImage, l_g, ((ImageJ2SERotationUtil__uget_TWO_PIE(this) * jr_d(l_totalAngle)) / 360.0D0))
+    RETURN NIL
+END m_createRotatedImage_3__pOOI_rO;
+PROCEDURE (this: ImageJ2SERotationUtil) m_getRotatedImages_3__pOII_rAO*(l_bufferedImage: Object; l_numberOfFrames: INT32; l_totalAngle: INT32): JObjArray;
+  VAR
+    l_bufferedImageArray: JObjArray
+    l_arc: LONGREAL
+    l_size: INT32
+    l_radians: LONGREAL
+    l_index: INT32
+BEGIN
+        l_bufferedImageArray := jr_newObjArray(l_numberOfFrames)
+        l_arc := (((this.f_TWO_PIE) * jr_d(l_totalAngle)) / 360.0D0)
+        l_size := jr_alen(l_bufferedImageArray)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_radians := (((l_arc / jr_d(l_size))) * jr_d(l_index))
+            l_bufferedImageArray.a[l_index] := ImageJ2SERotationUtil__u_getRotatedImageRadians_2__hOD(this, l_bufferedImage, l_radians)
+            l_index := l_index + 1
+        END
+        RETURN l_bufferedImageArray
+    RETURN NIL
+END m_getRotatedImages_3__pOII_rAO;
+PROCEDURE (this: ImageJ2SERotationUtil) m_createSpriteImage_1__pAO_rO*(l_bufferedImageArray: JObjArray): Object;
+  VAR
+    l_columns: INT32
+    l_rows: INT32
+    l_size: INT32
+    l_firstBufferedImage: Object
+    l_bufferedImage: Object
+    l_g: Object
+    l_columnIndex: INT32
+    l_rowIndex: INT32
+    l_nextBufferedImage: Object
+    l_index: INT32
+BEGIN
+        l_columns := 9
+        l_rows := 0
+        l_size := jr_alen(l_bufferedImageArray)
+        IF (l_size < l_columns) THEN
+            l_columns := l_size
+        END
+        l_rows := (jr_idiv(l_size, l_columns))
+        IF (jr_irem(l_size, l_columns) # 0) THEN
+            l_rows := l_rows + 1
+        END
+        l_firstBufferedImage := l_bufferedImageArray.a[0]
+        l_bufferedImage := jm_create_2__hUU__cImageUtil(this.f_imageUtil, (jm_getWidth_1__hN__cBufferedImage(l_firstBufferedImage, NIL) * l_columns), (jm_getHeight_1__hN__cBufferedImage(l_firstBufferedImage, NIL) * l_rows))
+        l_g := jm_createGraphics_0__h__cBufferedImage(l_bufferedImage)
+        l_columnIndex := 0
+        l_rowIndex := 0
         
-        for index := 0 to size - 1 do begin
-            if (((index) div (9)) <> (0)) and (((index) mod (9)) = (0)) then begin
-                Inc(rowIndex);
-                columnIndex := 0;
-            end;
-            nextBufferedImage := bufferedImageArray[index];
-            g.drawImage(nextBufferedImage, (nextBufferedImage.getWidth(nil)) * (columnIndex), (nextBufferedImage.getHeight(nil)) * (rowIndex), nextBufferedImage.getWidth(nil), nextBufferedImage.getHeight(nil), nil);
-            Inc(columnIndex);
-        end;
-        g.dispose_();
-        Exit(bufferedImage_);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TImageJ2SERotationUtil.instance := TImageJ2SERotationUtil.Create();
-  {AB:END}
-
-end.
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            IF ((jr_idiv(l_index, 9) # 0) & (jr_irem(l_index, 9) = 0)) THEN
+                l_rowIndex := l_rowIndex + 1
+                l_columnIndex := 0
+            END
+            l_nextBufferedImage := l_bufferedImageArray.a[l_index]
+            jm_drawImage_6__hOUUUUN__cGraphics2D(l_g, l_nextBufferedImage, (jm_getWidth_1__hN__cBufferedImage(l_nextBufferedImage, NIL) * l_columnIndex), (jm_getHeight_1__hN__cBufferedImage(l_nextBufferedImage, NIL) * l_rowIndex), jm_getWidth_1__hN__cBufferedImage(l_nextBufferedImage, NIL), jm_getHeight_1__hN__cBufferedImage(l_nextBufferedImage, NIL), NIL)
+            l_columnIndex := l_columnIndex + 1
+            l_index := l_index + 1
+        END
+        jm_dispose_0__h__cGraphics2D(l_g)
+        RETURN l_bufferedImage
+    RETURN NIL
+END m_createSpriteImage_1__pAO_rO;
 

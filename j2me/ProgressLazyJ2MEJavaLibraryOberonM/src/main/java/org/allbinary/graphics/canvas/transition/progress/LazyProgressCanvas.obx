@@ -1,102 +1,80 @@
-{
- 
-  AllBinary Open License Version 1 
-  Copyright (c) 2022 AllBinary 
-   
-  By agreeing to this license you and any business entity you represent are 
-  legally bound to the AllBinary Open License Version 1 legal agreement. 
-   
-  You may obtain the AllBinary Open License Version 1 legal agreement from 
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository. 
-   
-  Created By: Travis Berthelot 
-    
-}
-// Generated Code Do Not Modify
-// package org.allbinary.graphics.canvas.transition.progress
-unit LazyProgressCanvas;
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.graphics.canvas.transition.progress*)
 
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicColor, ProgressCanvas;
-
-type
-  {AB:TYPES}
-  TLazyProgressCanvas = class(TProgressCanvas)
-  public
-        constructor Create(title: string; backgroundBasicColor: TBasicColor; foregroundBasicColor: TBasicColor);
-        procedure start; override;
-        procedure end_; override;
-        procedure inGame; override;
-        procedure endFromInitialLazyLoadingComplete; override;
-        procedure endIfPaintedSinceStart; override;
-  end;
-
-implementation
-uses
-  Processor, NullPaintable, ImageCacheFactory;
-
-
-{AB:CODE}
-    
-
-constructor TLazyProgressCanvas.Create(title: string; backgroundBasicColor: TBasicColor; foregroundBasicColor: TBasicColor);
-begin
-        inherited Create(title, backgroundBasicColor, foregroundBasicColor);
-end;
-    
-
-procedure TLazyProgressCanvas.start;
-begin
-        inherited start();
-        Self.hasPainted := False;
-end;
-    
-
-procedure TLazyProgressCanvas.end_;
-begin
-        try
-            Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), Self.commonStrings.END_METHOD_NAME);
-            Self.endActual();
-            Self.paintable := Self.GAUGE_PAINTABLE;
-            TImageCacheFactory.getInstance().runTask();
-            TImageCacheFactory.getInstance().progressEnded();
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.putF(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.END_METHOD_NAME);
-            end;
-        end;
-end;
-    
-
-procedure TLazyProgressCanvas.inGame;
-begin
-        Self.inGameProcessor := TProcessor.getInstance();
-end;
-    
-
-procedure TLazyProgressCanvas.endFromInitialLazyLoadingComplete;
-begin
-        inherited endFromInitialLazyLoadingComplete();
-        Self.paintable := TNullPaintable.getInstance();
-end;
-    
-
-procedure TLazyProgressCanvas.endIfPaintedSinceStart;
-begin
-        if ((Self.paintable) = (Self.GAUGE_PAINTABLE)) and (Self.hasPainted) then begin
-            Self.endFromInitialLazyLoadingComplete();
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass LazyProgressCanvas extends ProgressCanvas*)
+TYPE
+  LazyProgressCanvas* = POINTER TO RECORD (ProgressCanvas)
+  END
+VAR
+  LazyProgressCanvas__sinit: BOOLEAN
+PROCEDURE LazyProgressCanvas__clinit*();
+BEGIN
+    IF LazyProgressCanvas__sinit THEN RETURN END
+    LazyProgressCanvas__sinit := TRUE
+    ProgressCanvas__clinit()
+END LazyProgressCanvas__clinit;
+PROCEDURE LazyProgressCanvas__initFields*(this: LazyProgressCanvas);
+BEGIN
+END LazyProgressCanvas__initFields;
+PROCEDURE LazyProgressCanvas__init_3__pTOO*(this: LazyProgressCanvas; l_title: Object; l_backgroundBasicColor: Object; l_foregroundBasicColor: Object);
+BEGIN
+        ProgressCanvas__init_3__hTOO(this, l_title, l_backgroundBasicColor, l_foregroundBasicColor)
+        LazyProgressCanvas__initFields(this)
+END LazyProgressCanvas__init_3__pTOO;
+PROCEDURE LazyProgressCanvas__new_3__pTOO*(l_title: Object; l_backgroundBasicColor: Object; l_foregroundBasicColor: Object): Object;
+  VAR this: LazyProgressCanvas
+BEGIN
+    LazyProgressCanvas__clinit()
+    NEW(this)
+    LazyProgressCanvas__init_3__pTOO(this, l_title, l_backgroundBasicColor, l_foregroundBasicColor)
+    RETURN this
+END LazyProgressCanvas__new_3__pTOO;
+PROCEDURE (this: LazyProgressCanvas) m_start_0__p_rV*();
+BEGIN
+        LazyProgressCanvas__super_start_0__h(this)
+        this.f_hasPainted := FALSE
+END m_start_0__p_rV;
+PROCEDURE (this: LazyProgressCanvas) m_end_0__p_rV*();
+  VAR
+    l_e: Object
+    jres_N80256: JAny
+    jexc_N80256: Object
+    jtbrk_N80256: BOOLEAN
+    jtcont_N80256: BOOLEAN
+  PROCEDURE jtry_N80256();
+  BEGIN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jgetf_END_METHOD_NAME__cCommonStrings(this.f_commonStrings))
+            LazyProgressCanvas__u_endActual_0__h(this)
+            this.f_paintable := this.f_GAUGE_PAINTABLE
+            jm_runTask_0__h__cImageCache(ImageCacheFactory__s_getInstance_0__h())
+            jm_progressEnded_0__h__cImageCache(ImageCacheFactory__s_getInstance_0__h())
+  END jtry_N80256;
+BEGIN
+        jtbrk_N80256 := FALSE; jtcont_N80256 := FALSE
+        PCALL(jres_N80256, jtry_N80256)
+        IF jres_N80256 # NIL THEN
+            jexc_N80256 := jr_excObj(jres_N80256)
+            IF jisa_Exception(jexc_N80256) THEN
+                l_e := jexc_N80256
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_END_METHOD_NAME__cCommonStrings(this.f_commonStrings))
+            ELSE
+                RAISE(jres_N80256)
+            END
+        END
+END m_end_0__p_rV;
+PROCEDURE (this: LazyProgressCanvas) m_inGame_0__p_rV*();
+BEGIN
+        this.f_inGameProcessor := Processor__s_getInstance_0__h()
+END m_inGame_0__p_rV;
+PROCEDURE (this: LazyProgressCanvas) m_endFromInitialLazyLoadingComplete_0__p_rV*();
+BEGIN
+        LazyProgressCanvas__super_endFromInitialLazyLoadingComplete_0__h(this)
+        this.f_paintable := NullPaintable__s_getInstance_0__h()
+END m_endFromInitialLazyLoadingComplete_0__p_rV;
+PROCEDURE (this: LazyProgressCanvas) m_endIfPaintedSinceStart_0__p_rV*();
+BEGIN
+        IF ((this.f_paintable = this.f_GAUGE_PAINTABLE) & this.f_hasPainted) THEN
+            LazyProgressCanvas__u_endFromInitialLazyLoadingComplete_0__h(this)
+        END
+END m_endIfPaintedSinceStart_0__p_rV;
 

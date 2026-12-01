@@ -1,154 +1,127 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.logic.communication.log*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-    
-}
-// Generated Code Do Not Modify
-// package org.allbinary.logic.communication.log
-unit LogUtil;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, StringMaker, AbeClientInformationInterface, TimeDelayHelper, Log;
-
-type
-  {AB:TYPES}
-  // ActualPlatform
-  TLogUtil = class(TObject)
-  public
-    MESSAGE: string;
-    isFirstException: Boolean;
-    timeDelayHelper: TTimeDelayHelper;
-    abeClientInformation: IAbeClientInformationInterface;
-    stringBuffer: TStringMaker;
-    class var instance: TLogUtil;
-    procedure InitFields;
-        class function getInstance: TLogUtil; static;
-        constructor Create;
-        procedure putL(log_: TLog); virtual;
-        procedure putF(specialMessage: string; anyType: TObject; functionName: string); virtual;
-        procedure putFS(specialMessage: string; className: string; functionName: string); virtual;
-        procedure put(specialMessage: string; anyType: TObject; functionName: string; exception: TObject); virtual;
-  end;
-
-implementation
-uses
-  LogFormatUtil, XmlRpcRemoteLogClient, XmlRpcException, CommonSeps, SpecialMessageUtil, CommonStrings, ABHashtable;
-
-
-{AB:CODE}
-
-procedure TLogUtil.InitFields;
-begin
-  Self.MESSAGE := 'message';
-  Self.isFirstException := True;
-  Self.timeDelayHelper := TTimeDelayHelper.Create(200000);
-  
-  Self.stringBuffer := TStringMaker.Create();
-end;
-    
-
-class function TLogUtil.getInstance: TLogUtil;
-begin
-        Exit(TLogUtil.instance);
-end;
-    
-
-constructor TLogUtil.Create;
-begin
-    inherited Create;
-    InitFields;
-end;
-    
-
-procedure TLogUtil.putL(log_: TLog);
-var
-  specialMessage: string;
-  anyType: TObject;
-  functionName: string;
-  exception: TObject;
-begin
-        if (log_) = (nil) then begin
-            Exit;
-        end;
-        specialMessage := log_.getSpecialMessage();
-        anyType := TJava.Box(log_.getObject());
-        functionName := log_.getFunctionName();
-        exception := TJava.Box(log_.getThrowable());
-        Self.put(specialMessage, TJava.Box(anyType), functionName, TJava.Box(exception));
-end;
-    
-
-procedure TLogUtil.putF(specialMessage: string; anyType: TObject; functionName: string);
-begin
-end;
-    
-
-procedure TLogUtil.putFS(specialMessage: string; className: string; functionName: string);
-begin
-end;
-    
-
-procedure TLogUtil.put(specialMessage: string; anyType: TObject; functionName: string; exception: TObject);
-var
-  className: string;
-  message: string;
-  hashtable: TABHashtable<TObject, TObject>;
-begin
-        if (exception) <> (nil) then begin
-            if (CompareStr(TJava.ToObject(exception).ClassType.ClassName, TXmlRpcException.getName())) = (0) then begin
-                Exit;
-            end;
-            if (CompareStr(TJava.ToObject(exception).ClassType.ClassName, TIOException.getName())) = (0) then begin
-                Exit;
-            end;
-            if (Self.isFirstException) or (Self.timeDelayHelper.isTimeTNT()) then begin
-                className := TCommonStrings.getInstance().EMPTY;
-                Self.isFirstException := False;
-                if ((anyType) <> (nil)) and ((TJava.ToObject(anyType).ClassType.ClassName) <> ('')) then begin
-                    className := TJava.NewString(TJava.ToObject(anyType).ClassType.ClassName);
-                end;
-                message := TLogFormatUtil.getInstance().get(className, functionName, specialMessage, TJava.Box(exception));
-                try
-                    WriteLn('Eeeek');
-                    if (Self.abeClientInformation) = (nil) then begin
-                        raise SysUtils.Exception.Create('');
-                    end;
-                    hashtable := Self.abeClientInformation.toHashtable();
-                    Self.stringBuffer.delete_(0, Self.stringBuffer.length());
-                    Self.stringBuffer.append(message);
-                    Self.stringBuffer.append(TCommonSeps.getInstance().SPACE);
-                    Self.stringBuffer.append(TSpecialMessageUtil.getInstance().get());
-                    hashtable.put(TJava.Box(Self.MESSAGE), TJava.Box(Self.stringBuffer.toString()));
-                    TXmlRpcRemoteLogClient.Create(Self.abeClientInformation).get(hashtable);
-                except
-                    on e: SysUtils.Exception do begin
-                    WriteLn('Exception');
-                    WriteLn(e.Message);
-                    end;
-                end;
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TLogUtil.instance := TLogUtil.Create();
-  {AB:END}
-
-end.
+(*jclass LogUtil extends Object*)
+TYPE
+  LogUtil* = POINTER TO RECORD (Object)
+    f_MESSAGE*: Object
+    f_isFirstException*: BOOLEAN
+    f_timeDelayHelper*: Object
+    f_abeClientInformation*: Object
+    f_stringBuffer*: Object
+  END
+VAR
+  LogUtil__sinit: BOOLEAN
+  LogUtil__sv_instance*: Object
+PROCEDURE LogUtil__sget_instance*(): Object; BEGIN LogUtil__clinit(); RETURN LogUtil__sv_instance END LogUtil__sget_instance;
+PROCEDURE LogUtil__sset_instance*(v: Object): Object; BEGIN LogUtil__clinit(); LogUtil__sv_instance := v; RETURN v END LogUtil__sset_instance;
+PROCEDURE LogUtil__clinit*();
+BEGIN
+    IF LogUtil__sinit THEN RETURN END
+    LogUtil__sinit := TRUE
+    Object__clinit()
+    LogUtil__sv_instance := LogUtil__new_0__h()
+END LogUtil__clinit;
+PROCEDURE LogUtil__initFields*(this: LogUtil);
+BEGIN
+    this.f_MESSAGE := jr_str("message")
+    this.f_isFirstException := TRUE
+    this.f_timeDelayHelper := TimeDelayHelper__new_1__hI(200000)
+    this.f_stringBuffer := StringMaker__new_0__h()
+END LogUtil__initFields;
+PROCEDURE LogUtil__s_getInstance_0__p*(): Object;
+BEGIN
+    LogUtil__clinit()
+        RETURN LogUtil__sget_instance()
+    RETURN NIL
+END LogUtil__s_getInstance_0__p;
+PROCEDURE LogUtil__init_0__p*(this: LogUtil);
+BEGIN
+    Object__init_0__h(this)
+    LogUtil__initFields(this)
+END LogUtil__init_0__p;
+PROCEDURE LogUtil__new_0__p*(): Object;
+  VAR this: LogUtil
+BEGIN
+    LogUtil__clinit()
+    NEW(this)
+    LogUtil__init_0__p(this)
+    RETURN this
+END LogUtil__new_0__p;
+PROCEDURE (this: LogUtil) m_putL_1__pO_rV*(l_log: Object);
+  VAR
+    l_specialMessage: Object
+    l_anyType: Object
+    l_functionName: Object
+    l_exception: Object
+BEGIN
+        IF (l_log = NIL) THEN
+            RETURN
+        END
+        l_specialMessage := jm_getSpecialMessage_0__h__cLog(l_log)
+        l_anyType := jm_getObject_0__h__cLog(l_log)
+        l_functionName := jm_getFunctionName_0__h__cLog(l_log)
+        l_exception := jm_getThrowable_0__h__cLog(l_log)
+        LogUtil__u_put_4__hTOTO(this, l_specialMessage, l_anyType, l_functionName, l_exception)
+END m_putL_1__pO_rV;
+PROCEDURE (this: LogUtil) m_putF_3__pTOT_rV*(l_specialMessage: Object; l_anyType: Object; l_functionName: Object);
+BEGIN
+END m_putF_3__pTOT_rV;
+PROCEDURE (this: LogUtil) m_putFS_3__pTTT_rV*(l_specialMessage: Object; l_className: Object; l_functionName: Object);
+BEGIN
+END m_putFS_3__pTTT_rV;
+PROCEDURE (this: LogUtil) m_put_4__pTOTO_rV*(l_specialMessage: Object; l_anyType: Object; l_functionName: Object; l_exception: Object);
+  VAR
+    l_className: Object
+    l_message: Object
+    l_hashtable: Object
+    l_e: Object
+    jres_N71331: JAny
+    jexc_N71331: Object
+    jtbrk_N71331: BOOLEAN
+    jtcont_N71331: BOOLEAN
+  PROCEDURE jtry_N71331();
+  BEGIN
+                    jm_println_1__hT__cPrintStream(System__sget_out(), jr_str("Eeeek"))
+                    IF (this.f_abeClientInformation = NIL) THEN
+                        jr_throw(RuntimeException__new_0__h())
+                    END
+                    l_hashtable := jm_toHashtable_0__h__cAbeClientInformationInterface(this.f_abeClientInformation)
+                    jm_delete_2__hII__cStringMaker(this.f_stringBuffer, 0, jm_length_0__h__cStringMaker(this.f_stringBuffer))
+                    jm_append_1__hT__cStringMaker(this.f_stringBuffer, l_message)
+                    jm_append_1__hT__cStringMaker(this.f_stringBuffer, jgetf_SPACE__cCommonSeps(CommonSeps__s_getInstance_0__h()))
+                    jm_append_1__hT__cStringMaker(this.f_stringBuffer, jm_get_0__h__cSpecialMessageUtil(SpecialMessageUtil__s_getInstance_0__h()))
+                    jm_put_2__hTT__cABHashtable(l_hashtable, this.f_MESSAGE, jm_toString_0__h__cStringMaker(this.f_stringBuffer))
+                    jm_get_1__hO__cXmlRpcRemoteLogClient(XmlRpcRemoteLogClient__new_1__hO(this.f_abeClientInformation), l_hashtable)
+  END jtry_N71331;
+BEGIN
+        IF (l_exception # NIL) THEN
+            IF (jm_compareTo_1__hT__cString(jm_getName_0__h__cClass(jr_classOf(l_exception)), jm_getName_0__h(jr_classNamed(jr_str("XmlRpcException")))) = 0) THEN
+                RETURN
+            END
+            IF (jm_compareTo_1__hT__cString(jm_getName_0__h__cClass(jr_classOf(l_exception)), jm_getName_0__h(jr_classNamed(jr_str("IOException")))) = 0) THEN
+                RETURN
+            END
+            IF (this.f_isFirstException OR jm_isTimeTNT_0__h__cTimeDelayHelper(this.f_timeDelayHelper)) THEN
+                l_className := jgetf_EMPTY__cCommonStrings(CommonStrings__s_getInstance_0__h())
+                this.f_isFirstException := FALSE
+                IF ((l_anyType # NIL) & (jm_getName_0__h__cClass(jr_classOf(l_anyType)) # NIL)) THEN
+                    l_className := String__new_1__hT(jm_getName_0__h__cClass(jr_classOf(l_anyType)))
+                END
+                l_message := jm_get_4__hTTTO__cLogFormatUtil(LogFormatUtil__s_getInstance_0__h(), l_className, l_functionName, l_specialMessage, l_exception)
+                jtbrk_N71331 := FALSE; jtcont_N71331 := FALSE
+                PCALL(jres_N71331, jtry_N71331)
+                IF jres_N71331 # NIL THEN
+                    jexc_N71331 := jr_excObj(jres_N71331)
+                    IF jisa_Throwable(jexc_N71331) THEN
+                        l_e := jexc_N71331
+                    jm_println_1__hT__cPrintStream(System__sget_out(), jr_str("Exception"))
+                    jm_printStackTrace_0__h(l_e)
+                    ELSE
+                        RAISE(jres_N71331)
+                    END
+                END
+            END
+        END
+END m_put_4__pTOTO_rV;
 

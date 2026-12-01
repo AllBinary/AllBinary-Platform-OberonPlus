@@ -1,225 +1,190 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.input.automation.robot*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.input.automation.robot
-unit InputRobotFactory;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, CommonStrings, ABHashtable, InputRobotInterface;
-
-type
-  {AB:TYPES}
-  TInputRobotFactory = class(TObject)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    hashtable: TABHashtable<TObject, TObject>;
-    helpSetListenerInterface: THelpSetListener;
-    class var inputRobotFactory: TInputRobotFactory;
-    procedure InitFields;
-        class function getInstance: TInputRobotFactory; static;
-        constructor Create;
-        procedure addListener(helpSetListenerInterface: THelpSetListener); virtual;
-        procedure add(inputRobotInterface_: IInputRobotInterface); virtual;
-        procedure loadLibraries; overload; virtual;
-        class procedure loadLibraries(collection: ICollection); overload; static;
-        class procedure loadLibrary(inputRobotInterface_: IInputRobotInterface); static;
-        procedure unloadLibraries; virtual;
-        function get: TABHashtable<TObject, TObject>; overload; virtual;
-        function get(name: string): IInputRobotInterface; overload; virtual;
-  end;
-
-implementation
-uses
-  InputRobot, StdUtil, JavaHelpSetNotifier, InterfaceUtil, SecuredNativeLibraryInterface;
-
-
-{AB:CODE}
-
-procedure TInputRobotFactory.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  Self.hashtable := TStdUtil.getInstance().createHashtable();
-  
-end;
-    
-
-// throws Exception
-class function TInputRobotFactory.getInstance: TInputRobotFactory;
-begin
-        Exit(TInputRobotFactory.inputRobotFactory);
-end;
-    
-
-constructor TInputRobotFactory.Create;
-var
-  graphenv: TGraphicsEnvironment;
-  screens: TArray<TGraphicsDevice>;
-  inputRobotInterface_: IInputRobotInterface;
-  i: Integer;
-begin
-    inherited Create;
-    InitFields;
-        try
-            graphenv := TGraphicsEnvironment.getLocalGraphicsEnvironment();
-            screens := graphenv.getScreenDevices();
+(*jclass InputRobotFactory extends Object*)
+TYPE
+  InputRobotFactory* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+    f_hashtable*: Object
+    f_helpSetListenerInterface*: Object
+  END
+VAR
+  InputRobotFactory__sinit: BOOLEAN
+  InputRobotFactory__sv_inputRobotFactory*: Object
+PROCEDURE InputRobotFactory__sget_inputRobotFactory*(): Object; BEGIN InputRobotFactory__clinit(); RETURN InputRobotFactory__sv_inputRobotFactory END InputRobotFactory__sget_inputRobotFactory;
+PROCEDURE InputRobotFactory__sset_inputRobotFactory*(v: Object): Object; BEGIN InputRobotFactory__clinit(); InputRobotFactory__sv_inputRobotFactory := v; RETURN v END InputRobotFactory__sset_inputRobotFactory;
+PROCEDURE InputRobotFactory__clinit*();
+BEGIN
+    IF InputRobotFactory__sinit THEN RETURN END
+    InputRobotFactory__sinit := TRUE
+    Object__clinit()
+    InputRobotFactory__sv_inputRobotFactory := InputRobotFactory__new_0__h()
+END InputRobotFactory__clinit;
+PROCEDURE InputRobotFactory__initFields*(this: InputRobotFactory);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+    this.f_hashtable := jm_createHashtable_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+END InputRobotFactory__initFields;
+PROCEDURE InputRobotFactory__s_getInstance_0__p*(): Object;
+BEGIN
+    InputRobotFactory__clinit()
+        RETURN InputRobotFactory__sget_inputRobotFactory()
+    RETURN NIL
+END InputRobotFactory__s_getInstance_0__p;
+PROCEDURE InputRobotFactory__init_0__p*(this: InputRobotFactory);
+  VAR
+    l_graphenv: Object
+    l_screens: JObjArray
+    l_inputRobotInterface: Object
+    l_i: INT32
+    l_e: Object
+    jres_N72097: JAny
+    jexc_N72097: Object
+    jtbrk_N72097: BOOLEAN
+    jtcont_N72097: BOOLEAN
+  PROCEDURE jtry_N72097();
+  BEGIN
+            l_graphenv := GraphicsEnvironment__s_getLocalGraphicsEnvironment_0__h()
+            l_screens := jm_getScreenDevices_0__h__cGraphicsEnvironment(l_graphenv)
             
-            for i := 0 to System.Length(screens) - 1 do begin
-                inputRobotInterface_ := (TJava.ToObject(TInputRobot.Create(screens[i])) as IInputRobotInterface);
-                Self.logUtil.putF('Adding Robot: ' + inputRobotInterface_.getName(), TJava.Box(Self), 'getRobots');
-                Self.get().put(inputRobotInterface_.getName(), TJava.ToObject(inputRobotInterface_));
-            end;
-            Self.logUtil.putF('Number Of Robots: ' + IntToStr(Self.hashtable.size()), TJava.Box(Self), 'getRobots');
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.putF(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.CONSTRUCTOR_);
-            end;
-        end;
-end;
-    
-
-procedure TInputRobotFactory.addListener(helpSetListenerInterface: THelpSetListener);
-begin
-        Self.helpSetListenerInterface := helpSetListenerInterface;
-end;
-    
-
-// throws Exception
-procedure TInputRobotFactory.add(inputRobotInterface_: IInputRobotInterface);
-var
-  helpSet_: THelpSet;
-  helpSetEvent_: THelpSetEvent;
-begin
-        Self.logUtil.putF('Adding InputRobotInterface: ' + inputRobotInterface_.getName(), TJava.Box(Self), 'add');
-        Self.get().put(inputRobotInterface_.getName(), TJava.ToObject(inputRobotInterface_));
-        helpSet_ := inputRobotInterface_.getHelpSet();
-        if (Self.helpSetListenerInterface) <> (nil) then begin
-            if (helpSet_) <> (nil) then begin
-                if not (TJavaHelpSetNotifier.isNotified(helpSet_)) then begin
-                    helpSetEvent_ := THelpSetEvent.Create(Self, helpSet_, THelpSetEvent.HELPSET_ADDED);
-                    Self.helpSetListenerInterface.helpSetAdded(helpSetEvent_);
-                end;
-            end else begin
-                Self.logUtil.putF('Null HelpSet For: ' + inputRobotInterface_.getName(), TJava.Box(Self), 'add');
-            end;
-        end else begin
-            Self.logUtil.putF('No HelpSet Listener', TJava.Box(Self), 'add');
-        end;
-end;
-    
-
-// throws Exception
-procedure TInputRobotFactory.loadLibraries;
-var
-  set_: ISet;
-  nameArray: TArray<TObject>;
-  size: Integer;
-  inputRobotInterface_: IInputRobotInterface;
-  index: Integer;
-begin
-        set_ := Self.get().keySet();
-        Self.logUtil.putF('Loading Libraries', TJava.Box(Self), 'loadLibraries');
-        nameArray := set_.toArray();
-        size := System.Length(nameArray);
-        for index := 0 to size - 1 do begin
-            inputRobotInterface_ := TInputRobotFactory.getInstance().get(TJava.UnboxString(TJava.ToObject(nameArray[index])));
-            TInputRobotFactory.loadLibrary(inputRobotInterface_);
-        end;
-end;
-    
-
-// throws Exception
-class procedure TInputRobotFactory.loadLibraries(collection: ICollection);
-var
-  logUtil_: TLogUtil;
-  iterator: IIterator;
-begin
-        logUtil_ := TLogUtil.getInstance();
-        logUtil_.putFS('Loading Libraries', 'InputRobotFactory', 'loadLibraries');
-        iterator := collection.iterator();
-        while iterator.hasNext() do begin
-            TInputRobotFactory.loadLibrary((TJava.ToObject(iterator.next()) as IInputRobotInterface));
-        end;
-end;
-    
-
-// throws Exception
-class procedure TInputRobotFactory.loadLibrary(inputRobotInterface_: IInputRobotInterface);
-var
-  logUtil_: TLogUtil;
-  securedNativeLibraryInterface_: ISecuredNativeLibraryInterface;
-begin
-        logUtil_ := TLogUtil.getInstance();
-        if TInterfaceUtil.isImplemented(ISecuredNativeLibraryInterface, inputRobotInterface_) then begin
-            logUtil_.putFS('Loading Library: ' + inputRobotInterface_.getName(), 'InputRobotFactory', 'loadLibraries');
-            securedNativeLibraryInterface_ := (TJava.ToObject(inputRobotInterface_) as ISecuredNativeLibraryInterface);
-            securedNativeLibraryInterface_.load();
-        end;
-end;
-    
-
-// throws Exception
-procedure TInputRobotFactory.unloadLibraries;
-var
-  set_: ISet;
-  inputRobotInterface_: IInputRobotInterface;
-  inputRobotArray: TArray<TObject>;
-  size: Integer;
-  securedNativeLibraryInterface_: ISecuredNativeLibraryInterface;
-  index: Integer;
-begin
-        Self.logUtil.putF('Unloading Libraries', TJava.Box(Self), 'unloadLibraries');
-        set_ := Self.get().keySet();
+            l_i := 0
+            WHILE (l_i < jr_alen(l_screens)) DO
+                l_inputRobotInterface := jcast_InputRobotInterface(InputRobot__new_1__hO(l_screens.a[l_i]))
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Adding Robot: "), jm_getName_0__h__cInputRobotInterface(l_inputRobotInterface)), this, jr_str("getRobots"))
+                jm_put_2__hTO__cABHashtable(InputRobotFactory__u_get_0__h(this), jm_getName_0__h__cInputRobotInterface(l_inputRobotInterface), l_inputRobotInterface)
+                l_i := l_i + 1
+            END
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Number Of Robots: "), jr_strI(jm_size_0__h__cABHashtable(this.f_hashtable))), this, jr_str("getRobots"))
+  END jtry_N72097;
+BEGIN
+    Object__init_0__h(this)
+    InputRobotFactory__initFields(this)
+        jtbrk_N72097 := FALSE; jtcont_N72097 := FALSE
+        PCALL(jres_N72097, jtry_N72097)
+        IF jres_N72097 # NIL THEN
+            jexc_N72097 := jr_excObj(jres_N72097)
+            IF jisa_Exception(jexc_N72097) THEN
+                l_e := jexc_N72097
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_CONSTRUCTOR__cCommonStrings(this.f_commonStrings))
+            ELSE
+                RAISE(jres_N72097)
+            END
+        END
+END InputRobotFactory__init_0__p;
+PROCEDURE InputRobotFactory__new_0__p*(): Object;
+  VAR this: InputRobotFactory
+BEGIN
+    InputRobotFactory__clinit()
+    NEW(this)
+    InputRobotFactory__init_0__p(this)
+    RETURN this
+END InputRobotFactory__new_0__p;
+PROCEDURE (this: InputRobotFactory) m_addListener_1__pO_rV*(l_helpSetListenerInterface: Object);
+BEGIN
+        this.f_helpSetListenerInterface := l_helpSetListenerInterface
+END m_addListener_1__pO_rV;
+PROCEDURE (this: InputRobotFactory) m_add_1__pO_rV*(l_inputRobotInterface: Object);
+  VAR
+    l_helpSet: Object
+    l_helpSetEvent: Object
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Adding InputRobotInterface: "), jm_getName_0__h__cInputRobotInterface(l_inputRobotInterface)), this, jr_str("add"))
+        jm_put_2__hTO__cABHashtable(InputRobotFactory__u_get_0__h(this), jm_getName_0__h__cInputRobotInterface(l_inputRobotInterface), l_inputRobotInterface)
+        l_helpSet := jm_getHelpSet_0__h__cInputRobotInterface(l_inputRobotInterface)
+        IF (this.f_helpSetListenerInterface # NIL) THEN
+            IF (l_helpSet # NIL) THEN
+                IF (~JavaHelpSetNotifier__s_isNotified_1__hO(l_helpSet)) THEN
+                    l_helpSetEvent := HelpSetEvent__new_3__hOOU(this, l_helpSet, HelpSetEvent__sget_HELPSET_ADDED())
+                    jm_helpSetAdded_1__hO__cHelpSetListener(this.f_helpSetListenerInterface, l_helpSetEvent)
+                END
+            ELSE
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Null HelpSet For: "), jm_getName_0__h__cInputRobotInterface(l_inputRobotInterface)), this, jr_str("add"))
+            END
+        ELSE
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("No HelpSet Listener"), this, jr_str("add"))
+        END
+END m_add_1__pO_rV;
+PROCEDURE (this: InputRobotFactory) m_loadLibraries_0__p_rV*();
+  VAR
+    l_set: Object
+    l_nameArray: JObjArray
+    l_size: INT32
+    l_inputRobotInterface: Object
+    l_index: INT32
+BEGIN
+        l_set := jm_keySet_0__h__cABHashtable(InputRobotFactory__u_get_0__h(this))
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Loading Libraries"), this, jr_str("loadLibraries"))
+        l_nameArray := jm_toArray_0__h__cSet(l_set)
+        l_size := jr_alen(l_nameArray)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_inputRobotInterface := jm_get_1__hT__cInputRobotFactory(InputRobotFactory__s_getInstance_0__h(), jcast_String(l_nameArray.a[l_index]))
+            InputRobotFactory__s_loadLibrary_1__hO(l_inputRobotInterface)
+            l_index := l_index + 1
+        END
+END m_loadLibraries_0__p_rV;
+PROCEDURE InputRobotFactory__s_loadLibraries_1__pO*(l_collection: Object);
+  VAR
+    l_logUtil: Object
+    l_iterator: Object
+BEGIN
+    InputRobotFactory__clinit()
+        l_logUtil := LogUtil__s_getInstance_0__h()
+        jm_putF_3__hTTT__cLogUtil(l_logUtil, jr_str("Loading Libraries"), jr_str("InputRobotFactory"), jr_str("loadLibraries"))
+        l_iterator := jm_iterator_0__h__cCollection(l_collection)
+        WHILE jm_hasNext_0__h__cIterator(l_iterator) DO
+            InputRobotFactory__s_loadLibrary_1__hO(jcast_InputRobotInterface(jm_next_0__h__cIterator(l_iterator)))
+        END
+END InputRobotFactory__s_loadLibraries_1__pO;
+PROCEDURE InputRobotFactory__s_loadLibrary_1__pO*(l_inputRobotInterface: Object);
+  VAR
+    l_logUtil: Object
+    l_securedNativeLibraryInterface: Object
+BEGIN
+    InputRobotFactory__clinit()
+        l_logUtil := LogUtil__s_getInstance_0__h()
+        IF InterfaceUtil__s_isImplemented_2__hOO(jr_classNamed(jr_str("SecuredNativeLibraryInterface")), l_inputRobotInterface) THEN
+            jm_putF_3__hTTT__cLogUtil(l_logUtil, jr_concat(jr_str("Loading Library: "), jm_getName_0__h__cInputRobotInterface(l_inputRobotInterface)), jr_str("InputRobotFactory"), jr_str("loadLibraries"))
+            l_securedNativeLibraryInterface := jcast_SecuredNativeLibraryInterface(l_inputRobotInterface)
+            jm_load_0__h__cSecuredNativeLibraryInterface(l_securedNativeLibraryInterface)
+        END
+END InputRobotFactory__s_loadLibrary_1__pO;
+PROCEDURE (this: InputRobotFactory) m_unloadLibraries_0__p_rV*();
+  VAR
+    l_set: Object
+    l_inputRobotInterface: Object
+    l_inputRobotArray: JObjArray
+    l_size: INT32
+    l_securedNativeLibraryInterface: Object
+    l_index: INT32
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Unloading Libraries"), this, jr_str("unloadLibraries"))
+        l_set := jm_keySet_0__h__cABHashtable(InputRobotFactory__u_get_0__h(this))
         
-        inputRobotArray := set_.toArray();
-        size := System.Length(inputRobotArray);
-        for index := 0 to size - 1 do begin
-            inputRobotInterface_ := Self.get(TJava.UnboxString(TJava.ToObject(inputRobotArray[index])));
-            if TInterfaceUtil.isImplemented(ISecuredNativeLibraryInterface, inputRobotInterface_) then begin
-                Self.logUtil.putF('Unloading Library: ' + inputRobotInterface_.getName(), TJava.Box(Self), 'unloadLibraries');
-                securedNativeLibraryInterface_ := (TJava.ToObject(inputRobotInterface_) as ISecuredNativeLibraryInterface);
-                securedNativeLibraryInterface_.unload();
-            end;
-        end;
-end;
-    
-
-// throws Exception
-function TInputRobotFactory.get: TABHashtable<TObject, TObject>;
-begin
-        Exit(Self.hashtable);
-end;
-    
-
-function TInputRobotFactory.get(name: string): IInputRobotInterface;
-begin
-        Self.logUtil.putF('Getting Robot: ' + name, TJava.Box(Self), 'getRobots');
-        Exit((TJava.ToObject(Self.hashtable.get(TJava.Box(name))) as IInputRobotInterface));
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TInputRobotFactory.inputRobotFactory := TInputRobotFactory.Create();
-  {AB:END}
-
-end.
+        l_inputRobotArray := jm_toArray_0__h__cSet(l_set)
+        l_size := jr_alen(l_inputRobotArray)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_inputRobotInterface := InputRobotFactory__u_get_1__hT(this, jcast_String(l_inputRobotArray.a[l_index]))
+            IF InterfaceUtil__s_isImplemented_2__hOO(jr_classNamed(jr_str("SecuredNativeLibraryInterface")), l_inputRobotInterface) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Unloading Library: "), jm_getName_0__h__cInputRobotInterface(l_inputRobotInterface)), this, jr_str("unloadLibraries"))
+                l_securedNativeLibraryInterface := jcast_SecuredNativeLibraryInterface(l_inputRobotInterface)
+                jm_unload_0__h__cSecuredNativeLibraryInterface(l_securedNativeLibraryInterface)
+            END
+            l_index := l_index + 1
+        END
+END m_unloadLibraries_0__p_rV;
+PROCEDURE (this: InputRobotFactory) m_get_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_hashtable
+    RETURN NIL
+END m_get_0__p_rO;
+PROCEDURE (this: InputRobotFactory) m_get_1__pT_rO*(l_name: Object): Object;
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Getting Robot: "), l_name), this, jr_str("getRobots"))
+        RETURN jcast_InputRobotInterface(jm_get_1__hT__cABHashtable(this.f_hashtable, l_name))
+    RETURN NIL
+END m_get_1__pT_rO;
 

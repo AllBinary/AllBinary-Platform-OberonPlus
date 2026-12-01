@@ -1,249 +1,193 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.ag.layer.hud.basic*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.ag.layer.hud.basic
-unit PlayerGameNotificationHud;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Graphics, Processor, GameNotification, GameNotificationHud, CustomGPoint, GPoint, BasicColor, DisplayInfoSingleton, UpdateMyFontInterface, GameTickTimeDelayHelper, TimeDelayHelper, CircularIndexUtil;
-
-type
-  {AB:TYPES}
-  TPlayerGameNotificationHud = class(TGameNotificationHud, IUpdateMyFontInterface)
-  public
-    gameTickTimeDelayHelper: TGameTickTimeDelayHelper;
-    EMPTY_STRING: string;
-    displayInfo: TDisplayInfoSingleton;
-    timeDelayHelper: TTimeDelayHelper;
-    circularIndexUtil: TCircularIndexUtil;
-    gameNotification: TGameNotification;
-    permanentGameNotification: TGameNotification;
-    setAndRemoveProcessor: TProcessor;
-    nextUnremoveableProcessor: TProcessor;
-    processor: TProcessor;
-    PERMANENT_GAME_NOTIFICATION: string;
-    lastString: string;
-    string_: string;
-    point: TCustomGPoint;
-    width: Integer;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(location: Integer; direction: Integer; bufferZone: Integer; basicColor_: TBasicColor);
-        procedure updateMeasurement(graphics_: TGraphics); virtual;
-        function getPoint(x: Integer; y: Integer): TGPoint; virtual;
-        procedure add(string_: string; seconds: Integer; basicColor_: TBasicColor; permanent: Boolean); virtual;
-        procedure processTick; virtual;
-        procedure setAndRemove;
-        procedure setAndRemoveProcess; virtual;
-        procedure setNextUnremoveable;
-        procedure setNextUnremoveableProcess; virtual;
-        procedure clear; virtual;
-        procedure paint(graphics_: TGraphics); virtual;
-  end;
-
-implementation
-uses
-  SetAndRemoveProcessor, NextUnremoveableProcessor, Font, GameAdStateFactory, GameAdState, GameNotificationEventHandler, LogUtil, StringMaker, StringUtil, CommonStrings, GameTickTimeDelayHelperFactory;
-
-
-{AB:CODE}
-
-procedure TPlayerGameNotificationHud.InitFields;
-begin
-  Self.gameTickTimeDelayHelper := TGameTickTimeDelayHelperFactory.getInstance();
-  Self.EMPTY_STRING := TStringUtil.getInstance().EMPTY_STRING;
-  Self.displayInfo := TDisplayInfoSingleton.getInstance();
-  Self.timeDelayHelper := TTimeDelayHelper.Create(0);
-  
-  Self.gameNotification := TGameNotification.Create();
-  Self.permanentGameNotification := TGameNotification.Create();
-  Self.setAndRemoveProcessor := TSetAndRemoveProcessor.Create(Self);
-  Self.nextUnremoveableProcessor := TNextUnremoveableProcessor.Create(Self);
-  Self.processor := TProcessor.getInstance();
-  Self.PERMANENT_GAME_NOTIFICATION := 'Permanent Game Notification: ';
-  Self.lastString := TStringUtil.getInstance().EMPTY_STRING;
-  Self.string_ := Self.EMPTY_STRING;
-  Self.point := TCustomGPoint.NULL_CUSTOM_POINT;
-  
-end;
-
-function TPlayerGameNotificationHud.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TPlayerGameNotificationHud.Create(location: Integer; direction: Integer; bufferZone: Integer; basicColor_: TBasicColor);
-var
-  gameNotificationEventHandler_: TGameNotificationEventHandler;
-begin
-        inherited Create(location, direction, bufferZone, basicColor_);
-        InitFields;
-        Self.circularIndexUtil := TCircularIndexUtil.createInstance(0);
-        gameNotificationEventHandler_ := TGameNotificationEventHandler.getInstance();
-        gameNotificationEventHandler_.removeAllListeners();
-        gameNotificationEventHandler_.addListenerInterface(Self);
-end;
-    
-
-procedure TPlayerGameNotificationHud.updateMeasurement(graphics_: TGraphics);
-var
-  font_: TFont;
-  logUtil_: TLogUtil;
-  commonStrings_: TCommonStrings;
-begin
-        try
-            inherited updateMeasurement(graphics_);
-            font_ := graphics_.getFont();
-            Self.width := font_.stringWidth(Self.string_);
-            Self.processor.process();
-            Self.processor := TProcessor.getInstance();
-        except
-            on e: SysUtils.Exception do begin
-            logUtil_ := TLogUtil.getInstance();
-            commonStrings_ := TCommonStrings.getInstance();
-            logUtil_.put(commonStrings_.EXCEPTION, TJava.Box(Self), commonStrings_.UPDATE, TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-function TPlayerGameNotificationHud.getPoint(x: Integer; y: Integer): TGPoint;
-begin
-        Self.point := TCustomGPoint.getInstance3(0, 0);
-        Self.point.setX(x);
-        Self.point.setY(y);
-        Exit(Self.point);
-end;
-    
-
-procedure TPlayerGameNotificationHud.add(string_: string; seconds: Integer; basicColor_: TBasicColor; permanent: Boolean);
-begin
-        if (permanent) then begin
-            if (Self.lastString) <> (string_) then begin
-                Self.lastString := string_;
-                Self.logUtil.putF(TStringMaker.Create().append(Self.PERMANENT_GAME_NOTIFICATION).append(string_).toString(), TJava.Box(Self), Self.commonStrings.ADD);
-            end;
-            Self.permanentGameNotification.add(string_, seconds, basicColor_);
-            Self.circularIndexUtil.setSize(Self.permanentGameNotification.getSize());
-        end else begin
-            Self.gameNotification.add(string_, seconds, basicColor_);
-        end;
-end;
-    
-
-// throws Exception
-procedure TPlayerGameNotificationHud.processTick;
-var
-  gameAdState_: TGameAdState;
-begin
-        if Self.timeDelayHelper.isTime(Self.gameTickTimeDelayHelper.startTime) then begin
-            gameAdState_ := TGameAdStateFactory.getInstance().getCurrentInstance();
-            if gameAdState_.isShowingAtLocation(Self.getLocation()) then begin
-                Self.offsetY := -54;
-            end else begin
-                Self.offsetY := 0;
-            end;
-            if (Self.gameNotification.getSize()) > (0) then begin
-                Self.setAndRemove();
-            end else if (Self.permanentGameNotification.getSize()) > (0) then begin
-                Self.setNextUnremoveable();
-            end else begin
-                Self.string_ := Self.EMPTY_STRING;
-            end;
-        end;
-end;
-    
-
-// throws Exception
-procedure TPlayerGameNotificationHud.setAndRemove;
-begin
-        Self.string_ := TJava.UnboxString(TJava.ToObject(Self.gameNotification.stringList.removeAt(0)));
-        Self.processor := Self.setAndRemoveProcessor;
-end;
-    
-
-// throws Exception
-procedure TPlayerGameNotificationHud.setAndRemoveProcess;
-var
-  time: Integer;
-  iTime: Integer;
-begin
-        Self.setX(TJava.SignedRightShift(((Self.displayInfo.getLastWidth()) - (Self.width)), 1));
-        Self.point.setX(Self.getX());
-        Self.point.setY(Self.getY());
-        time := Integer(Self.gameNotification.timeList.removeAt(0));
-        iTime := ((time)) * (1000);
-        if (iTime) = (0) then begin
-            iTime := 500;
-        end;
-        Self.timeDelayHelper.delay := iTime;
-        Self.setBasicColorP(TBasicColor(TJava.ToObject(Self.gameNotification.colorList.removeAt(0))));
-end;
-    
-
-// throws Exception
-procedure TPlayerGameNotificationHud.setNextUnremoveable;
-var
-  index: Integer;
-begin
-        index := Self.circularIndexUtil.getIndex();
-        Self.string_ := TJava.UnboxString(TJava.ToObject(Self.permanentGameNotification.stringList.objectArray[index]));
-        Self.processor := Self.nextUnremoveableProcessor;
-end;
-    
-
-// throws Exception
-procedure TPlayerGameNotificationHud.setNextUnremoveableProcess;
-var
-  index: Integer;
-  time: Integer;
-begin
-        index := Self.circularIndexUtil.getIndex();
-        Self.setX(TJava.SignedRightShift(((Self.displayInfo.getLastWidth()) - (Self.width)), 1));
-        Self.point.setX(Self.getX());
-        Self.point.setY(Self.getY());
-        time := Integer(Self.permanentGameNotification.timeList.objectArray[index]);
-        Self.timeDelayHelper.delay := ((time)) * (1000);
-        Self.setBasicColorP(TBasicColor(TJava.ToObject(Self.permanentGameNotification.colorList.objectArray[index])));
-        Self.circularIndexUtil.next();
-end;
-    
-
-procedure TPlayerGameNotificationHud.clear;
-begin
-        Self.gameNotification.clear();
-        Self.permanentGameNotification.clear();
-end;
-    
-
-procedure TPlayerGameNotificationHud.paint(graphics_: TGraphics);
-begin
-        Self.myFontProcessor.process(graphics_);
-        inherited paintString(graphics_, Self.string_);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass PlayerGameNotificationHud extends GameNotificationHud implements UpdateMyFontInterface*)
+TYPE
+  PlayerGameNotificationHud* = POINTER TO RECORD (GameNotificationHud)
+    f_gameTickTimeDelayHelper*: Object
+    f_EMPTY_STRING*: Object
+    f_displayInfo*: Object
+    f_timeDelayHelper*: Object
+    f_circularIndexUtil*: Object
+    f_gameNotification*: Object
+    f_permanentGameNotification*: Object
+    f_setAndRemoveProcessor*: Object
+    f_nextUnremoveableProcessor*: Object
+    f_processor*: Object
+    f_PERMANENT_GAME_NOTIFICATION*: Object
+    f_lastString*: Object
+    f_string*: Object
+    f_point*: Object
+    f_width*: INT32
+  END
+VAR
+  PlayerGameNotificationHud__sinit: BOOLEAN
+PROCEDURE PlayerGameNotificationHud__clinit*();
+BEGIN
+    IF PlayerGameNotificationHud__sinit THEN RETURN END
+    PlayerGameNotificationHud__sinit := TRUE
+    GameNotificationHud__clinit()
+END PlayerGameNotificationHud__clinit;
+PROCEDURE PlayerGameNotificationHud__initFields*(this: PlayerGameNotificationHud);
+BEGIN
+    this.f_gameTickTimeDelayHelper := GameTickTimeDelayHelperFactory__s_getInstance_0__h()
+    this.f_EMPTY_STRING := jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h())
+    this.f_displayInfo := DisplayInfoSingleton__s_getInstance_0__h()
+    this.f_timeDelayHelper := TimeDelayHelper__new_1__hI(0)
+    this.f_gameNotification := GameNotification__new_0__h()
+    this.f_permanentGameNotification := GameNotification__new_0__h()
+    this.f_setAndRemoveProcessor := SetAndRemoveProcessor__new_1__hO(this)
+    this.f_nextUnremoveableProcessor := NextUnremoveableProcessor__new_1__hO(this)
+    this.f_processor := Processor__s_getInstance_0__h()
+    this.f_PERMANENT_GAME_NOTIFICATION := jr_str("Permanent Game Notification: ")
+    this.f_lastString := jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h())
+    this.f_string := this.f_EMPTY_STRING
+    this.f_point := CustomGPoint__sget_NULL_CUSTOM_POINT()
+END PlayerGameNotificationHud__initFields;
+PROCEDURE PlayerGameNotificationHud__init_4__pIIIO*(this: PlayerGameNotificationHud; l_location: INT32; l_direction: INT32; l_bufferZone: INT32; l_basicColor: Object);
+  VAR
+    l_gameNotificationEventHandler: Object
+BEGIN
+        GameNotificationHud__init_4__hIIIO(this, l_location, l_direction, l_bufferZone, l_basicColor)
+        PlayerGameNotificationHud__initFields(this)
+        this.f_circularIndexUtil := CircularIndexUtil__s_createInstance_1__hI(0)
+        l_gameNotificationEventHandler := GameNotificationEventHandler__s_getInstance_0__h()
+        jm_removeAllListeners_0__h__cGameNotificationEventHandler(l_gameNotificationEventHandler)
+        jm_addListenerInterface_1__hO__cGameNotificationEventHandler(l_gameNotificationEventHandler, this)
+END PlayerGameNotificationHud__init_4__pIIIO;
+PROCEDURE PlayerGameNotificationHud__new_4__pIIIO*(l_location: INT32; l_direction: INT32; l_bufferZone: INT32; l_basicColor: Object): Object;
+  VAR this: PlayerGameNotificationHud
+BEGIN
+    PlayerGameNotificationHud__clinit()
+    NEW(this)
+    PlayerGameNotificationHud__init_4__pIIIO(this, l_location, l_direction, l_bufferZone, l_basicColor)
+    RETURN this
+END PlayerGameNotificationHud__new_4__pIIIO;
+PROCEDURE (this: PlayerGameNotificationHud) m_updateMeasurement_1__pO_rV*(l_graphics: Object);
+  VAR
+    l_font: Object
+    l_logUtil: Object
+    l_commonStrings: Object
+    l_e: Object
+    jres_N74349: JAny
+    jexc_N74349: Object
+    jtbrk_N74349: BOOLEAN
+    jtcont_N74349: BOOLEAN
+  PROCEDURE jtry_N74349();
+  BEGIN
+            PlayerGameNotificationHud__super_updateMeasurement_1__hO(this, l_graphics)
+            l_font := jm_getFont_0__h__cGraphics(l_graphics)
+            this.f_width := jm_stringWidth_1__hT__cFont(l_font, this.f_string)
+            jm_process_0__h__cProcessor(this.f_processor)
+            this.f_processor := Processor__s_getInstance_0__h()
+  END jtry_N74349;
+BEGIN
+        jtbrk_N74349 := FALSE; jtcont_N74349 := FALSE
+        PCALL(jres_N74349, jtry_N74349)
+        IF jres_N74349 # NIL THEN
+            jexc_N74349 := jr_excObj(jres_N74349)
+            IF jisa_Exception(jexc_N74349) THEN
+                l_e := jexc_N74349
+            l_logUtil := LogUtil__s_getInstance_0__h()
+            l_commonStrings := CommonStrings__s_getInstance_0__h()
+            jm_put_4__hTOTU__cLogUtil(l_logUtil, jgetf_EXCEPTION__cCommonStrings(l_commonStrings), this, jgetf_UPDATE__cCommonStrings(l_commonStrings), l_e)
+            ELSE
+                RAISE(jres_N74349)
+            END
+        END
+END m_updateMeasurement_1__pO_rV;
+PROCEDURE (this: PlayerGameNotificationHud) m_getPoint_2__pII_rO*(l_x: INT32; l_y: INT32): Object;
+BEGIN
+        this.f_point := CustomGPoint__s_getInstance3_2__hII(0, 0)
+        jm_setX_1__hI__cCustomGPoint(this.f_point, l_x)
+        jm_setY_1__hI__cCustomGPoint(this.f_point, l_y)
+        RETURN this.f_point
+    RETURN NIL
+END m_getPoint_2__pII_rO;
+PROCEDURE (this: PlayerGameNotificationHud) m_add_4__pTOOO_rV*(l_string: Object; l_seconds: Object; l_basicColor: Object; l_permanent: Object);
+BEGIN
+        IF jm_booleanValue_0__h__cBoolean(l_permanent) THEN
+            IF (this.f_lastString # l_string) THEN
+                this.f_lastString := l_string
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), this.f_PERMANENT_GAME_NOTIFICATION), l_string)), this, jgetf_ADD__cCommonStrings(this.f_commonStrings))
+            END
+            jm_add_3__hTOO__cGameNotification(this.f_permanentGameNotification, l_string, l_seconds, l_basicColor)
+            jm_setSize_1__hI__cCircularIndexUtil(this.f_circularIndexUtil, jm_getSize_0__h__cGameNotification(this.f_permanentGameNotification))
+        ELSE
+            jm_add_3__hTOO__cGameNotification(this.f_gameNotification, l_string, l_seconds, l_basicColor)
+        END
+END m_add_4__pTOOO_rV;
+PROCEDURE (this: PlayerGameNotificationHud) m_processTick_0__p_rV*();
+  VAR
+    l_gameAdState: Object
+BEGIN
+        IF jm_isTime_1__hJ__cTimeDelayHelper(this.f_timeDelayHelper, jgetf_startTime__cGameTickTimeDelayHelper(this.f_gameTickTimeDelayHelper)) THEN
+            l_gameAdState := jm_getCurrentInstance_0__h__cGameAdStateFactory(GameAdStateFactory__s_getInstance_0__h())
+            IF jm_isShowingAtLocation_1__hI__cGameAdState(l_gameAdState, PlayerGameNotificationHud__u_getLocation_0__h(this)) THEN
+                this.f_offsetY := (-54)
+            ELSE
+                this.f_offsetY := 0
+            END
+            IF (jm_getSize_0__h__cGameNotification(this.f_gameNotification) > 0) THEN
+                PlayerGameNotificationHud__u_setAndRemove_0__h(this)
+            ELSIF (jm_getSize_0__h__cGameNotification(this.f_permanentGameNotification) > 0) THEN
+                PlayerGameNotificationHud__u_setNextUnremoveable_0__h(this)
+            ELSE
+                this.f_string := this.f_EMPTY_STRING
+            END
+        END
+END m_processTick_0__p_rV;
+PROCEDURE (this: PlayerGameNotificationHud) m_setAndRemove_0__p_rV*();
+BEGIN
+        this.f_string := jcast_String(jm_removeAt_1__hI__cBasicArrayList(jgetf_stringList__cGameNotification(this.f_gameNotification), 0))
+        this.f_processor := this.f_setAndRemoveProcessor
+END m_setAndRemove_0__p_rV;
+PROCEDURE (this: PlayerGameNotificationHud) m_setAndRemoveProcess_0__p_rV*();
+  VAR
+    l_time: Object
+    l_iTime: INT32
+BEGIN
+        PlayerGameNotificationHud__u_setX_1__hI(this, jr_ishr(((jm_getLastWidth_0__h__cDisplayInfoSingleton(this.f_displayInfo) - this.f_width)), 1))
+        jm_setX_1__hI__cCustomGPoint(this.f_point, PlayerGameNotificationHud__u_getX_0__h(this))
+        jm_setY_1__hI__cCustomGPoint(this.f_point, PlayerGameNotificationHud__u_getY_0__h(this))
+        l_time := jcast_Integer(jm_removeAt_1__hI__cBasicArrayList(jgetf_timeList__cGameNotification(this.f_gameNotification), 0))
+        l_iTime := (jm_intValue_0__h__cInteger(l_time) * 1000)
+        IF (l_iTime = 0) THEN
+            l_iTime := 500
+        END
+        jgetf_delay__cTimeDelayHelper(this.f_timeDelayHelper) := l_iTime
+        PlayerGameNotificationHud__u_setBasicColorP_1__hO(this, jcast_BasicColor(jm_removeAt_1__hI__cBasicArrayList(jgetf_colorList__cGameNotification(this.f_gameNotification), 0)))
+END m_setAndRemoveProcess_0__p_rV;
+PROCEDURE (this: PlayerGameNotificationHud) m_setNextUnremoveable_0__p_rV*();
+  VAR
+    l_index: INT32
+BEGIN
+        l_index := jm_getIndex_0__h__cCircularIndexUtil(this.f_circularIndexUtil)
+        this.f_string := jcast_String(jr_elemObjArray(jgetf_objectArray__cBasicArrayList(jgetf_stringList__cGameNotification(this.f_permanentGameNotification)), l_index))
+        this.f_processor := this.f_nextUnremoveableProcessor
+END m_setNextUnremoveable_0__p_rV;
+PROCEDURE (this: PlayerGameNotificationHud) m_setNextUnremoveableProcess_0__p_rV*();
+  VAR
+    l_index: INT32
+    l_time: Object
+BEGIN
+        l_index := jm_getIndex_0__h__cCircularIndexUtil(this.f_circularIndexUtil)
+        PlayerGameNotificationHud__u_setX_1__hI(this, jr_ishr(((jm_getLastWidth_0__h__cDisplayInfoSingleton(this.f_displayInfo) - this.f_width)), 1))
+        jm_setX_1__hI__cCustomGPoint(this.f_point, PlayerGameNotificationHud__u_getX_0__h(this))
+        jm_setY_1__hI__cCustomGPoint(this.f_point, PlayerGameNotificationHud__u_getY_0__h(this))
+        l_time := jcast_Integer(jr_elemObjArray(jgetf_objectArray__cBasicArrayList(jgetf_timeList__cGameNotification(this.f_permanentGameNotification)), l_index))
+        jgetf_delay__cTimeDelayHelper(this.f_timeDelayHelper) := (jm_intValue_0__h__cInteger(l_time) * 1000)
+        PlayerGameNotificationHud__u_setBasicColorP_1__hO(this, jcast_BasicColor(jr_elemObjArray(jgetf_objectArray__cBasicArrayList(jgetf_colorList__cGameNotification(this.f_permanentGameNotification)), l_index)))
+        jm_next_0__h__cCircularIndexUtil(this.f_circularIndexUtil)
+END m_setNextUnremoveableProcess_0__p_rV;
+PROCEDURE (this: PlayerGameNotificationHud) m_clear_0__p_rV*();
+BEGIN
+        jm_clear_0__h__cGameNotification(this.f_gameNotification)
+        jm_clear_0__h__cGameNotification(this.f_permanentGameNotification)
+END m_clear_0__p_rV;
+PROCEDURE (this: PlayerGameNotificationHud) m_paint_1__pO_rV*(l_graphics: Object);
+BEGIN
+        jm_process_1__hO__cMyFontProcessor(this.f_myFontProcessor, l_graphics)
+        PlayerGameNotificationHud__super_paintString_2__hOT(this, l_graphics, this.f_string)
+END m_paint_1__pO_rV;
 

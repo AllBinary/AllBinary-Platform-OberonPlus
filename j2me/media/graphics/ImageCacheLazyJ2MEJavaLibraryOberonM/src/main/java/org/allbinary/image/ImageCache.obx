@@ -1,650 +1,634 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.image*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-    
-}
-// Generated Code Do Not Modify
-// package org.allbinary.image
-unit ImageCache;
+(*jclass ImageCache extends ImageCacheBase*)
+TYPE
+  ImageCache* = POINTER TO RECORD (ImageCacheBase)
+    f_tsUtil*: Object
+    f_concurrentImageLoadingProcessor*: Object
+    f_commonStrings*: Object
+    f_commonSeps*: Object
+    f_resourceUtil*: Object
+    f_gameGlobalsFactory*: Object
+    f_gdResources*: Object
+    f_loadNowList*: Object
+    f_loadSoonList*: Object
+    f_loadList*: Object
+    f_loadAfterList*: Object
+    f_lock*: Object
+    f_firstTime*: BOOLEAN
+    f_totalLoaded*: INT32
+    f_progressEnded*: BOOLEAN
+    f_hasAnyLazyAnimationFactories*: BOOLEAN
+    f_processor*: Object
+    f_endProcessor*: Object
+    f_LOAD_IMAGE_FOR_ANIMATION*: Object
+  END
+VAR
+  ImageCache__sinit: BOOLEAN
+  ImageCache__sv_NULL_IMAGE_CACHE*: Object
+PROCEDURE ImageCache__sget_NULL_IMAGE_CACHE*(): Object; BEGIN ImageCache__clinit(); RETURN ImageCache__sv_NULL_IMAGE_CACHE END ImageCache__sget_NULL_IMAGE_CACHE;
+PROCEDURE ImageCache__sset_NULL_IMAGE_CACHE*(v: Object): Object; BEGIN ImageCache__clinit(); ImageCache__sv_NULL_IMAGE_CACHE := v; RETURN v END ImageCache__sset_NULL_IMAGE_CACHE;
+PROCEDURE ImageCache__clinit*();
+BEGIN
+    IF ImageCache__sinit THEN RETURN END
+    ImageCache__sinit := TRUE
+    ImageCacheBase__clinit()
+    ImageCache__sv_NULL_IMAGE_CACHE := ImageCache__new_0__h()
+END ImageCache__clinit;
+PROCEDURE ImageCache__initFields*(this: ImageCache);
+BEGIN
+    this.f_tsUtil := TsUtil__s_getInstance_0__h()
+    this.f_concurrentImageLoadingProcessor := ConcurrentImageLoadingProcessor__new_1__hO(this)
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+    this.f_commonSeps := CommonSeps__s_getInstance_0__h()
+    this.f_resourceUtil := ResourceUtil__s_getInstance_0__h()
+    this.f_gameGlobalsFactory := GameGlobalsFactory__s_getInstance_0__h()
+    this.f_gdResources := GDResources__s_getInstance_0__h()
+    this.f_loadNowList := BasicArrayListD__new_0__h()
+    this.f_loadSoonList := BasicArrayListD__new_0__h()
+    this.f_loadList := BasicArrayListD__new_0__h()
+    this.f_loadAfterList := BasicArrayListD__new_0__h()
+    this.f_lock := SynchObject__new_0__h()
+    this.f_firstTime := TRUE
+    this.f_totalLoaded := 0
+    this.f_progressEnded := FALSE
+    this.f_hasAnyLazyAnimationFactories := FALSE
+    this.f_processor := FirstProcessor__new_1__hO(this)
+    this.f_endProcessor := Processor__s_getInstance_0__h()
+    this.f_LOAD_IMAGE_FOR_ANIMATION := jr_str("Load Image Animation")
+END ImageCache__initFields;
+PROCEDURE ImageCache__init_0__p*(this: ImageCache);
+BEGIN
+    ImageCacheBase__init_0__h(this)
+    ImageCache__initFields(this)
+END ImageCache__init_0__p;
+PROCEDURE ImageCache__new_0__p*(): Object;
+  VAR this: ImageCache
+BEGIN
+    ImageCache__clinit()
+    NEW(this)
+    ImageCache__init_0__p(this)
+    RETURN this
+END ImageCache__new_0__p;
+PROCEDURE (this: ImageCache) m_firstProcess_0__p_rV*();
+  VAR
+    l_logUtil: Object
+    l_isHTML: BOOLEAN
+    l_e: Object
+    jres_N94727: JAny
+    jexc_N94727: Object
+    jtbrk_N94727: BOOLEAN
+    jtcont_N94727: BOOLEAN
+  PROCEDURE jtry_N94727();
+  BEGIN
+                ImageCache__u_runTask_0__h(this)
+  END jtry_N94727;
+BEGIN
+        l_logUtil := LogUtil__s_getInstance_0__h()
+        l_isHTML := J2MEUtil__s_isHTML_0__h()
+        IF l_isHTML THEN
+            this.f_processor := Processor__s_getInstance_0__h()
+            this.f_endProcessor := HTMLEndProcessor__new_1__hO(this)
+        ELSE
+            this.f_processor := NotHTMLProcessor__new_1__hO(this)
+            this.f_endProcessor := NotHTMLEndProcessor__new_1__hO(this)
+            jtbrk_N94727 := FALSE; jtcont_N94727 := FALSE
+            PCALL(jres_N94727, jtry_N94727)
+            IF jres_N94727 # NIL THEN
+                jexc_N94727 := jr_excObj(jres_N94727)
+                IF jisa_Exception(jexc_N94727) THEN
+                    l_e := jexc_N94727
+                jm_putF_3__hTOT__cLogUtil(l_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_END_METHOD_NAME__cCommonStrings(this.f_commonStrings))
+                ELSE
+                    RAISE(jres_N94727)
+                END
+            END
+        END
+END m_firstProcess_0__p_rV;
+PROCEDURE (this: ImageCache) m_addListener_1__pO_rV*(l_renderer: Object);
+BEGIN
+END m_addListener_1__pO_rV;
+PROCEDURE (this: ImageCache) m_waitForLoadNow_0__p_rV*();
+  VAR
+    l_abToGBUtil: Object
+    l_abCanvas: Object
+BEGIN
+        IF this.f_firstTime THEN
+            l_abToGBUtil := ABToGBUtil__s_getInstance_0__h()
+            l_abCanvas := jcast_AllBinaryGameCanvas(jgetf_abCanvas__cABToGBUtil(l_abToGBUtil))
+            WHILE ((jm_isEmpty_0__h__cBasicArrayList(this.f_loadNowList) & (((~jm_isInitialized_0__h__cAllBinaryGameCanvas(l_abCanvas)) OR ((jm_isInitialized_0__h__cAllBinaryGameCanvas(l_abCanvas) & this.f_hasAnyLazyAnimationFactories))))) & (~this.f_progressEnded)) DO
+                Thread__s_sleep_1__hI(120)
+            END
+            this.f_firstTime := FALSE
+        END
+END m_waitForLoadNow_0__p_rV;
+PROCEDURE (this: ImageCache) m_loadImageForAnimation_0__p_rV*();
+  VAR
+    l_lazyImageRotationAnimation: Object
+    l_list: Object
+    l_size: INT32
+    l_progressCanvas: Object
+    l_isHTML: BOOLEAN
+BEGIN
+        l_lazyImageRotationAnimation := NIL
+        IF TRUE THEN
+            IF jm_isEmpty_0__h__cBasicArrayList(this.f_loadNowList) THEN
+                jm_process_0__h__cProcessor(this.f_endProcessor)
+                IF jm_isEmpty_0__h__cBasicArrayList(this.f_loadSoonList) THEN
+                    IF jm_isEmpty_0__h__cBasicArrayList(this.f_loadAfterList) THEN
+                        IF this.f_firstTime THEN
+                        ELSIF jgetf_newCanvas__cGameGlobalsFactory(this.f_gameGlobalsFactory) THEN
+                        ELSE
+                            ImageCache__u_loadNextImage_0__h(this)
+                        END
+                        RETURN
+                    ELSE
+                        l_lazyImageRotationAnimation := jcast_LazyImageRotationAnimation(jm_get_1__hI__cBasicArrayList(this.f_loadAfterList, 0))
+                        IF ImageCache__u_loadImageForLazyAnimation_1__hO(this, l_lazyImageRotationAnimation) THEN
+                            jm_remove_1__hO__cBasicArrayList(this.f_loadAfterList, l_lazyImageRotationAnimation)
+                        END
+                    END
+                ELSE
+                    l_lazyImageRotationAnimation := jcast_LazyImageRotationAnimation(jm_get_1__hI__cBasicArrayList(this.f_loadSoonList, 0))
+                    IF ImageCache__u_loadImageForLazyAnimation_1__hO(this, l_lazyImageRotationAnimation) THEN
+                        jm_remove_1__hO__cBasicArrayList(this.f_loadSoonList, l_lazyImageRotationAnimation)
+                    END
+                END
+                RETURN
+            END
+            l_lazyImageRotationAnimation := jcast_LazyImageRotationAnimation(jm_get_1__hI__cBasicArrayList(this.f_loadNowList, 0))
+        END
+        IF ImageCache__u_loadImageForLazyAnimation_1__hO(this, l_lazyImageRotationAnimation) THEN
+            IF TRUE THEN
+                jm_remove_1__hO__cBasicArrayList(this.f_loadNowList, l_lazyImageRotationAnimation)
+            END
+            IF (jgetf_layoutIndex__cLazyImageRotationAnimation(l_lazyImageRotationAnimation) # 0) THEN
+                l_list := ImageCache__u_getAssociated_1__hO(this, l_lazyImageRotationAnimation)
+                IF TRUE THEN
+                    l_size := jm_size_0__h__cBasicArrayList(l_list)
+                    IF (l_size > 0) THEN
+                        jm_addAllList_1__hO__cBasicArrayList(this.f_loadSoonList, l_list)
+                    END
+                END
+            END
+            l_progressCanvas := ProgressCanvasFactory__s_getInstance_0__h()
+            l_isHTML := J2MEUtil__s_isHTML_0__h()
+            IF (jm_isEmpty_0__h__cBasicArrayList(this.f_loadNowList) & (((~l_isHTML) OR this.f_firstTime))) THEN
+                jm_endFromInitialLazyLoadingComplete_0__h__cProgressCanvas(l_progressCanvas)
+            ELSE
+                IF (jr_irem(this.f_totalLoaded, 10) = 0) THEN
+                    jm_addNormalPortion_2__hIT__cProgressCanvas(l_progressCanvas, 1, this.f_LOAD_IMAGE_FOR_ANIMATION)
+                END
+            END
+        END
+END m_loadImageForAnimation_0__p_rV;
+PROCEDURE (this: ImageCache) m_loadImages_0__p_rV*();
+BEGIN
+        WHILE ((~jm_isEmpty_0__h__cBasicArrayList(this.f_loadList)) OR (~jm_isEmpty_0__h__cBasicArrayList(this.f_loadNowList))) DO
+            ImageCache__u_loadImageForAnimations_0__h(this)
+            ImageCache__u_loadNextImage_0__h(this)
+        END
+END m_loadImages_0__p_rV;
+PROCEDURE (this: ImageCache) m_loadImageForAnimations_0__p_rV*();
+BEGIN
+        WHILE (~jm_isEmpty_0__h__cBasicArrayList(this.f_loadNowList)) DO
+            ImageCache__u_loadImageForAnimation_0__h(this)
+        END
+END m_loadImageForAnimations_0__p_rV;
+PROCEDURE (this: ImageCache) m_loadRemainingAnimations_0__p_rV*();
+  VAR
+    l_lazyImageRotationAnimation: Object
+BEGIN
+        WHILE ((~jm_isEmpty_0__h__cBasicArrayList(this.f_loadAfterList)) OR (~jm_isEmpty_0__h__cBasicArrayList(this.f_loadNowList))) DO
+            WHILE (~jm_isEmpty_0__h__cBasicArrayList(this.f_loadNowList)) DO
+                ImageCache__u_loadImageForAnimation_0__h(this)
+            END
+            l_lazyImageRotationAnimation := NIL
+            IF TRUE THEN
+                IF (~jm_isEmpty_0__h__cBasicArrayList(this.f_loadAfterList)) THEN
+                    l_lazyImageRotationAnimation := jcast_LazyImageRotationAnimation(jm_removeAt_1__hI__cBasicArrayList(this.f_loadAfterList, 0))
+                END
+            END
+            IF (l_lazyImageRotationAnimation # NIL) THEN
+                ImageCache__u_loadImageForLazyAnimation_1__hO(this, l_lazyImageRotationAnimation)
+            END
+        END
+END m_loadRemainingAnimations_0__p_rV;
+PROCEDURE (this: ImageCache) m_loadImageForLazyAnimation_1__pO_rZ*(l_lazyImageRotationAnimation: Object): BOOLEAN;
+  VAR
+    l_image: Object
+BEGIN
+        l_image := jm_getImage_0__h__cBaseImageAnimationFactory(jgetf_animationInterfaceFactoryInterface__cLazyImageRotationAnimation(l_lazyImageRotationAnimation))
+        IF ImageCache__u_loadImage_1__hO(this, l_image) THEN
+            jm_setRealAnimation_0__h__cLazyImageRotationAnimation(l_lazyImageRotationAnimation)
+            RETURN TRUE
+        END
+        RETURN FALSE
+    RETURN FALSE
+END m_loadImageForLazyAnimation_1__pO_rZ;
+PROCEDURE (this: ImageCache) m_loadNextImage_0__p_rV*();
+  VAR
+    l_image: Object
+BEGIN
+        l_image := NIL
+        IF TRUE THEN
+            IF (jm_size_0__h__cBasicArrayList(this.f_loadList) = 0) THEN
+                RETURN
+            END
+            l_image := jcast_Image(jm_removeAt_1__hI__cBasicArrayList(this.f_loadList, 0))
+        END
+        ImageCache__u_loadImage_1__hO(this, l_image)
+END m_loadNextImage_0__p_rV;
+PROCEDURE (this: ImageCache) m_loadImage_1__pO_rZ*(l_image: Object): BOOLEAN;
+  VAR
+    l_key: Object
+    l_image2: Object
+BEGIN
+        IF jm_isReady_0__h__cImage(l_image) THEN
+            RETURN TRUE
+        ELSE
+            IF (jm_getImage_0__h__cImage(l_image) # NIL) THEN
+                IF jm_setReady_0__h__cImage(l_image) THEN
+                    IF jm_isReady_0__h__cImage(l_image) THEN
+                        this.f_totalLoaded := this.f_totalLoaded + 1
+                        RETURN TRUE
+                    END
+                END
+            ELSE
+                l_key := jm_getName_0__h__cImage(l_image)
+                l_image2 := ImageCache__u_creatImage_1__hT(this, l_key)
+                IF jm_isReady_0__h__cImage(l_image2) THEN
+                    ImageCache__u_init_2__hOO(this, l_image, l_image2)
+                    RETURN TRUE
+                ELSE
+                    jm_setImage_1__hO__cImage(l_image, jm_getImage_0__h__cImage(l_image2))
+                END
+            END
+        END
+        RETURN FALSE
+    RETURN FALSE
+END m_loadImage_1__pO_rZ;
+PROCEDURE (this: ImageCache) m_init_2__pOO_rV*(l_image: Object; l_image2: Object);
+BEGIN
+        jm_init_1__hO__cImage(l_image, jm_getImage_0__h__cImage(l_image2))
+END m_init_2__pOO_rV;
+PROCEDURE (this: ImageCache) m_creatImage_1__pT_rO*(l_key: Object): Object;
+  VAR
+    l_inputStream: Object
+    l_image: Object
+BEGIN
+        l_inputStream := jm_getResourceAsStream_1__hT__cResourceUtil(this.f_resourceUtil, l_key)
+        l_image := jm_createImageFromInputStream_1__hO__cImageFactory(ImageFactory__s_getInstance_0__h(), l_inputStream)
+        jm_setName_1__hT__cImage(l_image, l_key)
+        RETURN l_image
+    RETURN NIL
+END m_creatImage_1__pT_rO;
+PROCEDURE (this: ImageCache) m_get_3__pTII_rO*(l_caller: Object; l_width: INT32; l_height: INT32): Object;
+  VAR
+    l_foundIndex: INT32
+    l_image: Object
+BEGIN
+        l_foundIndex := ImageCache__u_getIndexWH_2__hII(this, l_width, l_height)
+        l_image := ImageCache__u_getFromAvailable_3__hIII(this, l_foundIndex, l_width, l_height)
+        IF (l_image = NullImage__sget_NULL_IMAGE()) THEN
+            this.f_volume := (this.f_volume + (l_width * l_height))
+            IF (this.f_volume > 32000) THEN
+                jm_gc_0__h__cTsUtil(this.f_tsUtil)
+                this.f_volume := 0
+            END
+            l_image := ImageCache__u_createImage_3__hTII(this, l_caller, l_width, l_height)
+            IF (this.f_nextIndex > (jr_alen(this.f_widths) - 1)) THEN
+                IF (l_foundIndex = (-1)) THEN
+                    l_foundIndex := this.f_nextIndex
+                    this.f_widths.a[this.f_nextIndex] := l_width
+                    this.f_heights.a[this.f_nextIndex] := l_height
+                    this.f_nextIndex := this.f_nextIndex + 1
+                END
+                jm_add_1__hO(this.f_listOfList.a[l_foundIndex], l_image)
+            END
+        END
+        RETURN l_image
+    RETURN NIL
+END m_get_3__pTII_rO;
+PROCEDURE (this: ImageCache) m_getWithKey_1__pO_rO*(l_key: Object): Object;
+  VAR
+    l_image: Object
+    l_inputStream: Object
+    l_e: Object
+    jres_N99310: JAny
+    jexc_N99310: Object
+    jtbrk_N99310: BOOLEAN
+    jtcont_N99310: BOOLEAN
+  PROCEDURE jtry_N99310();
+  BEGIN
+                l_image := ImageCache__u_createImageFromInputStream_2__hOO(this, l_key, l_inputStream)
+  END jtry_N99310;
+BEGIN
+        l_image := ImageCache__u_getImage_1__hO(this, l_key)
+        IF (l_image = NullImage__sget_NULL_IMAGE()) THEN
+            l_inputStream := NIL
+            jtbrk_N99310 := FALSE; jtcont_N99310 := FALSE
+            PCALL(jres_N99310, jtry_N99310)
+            IF jres_N99310 # NIL THEN
+                jexc_N99310 := jr_excObj(jres_N99310)
+                IF jisa_Exception(jexc_N99310) THEN
+                    l_e := jexc_N99310
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_str("Exception: Trying Again After GC"), this, jgetf_GET__cCommonStrings(this.f_commonStrings), l_e)
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jr_str("InputStream: ")), jm_toString_1__hO__cStringUtil(StringUtil__s_getInstance_0__h(), l_inputStream))), this, jgetf_GET__cCommonStrings(this.f_commonStrings))
+                jm_gc_0__h__cTsUtil(this.f_tsUtil)
+                jm_gc_0__h__cTsUtil(this.f_tsUtil)
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, Memory__s_getInfo_0__h(), this, jgetf_GET__cCommonStrings(this.f_commonStrings))
+                Thread__s_sleep_1__hI(100)
+                l_image := ImageCache__u_createImageFromInputStream_2__hOO(this, l_key, l_inputStream)
+                ELSE
+                    RAISE(jres_N99310)
+                END
+            END
+            jm_put_2__hOO__cABHashtable(this.f_hashtable, l_key, l_image)
+        END
+        RETURN l_image
+    RETURN NIL
+END m_getWithKey_1__pO_rO;
+PROCEDURE (this: ImageCache) m_getIndex_1__pO_rI*(l_key: Object): INT32;
+  VAR
+    l_gdResources: Object
+    l_resourceStringArray: JObjArray
+    l_size: INT32
+    l_index: INT32
+BEGIN
+        l_gdResources := GDResources__s_getInstance_0__h()
+        l_resourceStringArray := jgetf_resourceStringArray__cGDResources(l_gdResources)
+        l_size := jr_alen(l_resourceStringArray)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            IF (l_resourceStringArray.a[l_index] = l_key) THEN
+                RETURN l_index
+            END
+            l_index := l_index + 1
+        END
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jr_str("unable to find key: ")), jm_toString_1__hO__cStringUtil(StringUtil__s_getInstance_0__h(), l_key))), this, jgetf_RUN__cCommonStrings(this.f_commonStrings))
+        jr_throw(RuntimeException__new_0__h())
+    RETURN 0
+END m_getIndex_1__pO_rI;
+PROCEDURE (this: ImageCache) m_createImageFromInputStream_2__pOO_rO*(l_key: Object; l_inputStream: Object): Object;
+  VAR
+    l_gdLazyResources: Object
+    l_resourceStringArray: JObjArray
+    l_size: INT32
+    l_index: INT32
+    l_width: INT32
+    l_height: INT32
+    l_image: Object
+BEGIN
+        l_gdLazyResources := GDLazyResources__s_getInstance_0__h()
+        l_resourceStringArray := jgetf_requiredResourcesBeforeLoadingArray__cGDLazyResources(l_gdLazyResources)
+        l_size := jr_alen(l_resourceStringArray)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            IF (l_key = l_resourceStringArray.a[l_index]) THEN
+                RETURN ImageCache__u_creatImage_1__hT(this, jcast_String(l_key))
+            END
+            l_index := l_index + 1
+        END
+        ImageCache__u_runTask_0__h(this)
+        l_index := ImageCache__u_getIndex_1__hO(this, l_key)
+        l_width := jr_elemIntArray(jgetf_imageResourceWidthArray__cGDLazyResources(l_gdLazyResources), l_index)
+        l_height := jr_elemIntArray(jgetf_imageResourceHeightArray__cGDLazyResources(l_gdLazyResources), l_index)
+        l_image := ImageCache__u_createImageLater_3__hTII(this, jcast_String(l_key), l_width, l_height)
+        IF TRUE THEN
+            jm_add_1__hO__cBasicArrayList(this.f_loadList, l_image)
+        END
+        RETURN l_image
+    RETURN NIL
+END m_createImageFromInputStream_2__pOO_rO;
+PROCEDURE (this: ImageCache) m_createImageLater_3__pTII_rO*(l_key: Object; l_width: INT32; l_height: INT32): Object;
+BEGIN
+        RETURN Image__s_createImageLater_3__hTII(l_key, l_width, l_height)
+    RETURN NIL
+END m_createImageLater_3__pTII_rO;
+PROCEDURE (this: ImageCache) m_getAssociated_1__pO_rO*(l_lazyImageRotationAnimation: Object): Object;
+  VAR
+    l_list: Object
+    l_lazyImageRotationAnimation2: Object
+    l_size: INT32
+    l_index: INT32
+    l_size2: INT32
+BEGIN
+        l_list := BasicArrayListD__new_0__h()
+        IF TRUE THEN
+            l_lazyImageRotationAnimation2 := NIL
+            l_size := jm_size_0__h__cBasicArrayList(this.f_loadAfterList)
+            l_index := 0
+            WHILE (l_index < l_size) DO
+                l_lazyImageRotationAnimation2 := jcast_LazyImageRotationAnimation(jm_get_1__hI__cBasicArrayList(this.f_loadAfterList, l_index))
+                IF (jgetf_instanceId__cLazyImageRotationAnimation(l_lazyImageRotationAnimation2) = jgetf_instanceId__cLazyImageRotationAnimation(l_lazyImageRotationAnimation)) THEN
+                    jm_add_1__hO__cBasicArrayList(l_list, l_lazyImageRotationAnimation2)
+                END
+                l_index := l_index + 1
+            END
+            l_size2 := jm_size_0__h__cBasicArrayList(l_list)
+            l_index := 0
+            WHILE (l_index < l_size2) DO
+                jm_remove_1__hO__cBasicArrayList(this.f_loadAfterList, jm_get_1__hI__cBasicArrayList(l_list, l_index))
+                l_index := l_index + 1
+            END
+        END
+        RETURN l_list
+    RETURN NIL
+END m_getAssociated_1__pO_rO;
+PROCEDURE (this: ImageCache) m_add_1__pO_rV*(l_lazyImageRotationAnimation: Object);
+BEGIN
+        IF TRUE THEN
+            jm_add_1__hO__cBasicArrayList(this.f_loadAfterList, l_lazyImageRotationAnimation)
+        END
+END m_add_1__pO_rV;
+PROCEDURE (this: ImageCache) m_insertFirst_1__pO_rV*(l_lazyImageRotationAnimation: Object);
+BEGIN
+        IF jm_contains_1__hO__cBasicArrayList(this.f_loadNowList, l_lazyImageRotationAnimation) THEN
+        ELSE
+            IF TRUE THEN
+                jm_add_1__hO__cBasicArrayList(this.f_loadNowList, l_lazyImageRotationAnimation)
+                jm_remove_1__hO__cBasicArrayList(this.f_loadAfterList, l_lazyImageRotationAnimation)
+            END
+        END
+        ImageCache__u_runTask_0__h(this)
+END m_insertFirst_1__pO_rV;
+PROCEDURE (this: ImageCache) m_progressEnded_0__p_rV*();
+BEGIN
+        this.f_progressEnded := TRUE
+END m_progressEnded_0__p_rV;
+PROCEDURE (this: ImageCache) m_runTask_0__p_rV*();
+BEGIN
+        jm_process_0__h__cProcessor(this.f_processor)
+END m_runTask_0__p_rV;
+PROCEDURE (this: ImageCache) m_initProgress_0__p_rV*();
+BEGIN
+        IF this.f_firstTime THEN
+            this.f_firstTime := FALSE
+        END
+END m_initProgress_0__p_rV;
+PROCEDURE (this: ImageCache) m_isLazy_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN TRUE
+    RETURN FALSE
+END m_isLazy_0__p_rZ;
 
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
+(*jclass NotHTMLProcessor extends Processor*)
+(*jouter NotHTMLProcessor ImageCache inner*)
+TYPE
+  NotHTMLProcessor* = POINTER TO RECORD (Processor)
+    f_jouter_NotHTMLProcessor*: Object
+  END
+VAR
+  NotHTMLProcessor__sinit: BOOLEAN
+PROCEDURE NotHTMLProcessor__clinit*();
+BEGIN
+    IF NotHTMLProcessor__sinit THEN RETURN END
+    NotHTMLProcessor__sinit := TRUE
+    Processor__clinit()
+END NotHTMLProcessor__clinit;
+PROCEDURE NotHTMLProcessor__initFields*(this: NotHTMLProcessor);
+BEGIN
+END NotHTMLProcessor__initFields;
+PROCEDURE NotHTMLProcessor__init_1__pO*(this: NotHTMLProcessor; l_jouter: Object);
+BEGIN
+    this.f_jouter_NotHTMLProcessor := l_jouter
+    Processor__init_0__h(this)
+    NotHTMLProcessor__initFields(this)
+END NotHTMLProcessor__init_1__pO;
+PROCEDURE NotHTMLProcessor__new_1__pO*(l_jouter: Object): Object;
+  VAR this: NotHTMLProcessor
+BEGIN
+    NotHTMLProcessor__clinit()
+    NEW(this)
+    NotHTMLProcessor__init_1__pO(this, l_jouter)
+    RETURN this
+END NotHTMLProcessor__new_1__pO;
+PROCEDURE (this: NotHTMLProcessor) m_process_0__p_rV*();
+BEGIN
+            jm_runTask_0__h__cBaseImageLoadingProcessor(NotHTMLProcessor__uget_concurrentImageLoadingProcessor(this))
+END m_process_0__p_rV;
 
-interface
+(*jclass NotHTMLEndProcessor extends Processor*)
+(*jouter NotHTMLEndProcessor ImageCache inner*)
+TYPE
+  NotHTMLEndProcessor* = POINTER TO RECORD (Processor)
+    f_jouter_NotHTMLEndProcessor*: Object
+  END
+VAR
+  NotHTMLEndProcessor__sinit: BOOLEAN
+PROCEDURE NotHTMLEndProcessor__clinit*();
+BEGIN
+    IF NotHTMLEndProcessor__sinit THEN RETURN END
+    NotHTMLEndProcessor__sinit := TRUE
+    Processor__clinit()
+END NotHTMLEndProcessor__clinit;
+PROCEDURE NotHTMLEndProcessor__initFields*(this: NotHTMLEndProcessor);
+BEGIN
+END NotHTMLEndProcessor__initFields;
+PROCEDURE NotHTMLEndProcessor__init_1__pO*(this: NotHTMLEndProcessor; l_jouter: Object);
+BEGIN
+    this.f_jouter_NotHTMLEndProcessor := l_jouter
+    Processor__init_0__h(this)
+    NotHTMLEndProcessor__initFields(this)
+END NotHTMLEndProcessor__init_1__pO;
+PROCEDURE NotHTMLEndProcessor__new_1__pO*(l_jouter: Object): Object;
+  VAR this: NotHTMLEndProcessor
+BEGIN
+    NotHTMLEndProcessor__clinit()
+    NEW(this)
+    NotHTMLEndProcessor__init_1__pO(this, l_jouter)
+    RETURN this
+END NotHTMLEndProcessor__new_1__pO;
+PROCEDURE (this: NotHTMLEndProcessor) m_process_0__p_rV*();
+  VAR
+    l_progressCanvas: Object
+BEGIN
+            l_progressCanvas := ProgressCanvasFactory__s_getInstance_0__h()
+            jm_endIfPaintedSinceStart_0__h__cProgressCanvas(l_progressCanvas)
+END m_process_0__p_rV;
 
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Image, TsUtil, LazyImageRotationAnimation, GameGlobalsFactory, Processor, CommonStrings, ResourceUtil, GDResources, CommonSeps, BaseImageLoadingProcessor, SynchObject, BasicArrayList, ImageCacheBase;
+(*jclass HTMLEndProcessor extends Processor*)
+(*jouter HTMLEndProcessor ImageCache inner*)
+TYPE
+  HTMLEndProcessor* = POINTER TO RECORD (Processor)
+    f_jouter_HTMLEndProcessor*: Object
+  END
+VAR
+  HTMLEndProcessor__sinit: BOOLEAN
+PROCEDURE HTMLEndProcessor__clinit*();
+BEGIN
+    IF HTMLEndProcessor__sinit THEN RETURN END
+    HTMLEndProcessor__sinit := TRUE
+    Processor__clinit()
+END HTMLEndProcessor__clinit;
+PROCEDURE HTMLEndProcessor__initFields*(this: HTMLEndProcessor);
+BEGIN
+END HTMLEndProcessor__initFields;
+PROCEDURE HTMLEndProcessor__init_1__pO*(this: HTMLEndProcessor; l_jouter: Object);
+BEGIN
+    this.f_jouter_HTMLEndProcessor := l_jouter
+    Processor__init_0__h(this)
+    HTMLEndProcessor__initFields(this)
+END HTMLEndProcessor__init_1__pO;
+PROCEDURE HTMLEndProcessor__new_1__pO*(l_jouter: Object): Object;
+  VAR this: HTMLEndProcessor
+BEGIN
+    HTMLEndProcessor__clinit()
+    NEW(this)
+    HTMLEndProcessor__init_1__pO(this, l_jouter)
+    RETURN this
+END HTMLEndProcessor__new_1__pO;
+PROCEDURE (this: HTMLEndProcessor) m_process_0__p_rV*();
+  VAR
+    l_size: INT32
+    l_progressCanvas: Object
+BEGIN
+            l_size := jgetf_currentLayoutRequiredTotal__cGDResources(HTMLEndProcessor__uget_gdResources(this))
+            IF (l_size = 0) THEN
+                l_progressCanvas := ProgressCanvasFactory__s_getInstance_0__h()
+                jm_endIfPaintedSinceStart_0__h__cProgressCanvas(l_progressCanvas)
+            ELSIF (HTMLEndProcessor__uget_totalLoaded(this) > jr_idiv(l_size, 12)) THEN
+                l_progressCanvas := ProgressCanvasFactory__s_getInstance_0__h()
+                jm_endIfPaintedSinceStart_0__h__cProgressCanvas(l_progressCanvas)
+                HTMLEndProcessor__uget_endProcessor(this) := NotHTMLEndProcessor__new_1__hO(this)
+            END
+END m_process_0__p_rV;
 
-type
-  {AB:TYPES}
-  TNotHTMLProcessor = class(TProcessor)
-  public
-    constructor Create;
-        procedure process; override;
-  end;
-  TNotHTMLEndProcessor = class(TProcessor)
-  public
-    constructor Create;
-        procedure process; override;
-  end;
-  THTMLEndProcessor = class(TProcessor)
-  public
-    constructor Create;
-        procedure process; override;
-  end;
-  TFirstProcessor = class(TProcessor)
-  public
-    constructor Create;
-        procedure process; override;
-  end;
-  TImageCache = class(TImageCacheBase)
-  public
-    tsUtil: TTsUtil;
-    concurrentImageLoadingProcessor: TBaseImageLoadingProcessor;
-    commonStrings: TCommonStrings;
-    commonSeps: TCommonSeps;
-    resourceUtil: TResourceUtil;
-    gameGlobalsFactory: TGameGlobalsFactory;
-    gdResources: TGDResources;
-    loadNowList: TBasicArrayList;
-    loadSoonList: TBasicArrayList;
-    loadList: TBasicArrayList;
-    loadAfterList: TBasicArrayList;
-    lock: TSynchObject;
-    firstTime: Boolean;
-    totalLoaded: Integer;
-    progressEnded_: Boolean;
-    hasAnyLazyAnimationFactories: Boolean;
-    processor: TProcessor;
-    endProcessor: TProcessor;
-    LOAD_IMAGE_FOR_ANIMATION: string;
-    class var NULL_IMAGE_CACHE: TImageCache;
-    procedure InitFields;
-        constructor Create;
-        procedure firstProcess; virtual;
-        procedure addListener(renderer: TObject); virtual;
-        procedure waitForLoadNow; virtual;
-        procedure loadImageForAnimation; virtual;
-        procedure loadImages; virtual;
-        procedure loadImageForAnimations; virtual;
-        procedure loadRemainingAnimations; virtual;
-        function loadImageForLazyAnimation(lazyImageRotationAnimation_: TLazyImageRotationAnimation): Boolean;
-        procedure loadNextImage;
-        function loadImage(image_: TImage): Boolean;
-        procedure init(image_: TImage; image2: TImage); virtual;
-        function creatImage(key: string): TImage; virtual;
-        function get(caller: string; width: Integer; height: Integer): TImage; override;
-        function getWithKey(key: TObject): TImage; override;
-        function getIndex(key: TObject): Integer; virtual;
-        function createImageFromInputStream(key: TObject; inputStream_: TInputStream): TImage; override;
-        function createImageLater(key: string; width: Integer; height: Integer): TImage; virtual;
-        function getAssociated(lazyImageRotationAnimation_: TLazyImageRotationAnimation): TBasicArrayList; virtual;
-        procedure add(lazyImageRotationAnimation_: TLazyImageRotationAnimation); virtual;
-        procedure insertFirst(lazyImageRotationAnimation_: TLazyImageRotationAnimation); virtual;
-        procedure progressEnded; virtual;
-        procedure runTask; virtual;
-        procedure initProgress; override;
-        function isLazy: Boolean; virtual;
-  end;
-
-implementation
-uses
-  ImageFactory, NullImage, J2MEUtil, LogUtil, StringMaker, ABToGBUtil, AllBinaryGameCanvas, GDLazyResources, ProgressCanvas, ProgressCanvasFactory, StringUtil, Memory, ConcurrentImageLoadingProcessor, BasicArrayListD, ABSystemWrapper;
-
-
-{AB:CODE}
-
-constructor TNotHTMLProcessor.Create;
-begin
-  inherited Create;
-end;
-    
-
-    procedure TNotHTMLProcessor.process;
-begin
-            Self.concurrentImageLoadingProcessor.runTask();
-end;
-
-constructor TNotHTMLEndProcessor.Create;
-begin
-  inherited Create;
-end;
-    
-
-    procedure TNotHTMLEndProcessor.process;
-var
-  progressCanvas_: TProgressCanvas;
-begin
-            progressCanvas_ := TProgressCanvasFactory.getInstance();
-            progressCanvas_.endIfPaintedSinceStart();
-end;
-
-constructor THTMLEndProcessor.Create;
-begin
-  inherited Create;
-end;
-    
-
-    procedure THTMLEndProcessor.process;
-var
-  size: Integer;
-  progressCanvas_: TProgressCanvas;
-begin
-            size := Self.gdResources.currentLayoutRequiredTotal;
-            if (size) = (0) then begin
-                progressCanvas_ := TProgressCanvasFactory.getInstance();
-                progressCanvas_.endIfPaintedSinceStart();
-            end else if (Self.totalLoaded) > ((size) div (12)) then begin
-                progressCanvas_ := TProgressCanvasFactory.getInstance();
-                progressCanvas_.endIfPaintedSinceStart();
-                Self.endProcessor := TNotHTMLEndProcessor.Create();
-            end;
-end;
-
-constructor TFirstProcessor.Create;
-begin
-  inherited Create;
-end;
-    
-
-    procedure TFirstProcessor.process;
-begin
-            Self.firstProcess();
-end;
-
-procedure TImageCache.InitFields;
-begin
-  Self.tsUtil := TTsUtil.getInstance();
-  Self.concurrentImageLoadingProcessor := TConcurrentImageLoadingProcessor.Create(Self);
-  Self.commonStrings := TCommonStrings.getInstance();
-  Self.commonSeps := TCommonSeps.getInstance();
-  Self.resourceUtil := TResourceUtil.getInstance();
-  Self.gameGlobalsFactory := TGameGlobalsFactory.getInstance();
-  Self.gdResources := TGDResources.getInstance();
-  Self.loadNowList := TBasicArrayListD.Create();
-  Self.loadSoonList := TBasicArrayListD.Create();
-  Self.loadList := TBasicArrayListD.Create();
-  Self.loadAfterList := TBasicArrayListD.Create();
-  Self.lock := TSynchObject.Create();
-  Self.firstTime := True;
-  Self.totalLoaded := 0;
-  Self.progressEnded_ := False;
-  Self.hasAnyLazyAnimationFactories := False;
-  Self.processor := TFirstProcessor.Create();
-  Self.endProcessor := TProcessor.getInstance();
-  Self.LOAD_IMAGE_FOR_ANIMATION := 'Load Image Animation';
-end;
-    
-
-constructor TImageCache.Create;
-begin
-    inherited Create;
-    InitFields;
-end;
-    
-
-procedure TImageCache.firstProcess;
-var
-  logUtil_: TLogUtil;
-  isHTML: Boolean;
-begin
-        logUtil_ := TLogUtil.getInstance();
-        isHTML := TJ2MEUtil.isHTML();
-        if isHTML then begin
-            Self.processor := TProcessor.getInstance();
-            Self.endProcessor := THTMLEndProcessor.Create();
-        end else begin
-            Self.processor := TNotHTMLProcessor.Create();
-            Self.endProcessor := TNotHTMLEndProcessor.Create();
-            try
-                Self.runTask();
-            except
-                on e: SysUtils.Exception do begin
-                logUtil_.putF(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.END_METHOD_NAME);
-                end;
-            end;
-        end;
-end;
-    
-
-procedure TImageCache.addListener(renderer: TObject);
-begin
-end;
-    
-
-// throws Exception
-procedure TImageCache.waitForLoadNow;
-var
-  abToGBUtil_: TABToGBUtil;
-  abCanvas: TAllBinaryGameCanvas;
-begin
-        if Self.firstTime then begin
-            abToGBUtil_ := TABToGBUtil.getInstance();
-            abCanvas := TAllBinaryGameCanvas(TJava.ToObject(abToGBUtil_.abCanvas));
-            while ((Self.loadNowList.isEmpty()) and (((not (abCanvas.isInitialized())) or (((abCanvas.isInitialized()) and (Self.hasAnyLazyAnimationFactories)))))) and (not (Self.progressEnded_)) do begin
-                SysUtils.Sleep(120);
-            end;
-            Self.firstTime := False;
-        end;
-end;
-    
-
-// throws Exception
-procedure TImageCache.loadImageForAnimation;
-var
-  lazyImageRotationAnimation_: TLazyImageRotationAnimation;
-  list: TBasicArrayList;
-  size: Integer;
-  progressCanvas_: TProgressCanvas;
-  isHTML: Boolean;
-begin
-        lazyImageRotationAnimation_ := nil;
-        TJava.MonitorEnter(Self.lock);
-        try
-            if Self.loadNowList.isEmpty() then begin
-                Self.endProcessor.process();
-                if Self.loadSoonList.isEmpty() then begin
-                    if Self.loadAfterList.isEmpty() then begin
-                        if Self.firstTime then begin
-                        end else if Self.gameGlobalsFactory.newCanvas then begin
-                        end else begin
-                            Self.loadNextImage();
-                        end;
-                        Exit;
-                    end else begin
-                        lazyImageRotationAnimation_ := TLazyImageRotationAnimation(TJava.ToObject(Self.loadAfterList.get(0)));
-                        if Self.loadImageForLazyAnimation(lazyImageRotationAnimation_) then begin
-                            Self.loadAfterList.remove(lazyImageRotationAnimation_);
-                        end;
-                    end;
-                end else begin
-                    lazyImageRotationAnimation_ := TLazyImageRotationAnimation(TJava.ToObject(Self.loadSoonList.get(0)));
-                    if Self.loadImageForLazyAnimation(lazyImageRotationAnimation_) then begin
-                        Self.loadSoonList.remove(lazyImageRotationAnimation_);
-                    end;
-                end;
-                Exit;
-            end;
-            lazyImageRotationAnimation_ := TLazyImageRotationAnimation(TJava.ToObject(Self.loadNowList.get(0)));
-        finally
-            TJava.MonitorExit(Self.lock);
-        end;
-        if Self.loadImageForLazyAnimation(lazyImageRotationAnimation_) then begin
-            TJava.MonitorEnter(Self.lock);
-            try
-                Self.loadNowList.remove(lazyImageRotationAnimation_);
-            finally
-                TJava.MonitorExit(Self.lock);
-            end;
-            if (lazyImageRotationAnimation_.layoutIndex) <> (0) then begin
-                list := Self.getAssociated(lazyImageRotationAnimation_);
-                TJava.MonitorEnter(Self.lock);
-                try
-                    size := list.size();
-                    if (size) > (0) then begin
-                        Self.loadSoonList.addAllList(list);
-                    end;
-                finally
-                    TJava.MonitorExit(Self.lock);
-                end;
-            end;
-            progressCanvas_ := TProgressCanvasFactory.getInstance();
-            isHTML := TJ2MEUtil.isHTML();
-            if (Self.loadNowList.isEmpty()) and (((not (isHTML)) or (Self.firstTime))) then begin
-                progressCanvas_.endFromInitialLazyLoadingComplete();
-            end else begin
-                if ((Self.totalLoaded) mod (10)) = (0) then begin
-                    progressCanvas_.addNormalPortion(1, Self.LOAD_IMAGE_FOR_ANIMATION);
-                end;
-            end;
-        end;
-end;
-    
-
-// throws Exception
-procedure TImageCache.loadImages;
-begin
-        while (not (Self.loadList.isEmpty())) or (not (Self.loadNowList.isEmpty())) do begin
-            Self.loadImageForAnimations();
-            Self.loadNextImage();
-        end;
-end;
-    
-
-// throws Exception
-procedure TImageCache.loadImageForAnimations;
-begin
-        while not (Self.loadNowList.isEmpty()) do begin
-            Self.loadImageForAnimation();
-        end;
-end;
-    
-
-// throws Exception
-procedure TImageCache.loadRemainingAnimations;
-var
-  lazyImageRotationAnimation_: TLazyImageRotationAnimation;
-begin
-        while (not (Self.loadAfterList.isEmpty())) or (not (Self.loadNowList.isEmpty())) do begin
-            while not (Self.loadNowList.isEmpty()) do begin
-                Self.loadImageForAnimation();
-            end;
-            lazyImageRotationAnimation_ := nil;
-            TJava.MonitorEnter(Self.lock);
-            try
-                if not (Self.loadAfterList.isEmpty()) then begin
-                    lazyImageRotationAnimation_ := TLazyImageRotationAnimation(TJava.ToObject(Self.loadAfterList.removeAt(0)));
-                end;
-            finally
-                TJava.MonitorExit(Self.lock);
-            end;
-            if (lazyImageRotationAnimation_) <> (nil) then begin
-                Self.loadImageForLazyAnimation(lazyImageRotationAnimation_);
-            end;
-        end;
-end;
-    
-
-// throws Exception
-function TImageCache.loadImageForLazyAnimation(lazyImageRotationAnimation_: TLazyImageRotationAnimation): Boolean;
-var
-  image_: TImage;
-begin
-        image_ := lazyImageRotationAnimation_.animationInterfaceFactoryInterface.getImage();
-        if Self.loadImage(image_) then begin
-            lazyImageRotationAnimation_.setRealAnimation();
-            Exit(True);
-        end;
-        Exit(False);
-end;
-    
-
-// throws Exception
-procedure TImageCache.loadNextImage;
-var
-  image_: TImage;
-begin
-        image_ := nil;
-        TJava.MonitorEnter(Self.lock);
-        try
-            if (Self.loadList.size()) = (0) then begin
-                Exit;
-            end;
-            image_ := TImage(TJava.ToObject(Self.loadList.removeAt(0)));
-        finally
-            TJava.MonitorExit(Self.lock);
-        end;
-        Self.loadImage(image_);
-end;
-    
-
-// throws Exception
-function TImageCache.loadImage(image_: TImage): Boolean;
-var
-  key: string;
-  image2: TImage;
-begin
-        if image_.isReady() then begin
-            Exit(True);
-        end else begin
-            if not TJava.IsNull(image_.getImage()) then begin
-                if image_.setReady() then begin
-                    if image_.isReady() then begin
-                        Inc(Self.totalLoaded);
-                        Exit(True);
-                    end;
-                end;
-            end else begin
-                key := image_.getName();
-                image2 := Self.creatImage(key);
-                if image2.isReady() then begin
-                    Self.init(image_, image2);
-                    Exit(True);
-                end else begin
-                    image_.setImage(image2.getImage());
-                end;
-            end;
-        end;
-        Exit(False);
-end;
-    
-
-// throws Exception
-procedure TImageCache.init(image_: TImage; image2: TImage);
-begin
-        image_.init(image2.getImage());
-end;
-    
-
-// throws Exception
-function TImageCache.creatImage(key: string): TImage;
-var
-  inputStream_: TInputStream;
-  image_: TImage;
-begin
-        inputStream_ := Self.resourceUtil.getResourceAsStream(key);
-        image_ := TImageFactory.getInstance().createImageFromInputStream(inputStream_);
-        image_.setName(key);
-        Exit(image_);
-end;
-    
-
-// throws Exception
-function TImageCache.get(caller: string; width: Integer; height: Integer): TImage;
-var
-  foundIndex: Integer;
-  image_: TImage;
-begin
-        foundIndex := Self.getIndexWH(width, height);
-        image_ := Self.getFromAvailable(foundIndex, width, height);
-        if (image_) = (TNullImage.NULL_IMAGE) then begin
-            Self.volume := (Self.volume) + ((width) * (height));
-            if (Self.volume) > (32000) then begin
-                Self.tsUtil.gc();
-                Self.volume := 0;
-            end;
-            image_ := Self.createImage(caller, width, height);
-            if (Self.nextIndex) > ((System.Length(Self.widths)) - (1)) then begin
-                if (foundIndex) = (-1) then begin
-                    foundIndex := Self.nextIndex;
-                    Self.widths[Self.nextIndex] := width;
-                    Self.heights[Self.nextIndex] := height;
-                    Inc(Self.nextIndex);
-                end;
-                Self.listOfList[foundIndex].add(image_);
-            end;
-        end;
-        Exit(image_);
-end;
-    
-
-// throws Exception
-function TImageCache.getWithKey(key: TObject): TImage;
-var
-  image_: TImage;
-  inputStream_: TInputStream;
-begin
-        image_ := Self.getImage(key);
-        if (image_) = (TNullImage.NULL_IMAGE) then begin
-            inputStream_ := nil;
-            try
-                image_ := Self.createImageFromInputStream(TJava.Box(key), inputStream_);
-            except
-                on e: SysUtils.Exception do begin
-                Self.logUtil.put('Exception: Trying Again After GC', TJava.Box(Self), Self.commonStrings.GET, TJava.Box(e));
-                Self.logUtil.putF(TStringMaker.Create().append('InputStream: ').append(TStringUtil.getInstance().toString(inputStream_)).toString(), TJava.Box(Self), Self.commonStrings.GET);
-                Self.tsUtil.gc();
-                Self.tsUtil.gc();
-                Self.logUtil.putF(TMemory.getInfo(), TJava.Box(Self), Self.commonStrings.GET);
-                SysUtils.Sleep(100);
-                image_ := Self.createImageFromInputStream(TJava.Box(key), inputStream_);
-                end;
-            end;
-            Self.hashtable.put(TJava.Box(key), TJava.Box(image_));
-        end;
-        Exit(image_);
-end;
-    
-
-function TImageCache.getIndex(key: TObject): Integer;
-var
-  gdResources_: TGDResources;
-  resourceStringArray: TArray<string>;
-  size: Integer;
-  index: Integer;
-begin
-        gdResources_ := TGDResources.getInstance();
-        resourceStringArray := gdResources_.resourceStringArray;
-        size := System.Length(resourceStringArray);
-        for index := 0 to size - 1 do begin
-            if (resourceStringArray[index]) = (key) then begin
-                Exit(index);
-            end;
-        end;
-        Self.logUtil.putF(TStringMaker.Create().append('unable to find key: ').append(TStringUtil.getInstance().toString(key)).toString(), TJava.Box(Self), Self.commonStrings.RUN);
-        raise SysUtils.Exception.Create('');
-end;
-    
-
-// throws Exception
-function TImageCache.createImageFromInputStream(key: TObject; inputStream_: TInputStream): TImage;
-var
-  gdLazyResources_: TGDLazyResources;
-  resourceStringArray: TArray<string>;
-  size: Integer;
-  index: Integer;
-  width: Integer;
-  height: Integer;
-  image_: TImage;
-begin
-        gdLazyResources_ := TGDLazyResources.getInstance();
-        resourceStringArray := gdLazyResources_.requiredResourcesBeforeLoadingArray;
-        size := System.Length(resourceStringArray);
-        for index := 0 to size - 1 do begin
-            if (key) = (resourceStringArray[index]) then begin
-                Exit(Self.creatImage(TJava.UnboxString(TJava.ToObject(key))));
-            end;
-        end;
-        Self.runTask();
-        index := Self.getIndex(key);
-        width := gdLazyResources_.imageResourceWidthArray[index];
-        height := gdLazyResources_.imageResourceHeightArray[index];
-        image_ := Self.createImageLater(TJava.UnboxString(TJava.ToObject(key)), width, height);
-        TJava.MonitorEnter(Self.lock);
-        try
-            Self.loadList.add(TJava.Box(image_));
-        finally
-            TJava.MonitorExit(Self.lock);
-        end;
-        Exit(image_);
-end;
-    
-
-// throws Exception
-function TImageCache.createImageLater(key: string; width: Integer; height: Integer): TImage;
-begin
-        Exit(TImage.createImageLater(key, width, height));
-end;
-    
-
-function TImageCache.getAssociated(lazyImageRotationAnimation_: TLazyImageRotationAnimation): TBasicArrayList;
-var
-  list: TBasicArrayList;
-  lazyImageRotationAnimation2: TLazyImageRotationAnimation;
-  size: Integer;
-  index: Integer;
-  size2: Integer;
-begin
-        list := TBasicArrayListD.Create();
-        TJava.MonitorEnter(Self.lock);
-        try
-            lazyImageRotationAnimation2 := nil;
-            size := Self.loadAfterList.size();
-            for index := 0 to size - 1 do begin
-                lazyImageRotationAnimation2 := TLazyImageRotationAnimation(TJava.ToObject(Self.loadAfterList.get(index)));
-                if (lazyImageRotationAnimation2.instanceId) = (lazyImageRotationAnimation_.instanceId) then begin
-                    list.add(TJava.Box(lazyImageRotationAnimation2));
-                end;
-            end;
-            size2 := list.size();
-            for index := 0 to size2 - 1 do begin
-                Self.loadAfterList.remove(list.get(index));
-            end;
-        finally
-            TJava.MonitorExit(Self.lock);
-        end;
-        Exit(list);
-end;
-    
-
-procedure TImageCache.add(lazyImageRotationAnimation_: TLazyImageRotationAnimation);
-begin
-        TJava.MonitorEnter(Self.lock);
-        try
-            Self.loadAfterList.add(TJava.Box(lazyImageRotationAnimation_));
-        finally
-            TJava.MonitorExit(Self.lock);
-        end;
-end;
-    
-
-// throws Exception
-procedure TImageCache.insertFirst(lazyImageRotationAnimation_: TLazyImageRotationAnimation);
-begin
-        if Self.loadNowList.contains(TJava.Box(lazyImageRotationAnimation_)) then begin
-        end else begin
-            TJava.MonitorEnter(Self.lock);
-            try
-                Self.loadNowList.add(TJava.Box(lazyImageRotationAnimation_));
-                Self.loadAfterList.remove(lazyImageRotationAnimation_);
-            finally
-                TJava.MonitorExit(Self.lock);
-            end;
-        end;
-        Self.runTask();
-end;
-    
-
-procedure TImageCache.progressEnded;
-begin
-        Self.progressEnded_ := True;
-end;
-    
-
-// throws Exception
-procedure TImageCache.runTask;
-begin
-        Self.processor.process();
-end;
-    
-
-procedure TImageCache.initProgress;
-begin
-        if Self.firstTime then begin
-            Self.firstTime := False;
-        end;
-end;
-    
-
-function TImageCache.isLazy: Boolean;
-begin
-        Exit(True);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TImageCache.NULL_IMAGE_CACHE := TImageCache.Create();
-  {AB:END}
-
-end.
+(*jclass FirstProcessor extends Processor*)
+(*jouter FirstProcessor ImageCache inner*)
+TYPE
+  FirstProcessor* = POINTER TO RECORD (Processor)
+    f_jouter_FirstProcessor*: Object
+  END
+VAR
+  FirstProcessor__sinit: BOOLEAN
+PROCEDURE FirstProcessor__clinit*();
+BEGIN
+    IF FirstProcessor__sinit THEN RETURN END
+    FirstProcessor__sinit := TRUE
+    Processor__clinit()
+END FirstProcessor__clinit;
+PROCEDURE FirstProcessor__initFields*(this: FirstProcessor);
+BEGIN
+END FirstProcessor__initFields;
+PROCEDURE FirstProcessor__init_1__pO*(this: FirstProcessor; l_jouter: Object);
+BEGIN
+    this.f_jouter_FirstProcessor := l_jouter
+    Processor__init_0__h(this)
+    FirstProcessor__initFields(this)
+END FirstProcessor__init_1__pO;
+PROCEDURE FirstProcessor__new_1__pO*(l_jouter: Object): Object;
+  VAR this: FirstProcessor
+BEGIN
+    FirstProcessor__clinit()
+    NEW(this)
+    FirstProcessor__init_1__pO(this, l_jouter)
+    RETURN this
+END FirstProcessor__new_1__pO;
+PROCEDURE (this: FirstProcessor) m_process_0__p_rV*();
+BEGIN
+            jm_firstProcess_0__h(this.f_jouter_FirstProcessor)
+END m_process_0__p_rV;
 

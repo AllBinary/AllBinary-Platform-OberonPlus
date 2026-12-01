@@ -1,106 +1,94 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage views.generic.inventory*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package views.generic.inventory
-unit InventorySearchProductUtil;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, SearchRequest, AbeClientInformationInterface, CommonStrings;
-
-type
-  {AB:TYPES}
-  TInventorySearchProductUtil = class(TObject)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    ITEM_NOT_FOUND: string;
-    class var instance: TInventorySearchProductUtil;
-    procedure InitFields;
-    constructor Create;
-        class function getInstance: TInventorySearchProductUtil; static;
-        function getProduct(abeClientInformation: IAbeClientInformationInterface; searchRequest_: TSearchRequest; product: string): string; virtual;
-  end;
-
-implementation
-uses
-  BasicArrayListD, BasicItemView, ItemInterface, InventoryEntity, InventoryEntityFactory, XmlDocumentHelper, StoreTransformer, TransformDocumentInterface, TransformStoreDocumentFactory, TransformInfoHttpSearch, TransformInfoInterface;
-
-
-{AB:CODE}
-
-procedure TInventorySearchProductUtil.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  Self.ITEM_NOT_FOUND := 'Item Not Found.';
-end;
-
-constructor TInventorySearchProductUtil.Create;
-begin
-  inherited Create;
-  InitFields;
-end;
-    
-
-class function TInventorySearchProductUtil.getInstance: TInventorySearchProductUtil;
-begin
-        Exit(TInventorySearchProductUtil.instance);
-end;
-    
-
-// throws Exception
-function TInventorySearchProductUtil.getProduct(abeClientInformation: IAbeClientInformationInterface; searchRequest_: TSearchRequest; product: string): string;
-var
-  inventoryEntityInterface: TInventoryEntity;
-  itemInterface_: IItemInterface;
-  viewDocumentInterface: ITransformDocumentInterface;
-  success: string;
-  outputStr: string;
-begin
-        try
-            inventoryEntityInterface := TInventoryEntityFactory.getInstance().getInventoryEntityInstance();
-            itemInterface_ := inventoryEntityInterface.getItem(product);
-            if (itemInterface_) <> (nil) then begin
-                viewDocumentInterface := TTransformStoreDocumentFactory.getInstance(searchRequest_);
-                viewDocumentInterface.getBaseNode().appendChild(TBasicItemView.Create(itemInterface_, TBasicArrayListD.Create()).toXmlNode(viewDocumentInterface.getDoc()));
-                success := TXmlDocumentHelper.toString(viewDocumentInterface.getDoc());
-                outputStr := TStoreTransformer.Create(abeClientInformation, (TJava.ToObject(TTransformInfoHttpSearch.Create(searchRequest_)) as ITransformInfoInterface)).translate(success);
-                Exit(outputStr);
-            end else begin
-                Exit(Self.ITEM_NOT_FOUND);
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().PRODUCTSEARCHLOGGINGERROR) then begin
-                Self.logUtil.put(Self.commonStrings.FAILURE, TJava.Box(Self), 'getProduct', TJava.Box(e));
-            end;
-            raise SysUtils.Exception.Create('Failed to getProduct');
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TInventorySearchProductUtil.instance := TInventorySearchProductUtil.Create();
-  {AB:END}
-
-end.
+(*jclass InventorySearchProductUtil extends Object*)
+TYPE
+  InventorySearchProductUtil* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+    f_ITEM_NOT_FOUND*: Object
+  END
+VAR
+  InventorySearchProductUtil__sinit: BOOLEAN
+  InventorySearchProductUtil__sv_instance*: Object
+PROCEDURE InventorySearchProductUtil__sget_instance*(): Object; BEGIN InventorySearchProductUtil__clinit(); RETURN InventorySearchProductUtil__sv_instance END InventorySearchProductUtil__sget_instance;
+PROCEDURE InventorySearchProductUtil__sset_instance*(v: Object): Object; BEGIN InventorySearchProductUtil__clinit(); InventorySearchProductUtil__sv_instance := v; RETURN v END InventorySearchProductUtil__sset_instance;
+PROCEDURE InventorySearchProductUtil__clinit*();
+BEGIN
+    IF InventorySearchProductUtil__sinit THEN RETURN END
+    InventorySearchProductUtil__sinit := TRUE
+    Object__clinit()
+    InventorySearchProductUtil__sv_instance := InventorySearchProductUtil__new_0__h()
+END InventorySearchProductUtil__clinit;
+PROCEDURE InventorySearchProductUtil__initFields*(this: InventorySearchProductUtil);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+    this.f_ITEM_NOT_FOUND := jr_str("Item Not Found.")
+END InventorySearchProductUtil__initFields;
+PROCEDURE InventorySearchProductUtil__init_0__p*(this: InventorySearchProductUtil);
+BEGIN
+    Object__init_0__h(this)
+    InventorySearchProductUtil__initFields(this)
+END InventorySearchProductUtil__init_0__p;
+PROCEDURE InventorySearchProductUtil__new_0__p*(): Object;
+  VAR this: InventorySearchProductUtil
+BEGIN
+    InventorySearchProductUtil__clinit()
+    NEW(this)
+    InventorySearchProductUtil__init_0__p(this)
+    RETURN this
+END InventorySearchProductUtil__new_0__p;
+PROCEDURE InventorySearchProductUtil__s_getInstance_0__p*(): Object;
+BEGIN
+    InventorySearchProductUtil__clinit()
+        RETURN InventorySearchProductUtil__sget_instance()
+    RETURN NIL
+END InventorySearchProductUtil__s_getInstance_0__p;
+PROCEDURE (this: InventorySearchProductUtil) m_getProduct_3__pOOT_rT*(l_abeClientInformation: Object; l_searchRequest: Object; l_product: Object): Object;
+  VAR
+    l_inventoryEntityInterface: Object
+    l_itemInterface: Object
+    l_viewDocumentInterface: Object
+    l_success: Object
+    l_outputStr: Object
+    l_e: Object
+    jres_N76113: JAny
+    jexc_N76113: Object
+    jtbrk_N76113: BOOLEAN
+    jtcont_N76113: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N76113();
+  BEGIN
+            l_inventoryEntityInterface := jm_getInventoryEntityInstance_0__h__cInventoryEntityFactory(InventoryEntityFactory__s_getInstance_0__h())
+            l_itemInterface := jm_getItem_1__hT__cInventoryEntity(l_inventoryEntityInterface, l_product)
+            IF (l_itemInterface # NIL) THEN
+                l_viewDocumentInterface := TransformStoreDocumentFactory__s_getInstance_1__hO(l_searchRequest)
+                jm_appendChild_1__hO__cNode(jm_getBaseNode_0__h__cTransformDocumentInterface(l_viewDocumentInterface), jm_toXmlNode_1__hO__cBasicItemView(BasicItemView__new_2__hOO(l_itemInterface, BasicArrayListD__new_0__h()), jm_getDoc_0__h__cTransformDocumentInterface(l_viewDocumentInterface)))
+                l_success := XmlDocumentHelper__s_toString_1__hO(jm_getDoc_0__h__cTransformDocumentInterface(l_viewDocumentInterface))
+                l_outputStr := jm_translate_1__hT__cStoreTransformer(StoreTransformer__new_2__hOO(l_abeClientInformation, jcast_TransformInfoInterface(TransformInfoHttpSearch__new_1__hO(l_searchRequest))), l_success)
+                jretv := l_outputStr; jret := TRUE; RETURN
+            ELSE
+                jretv := this.f_ITEM_NOT_FOUND; jret := TRUE; RETURN
+            END
+  END jtry_N76113;
+BEGIN
+        jtbrk_N76113 := FALSE; jtcont_N76113 := FALSE
+        PCALL(jres_N76113, jtry_N76113)
+        IF jres_N76113 # NIL THEN
+            jexc_N76113 := jr_excObj(jres_N76113)
+            IF jisa_Exception(jexc_N76113) THEN
+                l_e := jexc_N76113
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_PRODUCTSEARCHLOGGINGERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_FAILURE__cCommonStrings(this.f_commonStrings), this, jr_str("getProduct"), l_e)
+            END
+            jr_throw(Exception__new_1__hT(jr_str("Failed to getProduct")))
+            ELSE
+                RAISE(jres_N76113)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_getProduct_3__pOOT_rT;
 

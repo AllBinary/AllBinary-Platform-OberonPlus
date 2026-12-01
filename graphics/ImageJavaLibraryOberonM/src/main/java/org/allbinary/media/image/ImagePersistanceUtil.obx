@@ -1,148 +1,181 @@
-{
- 
-  To change this license header, choose License Headers in Project Properties. 
-  To change this template file, choose Tools | Templates 
-  and open the template in the editor.  
-}
-// Generated Code Do Not Modify
-// package org.allbinary.media.image
-unit ImagePersistanceUtil;
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.media.image*)
 
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, AbFile, CommonStrings;
-
-type
-  {AB:TYPES}
-  TImagePersistanceUtil = class(TObject)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    class var instance: TImagePersistanceUtil;
-    procedure InitFields;
-    constructor Create;
-        class function getInstance: TImagePersistanceUtil; static;
-        procedure saveWithBatik(file_: TAbFile; bufferedImage_: TBufferedImage); virtual;
-        procedure saveWithImageIO(filePath: string; bufferedImage_: TBufferedImage); overload; virtual;
-        procedure saveWithImageIO(file_: TFile; bufferedImage_: TBufferedImage); overload; virtual;
-  end;
-
-implementation
-uses
-  AbFileOutputStream, StreamUtil, PNGImageWriter;
-
-
-{AB:CODE}
-
-procedure TImagePersistanceUtil.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-end;
-
-constructor TImagePersistanceUtil.Create;
-begin
-  inherited Create;
-  InitFields;
-end;
-    
-
-class function TImagePersistanceUtil.getInstance: TImagePersistanceUtil;
-begin
-        Exit(TImagePersistanceUtil.instance);
-end;
-    
-
-// throws Exception
-procedure TImagePersistanceUtil.saveWithBatik(file_: TAbFile; bufferedImage_: TBufferedImage);
-var
-  batikPNGImageWriter: TPNGImageWriter;
-  fileOutputStream: TAbFileOutputStream;
-begin
-        batikPNGImageWriter := TPNGImageWriter.Create();
-        fileOutputStream := TAbFileOutputStream.createFromAbFile(file_);
-        try
-        begin
-            batikPNGImageWriter.writeImage(bufferedImage_, fileOutputStream);
-        end;
-        finally
-            fileOutputStream.flush();
-            TStreamUtil.getInstance().close(fileOutputStream);
-        end;
-        Self.logUtil.putF('Wrote Image: ' + TJava.ToString(file_.getAbsolutePath()), TJava.Box(Self), Self.commonStrings.SAVE);
-end;
-    
-
-procedure TImagePersistanceUtil.saveWithImageIO(filePath: string; bufferedImage_: TBufferedImage);
-begin
-        Self.saveWithImageIO(TFile.Create(filePath), bufferedImage_);
-end;
-    
-
-procedure TImagePersistanceUtil.saveWithImageIO(file_: TFile; bufferedImage_: TBufferedImage);
-var
-  writer: TImageWriter;
-  ios: TImageOutputStream;
-  iter: IIterator;
-  iwp: TImageWriteParam;
-begin
-        writer := nil;
-        ios := nil;
-        try
-        try
-            iter := TImageIO.getImageWritersByFormatName('jpeg');
-            if not (iter.hasNext()) then begin
-                Self.logUtil.putF('Unable to save image to jpeg file type.', TJava.Box(Self), Self.commonStrings.SAVE);
-                Exit;
-            end;
-            writer := TImageWriter(TJava.ToObject(iter.next()));
-            ios := TImageIO.createImageOutputStream(file_);
-            writer.setOutput(ios);
-            iwp := writer.getDefaultWriteParam();
-            iwp.setCompressionMode(TImageWriteParam.MODE_EXPLICIT);
-            iwp.setCompressionQuality(0.95);
-            writer.write(nil, TIIOImage.Create(bufferedImage_, nil, nil), iwp);
-            Self.logUtil.putF('Wrote Image: ' + TJava.ToString(file_.getAbsolutePath()), TJava.Box(Self), Self.commonStrings.SAVE);
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.SAVE, TJava.Box(e));
-            end;
-        end;
-        finally
-            try
-                if (ios) <> (nil) then begin
-                    ios.flush();
-                    try
-                        if (ios) <> (nil) then begin
-                            Self.logUtil.putF(ios.toString(), TJava.Box(ios), Self.commonStrings.CLOSE);
-                            ios.close();
-                        end;
-                    except
-                        on e: SysUtils.Exception do begin
-                        Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(ios), Self.commonStrings.CLOSE, TJava.Box(e));
-                        end;
-                    end;
-                end;
-                if (writer) <> (nil) then begin
-                    writer.dispose_();
-                end;
-            except
-                on e2: TIOException do begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.SAVE, TJava.Box(e2));
-                end;
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TImagePersistanceUtil.instance := TImagePersistanceUtil.Create();
-  {AB:END}
-
-end.
+(*jclass ImagePersistanceUtil extends Object*)
+TYPE
+  ImagePersistanceUtil* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+  END
+VAR
+  ImagePersistanceUtil__sinit: BOOLEAN
+  ImagePersistanceUtil__sv_instance*: Object
+PROCEDURE ImagePersistanceUtil__sget_instance*(): Object; BEGIN ImagePersistanceUtil__clinit(); RETURN ImagePersistanceUtil__sv_instance END ImagePersistanceUtil__sget_instance;
+PROCEDURE ImagePersistanceUtil__sset_instance*(v: Object): Object; BEGIN ImagePersistanceUtil__clinit(); ImagePersistanceUtil__sv_instance := v; RETURN v END ImagePersistanceUtil__sset_instance;
+PROCEDURE ImagePersistanceUtil__clinit*();
+BEGIN
+    IF ImagePersistanceUtil__sinit THEN RETURN END
+    ImagePersistanceUtil__sinit := TRUE
+    Object__clinit()
+    ImagePersistanceUtil__sv_instance := ImagePersistanceUtil__new_0__h()
+END ImagePersistanceUtil__clinit;
+PROCEDURE ImagePersistanceUtil__initFields*(this: ImagePersistanceUtil);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+END ImagePersistanceUtil__initFields;
+PROCEDURE ImagePersistanceUtil__init_0__p*(this: ImagePersistanceUtil);
+BEGIN
+    Object__init_0__h(this)
+    ImagePersistanceUtil__initFields(this)
+END ImagePersistanceUtil__init_0__p;
+PROCEDURE ImagePersistanceUtil__new_0__p*(): Object;
+  VAR this: ImagePersistanceUtil
+BEGIN
+    ImagePersistanceUtil__clinit()
+    NEW(this)
+    ImagePersistanceUtil__init_0__p(this)
+    RETURN this
+END ImagePersistanceUtil__new_0__p;
+PROCEDURE ImagePersistanceUtil__s_getInstance_0__p*(): Object;
+BEGIN
+    ImagePersistanceUtil__clinit()
+        RETURN ImagePersistanceUtil__sget_instance()
+    RETURN NIL
+END ImagePersistanceUtil__s_getInstance_0__p;
+PROCEDURE (this: ImagePersistanceUtil) m_saveWithBatik_2__pOO_rV*(l_file: Object; l_bufferedImage: Object);
+  VAR
+    l_batikPNGImageWriter: Object
+    l_fileOutputStream: Object
+    jres_N71078: JAny
+    jexc_N71078: Object
+    jtbrk_N71078: BOOLEAN
+    jtcont_N71078: BOOLEAN
+  PROCEDURE jtry_N71078();
+  BEGIN
+            jm_writeImage_2__hOO__cPNGImageWriter(l_batikPNGImageWriter, l_bufferedImage, l_fileOutputStream)
+  END jtry_N71078;
+BEGIN
+        l_batikPNGImageWriter := PNGImageWriter__new_0__h()
+        l_fileOutputStream := AbFileOutputStream__s_createFromAbFile_1__hO(l_file)
+        jtbrk_N71078 := FALSE; jtcont_N71078 := FALSE
+        PCALL(jres_N71078, jtry_N71078)
+        IF jres_N71078 # NIL THEN
+            jexc_N71078 := jr_excObj(jres_N71078)
+            IF TRUE THEN
+            jm_flush_0__h__cAbFileOutputStream(l_fileOutputStream)
+            jm_close_1__hO__cStreamUtil(StreamUtil__s_getInstance_0__h(), l_fileOutputStream)
+                RAISE(jres_N71078)
+            END
+        END
+            jm_flush_0__h__cAbFileOutputStream(l_fileOutputStream)
+            jm_close_1__hO__cStreamUtil(StreamUtil__s_getInstance_0__h(), l_fileOutputStream)
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Wrote Image: "), jm_getAbsolutePath_0__h__cAbFile(l_file)), this, jgetf_SAVE__cCommonStrings(this.f_commonStrings))
+END m_saveWithBatik_2__pOO_rV;
+PROCEDURE (this: ImagePersistanceUtil) m_saveWithImageIO_2__pTO_rV*(l_filePath: Object; l_bufferedImage: Object);
+BEGIN
+        ImagePersistanceUtil__u_saveWithImageIO_2__hOO(this, File__new_1__hT(l_filePath), l_bufferedImage)
+END m_saveWithImageIO_2__pTO_rV;
+PROCEDURE (this: ImagePersistanceUtil) m_saveWithImageIO_2__pOO_rV*(l_file: Object; l_bufferedImage: Object);
+  VAR
+    l_writer: Object
+    l_ios: Object
+    l_e: Object
+    l_e2: Object
+    l_iter: Object
+    l_iwp: Object
+    jres_N71543: JAny
+    jexc_N71543: Object
+    jtbrk_N71543: BOOLEAN
+    jtcont_N71543: BOOLEAN
+    jres_N71551: JAny
+    jexc_N71551: Object
+    jtbrk_N71551: BOOLEAN
+    jtcont_N71551: BOOLEAN
+    jres_N71603: JAny
+    jexc_N71603: Object
+    jtbrk_N71603: BOOLEAN
+    jtcont_N71603: BOOLEAN
+    jret: BOOLEAN
+  PROCEDURE jtry_N71543();
+  BEGIN
+            l_iter := ImageIO__s_getImageWritersByFormatName_1__hT(jr_str("jpeg"))
+            IF (~jm_hasNext_0__h__cIterator(l_iter)) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Unable to save image to jpeg file type."), this, jgetf_SAVE__cCommonStrings(this.f_commonStrings))
+                jret := TRUE; RETURN
+            END
+            l_writer := jcast_ImageWriter(jm_next_0__h__cIterator(l_iter))
+            l_ios := ImageIO__s_createImageOutputStream_1__hO(l_file)
+            jm_setOutput_1__hO__cImageWriter(l_writer, l_ios)
+            l_iwp := jm_getDefaultWriteParam_0__h__cImageWriter(l_writer)
+            jm_setCompressionMode_1__hU__cImageWriteParam(l_iwp, ImageWriteParam__sget_MODE_EXPLICIT())
+            jm_setCompressionQuality_1__hF__cImageWriteParam(l_iwp, 0.95S0)
+            jm_write_3__hNOO__cImageWriter(l_writer, NIL, IIOImage__new_3__hONN(l_bufferedImage, NIL, NIL), l_iwp)
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Wrote Image: "), jm_getAbsolutePath_0__h__cFile(l_file)), this, jgetf_SAVE__cCommonStrings(this.f_commonStrings))
+  END jtry_N71543;
+  PROCEDURE jtry_N71551();
+  BEGIN
+                IF (l_ios # NIL) THEN
+                    jm_flush_0__h__cImageOutputStream(l_ios)
+                    jtbrk_N71603 := FALSE; jtcont_N71603 := FALSE
+                    PCALL(jres_N71603, jtry_N71603)
+                    IF jres_N71603 # NIL THEN
+                        jexc_N71603 := jr_excObj(jres_N71603)
+            IF jisa_Exception(jexc_N71603) THEN
+                            l_e := jexc_N71603
+                        jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(ImagePersistanceUtil__uget_commonStrings(this)), l_ios, jgetf_CLOSE__cCommonStrings(ImagePersistanceUtil__uget_commonStrings(this)), l_e)
+            ELSE
+                            RAISE(jres_N71603)
+                        END
+                    END
+                END
+                IF (l_writer # NIL) THEN
+                    jm_dispose_0__h__cImageWriter(l_writer)
+                END
+  END jtry_N71551;
+  PROCEDURE jtry_N71603();
+  BEGIN
+                        IF (l_ios # NIL) THEN
+                            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cImageOutputStream(l_ios), l_ios, jgetf_CLOSE__cCommonStrings(this.f_commonStrings))
+                            jm_close_0__h__cImageOutputStream(l_ios)
+                        END
+  END jtry_N71603;
+BEGIN
+        l_writer := NIL
+        l_ios := NIL
+        jtbrk_N71543 := FALSE; jtcont_N71543 := FALSE
+        PCALL(jres_N71543, jtry_N71543)
+        IF jres_N71543 # NIL THEN
+            jexc_N71543 := jr_excObj(jres_N71543)
+            IF jisa_Exception(jexc_N71543) THEN
+                l_e := jexc_N71543
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_SAVE__cCommonStrings(this.f_commonStrings), l_e)
+            ELSE
+            jtbrk_N71551 := FALSE; jtcont_N71551 := FALSE
+            PCALL(jres_N71551, jtry_N71551)
+            IF jres_N71551 # NIL THEN
+                jexc_N71551 := jr_excObj(jres_N71551)
+            IF jisa_IOException(jexc_N71551) THEN
+                    l_e2 := jexc_N71551
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_SAVE__cCommonStrings(this.f_commonStrings), l_e2)
+            ELSE
+                    RAISE(jres_N71551)
+                END
+            END
+                RAISE(jres_N71543)
+            END
+        END
+            jtbrk_N71551 := FALSE; jtcont_N71551 := FALSE
+            PCALL(jres_N71551, jtry_N71551)
+            IF jres_N71551 # NIL THEN
+                jexc_N71551 := jr_excObj(jres_N71551)
+            IF jisa_IOException(jexc_N71551) THEN
+                    l_e2 := jexc_N71551
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_SAVE__cCommonStrings(this.f_commonStrings), l_e2)
+            ELSE
+                    RAISE(jres_N71551)
+                END
+            END
+        IF jret THEN RETURN END
+END m_saveWithImageIO_2__pOO_rV;
 

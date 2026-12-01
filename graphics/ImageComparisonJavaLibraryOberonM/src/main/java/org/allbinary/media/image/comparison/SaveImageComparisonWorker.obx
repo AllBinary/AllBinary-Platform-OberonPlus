@@ -1,139 +1,94 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.media.image.comparison*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.media.image.comparison
-unit SaveImageComparisonWorker;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicArrayList, LogUtil, AllBinaryEventObject, CommonStrings, ImageComparisonResultsEvent, ImageComparisonResultsListener;
-
-type
-  {AB:TYPES}
-  TSaveImageComparisonWorker = class(TInterfacedObject, IImageComparisonResultsListener)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    running: Boolean;
-    imageComparisonInfoVector: TBasicArrayList;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create;
-        procedure onImageComparisonResultsEvent(imageComparisonResultsEvent_: TImageComparisonResultsEvent); virtual;
-        procedure onEvent(allBinaryEventObject_: TAllBinaryEventObject); virtual;
-        function isRunning: Boolean; virtual;
-        procedure setRunning(running: Boolean); virtual;
-        procedure run; virtual;
-  end;
-
-implementation
-uses
-  ImageComparisonResult, ComparisonImageInputOutput, BasicArrayListD, StdUtil, CommonLabels, TimeDelayHelper;
-
-
-{AB:CODE}
-
-procedure TSaveImageComparisonWorker.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  
-  Self.imageComparisonInfoVector := TBasicArrayListD.Create();
-end;
-
-function TSaveImageComparisonWorker.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TSaveImageComparisonWorker.Create;
-begin
-    inherited Create;
-    InitFields;
-end;
-    
-
-procedure TSaveImageComparisonWorker.onImageComparisonResultsEvent(imageComparisonResultsEvent_: TImageComparisonResultsEvent);
-begin
-        Self.imageComparisonInfoVector.add(TJava.Box(imageComparisonResultsEvent_));
-        Self.run();
-end;
-    
-
-procedure TSaveImageComparisonWorker.onEvent(allBinaryEventObject_: TAllBinaryEventObject);
-begin
-        Self.onImageComparisonResultsEvent(TImageComparisonResultsEvent(TJava.ToObject(allBinaryEventObject_)));
-end;
-    
-
-function TSaveImageComparisonWorker.isRunning: Boolean;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        Exit(Self.running);
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-procedure TSaveImageComparisonWorker.setRunning(running: Boolean);
-begin
-    TJava.MonitorEnter(Self);
-    try
-        Self.running := running;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-procedure TSaveImageComparisonWorker.run;
-var
-  timeHelper: TTimeDelayHelper;
-  imageComparisonResultsEvent_: TImageComparisonResultsEvent;
-  imageComparisonInfo: TImageComparisonResult;
-begin
-        try
-            Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), Self.commonStrings.RUN);
-            Self.setRunning(True);
-            timeHelper := TTimeDelayHelper.Create(1000);
-            timeHelper.setStartTimeTNT();
-            imageComparisonResultsEvent_ := TImageComparisonResultsEvent(TJava.ToObject(Self.imageComparisonInfoVector.get(0)));
-            imageComparisonInfo := imageComparisonResultsEvent_.getImageComparisonResult();
-            Self.logUtil.putF(imageComparisonInfo.toString(), TJava.Box(Self), Self.commonStrings.RUN);
-            TComparisonImageInputOutput.Create().save(imageComparisonInfo, imageComparisonInfo.getFrameTwo());
-            Self.imageComparisonInfoVector.remove(imageComparisonInfo);
-            Self.logUtil.putF((TCommonLabels.getInstance().ELAPSED) + (timeHelper.getElapsedTNT()), TJava.Box(Self), Self.commonStrings.RUN);
-            Self.logUtil.putF(Self.commonStrings.END_, TJava.Box(Self), Self.commonStrings.RUN);
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.RUN, TJava.Box(e));
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass SaveImageComparisonWorker extends Object implements ImageComparisonResultsListener*)
+TYPE
+  SaveImageComparisonWorker* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+    f_running*: BOOLEAN
+    f_imageComparisonInfoVector*: Object
+  END
+VAR
+  SaveImageComparisonWorker__sinit: BOOLEAN
+PROCEDURE SaveImageComparisonWorker__clinit*();
+BEGIN
+    IF SaveImageComparisonWorker__sinit THEN RETURN END
+    SaveImageComparisonWorker__sinit := TRUE
+    Object__clinit()
+END SaveImageComparisonWorker__clinit;
+PROCEDURE SaveImageComparisonWorker__initFields*(this: SaveImageComparisonWorker);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+    this.f_imageComparisonInfoVector := BasicArrayListD__new_0__h()
+END SaveImageComparisonWorker__initFields;
+PROCEDURE SaveImageComparisonWorker__init_0__p*(this: SaveImageComparisonWorker);
+BEGIN
+    Object__init_0__h(this)
+    SaveImageComparisonWorker__initFields(this)
+END SaveImageComparisonWorker__init_0__p;
+PROCEDURE SaveImageComparisonWorker__new_0__p*(): Object;
+  VAR this: SaveImageComparisonWorker
+BEGIN
+    SaveImageComparisonWorker__clinit()
+    NEW(this)
+    SaveImageComparisonWorker__init_0__p(this)
+    RETURN this
+END SaveImageComparisonWorker__new_0__p;
+PROCEDURE (this: SaveImageComparisonWorker) m_onImageComparisonResultsEvent_1__pO_rV*(l_imageComparisonResultsEvent: Object);
+BEGIN
+        jm_add_1__hO__cBasicArrayList(this.f_imageComparisonInfoVector, l_imageComparisonResultsEvent)
+        SaveImageComparisonWorker__u_run_0__h(this)
+END m_onImageComparisonResultsEvent_1__pO_rV;
+PROCEDURE (this: SaveImageComparisonWorker) m_onEvent_1__pO_rV*(l_allBinaryEventObject: Object);
+BEGIN
+        SaveImageComparisonWorker__u_onImageComparisonResultsEvent_1__hO(this, jcast_ImageComparisonResultsEvent(l_allBinaryEventObject))
+END m_onEvent_1__pO_rV;
+PROCEDURE (this: SaveImageComparisonWorker) m_isRunning_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN this.f_running
+    RETURN FALSE
+END m_isRunning_0__p_rZ;
+PROCEDURE (this: SaveImageComparisonWorker) m_setRunning_1__pZ_rV*(l_running: BOOLEAN);
+BEGIN
+        this.f_running := l_running
+END m_setRunning_1__pZ_rV;
+PROCEDURE (this: SaveImageComparisonWorker) m_run_0__p_rV*();
+  VAR
+    l_timeHelper: Object
+    l_imageComparisonResultsEvent: Object
+    l_imageComparisonInfo: Object
+    l_e: Object
+    jres_N71639: JAny
+    jexc_N71639: Object
+    jtbrk_N71639: BOOLEAN
+    jtcont_N71639: BOOLEAN
+  PROCEDURE jtry_N71639();
+  BEGIN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jgetf_RUN__cCommonStrings(this.f_commonStrings))
+            SaveImageComparisonWorker__u_setRunning_1__hZ(this, TRUE)
+            l_timeHelper := TimeDelayHelper__new_1__hI(1000)
+            jm_setStartTimeTNT_0__h__cTimeDelayHelper(l_timeHelper)
+            l_imageComparisonResultsEvent := jcast_ImageComparisonResultsEvent(jm_get_1__hI__cBasicArrayList(this.f_imageComparisonInfoVector, 0))
+            l_imageComparisonInfo := jm_getImageComparisonResult_0__h__cImageComparisonResultsEvent(l_imageComparisonResultsEvent)
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cImageComparisonResult(l_imageComparisonInfo), this, jgetf_RUN__cCommonStrings(this.f_commonStrings))
+            jm_save_2__hOO__cComparisonImageInputOutput(ComparisonImageInputOutput__new_0__h(), l_imageComparisonInfo, jm_getFrameTwo_0__h__cImageComparisonResult(l_imageComparisonInfo))
+            jm_remove_1__hO__cBasicArrayList(this.f_imageComparisonInfoVector, l_imageComparisonInfo)
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jgetf_ELAPSED__cCommonLabels(CommonLabels__s_getInstance_0__h()), jr_strJ(jm_getElapsedTNT_0__h__cTimeDelayHelper(l_timeHelper))), this, jgetf_RUN__cCommonStrings(this.f_commonStrings))
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_END__cCommonStrings(this.f_commonStrings), this, jgetf_RUN__cCommonStrings(this.f_commonStrings))
+  END jtry_N71639;
+BEGIN
+        jtbrk_N71639 := FALSE; jtcont_N71639 := FALSE
+        PCALL(jres_N71639, jtry_N71639)
+        IF jres_N71639 # NIL THEN
+            jexc_N71639 := jr_excObj(jres_N71639)
+            IF jisa_Exception(jexc_N71639) THEN
+                l_e := jexc_N71639
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_RUN__cCommonStrings(this.f_commonStrings), l_e)
+            ELSE
+                RAISE(jres_N71639)
+            END
+        END
+END m_run_0__p_rV;
 

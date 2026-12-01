@@ -1,196 +1,117 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.input*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.input
-unit GameInput;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, GameKeyEvent, LogUtil, CommonStrings, BasicArrayList;
-
-type
-  {AB:TYPES}
-  TGameInput = class(TObject)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    gameKeyEventList: TBasicArrayList;
-    removalGameKeyEventList: TBasicArrayList;
-    isRemoveDuplicateKeyPresses: Boolean;
-    procedure InitFields;
-        constructor Create(gameKeyEventList: TBasicArrayList; removalGameKeyEventList: TBasicArrayList);
-        procedure add(gameKeyEvent_: TGameKeyEvent); virtual;
-        procedure addForRemoval(gameKeyEvent_: TGameKeyEvent); virtual;
-        function isForRemoval(gameKeyEvent_: TGameKeyEvent): Boolean; virtual;
-        procedure clear; virtual;
-        procedure removeNonAIInputGameKeyEvents; virtual;
-        procedure update; virtual;
-        function getRemovalGameKeyEventList: TBasicArrayList; virtual;
-        function getGameKeyEventList: TBasicArrayList; virtual;
-  end;
-
-implementation
-uses
-  Features, InputFeatureFactory;
-
-
-{AB:CODE}
-
-procedure TGameInput.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  
-  
-  
-end;
-    
-
-constructor TGameInput.Create(gameKeyEventList: TBasicArrayList; removalGameKeyEventList: TBasicArrayList);
-begin
-    inherited Create;
-    InitFields;
-        Self.gameKeyEventList := gameKeyEventList;
-        Self.removalGameKeyEventList := removalGameKeyEventList;
-        Self.isRemoveDuplicateKeyPresses := TFeatures.getInstance().isFeature(TInputFeatureFactory.getInstance().REMOVE_DUPLICATE_KEY_PRESSES);
-end;
-    
-
-procedure TGameInput.add(gameKeyEvent_: TGameKeyEvent);
-begin
-    TJava.MonitorEnter(Self);
-    try
-        if (Self.isRemoveDuplicateKeyPresses) and (Self.gameKeyEventList.contains(TJava.Box(gameKeyEvent_))) then begin
-            Exit;
-        end;
-        if (gameKeyEvent_) <> (nil) then begin
-            Self.gameKeyEventList.add(TJava.Box(gameKeyEvent_));
-        end else begin
-            Self.logUtil.putF('Danger Passed Null GameKeyEvent', TJava.Box(Self), Self.commonStrings.ADD);
-        end;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-procedure TGameInput.addForRemoval(gameKeyEvent_: TGameKeyEvent);
-begin
-    TJava.MonitorEnter(Self);
-    try
-        Self.removalGameKeyEventList.add(TJava.Box(gameKeyEvent_));
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-function TGameInput.isForRemoval(gameKeyEvent_: TGameKeyEvent): Boolean;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        Exit(Self.removalGameKeyEventList.contains(TJava.Box(gameKeyEvent_)));
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-procedure TGameInput.clear;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        Self.gameKeyEventList.clear();
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-procedure TGameInput.removeNonAIInputGameKeyEvents;
-var
-  list: TBasicArrayList;
-  gameKeyEvent_: TGameKeyEvent;
-  index: Integer;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        list := Self.gameKeyEventList;
+(*jclass GameInput extends Object*)
+TYPE
+  GameInput* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+    f_gameKeyEventList*: Object
+    f_removalGameKeyEventList*: Object
+    f_isRemoveDuplicateKeyPresses*: BOOLEAN
+  END
+VAR
+  GameInput__sinit: BOOLEAN
+PROCEDURE GameInput__clinit*();
+BEGIN
+    IF GameInput__sinit THEN RETURN END
+    GameInput__sinit := TRUE
+    Object__clinit()
+END GameInput__clinit;
+PROCEDURE GameInput__initFields*(this: GameInput);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+END GameInput__initFields;
+PROCEDURE GameInput__init_2__pOO*(this: GameInput; l_gameKeyEventList: Object; l_removalGameKeyEventList: Object);
+BEGIN
+    Object__init_0__h(this)
+    GameInput__initFields(this)
+        this.f_gameKeyEventList := l_gameKeyEventList
+        this.f_removalGameKeyEventList := l_removalGameKeyEventList
+        this.f_isRemoveDuplicateKeyPresses := jm_isFeature_1__hO__cFeatures(Features__s_getInstance_0__h(), jgetf_REMOVE_DUPLICATE_KEY_PRESSES__cInputFeatureFactory(InputFeatureFactory__s_getInstance_0__h()))
+END GameInput__init_2__pOO;
+PROCEDURE GameInput__new_2__pOO*(l_gameKeyEventList: Object; l_removalGameKeyEventList: Object): Object;
+  VAR this: GameInput
+BEGIN
+    GameInput__clinit()
+    NEW(this)
+    GameInput__init_2__pOO(this, l_gameKeyEventList, l_removalGameKeyEventList)
+    RETURN this
+END GameInput__new_2__pOO;
+PROCEDURE (this: GameInput) m_add_1__pO_rV*(l_gameKeyEvent: Object);
+BEGIN
+        IF (this.f_isRemoveDuplicateKeyPresses & jm_contains_1__hO__cBasicArrayList(this.f_gameKeyEventList, l_gameKeyEvent)) THEN
+            RETURN
+        END
+        IF (l_gameKeyEvent # NIL) THEN
+            jm_add_1__hO__cBasicArrayList(this.f_gameKeyEventList, l_gameKeyEvent)
+        ELSE
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Danger Passed Null GameKeyEvent"), this, jgetf_ADD__cCommonStrings(this.f_commonStrings))
+        END
+END m_add_1__pO_rV;
+PROCEDURE (this: GameInput) m_addForRemoval_1__pO_rV*(l_gameKeyEvent: Object);
+BEGIN
+        jm_add_1__hO__cBasicArrayList(this.f_removalGameKeyEventList, l_gameKeyEvent)
+END m_addForRemoval_1__pO_rV;
+PROCEDURE (this: GameInput) m_isForRemoval_1__pO_rZ*(l_gameKeyEvent: Object): BOOLEAN;
+BEGIN
+        RETURN jm_contains_1__hO__cBasicArrayList(this.f_removalGameKeyEventList, l_gameKeyEvent)
+    RETURN FALSE
+END m_isForRemoval_1__pO_rZ;
+PROCEDURE (this: GameInput) m_clear_0__p_rV*();
+BEGIN
+        jm_clear_0__h__cBasicArrayList(this.f_gameKeyEventList)
+END m_clear_0__p_rV;
+PROCEDURE (this: GameInput) m_removeNonAIInputGameKeyEvents_0__p_rV*();
+  VAR
+    l_list: Object
+    l_gameKeyEvent: Object
+    l_index: INT32
+BEGIN
+        l_list := this.f_gameKeyEventList
         
-        index := list.size();
-        while (TJava.PreDec(index)) >= (0) do begin
-            gameKeyEvent_ := TGameKeyEvent(TJava.ToObject(list.objectArray[index]));
-            if (gameKeyEvent_.getSourceId()) <> (1) then begin
-                list.removeAt(index);
-            end;
-        end;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-procedure TGameInput.update;
-var
-  removeList: TBasicArrayList;
-  list: TBasicArrayList;
-  size: Integer;
-  anyType: TObject;
-  index2: Integer;
-  index: Integer;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        removeList := Self.removalGameKeyEventList;
-        list := Self.gameKeyEventList;
-        size := removeList.size();
-        for index := 0 to size - 1 do begin
-            anyType := TJava.Box(removeList.objectArray[index]);
-            index2 := list.size();
-            while (TJava.PreDec(index2)) >= (0) do begin
-                if (list.objectArray[index2]) = (anyType) then begin
-                    list.removeAt(index2);
-                end;
-            end;
-        end;
-        removeList.clear();
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-function TGameInput.getRemovalGameKeyEventList: TBasicArrayList;
-begin
-        Exit(Self.removalGameKeyEventList);
-end;
-    
-
-function TGameInput.getGameKeyEventList: TBasicArrayList;
-begin
-        Exit(Self.gameKeyEventList);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+        l_index := jm_size_0__h__cBasicArrayList(l_list)
+        WHILE (jr_predecI(l_index) >= 0) DO
+            l_gameKeyEvent := jcast_GameKeyEvent(jr_elemObjArray(jgetf_objectArray__cBasicArrayList(l_list), l_index))
+            IF (jm_getSourceId_0__h__cGameKeyEvent(l_gameKeyEvent) # 1) THEN
+                jm_removeAt_1__hI__cBasicArrayList(l_list, l_index)
+            END
+        END
+END m_removeNonAIInputGameKeyEvents_0__p_rV;
+PROCEDURE (this: GameInput) m_update_0__p_rV*();
+  VAR
+    l_removeList: Object
+    l_list: Object
+    l_size: INT32
+    l_anyType: Object
+    l_index2: INT32
+    l_index: INT32
+BEGIN
+        l_removeList := this.f_removalGameKeyEventList
+        l_list := this.f_gameKeyEventList
+        l_size := jm_size_0__h__cBasicArrayList(l_removeList)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_anyType := jr_elemObjArray(jgetf_objectArray__cBasicArrayList(l_removeList), l_index)
+            l_index2 := jm_size_0__h__cBasicArrayList(l_list)
+        WHILE (jr_predecI(l_index2) >= 0) DO
+                IF (jr_elemObjArray(jgetf_objectArray__cBasicArrayList(l_list), l_index2) = l_anyType) THEN
+                    jm_removeAt_1__hI__cBasicArrayList(l_list, l_index2)
+                END
+            END
+            l_index := l_index + 1
+        END
+        jm_clear_0__h__cBasicArrayList(l_removeList)
+END m_update_0__p_rV;
+PROCEDURE (this: GameInput) m_getRemovalGameKeyEventList_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_removalGameKeyEventList
+    RETURN NIL
+END m_getRemovalGameKeyEventList_0__p_rO;
+PROCEDURE (this: GameInput) m_getGameKeyEventList_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_gameKeyEventList
+    RETURN NIL
+END m_getGameKeyEventList_0__p_rO;
 

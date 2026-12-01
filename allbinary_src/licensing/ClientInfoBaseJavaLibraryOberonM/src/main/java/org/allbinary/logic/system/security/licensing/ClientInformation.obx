@@ -1,259 +1,184 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.logic.system.security.licensing*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.logic.system.security.licensing
-unit ClientInformation;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, TsUtil, GenericOperatingSystem, BasicArrayList, ABHashtable, AbeClientInformationInterface;
-
-type
-  {AB:TYPES}
-  //  This is the information sent to the license server
-  TClientInformation = class(TInterfacedObject, IAbeClientInformationInterface)
-  public
-    operatingSystemInterface: TGenericOperatingSystem;
-    tsUtil: TTsUtil;
-    name: string;
-    shortName: string;
-    version: string;
-    specialName: string;
-    hardSale: Boolean;
-    licenseId: string;
-    licenseServers: TBasicArrayList;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(name: string; version: string; specialName: string; shortName: string);
-        procedure init; virtual;
-        function getOperatingSystemInterface: TGenericOperatingSystem; virtual;
-        function getName: string; virtual;
-        function getSpecialName: string; virtual;
-        function getVersion: string; virtual;
-        function getLicenseId: string; virtual;
-        function getLicenseServers: TBasicArrayList; virtual;
-        function getLicenseServer(index: Integer): string; virtual;
-        function getNumberOfLicenseServers: Integer; virtual;
-        function toHashtable: TABHashtable<TObject, TObject>; virtual;
-        function isSameId(alicenseId: string): Boolean; virtual;
-        function isLargerOrDifferentServerList(list: TBasicArrayList): Boolean; virtual;
-        procedure setHardSale(hardSale: Boolean); virtual;
-        function isHardSale: Boolean; virtual;
-        procedure setOperatingSystemInterface(operatingSystemInterface: TGenericOperatingSystem); virtual;
-        procedure setLicenseId(licenseId: string); virtual;
-        procedure setLicenseServers(licenseServers: TBasicArrayList); virtual;
-        function toShortString: string; virtual;
-  end;
-
-implementation
-uses
-  AbeClientInformationData, StringMaker, StringUtil, HardwareInterface, SystemHardwareFactory, NoOperatingSystem, CommonSeps, BasicArrayListUtil, StdUtil;
-
-
-{AB:CODE}
-
-procedure TClientInformation.InitFields;
-begin
-  Self.operatingSystemInterface := TNoOperatingSystem.NO_OPERATING_SYSTEM;
-  Self.tsUtil := TTsUtil.getInstance();
-  
-  
-  
-  
-  Self.hardSale := True;
-  Self.licenseId := TStringUtil.getInstance().EMPTY_STRING;
-  Self.licenseServers := TBasicArrayListUtil.getInstance().getImmutableInstance();
-end;
-
-function TClientInformation.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TClientInformation.Create(name: string; version: string; specialName: string; shortName: string);
-begin
-    inherited Create;
-    InitFields;
-        Self.name := name;
-        Self.version := version;
-        Self.specialName := specialName;
-        Self.shortName := TStringMaker.Create().append(shortName).append(TCommonSeps.getInstance().UNDERSCORE).append(version).toString();
-        Self.init();
-end;
-    
-
-procedure TClientInformation.init;
-begin
-end;
-    
-
-function TClientInformation.getOperatingSystemInterface: TGenericOperatingSystem;
-begin
-        Exit(Self.operatingSystemInterface);
-end;
-    
-
-function TClientInformation.getName: string;
-begin
-        Exit(Self.name);
-end;
-    
-
-function TClientInformation.getSpecialName: string;
-begin
-        Exit(Self.specialName);
-end;
-    
-
-function TClientInformation.getVersion: string;
-begin
-        Exit(Self.version);
-end;
-    
-
-function TClientInformation.getLicenseId: string;
-begin
-        Exit(Self.licenseId);
-end;
-    
-
-function TClientInformation.getLicenseServers: TBasicArrayList;
-begin
-        Exit(Self.licenseServers);
-end;
-    
-
-function TClientInformation.getLicenseServer(index: Integer): string;
-begin
-        Exit(TJava.UnboxString(TJava.ToObject(Self.licenseServers.objectArray[index])));
-end;
-    
-
-function TClientInformation.getNumberOfLicenseServers: Integer;
-begin
-        Exit(Self.licenseServers.size());
-end;
-    
-
-function TClientInformation.toHashtable: TABHashtable<TObject, TObject>;
-var
-  abeClientInformationData_: TAbeClientInformationData;
-  genericOperatingSystem_: TGenericOperatingSystem;
-  clientInfoHashtable: TABHashtable<TObject, TObject>;
-  hardwareInterface_: IHardwareInterface;
-  hardwareString: string;
-begin
-        abeClientInformationData_ := TAbeClientInformationData.getInstance();
-        genericOperatingSystem_ := Self.getOperatingSystemInterface();
-        clientInfoHashtable := TStdUtil.getInstance().createHashtable();
-        clientInfoHashtable.put(TJava.Box(abeClientInformationData_.NAME), TJava.Box(Self.name));
-        clientInfoHashtable.put(TJava.Box(abeClientInformationData_.VERSION), TJava.Box(Self.version));
-        clientInfoHashtable.put(TJava.Box(abeClientInformationData_.SPECIALNAME), TJava.Box(Self.specialName));
-        clientInfoHashtable.put(TJava.Box(abeClientInformationData_.LICENSEID), TJava.Box(Self.getLicenseId()));
-        clientInfoHashtable.put(TJava.Box(abeClientInformationData_.OSNAME), TJava.Box(genericOperatingSystem_.getName()));
-        clientInfoHashtable.put(TJava.Box(abeClientInformationData_.OSARCH), TJava.Box(genericOperatingSystem_.getArch()));
-        clientInfoHashtable.put(TJava.Box(abeClientInformationData_.OSVERSION), TJava.Box(genericOperatingSystem_.getVersion()));
-        clientInfoHashtable.put(TJava.Box(abeClientInformationData_.OS), TJava.Box(genericOperatingSystem_.toString()));
-        hardwareInterface_ := TSystemHardwareFactory.getInstance().getInstance(genericOperatingSystem_);
-        hardwareString := TJava.ToString(TJava.ToObject(hardwareInterface_));
-        clientInfoHashtable.put(TJava.Box(abeClientInformationData_.HARDWARE), TJava.Box(hardwareString));
-        Exit(clientInfoHashtable);
-end;
-    
-
-function TClientInformation.isSameId(alicenseId: string): Boolean;
-begin
-        if (Self.tsUtil.compareTo(Self.getLicenseId(), alicenseId)) = (0) then begin
-            Exit(True);
-        end else begin
-            Exit(False);
-        end;
-end;
-    
-
-function TClientInformation.isLargerOrDifferentServerList(list: TBasicArrayList): Boolean;
-var
-  size: Integer;
-  currentSize: Integer;
-  newServerName: string;
-  nextOldServerName: string;
-  index2: Integer;
-  index: Integer;
-begin
-        size := (list.size()) - (1);
-        currentSize := (Self.licenseServers.size()) - (1);
-        if (size) > (currentSize) then begin
-            Exit(True);
-        end;
-        for index := size downto 0 do begin
-            newServerName := TJava.UnboxString(TJava.ToObject(list.objectArray[index]));
-            for index2 := currentSize downto 0 do begin
-                nextOldServerName := TJava.UnboxString(TJava.ToObject(Self.licenseServers.objectArray[index]));
-                if (Self.tsUtil.compareTo(newServerName, nextOldServerName)) <> (0) then begin
-                    Exit(True);
-                end;
-            end;
-        end;
-        Exit(False);
-end;
-    
-
-procedure TClientInformation.setHardSale(hardSale: Boolean);
-begin
-        Self.hardSale := hardSale;
-end;
-    
-
-function TClientInformation.isHardSale: Boolean;
-begin
-        Exit(Self.hardSale);
-end;
-    
-
-procedure TClientInformation.setOperatingSystemInterface(operatingSystemInterface: TGenericOperatingSystem);
-begin
-        Self.operatingSystemInterface := operatingSystemInterface;
-end;
-    
-
-procedure TClientInformation.setLicenseId(licenseId: string);
-begin
-        Self.licenseId := licenseId;
-end;
-    
-
-procedure TClientInformation.setLicenseServers(licenseServers: TBasicArrayList);
-begin
-        Self.licenseServers := licenseServers;
-end;
-    
-
-function TClientInformation.toShortString: string;
-begin
-        Exit(Self.shortName);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass ClientInformation extends Object implements AbeClientInformationInterface*)
+TYPE
+  ClientInformation* = POINTER TO RECORD (Object)
+    f_operatingSystemInterface*: Object
+    f_tsUtil*: Object
+    f_name*: Object
+    f_shortName*: Object
+    f_version*: Object
+    f_specialName*: Object
+    f_hardSale*: BOOLEAN
+    f_licenseId*: Object
+    f_licenseServers*: Object
+  END
+VAR
+  ClientInformation__sinit: BOOLEAN
+PROCEDURE ClientInformation__clinit*();
+BEGIN
+    IF ClientInformation__sinit THEN RETURN END
+    ClientInformation__sinit := TRUE
+    Object__clinit()
+END ClientInformation__clinit;
+PROCEDURE ClientInformation__initFields*(this: ClientInformation);
+BEGIN
+    this.f_operatingSystemInterface := NoOperatingSystem__sget_NO_OPERATING_SYSTEM()
+    this.f_tsUtil := TsUtil__s_getInstance_0__h()
+    this.f_hardSale := TRUE
+    this.f_licenseId := jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h())
+    this.f_licenseServers := jm_getImmutableInstance_0__h__cBasicArrayListUtil(BasicArrayListUtil__s_getInstance_0__h())
+END ClientInformation__initFields;
+PROCEDURE ClientInformation__init_4__pTTTT*(this: ClientInformation; l_name: Object; l_version: Object; l_specialName: Object; l_shortName: Object);
+BEGIN
+    Object__init_0__h(this)
+    ClientInformation__initFields(this)
+        this.f_name := l_name
+        this.f_version := l_version
+        this.f_specialName := l_specialName
+        this.f_shortName := jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), l_shortName), jgetf_UNDERSCORE__cCommonSeps(CommonSeps__s_getInstance_0__h())), l_version))
+        ClientInformation__u_init_0__h(this)
+END ClientInformation__init_4__pTTTT;
+PROCEDURE ClientInformation__new_4__pTTTT*(l_name: Object; l_version: Object; l_specialName: Object; l_shortName: Object): Object;
+  VAR this: ClientInformation
+BEGIN
+    ClientInformation__clinit()
+    NEW(this)
+    ClientInformation__init_4__pTTTT(this, l_name, l_version, l_specialName, l_shortName)
+    RETURN this
+END ClientInformation__new_4__pTTTT;
+PROCEDURE (this: ClientInformation) m_init_0__p_rV*();
+BEGIN
+END m_init_0__p_rV;
+PROCEDURE (this: ClientInformation) m_getOperatingSystemInterface_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_operatingSystemInterface
+    RETURN NIL
+END m_getOperatingSystemInterface_0__p_rO;
+PROCEDURE (this: ClientInformation) m_getName_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_name
+    RETURN NIL
+END m_getName_0__p_rT;
+PROCEDURE (this: ClientInformation) m_getSpecialName_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_specialName
+    RETURN NIL
+END m_getSpecialName_0__p_rT;
+PROCEDURE (this: ClientInformation) m_getVersion_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_version
+    RETURN NIL
+END m_getVersion_0__p_rT;
+PROCEDURE (this: ClientInformation) m_getLicenseId_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_licenseId
+    RETURN NIL
+END m_getLicenseId_0__p_rT;
+PROCEDURE (this: ClientInformation) m_getLicenseServers_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_licenseServers
+    RETURN NIL
+END m_getLicenseServers_0__p_rO;
+PROCEDURE (this: ClientInformation) m_getLicenseServer_1__pI_rT*(l_index: INT32): Object;
+BEGIN
+        RETURN jcast_String(jr_elemObjArray(jgetf_objectArray__cBasicArrayList(this.f_licenseServers), l_index))
+    RETURN NIL
+END m_getLicenseServer_1__pI_rT;
+PROCEDURE (this: ClientInformation) m_getNumberOfLicenseServers_0__p_rI*(): INT32;
+BEGIN
+        RETURN jm_size_0__h__cBasicArrayList(this.f_licenseServers)
+    RETURN 0
+END m_getNumberOfLicenseServers_0__p_rI;
+PROCEDURE (this: ClientInformation) m_toHashtable_0__p_rO*(): Object;
+  VAR
+    l_abeClientInformationData: Object
+    l_genericOperatingSystem: Object
+    l_clientInfoHashtable: Object
+    l_hardwareInterface: Object
+    l_hardwareString: Object
+BEGIN
+        l_abeClientInformationData := AbeClientInformationData__s_getInstance_0__h()
+        l_genericOperatingSystem := ClientInformation__u_getOperatingSystemInterface_0__h(this)
+        l_clientInfoHashtable := jm_createHashtable_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+        jm_put_2__hTT__cABHashtable(l_clientInfoHashtable, jgetf_NAME__cAbeClientInformationData(l_abeClientInformationData), this.f_name)
+        jm_put_2__hTT__cABHashtable(l_clientInfoHashtable, jgetf_VERSION__cAbeClientInformationData(l_abeClientInformationData), this.f_version)
+        jm_put_2__hTT__cABHashtable(l_clientInfoHashtable, jgetf_SPECIALNAME__cAbeClientInformationData(l_abeClientInformationData), this.f_specialName)
+        jm_put_2__hTO__cABHashtable(l_clientInfoHashtable, jgetf_LICENSEID__cAbeClientInformationData(l_abeClientInformationData), ClientInformation__u_getLicenseId_0__h(this))
+        jm_put_2__hTT__cABHashtable(l_clientInfoHashtable, jgetf_OSNAME__cAbeClientInformationData(l_abeClientInformationData), jm_getName_0__h__cGenericOperatingSystem(l_genericOperatingSystem))
+        jm_put_2__hTT__cABHashtable(l_clientInfoHashtable, jgetf_OSARCH__cAbeClientInformationData(l_abeClientInformationData), jm_getArch_0__h__cGenericOperatingSystem(l_genericOperatingSystem))
+        jm_put_2__hTT__cABHashtable(l_clientInfoHashtable, jgetf_OSVERSION__cAbeClientInformationData(l_abeClientInformationData), jm_getVersion_0__h__cGenericOperatingSystem(l_genericOperatingSystem))
+        jm_put_2__hTT__cABHashtable(l_clientInfoHashtable, jgetf_OS__cAbeClientInformationData(l_abeClientInformationData), jm_toString_0__h__cGenericOperatingSystem(l_genericOperatingSystem))
+        l_hardwareInterface := jm_getInstance_1__hO__cSystemHardwareFactory(SystemHardwareFactory__s_getInstance_0__h(), l_genericOperatingSystem)
+        l_hardwareString := jm_toString_0__h__cHardwareInterface(l_hardwareInterface)
+        jm_put_2__hTT__cABHashtable(l_clientInfoHashtable, jgetf_HARDWARE__cAbeClientInformationData(l_abeClientInformationData), l_hardwareString)
+        RETURN l_clientInfoHashtable
+    RETURN NIL
+END m_toHashtable_0__p_rO;
+PROCEDURE (this: ClientInformation) m_isSameId_1__pT_rZ*(l_alicenseId: Object): BOOLEAN;
+BEGIN
+        IF (jm_compareTo_2__hOT__cTsUtil(this.f_tsUtil, ClientInformation__u_getLicenseId_0__h(this), l_alicenseId) = 0) THEN
+            RETURN TRUE
+        ELSE
+            RETURN FALSE
+        END
+    RETURN FALSE
+END m_isSameId_1__pT_rZ;
+PROCEDURE (this: ClientInformation) m_isLargerOrDifferentServerList_1__pO_rZ*(l_list: Object): BOOLEAN;
+  VAR
+    l_size: INT32
+    l_currentSize: INT32
+    l_newServerName: Object
+    l_nextOldServerName: Object
+    l_index2: INT32
+    l_index: INT32
+BEGIN
+        l_size := (jm_size_0__h__cBasicArrayList(l_list) - 1)
+        l_currentSize := (jm_size_0__h__cBasicArrayList(this.f_licenseServers) - 1)
+        IF (l_size > l_currentSize) THEN
+            RETURN TRUE
+        END
+        l_index := l_size
+        WHILE (l_index >= 0) DO
+            l_newServerName := jcast_String(jr_elemObjArray(jgetf_objectArray__cBasicArrayList(l_list), l_index))
+            l_index2 := l_currentSize
+        WHILE (l_index2 >= 0) DO
+                l_nextOldServerName := jcast_String(jr_elemObjArray(jgetf_objectArray__cBasicArrayList(this.f_licenseServers), l_index))
+                IF (jm_compareTo_2__hTT__cTsUtil(this.f_tsUtil, l_newServerName, l_nextOldServerName) # 0) THEN
+                    RETURN TRUE
+                END
+            l_index2 := l_index2 - 1
+            END
+            l_index := l_index - 1
+        END
+        RETURN FALSE
+    RETURN FALSE
+END m_isLargerOrDifferentServerList_1__pO_rZ;
+PROCEDURE (this: ClientInformation) m_setHardSale_1__pZ_rV*(l_hardSale: BOOLEAN);
+BEGIN
+        this.f_hardSale := l_hardSale
+END m_setHardSale_1__pZ_rV;
+PROCEDURE (this: ClientInformation) m_isHardSale_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN this.f_hardSale
+    RETURN FALSE
+END m_isHardSale_0__p_rZ;
+PROCEDURE (this: ClientInformation) m_setOperatingSystemInterface_1__pO_rV*(l_operatingSystemInterface: Object);
+BEGIN
+        this.f_operatingSystemInterface := l_operatingSystemInterface
+END m_setOperatingSystemInterface_1__pO_rV;
+PROCEDURE (this: ClientInformation) m_setLicenseId_1__pT_rV*(l_licenseId: Object);
+BEGIN
+        this.f_licenseId := l_licenseId
+END m_setLicenseId_1__pT_rV;
+PROCEDURE (this: ClientInformation) m_setLicenseServers_1__pO_rV*(l_licenseServers: Object);
+BEGIN
+        this.f_licenseServers := l_licenseServers
+END m_setLicenseServers_1__pO_rV;
+PROCEDURE (this: ClientInformation) m_toShortString_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_shortName
+    RETURN NIL
+END m_toShortString_0__p_rT;
 

@@ -1,162 +1,130 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.media.image.comparison.motion*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.media.image.comparison.motion
-unit AllMotionRectangles;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, ImageComparisonResult, PixelDelta, MotionRectangle, MotionRectangles;
-
-type
-  {AB:TYPES}
-  TAllMotionRectangles = class(TMotionRectangles)
-  public
-    class var NAME: string;
-        constructor Create(imageComparisonResult_: TImageComparisonResult);
-        procedure createMotionRectangles(imageComparisonInfo: TImageComparisonResult);
-        function addPixelDeltaToExistingMotionRectangle(pixelDelta_: TPixelDelta): Boolean;
-        procedure addPixelDeltaToAMotionRectangle(pixelDelta_: TPixelDelta);
-        function shouldPixelDeltaPartOfMotionRectangle(motionRectangle_: TMotionRectangle; pixelDelta_: TPixelDelta): Boolean;
-        function isPixelDeltaLikelyPartOfMotionRectangle(motionRectangle_: TMotionRectangle; pixelDelta_: TPixelDelta): Boolean;
-  end;
-
-implementation
-uses
-  Rectangle, BasicArrayList, BasicArrayListD;
-
-
-{AB:CODE}
-    
-
-constructor TAllMotionRectangles.Create(imageComparisonResult_: TImageComparisonResult);
-begin
-        inherited Create(TAllMotionRectangles.NAME, imageComparisonResult_);
-        Self.createMotionRectangles(imageComparisonResult_);
-end;
-    
-
-// throws Exception
-procedure TAllMotionRectangles.createMotionRectangles(imageComparisonInfo: TImageComparisonResult);
-var
-  vector: TBasicArrayList;
-  size: Integer;
-  pixelDelta_: TPixelDelta;
-  index: Integer;
-begin
-        vector := imageComparisonInfo.getNonMatchingPixelVector();
-        size := vector.size();
-        for index := 0 to size - 1 do begin
-            pixelDelta_ := TPixelDelta(TJava.ToObject(vector.get(index)));
-            Self.addPixelDeltaToAMotionRectangle(pixelDelta_);
-        end;
-end;
-    
-
-// throws Exception
-function TAllMotionRectangles.addPixelDeltaToExistingMotionRectangle(pixelDelta_: TPixelDelta): Boolean;
-var
-  vector: TBasicArrayList;
-  size: Integer;
-  motionRectangle_: TMotionRectangle;
-  newWidth: Integer;
-  newHeight: Integer;
-  index: Integer;
-begin
-        vector := Self.getVector();
-        size := vector.size();
-        for index := 0 to size - 1 do begin
-            motionRectangle_ := TMotionRectangle(TJava.ToObject(vector.get(index)));
-            if Self.shouldPixelDeltaPartOfMotionRectangle(motionRectangle_, pixelDelta_) then begin
-                newWidth := (pixelDelta_.getPoint().getX()) - (motionRectangle_.getRectangle().x);
-                newHeight := (pixelDelta_.getPoint().getY()) - (motionRectangle_.getRectangle().y);
-                if (newWidth) < (motionRectangle_.getRectangle().width) then begin
-                    newWidth := motionRectangle_.getRectangle().width;
-                end;
-                if (newHeight) < (motionRectangle_.getRectangle().height) then begin
-                    newHeight := motionRectangle_.getRectangle().height;
-                end;
-                motionRectangle_.getRectangle().setSize(newWidth, newHeight);
-                Exit(True);
-            end;
-        end;
-        Exit(False);
-end;
-    
-
-// throws Exception
-procedure TAllMotionRectangles.addPixelDeltaToAMotionRectangle(pixelDelta_: TPixelDelta);
-var
-  newRectangle: TRectangle;
-  motionRectangle_: TMotionRectangle;
-begin
-        if not (Self.addPixelDeltaToExistingMotionRectangle(pixelDelta_)) then begin
-            newRectangle := TRectangle.Create(pixelDelta_.getPoint().getX(), pixelDelta_.getPoint().getY(), 1, 1);
-            motionRectangle_ := TMotionRectangle.Create(newRectangle);
-            motionRectangle_.getPixelDeltaVector().add(pixelDelta_);
-            Self.getVector().add(motionRectangle_);
-        end;
-end;
-    
-
-// throws Exception
-function TAllMotionRectangles.shouldPixelDeltaPartOfMotionRectangle(motionRectangle_: TMotionRectangle; pixelDelta_: TPixelDelta): Boolean;
-var
-  isPixelLeftOfTheRectangle: Boolean;
-begin
-        isPixelLeftOfTheRectangle := False;
-        if (motionRectangle_.getRectangle().y) > (pixelDelta_.getPoint().getY()) then begin
-            raise SysUtils.Exception.Create('PixelAboveTheRectangle');
-        end;
-        if (motionRectangle_.getRectangle().x) > (pixelDelta_.getPoint().getX()) then begin
-            isPixelLeftOfTheRectangle := True;
-        end;
-        if not (isPixelLeftOfTheRectangle) then begin
-            Exit(Self.isPixelDeltaLikelyPartOfMotionRectangle(motionRectangle_, pixelDelta_));
-        end;
-        Exit(False);
-end;
-    
-
-// throws Exception
-function TAllMotionRectangles.isPixelDeltaLikelyPartOfMotionRectangle(motionRectangle_: TMotionRectangle; pixelDelta_: TPixelDelta): Boolean;
-var
-  maxX: Integer;
-  maxY: Integer;
-  horizontalDistance: Integer;
-  verticalDistance: Integer;
-begin
-        maxX := (motionRectangle_.getRectangle().x) + (motionRectangle_.getRectangle().width);
-        maxY := (motionRectangle_.getRectangle().y) + (motionRectangle_.getRectangle().height);
-        horizontalDistance := (pixelDelta_.getPoint().getX()) - (maxX);
-        verticalDistance := (pixelDelta_.getPoint().getY()) - (maxY);
-        if ((horizontalDistance) < (Self.MAX_PIXEL_DISTANCE_THRESHOLD)) and ((verticalDistance) < (Self.MAX_PIXEL_DISTANCE_THRESHOLD)) then begin
-            Exit(True);
-        end;
-        Exit(False);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TAllMotionRectangles.NAME := 'allMotionRectangles_';
-  {AB:END}
-
-end.
+(*jclass AllMotionRectangles extends MotionRectangles*)
+TYPE
+  AllMotionRectangles* = POINTER TO RECORD (MotionRectangles)
+  END
+VAR
+  AllMotionRectangles__sinit: BOOLEAN
+  AllMotionRectangles__sv_NAME*: Object
+PROCEDURE AllMotionRectangles__sget_NAME*(): Object; BEGIN AllMotionRectangles__clinit(); RETURN AllMotionRectangles__sv_NAME END AllMotionRectangles__sget_NAME;
+PROCEDURE AllMotionRectangles__sset_NAME*(v: Object): Object; BEGIN AllMotionRectangles__clinit(); AllMotionRectangles__sv_NAME := v; RETURN v END AllMotionRectangles__sset_NAME;
+PROCEDURE AllMotionRectangles__clinit*();
+BEGIN
+    IF AllMotionRectangles__sinit THEN RETURN END
+    AllMotionRectangles__sinit := TRUE
+    MotionRectangles__clinit()
+    AllMotionRectangles__sv_NAME := jr_str("allMotionRectangles_")
+END AllMotionRectangles__clinit;
+PROCEDURE AllMotionRectangles__initFields*(this: AllMotionRectangles);
+BEGIN
+END AllMotionRectangles__initFields;
+PROCEDURE AllMotionRectangles__init_1__pO*(this: AllMotionRectangles; l_imageComparisonResult: Object);
+BEGIN
+        MotionRectangles__init_2__hTO(this, AllMotionRectangles__uget_NAME(this), l_imageComparisonResult)
+        AllMotionRectangles__initFields(this)
+        AllMotionRectangles__u_createMotionRectangles_1__hO(this, l_imageComparisonResult)
+END AllMotionRectangles__init_1__pO;
+PROCEDURE AllMotionRectangles__new_1__pO*(l_imageComparisonResult: Object): Object;
+  VAR this: AllMotionRectangles
+BEGIN
+    AllMotionRectangles__clinit()
+    NEW(this)
+    AllMotionRectangles__init_1__pO(this, l_imageComparisonResult)
+    RETURN this
+END AllMotionRectangles__new_1__pO;
+PROCEDURE (this: AllMotionRectangles) m_createMotionRectangles_1__pO_rV*(l_imageComparisonInfo: Object);
+  VAR
+    l_vector: Object
+    l_size: INT32
+    l_pixelDelta: Object
+    l_index: INT32
+BEGIN
+        l_vector := jm_getNonMatchingPixelVector_0__h__cImageComparisonResult(l_imageComparisonInfo)
+        l_size := jm_size_0__h__cBasicArrayList(l_vector)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_pixelDelta := jcast_PixelDelta(jm_get_1__hI__cBasicArrayList(l_vector, l_index))
+            AllMotionRectangles__u_addPixelDeltaToAMotionRectangle_1__hO(this, l_pixelDelta)
+            l_index := l_index + 1
+        END
+END m_createMotionRectangles_1__pO_rV;
+PROCEDURE (this: AllMotionRectangles) m_addPixelDeltaToExistingMotionRectangle_1__pO_rZ*(l_pixelDelta: Object): BOOLEAN;
+  VAR
+    l_vector: Object
+    l_size: INT32
+    l_motionRectangle: Object
+    l_newWidth: INT32
+    l_newHeight: INT32
+    l_index: INT32
+BEGIN
+        l_vector := AllMotionRectangles__u_getVector_0__h(this)
+        l_size := jm_size_0__h__cBasicArrayList(l_vector)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_motionRectangle := jcast_MotionRectangle(jm_get_1__hI__cBasicArrayList(l_vector, l_index))
+            IF AllMotionRectangles__u_shouldPixelDeltaPartOfMotionRectangle_2__hOO(this, l_motionRectangle, l_pixelDelta) THEN
+                l_newWidth := (jm_getX_0__h__cGPoint(jm_getPoint_0__h__cPixelDelta(l_pixelDelta)) - jgetf_x__cRectangle(jm_getRectangle_0__h__cMotionRectangle(l_motionRectangle)))
+                l_newHeight := (jm_getY_0__h__cGPoint(jm_getPoint_0__h__cPixelDelta(l_pixelDelta)) - jgetf_y__cRectangle(jm_getRectangle_0__h__cMotionRectangle(l_motionRectangle)))
+                IF (l_newWidth < jgetf_width__cRectangle(jm_getRectangle_0__h__cMotionRectangle(l_motionRectangle))) THEN
+                    l_newWidth := jgetf_width__cRectangle(jm_getRectangle_0__h__cMotionRectangle(l_motionRectangle))
+                END
+                IF (l_newHeight < jgetf_height__cRectangle(jm_getRectangle_0__h__cMotionRectangle(l_motionRectangle))) THEN
+                    l_newHeight := jgetf_height__cRectangle(jm_getRectangle_0__h__cMotionRectangle(l_motionRectangle))
+                END
+                jm_setSize_2__hII__cRectangle(jm_getRectangle_0__h__cMotionRectangle(l_motionRectangle), l_newWidth, l_newHeight)
+                RETURN TRUE
+            END
+            l_index := l_index + 1
+        END
+        RETURN FALSE
+    RETURN FALSE
+END m_addPixelDeltaToExistingMotionRectangle_1__pO_rZ;
+PROCEDURE (this: AllMotionRectangles) m_addPixelDeltaToAMotionRectangle_1__pO_rV*(l_pixelDelta: Object);
+  VAR
+    l_newRectangle: Object
+    l_motionRectangle: Object
+BEGIN
+        IF (~AllMotionRectangles__u_addPixelDeltaToExistingMotionRectangle_1__hO(this, l_pixelDelta)) THEN
+            l_newRectangle := Rectangle__new_4__hIIII(jm_getX_0__h__cGPoint(jm_getPoint_0__h__cPixelDelta(l_pixelDelta)), jm_getY_0__h__cGPoint(jm_getPoint_0__h__cPixelDelta(l_pixelDelta)), 1, 1)
+            l_motionRectangle := MotionRectangle__new_1__hO(l_newRectangle)
+            jm_add_1__hO__cBasicArrayList(jm_getPixelDeltaVector_0__h__cMotionRectangle(l_motionRectangle), l_pixelDelta)
+            jm_add_1__hO__cBasicArrayList(AllMotionRectangles__u_getVector_0__h(this), l_motionRectangle)
+        END
+END m_addPixelDeltaToAMotionRectangle_1__pO_rV;
+PROCEDURE (this: AllMotionRectangles) m_shouldPixelDeltaPartOfMotionRectangle_2__pOO_rZ*(l_motionRectangle: Object; l_pixelDelta: Object): BOOLEAN;
+  VAR
+    l_isPixelLeftOfTheRectangle: BOOLEAN
+BEGIN
+        l_isPixelLeftOfTheRectangle := FALSE
+        IF (jgetf_y__cRectangle(jm_getRectangle_0__h__cMotionRectangle(l_motionRectangle)) > jm_getY_0__h__cGPoint(jm_getPoint_0__h__cPixelDelta(l_pixelDelta))) THEN
+            jr_throw(Exception__new_1__hT(jr_str("PixelAboveTheRectangle")))
+        END
+        IF (jgetf_x__cRectangle(jm_getRectangle_0__h__cMotionRectangle(l_motionRectangle)) > jm_getX_0__h__cGPoint(jm_getPoint_0__h__cPixelDelta(l_pixelDelta))) THEN
+            l_isPixelLeftOfTheRectangle := TRUE
+        END
+        IF (~l_isPixelLeftOfTheRectangle) THEN
+            RETURN AllMotionRectangles__u_isPixelDeltaLikelyPartOfMotionRectangle_2__hOO(this, l_motionRectangle, l_pixelDelta)
+        END
+        RETURN FALSE
+    RETURN FALSE
+END m_shouldPixelDeltaPartOfMotionRectangle_2__pOO_rZ;
+PROCEDURE (this: AllMotionRectangles) m_isPixelDeltaLikelyPartOfMotionRectangle_2__pOO_rZ*(l_motionRectangle: Object; l_pixelDelta: Object): BOOLEAN;
+  VAR
+    l_maxX: INT32
+    l_maxY: INT32
+    l_horizontalDistance: INT32
+    l_verticalDistance: INT32
+BEGIN
+        l_maxX := (jgetf_x__cRectangle(jm_getRectangle_0__h__cMotionRectangle(l_motionRectangle)) + jgetf_width__cRectangle(jm_getRectangle_0__h__cMotionRectangle(l_motionRectangle)))
+        l_maxY := (jgetf_y__cRectangle(jm_getRectangle_0__h__cMotionRectangle(l_motionRectangle)) + jgetf_height__cRectangle(jm_getRectangle_0__h__cMotionRectangle(l_motionRectangle)))
+        l_horizontalDistance := (jm_getX_0__h__cGPoint(jm_getPoint_0__h__cPixelDelta(l_pixelDelta)) - l_maxX)
+        l_verticalDistance := (jm_getY_0__h__cGPoint(jm_getPoint_0__h__cPixelDelta(l_pixelDelta)) - l_maxY)
+        IF ((l_horizontalDistance < this.f_MAX_PIXEL_DISTANCE_THRESHOLD) & (l_verticalDistance < this.f_MAX_PIXEL_DISTANCE_THRESHOLD)) THEN
+            RETURN TRUE
+        END
+        RETURN FALSE
+    RETURN FALSE
+END m_isPixelDeltaLikelyPartOfMotionRectangle_2__pOO_rZ;
 

@@ -1,368 +1,272 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.graphics.hud*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-    
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.graphics.hud
-unit BasicHud;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Graphics, GPoint, BasicColor, BasicColorSetUtil, CanvasStrings, DisplayInfoSingleton, DisplayChangeEvent, MyFontProcessor, UpdateMyFontInterface, LogUtil, AllBinaryEventObject, CommonStrings, HudGraphicsPosition;
-
-type
-  {AB:TYPES}
-  TBasicHud = class(TInterfacedObject, IUpdateMyFontInterface)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    canvasStrings: TCanvasStrings;
-    basicSetColorUtil: TBasicColorSetUtil;
-    displayInfo: TDisplayInfoSingleton;
-    updateMyFontProcessor: TMyFontProcessor;
-    myFontProcessor: TMyFontProcessor;
-    location: Integer;
-    direction: Integer;
-    bufferZone: Integer;
-    bufferZoneY: Integer;
-    hudGraphicsPosition: THudGraphicsPosition;
-    x: Integer;
-    y: Integer;
-    basicColor: TBasicColor;
-    color: Integer;
-    updateMaxWidth: Integer;
-    updateMaxHeight: Integer;
-    offsetY: Integer;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(location: Integer; direction: Integer; bufferZone: Integer; basicColor_: TBasicColor);
-        procedure updateMeasurement(graphics_: TGraphics); virtual;
-        function getLocation: Integer; virtual;
-        function getDirection: Integer; virtual;
-        function getHudGraphicsPositionWH(width: Integer; height: Integer; maxWidth: Integer; maxHeight: Integer): THudGraphicsPosition; virtual;
-        procedure onEvent(eventObject: TAllBinaryEventObject); virtual;
-        procedure onDisplayChangeEvent(displayChangeEvent_: TDisplayChangeEvent); virtual;
-        function getPoint(x: Integer; y: Integer): TGPoint; virtual;
-        function getBufferZone: Integer; virtual;
-        procedure setBufferZone(bufferZone: Integer); virtual;
-        procedure setLocation(location: Integer); virtual;
-        procedure setDirection(direction: Integer); virtual;
-        function getHudGraphicsPosition: THudGraphicsPosition; virtual;
-        function getColor: Integer; virtual;
-        function getX: Integer; virtual;
-        procedure setX(x: Integer); virtual;
-        procedure setBasicColorP(basicColor_: TBasicColor); virtual;
-        function getBasicColorP: TBasicColor; virtual;
-        procedure setY(y: Integer); virtual;
-        function getY: Integer; virtual;
-        procedure paintSSO(graphics_: TGraphics; string_: string; string2: string; offset: Integer); virtual;
-        procedure paintSSOO(graphics_: TGraphics; string_: string; string2: string; offset: Integer; offset2: Integer); virtual;
-        procedure paintDXY(graphics_: TGraphics; charArray: TArray<WideChar>; offset: Integer; len: Integer; charArray2: TArray<WideChar>; offset2: Integer; len2: Integer; xOffset: Integer; xOffset2: Integer); virtual;
-        procedure paintDX(graphics_: TGraphics; charArray: TArray<WideChar>; offset: Integer; len: Integer; charArray2: TArray<WideChar>; offset2: Integer; len2: Integer; xOffset: Integer); virtual;
-        procedure paintOffsetAndLength(graphics_: TGraphics; charArray: TArray<WideChar>; offset: Integer; len: Integer); virtual;
-        procedure paintString(graphics_: TGraphics; string_: string); virtual;
-  end;
-
-implementation
-uses
-  BasicHudFactory, J2MEUtil, Anchor, PointFactory, BasicColorFactory, UpdateMyFontProcessor, ForcedLogUtil, EventStrings;
-
-
-{AB:CODE}
-
-procedure TBasicHud.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  Self.canvasStrings := TCanvasStrings.getInstance();
-  Self.basicSetColorUtil := TBasicColorSetUtil.getInstance();
-  Self.displayInfo := TDisplayInfoSingleton.getInstance();
-  Self.updateMyFontProcessor := TUpdateMyFontProcessor.Create(Self);
-  Self.myFontProcessor := Self.updateMyFontProcessor;
-  
-  
-  
-  
-  Self.hudGraphicsPosition := THudGraphicsPosition.NULL_HUD_GRAPHICS_POSITION;
-  
-  
-  Self.basicColor := TBasicColorFactory.getInstance().BLACK;
-  
-  
-  
-  
-end;
-
-function TBasicHud.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TBasicHud.Create(location: Integer; direction: Integer; bufferZone: Integer; basicColor_: TBasicColor);
-begin
-    inherited Create;
-    InitFields;
-        Self.setLocation(location);
-        Self.setDirection(direction);
-        Self.setBufferZone(bufferZone);
-        Self.onDisplayChangeEvent(TDisplayInfoSingleton.getInstance().displayChangeEvent);
-        Self.setBasicColorP(basicColor_);
-        Self.color := basicColor_.intValue();
-end;
-    
-
-procedure TBasicHud.updateMeasurement(graphics_: TGraphics);
-var
-  commonStrings_: TCommonStrings;
-begin
-        try
-            Self.hudGraphicsPosition := Self.getHudGraphicsPositionWH(Self.displayInfo.getLastWidth(), Self.displayInfo.getLastHeight(), Self.updateMaxWidth, Self.updateMaxHeight);
-            Self.x := Self.hudGraphicsPosition.getPoint().getX();
-            Self.setY(Self.hudGraphicsPosition.getPoint().getY());
-        except
-            on e: SysUtils.Exception do begin
-            commonStrings_ := TCommonStrings.getInstance();
-            Self.logUtil.put(commonStrings_.EXCEPTION, TJava.Box(Self), Self.canvasStrings.ON_DISPLAY_CHANGE_EVENT, TJava.Box(e));
-            end;
-        end;
-        Self.myFontProcessor := TMyFontProcessor.getInstance();
-end;
-    
-
-function TBasicHud.getLocation: Integer;
-begin
-        Exit(Self.location);
-end;
-    
-
-function TBasicHud.getDirection: Integer;
-begin
-        Exit(Self.direction);
-end;
-    
-
-// throws Exception
-function TBasicHud.getHudGraphicsPositionWH(width: Integer; height: Integer; maxWidth: Integer; maxHeight: Integer): THudGraphicsPosition;
-var
-  x: Integer;
-  y: Integer;
-  anchor_: Integer;
-  basicHudFactory_: TBasicHudFactory;
-begin
-        x := 0;
-        y := 0;
-        anchor_ := 0;
-        basicHudFactory_ := TBasicHudFactory.getInstance();
-        if (basicHudFactory_.BOTTOMLEFT) = (Self.getLocation()) then begin
-            x := (Self.bufferZone) + (2);
-            y := ((height) - (maxHeight)) - (Self.bufferZone);
-            anchor_ := (TGraphics.BOTTOM) and (TGraphics.LEFT);
-        end else if (basicHudFactory_.BOTTOMRIGHT) = (Self.getLocation()) then begin
-            x := (width) - (maxWidth);
-            y := ((height) - (maxHeight)) - (Self.bufferZone);
-            anchor_ := (TGraphics.BOTTOM) and (TGraphics.RIGHT);
-        end else if (basicHudFactory_.TOPLEFT) = (Self.getLocation()) then begin
-            x := (Self.bufferZone) + (2);
-            y := Self.bufferZoneY;
-            anchor_ := TAnchor.TOP_LEFT;
-        end else if (basicHudFactory_.TOPRIGHT) = (Self.getLocation()) then begin
-            x := (width) - (maxWidth);
-            y := Self.bufferZoneY;
-            anchor_ := (TGraphics.TOP) and (TGraphics.RIGHT);
-        end else if (basicHudFactory_.TOPCENTER) = (Self.getLocation()) then begin
-            x := ((((width) - (maxWidth))) div (2));
-            y := Self.bufferZoneY;
-            anchor_ := (TGraphics.TOP) and (TGraphics.HCENTER);
-        end else if (basicHudFactory_.BOTTOMCENTER) = (Self.getLocation()) then begin
-            x := ((((width) - (maxWidth))) div (2));
-            y := ((height) - (maxHeight)) - (Self.bufferZone);
-            anchor_ := (TGraphics.BOTTOM) and (TGraphics.HCENTER);
-        end else if (basicHudFactory_.ABSOLUTE_) = (Self.getLocation()) then begin
-            x := maxHeight;
-            y := maxWidth;
-            anchor_ := 0;
-        end;
-        Exit(THudGraphicsPosition.Create(Self.getPoint(x, y), anchor_));
-end;
-    
-
-procedure TBasicHud.onEvent(eventObject: TAllBinaryEventObject);
-begin
-        TForcedLogUtil.log(TEventStrings.getInstance().PERFORMANCE_MESSAGE, TJava.Box(Self));
-end;
-    
-
-procedure TBasicHud.onDisplayChangeEvent(displayChangeEvent_: TDisplayChangeEvent);
-begin
-        Self.myFontProcessor := Self.updateMyFontProcessor;
-end;
-    
-
-function TBasicHud.getPoint(x: Integer; y: Integer): TGPoint;
-begin
-        Exit(TPointFactory.getInstance().createXY(x, y));
-end;
-    
-
-function TBasicHud.getBufferZone: Integer;
-begin
-        Exit(Self.bufferZone);
-end;
-    
-
-procedure TBasicHud.setBufferZone(bufferZone: Integer);
-begin
-        Self.bufferZone := bufferZone;
-        if TJ2MEUtil.isHTML() then begin
-            Self.bufferZoneY := Self.bufferZone;
-        end else begin
-            Self.bufferZoneY := (Self.bufferZone) + (5);
-        end;
-end;
-    
-
-procedure TBasicHud.setLocation(location: Integer);
-begin
-        Self.location := location;
-end;
-    
-
-procedure TBasicHud.setDirection(direction: Integer);
-begin
-        Self.direction := direction;
-end;
-    
-
-function TBasicHud.getHudGraphicsPosition: THudGraphicsPosition;
-begin
-        Exit(Self.hudGraphicsPosition);
-end;
-    
-
-function TBasicHud.getColor: Integer;
-begin
-        Exit(Self.color);
-end;
-    
-
-function TBasicHud.getX: Integer;
-begin
-        Exit(Self.x);
-end;
-    
-
-procedure TBasicHud.setX(x: Integer);
-begin
-        Self.x := x;
-end;
-    
-
-procedure TBasicHud.setBasicColorP(basicColor_: TBasicColor);
-begin
-        Self.basicColor := basicColor_;
-end;
-    
-
-function TBasicHud.getBasicColorP: TBasicColor;
-begin
-        Exit(Self.basicColor);
-end;
-    
-
-procedure TBasicHud.setY(y: Integer);
-begin
-        Self.y := y;
-end;
-    
-
-function TBasicHud.getY: Integer;
-begin
-        Exit(Self.y);
-end;
-    
-
-procedure TBasicHud.paintSSO(graphics_: TGraphics; string_: string; string2: string; offset: Integer);
-begin
-        Self.myFontProcessor.process(graphics_);
-        Self.basicSetColorUtil.setBasicColorP(graphics_, Self.getBasicColorP());
-        graphics_.drawString(string_, Self.x, Self.getY(), Self.hudGraphicsPosition.getAnchor());
-        graphics_.drawString(string2, (Self.x) + (offset), Self.getY(), Self.hudGraphicsPosition.getAnchor());
-end;
-    
-
-procedure TBasicHud.paintSSOO(graphics_: TGraphics; string_: string; string2: string; offset: Integer; offset2: Integer);
-begin
-        Self.myFontProcessor.process(graphics_);
-        graphics_.setColor(Self.getColor());
-        graphics_.drawString(string_, (Self.x) + (offset), Self.getY(), Self.hudGraphicsPosition.getAnchor());
-        graphics_.drawString(string2, (Self.x) + (offset2), Self.getY(), Self.hudGraphicsPosition.getAnchor());
-end;
-    
-
-procedure TBasicHud.paintDXY(graphics_: TGraphics; charArray: TArray<WideChar>; offset: Integer; len: Integer; charArray2: TArray<WideChar>; offset2: Integer; len2: Integer; xOffset: Integer; xOffset2: Integer);
-var
-  y: Integer;
-begin
-        Self.myFontProcessor.process(graphics_);
-        Self.basicSetColorUtil.setBasicColorP(graphics_, Self.getBasicColorP());
-        y := Self.getY();
-        graphics_.drawChars(charArray, offset, len, (Self.x) + (xOffset), y, Self.hudGraphicsPosition.getAnchor());
-        graphics_.drawChars(charArray2, offset2, len2, (Self.x) + (xOffset2), y, Self.hudGraphicsPosition.getAnchor());
-end;
-    
-
-procedure TBasicHud.paintDX(graphics_: TGraphics; charArray: TArray<WideChar>; offset: Integer; len: Integer; charArray2: TArray<WideChar>; offset2: Integer; len2: Integer; xOffset: Integer);
-var
-  y: Integer;
-begin
-        Self.myFontProcessor.process(graphics_);
-        Self.basicSetColorUtil.setBasicColorP(graphics_, Self.getBasicColorP());
-        y := Self.getY();
-        graphics_.drawChars(charArray, offset, len, Self.x, y, Self.hudGraphicsPosition.getAnchor());
-        graphics_.drawChars(charArray2, offset2, len2, (Self.x) + (xOffset), y, Self.hudGraphicsPosition.getAnchor());
-end;
-    
-
-procedure TBasicHud.paintOffsetAndLength(graphics_: TGraphics; charArray: TArray<WideChar>; offset: Integer; len: Integer);
-var
-  y: Integer;
-begin
-        Self.myFontProcessor.process(graphics_);
-        Self.basicSetColorUtil.setBasicColorP(graphics_, Self.getBasicColorP());
-        y := Self.getY();
-        graphics_.drawChars(charArray, offset, len, Self.x, y, Self.hudGraphicsPosition.getAnchor());
-end;
-    
-
-procedure TBasicHud.paintString(graphics_: TGraphics; string_: string);
-var
-  y: Integer;
-begin
-        Self.myFontProcessor.process(graphics_);
-        Self.basicSetColorUtil.setBasicColorP(graphics_, Self.getBasicColorP());
-        y := (Self.getY()) + (Self.offsetY);
-        graphics_.drawString(string_, Self.x, y, Self.hudGraphicsPosition.getAnchor());
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass BasicHud extends Object implements UpdateMyFontInterface*)
+TYPE
+  BasicHud* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+    f_canvasStrings*: Object
+    f_basicSetColorUtil*: Object
+    f_displayInfo*: Object
+    f_updateMyFontProcessor*: Object
+    f_myFontProcessor*: Object
+    f_location*: INT32
+    f_direction*: INT32
+    f_bufferZone*: INT32
+    f_bufferZoneY*: INT32
+    f_hudGraphicsPosition*: Object
+    f_x*: INT32
+    f_y*: INT32
+    f_basicColor*: Object
+    f_color*: INT32
+    f_updateMaxWidth*: INT32
+    f_updateMaxHeight*: INT32
+    f_offsetY*: INT32
+  END
+VAR
+  BasicHud__sinit: BOOLEAN
+PROCEDURE BasicHud__clinit*();
+BEGIN
+    IF BasicHud__sinit THEN RETURN END
+    BasicHud__sinit := TRUE
+    Object__clinit()
+END BasicHud__clinit;
+PROCEDURE BasicHud__initFields*(this: BasicHud);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+    this.f_canvasStrings := CanvasStrings__s_getInstance_0__h()
+    this.f_basicSetColorUtil := BasicColorSetUtil__s_getInstance_0__h()
+    this.f_displayInfo := DisplayInfoSingleton__s_getInstance_0__h()
+    this.f_updateMyFontProcessor := UpdateMyFontProcessor__new_1__hO(this)
+    this.f_myFontProcessor := this.f_updateMyFontProcessor
+    this.f_hudGraphicsPosition := HudGraphicsPosition__sget_NULL_HUD_GRAPHICS_POSITION()
+    this.f_basicColor := jgetf_BLACK__cBasicColorFactory(BasicColorFactory__s_getInstance_0__h())
+END BasicHud__initFields;
+PROCEDURE BasicHud__init_4__pIIIO*(this: BasicHud; l_location: INT32; l_direction: INT32; l_bufferZone: INT32; l_basicColor: Object);
+BEGIN
+    Object__init_0__h(this)
+    BasicHud__initFields(this)
+        BasicHud__u_setLocation_1__hI(this, l_location)
+        BasicHud__u_setDirection_1__hI(this, l_direction)
+        BasicHud__u_setBufferZone_1__hI(this, l_bufferZone)
+        BasicHud__u_onDisplayChangeEvent_1__hO(this, jgetf_displayChangeEvent__cDisplayInfoSingleton(DisplayInfoSingleton__s_getInstance_0__h()))
+        BasicHud__u_setBasicColorP_1__hO(this, l_basicColor)
+        this.f_color := jm_intValue_0__h__cBasicColor(l_basicColor)
+END BasicHud__init_4__pIIIO;
+PROCEDURE BasicHud__new_4__pIIIO*(l_location: INT32; l_direction: INT32; l_bufferZone: INT32; l_basicColor: Object): Object;
+  VAR this: BasicHud
+BEGIN
+    BasicHud__clinit()
+    NEW(this)
+    BasicHud__init_4__pIIIO(this, l_location, l_direction, l_bufferZone, l_basicColor)
+    RETURN this
+END BasicHud__new_4__pIIIO;
+PROCEDURE (this: BasicHud) m_updateMeasurement_1__pO_rV*(l_graphics: Object);
+  VAR
+    l_commonStrings: Object
+    l_e: Object
+    jres_N71535: JAny
+    jexc_N71535: Object
+    jtbrk_N71535: BOOLEAN
+    jtcont_N71535: BOOLEAN
+  PROCEDURE jtry_N71535();
+  BEGIN
+            this.f_hudGraphicsPosition := BasicHud__u_getHudGraphicsPositionWH_4__hIIII(this, jm_getLastWidth_0__h__cDisplayInfoSingleton(this.f_displayInfo), jm_getLastHeight_0__h__cDisplayInfoSingleton(this.f_displayInfo), this.f_updateMaxWidth, this.f_updateMaxHeight)
+            this.f_x := jm_getX_0__h__cGPoint(jm_getPoint_0__h__cHudGraphicsPosition(this.f_hudGraphicsPosition))
+            BasicHud__u_setY_1__hU(this, jm_getY_0__h__cGPoint(jm_getPoint_0__h__cHudGraphicsPosition(this.f_hudGraphicsPosition)))
+  END jtry_N71535;
+BEGIN
+        jtbrk_N71535 := FALSE; jtcont_N71535 := FALSE
+        PCALL(jres_N71535, jtry_N71535)
+        IF jres_N71535 # NIL THEN
+            jexc_N71535 := jr_excObj(jres_N71535)
+            IF jisa_Exception(jexc_N71535) THEN
+                l_e := jexc_N71535
+            l_commonStrings := CommonStrings__s_getInstance_0__h()
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(l_commonStrings), this, jgetf_ON_DISPLAY_CHANGE_EVENT__cCanvasStrings(this.f_canvasStrings), l_e)
+            ELSE
+                RAISE(jres_N71535)
+            END
+        END
+        this.f_myFontProcessor := MyFontProcessor__s_getInstance_0__h()
+END m_updateMeasurement_1__pO_rV;
+PROCEDURE (this: BasicHud) m_getLocation_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_location
+    RETURN 0
+END m_getLocation_0__p_rI;
+PROCEDURE (this: BasicHud) m_getDirection_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_direction
+    RETURN 0
+END m_getDirection_0__p_rI;
+PROCEDURE (this: BasicHud) m_getHudGraphicsPositionWH_4__pIIII_rO*(l_width: INT32; l_height: INT32; l_maxWidth: INT32; l_maxHeight: INT32): Object;
+  VAR
+    l_x: INT32
+    l_y: INT32
+    l_anchor: INT32
+    l_basicHudFactory: Object
+BEGIN
+        l_x := 0
+        l_y := 0
+        l_anchor := 0
+        l_basicHudFactory := BasicHudFactory__s_getInstance_0__h()
+        IF (jgetf_BOTTOMLEFT__cBasicHudFactory(l_basicHudFactory) = BasicHud__u_getLocation_0__h(this)) THEN
+            l_x := (this.f_bufferZone + 2)
+            l_y := ((l_height - l_maxHeight) - this.f_bufferZone)
+            l_anchor := BITAND(Graphics__sget_BOTTOM(), Graphics__sget_LEFT())
+        ELSIF (jgetf_BOTTOMRIGHT__cBasicHudFactory(l_basicHudFactory) = BasicHud__u_getLocation_0__h(this)) THEN
+            l_x := (l_width - l_maxWidth)
+            l_y := ((l_height - l_maxHeight) - this.f_bufferZone)
+            l_anchor := BITAND(Graphics__sget_BOTTOM(), Graphics__sget_RIGHT())
+        ELSIF (jgetf_TOPLEFT__cBasicHudFactory(l_basicHudFactory) = BasicHud__u_getLocation_0__h(this)) THEN
+            l_x := (this.f_bufferZone + 2)
+            l_y := this.f_bufferZoneY
+            l_anchor := Anchor__sget_TOP_LEFT()
+        ELSIF (jgetf_TOPRIGHT__cBasicHudFactory(l_basicHudFactory) = BasicHud__u_getLocation_0__h(this)) THEN
+            l_x := (l_width - l_maxWidth)
+            l_y := this.f_bufferZoneY
+            l_anchor := BITAND(Graphics__sget_TOP(), Graphics__sget_RIGHT())
+        ELSIF (jgetf_TOPCENTER__cBasicHudFactory(l_basicHudFactory) = BasicHud__u_getLocation_0__h(this)) THEN
+            l_x := (jr_idiv(((l_width - l_maxWidth)), 2))
+            l_y := this.f_bufferZoneY
+            l_anchor := BITAND(Graphics__sget_TOP(), Graphics__sget_HCENTER())
+        ELSIF (jgetf_BOTTOMCENTER__cBasicHudFactory(l_basicHudFactory) = BasicHud__u_getLocation_0__h(this)) THEN
+            l_x := (jr_idiv(((l_width - l_maxWidth)), 2))
+            l_y := ((l_height - l_maxHeight) - this.f_bufferZone)
+            l_anchor := BITAND(Graphics__sget_BOTTOM(), Graphics__sget_HCENTER())
+        ELSIF (jgetf_ABSOLUTE__cBasicHudFactory(l_basicHudFactory) = BasicHud__u_getLocation_0__h(this)) THEN
+            l_x := l_maxHeight
+            l_y := l_maxWidth
+            l_anchor := 0
+        END
+        RETURN HudGraphicsPosition__new_2__hOI(BasicHud__u_getPoint_2__hII(this, l_x, l_y), l_anchor)
+    RETURN NIL
+END m_getHudGraphicsPositionWH_4__pIIII_rO;
+PROCEDURE (this: BasicHud) m_onEvent_1__pO_rV*(l_eventObject: Object);
+BEGIN
+        ForcedLogUtil__s_log_2__hTO(jgetf_PERFORMANCE_MESSAGE__cEventStrings(EventStrings__s_getInstance_0__h()), this)
+END m_onEvent_1__pO_rV;
+PROCEDURE (this: BasicHud) m_onDisplayChangeEvent_1__pO_rV*(l_displayChangeEvent: Object);
+BEGIN
+        this.f_myFontProcessor := this.f_updateMyFontProcessor
+END m_onDisplayChangeEvent_1__pO_rV;
+PROCEDURE (this: BasicHud) m_getPoint_2__pII_rO*(l_x: INT32; l_y: INT32): Object;
+BEGIN
+        RETURN jm_createXY_2__hII__cPointFactory(PointFactory__s_getInstance_0__h(), l_x, l_y)
+    RETURN NIL
+END m_getPoint_2__pII_rO;
+PROCEDURE (this: BasicHud) m_getBufferZone_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_bufferZone
+    RETURN 0
+END m_getBufferZone_0__p_rI;
+PROCEDURE (this: BasicHud) m_setBufferZone_1__pI_rV*(l_bufferZone: INT32);
+BEGIN
+        this.f_bufferZone := l_bufferZone
+        IF J2MEUtil__s_isHTML_0__h() THEN
+            this.f_bufferZoneY := this.f_bufferZone
+        ELSE
+            this.f_bufferZoneY := (this.f_bufferZone + 5)
+        END
+END m_setBufferZone_1__pI_rV;
+PROCEDURE (this: BasicHud) m_setLocation_1__pI_rV*(l_location: INT32);
+BEGIN
+        this.f_location := l_location
+END m_setLocation_1__pI_rV;
+PROCEDURE (this: BasicHud) m_setDirection_1__pI_rV*(l_direction: INT32);
+BEGIN
+        this.f_direction := l_direction
+END m_setDirection_1__pI_rV;
+PROCEDURE (this: BasicHud) m_getHudGraphicsPosition_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_hudGraphicsPosition
+    RETURN NIL
+END m_getHudGraphicsPosition_0__p_rO;
+PROCEDURE (this: BasicHud) m_getColor_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_color
+    RETURN 0
+END m_getColor_0__p_rI;
+PROCEDURE (this: BasicHud) m_getX_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_x
+    RETURN 0
+END m_getX_0__p_rI;
+PROCEDURE (this: BasicHud) m_setX_1__pI_rV*(l_x: INT32);
+BEGIN
+        this.f_x := l_x
+END m_setX_1__pI_rV;
+PROCEDURE (this: BasicHud) m_setBasicColorP_1__pO_rV*(l_basicColor: Object);
+BEGIN
+        this.f_basicColor := l_basicColor
+END m_setBasicColorP_1__pO_rV;
+PROCEDURE (this: BasicHud) m_getBasicColorP_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_basicColor
+    RETURN NIL
+END m_getBasicColorP_0__p_rO;
+PROCEDURE (this: BasicHud) m_setY_1__pI_rV*(l_y: INT32);
+BEGIN
+        this.f_y := l_y
+END m_setY_1__pI_rV;
+PROCEDURE (this: BasicHud) m_getY_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_y
+    RETURN 0
+END m_getY_0__p_rI;
+PROCEDURE (this: BasicHud) m_paintSSO_4__pOTTI_rV*(l_graphics: Object; l_string: Object; l_string2: Object; l_offset: INT32);
+BEGIN
+        jm_process_1__hO__cMyFontProcessor(this.f_myFontProcessor, l_graphics)
+        jm_setBasicColorP_2__hOO__cBasicColorSetUtil(this.f_basicSetColorUtil, l_graphics, BasicHud__u_getBasicColorP_0__h(this))
+        jm_drawString_4__hTIII__cGraphics(l_graphics, l_string, this.f_x, BasicHud__u_getY_0__h(this), jm_getAnchor_0__h__cHudGraphicsPosition(this.f_hudGraphicsPosition))
+        jm_drawString_4__hTIII__cGraphics(l_graphics, l_string2, (this.f_x + l_offset), BasicHud__u_getY_0__h(this), jm_getAnchor_0__h__cHudGraphicsPosition(this.f_hudGraphicsPosition))
+END m_paintSSO_4__pOTTI_rV;
+PROCEDURE (this: BasicHud) m_paintSSOO_5__pOTTII_rV*(l_graphics: Object; l_string: Object; l_string2: Object; l_offset: INT32; l_offset2: INT32);
+BEGIN
+        jm_process_1__hO__cMyFontProcessor(this.f_myFontProcessor, l_graphics)
+        jm_setColor_1__hI__cGraphics(l_graphics, BasicHud__u_getColor_0__h(this))
+        jm_drawString_4__hTIII__cGraphics(l_graphics, l_string, (this.f_x + l_offset), BasicHud__u_getY_0__h(this), jm_getAnchor_0__h__cHudGraphicsPosition(this.f_hudGraphicsPosition))
+        jm_drawString_4__hTIII__cGraphics(l_graphics, l_string2, (this.f_x + l_offset2), BasicHud__u_getY_0__h(this), jm_getAnchor_0__h__cHudGraphicsPosition(this.f_hudGraphicsPosition))
+END m_paintSSOO_5__pOTTII_rV;
+PROCEDURE (this: BasicHud) m_paintDXY_9__pOACIIACIIII_rV*(l_graphics: Object; l_charArray: JIntArray; l_offset: INT32; l_len: INT32; l_charArray2: JIntArray; l_offset2: INT32; l_len2: INT32; l_xOffset: INT32; l_xOffset2: INT32);
+  VAR
+    l_y: INT32
+BEGIN
+        jm_process_1__hO__cMyFontProcessor(this.f_myFontProcessor, l_graphics)
+        jm_setBasicColorP_2__hOO__cBasicColorSetUtil(this.f_basicSetColorUtil, l_graphics, BasicHud__u_getBasicColorP_0__h(this))
+        l_y := BasicHud__u_getY_0__h(this)
+        jm_drawChars_6__hACIIIII__cGraphics(l_graphics, l_charArray, l_offset, l_len, (this.f_x + l_xOffset), l_y, jm_getAnchor_0__h__cHudGraphicsPosition(this.f_hudGraphicsPosition))
+        jm_drawChars_6__hACIIIII__cGraphics(l_graphics, l_charArray2, l_offset2, l_len2, (this.f_x + l_xOffset2), l_y, jm_getAnchor_0__h__cHudGraphicsPosition(this.f_hudGraphicsPosition))
+END m_paintDXY_9__pOACIIACIIII_rV;
+PROCEDURE (this: BasicHud) m_paintDX_8__pOACIIACIII_rV*(l_graphics: Object; l_charArray: JIntArray; l_offset: INT32; l_len: INT32; l_charArray2: JIntArray; l_offset2: INT32; l_len2: INT32; l_xOffset: INT32);
+  VAR
+    l_y: INT32
+BEGIN
+        jm_process_1__hO__cMyFontProcessor(this.f_myFontProcessor, l_graphics)
+        jm_setBasicColorP_2__hOO__cBasicColorSetUtil(this.f_basicSetColorUtil, l_graphics, BasicHud__u_getBasicColorP_0__h(this))
+        l_y := BasicHud__u_getY_0__h(this)
+        jm_drawChars_6__hACIIIII__cGraphics(l_graphics, l_charArray, l_offset, l_len, this.f_x, l_y, jm_getAnchor_0__h__cHudGraphicsPosition(this.f_hudGraphicsPosition))
+        jm_drawChars_6__hACIIIII__cGraphics(l_graphics, l_charArray2, l_offset2, l_len2, (this.f_x + l_xOffset), l_y, jm_getAnchor_0__h__cHudGraphicsPosition(this.f_hudGraphicsPosition))
+END m_paintDX_8__pOACIIACIII_rV;
+PROCEDURE (this: BasicHud) m_paintOffsetAndLength_4__pOACII_rV*(l_graphics: Object; l_charArray: JIntArray; l_offset: INT32; l_len: INT32);
+  VAR
+    l_y: INT32
+BEGIN
+        jm_process_1__hO__cMyFontProcessor(this.f_myFontProcessor, l_graphics)
+        jm_setBasicColorP_2__hOO__cBasicColorSetUtil(this.f_basicSetColorUtil, l_graphics, BasicHud__u_getBasicColorP_0__h(this))
+        l_y := BasicHud__u_getY_0__h(this)
+        jm_drawChars_6__hACIIIII__cGraphics(l_graphics, l_charArray, l_offset, l_len, this.f_x, l_y, jm_getAnchor_0__h__cHudGraphicsPosition(this.f_hudGraphicsPosition))
+END m_paintOffsetAndLength_4__pOACII_rV;
+PROCEDURE (this: BasicHud) m_paintString_2__pOT_rV*(l_graphics: Object; l_string: Object);
+  VAR
+    l_y: INT32
+BEGIN
+        jm_process_1__hO__cMyFontProcessor(this.f_myFontProcessor, l_graphics)
+        jm_setBasicColorP_2__hOO__cBasicColorSetUtil(this.f_basicSetColorUtil, l_graphics, BasicHud__u_getBasicColorP_0__h(this))
+        l_y := (BasicHud__u_getY_0__h(this) + this.f_offsetY)
+        jm_drawString_4__hTIII__cGraphics(l_graphics, l_string, this.f_x, l_y, jm_getAnchor_0__h__cHudGraphicsPosition(this.f_hudGraphicsPosition))
+END m_paintString_2__pOT_rV;
 

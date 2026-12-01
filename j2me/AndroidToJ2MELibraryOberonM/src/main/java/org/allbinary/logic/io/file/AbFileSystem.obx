@@ -1,161 +1,153 @@
-{
- 
-  AllBinary Open License Version 1 
-  Copyright (c) 2026 AllBinary 
-   
-  By agreeing to this license you and any business entity you represent are 
-  legally bound to the AllBinary Open License Version 1 legal agreement. 
-   
-  You may obtain the AllBinary Open License Version 1 legal agreement from 
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository. 
-   
-  Created By: Travis Berthelot 
-    
-}
-// Generated Code Do Not Modify
-// package org.allbinary.logic.io.file
-unit AbFileSystem;
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.logic.io.file*)
 
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, CommonStrings;
-
-type
-  {AB:TYPES}
-  // AndroidToJ2ME
-  TAbFileSystem = class(TObject)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    class var instance: TAbFileSystem;
-    procedure InitFields;
-    constructor Create;
-        class function getInstance: TAbFileSystem; static;
-        function isDirectoryOrFile(path: string): Boolean; virtual;
-        function isDirectory(path: string): Boolean; virtual;
-        function getFilesAsStringArrayForPath(currentDirPath: string): TArray<string>; virtual;
-        function readAsString(fileName: string): string; overload; virtual;
-        function readAsString(fileName: string; bytes: TArray<ShortInt>): string; overload; virtual;
-        function close(closeable: TObject): Boolean; virtual;
-  end;
-
-implementation
-uses
-  NullUtil, StringUtil;
-
-
-{AB:CODE}
-
-procedure TAbFileSystem.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-end;
-
-constructor TAbFileSystem.Create;
-begin
-  inherited Create;
-  InitFields;
-end;
-    
-
-class function TAbFileSystem.getInstance: TAbFileSystem;
-begin
-        Exit(TAbFileSystem.instance);
-end;
-    
-
-function TAbFileSystem.isDirectoryOrFile(path: string): Boolean;
-var
-  file_: TFile;
-begin
-        file_ := TFile.Create(path);
-        Exit((file_.isDirectory()) or (file_.isFile()));
-end;
-    
-
-function TAbFileSystem.isDirectory(path: string): Boolean;
-begin
-        Exit(TFile.Create(path).isDirectory());
-end;
-    
-
-function TAbFileSystem.getFilesAsStringArrayForPath(currentDirPath: string): TArray<string>;
-var
-  file_: TFile;
-begin
-        file_ := TFile.Create(currentDirPath);
-        if file_.exists() then begin
-            Exit(file_.list());
-        end else begin
-            Exit(TStringUtil.getInstance().getArrayInstance());
-        end;
-end;
-    
-
-function TAbFileSystem.readAsString(fileName: string): string;
-var
-  bytes: TArray<ShortInt>;
-begin
-        bytes := TJava.NewArray<ShortInt>(1000000);
-        Exit(Self.readAsString(fileName, bytes));
-end;
-    
-
-function TAbFileSystem.readAsString(fileName: string; bytes: TArray<ShortInt>): string;
-var
-  closeable: TObject;
-  idFile: TInputStream;
-  size: Integer;
-begin
-        closeable := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
-        try
-        try
-            idFile := TFileInputStream.Create(fileName);
-            closeable := TJava.Box(idFile);
-            size := idFile.read(bytes);
-            if (size) > (0) then begin
-                Exit(TJava.NewString(bytes, 0, size));
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'readAsString', TJava.Box(e));
-            end;
-        end;
-        finally
-            Self.close(closeable);
-        end;
-        Exit(TStringUtil.getInstance().EMPTY_STRING);
-end;
-    
-
-function TAbFileSystem.close(closeable: TObject): Boolean;
-var
-  inputStream_: TInputStream;
-begin
-        try
-            if (closeable) <> (nil) then begin
-                inputStream_ := (TInputStream(TJava.ToObject(closeable)));
-                inputStream_.close();
-            end;
-            Exit(True);
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.CLOSE, TJava.Box(e));
-            Exit(False);
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TAbFileSystem.instance := TAbFileSystem.Create();
-  {AB:END}
-
-end.
+(*jclass AbFileSystem extends Object*)
+TYPE
+  AbFileSystem* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+  END
+VAR
+  AbFileSystem__sinit: BOOLEAN
+  AbFileSystem__sv_instance*: Object
+PROCEDURE AbFileSystem__sget_instance*(): Object; BEGIN AbFileSystem__clinit(); RETURN AbFileSystem__sv_instance END AbFileSystem__sget_instance;
+PROCEDURE AbFileSystem__sset_instance*(v: Object): Object; BEGIN AbFileSystem__clinit(); AbFileSystem__sv_instance := v; RETURN v END AbFileSystem__sset_instance;
+PROCEDURE AbFileSystem__clinit*();
+BEGIN
+    IF AbFileSystem__sinit THEN RETURN END
+    AbFileSystem__sinit := TRUE
+    Object__clinit()
+    AbFileSystem__sv_instance := AbFileSystem__new_0__h()
+END AbFileSystem__clinit;
+PROCEDURE AbFileSystem__initFields*(this: AbFileSystem);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+END AbFileSystem__initFields;
+PROCEDURE AbFileSystem__init_0__p*(this: AbFileSystem);
+BEGIN
+    Object__init_0__h(this)
+    AbFileSystem__initFields(this)
+END AbFileSystem__init_0__p;
+PROCEDURE AbFileSystem__new_0__p*(): Object;
+  VAR this: AbFileSystem
+BEGIN
+    AbFileSystem__clinit()
+    NEW(this)
+    AbFileSystem__init_0__p(this)
+    RETURN this
+END AbFileSystem__new_0__p;
+PROCEDURE AbFileSystem__s_getInstance_0__p*(): Object;
+BEGIN
+    AbFileSystem__clinit()
+        RETURN AbFileSystem__sget_instance()
+    RETURN NIL
+END AbFileSystem__s_getInstance_0__p;
+PROCEDURE (this: AbFileSystem) m_isDirectoryOrFile_1__pT_rZ*(l_path: Object): BOOLEAN;
+  VAR
+    l_file: Object
+BEGIN
+        l_file := File__new_1__hT(l_path)
+        RETURN (jm_isDirectory_0__h__cFile(l_file) OR jm_isFile_0__h__cFile(l_file))
+    RETURN FALSE
+END m_isDirectoryOrFile_1__pT_rZ;
+PROCEDURE (this: AbFileSystem) m_isDirectory_1__pT_rZ*(l_path: Object): BOOLEAN;
+BEGIN
+        RETURN jm_isDirectory_0__h__cFile(File__new_1__hT(l_path))
+    RETURN FALSE
+END m_isDirectory_1__pT_rZ;
+PROCEDURE (this: AbFileSystem) m_getFilesAsStringArrayForPath_1__pT_rAT*(l_currentDirPath: Object): JObjArray;
+  VAR
+    l_file: Object
+BEGIN
+        l_file := File__new_1__hT(l_currentDirPath)
+        IF jm_exists_0__h__cFile(l_file) THEN
+            RETURN jm_list_0__h__cFile(l_file)
+        ELSE
+            RETURN jm_getArrayInstance_0__h__cStringUtil(StringUtil__s_getInstance_0__h())
+        END
+    RETURN NIL
+END m_getFilesAsStringArrayForPath_1__pT_rAT;
+PROCEDURE (this: AbFileSystem) m_readAsString_1__pT_rT*(l_fileName: Object): Object;
+  VAR
+    l_bytes: JIntArray
+BEGIN
+        l_bytes := jr_newIntArray(1000000)
+        RETURN AbFileSystem__u_readAsString_2__hTAB(this, l_fileName, l_bytes)
+    RETURN NIL
+END m_readAsString_1__pT_rT;
+PROCEDURE (this: AbFileSystem) m_readAsString_2__pTAB_rT*(l_fileName: Object; l_bytes: JIntArray): Object;
+  VAR
+    l_closeable: Object
+    l_idFile: Object
+    l_size: INT32
+    l_e: Object
+    jres_N72022: JAny
+    jexc_N72022: Object
+    jtbrk_N72022: BOOLEAN
+    jtcont_N72022: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N72022();
+  BEGIN
+            l_idFile := FileInputStream__new_1__hT(l_fileName)
+            l_closeable := l_idFile
+            l_size := jm_read_1__hAB__cInputStream(l_idFile, l_bytes)
+            IF (l_size > 0) THEN
+                jretv := String__new_3__hABII(l_bytes, 0, l_size); jret := TRUE; RETURN
+            END
+  END jtry_N72022;
+BEGIN
+        l_closeable := jgetf_NULL_OBJECT__cNullUtil(NullUtil__s_getInstance_0__h())
+        jtbrk_N72022 := FALSE; jtcont_N72022 := FALSE
+        PCALL(jres_N72022, jtry_N72022)
+        IF jres_N72022 # NIL THEN
+            jexc_N72022 := jr_excObj(jres_N72022)
+            IF jisa_Exception(jexc_N72022) THEN
+                l_e := jexc_N72022
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("readAsString"), l_e)
+            ELSE
+            AbFileSystem__u_close_1__hO(this, l_closeable)
+                RAISE(jres_N72022)
+            END
+        END
+            AbFileSystem__u_close_1__hO(this, l_closeable)
+        IF jret THEN RETURN jretv END
+        RETURN jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h())
+    RETURN NIL
+END m_readAsString_2__pTAB_rT;
+PROCEDURE (this: AbFileSystem) m_close_1__pO_rZ*(l_closeable: Object): BOOLEAN;
+  VAR
+    l_inputStream: Object
+    l_e: Object
+    jres_N72477: JAny
+    jexc_N72477: Object
+    jtbrk_N72477: BOOLEAN
+    jtcont_N72477: BOOLEAN
+    jret: BOOLEAN
+    jretv: BOOLEAN
+  PROCEDURE jtry_N72477();
+  BEGIN
+            IF (l_closeable # NIL) THEN
+                l_inputStream := (jcast_InputStream(l_closeable))
+                jm_close_0__h__cInputStream(l_inputStream)
+            END
+            jretv := TRUE; jret := TRUE; RETURN
+  END jtry_N72477;
+BEGIN
+        jtbrk_N72477 := FALSE; jtcont_N72477 := FALSE
+        PCALL(jres_N72477, jtry_N72477)
+        IF jres_N72477 # NIL THEN
+            jexc_N72477 := jr_excObj(jres_N72477)
+            IF jisa_Exception(jexc_N72477) THEN
+                l_e := jexc_N72477
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_CLOSE__cCommonStrings(this.f_commonStrings), l_e)
+            RETURN FALSE
+            ELSE
+                RAISE(jres_N72477)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN FALSE
+END m_close_1__pO_rZ;
 

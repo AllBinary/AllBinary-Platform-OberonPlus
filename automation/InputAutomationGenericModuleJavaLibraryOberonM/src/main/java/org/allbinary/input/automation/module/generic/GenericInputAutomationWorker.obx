@@ -1,175 +1,132 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.input.automation.module.generic*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.input.automation.module.generic
-unit GenericInputAutomationWorker;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, AbstractInputAutomationWorker, InputAutomationActionInterface, GenericProfile, LogUtil, ImageComparatorConstraintsInterface, MotionRectangleConstraintsInterface;
-
-type
-  {AB:TYPES}
-  TGenericInputAutomationWorker = class(TAbstractInputAutomationWorker)
-  public
-    logUtil: TLogUtil;
-    PROCESS_DATA_WORKER_RESULTS: string;
-    lastFrame: Int64;
-    frame: Int64;
-    genericProfile: TGenericProfile;
-    procedure InitFields;
-        constructor Create(inputAutomationActionInterface_: IInputAutomationActionInterface; genericProfile_: TGenericProfile; motionRectangleConstraintsInterface_: IMotionRectangleConstraintsInterface; imageComparatorConstraintsInterface_: IImageComparatorConstraintsInterface);
-        procedure processDataWorkerResults; virtual;
-        procedure process; virtual;
-        function getGenericProfile: TGenericProfile; virtual;
-        procedure setGenericProfile(genericProfile_: TGenericProfile); virtual;
-        function getFrame: Int64; virtual;
-        procedure setFrame(frame: Int64); virtual;
-  end;
-
-implementation
-uses
-  GenericProfileCaptureWorkerFactory, CaptureWorkerUtil, BasicArrayList, BasicArrayListD, GenericProfileDataWorkerType, GenericProfileAction, GenericProfileActionScript, CapturedBufferedImagesCacheSingleton, J2SECacheInterface, ImageComparisonWorker, MotionRectanglesWorker;
-
-
-{AB:CODE}
-
-procedure TGenericInputAutomationWorker.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.PROCESS_DATA_WORKER_RESULTS := 'processDataWorkerResults';
-  Self.lastFrame := -1;
-  
-  
-end;
-    
-
-constructor TGenericInputAutomationWorker.Create(inputAutomationActionInterface_: IInputAutomationActionInterface; genericProfile_: TGenericProfile; motionRectangleConstraintsInterface_: IMotionRectangleConstraintsInterface; imageComparatorConstraintsInterface_: IImageComparatorConstraintsInterface);
-var
-  vector: TBasicArrayList;
-  size: Integer;
-  genericProfileDataWorkerType_: TGenericProfileDataWorkerType;
-  index: Integer;
-begin
-        inherited Create(inputAutomationActionInterface_);
-        InitFields;
-        Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), Self.commonStrings.CONSTRUCTOR_);
-        Self.setCaptureWorker(TGenericProfileCaptureWorkerFactory.getInstance(genericProfile_));
-        Self.setInputAutomationActionInterface(inputAutomationActionInterface_);
-        Self.setImageComparisonWorker(TImageComparisonWorker.Create(imageComparatorConstraintsInterface_));
-        Self.setMotionRectanglesWorker(TMotionRectanglesWorker.Create(motionRectangleConstraintsInterface_));
-        Self.setGenericProfile(genericProfile_);
-        vector := Self.getGenericProfile().getGenericProfileDataWorkerTypeVector();
-        size := vector.size();
-        for index := 0 to size - 1 do begin
-            genericProfileDataWorkerType_ := TGenericProfileDataWorkerType(TJava.ToObject(vector.get(index)));
-            Self.logUtil.putF('Adding Listener: ' + TJava.ToString(genericProfileDataWorkerType_), TJava.Box(Self), Self.commonStrings.CONSTRUCTOR_);
-            if (genericProfileDataWorkerType_) = (TGenericProfileDataWorkerType.COMPARISON) then begin
-                Self.getCaptureWorker().addListenerInterface(Self.getImageComparisonWorker());
-            end else if (genericProfileDataWorkerType_) = (TGenericProfileDataWorkerType.MOTION) then begin
-                Self.getImageComparisonWorker().addListenerInterface(Self.getMotionRectanglesWorker());
-            end;
-        end;
-end;
-    
-
-// throws Exception
-procedure TGenericInputAutomationWorker.processDataWorkerResults;
-var
-  cacheInterface: IJ2SECacheInterface;
-  keyArray: TArray<TObject>;
-  hashMap_: TJavaHashMap<TObject, TObject>;
-  set_: ISet;
-  actionNameArray: TArray<TObject>;
-  size: Integer;
-  actionNameString: string;
-  genericProfileAction_: TGenericProfileAction;
-  genericProfileActionScript_: TGenericProfileActionScript;
-  vector: TBasicArrayList;
-  index: Integer;
-begin
-        Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), Self.PROCESS_DATA_WORKER_RESULTS);
-        Self.waitForDataWorkers();
-        cacheInterface := (TJava.ToObject(TCapturedBufferedImagesCacheSingleton.getInstance()) as IJ2SECacheInterface);
-        keyArray := cacheInterface.keySet().toArray();
-        if (System.Length(keyArray)) > (0) then begin
-            Self.logUtil.putF('Image Available', TJava.Box(Self), Self.PROCESS_DATA_WORKER_RESULTS);
-            Self.setFrame(Int64(keyArray[(System.Length(keyArray)) - (1)]));
-            if (Self.getFrame()) > (Self.lastFrame) then begin
-                Self.logUtil.putF('Processing new frame: ' + TJava.ToString(Self.getFrame()), TJava.Box(Self), Self.PROCESS_DATA_WORKER_RESULTS);
-                hashMap_ := Self.getGenericProfile().getGenericProfileActions().getHashMap();
-                set_ := hashMap_.keySet();
-                Self.logUtil.putF('Processing ' + IntToStr(set_.size()) + 'Actions', TJava.Box(Self), Self.PROCESS_DATA_WORKER_RESULTS);
-                actionNameArray := set_.toArray();
-                size := System.Length(actionNameArray);
-                for index := 0 to size - 1 do begin
-                    actionNameString := TJava.UnboxString(TJava.ToObject(actionNameArray[index]));
-                    Self.logUtil.putF('Processing Action: ' + actionNameString, TJava.Box(Self), Self.PROCESS_DATA_WORKER_RESULTS);
-                    genericProfileAction_ := TGenericProfileAction(TJava.ToObject(hashMap_.get(TJava.Box(actionNameString))));
-                    genericProfileActionScript_ := genericProfileAction_.getGenericProfileActionScript();
-                    vector := genericProfileActionScript_.getProfileActionConditionInterfaceVector();
-                    TCaptureWorkerUtil.processProfileActionConditions(vector, Self.getFrame());
-                end;
-                Self.lastFrame := Self.getFrame();
-            end;
-        end else begin
-            Self.logUtil.putF('Image Not Available', TJava.Box(Self), Self.PROCESS_DATA_WORKER_RESULTS);
-        end;
-end;
-    
-
-// throws Exception
-procedure TGenericInputAutomationWorker.process;
-begin
-        Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), Self.commonStrings.PROCESS);
-        Self.startDataWorkers();
-        Self.processDataWorkerResults();
-end;
-    
-
-function TGenericInputAutomationWorker.getGenericProfile: TGenericProfile;
-begin
-        Exit(Self.genericProfile);
-end;
-    
-
-procedure TGenericInputAutomationWorker.setGenericProfile(genericProfile_: TGenericProfile);
-begin
-        Self.genericProfile := genericProfile_;
-end;
-    
-
-function TGenericInputAutomationWorker.getFrame: Int64;
-begin
-        Exit(Self.frame);
-end;
-    
-
-procedure TGenericInputAutomationWorker.setFrame(frame: Int64);
-begin
-        Self.frame := frame;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass GenericInputAutomationWorker extends AbstractInputAutomationWorker*)
+TYPE
+  GenericInputAutomationWorker* = POINTER TO RECORD (AbstractInputAutomationWorker)
+    f_logUtil*: Object
+    f_PROCESS_DATA_WORKER_RESULTS*: Object
+    f_lastFrame*: Object
+    f_frame*: Object
+    f_genericProfile*: Object
+  END
+VAR
+  GenericInputAutomationWorker__sinit: BOOLEAN
+PROCEDURE GenericInputAutomationWorker__clinit*();
+BEGIN
+    IF GenericInputAutomationWorker__sinit THEN RETURN END
+    GenericInputAutomationWorker__sinit := TRUE
+    AbstractInputAutomationWorker__clinit()
+END GenericInputAutomationWorker__clinit;
+PROCEDURE GenericInputAutomationWorker__initFields*(this: GenericInputAutomationWorker);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_PROCESS_DATA_WORKER_RESULTS := jr_str("processDataWorkerResults")
+    this.f_lastFrame := Long__new_1__hI((-1))
+END GenericInputAutomationWorker__initFields;
+PROCEDURE GenericInputAutomationWorker__init_4__pOOOO*(this: GenericInputAutomationWorker; l_inputAutomationActionInterface: Object; l_genericProfile: Object; l_motionRectangleConstraintsInterface: Object; l_imageComparatorConstraintsInterface: Object);
+  VAR
+    l_vector: Object
+    l_size: INT32
+    l_genericProfileDataWorkerType: Object
+    l_index: INT32
+BEGIN
+        AbstractInputAutomationWorker__init_1__hO(this, l_inputAutomationActionInterface)
+        GenericInputAutomationWorker__initFields(this)
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jgetf_CONSTRUCTOR__cCommonStrings(this.f_commonStrings))
+        GenericInputAutomationWorker__u_setCaptureWorker_1__hO(this, GenericProfileCaptureWorkerFactory__s_getInstance_1__hO(l_genericProfile))
+        GenericInputAutomationWorker__u_setInputAutomationActionInterface_1__hO(this, l_inputAutomationActionInterface)
+        GenericInputAutomationWorker__u_setImageComparisonWorker_1__hO(this, ImageComparisonWorker__new_1__hO(l_imageComparatorConstraintsInterface))
+        GenericInputAutomationWorker__u_setMotionRectanglesWorker_1__hO(this, MotionRectanglesWorker__new_1__hO(l_motionRectangleConstraintsInterface))
+        GenericInputAutomationWorker__u_setGenericProfile_1__hO(this, l_genericProfile)
+        l_vector := jm_getGenericProfileDataWorkerTypeVector_0__h__cGenericProfile(GenericInputAutomationWorker__u_getGenericProfile_0__h(this))
+        l_size := jm_size_0__h__cBasicArrayList(l_vector)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_genericProfileDataWorkerType := jcast_GenericProfileDataWorkerType(jm_get_1__hI__cBasicArrayList(l_vector, l_index))
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Adding Listener: "), jr_strO(l_genericProfileDataWorkerType)), this, jgetf_CONSTRUCTOR__cCommonStrings(this.f_commonStrings))
+            IF (l_genericProfileDataWorkerType = GenericProfileDataWorkerType__sget_COMPARISON()) THEN
+                jm_addListenerInterface_1__hO__cCaptureWorkerInterface(GenericInputAutomationWorker__u_getCaptureWorker_0__h(this), GenericInputAutomationWorker__u_getImageComparisonWorker_0__h(this))
+            ELSIF (l_genericProfileDataWorkerType = GenericProfileDataWorkerType__sget_MOTION()) THEN
+                jm_addListenerInterface_1__hO__cImageComparisonWorker(GenericInputAutomationWorker__u_getImageComparisonWorker_0__h(this), GenericInputAutomationWorker__u_getMotionRectanglesWorker_0__h(this))
+            END
+            l_index := l_index + 1
+        END
+END GenericInputAutomationWorker__init_4__pOOOO;
+PROCEDURE GenericInputAutomationWorker__new_4__pOOOO*(l_inputAutomationActionInterface: Object; l_genericProfile: Object; l_motionRectangleConstraintsInterface: Object; l_imageComparatorConstraintsInterface: Object): Object;
+  VAR this: GenericInputAutomationWorker
+BEGIN
+    GenericInputAutomationWorker__clinit()
+    NEW(this)
+    GenericInputAutomationWorker__init_4__pOOOO(this, l_inputAutomationActionInterface, l_genericProfile, l_motionRectangleConstraintsInterface, l_imageComparatorConstraintsInterface)
+    RETURN this
+END GenericInputAutomationWorker__new_4__pOOOO;
+PROCEDURE (this: GenericInputAutomationWorker) m_processDataWorkerResults_0__p_rV*();
+  VAR
+    l_cacheInterface: Object
+    l_keyArray: JObjArray
+    l_hashMap: Object
+    l_set: Object
+    l_actionNameArray: JObjArray
+    l_size: INT32
+    l_actionNameString: Object
+    l_genericProfileAction: Object
+    l_genericProfileActionScript: Object
+    l_vector: Object
+    l_index: INT32
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, this.f_PROCESS_DATA_WORKER_RESULTS)
+        GenericInputAutomationWorker__u_waitForDataWorkers_0__h(this)
+        l_cacheInterface := jcast_J2SECacheInterface(CapturedBufferedImagesCacheSingleton__s_getInstance_0__h())
+        l_keyArray := jm_toArray_0__h__cSet(jm_keySet_0__h__cJ2SECacheInterface(l_cacheInterface))
+        IF (jr_alen(l_keyArray) > 0) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Image Available"), this, this.f_PROCESS_DATA_WORKER_RESULTS)
+            GenericInputAutomationWorker__u_setFrame_1__hO(this, jcast_Long(l_keyArray.a[(jr_alen(l_keyArray) - 1)]))
+            IF (GenericInputAutomationWorker__u_getFrame_0__h(this) > this.f_lastFrame) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Processing new frame: "), jr_strO(GenericInputAutomationWorker__u_getFrame_0__h(this))), this, this.f_PROCESS_DATA_WORKER_RESULTS)
+                l_hashMap := jm_getHashMap_0__h__cGenericProfileActions(jm_getGenericProfileActions_0__h__cGenericProfile(GenericInputAutomationWorker__u_getGenericProfile_0__h(this)))
+                l_set := jm_keySet_0__h__cHashMap(l_hashMap)
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_concat(jr_str("Processing "), jr_strI(jm_size_0__h__cSet(l_set))), jr_str("Actions")), this, this.f_PROCESS_DATA_WORKER_RESULTS)
+                l_actionNameArray := jm_toArray_0__h__cSet(l_set)
+                l_size := jr_alen(l_actionNameArray)
+                l_index := 0
+                WHILE (l_index < l_size) DO
+                    l_actionNameString := jcast_String(l_actionNameArray.a[l_index])
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Processing Action: "), l_actionNameString), this, this.f_PROCESS_DATA_WORKER_RESULTS)
+                    l_genericProfileAction := jcast_GenericProfileAction(jm_get_1__hT__cHashMap(l_hashMap, l_actionNameString))
+                    l_genericProfileActionScript := jm_getGenericProfileActionScript_0__h__cGenericProfileAction(l_genericProfileAction)
+                    l_vector := jm_getProfileActionConditionInterfaceVector_0__h__cGenericProfileActionScript(l_genericProfileActionScript)
+                    CaptureWorkerUtil__s_processProfileActionConditions_2__hOO(l_vector, GenericInputAutomationWorker__u_getFrame_0__h(this))
+                    l_index := l_index + 1
+                END
+                this.f_lastFrame := GenericInputAutomationWorker__u_getFrame_0__h(this)
+            END
+        ELSE
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Image Not Available"), this, this.f_PROCESS_DATA_WORKER_RESULTS)
+        END
+END m_processDataWorkerResults_0__p_rV;
+PROCEDURE (this: GenericInputAutomationWorker) m_process_0__p_rV*();
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jgetf_PROCESS__cCommonStrings(this.f_commonStrings))
+        GenericInputAutomationWorker__u_startDataWorkers_0__h(this)
+        GenericInputAutomationWorker__u_processDataWorkerResults_0__h(this)
+END m_process_0__p_rV;
+PROCEDURE (this: GenericInputAutomationWorker) m_getGenericProfile_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_genericProfile
+    RETURN NIL
+END m_getGenericProfile_0__p_rO;
+PROCEDURE (this: GenericInputAutomationWorker) m_setGenericProfile_1__pO_rV*(l_genericProfile: Object);
+BEGIN
+        this.f_genericProfile := l_genericProfile
+END m_setGenericProfile_1__pO_rV;
+PROCEDURE (this: GenericInputAutomationWorker) m_getFrame_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_frame
+    RETURN NIL
+END m_getFrame_0__p_rO;
+PROCEDURE (this: GenericInputAutomationWorker) m_setFrame_1__pO_rV*(l_frame: Object);
+BEGIN
+        this.f_frame := l_frame
+END m_setFrame_1__pO_rV;
 

@@ -1,286 +1,242 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.input.mapping*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.input.mapping
-unit InputToGameKeyMapping;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Canvas, GameKey, GameKeyFactory, Input, BasicArrayList, InputMapping;
-
-type
-  {AB:TYPES}
-  TInputToGameKeyMapping = class(TInputMapping)
-  public
-    gameKeyFactory: TGameKeyFactory;
-    mappedGameKeys: TArray<TGameKey>;
-    platformToGameKeyMapping: TArray<TGameKey>;
-    negativePlatformToGameKeyMapping: TArray<TGameKey>;
-    class var instance: TObject;
-    procedure InitFields;
-        class function getNullInstance: TInputToGameKeyMapping; static;
-        constructor Create;
-        procedure clear;
-        procedure removeAll; override;
-        procedure addMapping(inputToGameKeyMapping_: TInputToGameKeyMapping); override;
-        procedure addAll(input_: TInput; list: TBasicArrayList);
-        procedure add(input_: TInput; mappedToInput: TInput); override;
-        procedure remove(input_: TInput; mappedToInput: TInput); override;
-        procedure set_(input_: TInput; mappedToInput: TInput);
-        function getMaxMappable: Integer; virtual;
-        function getReverseInstance(id: Integer): TBasicArrayList; virtual;
-        procedure initGameKey(canvas_: TCanvas; gameKey_: TGameKey);
-        function getSmallestCanvasGameKeyCode(canvas_: TCanvas): Integer;
-        procedure init(canvas_: TCanvas); virtual;
-        function getInstanceForCanvas(canvas_: TCanvas; id: Integer): TGameKey; virtual;
-        function getInstance(id: Integer): TGameKey; virtual;
-  end;
-
-implementation
-uses
-  InputFactory, NullUtil, PreLogUtil, StringMaker, StringUtil, CommonLabels, CommonSeps, BasicArrayListD;
-
-
-{AB:CODE}
-
-procedure TInputToGameKeyMapping.InitFields;
-begin
-  Self.gameKeyFactory := TGameKeyFactory.getInstance();
-  Self.mappedGameKeys := TArray<TGameKey>.Create(Self.gameKeyFactory.UP, Self.gameKeyFactory.DOWN, Self.gameKeyFactory.LEFT, Self.gameKeyFactory.RIGHT);
-  Self.platformToGameKeyMapping := TJava.NewArray<TGameKey>(TInputFactory.getInstance().MAX);
-  Self.negativePlatformToGameKeyMapping := nil;
-end;
-    
-
-class function TInputToGameKeyMapping.getNullInstance: TInputToGameKeyMapping;
-begin
-        if (TInputToGameKeyMapping.instance) = (TNullUtil.getInstance().NULL_OBJECT) then begin
-            TInputToGameKeyMapping.instance := TInputToGameKeyMapping.Create();
-        end;
-        Exit(TInputToGameKeyMapping(TJava.ToObject(TInputToGameKeyMapping.instance)));
-end;
-    
-
-constructor TInputToGameKeyMapping.Create;
-begin
-    inherited Create;
-    InitFields;
-        Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), Self.commonStrings.CONSTRUCTOR_);
-        Self.clear();
-end;
-    
-
-procedure TInputToGameKeyMapping.clear;
-var
-  index: Integer;
-begin
-        for index := (System.Length(Self.platformToGameKeyMapping)) - (1) downto 0 do begin
-            Self.platformToGameKeyMapping[index] := Self.gameKeyFactory.NONE;
-        end;
-end;
-    
-
-procedure TInputToGameKeyMapping.removeAll;
-begin
-        inherited removeAll();
-        Self.clear();
-end;
-    
-
-procedure TInputToGameKeyMapping.addMapping(inputToGameKeyMapping_: TInputToGameKeyMapping);
-var
-  input_: TInput;
-  index: Integer;
-begin
-        for index := (inputToGameKeyMapping_.getMaxMappable()) - (1) downto 0 do begin
-            input_ := inputToGameKeyMapping_.getInstance(index);
-            if (input_) <> (Self.gameKeyFactory.NONE) then begin
-                Self.addAll(input_, inputToGameKeyMapping_.getMappedInput(input_));
-            end;
-        end;
-end;
-    
-
-procedure TInputToGameKeyMapping.addAll(input_: TInput; list: TBasicArrayList);
-var
-  mappedToInput: TInput;
-  index: Integer;
-begin
-        for index := (list.size()) - (1) downto 0 do begin
-            mappedToInput := TInput(TJava.ToObject(list.objectArray[index]));
-            Self.add(input_, mappedToInput);
-        end;
-end;
-    
-
-procedure TInputToGameKeyMapping.add(input_: TInput; mappedToInput: TInput);
-begin
-        inherited add(input_, mappedToInput);
-        Self.set_(input_, mappedToInput);
-end;
-    
-
-procedure TInputToGameKeyMapping.remove(input_: TInput; mappedToInput: TInput);
-begin
-        Self.logUtil.putF(TStringMaker.Create().append(TCommonLabels.getInstance().START_LABEL).append(TStringUtil.getInstance().toString(input_)).append(' == ').append(TStringUtil.getInstance().toString(mappedToInput)).toString(), TJava.Box(Self), 'InputToGameKeyMapping::remove');
-        inherited remove(input_, mappedToInput);
-        Self.set_(input_, Self.gameKeyFactory.NONE);
-end;
-    
-
-procedure TInputToGameKeyMapping.set_(input_: TInput; mappedToInput: TInput);
-var
-  id: Integer;
-begin
-        id := mappedToInput.getId();
-        if ((id) >= (0)) and ((id) < (System.Length(Self.platformToGameKeyMapping))) then begin
-            Self.platformToGameKeyMapping[id] := TGameKey(TJava.ToObject(input_));
-        end;
-end;
-    
-
-function TInputToGameKeyMapping.getMaxMappable: Integer;
-begin
-        Exit(System.Length(Self.platformToGameKeyMapping));
-end;
-    
-
-function TInputToGameKeyMapping.getReverseInstance(id: Integer): TBasicArrayList;
-var
-  list: TBasicArrayList;
-  inputFactory_: TInputFactory;
-  input_: TInput;
-  index: Integer;
-begin
-        list := TBasicArrayListD.Create();
-        inputFactory_ := TInputFactory.getInstance();
-        for index := 0 to System.Length(Self.platformToGameKeyMapping) - 1 do begin
-            if (Self.platformToGameKeyMapping[index].getId()) = (id) then begin
-                input_ := inputFactory_.getInstanceById(index);
-                if (input_) <> (nil) then begin
-                    list.add(TJava.Box(input_));
-                end;
-            end;
-        end;
-        Exit(list);
-end;
-    
-
-// throws Exception
-procedure TInputToGameKeyMapping.initGameKey(canvas_: TCanvas; gameKey_: TGameKey);
-var
-  key: Integer;
-begin
-        key := canvas_.getKeyCode(gameKey_.getId());
-        if ((key) < (0)) and ((-key) < (System.Length(Self.negativePlatformToGameKeyMapping))) then begin
-            Self.negativePlatformToGameKeyMapping[-key] := gameKey_;
-        end else if (key) > (0) then begin
-            if (Self.platformToGameKeyMapping[key]) = (Self.gameKeyFactory.NONE) then begin
-                Self.platformToGameKeyMapping[key] := gameKey_;
-            end;
-        end else begin
-            TPreLogUtil.putOE(TStringMaker.Create().append(gameKey_.toString()).append(TCommonSeps.getInstance().COLON_SEP).appendint(key).toString(), TJava.Box(Self), Self.commonStrings.INIT, TJava.Box(SysUtils.Exception.Create('')));
-        end;
-end;
-    
-
-// throws Exception
-function TInputToGameKeyMapping.getSmallestCanvasGameKeyCode(canvas_: TCanvas): Integer;
-var
-  nextKey: Integer;
-  smallestKey: Integer;
-  index: Integer;
-begin
-        nextKey := 0;
-        smallestKey := 0;
-        index := System.Length(Self.mappedGameKeys);
-        while (TJava.PreDec(index)) >= (0) do begin
-            nextKey := canvas_.getKeyCode(Self.mappedGameKeys[index].getId());
-            if (nextKey) < (smallestKey) then begin
-                smallestKey := nextKey;
-            end;
-        end;
-        Exit(smallestKey);
-end;
-    
-
-procedure TInputToGameKeyMapping.init(canvas_: TCanvas);
-var
-  negativePlatformToGameKeyMapping: TArray<TGameKey>;
-  smallestKey: Integer;
-  index: Integer;
-begin
-        try
-            negativePlatformToGameKeyMapping := nil;
-            smallestKey := Self.getSmallestCanvasGameKeyCode(canvas_);
-            if (smallestKey) < (0) then begin
-                Dec(smallestKey);
-                if (smallestKey) < (-256) then begin
-                    smallestKey := -256;
-                end;
-                negativePlatformToGameKeyMapping := TJava.NewArray<TGameKey>(-smallestKey);
-                index := System.Length(negativePlatformToGameKeyMapping);
-                while (TJava.PreDec(index)) >= (0) do begin
-                    negativePlatformToGameKeyMapping[index] := Self.gameKeyFactory.NONE;
-                end;
-                Self.negativePlatformToGameKeyMapping := negativePlatformToGameKeyMapping;
-            end;
-            index := System.Length(Self.mappedGameKeys);
-            while (TJava.PreDec(index)) >= (0) do begin
-                Self.initGameKey(canvas_, Self.mappedGameKeys[index]);
-            end;
-        except
-            on t: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.INIT, TJava.Box(t));
-            end;
-        end;
-end;
-    
-
-function TInputToGameKeyMapping.getInstanceForCanvas(canvas_: TCanvas; id: Integer): TGameKey;
-begin
-        if ((id) >= (0)) and ((id) < (System.Length(Self.platformToGameKeyMapping))) then begin
-            Exit(Self.platformToGameKeyMapping[id]);
-        end else if ((id) < (0)) and ((-id) < (System.Length(Self.negativePlatformToGameKeyMapping))) then begin
-            Exit(Self.negativePlatformToGameKeyMapping[-id]);
-        end else begin
-            Exit(Self.gameKeyFactory.NONE);
-        end;
-end;
-    
-
-function TInputToGameKeyMapping.getInstance(id: Integer): TGameKey;
-begin
-        if ((id) >= (0)) and ((id) < (System.Length(Self.platformToGameKeyMapping))) then begin
-            Exit(Self.platformToGameKeyMapping[id]);
-        end else if ((id) < (0)) and ((-id) < (System.Length(Self.negativePlatformToGameKeyMapping))) then begin
-            Exit(Self.negativePlatformToGameKeyMapping[-id]);
-        end else begin
-            Exit(Self.gameKeyFactory.NONE);
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TInputToGameKeyMapping.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
-  {AB:END}
-
-end.
+(*jclass InputToGameKeyMapping extends InputMapping*)
+TYPE
+  InputToGameKeyMapping* = POINTER TO RECORD (InputMapping)
+    f_gameKeyFactory*: Object
+    f_mappedGameKeys*: JObjArray
+    f_platformToGameKeyMapping*: JObjArray
+    f_negativePlatformToGameKeyMapping*: JObjArray
+  END
+VAR
+  InputToGameKeyMapping__sinit: BOOLEAN
+  InputToGameKeyMapping__sv_instance*: Object
+PROCEDURE InputToGameKeyMapping__sget_instance*(): Object; BEGIN InputToGameKeyMapping__clinit(); RETURN InputToGameKeyMapping__sv_instance END InputToGameKeyMapping__sget_instance;
+PROCEDURE InputToGameKeyMapping__sset_instance*(v: Object): Object; BEGIN InputToGameKeyMapping__clinit(); InputToGameKeyMapping__sv_instance := v; RETURN v END InputToGameKeyMapping__sset_instance;
+PROCEDURE InputToGameKeyMapping__clinit*();
+BEGIN
+    IF InputToGameKeyMapping__sinit THEN RETURN END
+    InputToGameKeyMapping__sinit := TRUE
+    InputMapping__clinit()
+    InputToGameKeyMapping__sv_instance := jgetf_NULL_OBJECT__cNullUtil(NullUtil__s_getInstance_0__h())
+END InputToGameKeyMapping__clinit;
+PROCEDURE InputToGameKeyMapping__initFields*(this: InputToGameKeyMapping);
+BEGIN
+    this.f_gameKeyFactory := GameKeyFactory__s_getInstance_0__h()
+    this.f_mappedGameKeys := jr_putObj(jr_putObj(jr_putObj(jr_putObj(jr_newObjArray(4), 0, jgetf_UP__cGameKeyFactory(this.f_gameKeyFactory)), 1, jgetf_DOWN__cGameKeyFactory(this.f_gameKeyFactory)), 2, jgetf_LEFT__cGameKeyFactory(this.f_gameKeyFactory)), 3, jgetf_RIGHT__cGameKeyFactory(this.f_gameKeyFactory))
+    this.f_platformToGameKeyMapping := jr_newObjArray(jgetf_MAX__cInputFactory(InputFactory__s_getInstance_0__h()))
+    this.f_negativePlatformToGameKeyMapping := jr_newObjArray(0)
+END InputToGameKeyMapping__initFields;
+PROCEDURE InputToGameKeyMapping__s_getNullInstance_0__p*(): Object;
+BEGIN
+    InputToGameKeyMapping__clinit()
+        IF (InputToGameKeyMapping__sget_instance() = jgetf_NULL_OBJECT__cNullUtil(NullUtil__s_getInstance_0__h())) THEN
+            InputToGameKeyMapping__sget_instance() := InputToGameKeyMapping__new_0__h()
+        END
+        RETURN jcast_InputToGameKeyMapping(InputToGameKeyMapping__sget_instance())
+    RETURN NIL
+END InputToGameKeyMapping__s_getNullInstance_0__p;
+PROCEDURE InputToGameKeyMapping__init_0__p*(this: InputToGameKeyMapping);
+BEGIN
+    InputMapping__init_0__h(this)
+    InputToGameKeyMapping__initFields(this)
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jgetf_CONSTRUCTOR__cCommonStrings(this.f_commonStrings))
+        InputToGameKeyMapping__u_clear_0__h(this)
+END InputToGameKeyMapping__init_0__p;
+PROCEDURE InputToGameKeyMapping__new_0__p*(): Object;
+  VAR this: InputToGameKeyMapping
+BEGIN
+    InputToGameKeyMapping__clinit()
+    NEW(this)
+    InputToGameKeyMapping__init_0__p(this)
+    RETURN this
+END InputToGameKeyMapping__new_0__p;
+PROCEDURE (this: InputToGameKeyMapping) m_clear_0__p_rV*();
+  VAR
+    l_index: INT32
+BEGIN
+        l_index := (jr_alen(this.f_platformToGameKeyMapping) - 1)
+        WHILE (l_index >= 0) DO
+            this.f_platformToGameKeyMapping.a[l_index] := jgetf_NONE__cGameKeyFactory(this.f_gameKeyFactory)
+            l_index := l_index - 1
+        END
+END m_clear_0__p_rV;
+PROCEDURE (this: InputToGameKeyMapping) m_removeAll_0__p_rV*();
+BEGIN
+        InputToGameKeyMapping__super_removeAll_0__h(this)
+        InputToGameKeyMapping__u_clear_0__h(this)
+END m_removeAll_0__p_rV;
+PROCEDURE (this: InputToGameKeyMapping) m_addMapping_1__pO_rV*(l_inputToGameKeyMapping: Object);
+  VAR
+    l_input: Object
+    l_index: INT32
+BEGIN
+        l_index := (jm_getMaxMappable_0__h__cInputToGameKeyMapping(l_inputToGameKeyMapping) - 1)
+        WHILE (l_index >= 0) DO
+            l_input := jm_getInstance_1__hI__cInputToGameKeyMapping(l_inputToGameKeyMapping, l_index)
+            IF (l_input # jgetf_NONE__cGameKeyFactory(this.f_gameKeyFactory)) THEN
+                InputToGameKeyMapping__u_addAll_2__hOO(this, l_input, jm_getMappedInput_1__hO__cInputToGameKeyMapping(l_inputToGameKeyMapping, l_input))
+            END
+            l_index := l_index - 1
+        END
+END m_addMapping_1__pO_rV;
+PROCEDURE (this: InputToGameKeyMapping) m_addAll_2__pOO_rV*(l_input: Object; l_list: Object);
+  VAR
+    l_mappedToInput: Object
+    l_index: INT32
+BEGIN
+        l_index := (jm_size_0__h__cBasicArrayList(l_list) - 1)
+        WHILE (l_index >= 0) DO
+            l_mappedToInput := jcast_Input(jr_elemObjArray(jgetf_objectArray__cBasicArrayList(l_list), l_index))
+            InputToGameKeyMapping__u_add_2__hOO(this, l_input, l_mappedToInput)
+            l_index := l_index - 1
+        END
+END m_addAll_2__pOO_rV;
+PROCEDURE (this: InputToGameKeyMapping) m_add_2__pOO_rV*(l_input: Object; l_mappedToInput: Object);
+BEGIN
+        InputToGameKeyMapping__super_add_2__hOO(this, l_input, l_mappedToInput)
+        InputToGameKeyMapping__u_set_2__hOO(this, l_input, l_mappedToInput)
+END m_add_2__pOO_rV;
+PROCEDURE (this: InputToGameKeyMapping) m_remove_2__pOO_rV*(l_input: Object; l_mappedToInput: Object);
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jgetf_START_LABEL__cCommonLabels(CommonLabels__s_getInstance_0__h())), jm_toString_1__hO__cStringUtil(StringUtil__s_getInstance_0__h(), l_input)), jr_str(" == ")), jm_toString_1__hO__cStringUtil(StringUtil__s_getInstance_0__h(), l_mappedToInput))), this, jr_str("InputToGameKeyMapping::remove"))
+        InputToGameKeyMapping__super_remove_2__hOO(this, l_input, l_mappedToInput)
+        InputToGameKeyMapping__u_set_2__hOO(this, l_input, jgetf_NONE__cGameKeyFactory(this.f_gameKeyFactory))
+END m_remove_2__pOO_rV;
+PROCEDURE (this: InputToGameKeyMapping) m_set_2__pOO_rV*(l_input: Object; l_mappedToInput: Object);
+  VAR
+    l_id: INT32
+BEGIN
+        l_id := jm_getId_0__h__cInput(l_mappedToInput)
+        IF ((l_id >= 0) & (l_id < jr_alen(this.f_platformToGameKeyMapping))) THEN
+            this.f_platformToGameKeyMapping.a[l_id] := jcast_GameKey(l_input)
+        END
+END m_set_2__pOO_rV;
+PROCEDURE (this: InputToGameKeyMapping) m_getMaxMappable_0__p_rI*(): INT32;
+BEGIN
+        RETURN jr_alen(this.f_platformToGameKeyMapping)
+    RETURN 0
+END m_getMaxMappable_0__p_rI;
+PROCEDURE (this: InputToGameKeyMapping) m_getReverseInstance_1__pI_rO*(l_id: INT32): Object;
+  VAR
+    l_list: Object
+    l_inputFactory: Object
+    l_input: Object
+    l_index: INT32
+BEGIN
+        l_list := BasicArrayListD__new_0__h()
+        l_inputFactory := InputFactory__s_getInstance_0__h()
+        l_index := 0
+        WHILE (l_index < jr_alen(this.f_platformToGameKeyMapping)) DO
+            IF (jm_getId_0__h(this.f_platformToGameKeyMapping.a[l_index]) = l_id) THEN
+                l_input := jm_getInstanceById_1__hI__cInputFactory(l_inputFactory, l_index)
+                IF (l_input # NIL) THEN
+                    jm_add_1__hO__cBasicArrayList(l_list, l_input)
+                END
+            END
+            l_index := l_index + 1
+        END
+        RETURN l_list
+    RETURN NIL
+END m_getReverseInstance_1__pI_rO;
+PROCEDURE (this: InputToGameKeyMapping) m_initGameKey_2__pOO_rV*(l_canvas: Object; l_gameKey: Object);
+  VAR
+    l_key: INT32
+BEGIN
+        l_key := jm_getKeyCode_1__hI__cCanvas(l_canvas, jm_getId_0__h__cGameKey(l_gameKey))
+        IF ((l_key < 0) & ((-l_key) < jr_alen(this.f_negativePlatformToGameKeyMapping))) THEN
+            this.f_negativePlatformToGameKeyMapping.a[(-l_key)] := l_gameKey
+        ELSIF (l_key > 0) THEN
+            IF (this.f_platformToGameKeyMapping.a[l_key] = jgetf_NONE__cGameKeyFactory(this.f_gameKeyFactory)) THEN
+                this.f_platformToGameKeyMapping.a[l_key] := l_gameKey
+            END
+        ELSE
+            PreLogUtil__s_putOE_4__hTOTO(jm_toString_0__h__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jm_toString_0__h__cGameKey(l_gameKey)), jgetf_COLON_SEP__cCommonSeps(CommonSeps__s_getInstance_0__h())), l_key)), this, jgetf_INIT__cCommonStrings(this.f_commonStrings), Exception__new_0__h())
+        END
+END m_initGameKey_2__pOO_rV;
+PROCEDURE (this: InputToGameKeyMapping) m_getSmallestCanvasGameKeyCode_1__pO_rI*(l_canvas: Object): INT32;
+  VAR
+    l_nextKey: INT32
+    l_smallestKey: INT32
+    l_index: INT32
+BEGIN
+        l_nextKey := 0
+        l_smallestKey := 0
+        l_index := jr_alen(this.f_mappedGameKeys)
+        WHILE (jr_predecI(l_index) >= 0) DO
+            l_nextKey := jm_getKeyCode_1__hI__cCanvas(l_canvas, jm_getId_0__h(this.f_mappedGameKeys.a[l_index]))
+            IF (l_nextKey < l_smallestKey) THEN
+                l_smallestKey := l_nextKey
+            END
+        END
+        RETURN l_smallestKey
+    RETURN 0
+END m_getSmallestCanvasGameKeyCode_1__pO_rI;
+PROCEDURE (this: InputToGameKeyMapping) m_init_1__pO_rV*(l_canvas: Object);
+  VAR
+    l_negativePlatformToGameKeyMapping: JObjArray
+    l_smallestKey: INT32
+    l_index: INT32
+    l_t: Object
+    jres_N79684: JAny
+    jexc_N79684: Object
+    jtbrk_N79684: BOOLEAN
+    jtcont_N79684: BOOLEAN
+  PROCEDURE jtry_N79684();
+  BEGIN
+            l_negativePlatformToGameKeyMapping := jr_newObjArray(0)
+            l_smallestKey := InputToGameKeyMapping__u_getSmallestCanvasGameKeyCode_1__hO(this, l_canvas)
+            IF (l_smallestKey < 0) THEN
+                l_smallestKey := l_smallestKey - 1
+                IF (l_smallestKey < (-256)) THEN
+                    l_smallestKey := (-256)
+                END
+                l_negativePlatformToGameKeyMapping := jr_newObjArray((-l_smallestKey))
+                l_index := jr_alen(l_negativePlatformToGameKeyMapping)
+                WHILE (jr_predecI(l_index) >= 0) DO
+                    l_negativePlatformToGameKeyMapping.a[l_index] := jgetf_NONE__cGameKeyFactory(this.f_gameKeyFactory)
+                END
+                this.f_negativePlatformToGameKeyMapping := l_negativePlatformToGameKeyMapping
+            END
+            l_index := jr_alen(this.f_mappedGameKeys)
+            WHILE (jr_predecI(l_index) >= 0) DO
+                InputToGameKeyMapping__u_initGameKey_2__hOO(this, l_canvas, this.f_mappedGameKeys.a[l_index])
+            END
+  END jtry_N79684;
+BEGIN
+        jtbrk_N79684 := FALSE; jtcont_N79684 := FALSE
+        PCALL(jres_N79684, jtry_N79684)
+        IF jres_N79684 # NIL THEN
+            jexc_N79684 := jr_excObj(jres_N79684)
+            IF jisa_Throwable(jexc_N79684) THEN
+                l_t := jexc_N79684
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_INIT__cCommonStrings(this.f_commonStrings), l_t)
+            ELSE
+                RAISE(jres_N79684)
+            END
+        END
+END m_init_1__pO_rV;
+PROCEDURE (this: InputToGameKeyMapping) m_getInstanceForCanvas_2__pOI_rO*(l_canvas: Object; l_id: INT32): Object;
+BEGIN
+        IF ((l_id >= 0) & (l_id < jr_alen(this.f_platformToGameKeyMapping))) THEN
+            RETURN this.f_platformToGameKeyMapping.a[l_id]
+        ELSIF ((l_id < 0) & ((-l_id) < jr_alen(this.f_negativePlatformToGameKeyMapping))) THEN
+            RETURN this.f_negativePlatformToGameKeyMapping.a[(-l_id)]
+        ELSE
+            RETURN jgetf_NONE__cGameKeyFactory(this.f_gameKeyFactory)
+        END
+    RETURN NIL
+END m_getInstanceForCanvas_2__pOI_rO;
+PROCEDURE (this: InputToGameKeyMapping) m_getInstance_1__pI_rO*(l_id: INT32): Object;
+BEGIN
+        IF ((l_id >= 0) & (l_id < jr_alen(this.f_platformToGameKeyMapping))) THEN
+            RETURN this.f_platformToGameKeyMapping.a[l_id]
+        ELSIF ((l_id < 0) & ((-l_id) < jr_alen(this.f_negativePlatformToGameKeyMapping))) THEN
+            RETURN this.f_negativePlatformToGameKeyMapping.a[(-l_id)]
+        ELSE
+            RETURN jgetf_NONE__cGameKeyFactory(this.f_gameKeyFactory)
+        END
+    RETURN NIL
+END m_getInstance_1__pI_rO;
 

@@ -1,174 +1,109 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.layer.pickup*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.layer.pickup
-unit PickupLayer;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, GL, Graphics, Animation, MultiPlayerGameLayer, RemoteInfo, Rectangle, ViewPositionBase, PickedUpLayerInterfaceFactoryInterface, PickedUpLayerInterface, PickupableInterface, GroupInterfaceCompositeInterface, LayerInterface, NamedInterface, PaintableInterface, PositionInterface;
-
-type
-  {AB:TYPES}
-  TPickupLayer = class(TMultiPlayerGameLayer, IPickedUpLayerInterface, IPickupableInterface, IGroupInterfaceCompositeInterface, ILayerInterface, INamedInterface, IPaintableInterface, IPositionInterface)
-  public
-    pickedUpLayerInterfaceFactoryInterface: IPickedUpLayerInterfaceFactoryInterface;
-    destroyed: Boolean;
-    animationInterface: TAnimation;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(name: string; remoteInfo_: TRemoteInfo; total: Integer; pickedUpLayerInterfaceFactoryInterface_: IPickedUpLayerInterfaceFactoryInterface; animationInterface: TAnimation; rectangle_: TRectangle; viewPosition: TViewPositionBase);
-        procedure init(pickedUpLayerInterfaceFactoryInterface_: IPickedUpLayerInterfaceFactoryInterface; animationInterface: TAnimation); virtual;
-        procedure initXYZ(x: Integer; y: Integer; z: Integer); virtual;
-        procedure paint(graphics_: TGraphics); virtual;
-        procedure paintThreed(graphics_: TGraphics); virtual;
-        function getPickedUpLayerInterfaceFactoryInterface: IPickedUpLayerInterfaceFactoryInterface; virtual;
-        procedure setPickedUp; virtual;
-        function isDestroyed: Boolean; virtual;
-        procedure setDestroyed(destroyed: Boolean); virtual;
-        procedure damage(damage: Integer; damageType: Integer); virtual;
-        function getDamage(damageType: Integer): Integer; virtual;
-        procedure set_(gl_: IGL); virtual;
-  end;
-
-implementation
-uses
-  CountedPickedUpLayerInterfaceFactory, NullAnimationFactory, CollidableAlwaysPickupNeverCollideBehaviorFactory, DestroyedLayerProcessor, BasicGroupFactory, OpenGLSurfaceChangedInterface;
-
-
-{AB:CODE}
-
-procedure TPickupLayer.InitFields;
-begin
-  Self.pickedUpLayerInterfaceFactoryInterface := TCountedPickedUpLayerInterfaceFactory.NULL_COUNTED_PICKUP_LAYER_FACTORY;
-  
-  Self.animationInterface := TNullAnimationFactory.getFactoryInstance().getInstance(0);
-end;
-
-function TPickupLayer.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TPickupLayer.Create(name: string; remoteInfo_: TRemoteInfo; total: Integer; pickedUpLayerInterfaceFactoryInterface_: IPickedUpLayerInterfaceFactoryInterface; animationInterface: TAnimation; rectangle_: TRectangle; viewPosition: TViewPositionBase);
-begin
-        inherited Create(remoteInfo_, TBasicGroupFactory.getInstance().NONE_ARRAY, name, rectangle_, viewPosition);
-        InitFields;
-        Self.setCollidableInferface(TCollidableAlwaysPickupNeverCollideBehaviorFactory.getInstance().createBehavior());
-        Self.setLayerWidth(10);
-        Self.setLayerHeight(10);
-        Self.init(pickedUpLayerInterfaceFactoryInterface_, animationInterface);
-end;
-    
-
-procedure TPickupLayer.init(pickedUpLayerInterfaceFactoryInterface_: IPickedUpLayerInterfaceFactoryInterface; animationInterface: TAnimation);
-begin
-        Self.pickedUpLayerInterfaceFactoryInterface := pickedUpLayerInterfaceFactoryInterface_;
-        Self.animationInterface := animationInterface;
-        Self.setDestroyed(False);
-end;
-    
-
-procedure TPickupLayer.initXYZ(x: Integer; y: Integer; z: Integer);
-begin
-        Self.setPosition(x, y, z);
-end;
-    
-
-procedure TPickupLayer.paint(graphics_: TGraphics);
-var
-  viewPosition: TViewPositionBase;
-  viewX: Integer;
-  viewY: Integer;
-begin
-        viewPosition := Self.getViewPosition();
-        viewX := viewPosition.getX();
-        viewY := viewPosition.getY();
-        Self.animationInterface.paintXY(graphics_, viewX, viewY);
-end;
-    
-
-procedure TPickupLayer.paintThreed(graphics_: TGraphics);
-var
-  viewPosition: TViewPositionBase;
-  viewX: Integer;
-  viewY: Integer;
-begin
-        viewPosition := Self.getViewPosition();
-        viewX := viewPosition.getX();
-        viewY := viewPosition.getY();
-        Self.animationInterface.paintThreedXYZ(graphics_, viewX, viewY, 3);
-end;
-    
-
-function TPickupLayer.getPickedUpLayerInterfaceFactoryInterface: IPickedUpLayerInterfaceFactoryInterface;
-begin
-        Exit(Self.pickedUpLayerInterfaceFactoryInterface);
-end;
-    
-
-procedure TPickupLayer.setPickedUp;
-begin
-        Self.setDestroyed(True);
-end;
-    
-
-function TPickupLayer.isDestroyed: Boolean;
-begin
-        Exit(Self.destroyed);
-end;
-    
-
-procedure TPickupLayer.setDestroyed(destroyed: Boolean);
-begin
-        Self.destroyed := destroyed;
-        if Self.isDestroyed() then begin
-            TDestroyedLayerProcessor.getInstance().add(Self);
-        end;
-end;
-    
-
-procedure TPickupLayer.damage(damage: Integer; damageType: Integer);
-begin
-end;
-    
-
-function TPickupLayer.getDamage(damageType: Integer): Integer;
-begin
-        Exit(0);
-end;
-    
-
-// throws Exception
-procedure TPickupLayer.set_(gl_: IGL);
-var
-  openGLSurfaceChangedInterface_: IOpenGLSurfaceChangedInterface;
-begin
-        openGLSurfaceChangedInterface_ := (TJava.ToObject(Self.animationInterface) as IOpenGLSurfaceChangedInterface);
-        openGLSurfaceChangedInterface_.set_(gl_);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass PickupLayer extends MultiPlayerGameLayer implements PickedUpLayerInterface PickupableInterface*)
+TYPE
+  PickupLayer* = POINTER TO RECORD (MultiPlayerGameLayer)
+    f_pickedUpLayerInterfaceFactoryInterface*: Object
+    f_destroyed*: BOOLEAN
+    f_animationInterface*: Object
+  END
+VAR
+  PickupLayer__sinit: BOOLEAN
+PROCEDURE PickupLayer__clinit*();
+BEGIN
+    IF PickupLayer__sinit THEN RETURN END
+    PickupLayer__sinit := TRUE
+    MultiPlayerGameLayer__clinit()
+END PickupLayer__clinit;
+PROCEDURE PickupLayer__initFields*(this: PickupLayer);
+BEGIN
+    this.f_pickedUpLayerInterfaceFactoryInterface := CountedPickedUpLayerInterfaceFactory__sget_NULL_COUNTED_PICKUP_LAYER_FACTORY()
+    this.f_animationInterface := jm_getInstance_1__hI__cNullAnimationFactory(NullAnimationFactory__s_getFactoryInstance_0__h(), 0)
+END PickupLayer__initFields;
+PROCEDURE PickupLayer__init_7__pTOIOOOO*(this: PickupLayer; l_name: Object; l_remoteInfo: Object; l_total: INT32; l_pickedUpLayerInterfaceFactoryInterface: Object; l_animationInterface: Object; l_rectangle: Object; l_viewPosition: Object);
+BEGIN
+        MultiPlayerGameLayer__init_5__hOAOTOO(this, l_remoteInfo, jgetf_NONE_ARRAY__cBasicGroupFactory(BasicGroupFactory__s_getInstance_0__h()), l_name, l_rectangle, l_viewPosition)
+        PickupLayer__initFields(this)
+        PickupLayer__u_setCollidableInferface_1__hO(this, jm_createBehavior_0__h__cCollidableAlwaysPickupNeverCollideBehaviorFactory(CollidableAlwaysPickupNeverCollideBehaviorFactory__s_getInstance_0__h()))
+        PickupLayer__u_setLayerWidth_1__hI(this, 10)
+        PickupLayer__u_setLayerHeight_1__hI(this, 10)
+        PickupLayer__u_init_2__hOO(this, l_pickedUpLayerInterfaceFactoryInterface, l_animationInterface)
+END PickupLayer__init_7__pTOIOOOO;
+PROCEDURE PickupLayer__new_7__pTOIOOOO*(l_name: Object; l_remoteInfo: Object; l_total: INT32; l_pickedUpLayerInterfaceFactoryInterface: Object; l_animationInterface: Object; l_rectangle: Object; l_viewPosition: Object): Object;
+  VAR this: PickupLayer
+BEGIN
+    PickupLayer__clinit()
+    NEW(this)
+    PickupLayer__init_7__pTOIOOOO(this, l_name, l_remoteInfo, l_total, l_pickedUpLayerInterfaceFactoryInterface, l_animationInterface, l_rectangle, l_viewPosition)
+    RETURN this
+END PickupLayer__new_7__pTOIOOOO;
+PROCEDURE (this: PickupLayer) m_init_2__pOO_rV*(l_pickedUpLayerInterfaceFactoryInterface: Object; l_animationInterface: Object);
+BEGIN
+        this.f_pickedUpLayerInterfaceFactoryInterface := l_pickedUpLayerInterfaceFactoryInterface
+        this.f_animationInterface := l_animationInterface
+        PickupLayer__u_setDestroyed_1__hZ(this, FALSE)
+END m_init_2__pOO_rV;
+PROCEDURE (this: PickupLayer) m_initXYZ_3__pIII_rV*(l_x: INT32; l_y: INT32; l_z: INT32);
+BEGIN
+        PickupLayer__u_setPosition_3__hIII(this, l_x, l_y, l_z)
+END m_initXYZ_3__pIII_rV;
+PROCEDURE (this: PickupLayer) m_paint_1__pO_rV*(l_graphics: Object);
+  VAR
+    l_viewPosition: Object
+    l_viewX: INT32
+    l_viewY: INT32
+BEGIN
+        l_viewPosition := PickupLayer__u_getViewPosition_0__h(this)
+        l_viewX := jm_getX_0__h__cViewPositionBase(l_viewPosition)
+        l_viewY := jm_getY_0__h__cViewPositionBase(l_viewPosition)
+        jm_paintXY_3__hOII__cAnimation(this.f_animationInterface, l_graphics, l_viewX, l_viewY)
+END m_paint_1__pO_rV;
+PROCEDURE (this: PickupLayer) m_paintThreed_1__pO_rV*(l_graphics: Object);
+  VAR
+    l_viewPosition: Object
+    l_viewX: INT32
+    l_viewY: INT32
+BEGIN
+        l_viewPosition := PickupLayer__u_getViewPosition_0__h(this)
+        l_viewX := jm_getX_0__h__cViewPositionBase(l_viewPosition)
+        l_viewY := jm_getY_0__h__cViewPositionBase(l_viewPosition)
+        jm_paintThreedXYZ_4__hOIII__cAnimation(this.f_animationInterface, l_graphics, l_viewX, l_viewY, 3)
+END m_paintThreed_1__pO_rV;
+PROCEDURE (this: PickupLayer) m_getPickedUpLayerInterfaceFactoryInterface_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_pickedUpLayerInterfaceFactoryInterface
+    RETURN NIL
+END m_getPickedUpLayerInterfaceFactoryInterface_0__p_rO;
+PROCEDURE (this: PickupLayer) m_setPickedUp_0__p_rV*();
+BEGIN
+        PickupLayer__u_setDestroyed_1__hZ(this, TRUE)
+END m_setPickedUp_0__p_rV;
+PROCEDURE (this: PickupLayer) m_isDestroyed_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN this.f_destroyed
+    RETURN FALSE
+END m_isDestroyed_0__p_rZ;
+PROCEDURE (this: PickupLayer) m_setDestroyed_1__pZ_rV*(l_destroyed: BOOLEAN);
+BEGIN
+        this.f_destroyed := l_destroyed
+        IF PickupLayer__u_isDestroyed_0__h(this) THEN
+            jm_add_1__hO__cBasicLayerProcessor(DestroyedLayerProcessor__s_getInstance_0__h(), this)
+        END
+END m_setDestroyed_1__pZ_rV;
+PROCEDURE (this: PickupLayer) m_damage_2__pII_rV*(l_damage: INT32; l_damageType: INT32);
+BEGIN
+END m_damage_2__pII_rV;
+PROCEDURE (this: PickupLayer) m_getDamage_1__pI_rI*(l_damageType: INT32): INT32;
+BEGIN
+        RETURN 0
+    RETURN 0
+END m_getDamage_1__pI_rI;
+PROCEDURE (this: PickupLayer) m_set_1__pO_rV*(l_gl: Object);
+  VAR
+    l_openGLSurfaceChangedInterface: Object
+BEGIN
+        l_openGLSurfaceChangedInterface := jcast_OpenGLSurfaceChangedInterface(this.f_animationInterface)
+        jm_set_1__hO__cOpenGLSurfaceChangedInterface(l_openGLSurfaceChangedInterface, l_gl)
+END m_set_1__pO_rV;
 

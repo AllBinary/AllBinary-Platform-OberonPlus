@@ -1,264 +1,244 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage views.admin.inventory*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package views.admin.inventory
-unit UpdateFileValidationView;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, ValidationComponentInterface, StringMaker, TransformInfoInterface, Document, Node, InventoryItemView;
-
-type
-  {AB:TYPES}
-  TUpdateFileValidationView = class(TInventoryItemView, IValidationComponentInterface)
-  public
-    logUtil: TLogUtil;
-    class var UPDATEPRODUCT: string;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(transformInfoInterface_: ITransformInfoInterface);
-        function isValid: Boolean; overload; virtual;
-        function toValidationInfoDoc: TDocument; virtual;
-        function toValidationInfoNode(document_: TDocument): TNode; virtual;
-        function validationInfo: string; overload; virtual;
-        function isValid(fileName: string; size: Int64): Boolean; overload;
-        procedure validationInfo(stringBuffer: TStringMaker; fileName: string; fileItemFieldName: string; size: Int64); overload;
-        function getTransformInfoInterface: ITransformInfoInterface; virtual;
-  end;
-
-implementation
-uses
-  StoreFrontFactory, StoreFrontInterface, BasicItemData, BasicItemValidation, MoneyException, InventoryEntity, InventoryEntityFactory, GLOBALS2, URLGLOBALS, HttpFileUploadUtil, AbFile, FileData, CommonSeps, CommonStrings, FileItem;
-
-
-{AB:CODE}
-
-procedure TUpdateFileValidationView.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-end;
-
-function TUpdateFileValidationView.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TUpdateFileValidationView.Create(transformInfoInterface_: ITransformInfoInterface);
-begin
-        inherited Create(transformInfoInterface_);
-        InitFields;
-end;
-    
-
-function TUpdateFileValidationView.isValid: Boolean;
-var
-  command: string;
-  storeFrontInterface_: IStoreFrontInterface;
-  stringBuffer: TStringMaker;
-  fullCategory: string;
-  categoryFile: TAbFile;
-  inventoryEntity_: TInventoryEntity;
-  anyType: TObject;
-  fileItem_: TFileItem;
-  size: Int64;
-  fileName: string;
-begin
-        try
-            command := TJava.UnboxString(TJava.ToObject(Self.getRequestHashMap().get(GLOBALS2.ADMINCOMMAND)));
-            if ((command) = ('')) or ((CompareStr(command, TUpdateFileValidationView.UPDATEPRODUCT)) <> (0)) then begin
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEW) then begin
-                    Self.logUtil.putF('Invalid AdminCommand=' + command, TJava.Box(Self), Self.commonStrings.IS_VALID);
-                end;
-                Exit(False);
-            end;
-            if (TBasicItemValidation.Create(Self.itemInterface).isValid()) = (False) then begin
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEW) then begin
-                    Self.logUtil.putF('BasicItem is not valid', TJava.Box(Self), Self.commonStrings.IS_VALID);
-                end;
-                Exit(False);
-            end;
-            storeFrontInterface_ := TStoreFrontFactory.getInstance(Self.getWeblisketSession().getStoreName());
-            stringBuffer := TStringMaker.Create();
-            stringBuffer.append(TURLGLOBALS.getWebappPath());
-            stringBuffer.append(storeFrontInterface_.getCurrentHostNamePath());
-            stringBuffer.append(Self.itemInterface.getCategory());
-            fullCategory := stringBuffer.toString();
-            categoryFile := TAbFile.createAbFile(fullCategory);
-            if not (categoryFile.isDirectory()) then begin
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEW) then begin
-                    Self.logUtil.putF('Category Does Not Exist: ' + fullCategory, TJava.Box(Self), Self.commonStrings.IS_VALID);
-                end;
-                Exit(False);
-            end;
-            inventoryEntity_ := TInventoryEntityFactory.getInstance().getInventoryEntityInstance();
-            if TJava.IsNull(inventoryEntity_.getItem(Self.itemInterface.getId())) then begin
-                Exit(False);
-            end;
-            anyType := TJava.Box(Self.getRequestHashMap().get(Self.basicItemData.IMAGE));
-            if THttpFileUploadUtil.getInstance().isValid(anyType) then begin
-                fileItem_ := TFileItem(TJava.ToObject(anyType));
-                size := fileItem_.getSize();
-                fileName := fileItem_.getName();
-                THttpFileUploadUtil.log(fileItem_);
-                if (Self.isValid(fileName, size)) = (False) then begin
-                    Exit(False);
-                end;
-            end;
-            Exit(True);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEW) then begin
-                Self.logUtil.put('Exception in validation', TJava.Box(Self), Self.commonStrings.IS_VALID, TJava.Box(e));
-            end;
-            Exit(False);
-            end;
-        end;
-end;
-    
-
-function TUpdateFileValidationView.toValidationInfoDoc: TDocument;
-begin
-        Exit(nil);
-end;
-    
-
-function TUpdateFileValidationView.toValidationInfoNode(document_: TDocument): TNode;
-begin
-        Exit(nil);
-end;
-    
-
-// throws Exception
-function TUpdateFileValidationView.validationInfo: string;
-var
-  stringBuffer: TStringMaker;
-  command: string;
-  storeFrontInterface_: IStoreFrontInterface;
-  fullCategory: string;
-  anyType: TObject;
-  fileItem_: TFileItem;
-  size: Int64;
-  fileName: string;
-  fileItemFieldName: string;
-begin
-        stringBuffer := TStringMaker.Create();
-        command := TJava.UnboxString(TJava.ToObject(Self.getRequestHashMap().get(GLOBALS2.ADMINCOMMAND)));
-        if ((command) = ('')) or ((CompareStr(command, TUpdateFileValidationView.UPDATEPRODUCT)) <> (0)) then begin
-            Exit(TCommonSeps.getInstance().SPACE);
-        end;
-        stringBuffer.append(TBasicItemValidation.Create(Self.itemInterface).validationInfo());
-        storeFrontInterface_ := TStoreFrontFactory.getInstance(Self.getWeblisketSession().getStoreName());
-        fullCategory := ((TJava.UnboxString(TJava.ToObject(TURLGLOBALS.getWebappPath()))) + (storeFrontInterface_.getCurrentHostNamePath())) + (Self.itemInterface.getCategory());
-        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEW) then begin
-            Self.logUtil.putF('Category: ' + fullCategory, TJava.Box(Self), 'validationInfo()');
-        end;
-        try
-            if TJava.IsNull(TInventoryEntityFactory.getInstance().getInventoryEntityInstance().getItem(Self.itemInterface.getId())) then begin
-                stringBuffer.append('Item does not exist.<br>');
-            end;
-        except
-            on e: TMoneyException do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEW) then begin
-                Self.logUtil.putF('Existing Item With MoneyException', TJava.Box(Self), 'validationInfo()');
-            end;
-            end;
-        end;
-        anyType := TJava.Box(Self.getRequestHashMap().get(Self.basicItemData.IMAGE));
-        if THttpFileUploadUtil.getInstance().isValid(anyType) then begin
-            fileItem_ := TFileItem(TJava.ToObject(anyType));
-            size := fileItem_.getSize();
-            fileName := fileItem_.getName();
-            fileItemFieldName := fileItem_.getFieldName();
-            Self.validationInfo(stringBuffer, fileName, fileItemFieldName, size);
-        end;
-        Exit(stringBuffer.toString());
-end;
-    
-
-// throws Exception
-function TUpdateFileValidationView.isValid(fileName: string; size: Int64): Boolean;
-var
-  fileData_: TFileData;
-  stringBuffer: TStringMaker;
-begin
-        fileData_ := TFileData.getInstance();
-        if (size) > (fileData_.MINIMAGEFILESIZE) then begin
-            if (size) < (fileData_.MAXIMAGEFILESIZE) then begin
-                if not (nil.isValidRequired(fileName, fileData_.MINLEN, fileData_.MAXLEN)) then begin
-                    Exit(False);
-                end;
-            end else begin
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEW) then begin
-                    stringBuffer := TStringMaker.Create();
-                    stringBuffer.append('File Size To Large: ');
-                    stringBuffer.appendlong(size);
-                    stringBuffer.append('>');
-                    stringBuffer.appendint(Integer(Trunc(fileData_.MAXIMAGEFILESIZE)));
-                    Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), Self.commonStrings.IS_VALID);
-                end;
-                Exit(False);
-            end;
-            Self.processImageFiles();
-        end;
-        Exit(True);
-end;
-    
-
-procedure TUpdateFileValidationView.validationInfo(stringBuffer: TStringMaker; fileName: string; fileItemFieldName: string; size: Int64);
-var
-  fileData_: TFileData;
-begin
-        fileData_ := TFileData.getInstance();
-        if (size) > (fileData_.MINIMAGEFILESIZE) then begin
-            if (CompareStr(fileItemFieldName, Self.basicItemData.IMAGE)) = (0) then begin
-                if (size) < (fileData_.MAXIMAGEFILESIZE) then begin
-                    if not (nil.isValidRequired(fileName, fileData_.MINLEN, fileData_.MAXLEN)) then begin
-                        stringBuffer.append('FileName must be >');
-                        stringBuffer.appendint(Integer(Trunc(fileData_.MINLEN)));
-                        stringBuffer.append('and <');
-                        stringBuffer.appendint(Integer(Trunc(fileData_.MAXLEN)));
-                        stringBuffer.append('<br />');
-                    end;
-                end else begin
-                    stringBuffer.append('Image File Is Not The Right Size. ');
-                    stringBuffer.appendint(Integer(Trunc(fileData_.MINIMAGEFILESIZE)));
-                    stringBuffer.append('< > ');
-                    stringBuffer.appendint(Integer(Trunc(fileData_.MAXIMAGEFILESIZE)));
-                    stringBuffer.append('<br />');
-                end;
-            end;
-        end;
-end;
-    
-
-// throws Exception
-function TUpdateFileValidationView.getTransformInfoInterface: ITransformInfoInterface;
-begin
-        Exit(inherited getTransformInfoInterface());
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TUpdateFileValidationView.UPDATEPRODUCT := TCommonStrings.getInstance().UPDATE;
-  {AB:END}
-
-end.
+(*jclass UpdateFileValidationView extends InventoryItemView implements ValidationComponentInterface*)
+TYPE
+  UpdateFileValidationView* = POINTER TO RECORD (InventoryItemView)
+    f_logUtil*: Object
+  END
+VAR
+  UpdateFileValidationView__sinit: BOOLEAN
+  UpdateFileValidationView__sv_UPDATEPRODUCT*: Object
+PROCEDURE UpdateFileValidationView__sget_UPDATEPRODUCT*(): Object; BEGIN UpdateFileValidationView__clinit(); RETURN UpdateFileValidationView__sv_UPDATEPRODUCT END UpdateFileValidationView__sget_UPDATEPRODUCT;
+PROCEDURE UpdateFileValidationView__sset_UPDATEPRODUCT*(v: Object): Object; BEGIN UpdateFileValidationView__clinit(); UpdateFileValidationView__sv_UPDATEPRODUCT := v; RETURN v END UpdateFileValidationView__sset_UPDATEPRODUCT;
+PROCEDURE UpdateFileValidationView__clinit*();
+BEGIN
+    IF UpdateFileValidationView__sinit THEN RETURN END
+    UpdateFileValidationView__sinit := TRUE
+    InventoryItemView__clinit()
+    UpdateFileValidationView__sv_UPDATEPRODUCT := jgetf_UPDATE__cCommonStrings(CommonStrings__s_getInstance_0__h())
+END UpdateFileValidationView__clinit;
+PROCEDURE UpdateFileValidationView__initFields*(this: UpdateFileValidationView);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+END UpdateFileValidationView__initFields;
+PROCEDURE UpdateFileValidationView__init_1__pO*(this: UpdateFileValidationView; l_transformInfoInterface: Object);
+BEGIN
+        InventoryItemView__init_1__hO(this, l_transformInfoInterface)
+        UpdateFileValidationView__initFields(this)
+END UpdateFileValidationView__init_1__pO;
+PROCEDURE UpdateFileValidationView__new_1__pO*(l_transformInfoInterface: Object): Object;
+  VAR this: UpdateFileValidationView
+BEGIN
+    UpdateFileValidationView__clinit()
+    NEW(this)
+    UpdateFileValidationView__init_1__pO(this, l_transformInfoInterface)
+    RETURN this
+END UpdateFileValidationView__new_1__pO;
+PROCEDURE (this: UpdateFileValidationView) m_isValid_0__p_rO*(): Object;
+  VAR
+    l_command: Object
+    l_storeFrontInterface: Object
+    l_stringBuffer: Object
+    l_fullCategory: Object
+    l_categoryFile: Object
+    l_inventoryEntity: Object
+    l_anyType: Object
+    l_fileItem: Object
+    l_size: INT64
+    l_fileName: Object
+    l_e: Object
+    jres_N79602: JAny
+    jexc_N79602: Object
+    jtbrk_N79602: BOOLEAN
+    jtcont_N79602: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N79602();
+  BEGIN
+            l_command := jcast_String(jm_get_1__hT__cHashMap(UpdateFileValidationView__u_getRequestHashMap_0__h(this), GLOBALS2__sget_ADMINCOMMAND()))
+            IF ((l_command = NIL) OR (jm_compareTo_1__hT__cString(l_command, UpdateFileValidationView__sget_UPDATEPRODUCT()) # 0)) THEN
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEW__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Invalid AdminCommand="), l_command), this, jgetf_IS_VALID__cCommonStrings(this.f_commonStrings))
+                END
+                jretv := FALSE; jret := TRUE; RETURN
+            END
+            IF (jm_isValid_0__h__cBasicItemValidation(BasicItemValidation__new_1__hU(this.f_itemInterface)) = FALSE) THEN
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEW__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("BasicItem is not valid"), this, jgetf_IS_VALID__cCommonStrings(this.f_commonStrings))
+                END
+                jretv := FALSE; jret := TRUE; RETURN
+            END
+            l_storeFrontInterface := StoreFrontFactory__s_getInstance_1__hT(jm_getStoreName_0__h__cWeblisketSession(UpdateFileValidationView__u_getWeblisketSession_0__h(this)))
+            l_stringBuffer := StringMaker__new_0__h()
+            jm_append_1__hT__cStringMaker(l_stringBuffer, URLGLOBALS__s_getWebappPath_0__h())
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getCurrentHostNamePath_0__h__cStoreFrontInterface(l_storeFrontInterface))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getCategory_0__h__cItemInterface(this.f_itemInterface))
+            l_fullCategory := jm_toString_0__h__cStringMaker(l_stringBuffer)
+            l_categoryFile := AbFile__s_createAbFile_1__hT(l_fullCategory)
+            IF (~jm_isDirectory_0__h__cAbFile(l_categoryFile)) THEN
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEW__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Category Does Not Exist: "), l_fullCategory), this, jgetf_IS_VALID__cCommonStrings(this.f_commonStrings))
+                END
+                jretv := FALSE; jret := TRUE; RETURN
+            END
+            l_inventoryEntity := jm_getInventoryEntityInstance_0__h__cInventoryEntityFactory(InventoryEntityFactory__s_getInstance_0__h())
+            IF (jm_getItem_1__hT__cInventoryEntity(l_inventoryEntity, jm_getId_0__h__cItemInterface(this.f_itemInterface)) = NIL) THEN
+                jretv := FALSE; jret := TRUE; RETURN
+            END
+            l_anyType := jm_get_1__hT__cHashMap(UpdateFileValidationView__u_getRequestHashMap_0__h(this), jgetf_IMAGE__cBasicItemData(UpdateFileValidationView__uget_basicItemData(this)))
+            IF jm_isValid_1__hO__cHttpFileUploadUtil(HttpFileUploadUtil__s_getInstance_0__h(), l_anyType) THEN
+                l_fileItem := jcast_FileItem(l_anyType)
+                l_size := jm_getSize_0__h__cFileItem(l_fileItem)
+                l_fileName := jm_getName_0__h__cFileItem(l_fileItem)
+                HttpFileUploadUtil__s_log_1__hO(l_fileItem)
+                IF (UpdateFileValidationView__u_isValid_2__hTJ(this, l_fileName, l_size) = FALSE) THEN
+                    jretv := FALSE; jret := TRUE; RETURN
+                END
+            END
+            jretv := TRUE; jret := TRUE; RETURN
+  END jtry_N79602;
+BEGIN
+        jtbrk_N79602 := FALSE; jtcont_N79602 := FALSE
+        PCALL(jres_N79602, jtry_N79602)
+        IF jres_N79602 # NIL THEN
+            jexc_N79602 := jr_excObj(jres_N79602)
+            IF jisa_Exception(jexc_N79602) THEN
+                l_e := jexc_N79602
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEW__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_str("Exception in validation"), this, jgetf_IS_VALID__cCommonStrings(this.f_commonStrings), l_e)
+            END
+            RETURN FALSE
+            ELSE
+                RAISE(jres_N79602)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_isValid_0__p_rO;
+PROCEDURE (this: UpdateFileValidationView) m_toValidationInfoDoc_0__p_rO*(): Object;
+BEGIN
+        RETURN NIL
+    RETURN NIL
+END m_toValidationInfoDoc_0__p_rO;
+PROCEDURE (this: UpdateFileValidationView) m_toValidationInfoNode_1__pO_rO*(l_document: Object): Object;
+BEGIN
+        RETURN NIL
+    RETURN NIL
+END m_toValidationInfoNode_1__pO_rO;
+PROCEDURE (this: UpdateFileValidationView) m_validationInfo_0__p_rT*(): Object;
+  VAR
+    l_stringBuffer: Object
+    l_command: Object
+    l_storeFrontInterface: Object
+    l_fullCategory: Object
+    l_e: Object
+    l_anyType: Object
+    l_fileItem: Object
+    l_size: INT64
+    l_fileName: Object
+    l_fileItemFieldName: Object
+    jres_N81973: JAny
+    jexc_N81973: Object
+    jtbrk_N81973: BOOLEAN
+    jtcont_N81973: BOOLEAN
+  PROCEDURE jtry_N81973();
+  BEGIN
+            IF (jm_getItem_1__hT__cInventoryEntity(jm_getInventoryEntityInstance_0__h__cInventoryEntityFactory(InventoryEntityFactory__s_getInstance_0__h()), jm_getId_0__h__cItemInterface(this.f_itemInterface)) = NIL) THEN
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Item does not exist.<br>"))
+            END
+  END jtry_N81973;
+BEGIN
+        l_stringBuffer := StringMaker__new_0__h()
+        l_command := jcast_String(jm_get_1__hT__cHashMap(UpdateFileValidationView__u_getRequestHashMap_0__h(this), GLOBALS2__sget_ADMINCOMMAND()))
+        IF ((l_command = NIL) OR (jm_compareTo_1__hT__cString(l_command, UpdateFileValidationView__sget_UPDATEPRODUCT()) # 0)) THEN
+            RETURN jgetf_SPACE__cCommonSeps(CommonSeps__s_getInstance_0__h())
+        END
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_validationInfo_0__h__cBasicItemValidation(BasicItemValidation__new_1__hU(this.f_itemInterface)))
+        l_storeFrontInterface := StoreFrontFactory__s_getInstance_1__hT(jm_getStoreName_0__h__cWeblisketSession(UpdateFileValidationView__u_getWeblisketSession_0__h(this)))
+        l_fullCategory := jr_concat(jr_concat(jr_strO(jcast_String(URLGLOBALS__s_getWebappPath_0__h())), jm_getCurrentHostNamePath_0__h__cStoreFrontInterface(l_storeFrontInterface)), jm_getCategory_0__h__cItemInterface(this.f_itemInterface))
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEW__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Category: "), l_fullCategory), this, jr_str("validationInfo()"))
+        END
+        jtbrk_N81973 := FALSE; jtcont_N81973 := FALSE
+        PCALL(jres_N81973, jtry_N81973)
+        IF jres_N81973 # NIL THEN
+            jexc_N81973 := jr_excObj(jres_N81973)
+            IF jisa_MoneyException(jexc_N81973) THEN
+                l_e := jexc_N81973
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEW__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Existing Item With MoneyException"), this, jr_str("validationInfo()"))
+            END
+            ELSE
+                RAISE(jres_N81973)
+            END
+        END
+        l_anyType := jm_get_1__hT__cHashMap(UpdateFileValidationView__u_getRequestHashMap_0__h(this), jgetf_IMAGE__cBasicItemData(UpdateFileValidationView__uget_basicItemData(this)))
+        IF jm_isValid_1__hO__cHttpFileUploadUtil(HttpFileUploadUtil__s_getInstance_0__h(), l_anyType) THEN
+            l_fileItem := jcast_FileItem(l_anyType)
+            l_size := jm_getSize_0__h__cFileItem(l_fileItem)
+            l_fileName := jm_getName_0__h__cFileItem(l_fileItem)
+            l_fileItemFieldName := jm_getFieldName_0__h__cFileItem(l_fileItem)
+            UpdateFileValidationView__u_validationInfo_4__hOTTJ(this, l_stringBuffer, l_fileName, l_fileItemFieldName, l_size)
+        END
+        RETURN jm_toString_0__h__cStringMaker(l_stringBuffer)
+    RETURN NIL
+END m_validationInfo_0__p_rT;
+PROCEDURE (this: UpdateFileValidationView) m_isValid_2__pTJ_rO*(l_fileName: Object; l_size: INT64): Object;
+  VAR
+    l_fileData: Object
+    l_stringBuffer: Object
+BEGIN
+        l_fileData := FileData__s_getInstance_0__h()
+        IF (l_size > jgetf_MINIMAGEFILESIZE__cFileData(l_fileData)) THEN
+            IF (l_size < jgetf_MAXIMAGEFILESIZE__cFileData(l_fileData)) THEN
+                IF (~jm_isValidRequired_3__hTII__cStringValidationUtil(StringValidationUtil__s_getInstance_0__h(), l_fileName, jgetf_MINLEN__cFileData(l_fileData), jgetf_MAXLEN__cFileData(l_fileData))) THEN
+                    RETURN FALSE
+                END
+            ELSE
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEW__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    l_stringBuffer := StringMaker__new_0__h()
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("File Size To Large: "))
+                    jm_appendlong_1__hJ__cStringMaker(l_stringBuffer, l_size)
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(">"))
+                    jm_appendint_1__hI__cStringMaker(l_stringBuffer, jgetf_MAXIMAGEFILESIZE__cFileData(l_fileData))
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jgetf_IS_VALID__cCommonStrings(this.f_commonStrings))
+                END
+                RETURN FALSE
+            END
+            UpdateFileValidationView__u_processImageFiles_0__h(this)
+        END
+        RETURN TRUE
+    RETURN NIL
+END m_isValid_2__pTJ_rO;
+PROCEDURE (this: UpdateFileValidationView) m_validationInfo_4__pOTTJ_rV*(l_stringBuffer: Object; l_fileName: Object; l_fileItemFieldName: Object; l_size: INT64);
+  VAR
+    l_fileData: Object
+BEGIN
+        l_fileData := FileData__s_getInstance_0__h()
+        IF (l_size > jgetf_MINIMAGEFILESIZE__cFileData(l_fileData)) THEN
+            IF (jm_compareTo_1__hT__cString(l_fileItemFieldName, jgetf_IMAGE__cBasicItemData(UpdateFileValidationView__uget_basicItemData(this))) = 0) THEN
+                IF (l_size < jgetf_MAXIMAGEFILESIZE__cFileData(l_fileData)) THEN
+                    IF (~jm_isValidRequired_3__hTII__cStringValidationUtil(StringValidationUtil__s_getInstance_0__h(), l_fileName, jgetf_MINLEN__cFileData(l_fileData), jgetf_MAXLEN__cFileData(l_fileData))) THEN
+                        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("FileName must be >"))
+                        jm_appendint_1__hI__cStringMaker(l_stringBuffer, jgetf_MINLEN__cFileData(l_fileData))
+                        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("and <"))
+                        jm_appendint_1__hI__cStringMaker(l_stringBuffer, jgetf_MAXLEN__cFileData(l_fileData))
+                        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("<br />"))
+                    END
+                ELSE
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Image File Is Not The Right Size. "))
+                    jm_appendint_1__hI__cStringMaker(l_stringBuffer, jgetf_MINIMAGEFILESIZE__cFileData(l_fileData))
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("< > "))
+                    jm_appendint_1__hI__cStringMaker(l_stringBuffer, jgetf_MAXIMAGEFILESIZE__cFileData(l_fileData))
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("<br />"))
+                END
+            END
+        END
+END m_validationInfo_4__pOTTJ_rV;
+PROCEDURE (this: UpdateFileValidationView) m_getTransformInfoInterface_0__p_rO*(): Object;
+BEGIN
+        RETURN UpdateFileValidationView__super_getTransformInfoInterface_0__h(this)
+    RETURN NIL
+END m_getTransformInfoInterface_0__p_rO;
 

@@ -1,399 +1,360 @@
-// Generated Code Do Not Modify
-// package org.allbinary.util
-unit BasicArrayList;
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.util*)
 
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, ArrayUtil;
-
-type
-  {AB:TYPES}
-  // This is a very fast and simple resizable list.
-  TBasicArrayList = class(TObject)
-  public
-    arrayUtil: TArrayUtil;
-    objectArray: TArray<TObject>;
-    currentIndex: Integer;
-    class var SIZE_: string;
-    procedure InitFields;
-        constructor Create(objectArray: TArray<TObject>);
-        procedure addAt(index: Integer; element: TObject); virtual;
-        function add(anyType: TObject): Boolean; virtual;
-        function removeAt(index: Integer): TObject; virtual;
-        function remove(anyType: TObject): Boolean; virtual;
-        function removeAll2(list: TBasicArrayList): Boolean; virtual;
-        function addAll2(list: TBasicArrayList): Boolean; virtual;
-        function addAllList(list: TBasicArrayList): Boolean; virtual;
-        function addAll(newObjectArray: TArray<TObject>): Boolean; virtual;
-        procedure ensureCapacity(minSize: Integer); virtual;
-        procedure trimToSize; virtual;
-        function indexOf(anyType: TObject): Integer; virtual;
-        function lastIndexOf(anyType: TObject): Integer; virtual;
-        function get(index: Integer): TObject; virtual;
-        function set_(index: Integer; element: TObject): TObject; virtual;
-        procedure clear; virtual;
-        function size: Integer; virtual;
-        function isEmpty: Boolean; virtual;
-        function contains(anyType: TObject): Boolean; virtual;
-        function toArray: TArray<TObject>; virtual;
-        function toArrayType(objectArray: TArray<TObject>): TArray<TObject>; virtual;
-        function clone: TObject; virtual;
-        function toString: string; virtual;
-  end;
-
-implementation
-uses
-  BasicArrayListS, JsType, StringMaker, CommonLabels, CommonSeps, JsMethod, JsConstructor, JsProperty;
-
-
-{AB:CODE}
-
-procedure TBasicArrayList.InitFields;
-begin
-  Self.arrayUtil := TArrayUtil.getInstance();
-  
-  Self.currentIndex := 0;
-end;
-    
-
-constructor TBasicArrayList.Create(objectArray: TArray<TObject>);
-begin
-    inherited Create;
-    InitFields;
-        Self.objectArray := objectArray;
-end;
-    
-
-procedure TBasicArrayList.addAt(index: Integer; element: TObject);
-var
-  stringBuffer: TStringMaker;
-begin
-        if ((index) > (Self.currentIndex)) or ((index) < (0)) then begin
-            stringBuffer := TStringMaker.Create();
-            stringBuffer.append(TCommonLabels.getInstance().INDEX_LABEL);
-            stringBuffer.appendint(index);
-            stringBuffer.append(TBasicArrayList.SIZE_);
-            stringBuffer.appendint(Self.currentIndex);
-            raise SysUtils.Exception.Create(stringBuffer.toString());
-        end;
-        Self.ensureCapacity((Self.currentIndex) + (1));
-        TJava.ArrayCopy<TObject>(Self.objectArray, index, Self.objectArray, (index) + (1), (Self.currentIndex) - (index));
-        Self.objectArray[index] := element;
-        Inc(Self.currentIndex);
-end;
-    
-
-function TBasicArrayList.add(anyType: TObject): Boolean;
-begin
-        Self.ensureCapacity((Self.currentIndex) + (1));
-        Self.objectArray[TJava.PostInc(Self.currentIndex)] := anyType;
-        Exit(True);
-end;
-    
-
-function TBasicArrayList.removeAt(index: Integer): TObject;
-var
-  stringBuffer: TStringMaker;
-  oldValue: TObject;
-  numMoved: Integer;
-begin
-        if (index) >= (Self.currentIndex) then begin
-            stringBuffer := TStringMaker.Create();
-            stringBuffer.append(TCommonLabels.getInstance().INDEX_LABEL);
-            stringBuffer.appendint(index);
-            stringBuffer.append(TBasicArrayList.SIZE_);
-            stringBuffer.appendint(Self.currentIndex);
-            raise SysUtils.Exception.Create(stringBuffer.toString());
-        end;
-        oldValue := TJava.Box(Self.objectArray[index]);
-        numMoved := ((Self.currentIndex) - (index)) - (1);
-        if (numMoved) > (0) then begin
-            TJava.ArrayCopy<TObject>(Self.objectArray, (index) + (1), Self.objectArray, index, numMoved);
-        end;
-        Self.objectArray[TJava.PreDec(Self.currentIndex)] := nil;
-        Exit(TJava.Box(oldValue));
-end;
-    
-
-function TBasicArrayList.remove(anyType: TObject): Boolean;
-var
-  numMoved: Integer;
-  index: Integer;
-begin
-        if (anyType) = (nil) then begin
-            for index := 0 to Self.currentIndex - 1 do begin
-                if (Self.objectArray[index]) = (nil) then begin
-                    numMoved := ((Self.currentIndex) - (index)) - (1);
-                    if (numMoved) > (0) then begin
-                        TJava.ArrayCopy<TObject>(Self.objectArray, (index) + (1), Self.objectArray, index, numMoved);
-                    end;
-                    Self.objectArray[TJava.PreDec(Self.currentIndex)] := nil;
-                    Exit(True);
-                end;
-            end;
-        end else begin
-            for index := 0 to Self.currentIndex - 1 do begin
-                if ((anyType) = (Self.objectArray[index])) or (anyType.equals(Self.objectArray[index])) then begin
-                    numMoved := ((Self.currentIndex) - (index)) - (1);
-                    if (numMoved) > (0) then begin
-                        TJava.ArrayCopy<TObject>(Self.objectArray, (index) + (1), Self.objectArray, index, numMoved);
-                    end;
-                    Self.objectArray[TJava.PreDec(Self.currentIndex)] := nil;
-                    Exit(True);
-                end;
-            end;
-        end;
-        Exit(False);
-end;
-    
-
-function TBasicArrayList.removeAll2(list: TBasicArrayList): Boolean;
-var
-  result_: Boolean;
-  size: Integer;
-  index: Integer;
-begin
-        result_ := True;
-        size := list.size();
-        for index := 0 to size - 1 do begin
-            if Self.remove(list.get(index)) then begin
-            end else begin
-                result_ := False;
-            end;
-        end;
-        Exit(result_);
-end;
-    
-
-function TBasicArrayList.addAll2(list: TBasicArrayList): Boolean;
-var
-  listSize: Integer;
-  index: Integer;
-begin
-        Self.ensureCapacity((Self.currentIndex) + (list.currentIndex));
-        listSize := list.currentIndex;
-        for index := 0 to listSize - 1 do begin
-            Self.objectArray[TJava.PostInc(Self.currentIndex)] := list.objectArray[index];
-        end;
-        Exit(True);
-end;
-    
-
-function TBasicArrayList.addAllList(list: TBasicArrayList): Boolean;
-var
-  newObjectArray: TArray<TObject>;
-begin
-        newObjectArray := list.toArray();
-        Exit(Self.addAll(newObjectArray));
-end;
-    
-
-function TBasicArrayList.addAll(newObjectArray: TArray<TObject>): Boolean;
-var
-  numSize: Integer;
-begin
-        numSize := System.Length(newObjectArray);
-        Self.ensureCapacity((Self.currentIndex) + (numSize));
-        TJava.ArrayCopy<TObject>(newObjectArray, 0, Self.objectArray, Self.currentIndex, numSize);
-        Self.currentIndex := (Self.currentIndex) + (numSize);
-        Exit((numSize) <> (0));
-end;
-    
-
-procedure TBasicArrayList.ensureCapacity(minSize: Integer);
-var
-  oldCapacity: Integer;
-  newCapacity: Integer;
-begin
-        oldCapacity := System.Length(Self.objectArray);
-        if (minSize) > (oldCapacity) then begin
-            newCapacity := ((TJava.SignedRightShift(((oldCapacity) * (3)), 1))) + (1);
-            if (newCapacity) < (minSize) then begin
-                newCapacity := minSize;
-            end;
-            Self.objectArray := Self.arrayUtil.copyOf(Self.objectArray, newCapacity);
-        end;
-end;
-    
-
-procedure TBasicArrayList.trimToSize;
-var
-  oldCapacity: Integer;
-begin
-        oldCapacity := System.Length(Self.objectArray);
-        if (Self.currentIndex) < (oldCapacity) then begin
-            Self.objectArray := Self.arrayUtil.copyOf(Self.objectArray, Self.currentIndex);
-        end;
-end;
-    
-
-function TBasicArrayList.indexOf(anyType: TObject): Integer;
-var
-  i: Integer;
-begin
-        if (anyType) = (nil) then begin
-            for i := 0 to Self.currentIndex - 1 do begin
-                if (Self.objectArray[i]) = (nil) then begin
-                    Exit(i);
-                end;
-            end;
-        end else begin
-            for i := 0 to Self.currentIndex - 1 do begin
-                if anyType.equals(Self.objectArray[i]) then begin
-                    Exit(i);
-                end;
-            end;
-        end;
-        Exit(-1);
-end;
-    
-
-function TBasicArrayList.lastIndexOf(anyType: TObject): Integer;
-var
-  i: Integer;
-begin
-        if (anyType) = (nil) then begin
-            for i := (Self.currentIndex) - (1) downto 0 do begin
-                if (Self.objectArray[i]) = (nil) then begin
-                    Exit(i);
-                end;
-            end;
-        end else begin
-            for i := (Self.currentIndex) - (1) downto 0 do begin
-                if anyType.equals(Self.objectArray[i]) then begin
-                    Exit(i);
-                end;
-            end;
-        end;
-        Exit(-1);
-end;
-    
-
-function TBasicArrayList.get(index: Integer): TObject;
-var
-  stringBuffer: TStringMaker;
-begin
-        if (index) >= (Self.currentIndex) then begin
-            stringBuffer := TStringMaker.Create();
-            stringBuffer.append(TCommonLabels.getInstance().INDEX_LABEL);
-            stringBuffer.appendint(index);
-            stringBuffer.append(TBasicArrayList.SIZE_);
-            stringBuffer.appendint(Self.currentIndex);
-            raise SysUtils.Exception.Create(stringBuffer.toString());
-        end;
-        Exit(TJava.Box(Self.objectArray[index]));
-end;
-    
-
-function TBasicArrayList.set_(index: Integer; element: TObject): TObject;
-var
-  stringBuffer: TStringMaker;
-  oldValue: TObject;
-begin
-        if (index) >= (Self.currentIndex) then begin
-            stringBuffer := TStringMaker.Create();
-            stringBuffer.append(TCommonLabels.getInstance().INDEX_LABEL);
-            stringBuffer.appendint(index);
-            stringBuffer.append(TBasicArrayList.SIZE_);
-            stringBuffer.appendint(Self.currentIndex);
-            raise SysUtils.Exception.Create(stringBuffer.toString());
-        end;
-        oldValue := TJava.Box(Self.objectArray[index]);
-        Self.objectArray[index] := element;
-        Exit(TJava.Box(oldValue));
-end;
-    
-
-procedure TBasicArrayList.clear;
-var
-  i: Integer;
-begin
-        for i := 0 to Self.currentIndex - 1 do begin
-            Self.objectArray[i] := nil;
-        end;
-        Self.currentIndex := 0;
-end;
-    
-
-function TBasicArrayList.size: Integer;
-begin
-        Exit(Self.currentIndex);
-end;
-    
-
-function TBasicArrayList.isEmpty: Boolean;
-begin
-        Exit((Self.currentIndex) = (0));
-end;
-    
-
-function TBasicArrayList.contains(anyType: TObject): Boolean;
-begin
-        Exit((Self.indexOf(anyType)) >= (0));
-end;
-    
-
-function TBasicArrayList.toArray: TArray<TObject>;
-begin
-        Exit(Self.arrayUtil.copyOf(Self.objectArray, Self.currentIndex));
-end;
-    
-
-function TBasicArrayList.toArrayType(objectArray: TArray<TObject>): TArray<TObject>;
-begin
-        if (System.Length(objectArray)) < (Self.currentIndex) then begin
-            Exit(Self.arrayUtil.copyOfType(Self.objectArray, Self.currentIndex, TObject));
-        end;
-        TJava.ArrayCopy<TObject>(Self.objectArray, 0, objectArray, 0, Self.currentIndex);
-        if (System.Length(objectArray)) > (Self.currentIndex) then begin
-            objectArray[Self.currentIndex] := nil;
-        end;
-        Exit(objectArray);
-end;
-    
-
-function TBasicArrayList.clone: TObject;
-var
-  size: Integer;
-  list: TBasicArrayList;
-  anyType: TObject;
-  index: Integer;
-begin
-        size := Self.size();
-        list := TBasicArrayListS.Create(size);
+(*jclass BasicArrayList extends Object*)
+TYPE
+  BasicArrayList* = POINTER TO RECORD (Object)
+    f_arrayUtil*: Object
+    f_objectArray*: JObjArray
+    f_currentIndex*: INT32
+  END
+VAR
+  BasicArrayList__sinit: BOOLEAN
+  BasicArrayList__sv_SIZE*: Object
+PROCEDURE BasicArrayList__sget_SIZE*(): Object; BEGIN BasicArrayList__clinit(); RETURN BasicArrayList__sv_SIZE END BasicArrayList__sget_SIZE;
+PROCEDURE BasicArrayList__sset_SIZE*(v: Object): Object; BEGIN BasicArrayList__clinit(); BasicArrayList__sv_SIZE := v; RETURN v END BasicArrayList__sset_SIZE;
+PROCEDURE BasicArrayList__clinit*();
+BEGIN
+    IF BasicArrayList__sinit THEN RETURN END
+    BasicArrayList__sinit := TRUE
+    Object__clinit()
+    BasicArrayList__sv_SIZE := jr_str(", Size: ")
+END BasicArrayList__clinit;
+PROCEDURE BasicArrayList__initFields*(this: BasicArrayList);
+BEGIN
+    this.f_arrayUtil := ArrayUtil__s_getInstance_0__h()
+    this.f_currentIndex := 0
+END BasicArrayList__initFields;
+PROCEDURE BasicArrayList__init_1__pAO*(this: BasicArrayList; l_objectArray: JObjArray);
+BEGIN
+    Object__init_0__h(this)
+    BasicArrayList__initFields(this)
+        this.f_objectArray := l_objectArray
+END BasicArrayList__init_1__pAO;
+PROCEDURE BasicArrayList__new_1__pAO*(l_objectArray: JObjArray): Object;
+  VAR this: BasicArrayList
+BEGIN
+    BasicArrayList__clinit()
+    NEW(this)
+    BasicArrayList__init_1__pAO(this, l_objectArray)
+    RETURN this
+END BasicArrayList__new_1__pAO;
+PROCEDURE (this: BasicArrayList) m_addAt_2__pIO_rV*(l_index: INT32; l_element: Object);
+  VAR
+    l_stringBuffer: Object
+BEGIN
+        IF ((l_index > this.f_currentIndex) OR (l_index < 0)) THEN
+            l_stringBuffer := StringMaker__new_0__h()
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_INDEX_LABEL__cCommonLabels(CommonLabels__s_getInstance_0__h()))
+            jm_appendint_1__hI__cStringMaker(l_stringBuffer, l_index)
+            jm_append_1__hT__cStringMaker(l_stringBuffer, BasicArrayList__sget_SIZE())
+            jm_appendint_1__hI__cStringMaker(l_stringBuffer, this.f_currentIndex)
+            jr_throw(IndexOutOfBoundsException__new_1__hT(jm_toString_0__h__cStringMaker(l_stringBuffer)))
+        END
+        BasicArrayList__u_ensureCapacity_1__hI(this, (this.f_currentIndex + 1))
+        System__s_arraycopy_5__hAOIAOII(this.f_objectArray, l_index, this.f_objectArray, (l_index + 1), (this.f_currentIndex - l_index))
+        this.f_objectArray.a[l_index] := l_element
+        this.f_currentIndex := this.f_currentIndex + 1
+END m_addAt_2__pIO_rV;
+PROCEDURE (this: BasicArrayList) m_add_1__pO_rZ*(l_anyType: Object): BOOLEAN;
+BEGIN
+        BasicArrayList__u_ensureCapacity_1__hI(this, (this.f_currentIndex + 1))
+        this.f_objectArray.a[jr_postincI(this.f_currentIndex)] := l_anyType
+        RETURN TRUE
+    RETURN FALSE
+END m_add_1__pO_rZ;
+PROCEDURE (this: BasicArrayList) m_removeAt_1__pI_rO*(l_index: INT32): Object;
+  VAR
+    l_stringBuffer: Object
+    l_oldValue: Object
+    l_numMoved: INT32
+BEGIN
+        IF (l_index >= this.f_currentIndex) THEN
+            l_stringBuffer := StringMaker__new_0__h()
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_INDEX_LABEL__cCommonLabels(CommonLabels__s_getInstance_0__h()))
+            jm_appendint_1__hI__cStringMaker(l_stringBuffer, l_index)
+            jm_append_1__hT__cStringMaker(l_stringBuffer, BasicArrayList__sget_SIZE())
+            jm_appendint_1__hI__cStringMaker(l_stringBuffer, this.f_currentIndex)
+            jr_throw(IndexOutOfBoundsException__new_1__hT(jm_toString_0__h__cStringMaker(l_stringBuffer)))
+        END
+        l_oldValue := this.f_objectArray.a[l_index]
+        l_numMoved := ((this.f_currentIndex - l_index) - 1)
+        IF (l_numMoved > 0) THEN
+            System__s_arraycopy_5__hAOIAOII(this.f_objectArray, (l_index + 1), this.f_objectArray, l_index, l_numMoved)
+        END
+        this.f_objectArray.a[jr_predecI(this.f_currentIndex)] := NIL
+        RETURN l_oldValue
+    RETURN NIL
+END m_removeAt_1__pI_rO;
+PROCEDURE (this: BasicArrayList) m_remove_1__pO_rZ*(l_anyType: Object): BOOLEAN;
+  VAR
+    l_numMoved: INT32
+    l_index: INT32
+BEGIN
+        IF (l_anyType = NIL) THEN
+            l_index := 0
+            WHILE (l_index < this.f_currentIndex) DO
+                IF (this.f_objectArray.a[l_index] = NIL) THEN
+                    l_numMoved := ((this.f_currentIndex - l_index) - 1)
+                    IF (l_numMoved > 0) THEN
+                        System__s_arraycopy_5__hAOIAOII(this.f_objectArray, (l_index + 1), this.f_objectArray, l_index, l_numMoved)
+                    END
+                    this.f_objectArray.a[jr_predecI(this.f_currentIndex)] := NIL
+                    RETURN TRUE
+                END
+                l_index := l_index + 1
+            END
+        ELSE
+            l_index := 0
+            WHILE (l_index < this.f_currentIndex) DO
+                IF ((l_anyType = this.f_objectArray.a[l_index]) OR jm_equals_1__hO__cObject(l_anyType, this.f_objectArray.a[l_index])) THEN
+                    l_numMoved := ((this.f_currentIndex - l_index) - 1)
+                    IF (l_numMoved > 0) THEN
+                        System__s_arraycopy_5__hAOIAOII(this.f_objectArray, (l_index + 1), this.f_objectArray, l_index, l_numMoved)
+                    END
+                    this.f_objectArray.a[jr_predecI(this.f_currentIndex)] := NIL
+                    RETURN TRUE
+                END
+                l_index := l_index + 1
+            END
+        END
+        RETURN FALSE
+    RETURN FALSE
+END m_remove_1__pO_rZ;
+PROCEDURE (this: BasicArrayList) m_removeAll2_1__pO_rZ*(l_list: Object): BOOLEAN;
+  VAR
+    l_result: BOOLEAN
+    l_size: INT32
+    l_index: INT32
+BEGIN
+        l_result := TRUE
+        l_size := jm_size_0__h__cBasicArrayList(l_list)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            IF BasicArrayList__u_remove_1__hO(this, jm_get_1__hI__cBasicArrayList(l_list, l_index)) THEN
+            ELSE
+                l_result := FALSE
+            END
+            l_index := l_index + 1
+        END
+        RETURN l_result
+    RETURN FALSE
+END m_removeAll2_1__pO_rZ;
+PROCEDURE (this: BasicArrayList) m_addAll2_1__pO_rZ*(l_list: Object): BOOLEAN;
+  VAR
+    l_listSize: INT32
+    l_index: INT32
+BEGIN
+        BasicArrayList__u_ensureCapacity_1__hU(this, (this.f_currentIndex + jgetf_currentIndex__cBasicArrayList(l_list)))
+        l_listSize := jgetf_currentIndex__cBasicArrayList(l_list)
+        l_index := 0
+        WHILE (l_index < l_listSize) DO
+            this.f_objectArray.a[jr_postincI(this.f_currentIndex)] := jr_elemObjArray(jgetf_objectArray__cBasicArrayList(l_list), l_index)
+            l_index := l_index + 1
+        END
+        RETURN TRUE
+    RETURN FALSE
+END m_addAll2_1__pO_rZ;
+PROCEDURE (this: BasicArrayList) m_addAllList_1__pO_rZ*(l_list: Object): BOOLEAN;
+  VAR
+    l_newObjectArray: JObjArray
+BEGIN
+        l_newObjectArray := jm_toArray_0__h__cBasicArrayList(l_list)
+        RETURN BasicArrayList__u_addAll_1__hAO(this, l_newObjectArray)
+    RETURN FALSE
+END m_addAllList_1__pO_rZ;
+PROCEDURE (this: BasicArrayList) m_addAll_1__pAO_rZ*(l_newObjectArray: JObjArray): BOOLEAN;
+  VAR
+    l_numSize: INT32
+BEGIN
+        l_numSize := jr_alen(l_newObjectArray)
+        BasicArrayList__u_ensureCapacity_1__hI(this, (this.f_currentIndex + l_numSize))
+        System__s_arraycopy_5__hAOIAOII(l_newObjectArray, 0, this.f_objectArray, this.f_currentIndex, l_numSize)
+        this.f_currentIndex := (this.f_currentIndex + l_numSize)
+        RETURN (l_numSize # 0)
+    RETURN FALSE
+END m_addAll_1__pAO_rZ;
+PROCEDURE (this: BasicArrayList) m_ensureCapacity_1__pI_rV*(l_minSize: INT32);
+  VAR
+    l_oldCapacity: INT32
+    l_newCapacity: INT32
+BEGIN
+        l_oldCapacity := jr_alen(this.f_objectArray)
+        IF (l_minSize > l_oldCapacity) THEN
+            l_newCapacity := ((jr_ishr(((l_oldCapacity * 3)), 1)) + 1)
+            IF (l_newCapacity < l_minSize) THEN
+                l_newCapacity := l_minSize
+            END
+            this.f_objectArray := jm_copyOf_2__hAOI__cArrayUtil(this.f_arrayUtil, this.f_objectArray, l_newCapacity)
+        END
+END m_ensureCapacity_1__pI_rV;
+PROCEDURE (this: BasicArrayList) m_trimToSize_0__p_rV*();
+  VAR
+    l_oldCapacity: INT32
+BEGIN
+        l_oldCapacity := jr_alen(this.f_objectArray)
+        IF (this.f_currentIndex < l_oldCapacity) THEN
+            this.f_objectArray := jm_copyOf_2__hAOI__cArrayUtil(this.f_arrayUtil, this.f_objectArray, this.f_currentIndex)
+        END
+END m_trimToSize_0__p_rV;
+PROCEDURE (this: BasicArrayList) m_indexOf_1__pO_rI*(l_anyType: Object): INT32;
+  VAR
+    l_i: INT32
+BEGIN
+        IF (l_anyType = NIL) THEN
+            l_i := 0
+            WHILE (l_i < this.f_currentIndex) DO
+                IF (this.f_objectArray.a[l_i] = NIL) THEN
+                    RETURN l_i
+                END
+                l_i := l_i + 1
+            END
+        ELSE
+            l_i := 0
+            WHILE (l_i < this.f_currentIndex) DO
+                IF jm_equals_1__hO__cObject(l_anyType, this.f_objectArray.a[l_i]) THEN
+                    RETURN l_i
+                END
+                l_i := l_i + 1
+            END
+        END
+        RETURN (-1)
+    RETURN 0
+END m_indexOf_1__pO_rI;
+PROCEDURE (this: BasicArrayList) m_lastIndexOf_1__pO_rI*(l_anyType: Object): INT32;
+  VAR
+    l_i: INT32
+BEGIN
+        IF (l_anyType = NIL) THEN
+            l_i := (this.f_currentIndex - 1)
+            WHILE (l_i >= 0) DO
+                IF (this.f_objectArray.a[l_i] = NIL) THEN
+                    RETURN l_i
+                END
+                l_i := l_i - 1
+            END
+        ELSE
+            l_i := (this.f_currentIndex - 1)
+            WHILE (l_i >= 0) DO
+                IF jm_equals_1__hO__cObject(l_anyType, this.f_objectArray.a[l_i]) THEN
+                    RETURN l_i
+                END
+                l_i := l_i - 1
+            END
+        END
+        RETURN (-1)
+    RETURN 0
+END m_lastIndexOf_1__pO_rI;
+PROCEDURE (this: BasicArrayList) m_get_1__pI_rO*(l_index: INT32): Object;
+  VAR
+    l_stringBuffer: Object
+BEGIN
+        IF (l_index >= this.f_currentIndex) THEN
+            l_stringBuffer := StringMaker__new_0__h()
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_INDEX_LABEL__cCommonLabels(CommonLabels__s_getInstance_0__h()))
+            jm_appendint_1__hI__cStringMaker(l_stringBuffer, l_index)
+            jm_append_1__hT__cStringMaker(l_stringBuffer, BasicArrayList__sget_SIZE())
+            jm_appendint_1__hI__cStringMaker(l_stringBuffer, this.f_currentIndex)
+            jr_throw(IndexOutOfBoundsException__new_1__hT(jm_toString_0__h__cStringMaker(l_stringBuffer)))
+        END
+        RETURN this.f_objectArray.a[l_index]
+    RETURN NIL
+END m_get_1__pI_rO;
+PROCEDURE (this: BasicArrayList) m_set_2__pIO_rO*(l_index: INT32; l_element: Object): Object;
+  VAR
+    l_stringBuffer: Object
+    l_oldValue: Object
+BEGIN
+        IF (l_index >= this.f_currentIndex) THEN
+            l_stringBuffer := StringMaker__new_0__h()
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_INDEX_LABEL__cCommonLabels(CommonLabels__s_getInstance_0__h()))
+            jm_appendint_1__hI__cStringMaker(l_stringBuffer, l_index)
+            jm_append_1__hT__cStringMaker(l_stringBuffer, BasicArrayList__sget_SIZE())
+            jm_appendint_1__hI__cStringMaker(l_stringBuffer, this.f_currentIndex)
+            jr_throw(IndexOutOfBoundsException__new_1__hT(jm_toString_0__h__cStringMaker(l_stringBuffer)))
+        END
+        l_oldValue := this.f_objectArray.a[l_index]
+        this.f_objectArray.a[l_index] := l_element
+        RETURN l_oldValue
+    RETURN NIL
+END m_set_2__pIO_rO;
+PROCEDURE (this: BasicArrayList) m_clear_0__p_rV*();
+  VAR
+    l_i: INT32
+BEGIN
+        l_i := 0
+        WHILE (l_i < this.f_currentIndex) DO
+            this.f_objectArray.a[l_i] := NIL
+            l_i := l_i + 1
+        END
+        this.f_currentIndex := 0
+END m_clear_0__p_rV;
+PROCEDURE (this: BasicArrayList) m_size_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_currentIndex
+    RETURN 0
+END m_size_0__p_rI;
+PROCEDURE (this: BasicArrayList) m_isEmpty_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN (this.f_currentIndex = 0)
+    RETURN FALSE
+END m_isEmpty_0__p_rZ;
+PROCEDURE (this: BasicArrayList) m_contains_1__pO_rZ*(l_anyType: Object): BOOLEAN;
+BEGIN
+        RETURN (BasicArrayList__u_indexOf_1__hO(this, l_anyType) >= 0)
+    RETURN FALSE
+END m_contains_1__pO_rZ;
+PROCEDURE (this: BasicArrayList) m_toArray_0__p_rAO*(): JObjArray;
+BEGIN
+        RETURN jm_copyOf_2__hAOI__cArrayUtil(this.f_arrayUtil, this.f_objectArray, this.f_currentIndex)
+    RETURN NIL
+END m_toArray_0__p_rAO;
+PROCEDURE (this: BasicArrayList) m_toArrayType_1__pAO_rAO*(l_objectArray: JObjArray): JObjArray;
+BEGIN
+        IF (jr_alen(l_objectArray) < this.f_currentIndex) THEN
+            RETURN jm_copyOfType_3__hAOIU__cArrayUtil(this.f_arrayUtil, this.f_objectArray, this.f_currentIndex, jr_classOf(l_objectArray))
+        END
+        System__s_arraycopy_5__hAOIAOII(this.f_objectArray, 0, l_objectArray, 0, this.f_currentIndex)
+        IF (jr_alen(l_objectArray) > this.f_currentIndex) THEN
+            l_objectArray.a[this.f_currentIndex] := NIL
+        END
+        RETURN l_objectArray
+    RETURN NIL
+END m_toArrayType_1__pAO_rAO;
+PROCEDURE (this: BasicArrayList) m_clone_0__p_rO*(): Object;
+  VAR
+    l_size: INT32
+    l_list: Object
+    l_anyType: Object
+    l_index: INT32
+BEGIN
+        l_size := BasicArrayList__u_size_0__h(this)
+        l_list := BasicArrayListS__new_1__hI(l_size)
         
-        for index := 0 to size - 1 do begin
-            anyType := TJava.Box(Self.objectArray[index]);
-            list.add(TJava.Box(anyType));
-        end;
-        Exit(TJava.Box(list));
-end;
-    
-
-function TBasicArrayList.toString: string;
-var
-  COMMA_SEP: string;
-  stringBuffer: TStringMaker;
-  index: Integer;
-begin
-        COMMA_SEP := TCommonSeps.getInstance().COMMA_SEP;
-        stringBuffer := TStringMaker.Create();
-        for index := 0 to Self.currentIndex - 1 do begin
-            stringBuffer.append(Self.objectArray[index].toString());
-            stringBuffer.append(COMMA_SEP);
-        end;
-        Exit(stringBuffer.toString());
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TBasicArrayList.SIZE_ := ', Size: ';
-  {AB:END}
-
-end.
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_anyType := this.f_objectArray.a[l_index]
+            jm_add_1__hO__cBasicArrayList(l_list, l_anyType)
+            l_index := l_index + 1
+        END
+        RETURN l_list
+    RETURN NIL
+END m_clone_0__p_rO;
+PROCEDURE (this: BasicArrayList) m_toString_0__p_rT*(): Object;
+  VAR
+    l_COMMA_SEP: Object
+    l_stringBuffer: Object
+    l_index: INT32
+BEGIN
+        l_COMMA_SEP := jgetf_COMMA_SEP__cCommonSeps(CommonSeps__s_getInstance_0__h())
+        l_stringBuffer := StringMaker__new_0__h()
+        l_index := 0
+        WHILE (l_index < this.f_currentIndex) DO
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h(this.f_objectArray.a[l_index]))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, l_COMMA_SEP)
+            l_index := l_index + 1
+        END
+        RETURN jm_toString_0__h__cStringMaker(l_stringBuffer)
+    RETURN NIL
+END m_toString_0__p_rT;
 

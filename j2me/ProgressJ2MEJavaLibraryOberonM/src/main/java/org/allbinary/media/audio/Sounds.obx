@@ -1,161 +1,127 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.media.audio*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.media.audio
-unit Sounds;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, CommonStrings, SoundStrings, SoundsFactoryInterface;
-
-type
-  {AB:TYPES}
-  TSounds = class(TObject)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    soundStrings: TSoundStrings;
-    soundsFactoryInterface: ISoundsFactoryInterface;
-    procedure InitFields;
-        constructor Create(soundsFactoryInterface_: ISoundsFactoryInterface);
-        procedure init; virtual;
-        procedure stopAll; virtual;
-        procedure closeAll; virtual;
-  end;
-
-implementation
-uses
-  Sound, Player, ProgressCanvas, ProgressCanvasFactory, SmallIntegerSingletonFactory, StringMaker, CommonLabels;
-
-
-{AB:CODE}
-
-procedure TSounds.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  Self.soundStrings := TSoundStrings.getInstance();
-  
-end;
-    
-
-constructor TSounds.Create(soundsFactoryInterface_: ISoundsFactoryInterface);
-begin
-    inherited Create;
-    InitFields;
-        Self.soundsFactoryInterface := soundsFactoryInterface_;
-end;
-    
-
-// throws Exception
-procedure TSounds.init;
-var
-  commonLabels_: TCommonLabels;
-  progressCanvas_: TProgressCanvas;
-  soundInterfaceArray: TArray<TSound>;
-  smallIntegerSingletonFactory_: TSmallIntegerSingletonFactory;
-  indexInteger: Integer;
-  indexString: string;
-  stringBuffer: TStringMaker;
-  soundInterface: TSound;
-  i: Integer;
-begin
-        Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), Self.commonStrings.INIT);
-        commonLabels_ := TCommonLabels.getInstance();
-        progressCanvas_ := TProgressCanvasFactory.getInstance();
-        Self.soundsFactoryInterface.init();
-        soundInterfaceArray := Self.soundsFactoryInterface.getSoundInterfaceArray();
-        smallIntegerSingletonFactory_ := TSmallIntegerSingletonFactory.getInstance();
+(*jclass Sounds extends Object*)
+TYPE
+  Sounds* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+    f_soundStrings*: Object
+    f_soundsFactoryInterface*: Object
+  END
+VAR
+  Sounds__sinit: BOOLEAN
+PROCEDURE Sounds__clinit*();
+BEGIN
+    IF Sounds__sinit THEN RETURN END
+    Sounds__sinit := TRUE
+    Object__clinit()
+END Sounds__clinit;
+PROCEDURE Sounds__initFields*(this: Sounds);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+    this.f_soundStrings := SoundStrings__s_getInstance_0__h()
+END Sounds__initFields;
+PROCEDURE Sounds__init_1__pO*(this: Sounds; l_soundsFactoryInterface: Object);
+BEGIN
+    Object__init_0__h(this)
+    Sounds__initFields(this)
+        this.f_soundsFactoryInterface := l_soundsFactoryInterface
+END Sounds__init_1__pO;
+PROCEDURE Sounds__new_1__pO*(l_soundsFactoryInterface: Object): Object;
+  VAR this: Sounds
+BEGIN
+    Sounds__clinit()
+    NEW(this)
+    Sounds__init_1__pO(this, l_soundsFactoryInterface)
+    RETURN this
+END Sounds__new_1__pO;
+PROCEDURE (this: Sounds) m_init_0__p_rV*();
+  VAR
+    l_commonLabels: Object
+    l_progressCanvas: Object
+    l_soundInterfaceArray: JObjArray
+    l_smallIntegerSingletonFactory: Object
+    l_indexInteger: Object
+    l_indexString: Object
+    l_stringBuffer: Object
+    l_soundInterface: Object
+    l_i: INT32
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jgetf_INIT__cCommonStrings(this.f_commonStrings))
+        l_commonLabels := CommonLabels__s_getInstance_0__h()
+        l_progressCanvas := ProgressCanvasFactory__s_getInstance_0__h()
+        jm_init_0__h__cSoundsFactoryInterface(this.f_soundsFactoryInterface)
+        l_soundInterfaceArray := jm_getSoundInterfaceArray_0__h__cSoundsFactoryInterface(this.f_soundsFactoryInterface)
+        l_smallIntegerSingletonFactory := SmallIntegerSingletonFactory__s_getInstance_0__h()
         
         
-        stringBuffer := TStringMaker.Create();
-        for i := 0 to System.Length(soundInterfaceArray) - 1 do begin
-            soundInterface := soundInterfaceArray[i];
-            if (soundInterface) <> (nil) then begin
-                indexInteger := smallIntegerSingletonFactory_.getAt(i);
-                indexString := indexInteger.toString();
-                stringBuffer.delete_(0, stringBuffer.length());
-                stringBuffer.append(commonLabels_.INDEX_LABEL);
-                stringBuffer.append(indexString);
-                stringBuffer.append(Self.soundStrings.SOUND);
-                stringBuffer.append(TJava.ToObject(soundInterface).ClassType.ClassName);
-                Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), Self.commonStrings.INIT);
-                soundInterface.init();
-                progressCanvas_.addNormalPortion(100, TStringMaker.Create().append(Self.soundStrings.INIT_SOUND).append(indexString).toString());
-            end;
-        end;
-        Self.soundsFactoryInterface.setInitialized(True);
-        Self.logUtil.putF(Self.commonStrings.END_, TJava.Box(Self), Self.commonStrings.INIT);
-end;
-    
-
-// throws Exception
-procedure TSounds.stopAll;
-var
-  soundInterfaceArray: TArray<TSound>;
-  progressCanvas_: TProgressCanvas;
-  player_: IPlayer;
-  index: Integer;
-begin
-        Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), Self.soundStrings.STOP_ALL);
-        soundInterfaceArray := Self.soundsFactoryInterface.getSoundInterfaceArray();
-        progressCanvas_ := TProgressCanvasFactory.getInstance();
+        l_stringBuffer := StringMaker__new_0__h()
+        l_i := 0
+        WHILE (l_i < jr_alen(l_soundInterfaceArray)) DO
+            l_soundInterface := l_soundInterfaceArray.a[l_i]
+            IF (l_soundInterface # NIL) THEN
+                l_indexInteger := jm_getAt_1__hI__cSmallIntegerSingletonFactory(l_smallIntegerSingletonFactory, l_i)
+                l_indexString := jm_toString_0__h__cInteger(l_indexInteger)
+                jm_delete_2__hII__cStringMaker(l_stringBuffer, 0, jm_length_0__h__cStringMaker(l_stringBuffer))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_INDEX_LABEL__cCommonLabels(l_commonLabels))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, l_indexString)
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_SOUND__cSoundStrings(this.f_soundStrings))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getName_0__h(jr_classOf(l_soundInterface)))
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jgetf_INIT__cCommonStrings(this.f_commonStrings))
+                jm_init_0__h__cSound(l_soundInterface)
+                jm_addNormalPortion_2__hIT__cProgressCanvas(l_progressCanvas, 100, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jgetf_INIT_SOUND__cSoundStrings(this.f_soundStrings)), l_indexString)))
+            END
+            l_i := l_i + 1
+        END
+        jm_setInitialized_1__hZ__cSoundsFactoryInterface(this.f_soundsFactoryInterface, TRUE)
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_END__cCommonStrings(this.f_commonStrings), this, jgetf_INIT__cCommonStrings(this.f_commonStrings))
+END m_init_0__p_rV;
+PROCEDURE (this: Sounds) m_stopAll_0__p_rV*();
+  VAR
+    l_soundInterfaceArray: JObjArray
+    l_progressCanvas: Object
+    l_player: Object
+    l_index: INT32
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jgetf_STOP_ALL__cSoundStrings(this.f_soundStrings))
+        l_soundInterfaceArray := jm_getSoundInterfaceArray_0__h__cSoundsFactoryInterface(this.f_soundsFactoryInterface)
+        l_progressCanvas := ProgressCanvasFactory__s_getInstance_0__h()
         
-        for index := 0 to System.Length(soundInterfaceArray) - 1 do begin
-            if (soundInterfaceArray[index]) <> (nil) then begin
-                player_ := soundInterfaceArray[index].getPlayerP();
-                if (player_) <> (nil) then begin
-                    player_.stop();
-                    progressCanvas_.addPortion(100, Self.soundStrings.STOPPING_SOUND, index);
-                end;
-            end;
-        end;
-end;
-    
-
-// throws Exception
-procedure TSounds.closeAll;
-var
-  soundInterfaceArray: TArray<TSound>;
-  progressCanvas_: TProgressCanvas;
-  player_: IPlayer;
-  index: Integer;
-begin
-        Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), Self.soundStrings.CLOSE_ALL);
-        soundInterfaceArray := Self.soundsFactoryInterface.getSoundInterfaceArray();
-        progressCanvas_ := TProgressCanvasFactory.getInstance();
+        l_index := 0
+        WHILE (l_index < jr_alen(l_soundInterfaceArray)) DO
+            IF (l_soundInterfaceArray.a[l_index] # NIL) THEN
+                l_player := jm_getPlayerP_0__h(l_soundInterfaceArray.a[l_index])
+                IF (l_player # NIL) THEN
+                    jm_stop_0__h__cPlayer(l_player)
+                    jm_addPortion_3__hITI__cProgressCanvas(l_progressCanvas, 100, jgetf_STOPPING_SOUND__cSoundStrings(this.f_soundStrings), l_index)
+                END
+            END
+            l_index := l_index + 1
+        END
+END m_stopAll_0__p_rV;
+PROCEDURE (this: Sounds) m_closeAll_0__p_rV*();
+  VAR
+    l_soundInterfaceArray: JObjArray
+    l_progressCanvas: Object
+    l_player: Object
+    l_index: INT32
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jgetf_CLOSE_ALL__cSoundStrings(this.f_soundStrings))
+        l_soundInterfaceArray := jm_getSoundInterfaceArray_0__h__cSoundsFactoryInterface(this.f_soundsFactoryInterface)
+        l_progressCanvas := ProgressCanvasFactory__s_getInstance_0__h()
         
-        for index := 0 to System.Length(soundInterfaceArray) - 1 do begin
-            if (soundInterfaceArray[index]) <> (nil) then begin
-                player_ := soundInterfaceArray[index].getPlayerP();
-                if (player_) <> (nil) then begin
-                    player_.close();
-                    progressCanvas_.addPortion(100, Self.soundStrings.CLOSING_SOUND, index);
-                end;
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+        l_index := 0
+        WHILE (l_index < jr_alen(l_soundInterfaceArray)) DO
+            IF (l_soundInterfaceArray.a[l_index] # NIL) THEN
+                l_player := jm_getPlayerP_0__h(l_soundInterfaceArray.a[l_index])
+                IF (l_player # NIL) THEN
+                    jm_close_0__h__cPlayer(l_player)
+                    jm_addPortion_3__hITI__cProgressCanvas(l_progressCanvas, 100, jgetf_CLOSING_SOUND__cSoundStrings(this.f_soundStrings), l_index)
+                END
+            END
+            l_index := l_index + 1
+        END
+END m_closeAll_0__p_rV;
 

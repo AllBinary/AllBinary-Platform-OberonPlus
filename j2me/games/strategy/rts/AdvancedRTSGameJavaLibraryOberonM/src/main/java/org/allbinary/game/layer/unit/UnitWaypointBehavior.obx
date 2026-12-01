@@ -1,458 +1,319 @@
-{
- 
-  AllBinary Open License Version 1 
-  Copyright (c) 2006 AllBinary 
-   
-  By agreeing to this license you and any business entity you represent are 
-  legally bound to the AllBinary Open License Version 1 legal agreement. 
-   
-  You may obtain the AllBinary Open License Version 1 legal agreement from 
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository. 
-   
-  Created By: Travis Berthelot 
-    
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.layer.unit
-unit UnitWaypointBehavior;
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.layer.unit*)
 
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, AdvancedRTSGameLayer, RTSLayerEvent, SensorAction, WaypointBehaviorBase, BuildingLayer, CollidableDestroyableDamageableLayer, WaypointEventListenerInterface, AllBinaryLayer, AllBinaryEventObject, GeographicMapCellHistory, GeographicMapCellPosition, CommonSeps, TimeDelayHelper, BasicArrayList, UnitWaypointStrings, UnitLayer;
-
-type
-  {AB:TYPES}
-  TUnitWaypointBehavior = class(TWaypointBehaviorBase, IWaypointEventListenerInterface)
-  public
-    commonSeps: TCommonSeps;
-    unitWaypointStrings: TUnitWaypointStrings;
-    longWeaponRange: Integer;
-    sensorAction: TSensorAction;
-    completeTimeDelayHelper: TTimeDelayHelper;
-    currentGeographicMapCellHistoryP: TGeographicMapCellHistory;
-    lastPathGeographicMapCellPosition: TGeographicMapCellPosition;
-    currentPathGeographicMapCellPosition: TGeographicMapCellPosition;
-    FAKE_WAYPOINT_LAYER: TCollidableDestroyableDamageableLayer;
-    targetList: TBasicArrayList;
-    possibleTargetList: TBasicArrayList;
-    associatedAdvancedRTSGameLayer: TUnitLayer;
-    moving: Boolean;
-    movingFromStopped: Boolean;
-    waypointPathsListP: TBasicArrayList;
-    currentTargetDistance: Integer;
-    currentTargetLayerInterfaceP: TCollidableDestroyableDamageableLayer;
-    trackingWaypoint: Boolean;
-    repeatedToLong: TTimeDelayHelper;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(associatedAdvancedRTSGameLayer: TUnitLayer; fakeWaypoint: TCollidableDestroyableDamageableLayer);
-        procedure initRange(weaponRange: Integer); virtual;
-        procedure onEvent(eventObject: TAllBinaryEventObject); virtual;
-        procedure onWaypointEvent(event: TRTSLayerEvent); virtual;
-        procedure addWaypointFromUser(advancedRTSGameLayer_: TAdvancedRTSGameLayer); virtual;
-        procedure addWaypointFromBuilding(advancedRTSGameLayer_: TAdvancedRTSGameLayer);
-        function isWaypointListEmptyOrOnlyTargets: Boolean; virtual;
-        function insertWaypoint(index: Integer; rtsLayer: TCollidableDestroyableDamageableLayer): Boolean; virtual;
-        procedure move; virtual;
-        procedure setRandomGeographicMapCellHistory(pathsList: TBasicArrayList); virtual;
-        procedure setGeographicMapCellHistoryPath(geographicMapCellPositionBasicArrayList: TBasicArrayList); virtual;
-        function canInsertWaypoint(index: Integer; rtsLayer: TCollidableDestroyableDamageableLayer): Boolean; virtual;
-        procedure addBuildingChase(allbinaryLayer_: TAllBinaryLayer; cellPosition: TGeographicMapCellPosition); virtual;
-        procedure moveAwayFromBuilding(buildingLayer_: TBuildingLayer); virtual;
-        function needToMove: Boolean; virtual;
-        function getMovementLogicAsString: string; virtual;
-        function isMovingFromStopped: Boolean; virtual;
-        procedure setMovingFromStopped(movingFromStopped: Boolean); virtual;
-        procedure setWaypointPathsList(waypointPathsList: TBasicArrayList); virtual;
-        function getWaypointPathsList: TBasicArrayList; virtual;
-        function isMoving: Boolean; virtual;
-        procedure setMoving(moving: Boolean); virtual;
-        function isTrackingWaypoint: Boolean; virtual;
-        function getPossibleTargetList: TBasicArrayList; virtual;
-        procedure setLastPathGeographicMapCellPosition(lastPathGeographicMapCellPosition: TGeographicMapCellPosition); virtual;
-        function getLastPathGeographicMapCellPosition: TGeographicMapCellPosition; virtual;
-        procedure setCurrentPathGeographicMapCellPosition(currentPathGeographicMapCellPosition: TGeographicMapCellPosition); virtual;
-        function getCurrentPathGeographicMapCellPosition: TGeographicMapCellPosition; virtual;
-        procedure setSensorAction(sensorAction_: TSensorAction); virtual;
-        function getSensorAction: TSensorAction; virtual;
-        procedure setCurrentTargetLayerInterface(currentTargetLayerInterface: TCollidableDestroyableDamageableLayer); virtual;
-        function getCurrentTargetLayerInterface: TCollidableDestroyableDamageableLayer; virtual;
-        procedure setCurrentTargetDistance(currentTargetDistance: Integer); virtual;
-        function getCurrentTargetDistance: Integer; virtual;
-        function getCompleteTimeDelayHelper: TTimeDelayHelper; virtual;
-        function getCurrentGeographicMapCellHistory: TGeographicMapCellHistory; virtual;
-        procedure setTrackingWaypoint(trackingWaypoint: Boolean); virtual;
-  end;
-
-implementation
-uses
-  PrimaryWaypointHelper, SensorActionFactory, BasicColorFactory, ForcedLogUtil, StringMaker, StringUtil, EventStrings, SimpleGeographicMapCellPositionFactory, BasicArrayListD, BasicArrayListUtil;
-
-
-{AB:CODE}
-
-procedure TUnitWaypointBehavior.InitFields;
-begin
-  Self.commonSeps := TCommonSeps.getInstance();
-  Self.unitWaypointStrings := TUnitWaypointStrings.getInstance();
-  Self.longWeaponRange := 0;
-  Self.sensorAction := TSensorActionFactory.getInstance().ATTACK;
-  
-  
-  Self.lastPathGeographicMapCellPosition := TSimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION;
-  Self.currentPathGeographicMapCellPosition := TSimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION;
-  
-  
-  
-  
-  Self.moving := False;
-  Self.movingFromStopped := False;
-  Self.waypointPathsListP := TBasicArrayListUtil.getInstance().getImmutableInstance();
-  Self.currentTargetDistance := High(Integer);
-  Self.currentTargetLayerInterfaceP := TCollidableDestroyableDamageableLayer.getNullInstance();
-  
-  Self.repeatedToLong := TTimeDelayHelper.Create(22000);
-end;
-
-function TUnitWaypointBehavior.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TUnitWaypointBehavior.Create(associatedAdvancedRTSGameLayer: TUnitLayer; fakeWaypoint: TCollidableDestroyableDamageableLayer);
-begin
-    inherited Create;
-    InitFields;
-        Self.associatedAdvancedRTSGameLayer := associatedAdvancedRTSGameLayer;
-        Self.completeTimeDelayHelper := TTimeDelayHelper.Create(30000);
-        Self.targetList := TBasicArrayListD.Create();
-        Self.possibleTargetList := TBasicArrayListD.Create();
-        Self.setWaypointPathsList(TBasicArrayListUtil.getInstance().getImmutableInstance());
-        Self.currentGeographicMapCellHistoryP := TGeographicMapCellHistory.Create();
-        Self.FAKE_WAYPOINT_LAYER := fakeWaypoint;
-end;
-    
-
-procedure TUnitWaypointBehavior.initRange(weaponRange: Integer);
-begin
-        Self.longWeaponRange := (weaponRange) div (2);
-end;
-    
-
-procedure TUnitWaypointBehavior.onEvent(eventObject: TAllBinaryEventObject);
-begin
-        TForcedLogUtil.log(TEventStrings.getInstance().PERFORMANCE_MESSAGE, TJava.Box(Self));
-end;
-    
-
-// throws Exception
-procedure TUnitWaypointBehavior.onWaypointEvent(event: TRTSLayerEvent);
-var
-  advancedRTSGameLayer_: TAdvancedRTSGameLayer;
-begin
-        advancedRTSGameLayer_ := TAdvancedRTSGameLayer(TJava.ToObject(event.getRtsLayer()));
-        Self.associatedAdvancedRTSGameLayer.waypointLogHelperP.onWaypointEvent(Self.associatedAdvancedRTSGameLayer, advancedRTSGameLayer_);
-        if Self.associatedAdvancedRTSGameLayer.isSelected() then begin
-            Self.addWaypointFromUser(advancedRTSGameLayer_);
-        end else if advancedRTSGameLayer_.shouldAddWaypointFromBuilding() then begin
-            Self.addWaypointFromBuilding(advancedRTSGameLayer_);
-        end;
-end;
-    
-
-// throws Exception
-procedure TUnitWaypointBehavior.addWaypointFromUser(advancedRTSGameLayer_: TAdvancedRTSGameLayer);
-begin
-end;
-    
-
-// throws Exception
-procedure TUnitWaypointBehavior.addWaypointFromBuilding(advancedRTSGameLayer_: TAdvancedRTSGameLayer);
-begin
-        if ((advancedRTSGameLayer_) = (TPrimaryWaypointHelper.getInstance().getWaypointLayer())) or ((advancedRTSGameLayer_.getParentLayer()) = (Self.associatedAdvancedRTSGameLayer.getParentLayer())) then begin
-            if not (Self.targetList.contains(TJava.Box(advancedRTSGameLayer_))) then begin
-                Self.associatedAdvancedRTSGameLayer.waypointLogHelperP.addWaypointFromBuilding(Self.associatedAdvancedRTSGameLayer, advancedRTSGameLayer_);
-                if advancedRTSGameLayer_.isDestroyed() then begin
-                    raise SysUtils.Exception.Create('Trying to add a dead: ' + TJava.ToString(advancedRTSGameLayer_));
-                end;
-                Self.targetList.add(TJava.Box(advancedRTSGameLayer_));
-                Self.associatedAdvancedRTSGameLayer.waypointLogHelperP.addWaypointFromBuildingList(Self.associatedAdvancedRTSGameLayer, advancedRTSGameLayer_, Self.targetList);
-            end;
-        end;
-end;
-    
-
-function TUnitWaypointBehavior.isWaypointListEmptyOrOnlyTargets: Boolean;
-begin
-        Exit(False);
-end;
-    
-
-// throws Exception
-function TUnitWaypointBehavior.insertWaypoint(index: Integer; rtsLayer: TCollidableDestroyableDamageableLayer): Boolean;
-begin
-        if Self.canInsertWaypoint(index, rtsLayer) then begin
-            Self.associatedAdvancedRTSGameLayer.waypointLogHelperP.insertWaypoint(Self.associatedAdvancedRTSGameLayer, index, rtsLayer, Self.getName());
-            if rtsLayer.isDestroyed() then begin
-                raise SysUtils.Exception.Create('Trying to add a dead: ' + TJava.ToString(rtsLayer));
-            end;
-            Self.targetList.addAt(index, TJava.Box(rtsLayer));
-            Self.associatedAdvancedRTSGameLayer.waypointLogHelperP.insertWaypointList(Self.associatedAdvancedRTSGameLayer, index, rtsLayer, Self.getName(), Self.targetList);
-            Exit(True);
-        end;
-        Exit(False);
-end;
-    
-
-procedure TUnitWaypointBehavior.move;
-begin
-        if Self.isMoving() then begin
-            Self.setMovingFromStopped(False);
-        end else begin
-            Self.setMovingFromStopped(True);
-        end;
-        Self.setMoving(False);
-end;
-    
-
-// throws Exception
-procedure TUnitWaypointBehavior.setRandomGeographicMapCellHistory(pathsList: TBasicArrayList);
-var
-  size: Integer;
-  geographicMapCellPositionBasicArrayList: TBasicArrayList;
-begin
-        size := pathsList.size();
-        Self.associatedAdvancedRTSGameLayer.waypointLogHelperP.setRandomGeographicMapCellHistoryList(Self.associatedAdvancedRTSGameLayer, pathsList);
-        if (size) > (0) then begin
-            geographicMapCellPositionBasicArrayList := TBasicArrayList(TJava.ToObject(TBasicArrayListUtil.getInstance().getRandom(pathsList)));
-            Self.setGeographicMapCellHistoryPath(geographicMapCellPositionBasicArrayList);
-        end;
-end;
-    
-
-// throws Exception
-procedure TUnitWaypointBehavior.setGeographicMapCellHistoryPath(geographicMapCellPositionBasicArrayList: TBasicArrayList);
-begin
-        Self.lastPathGeographicMapCellPosition := TSimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION;
-        if Self.associatedAdvancedRTSGameLayer.showMoreCaptionStates then begin
-            Self.associatedAdvancedRTSGameLayer.getCaptionAnimationHelper().update(Self.unitWaypointStrings.PATHING, TBasicColorFactory.getInstance().GREEN);
-        end;
-        Self.currentGeographicMapCellHistoryP.init();
-        Self.associatedAdvancedRTSGameLayer.init(Self.currentGeographicMapCellHistoryP, geographicMapCellPositionBasicArrayList);
-        Self.setTrackingWaypoint(True);
-        Self.getCompleteTimeDelayHelper().setStartTimeTNT();
-end;
-    
-
-function TUnitWaypointBehavior.canInsertWaypoint(index: Integer; rtsLayer: TCollidableDestroyableDamageableLayer): Boolean;
-begin
-        if (Self.targetList.size()) > (4) then begin
-        end else if Self.targetList.contains(TJava.Box(rtsLayer)) then begin
-        end else begin
-            Exit(True);
-        end;
-        Exit(False);
-end;
-    
-
-// throws Exception
-procedure TUnitWaypointBehavior.addBuildingChase(allbinaryLayer_: TAllBinaryLayer; cellPosition: TGeographicMapCellPosition);
-begin
-end;
-    
-
-// throws Exception
-procedure TUnitWaypointBehavior.moveAwayFromBuilding(buildingLayer_: TBuildingLayer);
-var
-  geographicMapCellPosition_: TGeographicMapCellPosition;
-  list: TBasicArrayList;
-  pathsList: TBasicArrayList;
-begin
-        geographicMapCellPosition_ := Self.associatedAdvancedRTSGameLayer.getCurrentGeographicMapCellPosition();
-        list := buildingLayer_.geographicMapCellPositionAreaBase.getOccupyingGeographicMapCellPositionList();
-        if list.contains(TJava.Box(geographicMapCellPosition_)) then begin
-            if Self.insertWaypoint(0, Self.FAKE_WAYPOINT_LAYER) then begin
-                Self.associatedAdvancedRTSGameLayer.waypointLogHelperP.moveAwayFromBuilding(Self.associatedAdvancedRTSGameLayer);
-                Self.setCurrentTargetLayerInterface(TCollidableDestroyableDamageableLayer(TJava.ToObject(Self.FAKE_WAYPOINT_LAYER)));
-                pathsList := buildingLayer_.getMoveOutOfBuildAreaPath(geographicMapCellPosition_);
-                Self.associatedAdvancedRTSGameLayer.setClosestGeographicMapCellHistory(pathsList);
-            end;
-        end;
-end;
-    
-
-function TUnitWaypointBehavior.needToMove: Boolean;
-var
-  message: string;
-begin
-        Self.associatedAdvancedRTSGameLayer.waypointLogHelperP.needToMove(Self.associatedAdvancedRTSGameLayer, Self);
-        if ((Self.isTrackingWaypoint()) or ((Self.sensorAction) = (TSensorActionFactory.getInstance().EVADE))) or ((((Self.currentTargetLayerInterfaceP) <> (TCollidableDestroyableDamageableLayer.getNullInstance())) and ((Self.getCurrentTargetDistance()) >= ((Self.longWeaponRange) + (Self.currentTargetLayerInterfaceP.getHalfHeight()))))) then begin
-            Self.repeatedToLong.setStartTimeTNT();
-            Exit(True);
-        end;
-        if Self.repeatedToLong.isTimeTNT() then begin
-            message := 'Repeating too long: ' + TJava.ToString(Self.getMovementLogicAsString());
-            TForcedLogUtil.log(message, TJava.Box(Self.associatedAdvancedRTSGameLayer));
-        end;
-        Exit(False);
-end;
-    
-
-function TUnitWaypointBehavior.getMovementLogicAsString: string;
-var
-  stringBuffer: TStringMaker;
-begin
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append('isTrackingWaypoint: ');
-        stringBuffer.appendboolean(Self.isTrackingWaypoint());
-        stringBuffer.append(' sensorAction: ');
-        stringBuffer.append(Self.sensorAction.name);
-        stringBuffer.append(' getCurrentTargetLayerInterface: ');
-        stringBuffer.append(TStringUtil.getInstance().toString(Self.currentTargetLayerInterfaceP));
-        if (Self.currentTargetLayerInterfaceP) <> (TCollidableDestroyableDamageableLayer.getNullInstance()) then begin
-            stringBuffer.append(' Target Range: ');
-            stringBuffer.appendint(Self.getCurrentTargetDistance());
-            stringBuffer.append(' >= ');
-            stringBuffer.appendint(Integer(Trunc((Self.longWeaponRange) + (Self.currentTargetLayerInterfaceP.getHalfHeight()))));
-        end;
-        Exit(stringBuffer.toString());
-end;
-    
-
-function TUnitWaypointBehavior.isMovingFromStopped: Boolean;
-begin
-        Exit(Self.movingFromStopped);
-end;
-    
-
-procedure TUnitWaypointBehavior.setMovingFromStopped(movingFromStopped: Boolean);
-begin
-        Self.movingFromStopped := movingFromStopped;
-end;
-    
-
-procedure TUnitWaypointBehavior.setWaypointPathsList(waypointPathsList: TBasicArrayList);
-begin
-        Self.waypointPathsListP := waypointPathsList;
-end;
-    
-
-function TUnitWaypointBehavior.getWaypointPathsList: TBasicArrayList;
-begin
-        Exit(Self.waypointPathsListP);
-end;
-    
-
-function TUnitWaypointBehavior.isMoving: Boolean;
-begin
-        Exit(Self.moving);
-end;
-    
-
-procedure TUnitWaypointBehavior.setMoving(moving: Boolean);
-begin
-        Self.moving := moving;
-end;
-    
-
-function TUnitWaypointBehavior.isTrackingWaypoint: Boolean;
-begin
-        Exit(Self.trackingWaypoint);
-end;
-    
-
-function TUnitWaypointBehavior.getPossibleTargetList: TBasicArrayList;
-begin
-        Exit(Self.possibleTargetList);
-end;
-    
-
-procedure TUnitWaypointBehavior.setLastPathGeographicMapCellPosition(lastPathGeographicMapCellPosition: TGeographicMapCellPosition);
-begin
-        Self.lastPathGeographicMapCellPosition := lastPathGeographicMapCellPosition;
-end;
-    
-
-function TUnitWaypointBehavior.getLastPathGeographicMapCellPosition: TGeographicMapCellPosition;
-begin
-        Exit(Self.lastPathGeographicMapCellPosition);
-end;
-    
-
-procedure TUnitWaypointBehavior.setCurrentPathGeographicMapCellPosition(currentPathGeographicMapCellPosition: TGeographicMapCellPosition);
-begin
-        Self.currentPathGeographicMapCellPosition := currentPathGeographicMapCellPosition;
-end;
-    
-
-function TUnitWaypointBehavior.getCurrentPathGeographicMapCellPosition: TGeographicMapCellPosition;
-begin
-        Exit(Self.currentPathGeographicMapCellPosition);
-end;
-    
-
-procedure TUnitWaypointBehavior.setSensorAction(sensorAction_: TSensorAction);
-begin
-        Self.sensorAction := sensorAction_;
-end;
-    
-
-function TUnitWaypointBehavior.getSensorAction: TSensorAction;
-begin
-        Exit(Self.sensorAction);
-end;
-    
-
-procedure TUnitWaypointBehavior.setCurrentTargetLayerInterface(currentTargetLayerInterface: TCollidableDestroyableDamageableLayer);
-begin
-        Self.currentTargetLayerInterfaceP := currentTargetLayerInterface;
-end;
-    
-
-function TUnitWaypointBehavior.getCurrentTargetLayerInterface: TCollidableDestroyableDamageableLayer;
-begin
-        Exit(Self.currentTargetLayerInterfaceP);
-end;
-    
-
-procedure TUnitWaypointBehavior.setCurrentTargetDistance(currentTargetDistance: Integer);
-begin
-        Self.currentTargetDistance := currentTargetDistance;
-end;
-    
-
-function TUnitWaypointBehavior.getCurrentTargetDistance: Integer;
-begin
-        Exit(Self.currentTargetDistance);
-end;
-    
-
-function TUnitWaypointBehavior.getCompleteTimeDelayHelper: TTimeDelayHelper;
-begin
-        Exit(Self.completeTimeDelayHelper);
-end;
-    
-
-function TUnitWaypointBehavior.getCurrentGeographicMapCellHistory: TGeographicMapCellHistory;
-begin
-        Exit(Self.currentGeographicMapCellHistoryP);
-end;
-    
-
-procedure TUnitWaypointBehavior.setTrackingWaypoint(trackingWaypoint: Boolean);
-begin
-        Self.trackingWaypoint := trackingWaypoint;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass UnitWaypointBehavior extends WaypointBehaviorBase implements WaypointEventListenerInterface*)
+TYPE
+  UnitWaypointBehavior* = POINTER TO RECORD (WaypointBehaviorBase)
+    f_commonSeps*: Object
+    f_unitWaypointStrings*: Object
+    f_longWeaponRange*: INT32
+    f_sensorAction*: Object
+    f_completeTimeDelayHelper*: Object
+    f_currentGeographicMapCellHistoryP*: Object
+    f_lastPathGeographicMapCellPosition*: Object
+    f_currentPathGeographicMapCellPosition*: Object
+    f_FAKE_WAYPOINT_LAYER*: Object
+    f_targetList*: Object
+    f_possibleTargetList*: Object
+    f_associatedAdvancedRTSGameLayer*: Object
+    f_moving*: BOOLEAN
+    f_movingFromStopped*: BOOLEAN
+    f_waypointPathsListP*: Object
+    f_currentTargetDistance*: INT32
+    f_currentTargetLayerInterfaceP*: Object
+    f_trackingWaypoint*: BOOLEAN
+    f_repeatedToLong*: Object
+  END
+VAR
+  UnitWaypointBehavior__sinit: BOOLEAN
+PROCEDURE UnitWaypointBehavior__clinit*();
+BEGIN
+    IF UnitWaypointBehavior__sinit THEN RETURN END
+    UnitWaypointBehavior__sinit := TRUE
+    WaypointBehaviorBase__clinit()
+END UnitWaypointBehavior__clinit;
+PROCEDURE UnitWaypointBehavior__initFields*(this: UnitWaypointBehavior);
+BEGIN
+    this.f_commonSeps := CommonSeps__s_getInstance_0__h()
+    this.f_unitWaypointStrings := UnitWaypointStrings__s_getInstance_0__h()
+    this.f_longWeaponRange := 0
+    this.f_sensorAction := jgetf_ATTACK__cSensorActionFactory(SensorActionFactory__s_getInstance_0__h())
+    this.f_lastPathGeographicMapCellPosition := SimpleGeographicMapCellPositionFactory__sget_NULL_GEOGRAPHIC_MAP_CELL_POSITION()
+    this.f_currentPathGeographicMapCellPosition := SimpleGeographicMapCellPositionFactory__sget_NULL_GEOGRAPHIC_MAP_CELL_POSITION()
+    this.f_moving := FALSE
+    this.f_movingFromStopped := FALSE
+    this.f_waypointPathsListP := jm_getImmutableInstance_0__h__cBasicArrayListUtil(BasicArrayListUtil__s_getInstance_0__h())
+    this.f_currentTargetDistance := Integer__sget_MAX_VALUE()
+    this.f_currentTargetLayerInterfaceP := CollidableDestroyableDamageableLayer__s_getNullInstance_0__h()
+    this.f_repeatedToLong := TimeDelayHelper__new_1__hI(22000)
+END UnitWaypointBehavior__initFields;
+PROCEDURE UnitWaypointBehavior__init_2__pOO*(this: UnitWaypointBehavior; l_associatedAdvancedRTSGameLayer: Object; l_fakeWaypoint: Object);
+BEGIN
+    WaypointBehaviorBase__init_0__h(this)
+    UnitWaypointBehavior__initFields(this)
+        this.f_associatedAdvancedRTSGameLayer := l_associatedAdvancedRTSGameLayer
+        this.f_completeTimeDelayHelper := TimeDelayHelper__new_1__hI(30000)
+        this.f_targetList := BasicArrayListD__new_0__h()
+        this.f_possibleTargetList := BasicArrayListD__new_0__h()
+        UnitWaypointBehavior__u_setWaypointPathsList_1__hO(this, jm_getImmutableInstance_0__h__cBasicArrayListUtil(BasicArrayListUtil__s_getInstance_0__h()))
+        this.f_currentGeographicMapCellHistoryP := GeographicMapCellHistory__new_0__h()
+        this.f_FAKE_WAYPOINT_LAYER := l_fakeWaypoint
+END UnitWaypointBehavior__init_2__pOO;
+PROCEDURE UnitWaypointBehavior__new_2__pOO*(l_associatedAdvancedRTSGameLayer: Object; l_fakeWaypoint: Object): Object;
+  VAR this: UnitWaypointBehavior
+BEGIN
+    UnitWaypointBehavior__clinit()
+    NEW(this)
+    UnitWaypointBehavior__init_2__pOO(this, l_associatedAdvancedRTSGameLayer, l_fakeWaypoint)
+    RETURN this
+END UnitWaypointBehavior__new_2__pOO;
+PROCEDURE (this: UnitWaypointBehavior) m_initRange_1__pI_rV*(l_weaponRange: INT32);
+BEGIN
+        this.f_longWeaponRange := jr_idiv(l_weaponRange, 2)
+END m_initRange_1__pI_rV;
+PROCEDURE (this: UnitWaypointBehavior) m_onEvent_1__pO_rV*(l_eventObject: Object);
+BEGIN
+        ForcedLogUtil__s_log_2__hTO(jgetf_PERFORMANCE_MESSAGE__cEventStrings(EventStrings__s_getInstance_0__h()), this)
+END m_onEvent_1__pO_rV;
+PROCEDURE (this: UnitWaypointBehavior) m_onWaypointEvent_1__pO_rV*(l_event: Object);
+  VAR
+    l_advancedRTSGameLayer: Object
+BEGIN
+        l_advancedRTSGameLayer := jcast_AdvancedRTSGameLayer(jm_getRtsLayer_0__h__cRTSLayerEvent(l_event))
+        jm_onWaypointEvent_2__hOO__cWaypointLogHelper(jgetf_waypointLogHelperP__cUnitLayer(this.f_associatedAdvancedRTSGameLayer), this.f_associatedAdvancedRTSGameLayer, l_advancedRTSGameLayer)
+        IF jm_isSelected_0__h__cUnitLayer(this.f_associatedAdvancedRTSGameLayer) THEN
+            UnitWaypointBehavior__u_addWaypointFromUser_1__hO(this, l_advancedRTSGameLayer)
+        ELSIF jm_shouldAddWaypointFromBuilding_0__h__cAdvancedRTSGameLayer(l_advancedRTSGameLayer) THEN
+            UnitWaypointBehavior__u_addWaypointFromBuilding_1__hO(this, l_advancedRTSGameLayer)
+        END
+END m_onWaypointEvent_1__pO_rV;
+PROCEDURE (this: UnitWaypointBehavior) m_addWaypointFromUser_1__pO_rV*(l_advancedRTSGameLayer: Object);
+BEGIN
+END m_addWaypointFromUser_1__pO_rV;
+PROCEDURE (this: UnitWaypointBehavior) m_addWaypointFromBuilding_1__pO_rV*(l_advancedRTSGameLayer: Object);
+BEGIN
+        IF ((l_advancedRTSGameLayer = jm_getWaypointLayer_0__h__cPrimaryWaypointHelper(PrimaryWaypointHelper__s_getInstance_0__h())) OR (jm_getParentLayer_0__h__cAdvancedRTSGameLayer(l_advancedRTSGameLayer) = jm_getParentLayer_0__h__cUnitLayer(this.f_associatedAdvancedRTSGameLayer))) THEN
+            IF (~jm_contains_1__hO__cBasicArrayList(this.f_targetList, l_advancedRTSGameLayer)) THEN
+                jm_addWaypointFromBuilding_2__hOO__cWaypointLogHelper(jgetf_waypointLogHelperP__cUnitLayer(this.f_associatedAdvancedRTSGameLayer), this.f_associatedAdvancedRTSGameLayer, l_advancedRTSGameLayer)
+                IF jm_isDestroyed_0__h__cAdvancedRTSGameLayer(l_advancedRTSGameLayer) THEN
+                    jr_throw(Exception__new_1__hT(jr_concat(jr_str("Trying to add a dead: "), jr_strO(l_advancedRTSGameLayer))))
+                END
+                jm_add_1__hO__cBasicArrayList(this.f_targetList, l_advancedRTSGameLayer)
+                jm_addWaypointFromBuildingList_3__hOOO__cWaypointLogHelper(jgetf_waypointLogHelperP__cUnitLayer(this.f_associatedAdvancedRTSGameLayer), this.f_associatedAdvancedRTSGameLayer, l_advancedRTSGameLayer, this.f_targetList)
+            END
+        END
+END m_addWaypointFromBuilding_1__pO_rV;
+PROCEDURE (this: UnitWaypointBehavior) m_isWaypointListEmptyOrOnlyTargets_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN FALSE
+    RETURN FALSE
+END m_isWaypointListEmptyOrOnlyTargets_0__p_rZ;
+PROCEDURE (this: UnitWaypointBehavior) m_insertWaypoint_2__pIO_rZ*(l_index: INT32; l_rtsLayer: Object): BOOLEAN;
+BEGIN
+        IF UnitWaypointBehavior__u_canInsertWaypoint_2__hIO(this, l_index, l_rtsLayer) THEN
+            jm_insertWaypoint_4__hOIOT__cWaypointLogHelper(jgetf_waypointLogHelperP__cUnitLayer(this.f_associatedAdvancedRTSGameLayer), this.f_associatedAdvancedRTSGameLayer, l_index, l_rtsLayer, UnitWaypointBehavior__u_getName_0__h(this))
+            IF jm_isDestroyed_0__h__cCollidableDestroyableDamageableLayer(l_rtsLayer) THEN
+                jr_throw(Exception__new_1__hT(jr_concat(jr_str("Trying to add a dead: "), jr_strO(l_rtsLayer))))
+            END
+            jm_addAt_2__hIO__cBasicArrayList(this.f_targetList, l_index, l_rtsLayer)
+            jm_insertWaypointList_5__hOIOTO__cWaypointLogHelper(jgetf_waypointLogHelperP__cUnitLayer(this.f_associatedAdvancedRTSGameLayer), this.f_associatedAdvancedRTSGameLayer, l_index, l_rtsLayer, UnitWaypointBehavior__u_getName_0__h(this), this.f_targetList)
+            RETURN TRUE
+        END
+        RETURN FALSE
+    RETURN FALSE
+END m_insertWaypoint_2__pIO_rZ;
+PROCEDURE (this: UnitWaypointBehavior) m_move_0__p_rV*();
+BEGIN
+        IF UnitWaypointBehavior__u_isMoving_0__h(this) THEN
+            UnitWaypointBehavior__u_setMovingFromStopped_1__hZ(this, FALSE)
+        ELSE
+            UnitWaypointBehavior__u_setMovingFromStopped_1__hZ(this, TRUE)
+        END
+        UnitWaypointBehavior__u_setMoving_1__hZ(this, FALSE)
+END m_move_0__p_rV;
+PROCEDURE (this: UnitWaypointBehavior) m_setRandomGeographicMapCellHistory_1__pO_rV*(l_pathsList: Object);
+  VAR
+    l_size: INT32
+    l_geographicMapCellPositionBasicArrayList: Object
+BEGIN
+        l_size := jm_size_0__h__cBasicArrayList(l_pathsList)
+        jm_setRandomGeographicMapCellHistoryList_2__hOO__cWaypointLogHelper(jgetf_waypointLogHelperP__cUnitLayer(this.f_associatedAdvancedRTSGameLayer), this.f_associatedAdvancedRTSGameLayer, l_pathsList)
+        IF (l_size > 0) THEN
+            l_geographicMapCellPositionBasicArrayList := jcast_BasicArrayList(jm_getRandom_1__hO__cBasicArrayListUtil(BasicArrayListUtil__s_getInstance_0__h(), l_pathsList))
+            UnitWaypointBehavior__u_setGeographicMapCellHistoryPath_1__hO(this, l_geographicMapCellPositionBasicArrayList)
+        END
+END m_setRandomGeographicMapCellHistory_1__pO_rV;
+PROCEDURE (this: UnitWaypointBehavior) m_setGeographicMapCellHistoryPath_1__pO_rV*(l_geographicMapCellPositionBasicArrayList: Object);
+BEGIN
+        this.f_lastPathGeographicMapCellPosition := SimpleGeographicMapCellPositionFactory__sget_NULL_GEOGRAPHIC_MAP_CELL_POSITION()
+        IF jgetf_showMoreCaptionStates__cUnitLayer(this.f_associatedAdvancedRTSGameLayer) THEN
+            jm_update_2__hTO__cCaptionAnimationHelperBase(jm_getCaptionAnimationHelper_0__h__cUnitLayer(this.f_associatedAdvancedRTSGameLayer), jgetf_PATHING__cUnitWaypointStrings(this.f_unitWaypointStrings), jgetf_GREEN__cBasicColorFactory(BasicColorFactory__s_getInstance_0__h()))
+        END
+        jm_init_0__h__cGeographicMapCellHistory(this.f_currentGeographicMapCellHistoryP)
+        jm_init_2__hOO__cUnitLayer(this.f_associatedAdvancedRTSGameLayer, this.f_currentGeographicMapCellHistoryP, l_geographicMapCellPositionBasicArrayList)
+        UnitWaypointBehavior__u_setTrackingWaypoint_1__hZ(this, TRUE)
+        jm_setStartTimeTNT_0__h__cTimeDelayHelper(UnitWaypointBehavior__u_getCompleteTimeDelayHelper_0__h(this))
+END m_setGeographicMapCellHistoryPath_1__pO_rV;
+PROCEDURE (this: UnitWaypointBehavior) m_canInsertWaypoint_2__pIO_rZ*(l_index: INT32; l_rtsLayer: Object): BOOLEAN;
+BEGIN
+        IF (jm_size_0__h__cBasicArrayList(this.f_targetList) > 4) THEN
+        ELSIF jm_contains_1__hO__cBasicArrayList(this.f_targetList, l_rtsLayer) THEN
+        ELSE
+            RETURN TRUE
+        END
+        RETURN FALSE
+    RETURN FALSE
+END m_canInsertWaypoint_2__pIO_rZ;
+PROCEDURE (this: UnitWaypointBehavior) m_addBuildingChase_2__pOO_rV*(l_allbinaryLayer: Object; l_cellPosition: Object);
+BEGIN
+END m_addBuildingChase_2__pOO_rV;
+PROCEDURE (this: UnitWaypointBehavior) m_moveAwayFromBuilding_1__pO_rV*(l_buildingLayer: Object);
+  VAR
+    l_geographicMapCellPosition: Object
+    l_list: Object
+    l_pathsList: Object
+BEGIN
+        l_geographicMapCellPosition := jm_getCurrentGeographicMapCellPosition_0__h__cUnitLayer(this.f_associatedAdvancedRTSGameLayer)
+        l_list := jm_getOccupyingGeographicMapCellPositionList_0__h__cGeographicMapCellPositionAreaBase(jgetf_geographicMapCellPositionAreaBase__cBuildingLayer(l_buildingLayer))
+        IF jm_contains_1__hO__cBasicArrayList(l_list, l_geographicMapCellPosition) THEN
+            IF UnitWaypointBehavior__u_insertWaypoint_2__hIO(this, 0, this.f_FAKE_WAYPOINT_LAYER) THEN
+                jm_moveAwayFromBuilding_1__hO__cWaypointLogHelper(jgetf_waypointLogHelperP__cUnitLayer(this.f_associatedAdvancedRTSGameLayer), this.f_associatedAdvancedRTSGameLayer)
+                UnitWaypointBehavior__u_setCurrentTargetLayerInterface_1__hO(this, jcast_CollidableDestroyableDamageableLayer(this.f_FAKE_WAYPOINT_LAYER))
+                l_pathsList := jm_getMoveOutOfBuildAreaPath_1__hO__cBuildingLayer(l_buildingLayer, l_geographicMapCellPosition)
+                jm_setClosestGeographicMapCellHistory_1__hO__cUnitLayer(this.f_associatedAdvancedRTSGameLayer, l_pathsList)
+            END
+        END
+END m_moveAwayFromBuilding_1__pO_rV;
+PROCEDURE (this: UnitWaypointBehavior) m_needToMove_0__p_rZ*(): BOOLEAN;
+  VAR
+    l_message: Object
+BEGIN
+        jm_needToMove_2__hOO__cWaypointLogHelper(jgetf_waypointLogHelperP__cUnitLayer(this.f_associatedAdvancedRTSGameLayer), this.f_associatedAdvancedRTSGameLayer, this)
+        IF ((UnitWaypointBehavior__u_isTrackingWaypoint_0__h(this) OR (this.f_sensorAction = jgetf_EVADE__cSensorActionFactory(SensorActionFactory__s_getInstance_0__h()))) OR (((this.f_currentTargetLayerInterfaceP # CollidableDestroyableDamageableLayer__s_getNullInstance_0__h()) & (UnitWaypointBehavior__u_getCurrentTargetDistance_0__h(this) >= (this.f_longWeaponRange + jm_getHalfHeight_0__h__cCollidableDestroyableDamageableLayer(this.f_currentTargetLayerInterfaceP)))))) THEN
+            jm_setStartTimeTNT_0__h__cTimeDelayHelper(this.f_repeatedToLong)
+            RETURN TRUE
+        END
+        IF jm_isTimeTNT_0__h__cTimeDelayHelper(this.f_repeatedToLong) THEN
+            l_message := jr_concat(jr_str("Repeating too long: "), jr_strO(UnitWaypointBehavior__u_getMovementLogicAsString_0__h(this)))
+            ForcedLogUtil__s_log_2__hTO(l_message, this.f_associatedAdvancedRTSGameLayer)
+        END
+        RETURN FALSE
+    RETURN FALSE
+END m_needToMove_0__p_rZ;
+PROCEDURE (this: UnitWaypointBehavior) m_getMovementLogicAsString_0__p_rT*(): Object;
+  VAR
+    l_stringBuffer: Object
+BEGIN
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("isTrackingWaypoint: "))
+        jm_appendboolean_1__hZ__cStringMaker(l_stringBuffer, UnitWaypointBehavior__u_isTrackingWaypoint_0__h(this))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" sensorAction: "))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_name__cSensorAction(this.f_sensorAction))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" getCurrentTargetLayerInterface: "))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_1__hO__cStringUtil(StringUtil__s_getInstance_0__h(), this.f_currentTargetLayerInterfaceP))
+        IF (this.f_currentTargetLayerInterfaceP # CollidableDestroyableDamageableLayer__s_getNullInstance_0__h()) THEN
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" Target Range: "))
+            jm_appendint_1__hI__cStringMaker(l_stringBuffer, UnitWaypointBehavior__u_getCurrentTargetDistance_0__h(this))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" >= "))
+            jm_appendint_1__hI__cStringMaker(l_stringBuffer, (this.f_longWeaponRange + jm_getHalfHeight_0__h__cCollidableDestroyableDamageableLayer(this.f_currentTargetLayerInterfaceP)))
+        END
+        RETURN jm_toString_0__h__cStringMaker(l_stringBuffer)
+    RETURN NIL
+END m_getMovementLogicAsString_0__p_rT;
+PROCEDURE (this: UnitWaypointBehavior) m_isMovingFromStopped_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN this.f_movingFromStopped
+    RETURN FALSE
+END m_isMovingFromStopped_0__p_rZ;
+PROCEDURE (this: UnitWaypointBehavior) m_setMovingFromStopped_1__pZ_rV*(l_movingFromStopped: BOOLEAN);
+BEGIN
+        this.f_movingFromStopped := l_movingFromStopped
+END m_setMovingFromStopped_1__pZ_rV;
+PROCEDURE (this: UnitWaypointBehavior) m_setWaypointPathsList_1__pO_rV*(l_waypointPathsList: Object);
+BEGIN
+        this.f_waypointPathsListP := l_waypointPathsList
+END m_setWaypointPathsList_1__pO_rV;
+PROCEDURE (this: UnitWaypointBehavior) m_getWaypointPathsList_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_waypointPathsListP
+    RETURN NIL
+END m_getWaypointPathsList_0__p_rO;
+PROCEDURE (this: UnitWaypointBehavior) m_isMoving_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN this.f_moving
+    RETURN FALSE
+END m_isMoving_0__p_rZ;
+PROCEDURE (this: UnitWaypointBehavior) m_setMoving_1__pZ_rV*(l_moving: BOOLEAN);
+BEGIN
+        this.f_moving := l_moving
+END m_setMoving_1__pZ_rV;
+PROCEDURE (this: UnitWaypointBehavior) m_isTrackingWaypoint_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN this.f_trackingWaypoint
+    RETURN FALSE
+END m_isTrackingWaypoint_0__p_rZ;
+PROCEDURE (this: UnitWaypointBehavior) m_getPossibleTargetList_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_possibleTargetList
+    RETURN NIL
+END m_getPossibleTargetList_0__p_rO;
+PROCEDURE (this: UnitWaypointBehavior) m_setLastPathGeographicMapCellPosition_1__pO_rV*(l_lastPathGeographicMapCellPosition: Object);
+BEGIN
+        this.f_lastPathGeographicMapCellPosition := l_lastPathGeographicMapCellPosition
+END m_setLastPathGeographicMapCellPosition_1__pO_rV;
+PROCEDURE (this: UnitWaypointBehavior) m_getLastPathGeographicMapCellPosition_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_lastPathGeographicMapCellPosition
+    RETURN NIL
+END m_getLastPathGeographicMapCellPosition_0__p_rO;
+PROCEDURE (this: UnitWaypointBehavior) m_setCurrentPathGeographicMapCellPosition_1__pO_rV*(l_currentPathGeographicMapCellPosition: Object);
+BEGIN
+        this.f_currentPathGeographicMapCellPosition := l_currentPathGeographicMapCellPosition
+END m_setCurrentPathGeographicMapCellPosition_1__pO_rV;
+PROCEDURE (this: UnitWaypointBehavior) m_getCurrentPathGeographicMapCellPosition_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_currentPathGeographicMapCellPosition
+    RETURN NIL
+END m_getCurrentPathGeographicMapCellPosition_0__p_rO;
+PROCEDURE (this: UnitWaypointBehavior) m_setSensorAction_1__pO_rV*(l_sensorAction: Object);
+BEGIN
+        this.f_sensorAction := l_sensorAction
+END m_setSensorAction_1__pO_rV;
+PROCEDURE (this: UnitWaypointBehavior) m_getSensorAction_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_sensorAction
+    RETURN NIL
+END m_getSensorAction_0__p_rO;
+PROCEDURE (this: UnitWaypointBehavior) m_setCurrentTargetLayerInterface_1__pO_rV*(l_currentTargetLayerInterface: Object);
+BEGIN
+        this.f_currentTargetLayerInterfaceP := l_currentTargetLayerInterface
+END m_setCurrentTargetLayerInterface_1__pO_rV;
+PROCEDURE (this: UnitWaypointBehavior) m_getCurrentTargetLayerInterface_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_currentTargetLayerInterfaceP
+    RETURN NIL
+END m_getCurrentTargetLayerInterface_0__p_rO;
+PROCEDURE (this: UnitWaypointBehavior) m_setCurrentTargetDistance_1__pI_rV*(l_currentTargetDistance: INT32);
+BEGIN
+        this.f_currentTargetDistance := l_currentTargetDistance
+END m_setCurrentTargetDistance_1__pI_rV;
+PROCEDURE (this: UnitWaypointBehavior) m_getCurrentTargetDistance_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_currentTargetDistance
+    RETURN 0
+END m_getCurrentTargetDistance_0__p_rI;
+PROCEDURE (this: UnitWaypointBehavior) m_getCompleteTimeDelayHelper_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_completeTimeDelayHelper
+    RETURN NIL
+END m_getCompleteTimeDelayHelper_0__p_rO;
+PROCEDURE (this: UnitWaypointBehavior) m_getCurrentGeographicMapCellHistory_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_currentGeographicMapCellHistoryP
+    RETURN NIL
+END m_getCurrentGeographicMapCellHistory_0__p_rO;
+PROCEDURE (this: UnitWaypointBehavior) m_setTrackingWaypoint_1__pZ_rV*(l_trackingWaypoint: BOOLEAN);
+BEGIN
+        this.f_trackingWaypoint := l_trackingWaypoint
+END m_setTrackingWaypoint_1__pZ_rV;
 

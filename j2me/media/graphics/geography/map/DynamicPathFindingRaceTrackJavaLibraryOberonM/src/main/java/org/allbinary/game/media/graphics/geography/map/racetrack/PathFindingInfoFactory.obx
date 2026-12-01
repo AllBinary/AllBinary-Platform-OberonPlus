@@ -1,183 +1,141 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.media.graphics.geography.map.racetrack*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.media.graphics.geography.map.racetrack
-unit PathFindingInfoFactory;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicGeographicMap, GeographicMapCellPosition, BasePathFindingInfoFactory, BasicGeographicMapGraph, BasicGeographicMapPathFinder, PathFinderGraphVisitorFactoryBase, PathFindingInfo;
-
-type
-  {AB:TYPES}
-  TPathFindingInfoFactory = class(TBasePathFindingInfoFactory)
-  public
-    MAX_DIRECTIONS: Integer;
-    pathFindingInfo: TPathFindingInfo;
-    basicGeographicMapGraph: TBasicGeographicMapGraph;
-    basicGeographicMapPathFinder: TBasicGeographicMapPathFinder;
-    pathFinderGraphVisitorFactoryInterface: TPathFinderGraphVisitorFactoryBase;
-    class var instance: TPathFindingInfoFactory;
-    procedure InitFields;
-        class function getInstance: TPathFindingInfoFactory; static;
-        class procedure initMax(max: Integer); static;
-        constructor Create(pathFinderGraphVisitorFactoryInterface: TPathFinderGraphVisitorFactoryBase; max: Integer);
-        function getInstancePathFindingInfo(geographicMapInterface: TBasicGeographicMap; mapArray: TArray<TArray<Integer>>): TPathFindingInfo; override;
-        procedure init(geographicMapInterface: TBasicGeographicMap; pathFindingInfo_: TPathFindingInfo; mapArray: TArray<TArray<Integer>>); virtual;
-        procedure buildPathFindingNodesForCellPosition(geographicMapInterface: TBasicGeographicMap; pathFindingInfo_: TPathFindingInfo; mapArray: TArray<TArray<Integer>>; cellPosition: TGeographicMapCellPosition);
-        procedure buildPathFindingNodes(geographicMapInterface: TBasicGeographicMap; pathFindingInfo_: TPathFindingInfo; mapArray: TArray<TArray<Integer>>);
-  end;
-
-implementation
-uses
-  SimplePathFinderGraphVisitorFactory, CommonStrings, PreLogUtil, AllBinaryTiledLayer, BasicGeographicMapCellPositionFactory, BasicGeographicMapUtil, GeographicMapCellType, GeographicMapCellTypeFactory, RaceTrackGeographicMapCellType, RaceTrackRoadsGeographicMapCellHistoryFactory, PathFindingNodeCostInfoFactoryBase, PathFindingNodeCostInfoFactory, BasicArrayListS;
-
-
-{AB:CODE}
-
-procedure TPathFindingInfoFactory.InitFields;
-begin
-  Self.MAX_DIRECTIONS := 4;
-  
-  
-  
-  
-end;
-    
-
-class function TPathFindingInfoFactory.getInstance: TPathFindingInfoFactory;
-begin
-        Exit(TPathFindingInfoFactory.instance);
-end;
-    
-
-class procedure TPathFindingInfoFactory.initMax(max: Integer);
-begin
-        TPathFindingInfoFactory.instance := TPathFindingInfoFactory.Create(TSimplePathFinderGraphVisitorFactory.Create(1, 1, High(Integer)), max);
-end;
-    
-
-constructor TPathFindingInfoFactory.Create(pathFinderGraphVisitorFactoryInterface: TPathFinderGraphVisitorFactoryBase; max: Integer);
-var
-  commonStrings_: TCommonStrings;
-begin
-    inherited Create;
-    InitFields;
-        commonStrings_ := TCommonStrings.getInstance();
-        TPreLogUtil.put('Using Dynamic Path Finding', TJava.Box(Self), commonStrings_.GET_INSTANCE);
-        Self.basicGeographicMapPathFinder := TBasicGeographicMapPathFinder.Create(max);
-        Self.pathFindingInfo := TPathFindingInfo.Create(TPathFindingNodeCostInfoFactory.Create(max), TBasicArrayListS.Create(1), TBasicArrayListS.Create(1));
-        Self.basicGeographicMapGraph := TBasicGeographicMapGraph.Create(TPathFindingNodeCostInfoFactory(TJava.ToObject(Self.pathFindingInfo.getPathFindingNodeCostInfoFactoryInterface())));
-        Self.pathFinderGraphVisitorFactoryInterface := pathFinderGraphVisitorFactoryInterface;
-end;
-    
-
-// throws Exception
-function TPathFindingInfoFactory.getInstancePathFindingInfo(geographicMapInterface: TBasicGeographicMap; mapArray: TArray<TArray<Integer>>): TPathFindingInfo;
-var
-  pathFindingInfo_: TPathFindingInfo;
-begin
-        pathFindingInfo_ := TPathFindingInfo.Create(Self.pathFindingInfo.getPathFindingNodeCostInfoFactoryInterface(), TBasicArrayListS.Create(1), TBasicArrayListS.Create(1));
-        TRaceTrackRoadsGeographicMapCellHistoryFactory.getInstance().init();
-        Self.init(geographicMapInterface, pathFindingInfo_, mapArray);
-        Self.basicGeographicMapPathFinder.init(geographicMapInterface, Self.basicGeographicMapGraph, Self.pathFinderGraphVisitorFactoryInterface.getInstance(geographicMapInterface));
-        pathFindingInfo_.setPathFinder(Self.basicGeographicMapPathFinder);
-        Exit(pathFindingInfo_);
-end;
-    
-
-// throws Exception
-procedure TPathFindingInfoFactory.init(geographicMapInterface: TBasicGeographicMap; pathFindingInfo_: TPathFindingInfo; mapArray: TArray<TArray<Integer>>);
-begin
-        inherited init(geographicMapInterface, pathFindingInfo_, mapArray);
-        Self.buildPathFindingNodes(geographicMapInterface, pathFindingInfo_, mapArray);
-end;
-    
-
-// throws Exception
-procedure TPathFindingInfoFactory.buildPathFindingNodesForCellPosition(geographicMapInterface: TBasicGeographicMap; pathFindingInfo_: TPathFindingInfo; mapArray: TArray<TArray<Integer>>; cellPosition: TGeographicMapCellPosition);
-var
-  geographicMapCellPositionFactory: TBasicGeographicMapCellPositionFactory;
-  cellTypeId: Integer;
-  geographicMapCellType_: TGeographicMapCellType;
-  raceTrackGeographicMapCellType_: TRaceTrackGeographicMapCellType;
-  allBinaryTiledLayer_: TAllBinaryTiledLayer;
-  pathFindingNodeCostInfoFactoryInterface: TPathFindingNodeCostInfoFactoryBase;
-  basicGeographicMapUtil_: TBasicGeographicMapUtil;
-  row: Integer;
-  column: Integer;
-  goingToGeographicMapCellPosition: TGeographicMapCellPosition;
-  costFromStart: Integer;
-  costToEnd: Integer;
-  index: Integer;
-begin
-        geographicMapCellPositionFactory := geographicMapInterface.getGeographicMapCellPositionFactory();
-        cellTypeId := mapArray[cellPosition.getRow()][cellPosition.getColumn()];
-        geographicMapCellType_ := TGeographicMapCellTypeFactory.getInstance().get(geographicMapInterface.getCellTypeFromMapCellTypeInt(cellTypeId));
-        raceTrackGeographicMapCellType_ := TRaceTrackGeographicMapCellType(TJava.ToObject(geographicMapCellType_));
-        allBinaryTiledLayer_ := geographicMapInterface.getAllBinaryTiledLayer();
-        pathFindingNodeCostInfoFactoryInterface := pathFindingInfo_.getPathFindingNodeCostInfoFactoryInterface();
-        basicGeographicMapUtil_ := TBasicGeographicMapUtil.getInstance();
+(*jclass PathFindingInfoFactory extends BasePathFindingInfoFactory*)
+TYPE
+  PathFindingInfoFactory* = POINTER TO RECORD (BasePathFindingInfoFactory)
+    f_MAX_DIRECTIONS*: INT32
+    f_pathFindingInfo*: Object
+    f_basicGeographicMapGraph*: Object
+    f_basicGeographicMapPathFinder*: Object
+    f_pathFinderGraphVisitorFactoryInterface*: Object
+  END
+VAR
+  PathFindingInfoFactory__sinit: BOOLEAN
+  PathFindingInfoFactory__sv_instance*: Object
+PROCEDURE PathFindingInfoFactory__sget_instance*(): Object; BEGIN PathFindingInfoFactory__clinit(); RETURN PathFindingInfoFactory__sv_instance END PathFindingInfoFactory__sget_instance;
+PROCEDURE PathFindingInfoFactory__sset_instance*(v: Object): Object; BEGIN PathFindingInfoFactory__clinit(); PathFindingInfoFactory__sv_instance := v; RETURN v END PathFindingInfoFactory__sset_instance;
+PROCEDURE PathFindingInfoFactory__clinit*();
+BEGIN
+    IF PathFindingInfoFactory__sinit THEN RETURN END
+    PathFindingInfoFactory__sinit := TRUE
+    BasePathFindingInfoFactory__clinit()
+END PathFindingInfoFactory__clinit;
+PROCEDURE PathFindingInfoFactory__initFields*(this: PathFindingInfoFactory);
+BEGIN
+    this.f_MAX_DIRECTIONS := 4
+END PathFindingInfoFactory__initFields;
+PROCEDURE PathFindingInfoFactory__s_getInstance_0__p*(): Object;
+BEGIN
+    PathFindingInfoFactory__clinit()
+        RETURN PathFindingInfoFactory__sget_instance()
+    RETURN NIL
+END PathFindingInfoFactory__s_getInstance_0__p;
+PROCEDURE PathFindingInfoFactory__s_initMax_1__pI*(l_max: INT32);
+BEGIN
+    PathFindingInfoFactory__clinit()
+        PathFindingInfoFactory__sget_instance() := PathFindingInfoFactory__new_2__hOI(SimplePathFinderGraphVisitorFactory__new_3__hIII(1, 1, Integer__sget_MAX_VALUE()), l_max)
+END PathFindingInfoFactory__s_initMax_1__pI;
+PROCEDURE PathFindingInfoFactory__init_2__pOI*(this: PathFindingInfoFactory; l_pathFinderGraphVisitorFactoryInterface: Object; l_max: INT32);
+  VAR
+    l_commonStrings: Object
+BEGIN
+    BasePathFindingInfoFactory__init_0__h(this)
+    PathFindingInfoFactory__initFields(this)
+        l_commonStrings := CommonStrings__s_getInstance_0__h()
+        PreLogUtil__s_put_3__hTOT(jr_str("Using Dynamic Path Finding"), this, jgetf_GET_INSTANCE__cCommonStrings(l_commonStrings))
+        this.f_basicGeographicMapPathFinder := BasicGeographicMapPathFinder__new_1__hI(l_max)
+        this.f_pathFindingInfo := PathFindingInfo__new_3__hOOO(PathFindingNodeCostInfoFactory__new_1__hI(l_max), BasicArrayListS__new_1__hI(1), BasicArrayListS__new_1__hI(1))
+        this.f_basicGeographicMapGraph := BasicGeographicMapGraph__new_1__hO(jcast_PathFindingNodeCostInfoFactory(jm_getPathFindingNodeCostInfoFactoryInterface_0__h__cPathFindingInfo(this.f_pathFindingInfo)))
+        this.f_pathFinderGraphVisitorFactoryInterface := l_pathFinderGraphVisitorFactoryInterface
+END PathFindingInfoFactory__init_2__pOI;
+PROCEDURE PathFindingInfoFactory__new_2__pOI*(l_pathFinderGraphVisitorFactoryInterface: Object; l_max: INT32): Object;
+  VAR this: PathFindingInfoFactory
+BEGIN
+    PathFindingInfoFactory__clinit()
+    NEW(this)
+    PathFindingInfoFactory__init_2__pOI(this, l_pathFinderGraphVisitorFactoryInterface, l_max)
+    RETURN this
+END PathFindingInfoFactory__new_2__pOI;
+PROCEDURE (this: PathFindingInfoFactory) m_getInstancePathFindingInfo_2__pOAI2_rO*(l_geographicMapInterface: Object; l_mapArray: JObjArray): Object;
+  VAR
+    l_pathFindingInfo: Object
+BEGIN
+        l_pathFindingInfo := PathFindingInfo__new_3__hOOO(jm_getPathFindingNodeCostInfoFactoryInterface_0__h__cPathFindingInfo(this.f_pathFindingInfo), BasicArrayListS__new_1__hI(1), BasicArrayListS__new_1__hI(1))
+        jm_init_0__h__cGeographicMapCellHistory(RaceTrackRoadsGeographicMapCellHistoryFactory__s_getInstance_0__h())
+        PathFindingInfoFactory__u_init_3__hOOAI2(this, l_geographicMapInterface, l_pathFindingInfo, l_mapArray)
+        jm_init_3__hOOO__cBasicGeographicMapPathFinder(this.f_basicGeographicMapPathFinder, l_geographicMapInterface, this.f_basicGeographicMapGraph, jm_getInstance_1__hO__cPathFinderGraphVisitorFactoryBase(this.f_pathFinderGraphVisitorFactoryInterface, l_geographicMapInterface))
+        jm_setPathFinder_1__hO__cPathFindingInfo(l_pathFindingInfo, this.f_basicGeographicMapPathFinder)
+        RETURN l_pathFindingInfo
+    RETURN NIL
+END m_getInstancePathFindingInfo_2__pOAI2_rO;
+PROCEDURE (this: PathFindingInfoFactory) m_init_3__pOOAI2_rV*(l_geographicMapInterface: Object; l_pathFindingInfo: Object; l_mapArray: JObjArray);
+BEGIN
+        PathFindingInfoFactory__super_init_3__hOOAI2(this, l_geographicMapInterface, l_pathFindingInfo, l_mapArray)
+        PathFindingInfoFactory__u_buildPathFindingNodes_3__hOOAI2(this, l_geographicMapInterface, l_pathFindingInfo, l_mapArray)
+END m_init_3__pOOAI2_rV;
+PROCEDURE (this: PathFindingInfoFactory) m_buildPathFindingNodesForCellPosition_4__pOOAI2O_rV*(l_geographicMapInterface: Object; l_pathFindingInfo: Object; l_mapArray: JObjArray; l_cellPosition: Object);
+  VAR
+    l_geographicMapCellPositionFactory: Object
+    l_cellTypeId: INT32
+    l_geographicMapCellType: Object
+    l_raceTrackGeographicMapCellType: Object
+    l_allBinaryTiledLayer: Object
+    l_pathFindingNodeCostInfoFactoryInterface: Object
+    l_basicGeographicMapUtil: Object
+    l_row: INT32
+    l_column: INT32
+    l_goingToGeographicMapCellPosition: Object
+    l_costFromStart: INT32
+    l_costToEnd: INT32
+    l_index: INT32
+BEGIN
+        l_geographicMapCellPositionFactory := jm_getGeographicMapCellPositionFactory_0__h__cBasicGeographicMap(l_geographicMapInterface)
+        l_cellTypeId := l_mapArray.a[jm_getRow_0__h__cGeographicMapCellPosition(l_cellPosition)](JIntArray).a[jm_getColumn_0__h__cGeographicMapCellPosition(l_cellPosition)]
+        l_geographicMapCellType := jm_get_1__hI__cGeographicMapCellTypeFactory(GeographicMapCellTypeFactory__s_getInstance_0__h(), jm_getCellTypeFromMapCellTypeInt_1__hI__cBasicGeographicMap(l_geographicMapInterface, l_cellTypeId))
+        l_raceTrackGeographicMapCellType := jcast_RaceTrackGeographicMapCellType(l_geographicMapCellType)
+        l_allBinaryTiledLayer := jm_getAllBinaryTiledLayer_0__h__cBasicGeographicMap(l_geographicMapInterface)
+        l_pathFindingNodeCostInfoFactoryInterface := jm_getPathFindingNodeCostInfoFactoryInterface_0__h__cPathFindingInfo(l_pathFindingInfo)
+        l_basicGeographicMapUtil := BasicGeographicMapUtil__s_getInstance_0__h()
         
         
         
         
         
-        for index := 0 to Self.MAX_DIRECTIONS - 1 do begin
-            row := basicGeographicMapUtil_.getBorderingRow(index, cellPosition);
-            column := basicGeographicMapUtil_.getBorderingColumn(index, cellPosition);
-            if ((((row) < (allBinaryTiledLayer_.getRows())) and ((column) < (allBinaryTiledLayer_.getColumns()))) and ((row) >= (0))) and ((column) >= (0)) then begin
-                goingToGeographicMapCellPosition := geographicMapCellPositionFactory.getAt(column, row);
-                costFromStart := raceTrackGeographicMapCellType_.getTravelCost();
-                costToEnd := costFromStart;
-                pathFindingNodeCostInfoFactoryInterface.create_(geographicMapInterface, goingToGeographicMapCellPosition, cellPosition, costFromStart, costToEnd);
-            end;
-        end;
-end;
-    
-
-// throws Exception
-procedure TPathFindingInfoFactory.buildPathFindingNodes(geographicMapInterface: TBasicGeographicMap; pathFindingInfo_: TPathFindingInfo; mapArray: TArray<TArray<Integer>>);
-var
-  geographicMapCellPositionFactory: TBasicGeographicMapCellPositionFactory;
-  allBinaryTiledLayer_: TAllBinaryTiledLayer;
-  totalColumns: Integer;
-  totalRows: Integer;
-  row: Integer;
-  column: Integer;
-begin
-        geographicMapCellPositionFactory := geographicMapInterface.getGeographicMapCellPositionFactory();
-        allBinaryTiledLayer_ := geographicMapInterface.getAllBinaryTiledLayer();
-        totalColumns := allBinaryTiledLayer_.getColumns();
-        totalRows := allBinaryTiledLayer_.getRows();
-        for column := 0 to totalColumns - 1 do begin
-            for row := 0 to totalRows - 1 do begin
-                Self.buildPathFindingNodesForCellPosition(geographicMapInterface, pathFindingInfo_, mapArray, geographicMapCellPositionFactory.getAt(column, row));
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  
-  {AB:END}
-
-end.
+        l_index := 0
+        WHILE (l_index < this.f_MAX_DIRECTIONS) DO
+            l_row := jm_getBorderingRow_2__hIO__cBasicGeographicMapUtil(l_basicGeographicMapUtil, l_index, l_cellPosition)
+            l_column := jm_getBorderingColumn_2__hIO__cBasicGeographicMapUtil(l_basicGeographicMapUtil, l_index, l_cellPosition)
+            IF ((((l_row < jm_getRows_0__h__cAllBinaryTiledLayer(l_allBinaryTiledLayer)) & (l_column < jm_getColumns_0__h__cAllBinaryTiledLayer(l_allBinaryTiledLayer))) & (l_row >= 0)) & (l_column >= 0)) THEN
+                l_goingToGeographicMapCellPosition := jm_getAt_2__hII__cBasicGeographicMapCellPositionFactory(l_geographicMapCellPositionFactory, l_column, l_row)
+                l_costFromStart := jm_getTravelCost_0__h__cRaceTrackGeographicMapCellType(l_raceTrackGeographicMapCellType)
+                l_costToEnd := l_costFromStart
+                jm_create_5__hOOOII__cPathFindingNodeCostInfoFactoryBase(l_pathFindingNodeCostInfoFactoryInterface, l_geographicMapInterface, l_goingToGeographicMapCellPosition, l_cellPosition, l_costFromStart, l_costToEnd)
+            END
+            l_index := l_index + 1
+        END
+END m_buildPathFindingNodesForCellPosition_4__pOOAI2O_rV;
+PROCEDURE (this: PathFindingInfoFactory) m_buildPathFindingNodes_3__pOOAI2_rV*(l_geographicMapInterface: Object; l_pathFindingInfo: Object; l_mapArray: JObjArray);
+  VAR
+    l_geographicMapCellPositionFactory: Object
+    l_allBinaryTiledLayer: Object
+    l_totalColumns: INT32
+    l_totalRows: INT32
+    l_row: INT32
+    l_column: INT32
+BEGIN
+        l_geographicMapCellPositionFactory := jm_getGeographicMapCellPositionFactory_0__h__cBasicGeographicMap(l_geographicMapInterface)
+        l_allBinaryTiledLayer := jm_getAllBinaryTiledLayer_0__h__cBasicGeographicMap(l_geographicMapInterface)
+        l_totalColumns := jm_getColumns_0__h__cAllBinaryTiledLayer(l_allBinaryTiledLayer)
+        l_totalRows := jm_getRows_0__h__cAllBinaryTiledLayer(l_allBinaryTiledLayer)
+        l_column := 0
+        WHILE (l_column < l_totalColumns) DO
+            l_row := 0
+        WHILE (l_row < l_totalRows) DO
+                PathFindingInfoFactory__u_buildPathFindingNodesForCellPosition_4__hOOAI2O(this, l_geographicMapInterface, l_pathFindingInfo, l_mapArray, jm_getAt_2__hII__cBasicGeographicMapCellPositionFactory(l_geographicMapCellPositionFactory, l_column, l_row))
+            l_row := l_row + 1
+            END
+            l_column := l_column + 1
+        END
+END m_buildPathFindingNodes_3__pOOAI2_rV;
 

@@ -1,272 +1,207 @@
-{
- 
-  AllBinary Open License Version 1 
-  Copyright (c) 2006 AllBinary 
-   
-  By agreeing to this license you and any business entity you represent are 
-  legally bound to the AllBinary Open License Version 1 legal agreement. 
-   
-  You may obtain the AllBinary Open License Version 1 legal agreement from 
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository. 
-   
-  Created By: Travis Berthelot 
-    
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.layer.waypoint
-unit Waypoint;
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.layer.waypoint*)
 
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, AllBinaryGameLayerManager, PathFindingLayerInterface, RTSLayerEvent, BuildingEventListenerInterface, LogUtil, AllBinaryEventObject, Sound, GeographicMapCellPosition, BasicArrayList, BasicArrayListUtil, WaypointBase;
-
-type
-  {AB:TYPES}
-  TWaypoint = class(TWaypointBase, IBuildingEventListenerInterface)
-  public
-    logUtil: TLogUtil;
-    basicArrayListUtil: TBasicArrayListUtil;
-    ownerLayer: IPathFindingLayerInterface;
-    endList: TBasicArrayList;
-    paths: TArray<TArray<TBasicArrayList>>;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(ownerLayer: IPathFindingLayerInterface; sound_: TSound);
-        procedure setAllBinaryGameLayerManager(allBinaryGameLayerManager_: TAllBinaryGameLayerManager); virtual;
-        procedure releaseCachedPaths; virtual;
-        function getPathsListFromCacheOnly(geographicMapCellPosition_: TGeographicMapCellPosition): TBasicArrayList; virtual;
-        function getPathsListRunnable(geographicMapCellPosition_: TGeographicMapCellPosition): TBasicArrayList; virtual;
-        function getEndGeographicMapCellPosition(startGeographicMapCellPosition: TGeographicMapCellPosition): TGeographicMapCellPosition; virtual;
-        function createPaths(startGeographicMapCellPosition: TGeographicMapCellPosition): TBasicArrayList;
-        procedure onEvent(eventObject: TAllBinaryEventObject); virtual;
-        procedure onBuildingEvent(event: TRTSLayerEvent); virtual;
-        procedure clearPaths;
-        procedure reset; virtual;
-        procedure visit(unitLayer: IPathFindingLayerInterface); virtual;
-  end;
-
-implementation
-uses
-  AllBinaryTiledLayer, CollidableDestroyableDamageableLayer, UnitWaypointBehavior, PathFindingInfoFactory, ForcedLogUtil, EventStrings, BasicGeographicMap, GeographicMapCellTypeFactory, GeographicMapCompositeInterface, CustomMapGenerator, RaceTrackGeographicMap, BasicGeographicMapExtractedPathsCacheFactory, PathFindingInfo, PathGenerator;
-
-
-{AB:CODE}
-
-procedure TWaypoint.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.basicArrayListUtil := TBasicArrayListUtil.getInstance();
-  
-  Self.endList := Self.basicArrayListUtil.getImmutableInstance();
-  Self.paths := Self.basicArrayListUtil.NULL_ARRAY_OF_ARRAY;
-end;
-
-function TWaypoint.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TWaypoint.Create(ownerLayer: IPathFindingLayerInterface; sound_: TSound);
-begin
-        inherited Create(sound_);
-        InitFields;
-        Self.ownerLayer := ownerLayer;
-end;
-    
-
-// throws Exception
-procedure TWaypoint.setAllBinaryGameLayerManager(allBinaryGameLayerManager_: TAllBinaryGameLayerManager);
-var
-  geographicMapCompositeInterface_: IGeographicMapCompositeInterface;
-  geographicMapInterface: TBasicGeographicMap;
-  tiledLayer: TAllBinaryTiledLayer;
-begin
-        inherited setAllBinaryGameLayerManager(allBinaryGameLayerManager_);
-        geographicMapCompositeInterface_ := (TJava.ToObject(allBinaryGameLayerManager_) as IGeographicMapCompositeInterface);
-        geographicMapInterface := geographicMapCompositeInterface_.getGeographicMapInterface()[0];
-        tiledLayer := geographicMapInterface.getAllBinaryTiledLayer();
-        if (Self.paths) <> (Self.basicArrayListUtil.NULL_ARRAY_OF_ARRAY) then begin
-            raise SysUtils.Exception.Create('');
-        end;
-        Self.endList := Self.ownerLayer.getEndGeographicMapCellPositionList();
-        Self.paths := TJava.NewArray2<TBasicArrayList>(tiledLayer.getColumns(), tiledLayer.getRows());
-        Self.clearPaths();
-end;
-    
-
-procedure TWaypoint.releaseCachedPaths;
-var
-  pathsList: TBasicArrayList;
-  rowIndex: Integer;
-  columnIndex: Integer;
-begin
-        columnIndex := System.Length(Self.paths);
-        while (TJava.PreDec(columnIndex)) >= (0) do begin
-            rowIndex := System.Length(Self.paths);
-            while (TJava.PreDec(rowIndex)) >= (0) do begin
-                pathsList := Self.paths[columnIndex][rowIndex];
-                if (pathsList) <> (Self.basicArrayListUtil.getImmutableInstance()) then begin
-                    TBasicGeographicMapExtractedPathsCacheFactory.getInstance().release(pathsList);
-                end;
-            end;
-        end;
-end;
-    
-
-// throws Exception
-function TWaypoint.getPathsListFromCacheOnly(geographicMapCellPosition_: TGeographicMapCellPosition): TBasicArrayList;
-begin
-        Exit(Self.paths[geographicMapCellPosition_.getColumn()][geographicMapCellPosition_.getRow()]);
-end;
-    
-
-// throws Exception
-function TWaypoint.getPathsListRunnable(geographicMapCellPosition_: TGeographicMapCellPosition): TBasicArrayList;
-var
-  pathsList: TBasicArrayList;
-begin
-        pathsList := Self.paths[geographicMapCellPosition_.getColumn()][geographicMapCellPosition_.getRow()];
-        if (pathsList) = (Self.basicArrayListUtil.getImmutableInstance()) then begin
-            pathsList := Self.createPaths(geographicMapCellPosition_);
-            Self.paths[geographicMapCellPosition_.getColumn()][geographicMapCellPosition_.getRow()] := pathsList;
-        end;
-        Exit(pathsList);
-end;
-    
-
-function TWaypoint.getEndGeographicMapCellPosition(startGeographicMapCellPosition: TGeographicMapCellPosition): TGeographicMapCellPosition;
-var
-  endGeographicMapCellPosition: TGeographicMapCellPosition;
-  index: Integer;
-begin
-        endGeographicMapCellPosition := TGeographicMapCellPosition(TJava.ToObject(Self.basicArrayListUtil.getRandom(Self.endList)));
-        if (startGeographicMapCellPosition) = (endGeographicMapCellPosition) then begin
-            for index := (Self.endList.size()) - (1) downto 0 do begin
-                endGeographicMapCellPosition := TGeographicMapCellPosition(TJava.ToObject(Self.endList.get(index)));
-                if (startGeographicMapCellPosition) <> (endGeographicMapCellPosition) then begin
-                    Break;
-                end;
-            end;
-        end;
-        Exit(endGeographicMapCellPosition);
-end;
-    
-
-// throws Exception
-function TWaypoint.createPaths(startGeographicMapCellPosition: TGeographicMapCellPosition): TBasicArrayList;
-var
-  endGeographicMapCellPosition: TGeographicMapCellPosition;
-  geographicMapCompositeInterface_: IGeographicMapCompositeInterface;
-  geographicMapInterface: TBasicGeographicMap;
-  raceTrackGeographicMap_: TRaceTrackGeographicMap;
-  raceTrackGeographicMapCellTypeFactory: TGeographicMapCellTypeFactory;
-  customMapGenerator_: TCustomMapGenerator;
-  customMapArray: TArray<TArray<Integer>>;
-  pathFindingInfo_: TPathFindingInfo;
-  list: TBasicArrayList;
-begin
-        if (Self.endList.size()) = (0) then begin
-            Exit(Self.basicArrayListUtil.getImmutableInstance());
-        end;
-        endGeographicMapCellPosition := Self.getEndGeographicMapCellPosition(startGeographicMapCellPosition);
-        if (endGeographicMapCellPosition) = (nil) then begin
-            Exit(Self.basicArrayListUtil.getImmutableInstance());
-        end;
-        if (startGeographicMapCellPosition) = (endGeographicMapCellPosition) then begin
-            if Self.ownerLayer.shouldHandleStartSameAsEnd() then begin
-                Exit(Self.basicArrayListUtil.getImmutableInstance());
-            end else begin
-                raise SysUtils.Exception.Create('Start should not be End: ' + IntToStr(Self.endList.size()));
-            end;
-        end;
-        geographicMapCompositeInterface_ := (TJava.ToObject(Self.allBinaryGameLayerManagerP) as IGeographicMapCompositeInterface);
-        geographicMapInterface := geographicMapCompositeInterface_.getGeographicMapInterface()[0];
-        raceTrackGeographicMap_ := TRaceTrackGeographicMap(TJava.ToObject(geographicMapInterface));
-        raceTrackGeographicMapCellTypeFactory := raceTrackGeographicMap_.getGeographicMapCellTypeFactory();
-        customMapGenerator_ := TCustomMapGenerator(TJava.ToObject(raceTrackGeographicMap_.getCustomMapGenerator()));
-        customMapGenerator_.copyMapIntoCustomMap();
-        customMapArray := customMapGenerator_.getCustomMapArray();
-        customMapArray[startGeographicMapCellPosition.getRow()][startGeographicMapCellPosition.getColumn()] := raceTrackGeographicMapCellTypeFactory.getStartType();
-        customMapArray[endGeographicMapCellPosition.getRow()][endGeographicMapCellPosition.getColumn()] := raceTrackGeographicMapCellTypeFactory.getEndType();
-        pathFindingInfo_ := TPathFindingInfoFactory.getInstance().getInstancePathFindingInfo(raceTrackGeographicMap_, customMapArray);
-        list := TPathGenerator.getInstance().getInstanceNoCache(geographicMapInterface, pathFindingInfo_, 2);
-        if (list.size()) < (1) then begin
-            raise SysUtils.Exception.Create('Path may have been cleared by clearing caching');
-        end;
-        Exit(list);
-end;
-    
-
-procedure TWaypoint.onEvent(eventObject: TAllBinaryEventObject);
-begin
-        TForcedLogUtil.log(TEventStrings.getInstance().PERFORMANCE_MESSAGE, TJava.Box(Self));
-end;
-    
-
-// throws Exception
-procedure TWaypoint.onBuildingEvent(event: TRTSLayerEvent);
-begin
-        Self.clearPaths();
-end;
-    
-
-procedure TWaypoint.clearPaths;
-var
-  rowIndex: Integer;
-  columnIndex: Integer;
-begin
-        columnIndex := System.Length(Self.paths);
-        while (TJava.PreDec(columnIndex)) >= (0) do begin
-            rowIndex := System.Length(Self.paths);
-            while (TJava.PreDec(rowIndex)) >= (0) do begin
-                Self.paths[columnIndex][rowIndex] := Self.basicArrayListUtil.getImmutableInstance();
-            end;
-        end;
-end;
-    
-
-procedure TWaypoint.reset;
-begin
-        Self.getConnectedWaypointList().clear();
-        Self.releaseCachedPaths();
-end;
-    
-
-// throws Exception
-procedure TWaypoint.visit(unitLayer: IPathFindingLayerInterface);
-var
-  size: Integer;
-  unitWaypointBehavior_: TUnitWaypointBehavior;
-  rtsLayer: TCollidableDestroyableDamageableLayer;
-begin
-        if (unitLayer.getGroupInterface()[0]) <> (Self.ownerLayer.getGroupInterface()[0]) then begin
-            Exit;
-        end;
-        size := Self.getConnectedWaypointList().size();
-        if (size) > (0) then begin
-            unitWaypointBehavior_ := TUnitWaypointBehavior(TJava.ToObject(unitLayer.getWaypointBehavior()));
-            while (Self.getConnectedWaypointList().size()) > (0) do begin
-                rtsLayer := TCollidableDestroyableDamageableLayer(TJava.ToObject(Self.getConnectedWaypointList().get(0)));
-                if rtsLayer.isDestroyed() then begin
-                    Self.getConnectedWaypointList().remove(rtsLayer);
-                end else begin
-                    unitLayer.handleCost(Self.ownerLayer);
-                    unitWaypointBehavior_.insertWaypoint(0, rtsLayer);
-                    Break;
-                end;
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass Waypoint extends WaypointBase implements BuildingEventListenerInterface*)
+TYPE
+  Waypoint* = POINTER TO RECORD (WaypointBase)
+    f_logUtil*: Object
+    f_basicArrayListUtil*: Object
+    f_ownerLayer*: Object
+    f_endList*: Object
+    f_paths*: JObjArray
+  END
+VAR
+  Waypoint__sinit: BOOLEAN
+PROCEDURE Waypoint__clinit*();
+BEGIN
+    IF Waypoint__sinit THEN RETURN END
+    Waypoint__sinit := TRUE
+    WaypointBase__clinit()
+END Waypoint__clinit;
+PROCEDURE Waypoint__initFields*(this: Waypoint);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_basicArrayListUtil := BasicArrayListUtil__s_getInstance_0__h()
+    this.f_endList := jm_getImmutableInstance_0__h__cBasicArrayListUtil(this.f_basicArrayListUtil)
+    this.f_paths := jgetf_NULL_ARRAY_OF_ARRAY__cBasicArrayListUtil(this.f_basicArrayListUtil)
+END Waypoint__initFields;
+PROCEDURE Waypoint__init_2__pOO*(this: Waypoint; l_ownerLayer: Object; l_sound: Object);
+BEGIN
+        WaypointBase__init_1__hO(this, l_sound)
+        Waypoint__initFields(this)
+        this.f_ownerLayer := l_ownerLayer
+END Waypoint__init_2__pOO;
+PROCEDURE Waypoint__new_2__pOO*(l_ownerLayer: Object; l_sound: Object): Object;
+  VAR this: Waypoint
+BEGIN
+    Waypoint__clinit()
+    NEW(this)
+    Waypoint__init_2__pOO(this, l_ownerLayer, l_sound)
+    RETURN this
+END Waypoint__new_2__pOO;
+PROCEDURE (this: Waypoint) m_setAllBinaryGameLayerManager_1__pO_rV*(l_allBinaryGameLayerManager: Object);
+  VAR
+    l_geographicMapCompositeInterface: Object
+    l_geographicMapInterface: Object
+    l_tiledLayer: Object
+BEGIN
+        Waypoint__super_setAllBinaryGameLayerManager_1__hO(this, l_allBinaryGameLayerManager)
+        l_geographicMapCompositeInterface := jcast_GeographicMapCompositeInterface(l_allBinaryGameLayerManager)
+        l_geographicMapInterface := jr_elemObjArray(jm_getGeographicMapInterface_0__h__cGeographicMapCompositeInterface(l_geographicMapCompositeInterface), 0)
+        l_tiledLayer := jm_getAllBinaryTiledLayer_0__h__cBasicGeographicMap(l_geographicMapInterface)
+        IF (this.f_paths # jgetf_NULL_ARRAY_OF_ARRAY__cBasicArrayListUtil(this.f_basicArrayListUtil)) THEN
+            jr_throw(RuntimeException__new_0__h())
+        END
+        this.f_endList := jm_getEndGeographicMapCellPositionList_0__h__cPathFindingLayerInterface(this.f_ownerLayer)
+        this.f_paths := jr_newObjArray2(jm_getColumns_0__h__cAllBinaryTiledLayer(l_tiledLayer), jm_getRows_0__h__cAllBinaryTiledLayer(l_tiledLayer))
+        Waypoint__u_clearPaths_0__h(this)
+END m_setAllBinaryGameLayerManager_1__pO_rV;
+PROCEDURE (this: Waypoint) m_releaseCachedPaths_0__p_rV*();
+  VAR
+    l_pathsList: Object
+    l_rowIndex: INT32
+    l_columnIndex: INT32
+BEGIN
+        l_columnIndex := jr_alen(this.f_paths)
+        WHILE (jr_predecI(l_columnIndex) >= 0) DO
+            l_rowIndex := jr_alen(this.f_paths)
+        WHILE (jr_predecI(l_rowIndex) >= 0) DO
+                l_pathsList := this.f_paths.a[l_columnIndex](JObjArray).a[l_rowIndex]
+                IF (l_pathsList # jm_getImmutableInstance_0__h__cBasicArrayListUtil(this.f_basicArrayListUtil)) THEN
+                    jm_release_1__hO__cBasicGeographicMapExtractedPathsCacheFactory(BasicGeographicMapExtractedPathsCacheFactory__s_getInstance_0__h(), l_pathsList)
+                END
+            END
+        END
+END m_releaseCachedPaths_0__p_rV;
+PROCEDURE (this: Waypoint) m_getPathsListFromCacheOnly_1__pO_rO*(l_geographicMapCellPosition: Object): Object;
+BEGIN
+        RETURN this.f_paths.a[jm_getColumn_0__h__cGeographicMapCellPosition(l_geographicMapCellPosition)](JObjArray).a[jm_getRow_0__h__cGeographicMapCellPosition(l_geographicMapCellPosition)]
+    RETURN NIL
+END m_getPathsListFromCacheOnly_1__pO_rO;
+PROCEDURE (this: Waypoint) m_getPathsListRunnable_1__pO_rO*(l_geographicMapCellPosition: Object): Object;
+  VAR
+    l_pathsList: Object
+BEGIN
+        l_pathsList := this.f_paths.a[jm_getColumn_0__h__cGeographicMapCellPosition(l_geographicMapCellPosition)](JObjArray).a[jm_getRow_0__h__cGeographicMapCellPosition(l_geographicMapCellPosition)]
+        IF (l_pathsList = jm_getImmutableInstance_0__h__cBasicArrayListUtil(this.f_basicArrayListUtil)) THEN
+            l_pathsList := Waypoint__u_createPaths_1__hO(this, l_geographicMapCellPosition)
+            this.f_paths.a[jm_getColumn_0__h__cGeographicMapCellPosition(l_geographicMapCellPosition)](JObjArray).a[jm_getRow_0__h__cGeographicMapCellPosition(l_geographicMapCellPosition)] := l_pathsList
+        END
+        RETURN l_pathsList
+    RETURN NIL
+END m_getPathsListRunnable_1__pO_rO;
+PROCEDURE (this: Waypoint) m_getEndGeographicMapCellPosition_1__pO_rO*(l_startGeographicMapCellPosition: Object): Object;
+  VAR
+    l_endGeographicMapCellPosition: Object
+    l_index: INT32
+BEGIN
+        l_endGeographicMapCellPosition := jcast_GeographicMapCellPosition(jm_getRandom_1__hO__cBasicArrayListUtil(this.f_basicArrayListUtil, this.f_endList))
+        IF (l_startGeographicMapCellPosition = l_endGeographicMapCellPosition) THEN
+            l_index := (jm_size_0__h__cBasicArrayList(this.f_endList) - 1)
+            LOOP
+                IF ~((l_index >= 0)) THEN EXIT END
+                l_endGeographicMapCellPosition := jcast_GeographicMapCellPosition(jm_get_1__hI__cBasicArrayList(this.f_endList, l_index))
+                IF (l_startGeographicMapCellPosition # l_endGeographicMapCellPosition) THEN
+                    EXIT
+                END
+                l_index := l_index - 1
+            END
+        END
+        RETURN l_endGeographicMapCellPosition
+    RETURN NIL
+END m_getEndGeographicMapCellPosition_1__pO_rO;
+PROCEDURE (this: Waypoint) m_createPaths_1__pO_rO*(l_startGeographicMapCellPosition: Object): Object;
+  VAR
+    l_endGeographicMapCellPosition: Object
+    l_geographicMapCompositeInterface: Object
+    l_geographicMapInterface: Object
+    l_raceTrackGeographicMap: Object
+    l_raceTrackGeographicMapCellTypeFactory: Object
+    l_customMapGenerator: Object
+    l_customMapArray: JObjArray
+    l_pathFindingInfo: Object
+    l_list: Object
+BEGIN
+        IF (jm_size_0__h__cBasicArrayList(this.f_endList) = 0) THEN
+            RETURN jm_getImmutableInstance_0__h__cBasicArrayListUtil(this.f_basicArrayListUtil)
+        END
+        l_endGeographicMapCellPosition := Waypoint__u_getEndGeographicMapCellPosition_1__hO(this, l_startGeographicMapCellPosition)
+        IF (l_endGeographicMapCellPosition = NIL) THEN
+            RETURN jm_getImmutableInstance_0__h__cBasicArrayListUtil(this.f_basicArrayListUtil)
+        END
+        IF (l_startGeographicMapCellPosition = l_endGeographicMapCellPosition) THEN
+            IF jm_shouldHandleStartSameAsEnd_0__h__cPathFindingLayerInterface(this.f_ownerLayer) THEN
+                RETURN jm_getImmutableInstance_0__h__cBasicArrayListUtil(this.f_basicArrayListUtil)
+            ELSE
+                jr_throw(Exception__new_1__hT(jr_concat(jr_str("Start should not be End: "), jr_strI(jm_size_0__h__cBasicArrayList(this.f_endList)))))
+            END
+        END
+        l_geographicMapCompositeInterface := jcast_GeographicMapCompositeInterface(this.f_allBinaryGameLayerManagerP)
+        l_geographicMapInterface := jr_elemObjArray(jm_getGeographicMapInterface_0__h__cGeographicMapCompositeInterface(l_geographicMapCompositeInterface), 0)
+        l_raceTrackGeographicMap := jcast_RaceTrackGeographicMap(l_geographicMapInterface)
+        l_raceTrackGeographicMapCellTypeFactory := jm_getGeographicMapCellTypeFactory_0__h__cRaceTrackGeographicMap(l_raceTrackGeographicMap)
+        l_customMapGenerator := jcast_CustomMapGenerator(jm_getCustomMapGenerator_0__h__cRaceTrackGeographicMap(l_raceTrackGeographicMap))
+        jm_copyMapIntoCustomMap_0__h__cCustomMapGenerator(l_customMapGenerator)
+        l_customMapArray := jm_getCustomMapArray_0__h__cCustomMapGenerator(l_customMapGenerator)
+        l_customMapArray.a[jm_getRow_0__h__cGeographicMapCellPosition(l_startGeographicMapCellPosition)](JIntArray).a[jm_getColumn_0__h__cGeographicMapCellPosition(l_startGeographicMapCellPosition)] := jm_getStartType_0__h__cGeographicMapCellTypeFactory(l_raceTrackGeographicMapCellTypeFactory)
+        l_customMapArray.a[jm_getRow_0__h__cGeographicMapCellPosition(l_endGeographicMapCellPosition)](JIntArray).a[jm_getColumn_0__h__cGeographicMapCellPosition(l_endGeographicMapCellPosition)] := jm_getEndType_0__h__cGeographicMapCellTypeFactory(l_raceTrackGeographicMapCellTypeFactory)
+        l_pathFindingInfo := jm_getInstancePathFindingInfo_2__hOAI2__cPathFindingInfoFactory(PathFindingInfoFactory__s_getInstance_0__h(), l_raceTrackGeographicMap, l_customMapArray)
+        l_list := jm_getInstanceNoCache_3__hOOI__cPathGenerator(PathGenerator__s_getInstance_0__h(), l_geographicMapInterface, l_pathFindingInfo, 2)
+        IF (jm_size_0__h__cBasicArrayList(l_list) < 1) THEN
+            jr_throw(Exception__new_1__hT(jr_str("Path may have been cleared by clearing caching")))
+        END
+        RETURN l_list
+    RETURN NIL
+END m_createPaths_1__pO_rO;
+PROCEDURE (this: Waypoint) m_onEvent_1__pO_rV*(l_eventObject: Object);
+BEGIN
+        ForcedLogUtil__s_log_2__hTO(jgetf_PERFORMANCE_MESSAGE__cEventStrings(EventStrings__s_getInstance_0__h()), this)
+END m_onEvent_1__pO_rV;
+PROCEDURE (this: Waypoint) m_onBuildingEvent_1__pO_rV*(l_event: Object);
+BEGIN
+        Waypoint__u_clearPaths_0__h(this)
+END m_onBuildingEvent_1__pO_rV;
+PROCEDURE (this: Waypoint) m_clearPaths_0__p_rV*();
+  VAR
+    l_rowIndex: INT32
+    l_columnIndex: INT32
+BEGIN
+        l_columnIndex := jr_alen(this.f_paths)
+        WHILE (jr_predecI(l_columnIndex) >= 0) DO
+            l_rowIndex := jr_alen(this.f_paths)
+        WHILE (jr_predecI(l_rowIndex) >= 0) DO
+                this.f_paths.a[l_columnIndex](JObjArray).a[l_rowIndex] := jm_getImmutableInstance_0__h__cBasicArrayListUtil(this.f_basicArrayListUtil)
+            END
+        END
+END m_clearPaths_0__p_rV;
+PROCEDURE (this: Waypoint) m_reset_0__p_rV*();
+BEGIN
+        jm_clear_0__h__cBasicArrayList(Waypoint__u_getConnectedWaypointList_0__h(this))
+        Waypoint__u_releaseCachedPaths_0__h(this)
+END m_reset_0__p_rV;
+PROCEDURE (this: Waypoint) m_visit_1__pO_rV*(l_unitLayer: Object);
+  VAR
+    l_size: INT32
+    l_unitWaypointBehavior: Object
+    l_rtsLayer: Object
+BEGIN
+        IF (jr_elemObjArray(jm_getGroupInterface_0__h__cPathFindingLayerInterface(l_unitLayer), 0) # jr_elemObjArray(jm_getGroupInterface_0__h__cPathFindingLayerInterface(this.f_ownerLayer), 0)) THEN
+            RETURN
+        END
+        l_size := jm_size_0__h__cBasicArrayList(Waypoint__u_getConnectedWaypointList_0__h(this))
+        IF (l_size > 0) THEN
+            l_unitWaypointBehavior := jcast_UnitWaypointBehavior(jm_getWaypointBehavior_0__h__cPathFindingLayerInterface(l_unitLayer))
+            LOOP
+                IF ~((jm_size_0__h__cBasicArrayList(Waypoint__u_getConnectedWaypointList_0__h(this)) > 0)) THEN EXIT END
+                l_rtsLayer := jcast_CollidableDestroyableDamageableLayer(jm_get_1__hI__cBasicArrayList(Waypoint__u_getConnectedWaypointList_0__h(this), 0))
+                IF jm_isDestroyed_0__h__cCollidableDestroyableDamageableLayer(l_rtsLayer) THEN
+                    jm_remove_1__hO__cBasicArrayList(Waypoint__u_getConnectedWaypointList_0__h(this), l_rtsLayer)
+                ELSE
+                    jm_handleCost_1__hO__cPathFindingLayerInterface(l_unitLayer, this.f_ownerLayer)
+                    jm_insertWaypoint_2__hIO__cUnitWaypointBehavior(l_unitWaypointBehavior, 0, l_rtsLayer)
+                    EXIT
+                END
+            END
+        END
+END m_visit_1__pO_rV;
 

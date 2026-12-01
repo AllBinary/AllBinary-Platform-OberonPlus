@@ -1,295 +1,217 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.graphics.form*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.graphics.form
-unit CommandCurrentSelectionForm;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Command, Graphics, Animation, BasicColor, UpdateMyFontInterface, ABCustomItem, ScrollCurrentSelectionForm;
-
-type
-  {AB:TYPES}
-  TCommandCurrentSelectionForm = class(TScrollCurrentSelectionForm, IUpdateMyFontInterface)
-  public
-    selectedAnimationArray: TArray<TAnimation>;
-    unSelectedAnimationArray: TArray<TAnimation>;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(title: string; items: TArray<TABCustomItem>; border: Integer; moveForSmallScreen: Boolean; backgroundBasicColor: TBasicColor; foregroundBasicColor: TBasicColor);
-        procedure updateMeasurement(graphics_: TGraphics); virtual;
-        procedure initAnimations;
-        procedure addAll(items: TArray<TABCustomItem>);
-        procedure addAt(index: Integer; item: TABCustomItem);
-        procedure updateAll(graphics_: TGraphics; items: TArray<TABCustomItem>);
-        procedure updateAt(index: Integer; item: TABCustomItem);
-        function getSelectedCommand: TCommand; virtual;
-        function append(item: TABCustomItem): Integer; virtual;
-        procedure delete_(itemNum: Integer); virtual;
-        procedure deleteAll; virtual;
-        procedure insert(itemNum: Integer; item: TABCustomItem); virtual;
-        procedure set_(itemNum: Integer; item: TABCustomItem); virtual;
-        procedure paint(graphics_: TGraphics); virtual;
-        function paintItem(graphics_: TGraphics; index: Integer; item: TABCustomItem; x: Integer; y: Integer): Integer; virtual;
-        function paintUnselectedItem(graphics_: TGraphics; index: Integer; item: TABCustomItem; x: Integer; y: Integer): Integer; virtual;
-  end;
-
-implementation
-uses
-  ItemPaintableFactory, J2MEUtil, NullAnimationFactory, RectangleAdjustedAnimation, RectangleFilledAdjustedAnimation, BasicColorFactory, CommandTextItem;
-
-
-{AB:CODE}
-
-procedure TCommandCurrentSelectionForm.InitFields;
-begin
-  Self.selectedAnimationArray := TJava.NewArray<TAnimation>(16);
-  Self.unSelectedAnimationArray := TJava.NewArray<TAnimation>(16);
-end;
-
-function TCommandCurrentSelectionForm.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TCommandCurrentSelectionForm.Create(title: string; items: TArray<TABCustomItem>; border: Integer; moveForSmallScreen: Boolean; backgroundBasicColor: TBasicColor; foregroundBasicColor: TBasicColor);
-begin
-        inherited Create(title, items, TItemPaintableFactory.getInstance(), border, -3, moveForSmallScreen, backgroundBasicColor, foregroundBasicColor);
-        InitFields;
-        Self.initAnimations();
-        Self.addAll(items);
-end;
-    
-
-procedure TCommandCurrentSelectionForm.updateMeasurement(graphics_: TGraphics);
-begin
-        Self.updateAll(graphics_, Self.getAllitems());
-        inherited updateMeasurement(graphics_);
-end;
-    
-
-procedure TCommandCurrentSelectionForm.initAnimations;
-var
-  nullAnimation: TAnimation;
-  index: Integer;
-begin
-        nullAnimation := TNullAnimationFactory.getFactoryInstance().getInstance(0);
-        index := System.Length(Self.selectedAnimationArray);
-        while (TJava.PreDec(index)) >= (0) do begin
-            Self.selectedAnimationArray[index] := nullAnimation;
-        end;
-        index := System.Length(Self.unSelectedAnimationArray);
-        while (TJava.PreDec(index)) >= (0) do begin
-            Self.unSelectedAnimationArray[index] := nullAnimation;
-        end;
-end;
-    
-
-procedure TCommandCurrentSelectionForm.addAll(items: TArray<TABCustomItem>);
-var
-  index: Integer;
-begin
-        index := System.Length(items);
-        while (TJava.PreDec(index)) >= (0) do begin
-            Self.addAt(index, items[index]);
-        end;
-end;
-    
-
-procedure TCommandCurrentSelectionForm.addAt(index: Integer; item: TABCustomItem);
-var
-  basicColorFactory_: TBasicColorFactory;
-  buttonColor: TBasicColor;
-  selectedButtonColor: TBasicColor;
-  width: Integer;
-  height: Integer;
-  adjustedBorder: Integer;
-  offset: Integer;
-  rectWidth: Integer;
-  rectHeight: Integer;
-begin
-        basicColorFactory_ := TBasicColorFactory.getInstance();
-        buttonColor := basicColorFactory_.TRANSPARENT_GREY;
-        selectedButtonColor := basicColorFactory_.TRANSPARENT_RED;
-        width := item.getMinimumWidth();
-        height := item.getMinimumHeight();
-        adjustedBorder := 3;
-        offset := -((Self.halfBorder) + (adjustedBorder));
-        rectWidth := ((width) + (Self.border)) - (adjustedBorder);
-        rectHeight := ((height) + (Self.border)) - (adjustedBorder);
-        if (TJ2MEUtil.isJ2ME()) or (TJ2MEUtil.isHTML()) then begin
-            Self.selectedAnimationArray[index] := TRectangleAdjustedAnimation.Create(rectWidth, rectHeight, offset, offset, selectedButtonColor);
-        end else begin
-            Self.selectedAnimationArray[index] := TRectangleFilledAdjustedAnimation.Create(rectWidth, rectHeight, offset, offset, selectedButtonColor);
-        end;
-        adjustedBorder := 4;
-        if (TJ2MEUtil.isJ2ME()) or (TJ2MEUtil.isHTML()) then begin
-            Self.unSelectedAnimationArray[index] := TRectangleAdjustedAnimation.Create(rectWidth, rectHeight, offset, offset, buttonColor);
-        end else begin
-            Self.unSelectedAnimationArray[index] := TRectangleFilledAdjustedAnimation.Create(rectWidth, rectHeight, offset, offset, buttonColor);
-        end;
-end;
-    
-
-procedure TCommandCurrentSelectionForm.updateAll(graphics_: TGraphics; items: TArray<TABCustomItem>);
-var
-  index: Integer;
-begin
-        index := System.Length(items);
-        while (TJava.PreDec(index)) >= (0) do begin
-            items[index].preMeasurement(graphics_);
-            Self.updateAt(index, items[index]);
-        end;
-end;
-    
-
-procedure TCommandCurrentSelectionForm.updateAt(index: Integer; item: TABCustomItem);
-var
-  basicColorFactory_: TBasicColorFactory;
-  buttonColor: TBasicColor;
-  selectedButtonColor: TBasicColor;
-  width: Integer;
-  height: Integer;
-  adjustedBorder: Integer;
-  offset: Integer;
-  rectWidth: Integer;
-  rectHeight: Integer;
-  rectangleAdjustedAnimation_: TRectangleFilledAdjustedAnimation;
-  rectangleAdjustedAnimation__2: TRectangleAdjustedAnimation;
-  rectangleAdjustedAnimation__4: TRectangleAdjustedAnimation;
-begin
-        basicColorFactory_ := TBasicColorFactory.getInstance();
-        buttonColor := basicColorFactory_.TRANSPARENT_GREY;
-        selectedButtonColor := basicColorFactory_.TRANSPARENT_RED;
-        width := item.getMinimumWidth();
-        height := item.getMinimumHeight();
-        adjustedBorder := 3;
-        offset := -((Self.halfBorder) + (adjustedBorder));
-        rectWidth := ((width) + (Self.border)) - (adjustedBorder);
-        rectHeight := ((height) + (Self.border)) - (adjustedBorder);
-        if (TJ2MEUtil.isJ2ME()) or (TJ2MEUtil.isHTML()) then begin
-            rectangleAdjustedAnimation__2 := TRectangleAdjustedAnimation(TJava.ToObject(Self.selectedAnimationArray[index]));
-            rectangleAdjustedAnimation__2.setWidth(rectWidth);
-            rectangleAdjustedAnimation__2.setHeight(rectHeight);
-            rectangleAdjustedAnimation__2.setOffsetX(offset);
-            rectangleAdjustedAnimation__2.setOffsetY(offset);
-            rectangleAdjustedAnimation__2.setBasicColorP(selectedButtonColor);
-        end else begin
-            rectangleAdjustedAnimation_ := TRectangleFilledAdjustedAnimation(TJava.ToObject(Self.selectedAnimationArray[index]));
-            rectangleAdjustedAnimation_.setWidth(rectWidth);
-            rectangleAdjustedAnimation_.setHeight(rectHeight);
-            rectangleAdjustedAnimation_.setOffsetX(offset);
-            rectangleAdjustedAnimation_.setOffsetY(offset);
-            rectangleAdjustedAnimation_.setBasicColorP(selectedButtonColor);
-        end;
-        adjustedBorder := 4;
-        if (TJ2MEUtil.isJ2ME()) or (TJ2MEUtil.isHTML()) then begin
-            rectangleAdjustedAnimation__4 := TRectangleAdjustedAnimation(TJava.ToObject(Self.unSelectedAnimationArray[index]));
-            rectangleAdjustedAnimation__4.setWidth(rectWidth);
-            rectangleAdjustedAnimation__4.setHeight(rectHeight);
-            rectangleAdjustedAnimation__4.setOffsetX(offset);
-            rectangleAdjustedAnimation__4.setOffsetY(offset);
-            rectangleAdjustedAnimation__4.setBasicColorP(buttonColor);
-        end else begin
-            rectangleAdjustedAnimation_ := TRectangleFilledAdjustedAnimation(TJava.ToObject(Self.unSelectedAnimationArray[index]));
-            rectangleAdjustedAnimation_.setWidth(rectWidth);
-            rectangleAdjustedAnimation_.setHeight(rectHeight);
-            rectangleAdjustedAnimation_.setOffsetX(offset);
-            rectangleAdjustedAnimation_.setOffsetY(offset);
-            rectangleAdjustedAnimation_.setBasicColorP(buttonColor);
-        end;
-end;
-    
-
-function TCommandCurrentSelectionForm.getSelectedCommand: TCommand;
-var
-  index: Integer;
-  commandTextItem_: TCommandTextItem;
-begin
-        index := inherited getSelectedIndex();
-        commandTextItem_ := TCommandTextItem(TJava.ToObject(Self.get(index)));
-        Exit(commandTextItem_.getCommand());
-end;
-    
-
-function TCommandCurrentSelectionForm.append(item: TABCustomItem): Integer;
-var
-  result_: Integer;
-begin
-        result_ := inherited append(item);
-        Self.addAt(result_, item);
-        Exit(result_);
-end;
-    
-
-procedure TCommandCurrentSelectionForm.delete_(itemNum: Integer);
-begin
-        inherited delete_(itemNum);
-end;
-    
-
-procedure TCommandCurrentSelectionForm.deleteAll;
-begin
-        Self.initAnimations();
-        inherited deleteAll();
-end;
-    
-
-procedure TCommandCurrentSelectionForm.insert(itemNum: Integer; item: TABCustomItem);
-begin
-        inherited insert(itemNum, item);
-end;
-    
-
-procedure TCommandCurrentSelectionForm.set_(itemNum: Integer; item: TABCustomItem);
-begin
-        inherited set_(itemNum, item);
-end;
-    
-
-procedure TCommandCurrentSelectionForm.paint(graphics_: TGraphics);
-begin
-        Self.myFontProcessor.process(graphics_);
-        inherited paint(graphics_);
-end;
-    
-
-// throws Exception
-function TCommandCurrentSelectionForm.paintItem(graphics_: TGraphics; index: Integer; item: TABCustomItem; x: Integer; y: Integer): Integer;
-begin
-        Self.selectedAnimationArray[index].paintXY(graphics_, x, y);
-        Exit(inherited paintItem(graphics_, index, item, x, y));
-end;
-    
-
-// throws Exception
-function TCommandCurrentSelectionForm.paintUnselectedItem(graphics_: TGraphics; index: Integer; item: TABCustomItem; x: Integer; y: Integer): Integer;
-begin
-        Self.unSelectedAnimationArray[index].paintXY(graphics_, x, y);
-        Exit(inherited paintUnselectedItem(graphics_, index, item, x, y));
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass CommandCurrentSelectionForm extends ScrollCurrentSelectionForm implements UpdateMyFontInterface*)
+TYPE
+  CommandCurrentSelectionForm* = POINTER TO RECORD (ScrollCurrentSelectionForm)
+    f_selectedAnimationArray*: JObjArray
+    f_unSelectedAnimationArray*: JObjArray
+  END
+VAR
+  CommandCurrentSelectionForm__sinit: BOOLEAN
+PROCEDURE CommandCurrentSelectionForm__clinit*();
+BEGIN
+    IF CommandCurrentSelectionForm__sinit THEN RETURN END
+    CommandCurrentSelectionForm__sinit := TRUE
+    ScrollCurrentSelectionForm__clinit()
+END CommandCurrentSelectionForm__clinit;
+PROCEDURE CommandCurrentSelectionForm__initFields*(this: CommandCurrentSelectionForm);
+BEGIN
+    this.f_selectedAnimationArray := jr_newObjArray(16)
+    this.f_unSelectedAnimationArray := jr_newObjArray(16)
+END CommandCurrentSelectionForm__initFields;
+PROCEDURE CommandCurrentSelectionForm__init_6__pTAOIZOO*(this: CommandCurrentSelectionForm; l_title: Object; l_items: JObjArray; l_border: INT32; l_moveForSmallScreen: BOOLEAN; l_backgroundBasicColor: Object; l_foregroundBasicColor: Object);
+BEGIN
+        ScrollCurrentSelectionForm__init_8__hTAOOIIZOO(this, l_title, l_items, ItemPaintableFactory__s_getInstance_0__h(), l_border, (-3), l_moveForSmallScreen, l_backgroundBasicColor, l_foregroundBasicColor)
+        CommandCurrentSelectionForm__initFields(this)
+        CommandCurrentSelectionForm__u_initAnimations_0__h(this)
+        CommandCurrentSelectionForm__u_addAll_1__hAO(this, l_items)
+END CommandCurrentSelectionForm__init_6__pTAOIZOO;
+PROCEDURE CommandCurrentSelectionForm__new_6__pTAOIZOO*(l_title: Object; l_items: JObjArray; l_border: INT32; l_moveForSmallScreen: BOOLEAN; l_backgroundBasicColor: Object; l_foregroundBasicColor: Object): Object;
+  VAR this: CommandCurrentSelectionForm
+BEGIN
+    CommandCurrentSelectionForm__clinit()
+    NEW(this)
+    CommandCurrentSelectionForm__init_6__pTAOIZOO(this, l_title, l_items, l_border, l_moveForSmallScreen, l_backgroundBasicColor, l_foregroundBasicColor)
+    RETURN this
+END CommandCurrentSelectionForm__new_6__pTAOIZOO;
+PROCEDURE (this: CommandCurrentSelectionForm) m_updateMeasurement_1__pO_rV*(l_graphics: Object);
+BEGIN
+        CommandCurrentSelectionForm__u_updateAll_2__hOAO(this, l_graphics, CommandCurrentSelectionForm__u_getAllitems_0__h(this))
+        CommandCurrentSelectionForm__super_updateMeasurement_1__hO(this, l_graphics)
+END m_updateMeasurement_1__pO_rV;
+PROCEDURE (this: CommandCurrentSelectionForm) m_initAnimations_0__p_rV*();
+  VAR
+    l_nullAnimation: Object
+    l_index: INT32
+BEGIN
+        l_nullAnimation := jm_getInstance_1__hI__cNullAnimationFactory(NullAnimationFactory__s_getFactoryInstance_0__h(), 0)
+        l_index := jr_alen(this.f_selectedAnimationArray)
+        WHILE (jr_predecI(l_index) >= 0) DO
+            this.f_selectedAnimationArray.a[l_index] := l_nullAnimation
+        END
+        l_index := jr_alen(this.f_unSelectedAnimationArray)
+        WHILE (jr_predecI(l_index) >= 0) DO
+            this.f_unSelectedAnimationArray.a[l_index] := l_nullAnimation
+        END
+END m_initAnimations_0__p_rV;
+PROCEDURE (this: CommandCurrentSelectionForm) m_addAll_1__pAO_rV*(l_items: JObjArray);
+  VAR
+    l_index: INT32
+BEGIN
+        l_index := jr_alen(l_items)
+        WHILE (jr_predecI(l_index) >= 0) DO
+            CommandCurrentSelectionForm__u_addAt_2__hIO(this, l_index, l_items.a[l_index])
+        END
+END m_addAll_1__pAO_rV;
+PROCEDURE (this: CommandCurrentSelectionForm) m_addAt_2__pIO_rV*(l_index: INT32; l_item: Object);
+  VAR
+    l_basicColorFactory: Object
+    l_buttonColor: Object
+    l_selectedButtonColor: Object
+    l_width: INT32
+    l_height: INT32
+    l_adjustedBorder: INT32
+    l_offset: INT32
+    l_rectWidth: INT32
+    l_rectHeight: INT32
+BEGIN
+        l_basicColorFactory := BasicColorFactory__s_getInstance_0__h()
+        l_buttonColor := jgetf_TRANSPARENT_GREY__cBasicColorFactory(l_basicColorFactory)
+        l_selectedButtonColor := jgetf_TRANSPARENT_RED__cBasicColorFactory(l_basicColorFactory)
+        l_width := jm_getMinimumWidth_0__h__cABCustomItem(l_item)
+        l_height := jm_getMinimumHeight_0__h__cABCustomItem(l_item)
+        l_adjustedBorder := 3
+        l_offset := (-((this.f_halfBorder + l_adjustedBorder)))
+        l_rectWidth := ((l_width + this.f_border) - l_adjustedBorder)
+        l_rectHeight := ((l_height + this.f_border) - l_adjustedBorder)
+        IF (J2MEUtil__s_isJ2ME_0__h() OR J2MEUtil__s_isHTML_0__h()) THEN
+            this.f_selectedAnimationArray.a[l_index] := RectangleAdjustedAnimation__new_5__hIIIIO(l_rectWidth, l_rectHeight, l_offset, l_offset, l_selectedButtonColor)
+        ELSE
+            this.f_selectedAnimationArray.a[l_index] := RectangleFilledAdjustedAnimation__new_5__hIIIIO(l_rectWidth, l_rectHeight, l_offset, l_offset, l_selectedButtonColor)
+        END
+        l_adjustedBorder := 4
+        IF (J2MEUtil__s_isJ2ME_0__h() OR J2MEUtil__s_isHTML_0__h()) THEN
+            this.f_unSelectedAnimationArray.a[l_index] := RectangleAdjustedAnimation__new_5__hIIIIO(l_rectWidth, l_rectHeight, l_offset, l_offset, l_buttonColor)
+        ELSE
+            this.f_unSelectedAnimationArray.a[l_index] := RectangleFilledAdjustedAnimation__new_5__hIIIIO(l_rectWidth, l_rectHeight, l_offset, l_offset, l_buttonColor)
+        END
+END m_addAt_2__pIO_rV;
+PROCEDURE (this: CommandCurrentSelectionForm) m_updateAll_2__pOAO_rV*(l_graphics: Object; l_items: JObjArray);
+  VAR
+    l_index: INT32
+BEGIN
+        l_index := jr_alen(l_items)
+        WHILE (jr_predecI(l_index) >= 0) DO
+            jm_preMeasurement_1__hO(l_items.a[l_index], l_graphics)
+            CommandCurrentSelectionForm__u_updateAt_2__hIO(this, l_index, l_items.a[l_index])
+        END
+END m_updateAll_2__pOAO_rV;
+PROCEDURE (this: CommandCurrentSelectionForm) m_updateAt_2__pIO_rV*(l_index: INT32; l_item: Object);
+  VAR
+    l_basicColorFactory: Object
+    l_buttonColor: Object
+    l_selectedButtonColor: Object
+    l_width: INT32
+    l_height: INT32
+    l_adjustedBorder: INT32
+    l_offset: INT32
+    l_rectWidth: INT32
+    l_rectHeight: INT32
+    l_rectangleAdjustedAnimation: Object
+BEGIN
+        l_basicColorFactory := BasicColorFactory__s_getInstance_0__h()
+        l_buttonColor := jgetf_TRANSPARENT_GREY__cBasicColorFactory(l_basicColorFactory)
+        l_selectedButtonColor := jgetf_TRANSPARENT_RED__cBasicColorFactory(l_basicColorFactory)
+        l_width := jm_getMinimumWidth_0__h__cABCustomItem(l_item)
+        l_height := jm_getMinimumHeight_0__h__cABCustomItem(l_item)
+        l_adjustedBorder := 3
+        l_offset := (-((this.f_halfBorder + l_adjustedBorder)))
+        l_rectWidth := ((l_width + this.f_border) - l_adjustedBorder)
+        l_rectHeight := ((l_height + this.f_border) - l_adjustedBorder)
+        IF (J2MEUtil__s_isJ2ME_0__h() OR J2MEUtil__s_isHTML_0__h()) THEN
+            l_rectangleAdjustedAnimation := jcast_RectangleAdjustedAnimation(this.f_selectedAnimationArray.a[l_index])
+            jm_setWidth_1__hI__cRectangleAdjustedAnimation(l_rectangleAdjustedAnimation, l_rectWidth)
+            jm_setHeight_1__hI__cRectangleAdjustedAnimation(l_rectangleAdjustedAnimation, l_rectHeight)
+            jm_setOffsetX_1__hI__cRectangleAdjustedAnimation(l_rectangleAdjustedAnimation, l_offset)
+            jm_setOffsetY_1__hI__cRectangleAdjustedAnimation(l_rectangleAdjustedAnimation, l_offset)
+            jm_setBasicColorP_1__hO__cRectangleAdjustedAnimation(l_rectangleAdjustedAnimation, l_selectedButtonColor)
+        ELSE
+            l_rectangleAdjustedAnimation := jcast_RectangleFilledAdjustedAnimation(this.f_selectedAnimationArray.a[l_index])
+            jm_setWidth_1__hI__cRectangleFilledAdjustedAnimation(l_rectangleAdjustedAnimation, l_rectWidth)
+            jm_setHeight_1__hI__cRectangleFilledAdjustedAnimation(l_rectangleAdjustedAnimation, l_rectHeight)
+            jm_setOffsetX_1__hI__cRectangleFilledAdjustedAnimation(l_rectangleAdjustedAnimation, l_offset)
+            jm_setOffsetY_1__hI__cRectangleFilledAdjustedAnimation(l_rectangleAdjustedAnimation, l_offset)
+            jm_setBasicColorP_1__hO__cRectangleFilledAdjustedAnimation(l_rectangleAdjustedAnimation, l_selectedButtonColor)
+        END
+        l_adjustedBorder := 4
+        IF (J2MEUtil__s_isJ2ME_0__h() OR J2MEUtil__s_isHTML_0__h()) THEN
+            l_rectangleAdjustedAnimation := jcast_RectangleAdjustedAnimation(this.f_unSelectedAnimationArray.a[l_index])
+            jm_setWidth_1__hI__cRectangleAdjustedAnimation(l_rectangleAdjustedAnimation, l_rectWidth)
+            jm_setHeight_1__hI__cRectangleAdjustedAnimation(l_rectangleAdjustedAnimation, l_rectHeight)
+            jm_setOffsetX_1__hI__cRectangleAdjustedAnimation(l_rectangleAdjustedAnimation, l_offset)
+            jm_setOffsetY_1__hI__cRectangleAdjustedAnimation(l_rectangleAdjustedAnimation, l_offset)
+            jm_setBasicColorP_1__hO__cRectangleAdjustedAnimation(l_rectangleAdjustedAnimation, l_buttonColor)
+        ELSE
+            l_rectangleAdjustedAnimation := jcast_RectangleFilledAdjustedAnimation(this.f_unSelectedAnimationArray.a[l_index])
+            jm_setWidth_1__hI__cRectangleFilledAdjustedAnimation(l_rectangleAdjustedAnimation, l_rectWidth)
+            jm_setHeight_1__hI__cRectangleFilledAdjustedAnimation(l_rectangleAdjustedAnimation, l_rectHeight)
+            jm_setOffsetX_1__hI__cRectangleFilledAdjustedAnimation(l_rectangleAdjustedAnimation, l_offset)
+            jm_setOffsetY_1__hI__cRectangleFilledAdjustedAnimation(l_rectangleAdjustedAnimation, l_offset)
+            jm_setBasicColorP_1__hO__cRectangleFilledAdjustedAnimation(l_rectangleAdjustedAnimation, l_buttonColor)
+        END
+END m_updateAt_2__pIO_rV;
+PROCEDURE (this: CommandCurrentSelectionForm) m_getSelectedCommand_0__p_rO*(): Object;
+  VAR
+    l_index: INT32
+    l_commandTextItem: Object
+BEGIN
+        l_index := CommandCurrentSelectionForm__super_getSelectedIndex_0__h(this)
+        l_commandTextItem := jcast_CommandTextItem(CommandCurrentSelectionForm__u_get_1__hI(this, l_index))
+        RETURN jm_getCommand_0__h__cCommandTextItem(l_commandTextItem)
+    RETURN NIL
+END m_getSelectedCommand_0__p_rO;
+PROCEDURE (this: CommandCurrentSelectionForm) m_append_1__pO_rI*(l_item: Object): INT32;
+  VAR
+    l_result: INT32
+BEGIN
+        l_result := CommandCurrentSelectionForm__super_append_1__hO(this, l_item)
+        CommandCurrentSelectionForm__u_addAt_2__hIO(this, l_result, l_item)
+        RETURN l_result
+    RETURN 0
+END m_append_1__pO_rI;
+PROCEDURE (this: CommandCurrentSelectionForm) m_delete_1__pI_rV*(l_itemNum: INT32);
+BEGIN
+        CommandCurrentSelectionForm__super_delete_1__hI(this, l_itemNum)
+END m_delete_1__pI_rV;
+PROCEDURE (this: CommandCurrentSelectionForm) m_deleteAll_0__p_rV*();
+BEGIN
+        CommandCurrentSelectionForm__u_initAnimations_0__h(this)
+        CommandCurrentSelectionForm__super_deleteAll_0__h(this)
+END m_deleteAll_0__p_rV;
+PROCEDURE (this: CommandCurrentSelectionForm) m_insert_2__pIO_rV*(l_itemNum: INT32; l_item: Object);
+BEGIN
+        CommandCurrentSelectionForm__super_insert_2__hIO(this, l_itemNum, l_item)
+END m_insert_2__pIO_rV;
+PROCEDURE (this: CommandCurrentSelectionForm) m_set_2__pIO_rV*(l_itemNum: INT32; l_item: Object);
+BEGIN
+        CommandCurrentSelectionForm__super_set_2__hIO(this, l_itemNum, l_item)
+END m_set_2__pIO_rV;
+PROCEDURE (this: CommandCurrentSelectionForm) m_paint_1__pO_rV*(l_graphics: Object);
+BEGIN
+        jm_process_1__hO__cMyFontProcessor(this.f_myFontProcessor, l_graphics)
+        CommandCurrentSelectionForm__super_paint_1__hO(this, l_graphics)
+END m_paint_1__pO_rV;
+PROCEDURE (this: CommandCurrentSelectionForm) m_paintItem_5__pOIOII_rI*(l_graphics: Object; l_index: INT32; l_item: Object; l_x: INT32; l_y: INT32): INT32;
+BEGIN
+        jm_paintXY_3__hOII(this.f_selectedAnimationArray.a[l_index], l_graphics, l_x, l_y)
+        RETURN CommandCurrentSelectionForm__super_paintItem_5__hOIOII(this, l_graphics, l_index, l_item, l_x, l_y)
+    RETURN 0
+END m_paintItem_5__pOIOII_rI;
+PROCEDURE (this: CommandCurrentSelectionForm) m_paintUnselectedItem_5__pOIOII_rI*(l_graphics: Object; l_index: INT32; l_item: Object; l_x: INT32; l_y: INT32): INT32;
+BEGIN
+        jm_paintXY_3__hOII(this.f_unSelectedAnimationArray.a[l_index], l_graphics, l_x, l_y)
+        RETURN CommandCurrentSelectionForm__super_paintUnselectedItem_5__hOIOII(this, l_graphics, l_index, l_item, l_x, l_y)
+    RETURN 0
+END m_paintUnselectedItem_5__pOIOII_rI;
 

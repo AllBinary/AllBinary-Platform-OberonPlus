@@ -1,337 +1,308 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.graphics.j2me.workarea.canvas*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.graphics.j2me.workarea.canvas
-unit CanvasDom;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, GPoint, GraphicsStrings, Node, IntegerDimension, Grid, CanvasJPanel;
-
-type
-  {AB:TYPES}
-  TCanvasDom = class(TObject)
-  public
-    graphicsStrings: TGraphicsStrings;
-    graphicItemHashMap: TJavaHashMap<TObject, TObject>;
-    angle: Double;
-    dimension: TIntegerDimension;
-    grid: TGrid;
-    class var FRAME: string;
-    class var ROTATE: string;
-    class var SIZE: string;
-    class var X: string;
-    class var Y: string;
-    class var ZOOM: string;
-    class var GRID_: string;
-    class var ENABLED: string;
-    class var POSSIBLE: string;
-    class var GRAPHICITEMS: string;
-    class var REAL_SIZE: string;
-    procedure InitFields;
-        constructor Create(canvasNode: TNode); overload;
-        constructor Create(canvasJPanel_: TCanvasJPanel); overload;
-        function getAngle: Double; virtual;
-        function getGraphicItemHashMap: TJavaHashMap<TObject, TObject>; virtual;
-        procedure setAngle(angle: Double); virtual;
-        procedure setWorkArea(x: Integer; y: Integer); virtual;
-        procedure setGrid(gridX: Integer; gridY: Integer); virtual;
-        function getPointNode(point: TGPoint; pointName: string): TNode;
-        function toDom: TNode; virtual;
-        function getDimension: TIntegerDimension; virtual;
-        procedure setDimension(dimension: TIntegerDimension); virtual;
-        function getGrid: TGrid; virtual;
-  end;
-
-implementation
-uses
-  Document, VectorCenterGenerator, DomHelper, PointFactory, WorkAreaJPanel, GraphicItemFactory, GraphicItemInterface, LinesGraphicItem, StdUtil, BasicArrayList;
-
-
-{AB:CODE}
-
-procedure TCanvasDom.InitFields;
-begin
-  Self.graphicsStrings := TGraphicsStrings.getInstance();
-  
-  
-  
-  
-end;
-    
-
-constructor TCanvasDom.Create(canvasNode: TNode);
-var
-  name: string;
-  angleNode: TNode;
-  angleTextNode: TNode;
-  angle: Double;
-  sizeNode: TNode;
-  xNode: TNode;
-  xTextNode: TNode;
-  x: Integer;
-  yNode: TNode;
-  yTextNode: TNode;
-  y: Integer;
-  zoomNode: TNode;
-  zoomTextNode: TNode;
-  gridNode: TNode;
-  gridSizeNode: TNode;
-  gridXNode: TNode;
-  gridXTextNode: TNode;
-  gridX: Integer;
-  gridYNode: TNode;
-  gridYTextNode: TNode;
-  gridY: Integer;
-  enableNode: TNode;
-  enableTextNode: TNode;
-  possibleNode: TNode;
-  possibleTextNode: TNode;
-  graphicItemNodeList: TBasicArrayList;
-begin
-    inherited Create;
-    InitFields;
-        Self.grid := TGrid.Create();
-        Self.grid.grid := TPointFactory.getInstance().createXY(0, 0);
-        Self.dimension := TIntegerDimension.Create(0, 0);
-        name := canvasNode.getNodeName();
-        if (CompareStr(name, TCanvasDom.FRAME)) = (0) then begin
-            Self.graphicItemHashMap := TStdUtil.getInstance().createHashMap();
-            angleNode := TDomHelper.getInstance().searchNodeList(Self.ROTATE, canvasNode.getChildNodes());
-            angleTextNode := angleNode.getFirstChild();
-            angle := angleTextNode.getNodeValue().doubleValue();
-            Self.setAngle(angle);
-            sizeNode := TDomHelper.getInstance().searchNodeList(Self.SIZE, canvasNode.getChildNodes());
-            xNode := TDomHelper.getInstance().searchNodeList(Self.X, sizeNode.getChildNodes());
-            xTextNode := xNode.getFirstChild();
-            x := (xTextNode.getNodeValue());
-            yNode := TDomHelper.getInstance().searchNodeList(Self.Y, sizeNode.getChildNodes());
-            yTextNode := yNode.getFirstChild();
-            y := (yTextNode.getNodeValue());
-            Self.setWorkArea(x, y);
-            zoomNode := TDomHelper.getInstance().searchNodeList(Self.ZOOM, canvasNode.getChildNodes());
-            zoomTextNode := zoomNode.getFirstChild();
-            Self.grid.setZoom((zoomTextNode.getNodeValue()));
-            gridNode := TDomHelper.getInstance().searchNodeList(Self.GRID_, canvasNode.getChildNodes());
-            gridSizeNode := TDomHelper.getInstance().searchNodeList(Self.SIZE, gridNode.getChildNodes());
-            gridXNode := TDomHelper.getInstance().searchNodeList(Self.X, gridSizeNode.getChildNodes());
-            gridXTextNode := gridXNode.getFirstChild();
-            gridX := (gridXTextNode.getNodeValue());
-            gridYNode := TDomHelper.getInstance().searchNodeList(Self.Y, gridSizeNode.getChildNodes());
-            gridYTextNode := gridYNode.getFirstChild();
-            gridY := (gridYTextNode.getNodeValue());
-            Self.setGrid(gridX, gridY);
-            enableNode := TDomHelper.getInstance().searchNodeList(Self.ENABLED, gridNode.getChildNodes());
-            enableTextNode := enableNode.getFirstChild();
-            Self.grid.showGrid(enableTextNode.getNodeValue().booleanValue());
-            possibleNode := TDomHelper.getInstance().searchNodeList(Self.POSSIBLE, gridNode.getChildNodes());
-            possibleTextNode := possibleNode.getFirstChild();
-            Self.grid.isGridPossible := possibleTextNode.getNodeValue().booleanValue();
-            graphicItemNodeList := TDomHelper.getInstance().getChildrenWithoutTextNodes(Self.GRAPHICITEMS, canvasNode.getChildNodes());
-            if (graphicItemNodeList) <> (nil) then begin
-                Self.graphicItemHashMap := TGraphicItemFactory.getInstance().getInstance(graphicItemNodeList);
-            end;
-        end else begin
-            raise SysUtils.Exception.Create('Frame Element Not Found but Found: ' + name);
-        end;
-end;
-    
-
-constructor TCanvasDom.Create(canvasJPanel_: TCanvasJPanel);
-begin
-    inherited Create;
-    InitFields;
-        Self.angle := canvasJPanel_.getAngle();
-        Self.graphicItemHashMap := canvasJPanel_.getGraphicItemHashMap();
-        Self.dimension := canvasJPanel_.getCanvasDimension();
-        Self.grid := TGrid.Create(canvasJPanel_.getGrid());
-        Self.angle := canvasJPanel_.getAngle();
-end;
-    
-
-function TCanvasDom.getAngle: Double;
-begin
-        Exit(Self.angle);
-end;
-    
-
-function TCanvasDom.getGraphicItemHashMap: TJavaHashMap<TObject, TObject>;
-begin
-        Exit(Self.graphicItemHashMap);
-end;
-    
-
-procedure TCanvasDom.setAngle(angle: Double);
-begin
-        Self.angle := angle;
-end;
-    
-
-// throws Exception
-procedure TCanvasDom.setWorkArea(x: Integer; y: Integer);
-begin
-        Self.setDimension(TIntegerDimension.Create(x, y));
-end;
-    
-
-// throws Exception
-procedure TCanvasDom.setGrid(gridX: Integer; gridY: Integer);
-begin
-        Self.grid.grid := TPointFactory.getInstance().createXY(gridX, gridY);
-end;
-    
-
-function TCanvasDom.getPointNode(point: TGPoint; pointName: string): TNode;
-var
-  document_: TDocument;
-  pointNode: TNode;
-  xNode: TNode;
-  xTextNode: TNode;
-  yNode: TNode;
-  yTextNode: TNode;
-begin
-        document_ := TWorkAreaJPanel.getDocument();
-        pointNode := TNode(TJava.ToObject(document_.createElement(pointName)));
-        xNode := TNode(TJava.ToObject(document_.createElement(Self.X)));
-        xTextNode := TNode(TJava.ToObject(document_.createTextNode(IntToStr(point.getX()))));
-        xNode.appendChild(xTextNode);
-        yNode := TNode(TJava.ToObject(document_.createElement(Self.Y)));
-        yTextNode := TNode(TJava.ToObject(document_.createTextNode(IntToStr(point.getY()))));
-        yNode.appendChild(yTextNode);
-        pointNode.appendChild(xNode);
-        pointNode.appendChild(yNode);
-        Exit(pointNode);
-end;
-    
-
-// throws Exception
-function TCanvasDom.toDom: TNode;
-var
-  document_: TDocument;
-  frameNode: TNode;
-  angleNode: TNode;
-  angleTextNode: TNode;
-  sizeNode: TNode;
-  zoomNode: TNode;
-  zoomTextNode: TNode;
-  gridNode: TNode;
-  gridSizeNode: TNode;
-  enableNode: TNode;
-  enableTextNode: TNode;
-  possibleNode: TNode;
-  possibleTextNode: TNode;
-  realSizeNode: TNode;
-  vectorCenterGenerator_: TVectorCenterGenerator;
-  widthNode: TNode;
-  widthTextNode: TNode;
-  heightNode: TNode;
-  heightTextNode: TNode;
-  graphicItemNode: TNode;
-  graphicItemArray: TArray<TObject>;
-  size: Integer;
-  item: IGraphicItemInterface;
-  index: Integer;
-begin
-        document_ := TWorkAreaJPanel.getDocument();
-        frameNode := TNode(TJava.ToObject(document_.createElement(Self.FRAME)));
-        angleNode := TNode(TJava.ToObject(document_.createElement(Self.ROTATE)));
-        angleTextNode := TNode(TJava.ToObject(document_.createTextNode(Self.getAngle().toString())));
-        angleNode.appendChild(angleTextNode);
-        sizeNode := TNode(TJava.ToObject(Self.getPointNode(TPointFactory.getInstance().createXY(Self.getDimension().getWidth(), Self.getDimension().getHeight()), Self.SIZE)));
-        zoomNode := TNode(TJava.ToObject(document_.createElement(Self.ZOOM)));
-        zoomTextNode := TNode(TJava.ToObject(document_.createTextNode(Self.getGrid().getZoom().toString())));
-        zoomNode.appendChild(zoomTextNode);
-        gridNode := TNode(TJava.ToObject(document_.createElement(Self.GRID_)));
-        gridSizeNode := TNode(TJava.ToObject(Self.getPointNode(Self.getGrid().grid, Self.SIZE)));
-        gridNode.appendChild(gridSizeNode);
-        enableNode := TNode(TJava.ToObject(document_.createElement(Self.ENABLED)));
-        enableTextNode := TNode(TJava.ToObject(document_.createTextNode(Self.getGrid().isGridOn().toString())));
-        enableNode.appendChild(enableTextNode);
-        gridNode.appendChild(enableNode);
-        possibleNode := TNode(TJava.ToObject(document_.createElement(Self.POSSIBLE)));
-        possibleTextNode := TNode(TJava.ToObject(document_.createTextNode(Self.getGrid().isGridPossible().toString())));
-        possibleNode.appendChild(possibleTextNode);
-        gridNode.appendChild(possibleNode);
-        realSizeNode := TNode(TJava.ToObject(document_.createElement(TCanvasDom.REAL_SIZE)));
-        vectorCenterGenerator_ := TVectorCenterGenerator.Create();
-        vectorCenterGenerator_.calculate(Self.getGraphicItemHashMap());
-        widthNode := TNode(TJava.ToObject(document_.createElement(Self.graphicsStrings.WIDTH)));
-        widthTextNode := TNode(TJava.ToObject(document_.createTextNode(IntToStr(vectorCenterGenerator_.getWidth()))));
-        widthNode.appendChild(widthTextNode);
-        realSizeNode.appendChild(widthNode);
-        heightNode := TNode(TJava.ToObject(document_.createElement(Self.graphicsStrings.HEIGHT)));
-        heightTextNode := TNode(TJava.ToObject(document_.createTextNode(IntToStr(vectorCenterGenerator_.getHeight()))));
-        heightNode.appendChild(heightTextNode);
-        realSizeNode.appendChild(heightNode);
-        frameNode.appendChild(angleNode);
-        frameNode.appendChild(sizeNode);
-        frameNode.appendChild(zoomNode);
-        frameNode.appendChild(gridNode);
-        frameNode.appendChild(realSizeNode);
-        graphicItemNode := TNode(TJava.ToObject(document_.createElement(Self.GRAPHICITEMS)));
-        graphicItemArray := Self.getGraphicItemHashMap().keySet().toArray();
-        size := System.Length(graphicItemArray);
-        for index := 0 to size - 1 do begin
-            item := (TJava.ToObject(Self.graphicItemHashMap.get(TJava.Box(graphicItemArray[index]))) as IGraphicItemInterface);
-            if TJava.Equals(item.getName(), TLinesGraphicItem.getStaticName()) then begin
-                if item.isValid() then begin
-                    graphicItemNode.appendChild(item.toDom(Self));
-                end;
-            end;
-        end;
-        frameNode.appendChild(graphicItemNode);
-        Exit(frameNode);
-end;
-    
-
-function TCanvasDom.getDimension: TIntegerDimension;
-begin
-        Exit(Self.dimension);
-end;
-    
-
-procedure TCanvasDom.setDimension(dimension: TIntegerDimension);
-begin
-        Self.dimension := dimension;
-end;
-    
-
-function TCanvasDom.getGrid: TGrid;
-begin
-        Exit(Self.grid);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TCanvasDom.FRAME := 'frame';
-  TCanvasDom.ROTATE := 'rotate';
-  TCanvasDom.SIZE := 'size';
-  TCanvasDom.X := 'X';
-  TCanvasDom.Y := 'Y';
-  TCanvasDom.ZOOM := 'zoom';
-  TCanvasDom.GRID_ := 'grid';
-  TCanvasDom.ENABLED := 'enabled';
-  TCanvasDom.POSSIBLE := 'possible';
-  TCanvasDom.GRAPHICITEMS := 'graphicItems';
-  TCanvasDom.REAL_SIZE := 'realSize';
-  {AB:END}
-
-end.
+(*jclass CanvasDom extends Object*)
+TYPE
+  CanvasDom* = POINTER TO RECORD (Object)
+    f_graphicsStrings*: Object
+    f_graphicItemHashMap*: Object
+    f_angle*: LONGREAL
+    f_dimension*: Object
+    f_grid*: Object
+  END
+VAR
+  CanvasDom__sinit: BOOLEAN
+  CanvasDom__sv_FRAME*: Object
+  CanvasDom__sv_ROTATE*: Object
+  CanvasDom__sv_SIZE*: Object
+  CanvasDom__sv_X*: Object
+  CanvasDom__sv_Y*: Object
+  CanvasDom__sv_ZOOM*: Object
+  CanvasDom__sv_GRID*: Object
+  CanvasDom__sv_ENABLED*: Object
+  CanvasDom__sv_POSSIBLE*: Object
+  CanvasDom__sv_GRAPHICITEMS*: Object
+  CanvasDom__sv_REAL_SIZE*: Object
+PROCEDURE CanvasDom__sget_FRAME*(): Object; BEGIN CanvasDom__clinit(); RETURN CanvasDom__sv_FRAME END CanvasDom__sget_FRAME;
+PROCEDURE CanvasDom__sset_FRAME*(v: Object): Object; BEGIN CanvasDom__clinit(); CanvasDom__sv_FRAME := v; RETURN v END CanvasDom__sset_FRAME;
+PROCEDURE CanvasDom__sget_ROTATE*(): Object; BEGIN CanvasDom__clinit(); RETURN CanvasDom__sv_ROTATE END CanvasDom__sget_ROTATE;
+PROCEDURE CanvasDom__sset_ROTATE*(v: Object): Object; BEGIN CanvasDom__clinit(); CanvasDom__sv_ROTATE := v; RETURN v END CanvasDom__sset_ROTATE;
+PROCEDURE CanvasDom__sget_SIZE*(): Object; BEGIN CanvasDom__clinit(); RETURN CanvasDom__sv_SIZE END CanvasDom__sget_SIZE;
+PROCEDURE CanvasDom__sset_SIZE*(v: Object): Object; BEGIN CanvasDom__clinit(); CanvasDom__sv_SIZE := v; RETURN v END CanvasDom__sset_SIZE;
+PROCEDURE CanvasDom__sget_X*(): Object; BEGIN CanvasDom__clinit(); RETURN CanvasDom__sv_X END CanvasDom__sget_X;
+PROCEDURE CanvasDom__sset_X*(v: Object): Object; BEGIN CanvasDom__clinit(); CanvasDom__sv_X := v; RETURN v END CanvasDom__sset_X;
+PROCEDURE CanvasDom__sget_Y*(): Object; BEGIN CanvasDom__clinit(); RETURN CanvasDom__sv_Y END CanvasDom__sget_Y;
+PROCEDURE CanvasDom__sset_Y*(v: Object): Object; BEGIN CanvasDom__clinit(); CanvasDom__sv_Y := v; RETURN v END CanvasDom__sset_Y;
+PROCEDURE CanvasDom__sget_ZOOM*(): Object; BEGIN CanvasDom__clinit(); RETURN CanvasDom__sv_ZOOM END CanvasDom__sget_ZOOM;
+PROCEDURE CanvasDom__sset_ZOOM*(v: Object): Object; BEGIN CanvasDom__clinit(); CanvasDom__sv_ZOOM := v; RETURN v END CanvasDom__sset_ZOOM;
+PROCEDURE CanvasDom__sget_GRID*(): Object; BEGIN CanvasDom__clinit(); RETURN CanvasDom__sv_GRID END CanvasDom__sget_GRID;
+PROCEDURE CanvasDom__sset_GRID*(v: Object): Object; BEGIN CanvasDom__clinit(); CanvasDom__sv_GRID := v; RETURN v END CanvasDom__sset_GRID;
+PROCEDURE CanvasDom__sget_ENABLED*(): Object; BEGIN CanvasDom__clinit(); RETURN CanvasDom__sv_ENABLED END CanvasDom__sget_ENABLED;
+PROCEDURE CanvasDom__sset_ENABLED*(v: Object): Object; BEGIN CanvasDom__clinit(); CanvasDom__sv_ENABLED := v; RETURN v END CanvasDom__sset_ENABLED;
+PROCEDURE CanvasDom__sget_POSSIBLE*(): Object; BEGIN CanvasDom__clinit(); RETURN CanvasDom__sv_POSSIBLE END CanvasDom__sget_POSSIBLE;
+PROCEDURE CanvasDom__sset_POSSIBLE*(v: Object): Object; BEGIN CanvasDom__clinit(); CanvasDom__sv_POSSIBLE := v; RETURN v END CanvasDom__sset_POSSIBLE;
+PROCEDURE CanvasDom__sget_GRAPHICITEMS*(): Object; BEGIN CanvasDom__clinit(); RETURN CanvasDom__sv_GRAPHICITEMS END CanvasDom__sget_GRAPHICITEMS;
+PROCEDURE CanvasDom__sset_GRAPHICITEMS*(v: Object): Object; BEGIN CanvasDom__clinit(); CanvasDom__sv_GRAPHICITEMS := v; RETURN v END CanvasDom__sset_GRAPHICITEMS;
+PROCEDURE CanvasDom__sget_REAL_SIZE*(): Object; BEGIN CanvasDom__clinit(); RETURN CanvasDom__sv_REAL_SIZE END CanvasDom__sget_REAL_SIZE;
+PROCEDURE CanvasDom__sset_REAL_SIZE*(v: Object): Object; BEGIN CanvasDom__clinit(); CanvasDom__sv_REAL_SIZE := v; RETURN v END CanvasDom__sset_REAL_SIZE;
+PROCEDURE CanvasDom__clinit*();
+BEGIN
+    IF CanvasDom__sinit THEN RETURN END
+    CanvasDom__sinit := TRUE
+    Object__clinit()
+    CanvasDom__sv_FRAME := jr_str("frame")
+    CanvasDom__sv_ROTATE := jr_str("rotate")
+    CanvasDom__sv_SIZE := jr_str("size")
+    CanvasDom__sv_X := jr_str("X")
+    CanvasDom__sv_Y := jr_str("Y")
+    CanvasDom__sv_ZOOM := jr_str("zoom")
+    CanvasDom__sv_GRID := jr_str("grid")
+    CanvasDom__sv_ENABLED := jr_str("enabled")
+    CanvasDom__sv_POSSIBLE := jr_str("possible")
+    CanvasDom__sv_GRAPHICITEMS := jr_str("graphicItems")
+    CanvasDom__sv_REAL_SIZE := jr_str("realSize")
+END CanvasDom__clinit;
+PROCEDURE CanvasDom__initFields*(this: CanvasDom);
+BEGIN
+    this.f_graphicsStrings := GraphicsStrings__s_getInstance_0__h()
+END CanvasDom__initFields;
+PROCEDURE CanvasDom__init_1__pO*(this: CanvasDom; l_canvasNode: Object);
+  VAR
+    l_name: Object
+    l_angleNode: Object
+    l_angleTextNode: Object
+    l_angle: LONGREAL
+    l_sizeNode: Object
+    l_xNode: Object
+    l_xTextNode: Object
+    l_x: INT32
+    l_yNode: Object
+    l_yTextNode: Object
+    l_y: INT32
+    l_zoomNode: Object
+    l_zoomTextNode: Object
+    l_gridNode: Object
+    l_gridSizeNode: Object
+    l_gridXNode: Object
+    l_gridXTextNode: Object
+    l_gridX: INT32
+    l_gridYNode: Object
+    l_gridYTextNode: Object
+    l_gridY: INT32
+    l_enableNode: Object
+    l_enableTextNode: Object
+    l_possibleNode: Object
+    l_possibleTextNode: Object
+    l_graphicItemNodeList: Object
+BEGIN
+    Object__init_0__h(this)
+    CanvasDom__initFields(this)
+        this.f_grid := Grid__new_0__h()
+        jgetf_grid__cGrid(this.f_grid) := jm_createXY_2__hII__cPointFactory(PointFactory__s_getInstance_0__h(), 0, 0)
+        this.f_dimension := IntegerDimension__new_2__hII(0, 0)
+        l_name := jm_getNodeName_0__h__cNode(l_canvasNode)
+        IF (jm_compareTo_1__hT__cString(l_name, CanvasDom__sget_FRAME()) = 0) THEN
+            this.f_graphicItemHashMap := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+            l_angleNode := jm_searchNodeList_2__hTU__cDomHelper(DomHelper__s_getInstance_0__h(), this.f_ROTATE, jm_getChildNodes_0__h__cNode(l_canvasNode))
+            l_angleTextNode := jm_getFirstChild_0__h__cNode(l_angleNode)
+            l_angle := jm_doubleValue_0__h__cDouble(Double__new_1__hU(jm_getNodeValue_0__h__cNode(l_angleTextNode)))
+            CanvasDom__u_setAngle_1__hD(this, l_angle)
+            l_sizeNode := jm_searchNodeList_2__hTU__cDomHelper(DomHelper__s_getInstance_0__h(), this.f_SIZE, jm_getChildNodes_0__h__cNode(l_canvasNode))
+            l_xNode := jm_searchNodeList_2__hTU__cDomHelper(DomHelper__s_getInstance_0__h(), this.f_X, jm_getChildNodes_0__h__cNode(l_sizeNode))
+            l_xTextNode := jm_getFirstChild_0__h__cNode(l_xNode)
+            l_x := jm_intValue_0__h__cInteger(Integer__new_1__hU(jm_getNodeValue_0__h__cNode(l_xTextNode)))
+            l_yNode := jm_searchNodeList_2__hTU__cDomHelper(DomHelper__s_getInstance_0__h(), this.f_Y, jm_getChildNodes_0__h__cNode(l_sizeNode))
+            l_yTextNode := jm_getFirstChild_0__h__cNode(l_yNode)
+            l_y := jm_intValue_0__h__cInteger(Integer__new_1__hU(jm_getNodeValue_0__h__cNode(l_yTextNode)))
+            CanvasDom__u_setWorkArea_2__hII(this, l_x, l_y)
+            l_zoomNode := jm_searchNodeList_2__hTU__cDomHelper(DomHelper__s_getInstance_0__h(), this.f_ZOOM, jm_getChildNodes_0__h__cNode(l_canvasNode))
+            l_zoomTextNode := jm_getFirstChild_0__h__cNode(l_zoomNode)
+            jm_setZoom_1__hI__cGrid(this.f_grid, jm_intValue_0__h__cInteger(Integer__new_1__hU(jm_getNodeValue_0__h__cNode(l_zoomTextNode))))
+            l_gridNode := jm_searchNodeList_2__hTU__cDomHelper(DomHelper__s_getInstance_0__h(), this.f_GRID, jm_getChildNodes_0__h__cNode(l_canvasNode))
+            l_gridSizeNode := jm_searchNodeList_2__hTU__cDomHelper(DomHelper__s_getInstance_0__h(), this.f_SIZE, jm_getChildNodes_0__h__cNode(l_gridNode))
+            l_gridXNode := jm_searchNodeList_2__hTU__cDomHelper(DomHelper__s_getInstance_0__h(), this.f_X, jm_getChildNodes_0__h__cNode(l_gridSizeNode))
+            l_gridXTextNode := jm_getFirstChild_0__h__cNode(l_gridXNode)
+            l_gridX := jm_intValue_0__h__cInteger(Integer__new_1__hU(jm_getNodeValue_0__h__cNode(l_gridXTextNode)))
+            l_gridYNode := jm_searchNodeList_2__hTU__cDomHelper(DomHelper__s_getInstance_0__h(), this.f_Y, jm_getChildNodes_0__h__cNode(l_gridSizeNode))
+            l_gridYTextNode := jm_getFirstChild_0__h__cNode(l_gridYNode)
+            l_gridY := jm_intValue_0__h__cInteger(Integer__new_1__hU(jm_getNodeValue_0__h__cNode(l_gridYTextNode)))
+            CanvasDom__u_setGrid_2__hII(this, l_gridX, l_gridY)
+            l_enableNode := jm_searchNodeList_2__hTU__cDomHelper(DomHelper__s_getInstance_0__h(), this.f_ENABLED, jm_getChildNodes_0__h__cNode(l_gridNode))
+            l_enableTextNode := jm_getFirstChild_0__h__cNode(l_enableNode)
+            jm_showGrid_1__hZ__cGrid(this.f_grid, jm_booleanValue_0__h__cBoolean(Boolean__new_1__hU(jm_getNodeValue_0__h__cNode(l_enableTextNode))))
+            l_possibleNode := jm_searchNodeList_2__hTU__cDomHelper(DomHelper__s_getInstance_0__h(), this.f_POSSIBLE, jm_getChildNodes_0__h__cNode(l_gridNode))
+            l_possibleTextNode := jm_getFirstChild_0__h__cNode(l_possibleNode)
+            jgetf_isGridPossible__cGrid(this.f_grid) := jm_booleanValue_0__h__cBoolean(Boolean__new_1__hU(jm_getNodeValue_0__h__cNode(l_possibleTextNode)))
+            l_graphicItemNodeList := jm_getChildrenWithoutTextNodes_2__hTU__cDomHelper(DomHelper__s_getInstance_0__h(), this.f_GRAPHICITEMS, jm_getChildNodes_0__h__cNode(l_canvasNode))
+            IF (l_graphicItemNodeList # NIL) THEN
+                this.f_graphicItemHashMap := jm_getInstance_1__hO__cGraphicItemFactory(GraphicItemFactory__s_getInstance_0__h(), l_graphicItemNodeList)
+            END
+        ELSE
+            jr_throw(Exception__new_1__hT(jr_concat(jr_str("Frame Element Not Found but Found: "), l_name)))
+        END
+END CanvasDom__init_1__pO;
+PROCEDURE CanvasDom__new_1__pO*(l_canvasNode: Object): Object;
+  VAR this: CanvasDom
+BEGIN
+    CanvasDom__clinit()
+    NEW(this)
+    CanvasDom__init_1__pO(this, l_canvasNode)
+    RETURN this
+END CanvasDom__new_1__pO;
+PROCEDURE CanvasDom__init_1__pO*(this: CanvasDom; l_canvasJPanel: Object);
+BEGIN
+    Object__init_0__h(this)
+    CanvasDom__initFields(this)
+        this.f_angle := jm_getAngle_0__h__cCanvasJPanel(l_canvasJPanel)
+        this.f_graphicItemHashMap := jm_getGraphicItemHashMap_0__h__cCanvasJPanel(l_canvasJPanel)
+        this.f_dimension := jm_getCanvasDimension_0__h__cCanvasJPanel(l_canvasJPanel)
+        this.f_grid := Grid__new_1__hO(jm_getGrid_0__h__cCanvasJPanel(l_canvasJPanel))
+        this.f_angle := jm_getAngle_0__h__cCanvasJPanel(l_canvasJPanel)
+END CanvasDom__init_1__pO;
+PROCEDURE CanvasDom__new_1__pO*(l_canvasJPanel: Object): Object;
+  VAR this: CanvasDom
+BEGIN
+    CanvasDom__clinit()
+    NEW(this)
+    CanvasDom__init_1__pO(this, l_canvasJPanel)
+    RETURN this
+END CanvasDom__new_1__pO;
+PROCEDURE (this: CanvasDom) m_getAngle_0__p_rD*(): LONGREAL;
+BEGIN
+        RETURN this.f_angle
+    RETURN 0.0D0
+END m_getAngle_0__p_rD;
+PROCEDURE (this: CanvasDom) m_getGraphicItemHashMap_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_graphicItemHashMap
+    RETURN NIL
+END m_getGraphicItemHashMap_0__p_rO;
+PROCEDURE (this: CanvasDom) m_setAngle_1__pD_rV*(l_angle: LONGREAL);
+BEGIN
+        this.f_angle := l_angle
+END m_setAngle_1__pD_rV;
+PROCEDURE (this: CanvasDom) m_setWorkArea_2__pII_rV*(l_x: INT32; l_y: INT32);
+BEGIN
+        CanvasDom__u_setDimension_1__hO(this, IntegerDimension__new_2__hII(l_x, l_y))
+END m_setWorkArea_2__pII_rV;
+PROCEDURE (this: CanvasDom) m_setGrid_2__pII_rV*(l_gridX: INT32; l_gridY: INT32);
+BEGIN
+        jgetf_grid__cGrid(this.f_grid) := jm_createXY_2__hII__cPointFactory(PointFactory__s_getInstance_0__h(), l_gridX, l_gridY)
+END m_setGrid_2__pII_rV;
+PROCEDURE (this: CanvasDom) m_getPointNode_2__pOT_rO*(l_point: Object; l_pointName: Object): Object;
+  VAR
+    l_document: Object
+    l_pointNode: Object
+    l_xNode: Object
+    l_xTextNode: Object
+    l_yNode: Object
+    l_yTextNode: Object
+BEGIN
+        l_document := WorkAreaJPanel__s_getDocument_0__h()
+        l_pointNode := jcast_Node(jm_createElement_1__hT__cDocument(l_document, l_pointName))
+        l_xNode := jcast_Node(jm_createElement_1__hT__cDocument(l_document, this.f_X))
+        l_xTextNode := jcast_Node(jm_createTextNode_1__hT__cDocument(l_document, Integer__s_toString_1__hI(jm_getX_0__h__cGPoint(l_point))))
+        jm_appendChild_1__hO__cNode(l_xNode, l_xTextNode)
+        l_yNode := jcast_Node(jm_createElement_1__hT__cDocument(l_document, this.f_Y))
+        l_yTextNode := jcast_Node(jm_createTextNode_1__hT__cDocument(l_document, Integer__s_toString_1__hI(jm_getY_0__h__cGPoint(l_point))))
+        jm_appendChild_1__hO__cNode(l_yNode, l_yTextNode)
+        jm_appendChild_1__hO__cNode(l_pointNode, l_xNode)
+        jm_appendChild_1__hO__cNode(l_pointNode, l_yNode)
+        RETURN l_pointNode
+    RETURN NIL
+END m_getPointNode_2__pOT_rO;
+PROCEDURE (this: CanvasDom) m_toDom_0__p_rO*(): Object;
+  VAR
+    l_document: Object
+    l_frameNode: Object
+    l_angleNode: Object
+    l_angleTextNode: Object
+    l_sizeNode: Object
+    l_zoomNode: Object
+    l_zoomTextNode: Object
+    l_gridNode: Object
+    l_gridSizeNode: Object
+    l_enableNode: Object
+    l_enableTextNode: Object
+    l_possibleNode: Object
+    l_possibleTextNode: Object
+    l_realSizeNode: Object
+    l_vectorCenterGenerator: Object
+    l_widthNode: Object
+    l_widthTextNode: Object
+    l_heightNode: Object
+    l_heightTextNode: Object
+    l_graphicItemNode: Object
+    l_graphicItemArray: JObjArray
+    l_size: INT32
+    l_item: Object
+    l_index: INT32
+BEGIN
+        l_document := WorkAreaJPanel__s_getDocument_0__h()
+        l_frameNode := jcast_Node(jm_createElement_1__hT__cDocument(l_document, this.f_FRAME))
+        l_angleNode := jcast_Node(jm_createElement_1__hT__cDocument(l_document, this.f_ROTATE))
+        l_angleTextNode := jcast_Node(jm_createTextNode_1__hT__cDocument(l_document, jm_toString_0__h__cDouble(Double__new_1__hD(CanvasDom__u_getAngle_0__h(this)))))
+        jm_appendChild_1__hO__cNode(l_angleNode, l_angleTextNode)
+        l_sizeNode := jcast_Node(CanvasDom__u_getPointNode_2__hOT(this, jm_createXY_2__hII__cPointFactory(PointFactory__s_getInstance_0__h(), jm_getWidth_0__h__cIntegerDimension(CanvasDom__u_getDimension_0__h(this)), jm_getHeight_0__h__cIntegerDimension(CanvasDom__u_getDimension_0__h(this))), this.f_SIZE))
+        l_zoomNode := jcast_Node(jm_createElement_1__hT__cDocument(l_document, this.f_ZOOM))
+        l_zoomTextNode := jcast_Node(jm_createTextNode_1__hT__cDocument(l_document, jm_toString_0__h__cInteger(Integer__new_1__hI(jm_getZoom_0__h__cGrid(CanvasDom__u_getGrid_0__h(this))))))
+        jm_appendChild_1__hO__cNode(l_zoomNode, l_zoomTextNode)
+        l_gridNode := jcast_Node(jm_createElement_1__hT__cDocument(l_document, this.f_GRID))
+        l_gridSizeNode := jcast_Node(CanvasDom__u_getPointNode_2__hOT(this, jgetf_grid__cGrid(CanvasDom__u_getGrid_0__h(this)), this.f_SIZE))
+        jm_appendChild_1__hO__cNode(l_gridNode, l_gridSizeNode)
+        l_enableNode := jcast_Node(jm_createElement_1__hT__cDocument(l_document, this.f_ENABLED))
+        l_enableTextNode := jcast_Node(jm_createTextNode_1__hT__cDocument(l_document, jm_toString_0__h__cBoolean(Boolean__new_1__hZ(jm_isGridOn_0__h__cGrid(CanvasDom__u_getGrid_0__h(this))))))
+        jm_appendChild_1__hO__cNode(l_enableNode, l_enableTextNode)
+        jm_appendChild_1__hO__cNode(l_gridNode, l_enableNode)
+        l_possibleNode := jcast_Node(jm_createElement_1__hT__cDocument(l_document, this.f_POSSIBLE))
+        l_possibleTextNode := jcast_Node(jm_createTextNode_1__hT__cDocument(l_document, jm_toString_0__h__cBoolean(Boolean__new_1__hZ(jm_isGridPossible_0__h__cGrid(CanvasDom__u_getGrid_0__h(this))))))
+        jm_appendChild_1__hO__cNode(l_possibleNode, l_possibleTextNode)
+        jm_appendChild_1__hO__cNode(l_gridNode, l_possibleNode)
+        l_realSizeNode := jcast_Node(jm_createElement_1__hT__cDocument(l_document, CanvasDom__uget_REAL_SIZE(this)))
+        l_vectorCenterGenerator := VectorCenterGenerator__new_0__h()
+        jm_calculate_1__hO__cVectorCenterGenerator(l_vectorCenterGenerator, CanvasDom__u_getGraphicItemHashMap_0__h(this))
+        l_widthNode := jcast_Node(jm_createElement_1__hT__cDocument(l_document, jgetf_WIDTH__cGraphicsStrings(this.f_graphicsStrings)))
+        l_widthTextNode := jcast_Node(jm_createTextNode_1__hT__cDocument(l_document, Integer__s_toString_1__hI(jm_getWidth_0__h__cVectorCenterGenerator(l_vectorCenterGenerator))))
+        jm_appendChild_1__hO__cNode(l_widthNode, l_widthTextNode)
+        jm_appendChild_1__hO__cNode(l_realSizeNode, l_widthNode)
+        l_heightNode := jcast_Node(jm_createElement_1__hT__cDocument(l_document, jgetf_HEIGHT__cGraphicsStrings(this.f_graphicsStrings)))
+        l_heightTextNode := jcast_Node(jm_createTextNode_1__hT__cDocument(l_document, Integer__s_toString_1__hI(jm_getHeight_0__h__cVectorCenterGenerator(l_vectorCenterGenerator))))
+        jm_appendChild_1__hO__cNode(l_heightNode, l_heightTextNode)
+        jm_appendChild_1__hO__cNode(l_realSizeNode, l_heightNode)
+        jm_appendChild_1__hO__cNode(l_frameNode, l_angleNode)
+        jm_appendChild_1__hO__cNode(l_frameNode, l_sizeNode)
+        jm_appendChild_1__hO__cNode(l_frameNode, l_zoomNode)
+        jm_appendChild_1__hO__cNode(l_frameNode, l_gridNode)
+        jm_appendChild_1__hO__cNode(l_frameNode, l_realSizeNode)
+        l_graphicItemNode := jcast_Node(jm_createElement_1__hT__cDocument(l_document, this.f_GRAPHICITEMS))
+        l_graphicItemArray := jm_toArray_0__h__cSet(jm_keySet_0__h__cHashMap(CanvasDom__u_getGraphicItemHashMap_0__h(this)))
+        l_size := jr_alen(l_graphicItemArray)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_item := jcast_GraphicItemInterface(jm_get_1__hO__cHashMap(this.f_graphicItemHashMap, l_graphicItemArray.a[l_index]))
+            IF (jm_getName_0__h__cGraphicItemInterface(l_item) = LinesGraphicItem__s_getStaticName_0__h()) THEN
+                IF jm_isValid_0__h__cGraphicItemInterface(l_item) THEN
+                    jm_appendChild_1__hO__cNode(l_graphicItemNode, jm_toDom_1__hO__cGraphicItemInterface(l_item, this))
+                END
+            END
+            l_index := l_index + 1
+        END
+        jm_appendChild_1__hO__cNode(l_frameNode, l_graphicItemNode)
+        RETURN l_frameNode
+    RETURN NIL
+END m_toDom_0__p_rO;
+PROCEDURE (this: CanvasDom) m_getDimension_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_dimension
+    RETURN NIL
+END m_getDimension_0__p_rO;
+PROCEDURE (this: CanvasDom) m_setDimension_1__pO_rV*(l_dimension: Object);
+BEGIN
+        this.f_dimension := l_dimension
+END m_setDimension_1__pO_rV;
+PROCEDURE (this: CanvasDom) m_getGrid_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_grid
+    RETURN NIL
+END m_getGrid_0__p_rO;
 

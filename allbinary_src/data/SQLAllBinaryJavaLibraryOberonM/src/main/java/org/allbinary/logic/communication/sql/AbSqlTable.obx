@@ -1,135 +1,124 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.logic.communication.sql*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.logic.communication.sql
-unit AbSqlTable;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, DbConnectionInfo, LogUtil, AbSqlBasic;
-
-type
-  {AB:TYPES}
-  TAbSqlTable = class(TAbSqlBasic)
-  public
-    logUtil: TLogUtil;
-    tableName: string;
-    METHOD_CREATED_TABLE: string;
-    METHOD_DROP_TABLE: string;
-    TABLE_CREATION_SUCCESS: string;
-    DROPPED_SUCCESS: string;
-    procedure InitFields;
-        constructor Create(databaseConnectionInfoInterface: TDbConnectionInfo);
-        procedure setTableName(tableName: string); virtual;
-        function getTableName: string; virtual;
-        function createTable(data: string): string; virtual;
-        function dropTable: string; virtual;
-  end;
-
-implementation
-
-{AB:CODE}
-
-procedure TAbSqlTable.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  
-  Self.METHOD_CREATED_TABLE := 'createTable()';
-  Self.METHOD_DROP_TABLE := 'dropTable()';
-  Self.TABLE_CREATION_SUCCESS := 'Table Creation Successful: ';
-  Self.DROPPED_SUCCESS := ' Dropped Successfully';
-end;
-    
-
-constructor TAbSqlTable.Create(databaseConnectionInfoInterface: TDbConnectionInfo);
-begin
-        inherited Create(databaseConnectionInfoInterface);
-        InitFields;
-end;
-    
-
-procedure TAbSqlTable.setTableName(tableName: string);
-begin
-        Self.tableName := tableName;
-end;
-    
-
-function TAbSqlTable.getTableName: string;
-begin
-        Exit(Self.tableName);
-end;
-    
-
-function TAbSqlTable.createTable(data: string): string;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        try
-            Self.executeSQLStatement(data);
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.putF(Self.TABLE_CREATION_SUCCESS + Self.tableName + ' with statement: ' + data, TJava.Box(Self), Self.METHOD_CREATED_TABLE);
-            end;
-            Exit(Self.tableName + TJava.ToString(Self.sqlStrings.CREATE_RETURN));
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGINGERROR) then begin
-                Self.logUtil.put('Table Creation Failed: ' + Self.tableName + ' with statement: ' + data, TJava.Box(Self), Self.METHOD_CREATED_TABLE, TJava.Box(e));
-            end;
-            Exit('Failed to Create ' + Self.tableName + ' table.');
-            end;
-        end;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-function TAbSqlTable.dropTable: string;
-var
-  sqlStatement: string;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        sqlStatement := TJava.ToString(Self.sqlStrings.DROP_TABLE) + Self.tableName;
-        try
-            Self.executeSQLStatement(sqlStatement);
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.putF(TJava.ToString(Self.SUCCESS_SQL_STATEMENT) + sqlStatement, TJava.Box(Self), Self.METHOD_DROP_TABLE);
-            end;
-            Exit(Self.tableName + Self.DROPPED_SUCCESS);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGINGERROR) then begin
-                Self.logUtil.put(TJava.ToString(Self.FAILED_SQL_STATEMENT) + sqlStatement, TJava.Box(Self), Self.METHOD_DROP_TABLE, TJava.Box(e));
-            end;
-            Exit('Failed to Drop ' + Self.tableName + ' table.');
-            end;
-        end;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass AbSqlTable extends AbSqlBasic*)
+TYPE
+  AbSqlTable* = POINTER TO RECORD (AbSqlBasic)
+    f_logUtil*: Object
+    f_tableName*: Object
+    f_METHOD_CREATED_TABLE*: Object
+    f_METHOD_DROP_TABLE*: Object
+    f_TABLE_CREATION_SUCCESS*: Object
+    f_DROPPED_SUCCESS*: Object
+  END
+VAR
+  AbSqlTable__sinit: BOOLEAN
+PROCEDURE AbSqlTable__clinit*();
+BEGIN
+    IF AbSqlTable__sinit THEN RETURN END
+    AbSqlTable__sinit := TRUE
+    AbSqlBasic__clinit()
+END AbSqlTable__clinit;
+PROCEDURE AbSqlTable__initFields*(this: AbSqlTable);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_METHOD_CREATED_TABLE := jr_str("createTable()")
+    this.f_METHOD_DROP_TABLE := jr_str("dropTable()")
+    this.f_TABLE_CREATION_SUCCESS := jr_str("Table Creation Successful: ")
+    this.f_DROPPED_SUCCESS := jr_str(" Dropped Successfully")
+END AbSqlTable__initFields;
+PROCEDURE AbSqlTable__init_1__pO*(this: AbSqlTable; l_databaseConnectionInfoInterface: Object);
+BEGIN
+        AbSqlBasic__init_1__hO(this, l_databaseConnectionInfoInterface)
+        AbSqlTable__initFields(this)
+END AbSqlTable__init_1__pO;
+PROCEDURE AbSqlTable__new_1__pO*(l_databaseConnectionInfoInterface: Object): Object;
+  VAR this: AbSqlTable
+BEGIN
+    AbSqlTable__clinit()
+    NEW(this)
+    AbSqlTable__init_1__pO(this, l_databaseConnectionInfoInterface)
+    RETURN this
+END AbSqlTable__new_1__pO;
+PROCEDURE (this: AbSqlTable) m_setTableName_1__pT_rV*(l_tableName: Object);
+BEGIN
+        this.f_tableName := l_tableName
+END m_setTableName_1__pT_rV;
+PROCEDURE (this: AbSqlTable) m_getTableName_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_tableName
+    RETURN NIL
+END m_getTableName_0__p_rT;
+PROCEDURE (this: AbSqlTable) m_createTable_1__pT_rT*(l_data: Object): Object;
+  VAR
+    l_e: Object
+    jres_N71057: JAny
+    jexc_N71057: Object
+    jtbrk_N71057: BOOLEAN
+    jtcont_N71057: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N71057();
+  BEGIN
+            AbSqlTable__u_executeSQLStatement_1__hT(this, l_data)
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_concat(jr_concat(this.f_TABLE_CREATION_SUCCESS, this.f_tableName), jr_str(" with statement: ")), l_data), this, this.f_METHOD_CREATED_TABLE)
+            END
+            jretv := jr_concat(this.f_tableName, jgetf_CREATE_RETURN__cSqlStrings(this.f_sqlStrings)); jret := TRUE; RETURN
+  END jtry_N71057;
+BEGIN
+        jtbrk_N71057 := FALSE; jtcont_N71057 := FALSE
+        PCALL(jres_N71057, jtry_N71057)
+        IF jres_N71057 # NIL THEN
+            jexc_N71057 := jr_excObj(jres_N71057)
+            IF jisa_Exception(jexc_N71057) THEN
+                l_e := jexc_N71057
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGINGERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_concat(jr_concat(jr_concat(jr_str("Table Creation Failed: "), this.f_tableName), jr_str(" with statement: ")), l_data), this, this.f_METHOD_CREATED_TABLE, l_e)
+            END
+            RETURN jr_concat(jr_concat(jr_str("Failed to Create "), this.f_tableName), jr_str(" table."))
+            ELSE
+                RAISE(jres_N71057)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_createTable_1__pT_rT;
+PROCEDURE (this: AbSqlTable) m_dropTable_0__p_rT*(): Object;
+  VAR
+    l_sqlStatement: Object
+    l_e: Object
+    jres_N71616: JAny
+    jexc_N71616: Object
+    jtbrk_N71616: BOOLEAN
+    jtcont_N71616: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N71616();
+  BEGIN
+            AbSqlTable__u_executeSQLStatement_1__hT(this, l_sqlStatement)
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_strO(this.f_SUCCESS_SQL_STATEMENT), l_sqlStatement), this, this.f_METHOD_DROP_TABLE)
+            END
+            jretv := jr_concat(AbSqlTable__uget_tableName(this), this.f_DROPPED_SUCCESS); jret := TRUE; RETURN
+  END jtry_N71616;
+BEGIN
+        l_sqlStatement := jr_concat(jgetf_DROP_TABLE__cSqlStrings(this.f_sqlStrings), this.f_tableName)
+        jtbrk_N71616 := FALSE; jtcont_N71616 := FALSE
+        PCALL(jres_N71616, jtry_N71616)
+        IF jres_N71616 # NIL THEN
+            jexc_N71616 := jr_excObj(jres_N71616)
+            IF jisa_Exception(jexc_N71616) THEN
+                l_e := jexc_N71616
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGINGERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_concat(jr_strO(this.f_FAILED_SQL_STATEMENT), l_sqlStatement), this, this.f_METHOD_DROP_TABLE, l_e)
+            END
+            RETURN jr_concat(jr_concat(jr_str("Failed to Drop "), AbSqlTable__uget_tableName(this)), jr_str(" table."))
+            ELSE
+                RAISE(jres_N71616)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_dropTable_0__p_rT;
 

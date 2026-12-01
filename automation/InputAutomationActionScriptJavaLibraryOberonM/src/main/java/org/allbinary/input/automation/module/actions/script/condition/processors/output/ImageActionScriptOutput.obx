@@ -1,232 +1,172 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.input.automation.module.actions.script.condition.processors.output*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.input.automation.module.actions.script.condition.processors.output
-unit ImageActionScriptOutput;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, Document, Node, ImageTypes, ImageActionScriptOutputJPanel, BasicProfileActionScriptOutput, ImageActionScriptOutputInterface;
-
-type
-  {AB:TYPES}
-  TImageActionScriptOutput = class(TBasicProfileActionScriptOutput, IImageActionScriptOutputInterface)
-  public
-    logUtil: TLogUtil;
-    saved: Boolean;
-    display: Boolean;
-    imageTypes: TImageTypes;
-    actionScriptOutputJPanel: TImageActionScriptOutputJPanel;
-    class var NAME: string;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(node_: TNode); overload;
-        constructor Create; overload;
-        function getActionScriptOutputJPanel: TImageActionScriptOutputJPanel; virtual;
-        function toHashMap: TJavaHashMap<TObject, TObject>; virtual;
-        function toXmlNode(document_: TDocument): TNode; virtual;
-        procedure process(frame: Int64); virtual;
-        procedure showDialog; virtual;
-        function isSaved: Boolean; virtual;
-        procedure setSaved(saved: Boolean); virtual;
-        function isDisplay: Boolean; virtual;
-        procedure setDisplay(display: Boolean); virtual;
-        function future_toString: string; virtual;
-        procedure log; virtual;
-        function getImageTypes: TImageTypes; virtual;
-        procedure setImageTypes(imageTypes_: TImageTypes); virtual;
-  end;
-
-implementation
-uses
-  ImageActionScriptOutputData, ImageActionScriptOutputProcessor, DomNodeHelper, DomSearchHelper, ModDomHelper, StdUtil, StringMaker, NodeList;
-
-
-{AB:CODE}
-
-procedure TImageActionScriptOutput.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.saved := False;
-  Self.display := False;
-  
-  
-end;
-
-function TImageActionScriptOutput.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TImageActionScriptOutput.Create(node_: TNode);
-var
-  actionNode: TNode;
-  nodeList_: TNodeList;
-  childNode: TNode;
-  booleanString: string;
-  index: Integer;
-begin
-        inherited Create(TImageActionScriptOutput.NAME, node_);
-        InitFields;
-        Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), Self.commonStrings.CONSTRUCTOR_);
-        actionNode := TDomSearchHelper.getNode(TImageActionScriptOutputData.NAME, node_.getChildNodes());
-        if (actionNode) <> (nil) then begin
-            nodeList_ := actionNode.getChildNodes();
-            for index := 0 to nodeList_.getLength() - 1 do begin
-                childNode := nodeList_.item(index);
-                if (childNode.getNodeName().compareTo(TImageActionScriptOutputData.SAVE)) = (0) then begin
-                    booleanString := TDomNodeHelper.getTextNodeValue(childNode);
-                    Self.setSaved(booleanString.booleanValue());
-                end else if (childNode.getNodeName().compareTo(TImageActionScriptOutputData.DISPLAY)) = (0) then begin
-                    booleanString := TDomNodeHelper.getTextNodeValue(childNode);
-                    Self.setSaved(booleanString.booleanValue());
-                end else if (childNode.getNodeName().compareTo(TImageActionScriptOutputData.TYPES)) = (0) then begin
-                    Self.setImageTypes(TImageTypes.Create(childNode));
-                end else begin
-                    raise SysUtils.Exception.Create('Action Script Output Unknown Node');
-                end;
-            end;
-        end else begin
-            raise SysUtils.Exception.Create('Action Script Output Node Null');
-        end;
-        Self.setAllowsChildren(False);
-        Self.actionScriptOutputJPanel := TImageActionScriptOutputJPanel.Create(Self);
-end;
-    
-
-constructor TImageActionScriptOutput.Create;
-begin
-        inherited Create(TImageActionScriptOutput.NAME);
-        InitFields;
-        Self.setImageTypes(TImageTypes.Create());
-        Self.setAllowsChildren(False);
-        Self.actionScriptOutputJPanel := TImageActionScriptOutputJPanel.Create(Self);
-end;
-    
-
-function TImageActionScriptOutput.getActionScriptOutputJPanel: TImageActionScriptOutputJPanel;
-begin
-        Exit(Self.actionScriptOutputJPanel);
-end;
-    
-
-function TImageActionScriptOutput.toHashMap: TJavaHashMap<TObject, TObject>;
-var
-  hashMap_: TJavaHashMap<TObject, TObject>;
-begin
-        hashMap_ := TStdUtil.getInstance().createHashMap();
-        hashMap_.put(TJava.Box(TImageActionScriptOutputData.DISPLAY), TJava.Box(BoolToStr(Self.isDisplay(), True)));
-        hashMap_.put(TJava.Box(TImageActionScriptOutputData.SAVE), TJava.Box(BoolToStr(Self.isSaved(), True)));
-        Self.logUtil.putF('HashMap: ' + hashMap_.toString(), TJava.Box(Self), 'toHashMap()');
-        Exit(hashMap_);
-end;
-    
-
-// throws Exception
-function TImageActionScriptOutput.toXmlNode(document_: TDocument): TNode;
-var
-  node_: TNode;
-  newNode: TNode;
-begin
-        node_ := inherited toXmlNode(document_);
-        newNode := TModDomHelper.createNodeWithValueNodes(document_, TImageActionScriptOutputData.NAME, Self.toHashMap());
-        newNode.appendChild(Self.getImageTypes().toXmlNode(document_));
-        node_.appendChild(newNode);
-        Exit(node_);
-end;
-    
-
-// throws Exception
-procedure TImageActionScriptOutput.process(frame: Int64);
-begin
-        TImageActionScriptOutputProcessor.process(Self, frame);
-end;
-    
-
-procedure TImageActionScriptOutput.showDialog;
-begin
-        Self.actionScriptOutputJPanel.getCapturedImageActionJDialog().setVisible(True);
-end;
-    
-
-function TImageActionScriptOutput.isSaved: Boolean;
-begin
-        Exit(Self.saved);
-end;
-    
-
-procedure TImageActionScriptOutput.setSaved(saved: Boolean);
-begin
-        Self.saved := saved;
-end;
-    
-
-function TImageActionScriptOutput.isDisplay: Boolean;
-begin
-        Exit(Self.display);
-end;
-    
-
-procedure TImageActionScriptOutput.setDisplay(display: Boolean);
-begin
-        Self.display := display;
-end;
-    
-
-function TImageActionScriptOutput.future_toString: string;
-var
-  stringBuffer: TStringMaker;
-begin
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append(' Is Save: ');
-        stringBuffer.appendboolean(Self.isSaved());
-        stringBuffer.append(' Is Display: ');
-        stringBuffer.appendboolean(Self.isDisplay());
-        stringBuffer.append(' ');
-        stringBuffer.append(Self.getImageTypes().toString());
-        Exit(stringBuffer.toString());
-end;
-    
-
-procedure TImageActionScriptOutput.log;
-begin
-        Self.logUtil.putF(Self.future_toString(), TJava.Box(Self), 'log');
-end;
-    
-
-function TImageActionScriptOutput.getImageTypes: TImageTypes;
-begin
-        Exit(Self.imageTypes);
-end;
-    
-
-procedure TImageActionScriptOutput.setImageTypes(imageTypes_: TImageTypes);
-begin
-        Self.imageTypes := imageTypes_;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TImageActionScriptOutput.NAME := 'Captures';
-  {AB:END}
-
-end.
+(*jclass ImageActionScriptOutput extends BasicProfileActionScriptOutput implements ImageActionScriptOutputInterface*)
+TYPE
+  ImageActionScriptOutput* = POINTER TO RECORD (BasicProfileActionScriptOutput)
+    f_logUtil*: Object
+    f_saved*: BOOLEAN
+    f_display*: BOOLEAN
+    f_imageTypes*: Object
+    f_actionScriptOutputJPanel*: Object
+  END
+VAR
+  ImageActionScriptOutput__sinit: BOOLEAN
+  ImageActionScriptOutput__sv_NAME*: Object
+PROCEDURE ImageActionScriptOutput__sget_NAME*(): Object; BEGIN ImageActionScriptOutput__clinit(); RETURN ImageActionScriptOutput__sv_NAME END ImageActionScriptOutput__sget_NAME;
+PROCEDURE ImageActionScriptOutput__sset_NAME*(v: Object): Object; BEGIN ImageActionScriptOutput__clinit(); ImageActionScriptOutput__sv_NAME := v; RETURN v END ImageActionScriptOutput__sset_NAME;
+PROCEDURE ImageActionScriptOutput__clinit*();
+BEGIN
+    IF ImageActionScriptOutput__sinit THEN RETURN END
+    ImageActionScriptOutput__sinit := TRUE
+    BasicProfileActionScriptOutput__clinit()
+    ImageActionScriptOutput__sv_NAME := jr_str("Captures")
+END ImageActionScriptOutput__clinit;
+PROCEDURE ImageActionScriptOutput__initFields*(this: ImageActionScriptOutput);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_saved := FALSE
+    this.f_display := FALSE
+END ImageActionScriptOutput__initFields;
+PROCEDURE ImageActionScriptOutput__init_1__pO*(this: ImageActionScriptOutput; l_node: Object);
+  VAR
+    l_actionNode: Object
+    l_nodeList: Object
+    l_childNode: Object
+    l_booleanString: Object
+    l_index: INT32
+BEGIN
+        BasicProfileActionScriptOutput__init_2__hTO(this, ImageActionScriptOutput__uget_NAME(this), l_node)
+        ImageActionScriptOutput__initFields(this)
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jgetf_CONSTRUCTOR__cCommonStrings(this.f_commonStrings))
+        l_actionNode := DomSearchHelper__s_getNode_2__hTU(ImageActionScriptOutputData__sget_NAME(), jm_getChildNodes_0__h__cNode(l_node))
+        IF (l_actionNode # NIL) THEN
+            l_nodeList := jm_getChildNodes_0__h__cNode(l_actionNode)
+            l_index := 0
+            WHILE (l_index < jm_getLength_0__h__cNodeList(l_nodeList)) DO
+                l_childNode := jm_item_1__hI__cNodeList(l_nodeList, l_index)
+                IF (jm_compareTo_1__hT(jm_getNodeName_0__h__cNode(l_childNode), ImageActionScriptOutputData__sget_SAVE()) = 0) THEN
+                    l_booleanString := DomNodeHelper__s_getTextNodeValue_1__hO(l_childNode)
+                    ImageActionScriptOutput__u_setSaved_1__hZ(this, jm_booleanValue_0__h__cBoolean(Boolean__new_1__hT(l_booleanString)))
+                ELSIF (jm_compareTo_1__hT(jm_getNodeName_0__h__cNode(l_childNode), ImageActionScriptOutputData__sget_DISPLAY()) = 0) THEN
+                    l_booleanString := DomNodeHelper__s_getTextNodeValue_1__hO(l_childNode)
+                    ImageActionScriptOutput__u_setSaved_1__hZ(this, jm_booleanValue_0__h__cBoolean(Boolean__new_1__hT(l_booleanString)))
+                ELSIF (jm_compareTo_1__hT(jm_getNodeName_0__h__cNode(l_childNode), ImageActionScriptOutputData__sget_TYPES()) = 0) THEN
+                    ImageActionScriptOutput__u_setImageTypes_1__hO(this, ImageTypes__new_1__hO(l_childNode))
+                ELSE
+                    jr_throw(Exception__new_1__hT(jr_str("Action Script Output Unknown Node")))
+                END
+                l_index := l_index + 1
+            END
+        ELSE
+            jr_throw(Exception__new_1__hT(jr_str("Action Script Output Node Null")))
+        END
+        ImageActionScriptOutput__u_setAllowsChildren_1__hZ(this, FALSE)
+        this.f_actionScriptOutputJPanel := ImageActionScriptOutputJPanel__new_1__hO(this)
+END ImageActionScriptOutput__init_1__pO;
+PROCEDURE ImageActionScriptOutput__new_1__pO*(l_node: Object): Object;
+  VAR this: ImageActionScriptOutput
+BEGIN
+    ImageActionScriptOutput__clinit()
+    NEW(this)
+    ImageActionScriptOutput__init_1__pO(this, l_node)
+    RETURN this
+END ImageActionScriptOutput__new_1__pO;
+PROCEDURE ImageActionScriptOutput__init_0__p*(this: ImageActionScriptOutput);
+BEGIN
+        BasicProfileActionScriptOutput__init_1__hT(this, ImageActionScriptOutput__uget_NAME(this))
+        ImageActionScriptOutput__initFields(this)
+        ImageActionScriptOutput__u_setImageTypes_1__hO(this, ImageTypes__new_0__h())
+        ImageActionScriptOutput__u_setAllowsChildren_1__hZ(this, FALSE)
+        this.f_actionScriptOutputJPanel := ImageActionScriptOutputJPanel__new_1__hO(this)
+END ImageActionScriptOutput__init_0__p;
+PROCEDURE ImageActionScriptOutput__new_0__p*(): Object;
+  VAR this: ImageActionScriptOutput
+BEGIN
+    ImageActionScriptOutput__clinit()
+    NEW(this)
+    ImageActionScriptOutput__init_0__p(this)
+    RETURN this
+END ImageActionScriptOutput__new_0__p;
+PROCEDURE (this: ImageActionScriptOutput) m_getActionScriptOutputJPanel_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_actionScriptOutputJPanel
+    RETURN NIL
+END m_getActionScriptOutputJPanel_0__p_rO;
+PROCEDURE (this: ImageActionScriptOutput) m_toHashMap_0__p_rO*(): Object;
+  VAR
+    l_hashMap: Object
+BEGIN
+        l_hashMap := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+        jm_put_2__hTT__cHashMap(l_hashMap, ImageActionScriptOutputData__sget_DISPLAY(), Boolean__s_toString_1__hZ(ImageActionScriptOutput__u_isDisplay_0__h(this)))
+        jm_put_2__hTT__cHashMap(l_hashMap, ImageActionScriptOutputData__sget_SAVE(), Boolean__s_toString_1__hZ(ImageActionScriptOutput__u_isSaved_0__h(this)))
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("HashMap: "), jm_toString_0__h__cHashMap(l_hashMap)), this, jr_str("toHashMap()"))
+        RETURN l_hashMap
+    RETURN NIL
+END m_toHashMap_0__p_rO;
+PROCEDURE (this: ImageActionScriptOutput) m_toXmlNode_1__pO_rO*(l_document: Object): Object;
+  VAR
+    l_node: Object
+    l_newNode: Object
+BEGIN
+        l_node := ImageActionScriptOutput__super_toXmlNode_1__hO(this, l_document)
+        l_newNode := ModDomHelper__s_createNodeWithValueNodes_3__hOTO(l_document, ImageActionScriptOutputData__sget_NAME(), ImageActionScriptOutput__u_toHashMap_0__h(this))
+        jm_appendChild_1__hO__cNode(l_newNode, jm_toXmlNode_1__hO__cImageTypes(ImageActionScriptOutput__u_getImageTypes_0__h(this), l_document))
+        jm_appendChild_1__hO__cNode(l_node, l_newNode)
+        RETURN l_node
+    RETURN NIL
+END m_toXmlNode_1__pO_rO;
+PROCEDURE (this: ImageActionScriptOutput) m_process_1__pO_rV*(l_frame: Object);
+BEGIN
+        ImageActionScriptOutputProcessor__s_process_2__hOO(this, l_frame)
+END m_process_1__pO_rV;
+PROCEDURE (this: ImageActionScriptOutput) m_showDialog_0__p_rV*();
+BEGIN
+        jm_setVisible_1__hZ__cJDialog(jm_getCapturedImageActionJDialog_0__h__cImageActionScriptOutputJPanel(this.f_actionScriptOutputJPanel), TRUE)
+END m_showDialog_0__p_rV;
+PROCEDURE (this: ImageActionScriptOutput) m_isSaved_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN this.f_saved
+    RETURN FALSE
+END m_isSaved_0__p_rZ;
+PROCEDURE (this: ImageActionScriptOutput) m_setSaved_1__pZ_rV*(l_saved: BOOLEAN);
+BEGIN
+        this.f_saved := l_saved
+END m_setSaved_1__pZ_rV;
+PROCEDURE (this: ImageActionScriptOutput) m_isDisplay_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN this.f_display
+    RETURN FALSE
+END m_isDisplay_0__p_rZ;
+PROCEDURE (this: ImageActionScriptOutput) m_setDisplay_1__pZ_rV*(l_display: BOOLEAN);
+BEGIN
+        this.f_display := l_display
+END m_setDisplay_1__pZ_rV;
+PROCEDURE (this: ImageActionScriptOutput) m_future_toString_0__p_rT*(): Object;
+  VAR
+    l_stringBuffer: Object
+BEGIN
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" Is Save: "))
+        jm_appendboolean_1__hZ__cStringMaker(l_stringBuffer, ImageActionScriptOutput__u_isSaved_0__h(this))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" Is Display: "))
+        jm_appendboolean_1__hZ__cStringMaker(l_stringBuffer, ImageActionScriptOutput__u_isDisplay_0__h(this))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" "))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cImageTypes(ImageActionScriptOutput__u_getImageTypes_0__h(this)))
+        RETURN jm_toString_0__h__cStringMaker(l_stringBuffer)
+    RETURN NIL
+END m_future_toString_0__p_rT;
+PROCEDURE (this: ImageActionScriptOutput) m_log_0__p_rV*();
+BEGIN
+        jm_putF_3__hOOT__cLogUtil(this.f_logUtil, ImageActionScriptOutput__u_future_toString_0__h(this), this, jr_str("log"))
+END m_log_0__p_rV;
+PROCEDURE (this: ImageActionScriptOutput) m_getImageTypes_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_imageTypes
+    RETURN NIL
+END m_getImageTypes_0__p_rO;
+PROCEDURE (this: ImageActionScriptOutput) m_setImageTypes_1__pO_rV*(l_imageTypes: Object);
+BEGIN
+        this.f_imageTypes := l_imageTypes
+END m_setImageTypes_1__pO_rV;
 

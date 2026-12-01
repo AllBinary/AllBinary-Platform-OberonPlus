@@ -1,311 +1,364 @@
-{
- 
-  AllBinary Open License Version 1 
-  Copyright (c) 2003 AllBinary 
-   
-  By agreeing to this license you and any business entity you represent are 
-  legally bound to the AllBinary Open License Version 1 legal agreement. 
-   
-  You may obtain the AllBinary Open License Version 1 legal agreement from 
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository. 
-   
-  Created By: Travis Berthelot 
-    
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.layer
-unit MultipassWaypointPathRunnable;
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.layer*)
 
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
+(*jclass MultipassWaypointPathRunnable extends WaypointPathRunnableBase*)
+TYPE
+  MultipassWaypointPathRunnable* = POINTER TO RECORD (WaypointPathRunnableBase)
+    f_logUtil*: Object
+    f_basicArrayListUtil*: Object
+    f_multipassState*: Object
+    f_done*: BOOLEAN
+    f_list*: Object
+    f_pathFindingInfo*: Object
+    f_FIRST_RUNNABLE*: Object
+    f_SECOND_RUNNABLE*: Object
+    f_END_RUNNABLE*: Object
+    f_ALREADY_ENDED_RUNNABLE*: Object
+    f_currentPassRunnable*: Object
+  END
+VAR
+  MultipassWaypointPathRunnable__sinit: BOOLEAN
+PROCEDURE MultipassWaypointPathRunnable__clinit*();
+BEGIN
+    IF MultipassWaypointPathRunnable__sinit THEN RETURN END
+    MultipassWaypointPathRunnable__sinit := TRUE
+    WaypointPathRunnableBase__clinit()
+END MultipassWaypointPathRunnable__clinit;
+PROCEDURE MultipassWaypointPathRunnable__initFields*(this: MultipassWaypointPathRunnable);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_basicArrayListUtil := BasicArrayListUtil__s_getInstance_0__h()
+    this.f_multipassState := MultipassState__new_0__h()
+    this.f_done := FALSE
+    this.f_list := jm_getImmutableInstance_0__h__cBasicArrayListUtil(this.f_basicArrayListUtil)
+    this.f_pathFindingInfo := jgetf_NULL_OBJECT__cNullUtil(NullUtil__s_getInstance_0__h())
+    this.f_FIRST_RUNNABLE := FirstRunnable__new_2__hOO(this, this)
+    this.f_SECOND_RUNNABLE := SecondRunnable__new_2__hOO(this, this)
+    this.f_END_RUNNABLE := EndRunnable__new_2__hOO(this, this)
+    this.f_ALREADY_ENDED_RUNNABLE := MultipassWaypointPathRunnable_1__anew(this)
+    this.f_currentPassRunnable := this.f_FIRST_RUNNABLE
+END MultipassWaypointPathRunnable__initFields;
+PROCEDURE MultipassWaypointPathRunnable__init_0__p*(this: MultipassWaypointPathRunnable);
+BEGIN
+    WaypointPathRunnableBase__init_0__h(this)
+    MultipassWaypointPathRunnable__initFields(this)
+END MultipassWaypointPathRunnable__init_0__p;
+PROCEDURE MultipassWaypointPathRunnable__new_0__p*(): Object;
+  VAR this: MultipassWaypointPathRunnable
+BEGIN
+    MultipassWaypointPathRunnable__clinit()
+    NEW(this)
+    MultipassWaypointPathRunnable__init_0__p(this)
+    RETURN this
+END MultipassWaypointPathRunnable__new_0__p;
+PROCEDURE (this: MultipassWaypointPathRunnable) m_setRunning_1__pZ_rV*(l_isRunning: BOOLEAN);
+BEGIN
+        this.f_runningP := l_isRunning
+        IF this.f_runningP THEN
+            MultipassWaypointPathRunnable__u_reset_0__h(this)
+            this.f_done := FALSE
+        END
+END m_setRunning_1__pZ_rV;
+PROCEDURE (this: MultipassWaypointPathRunnable) m_run_0__p_rV*();
+  VAR
+    l_logUtil: Object
+    l_commonStrings: Object
+    l_e: Object
+    jres_N72453: JAny
+    jexc_N72453: Object
+    jtbrk_N72453: BOOLEAN
+    jtcont_N72453: BOOLEAN
+  PROCEDURE jtry_N72453();
+  BEGIN
+            jm_run_0__h__cRunnable(this.f_currentPassRunnable)
+  END jtry_N72453;
+BEGIN
+        l_logUtil := LogUtil__s_getInstance_0__h()
+        jtbrk_N72453 := FALSE; jtcont_N72453 := FALSE
+        PCALL(jres_N72453, jtry_N72453)
+        IF jres_N72453 # NIL THEN
+            jexc_N72453 := jr_excObj(jres_N72453)
+            IF jisa_Exception(jexc_N72453) THEN
+                l_e := jexc_N72453
+            l_commonStrings := CommonStrings__s_getInstance_0__h()
+            jm_put_4__hTOTU__cLogUtil(l_logUtil, jgetf_EXCEPTION__cCommonStrings(l_commonStrings), this, jgetf_RUN__cCommonStrings(l_commonStrings), l_e)
+            MultipassWaypointPathRunnable__u_setRunning_1__hZ(this, FALSE)
+            ELSE
+                RAISE(jres_N72453)
+            END
+        END
+END m_run_0__p_rV;
+PROCEDURE (this: MultipassWaypointPathRunnable) m_reset2_0__p_rV*();
+BEGIN
+        jgetf_step__cMultipassState(this.f_multipassState) := 0
+        jgetf_iteration__cMultipassState(this.f_multipassState) := 0
+        jgetf_iteration2__cMultipassState(this.f_multipassState) := 0
+        this.f_pathFindingInfo := jgetf_NULL_OBJECT__cNullUtil(NullUtil__s_getInstance_0__h())
+END m_reset2_0__p_rV;
+PROCEDURE (this: MultipassWaypointPathRunnable) m_finish_0__p_rV*();
+BEGIN
+        MultipassWaypointPathRunnable__u_reset2_0__h(this)
+        this.f_currentPassRunnable := this.f_ALREADY_ENDED_RUNNABLE
+        this.f_done := TRUE
+END m_finish_0__p_rV;
+PROCEDURE (this: MultipassWaypointPathRunnable) m_isDone_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN this.f_done
+    RETURN FALSE
+END m_isDone_0__p_rZ;
+PROCEDURE (this: MultipassWaypointPathRunnable) m_reset_0__p_rV*();
+BEGIN
+        MultipassWaypointPathRunnable__u_reset2_0__h(this)
+        this.f_currentPassRunnable := this.f_FIRST_RUNNABLE
+        this.f_done := FALSE
+END m_reset_0__p_rV;
+PROCEDURE (this: MultipassWaypointPathRunnable) m_processFirstRunnable_0__p_rV*();
+  VAR
+    l_geographicMapCellPosition: Object
+    l_localPathFindingInfo: Object
+    l_commonStrings: Object
+    l_e: Object
+    jres_N73114: JAny
+    jexc_N73114: Object
+    jtbrk_N73114: BOOLEAN
+    jtcont_N73114: BOOLEAN
+  PROCEDURE jtry_N73114();
+  BEGIN
+            jm_start_1__hU(jm_getWaypointRunnableLogHelper_0__h__cPathFindingLayerInterface(this.f_pathFindingLayer), this.f_pathFindingLayer)
+            MultipassWaypointPathRunnable__u_reset2_0__h(this)
+            l_geographicMapCellPosition := jm_getCurrentGeographicMapCellPosition_0__h__cPathFindingLayerInterface(this.f_pathFindingLayer)
+            IF (l_geographicMapCellPosition = NIL) THEN
+                jr_throw(Exception__new_1__hT(jr_str("Should never be running here")))
+            END
+            this.f_pathFindingInfo := jm_getPathFindingInfo_1__hO(jm_getWaypoint_0__h(jm_getWaypointBehavior_0__h__cPathFindingLayerInterface(this.f_targetPathFindingLayer)), l_geographicMapCellPosition)
+            l_localPathFindingInfo := jcast_PathFindingInfo(this.f_pathFindingInfo)
+            this.f_list := jm_getPathsList_3__hOOO(jm_getWaypoint_0__h(jm_getWaypointBehavior_0__h__cPathFindingLayerInterface(this.f_targetPathFindingLayer)), l_geographicMapCellPosition, l_localPathFindingInfo, this.f_multipassState)
+            IF (this.f_list # jm_getImmutableInstance_0__h__cBasicArrayListUtil(this.f_basicArrayListUtil)) THEN
+                jm_run_0__h__cRunnable(this.f_END_RUNNABLE)
+            ELSE
+                this.f_currentPassRunnable := this.f_SECOND_RUNNABLE
+            END
+  END jtry_N73114;
+BEGIN
+        jtbrk_N73114 := FALSE; jtcont_N73114 := FALSE
+        PCALL(jres_N73114, jtry_N73114)
+        IF jres_N73114 # NIL THEN
+            jexc_N73114 := jr_excObj(jres_N73114)
+            IF jisa_Exception(jexc_N73114) THEN
+                l_e := jexc_N73114
+            l_commonStrings := CommonStrings__s_getInstance_0__h()
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(l_commonStrings), this, jgetf_RUN__cCommonStrings(l_commonStrings), l_e)
+            MultipassWaypointPathRunnable__u_setRunning_1__hZ(this, FALSE)
+            MultipassWaypointPathRunnable__u_finish_0__h(this)
+            ELSE
+                RAISE(jres_N73114)
+            END
+        END
+END m_processFirstRunnable_0__p_rV;
+PROCEDURE (this: MultipassWaypointPathRunnable) m_processSecondRunnable_0__p_rV*();
+  VAR
+    l_geographicMapCellPosition: Object
+    l_localPathFindingInfo: Object
+    l_commonStrings: Object
+    l_e: Object
+    jres_N73823: JAny
+    jexc_N73823: Object
+    jtbrk_N73823: BOOLEAN
+    jtcont_N73823: BOOLEAN
+  PROCEDURE jtry_N73823();
+  BEGIN
+            l_geographicMapCellPosition := jm_getCurrentGeographicMapCellPosition_0__h__cPathFindingLayerInterface(this.f_pathFindingLayer)
+            l_localPathFindingInfo := jcast_PathFindingInfo(this.f_pathFindingInfo)
+            this.f_list := jm_getPathsList_3__hOOO(jm_getWaypoint_0__h(jm_getWaypointBehavior_0__h__cPathFindingLayerInterface(this.f_targetPathFindingLayer)), l_geographicMapCellPosition, l_localPathFindingInfo, this.f_multipassState)
+            IF (this.f_list # jm_getImmutableInstance_0__h__cBasicArrayListUtil(this.f_basicArrayListUtil)) THEN
+                jm_run_0__h__cRunnable(this.f_END_RUNNABLE)
+            END
+  END jtry_N73823;
+BEGIN
+        jtbrk_N73823 := FALSE; jtcont_N73823 := FALSE
+        PCALL(jres_N73823, jtry_N73823)
+        IF jres_N73823 # NIL THEN
+            jexc_N73823 := jr_excObj(jres_N73823)
+            IF jisa_Exception(jexc_N73823) THEN
+                l_e := jexc_N73823
+            l_commonStrings := CommonStrings__s_getInstance_0__h()
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(l_commonStrings), this, jgetf_RUN__cCommonStrings(l_commonStrings), l_e)
+            MultipassWaypointPathRunnable__u_setRunning_1__hZ(this, FALSE)
+            MultipassWaypointPathRunnable__u_finish_0__h(this)
+            ELSE
+                RAISE(jres_N73823)
+            END
+        END
+END m_processSecondRunnable_0__p_rV;
+PROCEDURE (this: MultipassWaypointPathRunnable) m_processEndRunnable_0__p_rV*();
+  VAR
+    l_waypointBehavior: Object
+    l_commonStrings: Object
+    l_e: Object
+    jres_N74318: JAny
+    jexc_N74318: Object
+    jtbrk_N74318: BOOLEAN
+    jtcont_N74318: BOOLEAN
+  PROCEDURE jtry_N74318();
+  BEGIN
+            l_waypointBehavior := jm_getWaypointBehavior_0__h__cPathFindingLayerInterface(this.f_pathFindingLayer)
+            jm_setWaypointPathsList_1__hO__cWaypointBehaviorBase(l_waypointBehavior, this.f_list)
+            jm_end_1__hU(jm_getWaypointRunnableLogHelper_0__h__cPathFindingLayerInterface(this.f_pathFindingLayer), this.f_pathFindingLayer)
+  END jtry_N74318;
+BEGIN
+        jtbrk_N74318 := FALSE; jtcont_N74318 := FALSE
+        PCALL(jres_N74318, jtry_N74318)
+        IF jres_N74318 # NIL THEN
+            jexc_N74318 := jr_excObj(jres_N74318)
+            IF jisa_Exception(jexc_N74318) THEN
+                l_e := jexc_N74318
+            l_commonStrings := CommonStrings__s_getInstance_0__h()
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(l_commonStrings), this, jgetf_RUN__cCommonStrings(l_commonStrings), l_e)
+            MultipassWaypointPathRunnable__u_setRunning_1__hZ(this, FALSE)
+            ELSE
+                RAISE(jres_N74318)
+            END
+        END
+        MultipassWaypointPathRunnable__u_finish_0__h(this)
+END m_processEndRunnable_0__p_rV;
 
-interface
+(*jclass FirstRunnable extends ARunnable*)
+(*jouter FirstRunnable MultipassWaypointPathRunnable inner*)
+TYPE
+  FirstRunnable* = POINTER TO RECORD (ARunnable)
+    f_jouter_FirstRunnable*: Object
+    f_multipassWaypointPathRunnable*: Object
+  END
+VAR
+  FirstRunnable__sinit: BOOLEAN
+PROCEDURE FirstRunnable__clinit*();
+BEGIN
+    IF FirstRunnable__sinit THEN RETURN END
+    FirstRunnable__sinit := TRUE
+    ARunnable__clinit()
+END FirstRunnable__clinit;
+PROCEDURE FirstRunnable__initFields*(this: FirstRunnable);
+BEGIN
+END FirstRunnable__initFields;
+PROCEDURE FirstRunnable__init_2__pOO*(this: FirstRunnable; l_jouter: Object; l_multipassWaypointPathRunnable: Object);
+BEGIN
+    this.f_jouter_FirstRunnable := l_jouter
+    ARunnable__init_0__h(this)
+    FirstRunnable__initFields(this)
+            this.f_multipassWaypointPathRunnable := l_multipassWaypointPathRunnable
+END FirstRunnable__init_2__pOO;
+PROCEDURE FirstRunnable__new_2__pOO*(l_jouter: Object; l_multipassWaypointPathRunnable: Object): Object;
+  VAR this: FirstRunnable
+BEGIN
+    FirstRunnable__clinit()
+    NEW(this)
+    FirstRunnable__init_2__pOO(this, l_jouter, l_multipassWaypointPathRunnable)
+    RETURN this
+END FirstRunnable__new_2__pOO;
+PROCEDURE (this: FirstRunnable) m_run_0__p_rV*();
+BEGIN
+            jm_processFirstRunnable_0__h__cMultipassWaypointPathRunnable(this.f_multipassWaypointPathRunnable)
+END m_run_0__p_rV;
 
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, ARunnable, LogUtil, MultipassState, BasicArrayList, BasicArrayListUtil, WaypointPathRunnableBase;
+(*jclass SecondRunnable extends ARunnable*)
+(*jouter SecondRunnable MultipassWaypointPathRunnable inner*)
+TYPE
+  SecondRunnable* = POINTER TO RECORD (ARunnable)
+    f_jouter_SecondRunnable*: Object
+    f_multipassWaypointPathRunnable*: Object
+  END
+VAR
+  SecondRunnable__sinit: BOOLEAN
+PROCEDURE SecondRunnable__clinit*();
+BEGIN
+    IF SecondRunnable__sinit THEN RETURN END
+    SecondRunnable__sinit := TRUE
+    ARunnable__clinit()
+END SecondRunnable__clinit;
+PROCEDURE SecondRunnable__initFields*(this: SecondRunnable);
+BEGIN
+END SecondRunnable__initFields;
+PROCEDURE SecondRunnable__init_2__pOO*(this: SecondRunnable; l_jouter: Object; l_multipassWaypointPathRunnable: Object);
+BEGIN
+    this.f_jouter_SecondRunnable := l_jouter
+    ARunnable__init_0__h(this)
+    SecondRunnable__initFields(this)
+            this.f_multipassWaypointPathRunnable := l_multipassWaypointPathRunnable
+END SecondRunnable__init_2__pOO;
+PROCEDURE SecondRunnable__new_2__pOO*(l_jouter: Object; l_multipassWaypointPathRunnable: Object): Object;
+  VAR this: SecondRunnable
+BEGIN
+    SecondRunnable__clinit()
+    NEW(this)
+    SecondRunnable__init_2__pOO(this, l_jouter, l_multipassWaypointPathRunnable)
+    RETURN this
+END SecondRunnable__new_2__pOO;
+PROCEDURE (this: SecondRunnable) m_run_0__p_rV*();
+BEGIN
+            jm_processSecondRunnable_0__h__cMultipassWaypointPathRunnable(this.f_multipassWaypointPathRunnable)
+END m_run_0__p_rV;
 
-type
-  {AB:TYPES}
-  TFirstRunnable = class(TARunnable)
-  public
-    multipassWaypointPathRunnable: TMultipassWaypointPathRunnable;
-    procedure InitFields;
-        constructor Create(multipassWaypointPathRunnable_: TMultipassWaypointPathRunnable);
-        procedure run; override;
-  end;
-  //     private boolean first = true;
-  TSecondRunnable = class(TARunnable)
-  public
-    multipassWaypointPathRunnable: TMultipassWaypointPathRunnable;
-    procedure InitFields;
-        constructor Create(multipassWaypointPathRunnable_: TMultipassWaypointPathRunnable);
-        procedure run; override;
-  end;
-  TEndRunnable = class(TARunnable)
-  public
-    multipassWaypointPathRunnable: TMultipassWaypointPathRunnable;
-    procedure InitFields;
-        constructor Create(multipassWaypointPathRunnable_: TMultipassWaypointPathRunnable);
-        procedure run; override;
-  end;
-  TMultipassWaypointPathRunnable = class(TWaypointPathRunnableBase)
-  public
-    logUtil: TLogUtil;
-    basicArrayListUtil: TBasicArrayListUtil;
-    multipassState: TMultipassState;
-    done: Boolean;
-    list: TBasicArrayList;
-    pathFindingInfo: TObject;
-    FIRST_RUNNABLE: IRunnable;
-    SECOND_RUNNABLE: IRunnable;
-    END_RUNNABLE: IRunnable;
-    ALREADY_ENDED_RUNNABLE: IRunnable;
-    currentPassRunnable: IRunnable;
-    procedure InitFields;
-        constructor Create;
-        procedure setRunning(isRunning: Boolean); override;
-        procedure run; override;
-        procedure reset2;
-        procedure finish;
-        function isDone: Boolean; override;
-        procedure reset; override;
-        procedure processFirstRunnable;
-        procedure processSecondRunnable;
-        procedure processEndRunnable;
-  end;
+(*jclass EndRunnable extends ARunnable*)
+(*jouter EndRunnable MultipassWaypointPathRunnable inner*)
+TYPE
+  EndRunnable* = POINTER TO RECORD (ARunnable)
+    f_jouter_EndRunnable*: Object
+    f_multipassWaypointPathRunnable*: Object
+  END
+VAR
+  EndRunnable__sinit: BOOLEAN
+PROCEDURE EndRunnable__clinit*();
+BEGIN
+    IF EndRunnable__sinit THEN RETURN END
+    EndRunnable__sinit := TRUE
+    ARunnable__clinit()
+END EndRunnable__clinit;
+PROCEDURE EndRunnable__initFields*(this: EndRunnable);
+BEGIN
+END EndRunnable__initFields;
+PROCEDURE EndRunnable__init_2__pOO*(this: EndRunnable; l_jouter: Object; l_multipassWaypointPathRunnable: Object);
+BEGIN
+    this.f_jouter_EndRunnable := l_jouter
+    ARunnable__init_0__h(this)
+    EndRunnable__initFields(this)
+            this.f_multipassWaypointPathRunnable := l_multipassWaypointPathRunnable
+END EndRunnable__init_2__pOO;
+PROCEDURE EndRunnable__new_2__pOO*(l_jouter: Object; l_multipassWaypointPathRunnable: Object): Object;
+  VAR this: EndRunnable
+BEGIN
+    EndRunnable__clinit()
+    NEW(this)
+    EndRunnable__init_2__pOO(this, l_jouter, l_multipassWaypointPathRunnable)
+    RETURN this
+END EndRunnable__new_2__pOO;
+PROCEDURE (this: EndRunnable) m_run_0__p_rV*();
+BEGIN
+            jm_processEndRunnable_0__h__cMultipassWaypointPathRunnable(this.f_multipassWaypointPathRunnable)
+END m_run_0__p_rV;
 
-implementation
-uses
-  WaypointBehaviorBase, NullUtil, CommonStrings, GeographicMapCellPosition, PathFindingInfo;
-
-
-{AB:CODE}
-
-procedure TFirstRunnable.InitFields;
-begin
-  
-end;
-    
-
-    constructor TFirstRunnable.Create(multipassWaypointPathRunnable_: TMultipassWaypointPathRunnable);
-begin
-        inherited Create;
-        InitFields;
-            Self.multipassWaypointPathRunnable := multipassWaypointPathRunnable_;
-end;
-    
-
-    procedure TFirstRunnable.run;
-begin
-            Self.multipassWaypointPathRunnable.processFirstRunnable();
-end;
-
-procedure TSecondRunnable.InitFields;
-begin
-  
-end;
-    
-
-    constructor TSecondRunnable.Create(multipassWaypointPathRunnable_: TMultipassWaypointPathRunnable);
-begin
-        inherited Create;
-        InitFields;
-            Self.multipassWaypointPathRunnable := multipassWaypointPathRunnable_;
-end;
-    
-
-    procedure TSecondRunnable.run;
-begin
-            Self.multipassWaypointPathRunnable.processSecondRunnable();
-end;
-
-procedure TEndRunnable.InitFields;
-begin
-  
-end;
-    
-
-    constructor TEndRunnable.Create(multipassWaypointPathRunnable_: TMultipassWaypointPathRunnable);
-begin
-        inherited Create;
-        InitFields;
-            Self.multipassWaypointPathRunnable := multipassWaypointPathRunnable_;
-end;
-    
-
-    procedure TEndRunnable.run;
-begin
-            Self.multipassWaypointPathRunnable.processEndRunnable();
-end;
-
-procedure TMultipassWaypointPathRunnable.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.basicArrayListUtil := TBasicArrayListUtil.getInstance();
-  Self.multipassState := TMultipassState.Create();
-  Self.done := False;
-  Self.list := Self.basicArrayListUtil.getImmutableInstance();
-  Self.pathFindingInfo := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
-  Self.FIRST_RUNNABLE := TFirstRunnable.Create(Self);
-  Self.SECOND_RUNNABLE := TSecondRunnable.Create(Self);
-  Self.END_RUNNABLE := TEndRunnable.Create(Self);
-  Self.ALREADY_ENDED_RUNNABLE := TARunnable.Create() (* Java anonymous class body: implement it as a named class
-        
-
-    procedure T.run;
-begin
-            raise SysUtils.Exception.Create('');
-end;
-*);
-  Self.currentPassRunnable := Self.FIRST_RUNNABLE;
-end;
-    
-
-constructor TMultipassWaypointPathRunnable.Create;
-begin
-    inherited Create;
-    InitFields;
-end;
-    
-
-procedure TMultipassWaypointPathRunnable.setRunning(isRunning: Boolean);
-begin
-        Self.runningP := isRunning;
-        if Self.runningP then begin
-            Self.reset();
-            Self.done := False;
-        end;
-end;
-    
-
-procedure TMultipassWaypointPathRunnable.run;
-var
-  logUtil_: TLogUtil;
-  commonStrings_: TCommonStrings;
-begin
-        logUtil_ := TLogUtil.getInstance();
-        try
-            Self.currentPassRunnable.run();
-        except
-            on e: SysUtils.Exception do begin
-            commonStrings_ := TCommonStrings.getInstance();
-            logUtil_.put(commonStrings_.EXCEPTION, TJava.Box(Self), commonStrings_.RUN, TJava.Box(e));
-            Self.setRunning(False);
-            end;
-        end;
-end;
-    
-
-procedure TMultipassWaypointPathRunnable.reset2;
-begin
-        Self.multipassState.step := 0;
-        Self.multipassState.iteration := 0;
-        Self.multipassState.iteration2 := 0;
-        Self.pathFindingInfo := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
-end;
-    
-
-procedure TMultipassWaypointPathRunnable.finish;
-begin
-        Self.reset2();
-        Self.currentPassRunnable := Self.ALREADY_ENDED_RUNNABLE;
-        Self.done := True;
-end;
-    
-
-function TMultipassWaypointPathRunnable.isDone: Boolean;
-begin
-        Exit(Self.done);
-end;
-    
-
-procedure TMultipassWaypointPathRunnable.reset;
-begin
-        Self.reset2();
-        Self.currentPassRunnable := Self.FIRST_RUNNABLE;
-        Self.done := False;
-end;
-    
-
-procedure TMultipassWaypointPathRunnable.processFirstRunnable;
-var
-  geographicMapCellPosition_: TGeographicMapCellPosition;
-  localPathFindingInfo: TPathFindingInfo;
-  commonStrings_: TCommonStrings;
-begin
-        try
-            Self.pathFindingLayer.getWaypointRunnableLogHelper().start(Self.pathFindingLayer);
-            Self.reset2();
-            geographicMapCellPosition_ := Self.pathFindingLayer.getCurrentGeographicMapCellPosition();
-            if (geographicMapCellPosition_) = (nil) then begin
-                raise SysUtils.Exception.Create('Should never be running here');
-            end;
-            Self.pathFindingInfo := TJava.Box(Self.targetPathFindingLayer.getWaypointBehavior().getWaypoint().getPathFindingInfo(geographicMapCellPosition_));
-            localPathFindingInfo := TPathFindingInfo(TJava.ToObject(Self.pathFindingInfo));
-            Self.list := Self.targetPathFindingLayer.getWaypointBehavior().getWaypoint().getPathsList(geographicMapCellPosition_, localPathFindingInfo, Self.multipassState);
-            if (Self.list) <> (Self.basicArrayListUtil.getImmutableInstance()) then begin
-                Self.END_RUNNABLE.run();
-            end else begin
-                Self.currentPassRunnable := Self.SECOND_RUNNABLE;
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            commonStrings_ := TCommonStrings.getInstance();
-            Self.logUtil.put(commonStrings_.EXCEPTION, TJava.Box(Self), commonStrings_.RUN, TJava.Box(e));
-            Self.setRunning(False);
-            Self.finish();
-            end;
-        end;
-end;
-    
-
-procedure TMultipassWaypointPathRunnable.processSecondRunnable;
-var
-  geographicMapCellPosition_: TGeographicMapCellPosition;
-  localPathFindingInfo: TPathFindingInfo;
-  commonStrings_: TCommonStrings;
-begin
-        try
-            geographicMapCellPosition_ := Self.pathFindingLayer.getCurrentGeographicMapCellPosition();
-            localPathFindingInfo := TPathFindingInfo(TJava.ToObject(Self.pathFindingInfo));
-            Self.list := Self.targetPathFindingLayer.getWaypointBehavior().getWaypoint().getPathsList(geographicMapCellPosition_, localPathFindingInfo, Self.multipassState);
-            if (Self.list) <> (Self.basicArrayListUtil.getImmutableInstance()) then begin
-                Self.END_RUNNABLE.run();
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            commonStrings_ := TCommonStrings.getInstance();
-            Self.logUtil.put(commonStrings_.EXCEPTION, TJava.Box(Self), commonStrings_.RUN, TJava.Box(e));
-            Self.setRunning(False);
-            Self.finish();
-            end;
-        end;
-end;
-    
-
-procedure TMultipassWaypointPathRunnable.processEndRunnable;
-var
-  waypointBehavior: TWaypointBehaviorBase;
-  commonStrings_: TCommonStrings;
-begin
-        try
-            waypointBehavior := Self.pathFindingLayer.getWaypointBehavior();
-            waypointBehavior.setWaypointPathsList(Self.list);
-            Self.pathFindingLayer.getWaypointRunnableLogHelper().end_(Self.pathFindingLayer);
-        except
-            on e: SysUtils.Exception do begin
-            commonStrings_ := TCommonStrings.getInstance();
-            Self.logUtil.put(commonStrings_.EXCEPTION, TJava.Box(Self), commonStrings_.RUN, TJava.Box(e));
-            Self.setRunning(False);
-            end;
-        end;
-        Self.finish();
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass MultipassWaypointPathRunnable_1 extends ARunnable*)
+(*jouter MultipassWaypointPathRunnable_1 MultipassWaypointPathRunnable inner*)
+TYPE
+  MultipassWaypointPathRunnable_1* = POINTER TO RECORD (ARunnable)
+    f_jouter_MultipassWaypointPathRunnable_1*: Object
+  END
+VAR
+  MultipassWaypointPathRunnable_1__sinit: BOOLEAN
+PROCEDURE MultipassWaypointPathRunnable_1__clinit*(); BEGIN END MultipassWaypointPathRunnable_1__clinit;
+PROCEDURE MultipassWaypointPathRunnable_1__initFields*(this: MultipassWaypointPathRunnable_1);
+BEGIN
+END MultipassWaypointPathRunnable_1__initFields;
+PROCEDURE MultipassWaypointPathRunnable_1__anew*(l_jouter: Object): Object;
+  VAR this: MultipassWaypointPathRunnable_1
+BEGIN
+    NEW(this)
+    this.f_jouter_MultipassWaypointPathRunnable_1 := l_jouter
+    ARunnable__init_0__h(this)
+    MultipassWaypointPathRunnable_1__initFields(this)
+    RETURN this
+END MultipassWaypointPathRunnable_1__anew;
+PROCEDURE (this: MultipassWaypointPathRunnable_1) m_run_0__p_rV*();
+BEGIN
+            jr_throw(RuntimeException__new_0__h())
+END m_run_0__p_rV;
 

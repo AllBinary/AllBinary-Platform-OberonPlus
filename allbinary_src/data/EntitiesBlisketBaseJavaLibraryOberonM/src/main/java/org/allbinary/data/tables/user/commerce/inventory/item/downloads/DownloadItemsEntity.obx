@@ -1,194 +1,174 @@
-{
- 
-  AllBinary Open License Version 1 
-  Copyright (c) 2011 AllBinary 
-   
-  By agreeing to this license you and any business entity you represent are 
-  legally bound to the AllBinary Open License Version 1 legal agreement. 
-   
-  You may obtain the AllBinary Open License Version 1 legal agreement from 
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository. 
-   
-  Created By: Travis Berthelot 
-    
-}
-// Generated Code Do Not Modify
-// package org.allbinary.data.tables.user.commerce.inventory.item.downloads
-unit DownloadItemsEntity;
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.data.tables.user.commerce.inventory.item.downloads*)
 
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicArrayList, BasicItemData, LogUtil, AbSqlBean, DownloadItemsEntityInterface;
-
-type
-  {AB:TYPES}
-  TDownloadItemsEntity = class(TAbSqlBean, IDownloadItemsEntityInterface)
-  public
-    logUtil: TLogUtil;
-    basicItemData: TBasicItemData;
-    tableName: string;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create;
-        procedure insert(values: TBasicArrayList); virtual;
-        procedure delete_(value: string); virtual;
-        procedure update(updatedValues: TJavaHashMap<TObject, TObject>); virtual;
-        function getForItem(id: string): TBasicArrayList; overload; virtual;
-        function getForItem(id: string; downloadItemId: string): TBasicArrayList; overload; virtual;
-        function createTableStatement: string;
-        function createTable: string; virtual;
-        function dropTable: string; virtual;
-  end;
-
-implementation
-uses
-  BasicArrayListD, EntryData, InventoryDbInitInfo, DownloadItemData, DownloadableItem, StdUtil, StringMaker;
-
-
-{AB:CODE}
-
-procedure TDownloadItemsEntity.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.basicItemData := TBasicItemData.getInstance();
-  Self.tableName := 'downloaditems';
-end;
-
-function TDownloadItemsEntity.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TDownloadItemsEntity.Create;
-begin
-        inherited Create(TInventoryDbInitInfo.Create());
-        InitFields;
-        Self.setTableName(Self.tableName);
-end;
-    
-
-procedure TDownloadItemsEntity.insert(values: TBasicArrayList);
-begin
-        try
-            inherited insert(values);
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.putF(Self.commonStrings.SUCCESS, TJava.Box(Self), INSERT);
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.put(Self.commonStrings.FAILURE, TJava.Box(Self), INSERT, TJava.Box(e));
-            end;
-            end;
-        end;
-end;
-    
-
-procedure TDownloadItemsEntity.delete_(value: string);
-begin
-        try
-            inherited deleteWhere(TDownloadItemData.ID, value);
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.putF(Self.commonStrings.SUCCESS, TJava.Box(Self), Self.commonStrings.delete_);
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.put(Self.commonStrings.FAILURE, TJava.Box(Self), Self.commonStrings.delete_, TJava.Box(e));
-            end;
-            end;
-        end;
-end;
-    
-
-procedure TDownloadItemsEntity.update(updatedValues: TJavaHashMap<TObject, TObject>);
-begin
-        inherited updateWhere(TDownloadItemData.ID, TJava.UnboxString(TJava.ToObject(updatedValues.get(TJava.Box(TDownloadItemData.ID)))), updatedValues);
-end;
-    
-
-function TDownloadItemsEntity.getForItem(id: string): TBasicArrayList;
-var
-  returnVector: TBasicArrayList;
-  keysAndValues: TJavaHashMap<TObject, TObject>;
-  vector: TBasicArrayList;
-  size: Integer;
-  hashMap_: TJavaHashMap<TObject, TObject>;
-  index: Integer;
-begin
-        returnVector := TBasicArrayListD.Create();
-        keysAndValues := TStdUtil.getInstance().createHashMap();
-        keysAndValues.put(TJava.Box(Self.basicItemData.ID), TJava.Box(id));
-        vector := inherited getRows(keysAndValues);
-        size := vector.size();
-        for index := 0 to size - 1 do begin
-            hashMap_ := TJavaHashMap<TObject, TObject>(TJava.ToObject(vector.get(index)));
-            returnVector.add(TJava.Box(TDownloadableItem.Create(hashMap_)));
-        end;
-        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-            Self.logUtil.putF('Found: ' + IntToStr(size), TJava.Box(Self), 'getForItem');
-        end;
-        Exit(returnVector);
-end;
-    
-
-function TDownloadItemsEntity.getForItem(id: string; downloadItemId: string): TBasicArrayList;
-var
-  returnVector: TBasicArrayList;
-  keysAndValues: TJavaHashMap<TObject, TObject>;
-  vector: TBasicArrayList;
-  size: Integer;
-  hashMap_: TJavaHashMap<TObject, TObject>;
-  index: Integer;
-begin
-        returnVector := TBasicArrayListD.Create();
-        keysAndValues := TStdUtil.getInstance().createHashMap();
-        keysAndValues.put(TJava.Box(Self.basicItemData.ID), TJava.Box(id));
-        keysAndValues.put(TJava.Box(TDownloadItemData.ID), TJava.Box(downloadItemId));
-        vector := inherited getRows(keysAndValues);
-        size := vector.size();
-        for index := 0 to size - 1 do begin
-            hashMap_ := TJavaHashMap<TObject, TObject>(TJava.ToObject(vector.get(index)));
-            returnVector.add(TJava.Box(TDownloadableItem.Create(hashMap_)));
-        end;
-        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-            Self.logUtil.putF('Found: ' + IntToStr(size), TJava.Box(Self), 'getForItem');
-        end;
-        Exit(returnVector);
-end;
-    
-
-function TDownloadItemsEntity.createTableStatement: string;
-var
-  stringBuffer: TStringMaker;
-begin
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append(Self.sqlStrings.CREATE_TABLE).append(Self.tableName).append(Self.sqlStrings.START).append(TDownloadItemData.ID).append(Self.sqlTypeStrings.MAX_BIG_INT_UNSIGNED_NOT_NULL).append(Self.basicItemData.ID).append(Self.sqlTypeStrings.MAX_BIG_INT_UNSIGNED_NOT_NULL).append(TEntryData.getInstance().ENABLE).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(TDownloadItemData.SPECIAL_NAME).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(TDownloadItemData.VERSION).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(TDownloadItemData.CHANGES).append(Self.sqlTypeStrings.BLOB_NOT_NULL).append(TDownloadItemData.SYSTEM).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(TDownloadItemData.PLATFORM).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(TDownloadItemData.LICENSE_FILE).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TDownloadItemData.FILE_).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(TDownloadItemData.SIZE).append(Self.sqlTypeStrings.MAX_BIG_INT_UNSIGNED_NOT_NULL).append(TDownloadItemData.VALID_TIME).append(Self.sqlTypeStrings.MAX_BIG_INT_UNSIGNED_NOT_NULL).append(TDownloadItemData.RETRIES).append(Self.sqlTypeStrings.MAX_BIG_INT_UNSIGNED_NOT_NULL).append(TEntryData.getInstance().TIMECREATED).append(Self.sqlTypeStrings.MAX_BIG_INT_UNSIGNED_NOT_NULL).append(TEntryData.getInstance().LASTMODIFIED).append(Self.sqlTypeStrings.MAX_BIG_INT_UNSIGNED_NOT_NULL).append(Self.sqlStrings.PRIMARY_KEY).append(TDownloadItemData.ID).append(Self.sqlStrings.END_);
-        Exit(stringBuffer.toString());
-end;
-    
-
-function TDownloadItemsEntity.createTable: string;
-begin
-        Exit(inherited createTable(Self.createTableStatement()));
-end;
-    
-
-function TDownloadItemsEntity.dropTable: string;
-begin
-        Exit(inherited dropTable());
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass DownloadItemsEntity extends AbSqlBean implements DownloadItemsEntityInterface*)
+TYPE
+  DownloadItemsEntity* = POINTER TO RECORD (AbSqlBean)
+    f_logUtil*: Object
+    f_basicItemData*: Object
+    f_tableName*: Object
+  END
+VAR
+  DownloadItemsEntity__sinit: BOOLEAN
+PROCEDURE DownloadItemsEntity__clinit*();
+BEGIN
+    IF DownloadItemsEntity__sinit THEN RETURN END
+    DownloadItemsEntity__sinit := TRUE
+    AbSqlBean__clinit()
+END DownloadItemsEntity__clinit;
+PROCEDURE DownloadItemsEntity__initFields*(this: DownloadItemsEntity);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_basicItemData := BasicItemData__s_getInstance_0__h()
+    this.f_tableName := jr_str("downloaditems")
+END DownloadItemsEntity__initFields;
+PROCEDURE DownloadItemsEntity__init_0__p*(this: DownloadItemsEntity);
+BEGIN
+        AbSqlBean__init_1__hO(this, InventoryDbInitInfo__new_0__h())
+        DownloadItemsEntity__initFields(this)
+        DownloadItemsEntity__u_setTableName_1__hT(this, this.f_tableName)
+END DownloadItemsEntity__init_0__p;
+PROCEDURE DownloadItemsEntity__new_0__p*(): Object;
+  VAR this: DownloadItemsEntity
+BEGIN
+    DownloadItemsEntity__clinit()
+    NEW(this)
+    DownloadItemsEntity__init_0__p(this)
+    RETURN this
+END DownloadItemsEntity__new_0__p;
+PROCEDURE (this: DownloadItemsEntity) m_insert_1__pO_rV*(l_values: Object);
+  VAR
+    l_e: Object
+    jres_N75465: JAny
+    jexc_N75465: Object
+    jtbrk_N75465: BOOLEAN
+    jtcont_N75465: BOOLEAN
+  PROCEDURE jtry_N75465();
+  BEGIN
+            DownloadItemsEntity__super_insert_1__hO(this, l_values)
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOU__cLogUtil(this.f_logUtil, jgetf_SUCCESS__cCommonStrings(this.f_commonStrings), this, DownloadItemsEntity__uget_INSERT(this))
+            END
+  END jtry_N75465;
+BEGIN
+        jtbrk_N75465 := FALSE; jtcont_N75465 := FALSE
+        PCALL(jres_N75465, jtry_N75465)
+        IF jres_N75465 # NIL THEN
+            jexc_N75465 := jr_excObj(jres_N75465)
+            IF jisa_Exception(jexc_N75465) THEN
+                l_e := jexc_N75465
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOUU__cLogUtil(this.f_logUtil, jgetf_FAILURE__cCommonStrings(this.f_commonStrings), this, DownloadItemsEntity__uget_INSERT(this), l_e)
+            END
+            ELSE
+                RAISE(jres_N75465)
+            END
+        END
+END m_insert_1__pO_rV;
+PROCEDURE (this: DownloadItemsEntity) m_delete_1__pT_rV*(l_value: Object);
+  VAR
+    l_e: Object
+    jres_N75822: JAny
+    jexc_N75822: Object
+    jtbrk_N75822: BOOLEAN
+    jtcont_N75822: BOOLEAN
+  PROCEDURE jtry_N75822();
+  BEGIN
+            DownloadItemsEntity__super_deleteWhere_2__hTT(this, DownloadItemData__sget_ID(), l_value)
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_SUCCESS__cCommonStrings(this.f_commonStrings), this, jgetf_delete__cCommonStrings(this.f_commonStrings))
+            END
+  END jtry_N75822;
+BEGIN
+        jtbrk_N75822 := FALSE; jtcont_N75822 := FALSE
+        PCALL(jres_N75822, jtry_N75822)
+        IF jres_N75822 # NIL THEN
+            jexc_N75822 := jr_excObj(jres_N75822)
+            IF jisa_Exception(jexc_N75822) THEN
+                l_e := jexc_N75822
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_FAILURE__cCommonStrings(this.f_commonStrings), this, jgetf_delete__cCommonStrings(this.f_commonStrings), l_e)
+            END
+            ELSE
+                RAISE(jres_N75822)
+            END
+        END
+END m_delete_1__pT_rV;
+PROCEDURE (this: DownloadItemsEntity) m_update_1__pO_rV*(l_updatedValues: Object);
+BEGIN
+        DownloadItemsEntity__super_updateWhere_3__hTTO(this, DownloadItemData__sget_ID(), jcast_String(jm_get_1__hT__cHashMap(l_updatedValues, DownloadItemData__sget_ID())), l_updatedValues)
+END m_update_1__pO_rV;
+PROCEDURE (this: DownloadItemsEntity) m_getForItem_1__pT_rO*(l_id: Object): Object;
+  VAR
+    l_returnVector: Object
+    l_keysAndValues: Object
+    l_vector: Object
+    l_size: INT32
+    l_hashMap: Object
+    l_index: INT32
+BEGIN
+        l_returnVector := BasicArrayListD__new_0__h()
+        l_keysAndValues := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+        jm_put_2__hTT__cHashMap(l_keysAndValues, jgetf_ID__cBasicItemData(DownloadItemsEntity__uget_basicItemData(this)), l_id)
+        l_vector := DownloadItemsEntity__super_getRows_1__hO(this, l_keysAndValues)
+        l_size := jm_size_0__h__cBasicArrayList(l_vector)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_hashMap := jcast_HashMap(jm_get_1__hI__cBasicArrayList(l_vector, l_index))
+            jm_add_1__hO__cBasicArrayList(l_returnVector, DownloadableItem__new_1__hO(l_hashMap))
+            l_index := l_index + 1
+        END
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Found: "), jr_strI(l_size)), this, jr_str("getForItem"))
+        END
+        RETURN l_returnVector
+    RETURN NIL
+END m_getForItem_1__pT_rO;
+PROCEDURE (this: DownloadItemsEntity) m_getForItem_2__pTT_rO*(l_id: Object; l_downloadItemId: Object): Object;
+  VAR
+    l_returnVector: Object
+    l_keysAndValues: Object
+    l_vector: Object
+    l_size: INT32
+    l_hashMap: Object
+    l_index: INT32
+BEGIN
+        l_returnVector := BasicArrayListD__new_0__h()
+        l_keysAndValues := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+        jm_put_2__hTT__cHashMap(l_keysAndValues, jgetf_ID__cBasicItemData(DownloadItemsEntity__uget_basicItemData(this)), l_id)
+        jm_put_2__hTT__cHashMap(l_keysAndValues, DownloadItemData__sget_ID(), l_downloadItemId)
+        l_vector := DownloadItemsEntity__super_getRows_1__hO(this, l_keysAndValues)
+        l_size := jm_size_0__h__cBasicArrayList(l_vector)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_hashMap := jcast_HashMap(jm_get_1__hI__cBasicArrayList(l_vector, l_index))
+            jm_add_1__hO__cBasicArrayList(l_returnVector, DownloadableItem__new_1__hO(l_hashMap))
+            l_index := l_index + 1
+        END
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Found: "), jr_strI(l_size)), this, jr_str("getForItem"))
+        END
+        RETURN l_returnVector
+    RETURN NIL
+END m_getForItem_2__pTT_rO;
+PROCEDURE (this: DownloadItemsEntity) m_createTableStatement_0__p_rT*(): Object;
+  VAR
+    l_stringBuffer: Object
+BEGIN
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_CREATE_TABLE__cSqlStrings(this.f_sqlStrings)), DownloadItemsEntity__uget_tableName(this)), jgetf_START__cSqlStrings(this.f_sqlStrings)), DownloadItemData__sget_ID()), jgetf_MAX_BIG_INT_UNSIGNED_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jgetf_ID__cBasicItemData(DownloadItemsEntity__uget_basicItemData(this))), jgetf_MAX_BIG_INT_UNSIGNED_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jgetf_ENABLE__cEntryData(EntryData__s_getInstance_0__h())), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), DownloadItemData__sget_SPECIAL_NAME()), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), DownloadItemData__sget_VERSION()), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), DownloadItemData__sget_CHANGES()), jgetf_BLOB_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), DownloadItemData__sget_SYSTEM()), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), DownloadItemData__sget_PLATFORM()), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), DownloadItemData__sget_LICENSE_FILE()), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(l_stringBuffer, DownloadItemData__sget_FILE()), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), DownloadItemData__sget_SIZE()), jgetf_MAX_BIG_INT_UNSIGNED_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), DownloadItemData__sget_VALID_TIME()), jgetf_MAX_BIG_INT_UNSIGNED_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), DownloadItemData__sget_RETRIES()), jgetf_MAX_BIG_INT_UNSIGNED_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jgetf_TIMECREATED__cEntryData(EntryData__s_getInstance_0__h())), jgetf_MAX_BIG_INT_UNSIGNED_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jgetf_LASTMODIFIED__cEntryData(EntryData__s_getInstance_0__h())), jgetf_MAX_BIG_INT_UNSIGNED_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jgetf_PRIMARY_KEY__cSqlStrings(this.f_sqlStrings)), DownloadItemData__sget_ID()), jgetf_END__cSqlStrings(this.f_sqlStrings))
+        RETURN jm_toString_0__h__cStringMaker(l_stringBuffer)
+    RETURN NIL
+END m_createTableStatement_0__p_rT;
+PROCEDURE (this: DownloadItemsEntity) m_createTable_0__p_rT*(): Object;
+BEGIN
+        RETURN DownloadItemsEntity__super_createTable_1__hO(this, DownloadItemsEntity__u_createTableStatement_0__h(this))
+    RETURN NIL
+END m_createTable_0__p_rT;
+PROCEDURE (this: DownloadItemsEntity) m_dropTable_0__p_rT*(): Object;
+BEGIN
+        RETURN DownloadItemsEntity__super_dropTable_0__h(this)
+    RETURN NIL
+END m_dropTable_0__p_rT;
 

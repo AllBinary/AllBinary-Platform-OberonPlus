@@ -1,86 +1,53 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage admin.taghelpers*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package admin.taghelpers
-unit BasicTextEmailHelper;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, AbeClientInformationInterface, TagHelper;
-
-type
-  {AB:TYPES}
-  TBasicTextEmailHelper = class(TTagHelper)
-  public
-    abeClientInformation: IAbeClientInformationInterface;
-    hashMap: TJavaHashMap<TObject, TObject>;
-    pageContext: TPageContext;
-    procedure InitFields;
-        constructor Create(hashMap_: TJavaHashMap<TObject, TObject>; pageContext_: TPageContext);
-        procedure send; virtual;
-  end;
-
-implementation
-uses
-  UserEmailEventNameData, UserEmailEventHandler, AdminUserEmailEventHandlerSingletons, AdminEmailInfo, BasicEmailInfo, EmailInfo, ServiceClientInformationInterfaceFactory;
-
-
-{AB:CODE}
-
-procedure TBasicTextEmailHelper.InitFields;
-begin
-  Self.abeClientInformation := TServiceClientInformationInterfaceFactory.getInstance();
-  
-  
-end;
-    
-
-constructor TBasicTextEmailHelper.Create(hashMap_: TJavaHashMap<TObject, TObject>; pageContext_: TPageContext);
-begin
-    inherited Create;
-    InitFields;
-        Self.pageContext := pageContext_;
-        Self.hashMap := hashMap_;
-end;
-    
-
-// throws Exception
-procedure TBasicTextEmailHelper.send;
-var
-  adminEmailSubject: string;
-  adminEmailTextBody: string;
-  adminBasicEmailInfo: TBasicEmailInfo;
-  adminEmailInfo_: TEmailInfo;
-  adminUserEmailEventHandler: TUserEmailEventHandler;
-begin
-        adminEmailSubject := TJava.UnboxString(TJava.ToObject(Self.hashMap.get(TJava.Box('Subject'))));
-        adminEmailTextBody := TJava.UnboxString(TJava.ToObject(Self.hashMap.get(TJava.Box('Body'))));
-        adminBasicEmailInfo := TBasicEmailInfo(TJava.ToObject(TAdminEmailInfo.Create(adminEmailSubject, adminEmailTextBody)));
-        adminEmailInfo_ := TEmailInfo.Create(adminBasicEmailInfo);
-        adminUserEmailEventHandler := TAdminUserEmailEventHandlerSingletons.getInstance().getInstance(Self.abeClientInformation, TUserEmailEventNameData.INSTALLER);
-        adminUserEmailEventHandler.receiveEmailInfo(TUserEmailEventNameData.INSTALLER, adminEmailInfo_);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass BasicTextEmailHelper extends TagHelper*)
+TYPE
+  BasicTextEmailHelper* = POINTER TO RECORD (TagHelper)
+    f_abeClientInformation*: Object
+    f_hashMap*: Object
+    f_pageContext*: Object
+  END
+VAR
+  BasicTextEmailHelper__sinit: BOOLEAN
+PROCEDURE BasicTextEmailHelper__clinit*();
+BEGIN
+    IF BasicTextEmailHelper__sinit THEN RETURN END
+    BasicTextEmailHelper__sinit := TRUE
+    TagHelper__clinit()
+END BasicTextEmailHelper__clinit;
+PROCEDURE BasicTextEmailHelper__initFields*(this: BasicTextEmailHelper);
+BEGIN
+    this.f_abeClientInformation := ServiceClientInformationInterfaceFactory__s_getInstance_0__h()
+END BasicTextEmailHelper__initFields;
+PROCEDURE BasicTextEmailHelper__init_2__pOO*(this: BasicTextEmailHelper; l_hashMap: Object; l_pageContext: Object);
+BEGIN
+    TagHelper__init_0__h(this)
+    BasicTextEmailHelper__initFields(this)
+        this.f_pageContext := l_pageContext
+        this.f_hashMap := l_hashMap
+END BasicTextEmailHelper__init_2__pOO;
+PROCEDURE BasicTextEmailHelper__new_2__pOO*(l_hashMap: Object; l_pageContext: Object): Object;
+  VAR this: BasicTextEmailHelper
+BEGIN
+    BasicTextEmailHelper__clinit()
+    NEW(this)
+    BasicTextEmailHelper__init_2__pOO(this, l_hashMap, l_pageContext)
+    RETURN this
+END BasicTextEmailHelper__new_2__pOO;
+PROCEDURE (this: BasicTextEmailHelper) m_send_0__p_rV*();
+  VAR
+    l_adminEmailSubject: Object
+    l_adminEmailTextBody: Object
+    l_adminBasicEmailInfo: Object
+    l_adminEmailInfo: Object
+    l_adminUserEmailEventHandler: Object
+BEGIN
+        l_adminEmailSubject := jcast_String(jm_get_1__hT__cHashMap(this.f_hashMap, jr_str("Subject")))
+        l_adminEmailTextBody := jcast_String(jm_get_1__hT__cHashMap(this.f_hashMap, jr_str("Body")))
+        l_adminBasicEmailInfo := jcast_BasicEmailInfo(AdminEmailInfo__new_2__hTT(l_adminEmailSubject, l_adminEmailTextBody))
+        l_adminEmailInfo := EmailInfo__new_1__hO(l_adminBasicEmailInfo)
+        l_adminUserEmailEventHandler := jm_getInstance_2__hOO__cAdminUserEmailEventHandlerSingletons(AdminUserEmailEventHandlerSingletons__s_getInstance_0__h(), this.f_abeClientInformation, UserEmailEventNameData__sget_INSTALLER())
+        jm_receiveEmailInfo_2__hOO__cUserEmailEventHandler(l_adminUserEmailEventHandler, UserEmailEventNameData__sget_INSTALLER(), l_adminEmailInfo)
+END m_send_0__p_rV;
 

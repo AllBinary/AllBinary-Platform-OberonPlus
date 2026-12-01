@@ -1,165 +1,140 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.servlet.file*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.servlet.file
-unit DownloadFileServlet;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, CommonStrings;
-
-type
-  {AB:TYPES}
-  TDownloadFileServlet = class(THttpServlet)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    DOWNLOAD: string;
-    DEFAULT_BUFFER_SIZE: Integer;
-    procedure InitFields;
-    constructor Create;
-        procedure processRequest(request: THttpServletRequest; response: THttpServletResponse); virtual;
-        procedure doGet(request: THttpServletRequest; response: THttpServletResponse); virtual;
-        procedure doPost(request: THttpServletRequest; response: THttpServletResponse); virtual;
-        function getServletInfo: string; virtual;
-  end;
-
-implementation
-uses
-  AuthenticationHelper, AuthenticationHelperFactory, AuthenticationHelperUtil, URLGLOBALS, StdUtil, CloudStreamUtil, StreamUtil, AbFile, StringMaker, StringUtil, BlisketServletUtil, CommonSeps;
-
-
-{AB:CODE}
-
-procedure TDownloadFileServlet.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  Self.DOWNLOAD := 'download';
-  Self.DEFAULT_BUFFER_SIZE := 16384;
-end;
-
-constructor TDownloadFileServlet.Create;
-begin
-  inherited Create;
-  InitFields;
-end;
-    
-
-// throws ServletException, IOException
-procedure TDownloadFileServlet.processRequest(request: THttpServletRequest; response: THttpServletResponse);
-var
-  inputStream_: TInputStream;
-  requestPath: string;
-  beginIndex: Integer;
-  filePath: string;
-  file_: TAbFile;
-  hashMap_: TJavaHashMap<TObject, TObject>;
-  authenticationHelper_: TAuthenticationHelper;
-  contentType: string;
-  stringBuffer: TStringMaker;
-begin
-        inputStream_ := nil;
-        try
-        try
-            TBlisketServletUtil.getInstance().init(request);
-            requestPath := request.getRequestURI();
-            if (requestPath) = ('') then begin
-                response.sendError(THttpServletResponse.SC_NOT_FOUND);
-                Exit;
-            end;
-            beginIndex := (Pos(TJava.ToString(Self.DOWNLOAD), requestPath) - 1);
-            filePath := TStringUtil.getInstance().EMPTY_STRING;
-            if (beginIndex) >= (0) then begin
-                filePath := Copy(requestPath, ((beginIndex) + (System.Length(Self.DOWNLOAD))) + 1, MaxInt);
-            end else begin
-                response.sendError(THttpServletResponse.SC_NOT_FOUND);
-            end;
-            file_ := TAbFile.createAbFile(TJava.ToString(TURLGLOBALS.getWebappPath()) + filePath);
-            if not (file_.exists()) then begin
-                response.sendError(THttpServletResponse.SC_NOT_FOUND);
-                Exit;
-            end;
-            hashMap_ := TStdUtil.getInstance().createHashMap();
-            authenticationHelper_ := TAuthenticationHelper(TJava.ToObject(TAuthenticationHelperFactory.Create().getInstance(hashMap_, request)));
-            if authenticationHelper_.isAuthenticated() then begin
-                if TAuthenticationHelperUtil.getInstance().isAuthorized(authenticationHelper_, filePath) then begin
-                    inputStream_ := TCloudStreamUtil.getInstance().getFile(file_);
-                    contentType := Self.getServletContext().getMimeType(file_.getName());
-                    if (contentType) = ('') then begin
-                        contentType := 'application/octet-stream';
-                    end;
-                    response.reset();
-                    response.setBufferSize(Self.DEFAULT_BUFFER_SIZE);
-                    response.setContentType(contentType);
-                    response.setHeader('Content-Length', TJava.ToString(file_.length()));
-                    stringBuffer := TStringMaker.Create();
-                    stringBuffer.append('attachment; filename="');
-                    stringBuffer.append(file_.getName());
-                    stringBuffer.append(TCommonSeps.getInstance().QUOTE);
-                    response.setHeader('Content-Disposition', stringBuffer.toString());
-                    TStreamUtil.getInstance().get(inputStream_, response.getOutputStream(), TJava.NewArray<ShortInt>(16348));
-                end else begin
-                    response.sendError(THttpServletResponse.SC_UNAUTHORIZED, 'You are not Authorized');
-                end;
-            end else begin
-                response.sendError(THttpServletResponse.SC_UNAUTHORIZED, 'Please Login');
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEWERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'processRequest()', TJava.Box(e));
-            end;
-            response.sendError(THttpServletResponse.SC_NOT_FOUND);
-            end;
-        end;
-        finally
-            TStreamUtil.getInstance().close(response.getOutputStream());
-            if not (TStreamUtil.getInstance().close(inputStream_)) then begin
-            end;
-        end;
-end;
-    
-
-// throws ServletException, IOException
-procedure TDownloadFileServlet.doGet(request: THttpServletRequest; response: THttpServletResponse);
-begin
-        Self.processRequest(request, response);
-end;
-    
-
-// throws ServletException, IOException
-procedure TDownloadFileServlet.doPost(request: THttpServletRequest; response: THttpServletResponse);
-begin
-        Self.processRequest(request, response);
-end;
-    
-
-function TDownloadFileServlet.getServletInfo: string;
-begin
-        Exit('Serves Up Cloud Files');
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass DownloadFileServlet extends HttpServlet*)
+TYPE
+  DownloadFileServlet* = POINTER TO RECORD (HttpServlet)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+    f_DOWNLOAD*: Object
+    f_DEFAULT_BUFFER_SIZE*: INT32
+  END
+VAR
+  DownloadFileServlet__sinit: BOOLEAN
+PROCEDURE DownloadFileServlet__clinit*();
+BEGIN
+    IF DownloadFileServlet__sinit THEN RETURN END
+    DownloadFileServlet__sinit := TRUE
+    HttpServlet__clinit()
+END DownloadFileServlet__clinit;
+PROCEDURE DownloadFileServlet__initFields*(this: DownloadFileServlet);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+    this.f_DOWNLOAD := jr_str("download")
+    this.f_DEFAULT_BUFFER_SIZE := 16384
+END DownloadFileServlet__initFields;
+PROCEDURE DownloadFileServlet__init_0__p*(this: DownloadFileServlet);
+BEGIN
+    HttpServlet__init_0__h(this)
+    DownloadFileServlet__initFields(this)
+END DownloadFileServlet__init_0__p;
+PROCEDURE DownloadFileServlet__new_0__p*(): Object;
+  VAR this: DownloadFileServlet
+BEGIN
+    DownloadFileServlet__clinit()
+    NEW(this)
+    DownloadFileServlet__init_0__p(this)
+    RETURN this
+END DownloadFileServlet__new_0__p;
+PROCEDURE (this: DownloadFileServlet) m_processRequest_2__pOO_rV*(l_request: Object; l_response: Object);
+  VAR
+    l_inputStream: Object
+    l_requestPath: Object
+    l_beginIndex: INT32
+    l_filePath: Object
+    l_file: Object
+    l_hashMap: Object
+    l_authenticationHelper: Object
+    l_contentType: Object
+    l_stringBuffer: Object
+    l_e: Object
+    jres_N74964: JAny
+    jexc_N74964: Object
+    jtbrk_N74964: BOOLEAN
+    jtcont_N74964: BOOLEAN
+    jret: BOOLEAN
+  PROCEDURE jtry_N74964();
+  BEGIN
+            jm_init_1__hO__cBlisketServletUtil(BlisketServletUtil__s_getInstance_0__h(), l_request)
+            l_requestPath := jm_getRequestURI_0__h__cHttpServletRequest(l_request)
+            IF (l_requestPath = NIL) THEN
+                jm_sendError_1__hU__cHttpServletResponse(l_response, HttpServletResponse__sget_SC_NOT_FOUND())
+                jret := TRUE; RETURN
+            END
+            l_beginIndex := jm_indexOf_1__hT__cString(l_requestPath, this.f_DOWNLOAD)
+            l_filePath := jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h())
+            IF (l_beginIndex >= 0) THEN
+                l_filePath := jm_substring_1__hI__cString(l_requestPath, (l_beginIndex + jm_length_0__h__cString(this.f_DOWNLOAD)))
+            ELSE
+                jm_sendError_1__hU__cHttpServletResponse(l_response, HttpServletResponse__sget_SC_NOT_FOUND())
+            END
+            l_file := AbFile__s_createAbFile_1__hT(jr_concat(URLGLOBALS__s_getWebappPath_0__h(), l_filePath))
+            IF (~jm_exists_0__h__cAbFile(l_file)) THEN
+                jm_sendError_1__hU__cHttpServletResponse(l_response, HttpServletResponse__sget_SC_NOT_FOUND())
+                jret := TRUE; RETURN
+            END
+            l_hashMap := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+            l_authenticationHelper := jcast_AuthenticationHelper(jm_getInstance_2__hOO__cAuthenticationHelperFactory(AuthenticationHelperFactory__new_0__h(), l_hashMap, l_request))
+            IF jm_isAuthenticated_0__h__cAuthenticationHelper(l_authenticationHelper) THEN
+                IF jm_isAuthorized_2__hOT__cAuthenticationHelperUtil(AuthenticationHelperUtil__s_getInstance_0__h(), l_authenticationHelper, l_filePath) THEN
+                    l_inputStream := jm_getFile_1__hO__cCloudStreamUtil(CloudStreamUtil__s_getInstance_0__h(), l_file)
+                    l_contentType := jm_getMimeType_1__hT(DownloadFileServlet__u_getServletContext_0__h(this), jm_getName_0__h__cAbFile(l_file))
+                    IF (l_contentType = NIL) THEN
+                        l_contentType := jr_str("application/octet-stream")
+                    END
+                    jm_reset_0__h__cHttpServletResponse(l_response)
+                    jm_setBufferSize_1__hI__cHttpServletResponse(l_response, this.f_DEFAULT_BUFFER_SIZE)
+                    jm_setContentType_1__hT__cHttpServletResponse(l_response, l_contentType)
+                    jm_setHeader_2__hTT__cHttpServletResponse(l_response, jr_str("Content-Length"), String__s_valueOf_1__hI(jm_length_0__h__cAbFile(l_file)))
+                    l_stringBuffer := StringMaker__new_0__h()
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jr_strx('attachment; filename=\"'))
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getName_0__h__cAbFile(l_file))
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_QUOTE__cCommonSeps(CommonSeps__s_getInstance_0__h()))
+                    jm_setHeader_2__hTT__cHttpServletResponse(l_response, jr_str("Content-Disposition"), jm_toString_0__h__cStringMaker(l_stringBuffer))
+                    jm_get_3__hOUAI__cStreamUtil(StreamUtil__s_getInstance_0__h(), l_inputStream, jm_getOutputStream_0__h__cHttpServletResponse(l_response), jr_newIntArray(16348))
+                ELSE
+                    jm_sendError_2__hUT__cHttpServletResponse(l_response, HttpServletResponse__sget_SC_UNAUTHORIZED(), jr_str("You are not Authorized"))
+                END
+            ELSE
+                jm_sendError_2__hUT__cHttpServletResponse(l_response, HttpServletResponse__sget_SC_UNAUTHORIZED(), jr_str("Please Login"))
+            END
+  END jtry_N74964;
+BEGIN
+        l_inputStream := NIL
+        jtbrk_N74964 := FALSE; jtcont_N74964 := FALSE
+        PCALL(jres_N74964, jtry_N74964)
+        IF jres_N74964 # NIL THEN
+            jexc_N74964 := jr_excObj(jres_N74964)
+            IF jisa_Exception(jexc_N74964) THEN
+                l_e := jexc_N74964
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEWERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("processRequest()"), l_e)
+            END
+            jm_sendError_1__hU__cHttpServletResponse(l_response, HttpServletResponse__sget_SC_NOT_FOUND())
+            ELSE
+            jm_close_1__hU__cStreamUtil(StreamUtil__s_getInstance_0__h(), jm_getOutputStream_0__h__cHttpServletResponse(l_response))
+            IF (~jm_close_1__hO__cStreamUtil(StreamUtil__s_getInstance_0__h(), l_inputStream)) THEN
+            END
+                RAISE(jres_N74964)
+            END
+        END
+            jm_close_1__hU__cStreamUtil(StreamUtil__s_getInstance_0__h(), jm_getOutputStream_0__h__cHttpServletResponse(l_response))
+            IF (~jm_close_1__hO__cStreamUtil(StreamUtil__s_getInstance_0__h(), l_inputStream)) THEN
+            END
+        IF jret THEN RETURN END
+END m_processRequest_2__pOO_rV;
+PROCEDURE (this: DownloadFileServlet) m_doGet_2__pOO_rV*(l_request: Object; l_response: Object);
+BEGIN
+        DownloadFileServlet__u_processRequest_2__hOO(this, l_request, l_response)
+END m_doGet_2__pOO_rV;
+PROCEDURE (this: DownloadFileServlet) m_doPost_2__pOO_rV*(l_request: Object; l_response: Object);
+BEGIN
+        DownloadFileServlet__u_processRequest_2__hOO(this, l_request, l_response)
+END m_doPost_2__pOO_rV;
+PROCEDURE (this: DownloadFileServlet) m_getServletInfo_0__p_rT*(): Object;
+BEGIN
+        RETURN jr_str("Serves Up Cloud Files")
+    RETURN NIL
+END m_getServletInfo_0__p_rT;
 

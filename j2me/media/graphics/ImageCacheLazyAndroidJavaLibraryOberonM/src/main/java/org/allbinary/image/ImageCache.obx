@@ -1,167 +1,144 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.image*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.image
-unit ImageCache;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Image, TsUtil, LogUtil, CommonStrings, ABSystemWrapper, ImageCacheBase;
-
-type
-  {AB:TYPES}
-  TImageCache = class(TImageCacheBase)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    systemWrapper: TABSystemWrapper;
-    tsUtil: TTsUtil;
-    class var NULL_IMAGE_CACHE: TImageCache;
-    procedure InitFields;
-        constructor Create;
-        function get(caller: string; width: Integer; height: Integer): TImage; overload; override;
-        function get(key: TObject): TImage; overload; virtual;
-        function getIndex(key: TObject): Integer; virtual;
-        function createImage(key: TObject; inputStream_: TInputStream): TImage; virtual;
-        function isLazy: Boolean; virtual;
-  end;
-
-implementation
-uses
-  NullImage, StringMaker, ResourceUtil, GDResources, StringUtil, Memory;
-
-
-{AB:CODE}
-
-procedure TImageCache.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  Self.systemWrapper := TABSystemWrapper.getInstance();
-  Self.tsUtil := TTsUtil.getInstance();
-end;
-    
-
-constructor TImageCache.Create;
-begin
-    inherited Create;
-    InitFields;
-end;
-    
-
-// throws Exception
-function TImageCache.get(caller: string; width: Integer; height: Integer): TImage;
-var
-  foundIndex: Integer;
-  image_: TImage;
-begin
-        foundIndex := Self.getIndexWH(width, height);
-        image_ := Self.getFromAvailable(foundIndex, width, height);
-        if (image_) = (TNullImage.NULL_IMAGE) then begin
-            Self.volume := (Self.volume) + ((width) * (height));
-            if (Self.volume) > (32000) then begin
-                Self.tsUtil.gc();
-                Self.volume := 0;
-            end;
-            image_ := Self.createImage(caller, width, height);
-            if (foundIndex) = (-1) then begin
-                foundIndex := Self.nextIndex;
-                Self.widths[Self.nextIndex] := width;
-                Self.heights[Self.nextIndex] := height;
-                Inc(Self.nextIndex);
-            end;
-            Self.listOfList[foundIndex].add(image_);
-        end;
-        Exit(image_);
-end;
-    
-
-// throws Exception
-function TImageCache.get(key: TObject): TImage;
-var
-  resourceUtil_: TResourceUtil;
-  resourceId: Integer;
-  image_: TImage;
-  inputStream_: TInputStream;
-begin
-        resourceUtil_ := TResourceUtil.getInstance();
-        resourceId := resourceUtil_.getResourceId(TJava.UnboxString(TJava.ToObject(key)));
-        image_ := Self.getImage(resourceId);
-        if (image_) = (TNullImage.NULL_IMAGE) then begin
-            inputStream_ := nil;
-            try
-                Self.logUtil.putF(TMemory.getInfo(), TJava.Box(Self), Self.commonStrings.GET);
-                image_ := Self.createImage(key, inputStream_);
-            except
-                on e: SysUtils.Exception do begin
-                Self.logUtil.put('Exception: Trying Again After GC', TJava.Box(Self), Self.commonStrings.GET, TJava.Box(e));
-                Self.logUtil.putF(TStringMaker.Create().append('InputStream: ').append(inputStream_.toString()).toString(), TJava.Box(Self), Self.commonStrings.GET);
-                Self.tsUtil.gc();
-                Self.tsUtil.gc();
-                Self.logUtil.putF(TMemory.getInfo(), TJava.Box(Self), Self.commonStrings.GET);
-                SysUtils.Sleep(100);
-                image_ := Self.createImage(key, inputStream_);
-                end;
-            end;
-            Self.hashtable.put(TJava.Box(resourceId), TJava.Box(image_));
-        end;
-        Exit(image_);
-end;
-    
-
-function TImageCache.getIndex(key: TObject): Integer;
-var
-  gdResources_: TGDResources;
-  resourceStringArray: TArray<string>;
-  size: Integer;
-  index: Integer;
-begin
-        gdResources_ := TGDResources.getInstance();
-        resourceStringArray := gdResources_.resourceStringArray;
-        size := System.Length(resourceStringArray);
-        for index := 0 to size - 1 do begin
-            if TJava.Equals(resourceStringArray[index], key) then begin
-                Exit(index);
-            end;
-        end;
-        Self.logUtil.putF(TStringMaker.Create().append('unable to find key: ').append(TStringUtil.getInstance().toString(key)).toString(), TJava.Box(Self), Self.commonStrings.RUN);
-        raise SysUtils.Exception.Create('');
-end;
-    
-
-// throws Exception
-function TImageCache.createImage(key: TObject; inputStream_: TInputStream): TImage;
-begin
-        Exit(TImage.createImageLater(TJava.UnboxString(TJava.ToObject(key)), -1, -1));
-end;
-    
-
-function TImageCache.isLazy: Boolean;
-begin
-        raise SysUtils.Exception.Create('');
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TImageCache.NULL_IMAGE_CACHE := TImageCache.Create();
-  {AB:END}
-
-end.
+(*jclass ImageCache extends ImageCacheBase*)
+TYPE
+  ImageCache* = POINTER TO RECORD (ImageCacheBase)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+    f_systemWrapper*: Object
+    f_tsUtil*: Object
+  END
+VAR
+  ImageCache__sinit: BOOLEAN
+  ImageCache__sv_NULL_IMAGE_CACHE*: Object
+PROCEDURE ImageCache__sget_NULL_IMAGE_CACHE*(): Object; BEGIN ImageCache__clinit(); RETURN ImageCache__sv_NULL_IMAGE_CACHE END ImageCache__sget_NULL_IMAGE_CACHE;
+PROCEDURE ImageCache__sset_NULL_IMAGE_CACHE*(v: Object): Object; BEGIN ImageCache__clinit(); ImageCache__sv_NULL_IMAGE_CACHE := v; RETURN v END ImageCache__sset_NULL_IMAGE_CACHE;
+PROCEDURE ImageCache__clinit*();
+BEGIN
+    IF ImageCache__sinit THEN RETURN END
+    ImageCache__sinit := TRUE
+    ImageCacheBase__clinit()
+    ImageCache__sv_NULL_IMAGE_CACHE := ImageCache__new_0__h()
+END ImageCache__clinit;
+PROCEDURE ImageCache__initFields*(this: ImageCache);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+    this.f_systemWrapper := ABSystemWrapper__s_getInstance_0__h()
+    this.f_tsUtil := TsUtil__s_getInstance_0__h()
+END ImageCache__initFields;
+PROCEDURE ImageCache__init_0__p*(this: ImageCache);
+BEGIN
+    ImageCacheBase__init_0__h(this)
+    ImageCache__initFields(this)
+END ImageCache__init_0__p;
+PROCEDURE ImageCache__new_0__p*(): Object;
+  VAR this: ImageCache
+BEGIN
+    ImageCache__clinit()
+    NEW(this)
+    ImageCache__init_0__p(this)
+    RETURN this
+END ImageCache__new_0__p;
+PROCEDURE (this: ImageCache) m_get_3__pTII_rO*(l_caller: Object; l_width: INT32; l_height: INT32): Object;
+  VAR
+    l_foundIndex: INT32
+    l_image: Object
+BEGIN
+        l_foundIndex := ImageCache__u_getIndexWH_2__hII(this, l_width, l_height)
+        l_image := ImageCache__u_getFromAvailable_3__hIII(this, l_foundIndex, l_width, l_height)
+        IF (l_image = NullImage__sget_NULL_IMAGE()) THEN
+            this.f_volume := (this.f_volume + (l_width * l_height))
+            IF (this.f_volume > 32000) THEN
+                jm_gc_0__h__cTsUtil(this.f_tsUtil)
+                this.f_volume := 0
+            END
+            l_image := ImageCache__u_createImage_3__hTII(this, l_caller, l_width, l_height)
+            IF (l_foundIndex = (-1)) THEN
+                l_foundIndex := this.f_nextIndex
+                this.f_widths.a[this.f_nextIndex] := l_width
+                this.f_heights.a[this.f_nextIndex] := l_height
+                this.f_nextIndex := this.f_nextIndex + 1
+            END
+            jm_add_1__hO(this.f_listOfList.a[l_foundIndex], l_image)
+        END
+        RETURN l_image
+    RETURN NIL
+END m_get_3__pTII_rO;
+PROCEDURE (this: ImageCache) m_get_1__pO_rO*(l_key: Object): Object;
+  VAR
+    l_resourceUtil: Object
+    l_resourceId: Object
+    l_image: Object
+    l_inputStream: Object
+    l_e: Object
+    jres_N77397: JAny
+    jexc_N77397: Object
+    jtbrk_N77397: BOOLEAN
+    jtcont_N77397: BOOLEAN
+  PROCEDURE jtry_N77397();
+  BEGIN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, Memory__s_getInfo_0__h(), this, jgetf_GET__cCommonStrings(this.f_commonStrings))
+                l_image := ImageCache__u_createImage_2__hOO(this, l_key, l_inputStream)
+  END jtry_N77397;
+BEGIN
+        l_resourceUtil := ResourceUtil__s_getInstance_0__h()
+        l_resourceId := jm_getResourceId_1__hT__cResourceUtil(l_resourceUtil, jcast_String(l_key))
+        l_image := ImageCache__u_getImage_1__hO(this, l_resourceId)
+        IF (l_image = NullImage__sget_NULL_IMAGE()) THEN
+            l_inputStream := NIL
+            jtbrk_N77397 := FALSE; jtcont_N77397 := FALSE
+            PCALL(jres_N77397, jtry_N77397)
+            IF jres_N77397 # NIL THEN
+                jexc_N77397 := jr_excObj(jres_N77397)
+                IF jisa_Exception(jexc_N77397) THEN
+                    l_e := jexc_N77397
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_str("Exception: Trying Again After GC"), this, jgetf_GET__cCommonStrings(this.f_commonStrings), l_e)
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jr_str("InputStream: ")), jm_toString_0__h__cInputStream(l_inputStream))), this, jgetf_GET__cCommonStrings(this.f_commonStrings))
+                jm_gc_0__h__cTsUtil(this.f_tsUtil)
+                jm_gc_0__h__cTsUtil(this.f_tsUtil)
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, Memory__s_getInfo_0__h(), this, jgetf_GET__cCommonStrings(this.f_commonStrings))
+                Thread__s_sleep_1__hI(100)
+                l_image := ImageCache__u_createImage_2__hOO(this, l_key, l_inputStream)
+                ELSE
+                    RAISE(jres_N77397)
+                END
+            END
+            jm_put_2__hOO__cABHashtable(this.f_hashtable, l_resourceId, l_image)
+        END
+        RETURN l_image
+    RETURN NIL
+END m_get_1__pO_rO;
+PROCEDURE (this: ImageCache) m_getIndex_1__pO_rI*(l_key: Object): INT32;
+  VAR
+    l_gdResources: Object
+    l_resourceStringArray: JObjArray
+    l_size: INT32
+    l_index: INT32
+BEGIN
+        l_gdResources := GDResources__s_getInstance_0__h()
+        l_resourceStringArray := jgetf_resourceStringArray__cGDResources(l_gdResources)
+        l_size := jr_alen(l_resourceStringArray)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            IF (l_resourceStringArray.a[l_index] = l_key) THEN
+                RETURN l_index
+            END
+            l_index := l_index + 1
+        END
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jr_str("unable to find key: ")), jm_toString_1__hO__cStringUtil(StringUtil__s_getInstance_0__h(), l_key))), this, jgetf_RUN__cCommonStrings(this.f_commonStrings))
+        jr_throw(RuntimeException__new_0__h())
+    RETURN 0
+END m_getIndex_1__pO_rI;
+PROCEDURE (this: ImageCache) m_createImage_2__pOO_rO*(l_key: Object; l_inputStream: Object): Object;
+BEGIN
+        RETURN Image__s_createImageLater_3__hTII(jcast_String(l_key), (-1), (-1))
+    RETURN NIL
+END m_createImage_2__pOO_rO;
+PROCEDURE (this: ImageCache) m_isLazy_0__p_rZ*(): BOOLEAN;
+BEGIN
+        jr_throw(RuntimeException__new_0__h())
+    RETURN FALSE
+END m_isLazy_0__p_rZ;
 

@@ -1,140 +1,124 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage views.generic.order*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package views.generic.order
-unit OrderView;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasketReview, Order, OrderHistory, DomNodeInterface, LogUtil, TransformInfoInterface, Document, Node, HttpStoreComponentView;
-
-type
-  {AB:TYPES}
-  TOrderView = class(THttpStoreComponentView, IDomNodeInterface)
-  public
-    logUtil: TLogUtil;
-    request: THttpServletRequest;
-    order: TOrder;
-    orderHistory: TOrderHistory;
-    basketReview: TBasketReview;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(transformInfoInterface_: ITransformInfoInterface);
-        procedure getFormData;
-        function toXmlNode(document_: TDocument): TNode; virtual;
-        procedure addDomNodeInterfaces; virtual;
-        function view: string; virtual;
-  end;
-
-implementation
-uses
-  Basket, OrderData;
-
-
-{AB:CODE}
-
-procedure TOrderView.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  
-  
-  
-  
-end;
-
-function TOrderView.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TOrderView.Create(transformInfoInterface_: ITransformInfoInterface);
-begin
-        inherited Create(transformInfoInterface_);
-        InitFields;
-        Self.request := THttpServletRequest(TJava.ToObject(Self.getPageContext().getRequest()));
-        Self.getFormData();
-end;
-    
-
-// throws Exception
-procedure TOrderView.getFormData;
-var
-  id: string;
-begin
-        id := Self.request.getParameter(TOrderData.ID);
-        if (id) = ('') then begin
-            id := Self.getWeblisketSession().getOrder().getId();
-        end;
-        Self.order := TOrder.Create(TBasket.Create());
-        Self.order.setId(id);
-end;
-    
-
-function TOrderView.toXmlNode(document_: TDocument): TNode;
-var
-  orderHistoryNode: TNode;
-  node_: TNode;
-begin
-        try
-            orderHistoryNode := Self.orderHistory.toXmlNode(document_);
-            node_ := document_.createElement(Self.orderHistory.getPaymentMethod());
-            orderHistoryNode.appendChild(Self.basketReview.toXmlNode(document_));
-            node_.appendChild(orderHistoryNode);
-            Exit(node_);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().XSLLOGGINGERROR) then begin
-                Self.logUtil.put(Self.commonStrings.FAILURE, TJava.Box(Self), 'toXmlNode', TJava.Box(e));
-            end;
-            Exit(nil);
-            end;
-        end;
-end;
-    
-
-procedure TOrderView.addDomNodeInterfaces;
-begin
-        Self.addDomNodeInterface((TJava.ToObject(Self) as IDomNodeInterface));
-end;
-    
-
-// throws Exception
-function TOrderView.view: string;
-begin
-        try
-            Self.addDomNodeInterfaces();
-            Exit(inherited view());
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().TAGHELPERERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'view()', TJava.Box(e));
-            end;
-            raise e;
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass OrderView extends HttpStoreComponentView implements DomNodeInterface*)
+TYPE
+  OrderView* = POINTER TO RECORD (HttpStoreComponentView)
+    f_logUtil*: Object
+    f_request*: Object
+    f_order*: Object
+    f_orderHistory*: Object
+    f_basketReview*: Object
+  END
+VAR
+  OrderView__sinit: BOOLEAN
+PROCEDURE OrderView__clinit*();
+BEGIN
+    IF OrderView__sinit THEN RETURN END
+    OrderView__sinit := TRUE
+    HttpStoreComponentView__clinit()
+END OrderView__clinit;
+PROCEDURE OrderView__initFields*(this: OrderView);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+END OrderView__initFields;
+PROCEDURE OrderView__init_1__pO*(this: OrderView; l_transformInfoInterface: Object);
+BEGIN
+        HttpStoreComponentView__init_1__hO(this, l_transformInfoInterface)
+        OrderView__initFields(this)
+        this.f_request := jcast_HttpServletRequest(jm_getRequest_0__h__cPageContext(OrderView__u_getPageContext_0__h(this)))
+        OrderView__u_getFormData_0__h(this)
+END OrderView__init_1__pO;
+PROCEDURE OrderView__new_1__pO*(l_transformInfoInterface: Object): Object;
+  VAR this: OrderView
+BEGIN
+    OrderView__clinit()
+    NEW(this)
+    OrderView__init_1__pO(this, l_transformInfoInterface)
+    RETURN this
+END OrderView__new_1__pO;
+PROCEDURE (this: OrderView) m_getFormData_0__p_rV*();
+  VAR
+    l_id: Object
+BEGIN
+        l_id := jm_getParameter_1__hT__cHttpServletRequest(this.f_request, OrderData__sget_ID())
+        IF (l_id = NIL) THEN
+            l_id := jm_getId_0__h__cOrderInterface(jm_getOrder_0__h__cWeblisketSession(OrderView__u_getWeblisketSession_0__h(this)))
+        END
+        this.f_order := Order__new_1__hO(Basket__new_0__h())
+        jm_setId_1__hT__cOrder(this.f_order, l_id)
+END m_getFormData_0__p_rV;
+PROCEDURE (this: OrderView) m_toXmlNode_1__pO_rO*(l_document: Object): Object;
+  VAR
+    l_orderHistoryNode: Object
+    l_node: Object
+    l_e: Object
+    jres_N74578: JAny
+    jexc_N74578: Object
+    jtbrk_N74578: BOOLEAN
+    jtcont_N74578: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N74578();
+  BEGIN
+            l_orderHistoryNode := jm_toXmlNode_1__hO__cOrderHistory(this.f_orderHistory, l_document)
+            l_node := jm_createElement_1__hT__cDocument(l_document, jm_getPaymentMethod_0__h__cOrderHistory(this.f_orderHistory))
+            jm_appendChild_1__hO__cNode(l_orderHistoryNode, jm_toXmlNode_1__hO__cBasketReview(this.f_basketReview, l_document))
+            jm_appendChild_1__hO__cNode(l_node, l_orderHistoryNode)
+            jretv := l_node; jret := TRUE; RETURN
+  END jtry_N74578;
+BEGIN
+        jtbrk_N74578 := FALSE; jtcont_N74578 := FALSE
+        PCALL(jres_N74578, jtry_N74578)
+        IF jres_N74578 # NIL THEN
+            jexc_N74578 := jr_excObj(jres_N74578)
+            IF jisa_Exception(jexc_N74578) THEN
+                l_e := jexc_N74578
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_XSLLOGGINGERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_FAILURE__cCommonStrings(this.f_commonStrings), this, jr_str("toXmlNode"), l_e)
+            END
+            RETURN NIL
+            ELSE
+                RAISE(jres_N74578)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_toXmlNode_1__pO_rO;
+PROCEDURE (this: OrderView) m_addDomNodeInterfaces_0__p_rV*();
+BEGIN
+        OrderView__u_addDomNodeInterface_1__hO(this, jcast_DomNodeInterface(this))
+END m_addDomNodeInterfaces_0__p_rV;
+PROCEDURE (this: OrderView) m_view_0__p_rT*(): Object;
+  VAR
+    l_e: Object
+    jres_N75075: JAny
+    jexc_N75075: Object
+    jtbrk_N75075: BOOLEAN
+    jtcont_N75075: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N75075();
+  BEGIN
+            OrderView__u_addDomNodeInterfaces_0__h(this)
+            jretv := OrderView__super_view_0__h(this); jret := TRUE; RETURN
+  END jtry_N75075;
+BEGIN
+        jtbrk_N75075 := FALSE; jtcont_N75075 := FALSE
+        PCALL(jres_N75075, jtry_N75075)
+        IF jres_N75075 # NIL THEN
+            jexc_N75075 := jr_excObj(jres_N75075)
+            IF jisa_Exception(jexc_N75075) THEN
+                l_e := jexc_N75075
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_TAGHELPERERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("view()"), l_e)
+            END
+            jr_throw(l_e)
+            ELSE
+                RAISE(jres_N75075)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_view_0__p_rT;
 

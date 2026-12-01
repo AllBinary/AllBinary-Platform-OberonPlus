@@ -1,1080 +1,898 @@
-{
- 
-  AllBinary Open License Version 1 
-  Copyright (c) 2006 AllBinary 
-   
-  By agreeing to this license you and any business entity you represent are 
-  legally bound to the AllBinary Open License Version 1 legal agreement. 
-   
-  You may obtain the AllBinary Open License Version 1 legal agreement from 
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository. 
-   
-  Created By: Travis Berthelot 
-    
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.layer.unit
-unit UnitLayer;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Graphics, Animation, AnimationInterfaceFactoryInterface, IndexedAnimation, ProceduralAnimationInterfaceFactoryInterface, RotationAnimation, CaptionAnimationHelperBase, Direction, DamageFloaters, Health, Group, GroupCommonFactory, GameKeyEvent, AdvancedRTSGameLayer, AdvancedRTSProperties, AllBinaryGameLayerManager, PathAnimation, PathFindingLayerInterface, RTSLayerEvent, RTSLayerLogHelper, RTSPlayerLayerInterface, SelectionHudPaintable, VehicleProperties, BuildingEventListenerInterface, CapitalEvent, LayerPartialCellPositionsUtil, RemoteInfo, TrackingEvent, TrackingEventListenerInterface, CellPositionFactory, Rectangle, BasicColorFactory, Paintable, AllBinaryLayerManager, LayerInterfaceFactoryInterface, BasicDecimal, AngleFactory, LayerDistanceUtil, NamedAngle, Sound, BasicGeographicMap, GeographicMapCellHistory, GeographicMapCellPosition, BasicArrayList, ViewPositionBase, UnitWaypointBehavior, EventListenerInterface;
-
-type
-  {AB:TYPES}
-  TUnitLayer = class(TAdvancedRTSGameLayer, IBuildingEventListenerInterface, ITrackingEventListenerInterface, IEventListenerInterface)
-  public
-    basicColorFactory: TBasicColorFactory;
-    groupCommonFactory: TGroupCommonFactory;
-    layerPartialCellPositionsUtil: TLayerPartialCellPositionsUtil;
-    layerDistanceUtil: TLayerDistanceUtil;
-    angleFactory: TAngleFactory;
-    cellPositionFactory: TCellPositionFactory;
-    maxResourceLoad: SmallInt;
-    vehicleProperties: TVehicleProperties;
-    accelerationBasicDecimal: TBasicDecimal;
-    decelerationBasicDecimal: TBasicDecimal;
-    trackingEvent: TTrackingEvent;
-    damageFloaters: TDamageFloaters;
-    damageFloatersPaintableInterface: TPaintable;
-    healthBar: TPaintable;
-    moveSoundInterface: TSound;
-    initResourceAnimation: TRotationAnimation;
-    resourceAnimation: TIndexedAnimation;
-    initPathAnimation: TPathAnimation;
-    pathAnimation: TAnimation;
-    captionAnimationHelper: TCaptionAnimationHelperBase;
-    decalAnimation: TRotationAnimation;
-    waypointLayerInterfaceFactoryInterface: ILayerInterfaceFactoryInterface;
-    resourceLoad: Integer;
-    weaponRange: Integer;
-    rtsLogHelper: TRTSLayerLogHelper;
-    rotationAnimationInterfaceP: TRotationAnimation;
-    movementAngle: TNamedAngle;
-    steeringInsideGeographicMapCellPosition: TGeographicMapCellPosition;
-    sensorGeographicMapCellPositionList: TBasicArrayList;
-    CAPITAL_EVENT: TCapitalEvent;
-    class var partialPositionList: TBasicArrayList;
-    class var SENSOR_RANGE_MULTIPLIER: Integer;
-    class var MOVE_: string;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(remoteInfo_: TRemoteInfo; parentLayer: IPathFindingLayerInterface; advancedRTSProperties_: TAdvancedRTSProperties; groupInterface: TArray<TGroup>; rootName: string; name: string; vehicleProperties_: TVehicleProperties; healthInterface: THealth; maxResourceLoad: Integer; moveSoundInterface: TSound; waypointLayerInterfaceFactoryInterface: ILayerInterfaceFactoryInterface; animationInterfaceFactoryInterface_: IAnimationInterfaceFactoryInterface; emptyAnimationInterfaceFactoryInterface: IAnimationInterfaceFactoryInterface; baseAnimationInterfaceFactoryInterface: IAnimationInterfaceFactoryInterface; buildAnimationInterfaceFactoryInterface: IAnimationInterfaceFactoryInterface; verticleBuildAnimationInterfaceFactoryInterface: IAnimationInterfaceFactoryInterface; decalAnimationInterfaceFactoryInterface: IAnimationInterfaceFactoryInterface; resourceAnimationInterfaceFactoryInterface: IAnimationInterfaceFactoryInterface; proceduralAnimationInterfaceFactoryInterface_: IProceduralAnimationInterfaceFactoryInterface; rectangle_: TRectangle; direction_: TDirection; x: Integer; y: Integer; z: Integer; viewPosition: TViewPositionBase);
-        procedure setAllBinaryGameLayerManager(allBinaryGameLayerManager_: TAllBinaryGameLayerManager); virtual;
-        procedure updateWaypointBehavior(geographicMapInterface: TBasicGeographicMap); virtual;
-        procedure construct(rtsPlayerLayerInterface_: IRTSPlayerLayerInterface); virtual;
-        procedure updateSensorGeographicMapCellPositionList; virtual;
-        function getSensorGeographicMapCellPositionList: TBasicArrayList; virtual;
-        procedure select; virtual;
-        procedure deselect; virtual;
-        procedure setSelected(selected: Boolean); virtual;
-        procedure setClosestGeographicMapCellHistory(pathsList: TBasicArrayList); virtual;
-        procedure init(geographicMapCellHistory_: TGeographicMapCellHistory; geographicMapCellPositionBasicArrayList: TBasicArrayList); virtual;
-        procedure onMovement(trackingEvent_: TTrackingEvent); virtual;
-        procedure onMovementFound(trackingEvent_: TTrackingEvent); virtual;
-        procedure initRangeHack; virtual;
-        procedure processBuiltTick(allBinaryLayerManager_: TAllBinaryLayerManager); virtual;
-        procedure teleportTo(geographicMapCellPosition_: TGeographicMapCellPosition); virtual;
-        function getCurrentGeographicMapCellPosition: TGeographicMapCellPosition; virtual;
-        procedure fire(layerManager: TAllBinaryLayerManager; gameKeyEvent_: TGameKeyEvent); virtual;
-        procedure left; virtual;
-        procedure right; virtual;
-        procedure down; virtual;
-        procedure up; virtual;
-        procedure initInputProcessors; virtual;
-        procedure processInput(layerManager: TAllBinaryLayerManager); virtual;
-        procedure accelerate(accelerate: TBasicDecimal); virtual;
-        procedure fireAll(layerManager: TAllBinaryLayerManager); virtual;
-        procedure downgrade; virtual;
-        procedure upgrade; virtual;
-        procedure groundFriction; virtual;
-        procedure trackTo(reason: string); virtual;
-        procedure trackToDXY(dx: Integer; dy: Integer); virtual;
-        function turnTo(dx: Integer; dy: Integer; targetAngle: Integer): Boolean;
-        procedure handleDeltalX(dx: Integer; dy: Integer);
-        procedure handleDeltalY(dx: Integer; dy: Integer);
-        procedure trackToDXYTargetAngle(dx: Integer; dy: Integer; targetAngle: Integer);
-        procedure fireOrMove; virtual;
-        procedure move; virtual;
-        procedure allStop; virtual;
-        procedure paint(graphics_: TGraphics); virtual;
-        procedure onBuildingEvent(event: TRTSLayerEvent); virtual;
-        function getVehicleProperties: TVehicleProperties; virtual;
-        procedure damage(damage: Integer; damageType: Integer); virtual;
-        function getDamage(damageType: Integer): Integer; virtual;
-        procedure setDestroyed(destroyed: Boolean); virtual;
-        function getLoad: Integer; virtual;
-        procedure clearResourceAnimation; virtual;
-        procedure setLoad(resource: Integer); virtual;
-        procedure addLoad(resource: Integer); virtual;
-        procedure handleCost(ownerLayer: IPathFindingLayerInterface); virtual;
-        function createHudPaintable: TSelectionHudPaintable; virtual;
-        function getHudPaintable: TSelectionHudPaintable; virtual;
-        function getType: Integer; virtual;
-        class function getStaticType: Integer; static;
-        function getUnitWaypointBehavior: TUnitWaypointBehavior; virtual;
-        function getTrackingEvent: TTrackingEvent; virtual;
-        function getCaptionAnimationHelper: TCaptionAnimationHelperBase; virtual;
-        function isSelfUpgradeable: Boolean; virtual;
-        function getMaxResourceLoad: SmallInt; virtual;
-        class function getPartialpositionlist: TBasicArrayList; static;
-  end;
-
-implementation
-uses
-  CollidableUnitBehavior, UnitWaypointBehavior2, Canvas, J2MEUtil, ExplosionBasicSound, FeaturedAnimationInterfaceFactoryInterfaceFactory, NullAnimationFactory, NullIndexedAnimationFactory, CaptionAnimationHelper, AdjustedCircleAnimation, PtsDamageFloaters, WeaponProperties, Features, GameFeatureFactory, BasicHudFactory, HealthBar, HealthBarTwodAnimation, GameKeyEventFactory, GameKeyEventUtil, VisibleCellPositionsSingleton, WaypointRTSFormInput, AllBinaryTiledLayer, LayerCaptionResources, LinePathRelativeAnimation, RTSLayer2LogHelper, RTSLayer2SelectedLogHelper, RTSLayerHudPaintable, RTSLayerSelectedLogHelper, SensorActionFactory, SteeringVisitor, TiledLayerUtil, VehicleFrictionProperties, WaypointBehaviorBase, BuildingLayer, BuildingEventHandler, CapitalEventHandlerFactory, SpecialDownGameInputProcessor, SpecialFireGameInputProcessor, SpecialLeftGameInputProcessor, SpecialRightGameInputProcessor, SpecialUpGameInputProcessor, MultipassNoCacheWaypoint, NoCacheWaypoint, WaypointBase, WaypointEventHandlerFactory, BasicWeaponPart, SalvoInterface, VelocityProperties, TrackingEventHandler, GPoint, NullPaintable, AllBinaryLayer, ABLayer, StdUtil, SmallIntegerSingletonFactory, AngleInfo, FrameUtil, AttackSound, SecondaryPlayerQueueFactory, BasicGeographicMapCellPositionFactory, GeographicMapCompositeInterface, SimpleGeographicMapCellPositionFactory, DropCellPositionHistory, RaceTrackGeographicMap, CommonPhoneStrings, ABHashtable, BasicArrayListD, BasicArrayListS;
-
-
-{AB:CODE}
-
-procedure TUnitLayer.InitFields;
-begin
-  Self.basicColorFactory := TBasicColorFactory.getInstance();
-  Self.groupCommonFactory := TGroupCommonFactory.getInstance();
-  Self.layerPartialCellPositionsUtil := TLayerPartialCellPositionsUtil.getInstance();
-  Self.layerDistanceUtil := TLayerDistanceUtil.getInstance();
-  Self.angleFactory := TAngleFactory.getInstance();
-  Self.cellPositionFactory := TCellPositionFactory.getInstance();
-  
-  
-  Self.accelerationBasicDecimal := TBasicDecimal.Create(1600);
-  Self.decelerationBasicDecimal := TBasicDecimal.Create(-1000);
-  
-  
-  
-  
-  
-  
-  Self.resourceAnimation := TIndexedAnimation(TJava.ToObject(TNullIndexedAnimationFactory.getFactoryInstance().getInstance(0)));
-  
-  Self.pathAnimation := TNullAnimationFactory.getFactoryInstance().getInstance(0);
-  Self.captionAnimationHelper := TCaptionAnimationHelper.Create(TFeaturedAnimationInterfaceFactoryInterfaceFactory.getInstance().get(TLayerCaptionResources.getInstance().RESOURCE).getInstance(0), -23, -25, 6, 0);
-  
-  
-  Self.resourceLoad := 0;
-  
-  Self.rtsLogHelper := TRTSLayerLogHelper.getInstance();
-  
-  Self.movementAngle := Self.angleFactory.NOT_ANGLE;
-  Self.steeringInsideGeographicMapCellPosition := TSimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION;
-  Self.sensorGeographicMapCellPositionList := TBasicArrayListD.Create();
-  Self.CAPITAL_EVENT := TCapitalEvent.Create(Self);
-end;
-
-function TUnitLayer.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TUnitLayer.Create(remoteInfo_: TRemoteInfo; parentLayer: IPathFindingLayerInterface; advancedRTSProperties_: TAdvancedRTSProperties; groupInterface: TArray<TGroup>; rootName: string; name: string; vehicleProperties_: TVehicleProperties; healthInterface: THealth; maxResourceLoad: Integer; moveSoundInterface: TSound; waypointLayerInterfaceFactoryInterface: ILayerInterfaceFactoryInterface; animationInterfaceFactoryInterface_: IAnimationInterfaceFactoryInterface; emptyAnimationInterfaceFactoryInterface: IAnimationInterfaceFactoryInterface; baseAnimationInterfaceFactoryInterface: IAnimationInterfaceFactoryInterface; buildAnimationInterfaceFactoryInterface: IAnimationInterfaceFactoryInterface; verticleBuildAnimationInterfaceFactoryInterface: IAnimationInterfaceFactoryInterface; decalAnimationInterfaceFactoryInterface: IAnimationInterfaceFactoryInterface; resourceAnimationInterfaceFactoryInterface: IAnimationInterfaceFactoryInterface; proceduralAnimationInterfaceFactoryInterface_: IProceduralAnimationInterfaceFactoryInterface; rectangle_: TRectangle; direction_: TDirection; x: Integer; y: Integer; z: Integer; viewPosition: TViewPositionBase);
-begin
-        inherited Create(remoteInfo_, parentLayer, advancedRTSProperties_, groupInterface, rootName, name, healthInterface, TWaypointRTSFormInput.Create(groupInterface, True), animationInterfaceFactoryInterface_, emptyAnimationInterfaceFactoryInterface, baseAnimationInterfaceFactoryInterface, buildAnimationInterfaceFactoryInterface, verticleBuildAnimationInterfaceFactoryInterface, proceduralAnimationInterfaceFactoryInterface_, rectangle_, x, y, viewPosition);
-        InitFields;
-        Self.setCollidableInferface(TCollidableUnitBehavior.Create(True));
-        Self.waypointLayerInterfaceFactoryInterface := waypointLayerInterfaceFactoryInterface;
-        Self.maxResourceLoad := maxResourceLoad;
-        Self.moveSoundInterface := moveSoundInterface;
-        if TFeatures.getInstance().isFeature(TGameFeatureFactory.getInstance().DAMAGE_FLOATERS) then begin
-            Self.damageFloaters := TPtsDamageFloaters.Create(Self);
-            Self.damageFloatersPaintableInterface := Self.damageFloaters;
-        end else begin
-            Self.damageFloatersPaintableInterface := TNullPaintable.getInstance();
-            Self.damageFloaters := TDamageFloaters.Create();
-        end;
-        if TFeatures.getInstance().isFeature(TGameFeatureFactory.getInstance().HEALTH_BARS) then begin
-            Self.healthBar := THealthBar.Create(Self, Self.getHealthInterface(), THealthBarTwodAnimation.Create(TAllBinaryLayer(TJava.ToObject(Self)), TBasicHudFactory.getInstance().BOTTOMLEFT), -1);
-        end else begin
-            Self.healthBar := TNullPaintable.getInstance();
-        end;
-        Self.decalAnimation := TRotationAnimation(TJava.ToObject(decalAnimationInterfaceFactoryInterface.getInstance(0)));
-        Self.initResourceAnimation := TRotationAnimation(TJava.ToObject(resourceAnimationInterfaceFactoryInterface.getInstance(0)));
-        Self.initResourceAnimation.setFrameByDirection(direction_);
-        Self.decalAnimation.setFrameByDirection(direction_);
-        Self.rotationAnimationInterfaceP := TRotationAnimation(TJava.ToObject(Self.indexedButShouldBeRotationAnimationInterface));
-        Self.rotationAnimationInterfaceP.setFrameByDirection(direction_);
-        Self.setMaxLevel(12);
-        Self.vehicleProperties := vehicleProperties_;
-        Self.trackingEvent := TTrackingEvent.Create(TJava.Box(Self));
-        Self.initPathAnimation := TPathAnimation.Create(Self, TLinePathRelativeAnimation.getInstance());
-end;
-    
-
-// throws Exception
-procedure TUnitLayer.setAllBinaryGameLayerManager(allBinaryGameLayerManager_: TAllBinaryGameLayerManager);
-begin
-        inherited setAllBinaryGameLayerManager(allBinaryGameLayerManager_);
-        Self.initPathAnimation.setAllBinaryGameLayerManager(allBinaryGameLayerManager_);
-end;
-    
-
-// throws Exception
-procedure TUnitLayer.updateWaypointBehavior(geographicMapInterface: TBasicGeographicMap);
-var
-  hashtable: TABHashtable<TObject, TObject>;
-  features_: TFeatures;
-  waypoint: TWaypointBase;
-begin
-        hashtable := TStdUtil.getInstance().createHashtable();
-        hashtable.put(TJava.Box(Self.groupCommonFactory.ID), TJava.Box(Self.getGroupInterface()));
-        hashtable.put(TJava.Box(TABLayer.ID), TJava.Box(Self));
-        hashtable.put(TJava.Box(TAllBinaryGameLayerManager.ID), TJava.Box(Self.allBinaryGameLayerManagerP));
-        Self.setWaypointBehavior(TUnitWaypointBehavior2.Create(Self, TAdvancedRTSGameLayer(TJava.ToObject(Self.waypointLayerInterfaceFactoryInterface.getNextInstance(hashtable, Self.x, Self.y, Self.z)))));
-        features_ := TFeatures.getInstance();
-        waypoint := TJava.IfThen<Variant>(TJ2MEUtil.isHTML(), TMultipassNoCacheWaypoint.Create(Self, TAttackSound.getInstance()), TNoCacheWaypoint.Create(Self, TAttackSound.getInstance()));
-        Self.getWaypointBehavior().setWaypoint(waypoint);
-        inherited updateWaypointBehavior(geographicMapInterface);
-        Self.initRangeHack();
-end;
-    
-
-// throws Exception
-procedure TUnitLayer.construct(rtsPlayerLayerInterface_: IRTSPlayerLayerInterface);
-begin
-        inherited construct(rtsPlayerLayerInterface_);
-        TTrackingEventHandler.getInstance().addListenerInterface(Self);
-        TWaypointEventHandlerFactory.getInstance(Self.getGroupInterface()[0]).addListenerInterface(Self.getUnitWaypointBehavior());
-        TBuildingEventHandler.getInstance().addListenerInterface(Self);
-        Self.getUnitWaypointBehavior().setCurrentPathGeographicMapCellPosition(Self.getCurrentGeographicMapCellPosition());
-        Self.updateSensorGeographicMapCellPositionList();
-        Self.getUnitWaypointBehavior().setLastPathGeographicMapCellPosition(Self.getUnitWaypointBehavior().getCurrentPathGeographicMapCellPosition());
-end;
-    
-
-// throws Exception
-procedure TUnitLayer.updateSensorGeographicMapCellPositionList;
-var
-  currentGeographicMapCellPosition: TGeographicMapCellPosition;
-  sensorRange: Integer;
-  geographicMapCompositeInterface_: IGeographicMapCompositeInterface;
-  geographicMapInterface: TBasicGeographicMap;
-  tiledLayer: TAllBinaryTiledLayer;
-  totalCells: Integer;
-  geographicMapCellPositionFactory: TBasicGeographicMapCellPositionFactory;
-  column: Integer;
-  row: Integer;
-  lastColumn: Integer;
-  lastRow: Integer;
-  firstColumn: Integer;
-  firstRow: Integer;
-  geographicMapCellPosition_: TGeographicMapCellPosition;
-  index2: Integer;
-  index: Integer;
-begin
-        if TVisibleCellPositionsSingleton.getInstance().shouldProcess() then begin
-            currentGeographicMapCellPosition := Self.getCurrentGeographicMapCellPosition();
-            Self.sensorGeographicMapCellPositionList.clear();
-            Self.sensorGeographicMapCellPositionList.add(TJava.Box(currentGeographicMapCellPosition));
-            sensorRange := (Self.weaponRange) * (TUnitLayer.SENSOR_RANGE_MULTIPLIER);
-            geographicMapCompositeInterface_ := (TJava.ToObject(Self.allBinaryGameLayerManagerP) as IGeographicMapCompositeInterface);
-            geographicMapInterface := geographicMapCompositeInterface_.getGeographicMapInterface()[0];
-            tiledLayer := geographicMapInterface.getAllBinaryTiledLayer();
-            totalCells := (((sensorRange) div (tiledLayer.getCellHeight()))) div (2);
-            geographicMapCellPositionFactory := geographicMapInterface.getGeographicMapCellPositionFactory();
-            column := currentGeographicMapCellPosition.getColumn();
-            row := currentGeographicMapCellPosition.getRow();
-            lastColumn := (column) + (totalCells);
-            lastRow := (row) + (totalCells);
-            if (lastColumn) > (tiledLayer.getColumns()) then begin
-                lastColumn := tiledLayer.getColumns();
-            end;
-            if (lastRow) > (tiledLayer.getRows()) then begin
-                lastRow := tiledLayer.getRows();
-            end;
-            firstColumn := (column) - (totalCells);
-            firstRow := (row) - (totalCells);
-            if (firstColumn) < (0) then begin
-                firstColumn := 0;
-            end;
-            if (firstRow) < (0) then begin
-                firstRow := 0;
-            end;
-            for index := (lastColumn) - (1) downto firstColumn do begin
-                for index2 := (lastRow) - (1) downto firstRow do begin
-                    geographicMapCellPosition_ := geographicMapCellPositionFactory.getAt(index, index2);
-                    if not (Self.sensorGeographicMapCellPositionList.contains(TJava.Box(geographicMapCellPosition_))) then begin
-                        Self.sensorGeographicMapCellPositionList.add(TJava.Box(geographicMapCellPosition_));
-                    end;
-                end;
-            end;
-        end;
-end;
-    
-
-function TUnitLayer.getSensorGeographicMapCellPositionList: TBasicArrayList;
-begin
-        Exit(Self.sensorGeographicMapCellPositionList);
-end;
-    
-
-procedure TUnitLayer.select;
-begin
-        Self.pathAnimation := Self.initPathAnimation;
-        inherited select();
-end;
-    
-
-procedure TUnitLayer.deselect;
-begin
-        Self.pathAnimation := TNullAnimationFactory.getFactoryInstance().getInstance(0);
-        inherited deselect();
-end;
-    
-
-procedure TUnitLayer.setSelected(selected: Boolean);
-begin
-        inherited setSelected(selected);
-        if selected then begin
-            if Self.debug then begin
-                Self.rtsLogHelper := TRTSLayerSelectedLogHelper.getInstance();
-            end;
-            Self.rtsLayer2LogHelper := TRTSLayer2SelectedLogHelper.getInstance();
-        end else begin
-            if Self.debug then begin
-                Self.rtsLogHelper := TRTSLayerLogHelper.getInstance();
-            end;
-            Self.rtsLayer2LogHelper := TRTSLayer2LogHelper.getInstance();
-        end;
-end;
-    
-
-// throws Exception
-procedure TUnitLayer.setClosestGeographicMapCellHistory(pathsList: TBasicArrayList);
-var
-  closestIndex: Integer;
-  shortestDistance: Integer;
-  currentDistance: Integer;
-  geographicMapCellPositionBasicArrayList: TBasicArrayList;
-  geographicMapCellPosition_: TGeographicMapCellPosition;
-  index: Integer;
-begin
-        Self.rtsLogHelper.setClosestGeographicMapCellHistory(Self, pathsList);
-        closestIndex := -1;
-        shortestDistance := High(Integer);
-        currentDistance := High(Integer);
-        for index := (pathsList.size()) - (1) downto 0 do begin
-            geographicMapCellPositionBasicArrayList := TBasicArrayList(TJava.ToObject(pathsList.get(index)));
-            geographicMapCellPosition_ := TGeographicMapCellPosition(TJava.ToObject(geographicMapCellPositionBasicArrayList.get((geographicMapCellPositionBasicArrayList.size()) - (1))));
-            currentDistance := Self.layerDistanceUtil.getDistanceAt(Self, geographicMapCellPosition_.getMidPoint());
-            if (currentDistance) < (shortestDistance) then begin
-                shortestDistance := currentDistance;
-                closestIndex := index;
-            end;
-        end;
-        if (closestIndex) >= (0) then begin
-            geographicMapCellPositionBasicArrayList := TBasicArrayList(TJava.ToObject(pathsList.get(closestIndex)));
-            geographicMapCellPosition_ := TGeographicMapCellPosition(TJava.ToObject(geographicMapCellPositionBasicArrayList.get(0)));
-            Self.teleportTo(geographicMapCellPosition_);
-        end;
-end;
-    
-
-// throws Exception
-procedure TUnitLayer.init(geographicMapCellHistory_: TGeographicMapCellHistory; geographicMapCellPositionBasicArrayList: TBasicArrayList);
-begin
-        geographicMapCellHistory_.trackAll(geographicMapCellPositionBasicArrayList);
-end;
-    
-
-procedure TUnitLayer.onMovement(trackingEvent_: TTrackingEvent);
-var
-  layerInterface: TAdvancedRTSGameLayer;
-begin
-        try
-            layerInterface := TAdvancedRTSGameLayer(TJava.ToObject(trackingEvent_.getLayerInterface()));
-            if (layerInterface.getGroupInterface()[0]) <> (Self.getGroupInterface()[0]) then begin
-                Self.getUnitWaypointBehavior().getPossibleTargetList().add(layerInterface);
-                layerInterface.onMovementFound(Self.getTrackingEvent());
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'onMovement', TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-// throws Exception
-procedure TUnitLayer.onMovementFound(trackingEvent_: TTrackingEvent);
-var
-  layerInterface: TAdvancedRTSGameLayer;
-begin
-        layerInterface := TAdvancedRTSGameLayer(TJava.ToObject(trackingEvent_.getLayerInterface()));
-        if (layerInterface.getGroupInterface()[0]) <> (Self.getGroupInterface()[0]) then begin
-            Self.getUnitWaypointBehavior().getPossibleTargetList().add(layerInterface);
-        end;
-end;
-    
-
-procedure TUnitLayer.initRangeHack;
-var
-  basicWeaponPart_: TBasicWeaponPart;
-  weaponProperties_: TWeaponProperties;
-  sensorRange: Integer;
-begin
-        basicWeaponPart_ := TBasicWeaponPart(TJava.ToObject(Self.getPartInterfaceArray()[0]));
-        weaponProperties_ := basicWeaponPart_.getWeaponProperties();
-        Self.weaponRange := weaponProperties_.getRange();
-        Self.initRangeAnimation := TAdjustedCircleAnimation.createW(Self.weaponRange, Self.weaponRange, Self.getWidth(), Self.basicColorFactory.GREEN);
-        sensorRange := (Self.weaponRange) * (TUnitLayer.SENSOR_RANGE_MULTIPLIER);
-        Self.initSensorRangeAnimation := TAdjustedCircleAnimation.createW(sensorRange, sensorRange, Self.getWidth(), Self.basicColorFactory.RED);
-        Self.getUnitWaypointBehavior().initRange(Self.weaponRange);
-        Self.fireTimeHelper.delay := (Integer(Trunc(weaponProperties_.getReloadTime())));
-end;
-    
-
-// throws Exception
-procedure TUnitLayer.processBuiltTick(allBinaryLayerManager_: TAllBinaryLayerManager);
-var
-  currentFrame: Integer;
-  size: Integer;
-begin
-        if not (Self.getHealthInterface().isAlive()) then begin
-            if Self.isReadyForExplosion() then begin
-                currentFrame := Self.destroyAnimationInterface.getFrame();
-                size := (Self.destroyAnimationInterface.getSize()) - (1);
-                if (currentFrame) = (size) then begin
-                    if not (Self.getHealthInterface().isAlive()) then begin
-                        Self.setDestroyed(True);
-                    end;
-                end else begin
-                    Self.destroyAnimationInterface.nextFrame();
-                end;
-            end else begin
-                Self.setAnimationInterface(Self.destroyAnimationInterface);
-                TSecondaryPlayerQueueFactory.getInstance().add(TExplosionBasicSound.getInstance());
-                Self.shakeListener.onSmallShakeEvent();
-                Self.vibration.vibrate(Self.duration, 0, 0);
-                Self.setReadyForExplosion(True);
-            end;
-        end else begin
-            inherited processBuiltTick(allBinaryLayerManager_);
-        end;
-        Self.captionAnimationHelper.tick();
-        Self.getUnitWaypointBehavior().processTick(allBinaryLayerManager_);
-end;
-    
-
-procedure TUnitLayer.teleportTo(geographicMapCellPosition_: TGeographicMapCellPosition);
-var
-  point: TGPoint;
-begin
-        point := geographicMapCellPosition_.getMidPoint();
-        Self.setPosition((point.getX()) - (Self.getHalfWidth()), (point.getY()) - (Self.getHalfHeight()), Self.z);
-end;
-    
-
-// throws Exception
-function TUnitLayer.getCurrentGeographicMapCellPosition: TGeographicMapCellPosition;
-var
-  geographicMapCompositeInterface_: IGeographicMapCompositeInterface;
-  geographicMapInterface: TBasicGeographicMap;
-  geographicMapCellPosition_: TGeographicMapCellPosition;
-  raceTrackGeographicMap_: TRaceTrackGeographicMap;
-begin
-        geographicMapCompositeInterface_ := (TJava.ToObject(Self.allBinaryGameLayerManagerP) as IGeographicMapCompositeInterface);
-        geographicMapInterface := geographicMapCompositeInterface_.getGeographicMapInterface()[0];
-        geographicMapCellPosition_ := geographicMapInterface.getCellPositionAtXY((Self.x) + (Self.getHalfWidth()), (Self.y) + (Self.getHalfHeight()));
-        raceTrackGeographicMap_ := TRaceTrackGeographicMap(TJava.ToObject(geographicMapInterface));
-        if not (raceTrackGeographicMap_.isValid(geographicMapCellPosition_)) then begin
-            raise SysUtils.Exception.Create('Position is not really on the map: ' + TJava.ToString(geographicMapCellPosition_));
-        end;
-        Exit(geographicMapCellPosition_);
-end;
-    
-
-// throws Exception
-procedure TUnitLayer.fire(layerManager: TAllBinaryLayerManager; gameKeyEvent_: TGameKeyEvent);
-begin
-        if Self.fireTimeHelper.isTimeTNT() then begin
-            Self.fireAll(layerManager);
-        end else begin
-            Self.reload();
-        end;
-end;
-    
-
-// throws Exception
-procedure TUnitLayer.left;
-begin
-        Self.initResourceAnimation.previousRotation();
-        Self.decalAnimation.previousRotation();
-        Self.rotationAnimationInterfaceP.previousRotation();
-end;
-    
-
-// throws Exception
-procedure TUnitLayer.right;
-begin
-        Self.initResourceAnimation.nextRotation();
-        Self.decalAnimation.nextRotation();
-        Self.rotationAnimationInterfaceP.nextRotation();
-end;
-    
-
-procedure TUnitLayer.down;
-var
-  velocityProperties_: TVelocityProperties;
-begin
-        velocityProperties_ := Self.getVehicleProperties().getVelocityProperties();
-        if not (velocityProperties_.isOverXYMaxForwardVelocity()) then begin
-            Self.accelerate(Self.decelerationBasicDecimal);
-        end;
-end;
-    
-
-procedure TUnitLayer.up;
-var
-  velocityProperties_: TVelocityProperties;
-begin
-        velocityProperties_ := Self.getVehicleProperties().getVelocityProperties();
-        if not (velocityProperties_.isOverXYMaxForwardVelocity()) then begin
-            Self.accelerate(Self.accelerationBasicDecimal);
-        end;
-end;
-    
-
-procedure TUnitLayer.initInputProcessors;
-begin
-        Self.inputProcessorArray[TCanvas.RIGHT] := TSpecialRightGameInputProcessor.Create(Self);
-        Self.inputProcessorArray[TCanvas.LEFT] := TSpecialLeftGameInputProcessor.Create(Self);
-        Self.inputProcessorArray[TCanvas.KEY_NUM0] := TSpecialFireGameInputProcessor.Create(Self);
-        Self.inputProcessorArray[TCanvas.KEY_POUND] := Self.inputProcessorArray[TCanvas.KEY_NUM0];
-        Self.inputProcessorArray[TCanvas.DOWN] := TSpecialDownGameInputProcessor.Create(Self);
-        Self.inputProcessorArray[TCanvas.UP] := TSpecialUpGameInputProcessor.Create(Self);
-        inherited initInputProcessors();
-end;
-    
-
-// throws Exception
-procedure TUnitLayer.processInput(layerManager: TAllBinaryLayerManager);
-var
-  list: TBasicArrayList;
-  size: Integer;
-  anyType: TObject;
-  key: Integer;
-  index: Integer;
-begin
-        list := Self.getGameKeyEventList();
-        size := list.size();
-        for index := 0 to size - 1 do begin
-            anyType := TJava.Box(list.get(index));
-            key := TGameKeyEventUtil.getKey(TJava.Box(anyType));
-            Self.inputProcessorArray[key].processEvent(layerManager, TGameKeyEvent.NONE);
-        end;
-        list.clear();
-        Self.groundFriction();
-        Self.move();
-end;
-    
-
-procedure TUnitLayer.accelerate(accelerate: TBasicDecimal);
-begin
-        Self.getVehicleProperties().getVelocityProperties().addVelocityi(accelerate.getUnscaled(), Integer(Trunc(Self.rotationAnimationInterfaceP.getAngleInfoP().getAngle())), 90);
-end;
-    
-
-// throws Exception
-procedure TUnitLayer.fireAll(layerManager: TAllBinaryLayerManager);
-var
-  angleInfo_: TAngleInfo;
-  angle: Integer;
-  salvoInterface_: ISalvoInterface;
-begin
-        angleInfo_ := Self.rotationAnimationInterfaceP.getAngleInfoP();
-        angle := Integer(Trunc(((angleInfo_.getAngle()) + (Self.slightAngle))));
-        Self.hashtable.put(TSmallIntegerSingletonFactory.getInstance().getAt(1), TSmallIntegerSingletonFactory.getInstance().getAt(Integer(Trunc(TAngleFactory.getInstance().getAt(angle).getValue()))));
-        salvoInterface_ := (TJava.ToObject(Self.getPartInterfaceArray()[0]) as ISalvoInterface);
-        salvoInterface_.process(layerManager, SmallInt(angle), SmallInt(90));
-end;
-    
-
-procedure TUnitLayer.downgrade;
-begin
-        if (Self.getLevel()) > (1) then begin
-            inherited downgrade();
-        end;
-end;
-    
-
-procedure TUnitLayer.upgrade;
-begin
-        inherited upgrade();
-        Self.initRangeHack();
-end;
-    
-
-procedure TUnitLayer.groundFriction;
-var
-  vehicleFrictionProperties_: TVehicleFrictionProperties;
-begin
-        vehicleFrictionProperties_ := Self.getVehicleProperties().getVehicleFrictionProperties();
-        Self.getVehicleProperties().getVehicleFrictionProperties().friction(Self.getVehicleProperties().getVelocityProperties(), vehicleFrictionProperties_.getTireFrictionNominator());
-end;
-    
-
-// throws Exception
-procedure TUnitLayer.trackTo(reason: string);
-var
-  waypointBehaviorBase_: TWaypointBehaviorBase;
-  nextUnvisitedPathGeographicMapCellPosition: TGeographicMapCellPosition;
-  point: TGPoint;
-  dx: Integer;
-  dy: Integer;
-begin
-        waypointBehaviorBase_ := TWaypointBehaviorBase(TJava.ToObject(Self.waypointBehaviorBase));
-        nextUnvisitedPathGeographicMapCellPosition := waypointBehaviorBase_.getNextUnvisitedPathGeographicMapCellPosition();
-        point := nextUnvisitedPathGeographicMapCellPosition.getMidPoint();
-        dx := (((Self.getXP()) + (Self.getHalfWidth()))) - (point.getX());
-        dy := (((Self.getYP()) + (Self.getHalfHeight()))) - (point.getY());
-        Self.rtsLogHelper.trackTo(Self, nextUnvisitedPathGeographicMapCellPosition, dx, dy, reason);
-        Self.trackToDXY(dx, dy);
-end;
-    
-
-// throws Exception
-procedure TUnitLayer.trackToDXY(dx: Integer; dy: Integer);
-var
-  angleOfTarget: Integer;
-begin
-        angleOfTarget := 0;
-        Self.trackToDXYTargetAngle(dx, dy, angleOfTarget);
-end;
-    
-
-// throws Exception
-function TUnitLayer.turnTo(dx: Integer; dy: Integer; targetAngle: Integer): Boolean;
-var
-  waypointBehaviorBase_: TWaypointBehaviorBase;
-  nextUnvisitedPathGeographicMapCellPosition: TGeographicMapCellPosition;
-  evading: Boolean;
-  angleInfo_: TAngleInfo;
-  angle: Integer;
-  gameKeyEventFactory_: TGameKeyEventFactory;
-  deltaAngle2: Integer;
-begin
-        waypointBehaviorBase_ := TWaypointBehaviorBase(TJava.ToObject(Self.waypointBehaviorBase));
-        nextUnvisitedPathGeographicMapCellPosition := waypointBehaviorBase_.getNextUnvisitedPathGeographicMapCellPosition();
-        evading := False;
-        if (Self.getUnitWaypointBehavior().getSensorAction()) = (TSensorActionFactory.getInstance().EVADE) then begin
-            Self.rtsLogHelper.evade(Self);
-            evading := True;
-            targetAngle := (targetAngle) + (180);
-        end;
-        angleInfo_ := Self.rotationAnimationInterfaceP.getAngleInfoP();
-        angle := TFrameUtil.getInstance().adjustAngleToFrameAngle((angleInfo_.getAngle()) - (270));
-        Self.rtsLogHelper.turnTo(Self, dx, dy, angleInfo_, angle, Self.movementAngle, evading, targetAngle);
-        gameKeyEventFactory_ := TGameKeyEventFactory.getInstance();
-        if ((dx) = (0)) and ((dy) = (0)) then begin
-            Self.rtsLogHelper.doneMoving(Self);
-            Exit(True);
-        end else if ((Integer(Trunc(Self.movementAngle.getValue())))) = (angle) then begin
-            if ((dx) > (0)) and ((Self.movementAngle) = (Self.angleFactory.LEFT)) then begin
-                Self.rtsLogHelper.movingLeft(Self);
-                Exit(False);
-            end;
-            if ((dx) < (0)) and ((Self.movementAngle) = (Self.angleFactory.RIGHT)) then begin
-                Self.rtsLogHelper.movingRight(Self);
-                Exit(False);
-            end;
-            if ((dy) > (0)) and ((Self.movementAngle) = (Self.angleFactory.UP)) then begin
-                Self.rtsLogHelper.movingUp(Self);
-                Exit(False);
-            end;
-            if ((dy) < (0)) and ((Self.movementAngle) = (Self.angleFactory.DOWN)) then begin
-                Self.rtsLogHelper.movingDown(Self);
-                Exit(False);
-            end;
-            Self.rtsLogHelper.currentMoveEnded(Self);
-            if ((Self.movementAngle) = (Self.angleFactory.LEFT)) or ((Self.movementAngle) = (Self.angleFactory.RIGHT)) then begin
-                Self.handleDeltalY(dx, dy);
-            end else if ((Self.movementAngle) = (Self.angleFactory.UP)) or ((Self.movementAngle) = (Self.angleFactory.DOWN)) then begin
-                Self.handleDeltalX(dx, dy);
-            end;
-            Exit(True);
-        end else begin
-            if (nextUnvisitedPathGeographicMapCellPosition) <> (TSimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION) then begin
-                if (Self.steeringInsideGeographicMapCellPosition) <> (nextUnvisitedPathGeographicMapCellPosition) then begin
-                    if ((Abs(dx)) > (Abs(dy))) and ((dy) <> (0)) then begin
-                        Self.handleDeltalY(dx, dy);
-                    end else if (dx) <> (0) then begin
-                        Self.handleDeltalX(dx, dy);
-                    end else begin
-                        Self.handleDeltalY(dx, dy);
-                    end;
-                end;
-                deltaAngle2 := (Self.movementAngle.getValue()) - (angle);
-                if (deltaAngle2) > (0) then begin
-                    Self.rtsLogHelper.rotateRight(Self);
-                    Self.getGameKeyEventList().add(TJava.Box(gameKeyEventFactory_.getInstanceForKey(Self, TCanvas.RIGHT)));
-                end else begin
-                    Self.rtsLogHelper.rotateLeft(Self);
-                    Self.getGameKeyEventList().add(TJava.Box(gameKeyEventFactory_.getInstanceForKey(Self, TCanvas.LEFT)));
-                end;
-                Exit(True);
-            end else begin
-                Self.rtsLogHelper.noRotation(Self);
-            end;
-            Exit(False);
-        end;
-end;
-    
-
-procedure TUnitLayer.handleDeltalX(dx: Integer; dy: Integer);
-var
-  waypointBehaviorBase_: TWaypointBehaviorBase;
-  nextUnvisitedPathGeographicMapCellPosition: TGeographicMapCellPosition;
-begin
-        waypointBehaviorBase_ := TWaypointBehaviorBase(TJava.ToObject(Self.waypointBehaviorBase));
-        nextUnvisitedPathGeographicMapCellPosition := waypointBehaviorBase_.getNextUnvisitedPathGeographicMapCellPosition();
-        if (dx) > (0) then begin
-            Self.movementAngle := Self.angleFactory.LEFT;
-            Self.steeringInsideGeographicMapCellPosition := nextUnvisitedPathGeographicMapCellPosition;
-        end else begin
-            Self.movementAngle := Self.angleFactory.RIGHT;
-            Self.steeringInsideGeographicMapCellPosition := nextUnvisitedPathGeographicMapCellPosition;
-        end;
-        Self.rtsLogHelper.handle(Self, Self.movementAngle);
-end;
-    
-
-procedure TUnitLayer.handleDeltalY(dx: Integer; dy: Integer);
-var
-  waypointBehaviorBase_: TWaypointBehaviorBase;
-  nextUnvisitedPathGeographicMapCellPosition: TGeographicMapCellPosition;
-begin
-        waypointBehaviorBase_ := TWaypointBehaviorBase(TJava.ToObject(Self.waypointBehaviorBase));
-        nextUnvisitedPathGeographicMapCellPosition := waypointBehaviorBase_.getNextUnvisitedPathGeographicMapCellPosition();
-        if (dy) > (0) then begin
-            Self.movementAngle := Self.angleFactory.UP;
-            Self.steeringInsideGeographicMapCellPosition := nextUnvisitedPathGeographicMapCellPosition;
-        end else begin
-            Self.movementAngle := Self.angleFactory.DOWN;
-            Self.steeringInsideGeographicMapCellPosition := nextUnvisitedPathGeographicMapCellPosition;
-        end;
-        Self.rtsLogHelper.handle(Self, Self.movementAngle);
-end;
-    
-
-// throws Exception
-procedure TUnitLayer.trackToDXYTargetAngle(dx: Integer; dy: Integer; targetAngle: Integer);
-var
-  list: TBasicArrayList;
-  steeringVisitor_: TSteeringVisitor;
-  anyType: TObject;
-  index: Integer;
-begin
-        list := Self.getUnitWaypointBehavior().getSteeringVisitorList();
-        if (list.size()) > (0) then begin
-            for index := (list.size()) - (1) downto 0 do begin
-                steeringVisitor_ := TSteeringVisitor(TJava.ToObject(list.get(index)));
-                anyType := TJava.Box(steeringVisitor_.visit(Self));
-                if (anyType) = (nil) then begin
-                    list.removeAt(index);
-                end;
-            end;
-            Self.fireOrMove();
-        end else if not (Self.turnTo(dx, dy, targetAngle)) then begin
-            Self.fireOrMove();
-        end;
-end;
-    
-
-// throws Exception
-procedure TUnitLayer.fireOrMove;
-var
-  gameKeyEventFactory_: TGameKeyEventFactory;
-begin
-        gameKeyEventFactory_ := TGameKeyEventFactory.getInstance();
-        if Self.getUnitWaypointBehavior().needToMove() then begin
-            Self.rtsLayer2LogHelper.steeringUp(Self);
-            if (Self.showMoreCaptionStates) and (not (Self.captionAnimationHelper.isShowing())) then begin
-                Self.captionAnimationHelper.update(TUnitLayer.MOVE_, Self.basicColorFactory.GREEN);
-            end;
-            Self.getGameKeyEventList().add(TJava.Box(gameKeyEventFactory_.getInstanceForKey(Self, TCanvas.UP)));
-        end else begin
-            Self.captionAnimationHelper.update(TCommonPhoneStrings.getInstance().FIRE, Self.basicColorFactory.RED);
-            Self.rtsLayer2LogHelper.steeringFireOrStop(Self);
-            Self.allStop();
-            Self.getGameKeyEventList().add(TJava.Box(gameKeyEventFactory_.getInstanceForKey(Self, TCanvas.KEY_NUM0)));
-            TTrackingEventHandler.getInstance().fireEvent(Self.getTrackingEvent());
-        end;
-end;
-    
-
-procedure TUnitLayer.move;
-var
-  velocityProperties_: TVelocityProperties;
-  velocityXScaled: Int64;
-  velocityYScaled: Int64;
-  geographicMapCompositeInterface_: IGeographicMapCompositeInterface;
-  geographicMapInterface: TBasicGeographicMap;
-  cellPosition: TGeographicMapCellPosition;
-  allbinaryLayer_: TAllBinaryLayer;
-  tiledLayer: TAllBinaryTiledLayer;
-  tiledLayerUtil_: TTiledLayerUtil;
-  x: Integer;
-  y: Integer;
-begin
-        try
-            velocityProperties_ := Self.getVehicleProperties().getVelocityProperties();
-            velocityXScaled := Int64(Trunc(velocityProperties_.getVelocityXBasicDecimalP().getScaled()));
-            velocityYScaled := Int64(Trunc(velocityProperties_.getVelocityYBasicDecimalP().getScaled()));
-            Self.getUnitWaypointBehavior().move();
-            if ((velocityXScaled) <> (0)) or ((velocityYScaled) <> (0)) then begin
-                Self.getUnitWaypointBehavior().setMoving(True);
-                geographicMapCompositeInterface_ := (TJava.ToObject(Self.allBinaryGameLayerManagerP) as IGeographicMapCompositeInterface);
-                geographicMapInterface := geographicMapCompositeInterface_.getGeographicMapInterface()[0];
-                Self.layerPartialCellPositionsUtil.getAllDXY(geographicMapInterface, Self, Integer(velocityXScaled), Integer(velocityYScaled), TUnitLayer.getPartialpositionlist());
-                cellPosition := TGeographicMapCellPosition(TJava.ToObject(TDropCellPositionHistory.getInstance().getCellPositionWithDrop(TUnitLayer.getPartialpositionlist())));
-                if (cellPosition) = (Self.cellPositionFactory.NONE) then begin
-                    tiledLayer := geographicMapInterface.getAllBinaryTiledLayer();
-                    tiledLayerUtil_ := TTiledLayerUtil.getInstance();
-                    x := (Self.x) + (Integer(velocityXScaled));
-                    y := (Self.y) + (Integer(velocityYScaled));
-                    x := tiledLayerUtil_.keepOnMapX(tiledLayer, x, Self.getWidth());
-                    y := tiledLayerUtil_.keepOnMapY(tiledLayer, y, Self.getHeight());
-                    Self.setPosition(x, y, Self.z);
-                end else begin
-                    allbinaryLayer_ := TDropCellPositionHistory.getInstance().getLayerInterface(cellPosition);
-                    Self.getUnitWaypointBehavior().setMovingFromStopped(False);
-                    Self.getUnitWaypointBehavior().addBuildingChase(allbinaryLayer_, cellPosition);
-                end;
-            end;
-            if Self.getUnitWaypointBehavior().isMoving() then begin
-                TTrackingEventHandler.getInstance().fireEvent(Self.getTrackingEvent());
-            end else begin
-                Self.getUnitWaypointBehavior().setMovingFromStopped(False);
-            end;
-            if (Self.getUnitWaypointBehavior().isMovingFromStopped()) and (Self.isVisible()) then begin
-                TSecondaryPlayerQueueFactory.getInstance().add(Self.moveSoundInterface);
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'move', TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-procedure TUnitLayer.allStop;
-var
-  velocityProperties_: TVelocityProperties;
-begin
-        velocityProperties_ := Self.getVehicleProperties().getVelocityProperties();
-        velocityProperties_.getVelocityXBasicDecimalP().setint(0);
-        velocityProperties_.getVelocityYBasicDecimalP().setint(0);
-end;
-    
-
-procedure TUnitLayer.paint(graphics_: TGraphics);
-var
-  viewPosition: TViewPositionBase;
-  viewX: Integer;
-  viewY: Integer;
-begin
-        if Self.isVisible() then begin
-            inherited paint(graphics_);
-            viewPosition := Self.getViewPosition();
-            viewX := viewPosition.getX();
-            viewY := viewPosition.getY();
-            Self.decalAnimation.paintXY(graphics_, viewX, viewY);
-            Self.rangeAnimation.paintXY(graphics_, viewX, viewY);
-            Self.sensorRangeAnimation.paintXY(graphics_, viewX, viewY);
-            Self.damageFloatersPaintableInterface.paint(graphics_);
-            Self.healthBar.paint(graphics_);
-            Self.captionAnimationHelper.paintXY(graphics_, viewX, viewY);
-            Self.pathAnimation.paintXY(graphics_, viewX, viewY);
-            Self.resourceAnimation.paintXY(graphics_, viewX, viewY);
-        end;
-end;
-    
-
-// throws Exception
-procedure TUnitLayer.onBuildingEvent(event: TRTSLayerEvent);
-var
-  buildingLayer_: TBuildingLayer;
-begin
-        buildingLayer_ := TBuildingLayer(TJava.ToObject(event.getRtsLayer()));
-        Self.getUnitWaypointBehavior().moveAwayFromBuilding(buildingLayer_);
-end;
-    
-
-function TUnitLayer.getVehicleProperties: TVehicleProperties;
-begin
-        Exit(Self.vehicleProperties);
-end;
-    
-
-// throws Exception
-procedure TUnitLayer.damage(damage: Integer; damageType: Integer);
-begin
-        inherited damage(damage, damageType);
-        Self.damageFloaters.add(damage);
-        if (damage) > (0) then begin
-            Self.getHealthInterface().damage(damage);
-        end;
-end;
-    
-
-// throws Exception
-function TUnitLayer.getDamage(damageType: Integer): Integer;
-begin
-        Exit(0);
-end;
-    
-
-// throws Exception
-procedure TUnitLayer.setDestroyed(destroyed: Boolean);
-var
-  damage: Integer;
-begin
-        Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), 'setDestroyed');
-        inherited setDestroyed(destroyed);
-        if Self.isDestroyed() then begin
-            TWaypointEventHandlerFactory.getInstance(Self.getGroupInterface()[0]).removeListener(Self.getUnitWaypointBehavior());
-            TTrackingEventHandler.getInstance().removeListener(Self);
-            TBuildingEventHandler.getInstance().removeListener(Self);
-            if not (Self.getHealthInterface().isAlive()) then begin
-                damage := Self.getHealthInterface().getMaxHealth();
-                if (damage) > (10) then begin
-                    TSecondaryPlayerQueueFactory.getInstance().add(TExplosionBasicSound.getInstance());
-                    if (damage) < (100) then begin
-                        Self.shakeListener.onSmallShakeEvent();
-                        Self.vibration.vibrate(Self.duration, 0, 0);
-                    end else if (damage) < (1000) then begin
-                        Self.shakeListener.onMediumShakeEvent();
-                        Self.vibration.vibrate((Self.duration) * (2), 0, 0);
-                    end else if (damage) < (3000) then begin
-                        Self.shakeListener.onLargeShakeEvent();
-                        Self.vibration.vibrate((Self.duration) * (4), 0, 0);
-                    end;
-                end;
-            end;
-        end;
-end;
-    
-
-function TUnitLayer.getLoad: Integer;
-begin
-        Exit(Self.resourceLoad);
-end;
-    
-
-// throws Exception
-procedure TUnitLayer.clearResourceAnimation;
-begin
-        Self.resourceAnimation := TIndexedAnimation(TJava.ToObject(TNullIndexedAnimationFactory.getFactoryInstance().getInstance(0)));
-end;
-    
-
-// throws Exception
-procedure TUnitLayer.setLoad(resource: Integer);
-begin
-        if (resource) > (0) then begin
-            Self.resourceAnimation := Self.initResourceAnimation;
-        end else begin
-            Self.clearResourceAnimation();
-        end;
-        Self.resourceLoad := resource;
-end;
-    
-
-procedure TUnitLayer.addLoad(resource: Integer);
-begin
-        Self.resourceLoad := (Self.resourceLoad) + (resource);
-end;
-    
-
-// throws Exception
-procedure TUnitLayer.handleCost(ownerLayer: IPathFindingLayerInterface);
-begin
-        if (Self.getLoad()) > (0) then begin
-            Self.CAPITAL_EVENT.setValue(Self.getLoad());
-            TCapitalEventHandlerFactory.getInstance(ownerLayer.getGroupInterface()[0]).fireEvent(Self.CAPITAL_EVENT);
-            Self.setLoad(0);
-        end;
-end;
-    
-
-function TUnitLayer.createHudPaintable: TSelectionHudPaintable;
-var
-  rtsLayerHudPaintable_: TRTSLayerHudPaintable;
-begin
-        rtsLayerHudPaintable_ := TRTSLayerHudPaintable.getInstance();
-        rtsLayerHudPaintable_.setBasicColorP(Self.allBinaryGameLayerManagerP.getForegroundBasicColor());
-        rtsLayerHudPaintable_.setRtsLayer(Self);
-        Exit(rtsLayerHudPaintable_);
-end;
-    
-
-function TUnitLayer.getHudPaintable: TSelectionHudPaintable;
-var
-  rtsLayerHudPaintable_: TRTSLayerHudPaintable;
-begin
-        rtsLayerHudPaintable_ := TRTSLayerHudPaintable.getInstance();
-        Exit(rtsLayerHudPaintable_);
-end;
-    
-
-function TUnitLayer.getType: Integer;
-begin
-        Exit(1);
-end;
-    
-
-class function TUnitLayer.getStaticType: Integer;
-begin
-        Exit(1);
-end;
-    
-
-function TUnitLayer.getUnitWaypointBehavior: TUnitWaypointBehavior;
-begin
-        Exit(TUnitWaypointBehavior(TJava.ToObject(Self.getWaypointBehavior())));
-end;
-    
-
-function TUnitLayer.getTrackingEvent: TTrackingEvent;
-begin
-        Exit(Self.trackingEvent);
-end;
-    
-
-function TUnitLayer.getCaptionAnimationHelper: TCaptionAnimationHelperBase;
-begin
-        Exit(Self.captionAnimationHelper);
-end;
-    
-
-function TUnitLayer.isSelfUpgradeable: Boolean;
-begin
-        Exit(False);
-end;
-    
-
-function TUnitLayer.getMaxResourceLoad: SmallInt;
-begin
-        Exit(Self.maxResourceLoad);
-end;
-    
-
-class function TUnitLayer.getPartialpositionlist: TBasicArrayList;
-begin
-        Exit(TUnitLayer.partialPositionList);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TUnitLayer.partialPositionList := TBasicArrayListS.Create(4);
-  TUnitLayer.SENSOR_RANGE_MULTIPLIER := 6;
-  TUnitLayer.MOVE_ := 'Moving';
-  {AB:END}
-
-end.
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.layer.unit*)
+
+(*jclass UnitLayer extends AdvancedRTSGameLayer implements BuildingEventListenerInterface TrackingEventListenerInterface*)
+TYPE
+  UnitLayer* = POINTER TO RECORD (AdvancedRTSGameLayer)
+    f_basicColorFactory*: Object
+    f_groupCommonFactory*: Object
+    f_layerPartialCellPositionsUtil*: Object
+    f_layerDistanceUtil*: Object
+    f_angleFactory*: Object
+    f_cellPositionFactory*: Object
+    f_maxResourceLoad*: INT32
+    f_vehicleProperties*: Object
+    f_accelerationBasicDecimal*: Object
+    f_decelerationBasicDecimal*: Object
+    f_trackingEvent*: Object
+    f_damageFloaters*: Object
+    f_damageFloatersPaintableInterface*: Object
+    f_healthBar*: Object
+    f_moveSoundInterface*: Object
+    f_initResourceAnimation*: Object
+    f_resourceAnimation*: Object
+    f_initPathAnimation*: Object
+    f_pathAnimation*: Object
+    f_captionAnimationHelper*: Object
+    f_decalAnimation*: Object
+    f_waypointLayerInterfaceFactoryInterface*: Object
+    f_resourceLoad*: INT32
+    f_weaponRange*: INT32
+    f_rtsLogHelper*: Object
+    f_rotationAnimationInterfaceP*: Object
+    f_movementAngle*: Object
+    f_steeringInsideGeographicMapCellPosition*: Object
+    f_sensorGeographicMapCellPositionList*: Object
+    f_CAPITAL_EVENT*: Object
+  END
+VAR
+  UnitLayer__sinit: BOOLEAN
+  UnitLayer__sv_partialPositionList*: Object
+  UnitLayer__sv_SENSOR_RANGE_MULTIPLIER*: INT32
+  UnitLayer__sv_MOVE*: Object
+PROCEDURE UnitLayer__sget_partialPositionList*(): Object; BEGIN UnitLayer__clinit(); RETURN UnitLayer__sv_partialPositionList END UnitLayer__sget_partialPositionList;
+PROCEDURE UnitLayer__sset_partialPositionList*(v: Object): Object; BEGIN UnitLayer__clinit(); UnitLayer__sv_partialPositionList := v; RETURN v END UnitLayer__sset_partialPositionList;
+PROCEDURE UnitLayer__sget_SENSOR_RANGE_MULTIPLIER*(): INT32; BEGIN UnitLayer__clinit(); RETURN UnitLayer__sv_SENSOR_RANGE_MULTIPLIER END UnitLayer__sget_SENSOR_RANGE_MULTIPLIER;
+PROCEDURE UnitLayer__sset_SENSOR_RANGE_MULTIPLIER*(v: INT32): INT32; BEGIN UnitLayer__clinit(); UnitLayer__sv_SENSOR_RANGE_MULTIPLIER := v; RETURN v END UnitLayer__sset_SENSOR_RANGE_MULTIPLIER;
+PROCEDURE UnitLayer__sget_MOVE*(): Object; BEGIN UnitLayer__clinit(); RETURN UnitLayer__sv_MOVE END UnitLayer__sget_MOVE;
+PROCEDURE UnitLayer__sset_MOVE*(v: Object): Object; BEGIN UnitLayer__clinit(); UnitLayer__sv_MOVE := v; RETURN v END UnitLayer__sset_MOVE;
+PROCEDURE UnitLayer__clinit*();
+BEGIN
+    IF UnitLayer__sinit THEN RETURN END
+    UnitLayer__sinit := TRUE
+    AdvancedRTSGameLayer__clinit()
+    UnitLayer__sv_partialPositionList := BasicArrayListS__new_1__hI(4)
+    UnitLayer__sv_SENSOR_RANGE_MULTIPLIER := 6
+    UnitLayer__sv_MOVE := jr_str("Moving")
+END UnitLayer__clinit;
+PROCEDURE UnitLayer__initFields*(this: UnitLayer);
+BEGIN
+    this.f_basicColorFactory := BasicColorFactory__s_getInstance_0__h()
+    this.f_groupCommonFactory := GroupCommonFactory__s_getInstance_0__h()
+    this.f_layerPartialCellPositionsUtil := LayerPartialCellPositionsUtil__s_getInstance_0__h()
+    this.f_layerDistanceUtil := LayerDistanceUtil__s_getInstance_0__h()
+    this.f_angleFactory := AngleFactory__s_getInstance_0__h()
+    this.f_cellPositionFactory := CellPositionFactory__s_getInstance_0__h()
+    this.f_accelerationBasicDecimal := BasicDecimal__new_1__hI(1600)
+    this.f_decelerationBasicDecimal := BasicDecimal__new_1__hI((-1000))
+    this.f_resourceAnimation := jcast_IndexedAnimation(jm_getInstance_1__hI__cNullIndexedAnimationFactory(NullIndexedAnimationFactory__s_getFactoryInstance_0__h(), 0))
+    this.f_pathAnimation := jm_getInstance_1__hI__cNullAnimationFactory(NullAnimationFactory__s_getFactoryInstance_0__h(), 0)
+    this.f_captionAnimationHelper := CaptionAnimationHelper__new_5__hUIIII(jm_getInstance_1__hI__cAnimationInterfaceFactoryInterface(jm_get_1__hT__cFeaturedAnimationInterfaceFactoryInterfaceFactory(FeaturedAnimationInterfaceFactoryInterfaceFactory__s_getInstance_0__h(), jgetf_RESOURCE__cLayerCaptionResources(LayerCaptionResources__s_getInstance_0__h())), 0), (-23), (-25), 6, 0)
+    this.f_resourceLoad := 0
+    this.f_rtsLogHelper := RTSLayerLogHelper__s_getInstance_0__h()
+    this.f_movementAngle := jgetf_NOT_ANGLE__cAngleFactory(this.f_angleFactory)
+    this.f_steeringInsideGeographicMapCellPosition := SimpleGeographicMapCellPositionFactory__sget_NULL_GEOGRAPHIC_MAP_CELL_POSITION()
+    this.f_sensorGeographicMapCellPositionList := BasicArrayListD__new_0__h()
+    this.f_CAPITAL_EVENT := CapitalEvent__new_1__hO(this)
+END UnitLayer__initFields;
+PROCEDURE UnitLayer__init_25__pOOOAOTTOOOOOOOOOOOOOOOIIIO*(this: UnitLayer; l_remoteInfo: Object; l_parentLayer: Object; l_advancedRTSProperties: Object; l_groupInterface: JObjArray; l_rootName: Object; l_name: Object; l_vehicleProperties: Object; l_healthInterface: Object; l_maxResourceLoad: Object; l_moveSoundInterface: Object; l_waypointLayerInterfaceFactoryInterface: Object; l_animationInterfaceFactoryInterface: Object; l_emptyAnimationInterfaceFactoryInterface: Object; l_baseAnimationInterfaceFactoryInterface: Object; l_buildAnimationInterfaceFactoryInterface: Object; l_verticleBuildAnimationInterfaceFactoryInterface: Object; l_decalAnimationInterfaceFactoryInterface: Object; l_resourceAnimationInterfaceFactoryInterface: Object; l_proceduralAnimationInterfaceFactoryInterface: Object; l_rectangle: Object; l_direction: Object; l_x: INT32; l_y: INT32; l_z: INT32; l_viewPosition: Object);
+BEGIN
+        AdvancedRTSGameLayer__init_18__hOOOAOTTOOOOOOOOOIIO(this, l_remoteInfo, l_parentLayer, l_advancedRTSProperties, l_groupInterface, l_rootName, l_name, l_healthInterface, WaypointRTSFormInput__new_2__hAOZ(l_groupInterface, TRUE), l_animationInterfaceFactoryInterface, l_emptyAnimationInterfaceFactoryInterface, l_baseAnimationInterfaceFactoryInterface, l_buildAnimationInterfaceFactoryInterface, l_verticleBuildAnimationInterfaceFactoryInterface, l_proceduralAnimationInterfaceFactoryInterface, l_rectangle, l_x, l_y, l_viewPosition)
+        UnitLayer__initFields(this)
+        UnitLayer__u_setCollidableInferface_1__hO(this, CollidableUnitBehavior__new_1__hZ(TRUE))
+        this.f_waypointLayerInterfaceFactoryInterface := l_waypointLayerInterfaceFactoryInterface
+        this.f_maxResourceLoad := jm_shortValue_0__h__cInteger(l_maxResourceLoad)
+        this.f_moveSoundInterface := l_moveSoundInterface
+        IF jm_isFeature_1__hO__cFeatures(Features__s_getInstance_0__h(), jgetf_DAMAGE_FLOATERS__cGameFeatureFactory(GameFeatureFactory__s_getInstance_0__h())) THEN
+            this.f_damageFloaters := PtsDamageFloaters__new_1__hO(this)
+            this.f_damageFloatersPaintableInterface := this.f_damageFloaters
+        ELSE
+            this.f_damageFloatersPaintableInterface := NullPaintable__s_getInstance_0__h()
+            this.f_damageFloaters := DamageFloaters__new_0__h()
+        END
+        IF jm_isFeature_1__hO__cFeatures(Features__s_getInstance_0__h(), jgetf_HEALTH_BARS__cGameFeatureFactory(GameFeatureFactory__s_getInstance_0__h())) THEN
+            this.f_healthBar := HealthBar__new_4__hOOOI(this, UnitLayer__u_getHealthInterface_0__h(this), HealthBarTwodAnimation__new_2__hOI(jcast_AllBinaryLayer(this), jgetf_BOTTOMLEFT__cBasicHudFactory(BasicHudFactory__s_getInstance_0__h())), (-1))
+        ELSE
+            this.f_healthBar := NullPaintable__s_getInstance_0__h()
+        END
+        this.f_decalAnimation := jcast_RotationAnimation(jm_getInstance_1__hI__cAnimationInterfaceFactoryInterface(l_decalAnimationInterfaceFactoryInterface, 0))
+        this.f_initResourceAnimation := jcast_RotationAnimation(jm_getInstance_1__hI__cAnimationInterfaceFactoryInterface(l_resourceAnimationInterfaceFactoryInterface, 0))
+        jm_setFrameByDirection_1__hO__cRotationAnimation(this.f_initResourceAnimation, l_direction)
+        jm_setFrameByDirection_1__hO__cRotationAnimation(this.f_decalAnimation, l_direction)
+        this.f_rotationAnimationInterfaceP := jcast_RotationAnimation(this.f_indexedButShouldBeRotationAnimationInterface)
+        jm_setFrameByDirection_1__hO__cRotationAnimation(this.f_rotationAnimationInterfaceP, l_direction)
+        UnitLayer__u_setMaxLevel_1__hI(this, 12)
+        this.f_vehicleProperties := l_vehicleProperties
+        this.f_trackingEvent := TrackingEvent__new_1__hO(this)
+        this.f_initPathAnimation := PathAnimation__new_2__hOO(this, LinePathRelativeAnimation__s_getInstance_0__h())
+END UnitLayer__init_25__pOOOAOTTOOOOOOOOOOOOOOOIIIO;
+PROCEDURE UnitLayer__new_25__pOOOAOTTOOOOOOOOOOOOOOOIIIO*(l_remoteInfo: Object; l_parentLayer: Object; l_advancedRTSProperties: Object; l_groupInterface: JObjArray; l_rootName: Object; l_name: Object; l_vehicleProperties: Object; l_healthInterface: Object; l_maxResourceLoad: Object; l_moveSoundInterface: Object; l_waypointLayerInterfaceFactoryInterface: Object; l_animationInterfaceFactoryInterface: Object; l_emptyAnimationInterfaceFactoryInterface: Object; l_baseAnimationInterfaceFactoryInterface: Object; l_buildAnimationInterfaceFactoryInterface: Object; l_verticleBuildAnimationInterfaceFactoryInterface: Object; l_decalAnimationInterfaceFactoryInterface: Object; l_resourceAnimationInterfaceFactoryInterface: Object; l_proceduralAnimationInterfaceFactoryInterface: Object; l_rectangle: Object; l_direction: Object; l_x: INT32; l_y: INT32; l_z: INT32; l_viewPosition: Object): Object;
+  VAR this: UnitLayer
+BEGIN
+    UnitLayer__clinit()
+    NEW(this)
+    UnitLayer__init_25__pOOOAOTTOOOOOOOOOOOOOOOIIIO(this, l_remoteInfo, l_parentLayer, l_advancedRTSProperties, l_groupInterface, l_rootName, l_name, l_vehicleProperties, l_healthInterface, l_maxResourceLoad, l_moveSoundInterface, l_waypointLayerInterfaceFactoryInterface, l_animationInterfaceFactoryInterface, l_emptyAnimationInterfaceFactoryInterface, l_baseAnimationInterfaceFactoryInterface, l_buildAnimationInterfaceFactoryInterface, l_verticleBuildAnimationInterfaceFactoryInterface, l_decalAnimationInterfaceFactoryInterface, l_resourceAnimationInterfaceFactoryInterface, l_proceduralAnimationInterfaceFactoryInterface, l_rectangle, l_direction, l_x, l_y, l_z, l_viewPosition)
+    RETURN this
+END UnitLayer__new_25__pOOOAOTTOOOOOOOOOOOOOOOIIIO;
+PROCEDURE (this: UnitLayer) m_setAllBinaryGameLayerManager_1__pO_rV*(l_allBinaryGameLayerManager: Object);
+BEGIN
+        UnitLayer__super_setAllBinaryGameLayerManager_1__hO(this, l_allBinaryGameLayerManager)
+        jm_setAllBinaryGameLayerManager_1__hO__cPathAnimation(this.f_initPathAnimation, l_allBinaryGameLayerManager)
+END m_setAllBinaryGameLayerManager_1__pO_rV;
+PROCEDURE (this: UnitLayer) m_updateWaypointBehavior_1__pO_rV*(l_geographicMapInterface: Object);
+  VAR
+    l_hashtable: Object
+    l_features: Object
+    l_waypoint: Object
+  PROCEDURE jif_N105310(): Object;
+  BEGIN
+    IF J2MEUtil__s_isHTML_0__h() THEN RETURN MultipassNoCacheWaypoint__new_2__hOO(this, AttackSound__s_getInstance_0__h()) ELSE RETURN NoCacheWaypoint__new_2__hOO(this, AttackSound__s_getInstance_0__h()) END
+  END jif_N105310;
+BEGIN
+        l_hashtable := jm_createHashtable_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+        jm_put_2__hOAO__cABHashtable(l_hashtable, jgetf_ID__cGroupCommonFactory(this.f_groupCommonFactory), UnitLayer__u_getGroupInterface_0__h(this))
+        jm_put_2__hOO__cABHashtable(l_hashtable, Layer__sget_ID(), this)
+        jm_put_2__hOU__cABHashtable(l_hashtable, AllBinaryGameLayerManager__sget_ID(), this.f_allBinaryGameLayerManagerP)
+        UnitLayer__u_setWaypointBehavior_1__hO(this, UnitWaypointBehavior2__new_2__hOO(this, jcast_AdvancedRTSGameLayer(jm_getNextInstance_4__hOUUU__cLayerInterfaceFactoryInterface(this.f_waypointLayerInterfaceFactoryInterface, l_hashtable, this.f_x, this.f_y, this.f_z))))
+        l_features := Features__s_getInstance_0__h()
+        l_waypoint := jif_N105310()
+        jm_setWaypoint_1__hO__cWaypointBehaviorBase(UnitLayer__u_getWaypointBehavior_0__h(this), l_waypoint)
+        UnitLayer__super_updateWaypointBehavior_1__hO(this, l_geographicMapInterface)
+        UnitLayer__u_initRangeHack_0__h(this)
+END m_updateWaypointBehavior_1__pO_rV;
+PROCEDURE (this: UnitLayer) m_construct_1__pO_rV*(l_rtsPlayerLayerInterface: Object);
+BEGIN
+        UnitLayer__super_construct_1__hO(this, l_rtsPlayerLayerInterface)
+        jm_addListenerInterface_1__hO__cTrackingEventHandler(TrackingEventHandler__s_getInstance_0__h(), this)
+        jm_addListenerInterface_1__hO__cWaypointEventHandler(WaypointEventHandlerFactory__s_getInstance_1__hU(jr_elemObjArray(UnitLayer__u_getGroupInterface_0__h(this), 0)), UnitLayer__u_getUnitWaypointBehavior_0__h(this))
+        jm_addListenerInterface_1__hO__cBuildingEventHandler(BuildingEventHandler__s_getInstance_0__h(), this)
+        jm_setCurrentPathGeographicMapCellPosition_1__hO__cUnitWaypointBehavior(UnitLayer__u_getUnitWaypointBehavior_0__h(this), UnitLayer__u_getCurrentGeographicMapCellPosition_0__h(this))
+        UnitLayer__u_updateSensorGeographicMapCellPositionList_0__h(this)
+        jm_setLastPathGeographicMapCellPosition_1__hO__cUnitWaypointBehavior(UnitLayer__u_getUnitWaypointBehavior_0__h(this), jm_getCurrentPathGeographicMapCellPosition_0__h__cUnitWaypointBehavior(UnitLayer__u_getUnitWaypointBehavior_0__h(this)))
+END m_construct_1__pO_rV;
+PROCEDURE (this: UnitLayer) m_updateSensorGeographicMapCellPositionList_0__p_rV*();
+  VAR
+    l_currentGeographicMapCellPosition: Object
+    l_sensorRange: INT32
+    l_geographicMapCompositeInterface: Object
+    l_geographicMapInterface: Object
+    l_tiledLayer: Object
+    l_totalCells: INT32
+    l_geographicMapCellPositionFactory: Object
+    l_column: INT32
+    l_row: INT32
+    l_lastColumn: INT32
+    l_lastRow: INT32
+    l_firstColumn: INT32
+    l_firstRow: INT32
+    l_geographicMapCellPosition: Object
+    l_index2: INT32
+    l_index: INT32
+BEGIN
+        IF jm_shouldProcess_0__h__cVisibleCellPositionsSingleton(VisibleCellPositionsSingleton__s_getInstance_0__h()) THEN
+            l_currentGeographicMapCellPosition := UnitLayer__u_getCurrentGeographicMapCellPosition_0__h(this)
+            jm_clear_0__h__cBasicArrayList(this.f_sensorGeographicMapCellPositionList)
+            jm_add_1__hO__cBasicArrayList(this.f_sensorGeographicMapCellPositionList, l_currentGeographicMapCellPosition)
+            l_sensorRange := (this.f_weaponRange * UnitLayer__sget_SENSOR_RANGE_MULTIPLIER())
+            l_geographicMapCompositeInterface := jcast_GeographicMapCompositeInterface(this.f_allBinaryGameLayerManagerP)
+            l_geographicMapInterface := jr_elemObjArray(jm_getGeographicMapInterface_0__h__cGeographicMapCompositeInterface(l_geographicMapCompositeInterface), 0)
+            l_tiledLayer := jm_getAllBinaryTiledLayer_0__h__cBasicGeographicMap(l_geographicMapInterface)
+            l_totalCells := jr_idiv((jr_idiv(l_sensorRange, jm_getCellHeight_0__h__cAllBinaryTiledLayer(l_tiledLayer))), 2)
+            l_geographicMapCellPositionFactory := jm_getGeographicMapCellPositionFactory_0__h__cBasicGeographicMap(l_geographicMapInterface)
+            l_column := jm_getColumn_0__h__cGeographicMapCellPosition(l_currentGeographicMapCellPosition)
+            l_row := jm_getRow_0__h__cGeographicMapCellPosition(l_currentGeographicMapCellPosition)
+            l_lastColumn := (l_column + l_totalCells)
+            l_lastRow := (l_row + l_totalCells)
+            IF (l_lastColumn > jm_getColumns_0__h__cAllBinaryTiledLayer(l_tiledLayer)) THEN
+                l_lastColumn := jm_getColumns_0__h__cAllBinaryTiledLayer(l_tiledLayer)
+            END
+            IF (l_lastRow > jm_getRows_0__h__cAllBinaryTiledLayer(l_tiledLayer)) THEN
+                l_lastRow := jm_getRows_0__h__cAllBinaryTiledLayer(l_tiledLayer)
+            END
+            l_firstColumn := (l_column - l_totalCells)
+            l_firstRow := (l_row - l_totalCells)
+            IF (l_firstColumn < 0) THEN
+                l_firstColumn := 0
+            END
+            IF (l_firstRow < 0) THEN
+                l_firstRow := 0
+            END
+            l_index := (l_lastColumn - 1)
+            WHILE (l_index >= l_firstColumn) DO
+                l_index2 := (l_lastRow - 1)
+            WHILE (l_index2 >= l_firstRow) DO
+                    l_geographicMapCellPosition := jm_getAt_2__hII__cBasicGeographicMapCellPositionFactory(l_geographicMapCellPositionFactory, l_index, l_index2)
+                    IF (~jm_contains_1__hO__cBasicArrayList(this.f_sensorGeographicMapCellPositionList, l_geographicMapCellPosition)) THEN
+                        jm_add_1__hO__cBasicArrayList(this.f_sensorGeographicMapCellPositionList, l_geographicMapCellPosition)
+                    END
+                l_index2 := l_index2 - 1
+                END
+                l_index := l_index - 1
+            END
+        END
+END m_updateSensorGeographicMapCellPositionList_0__p_rV;
+PROCEDURE (this: UnitLayer) m_getSensorGeographicMapCellPositionList_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_sensorGeographicMapCellPositionList
+    RETURN NIL
+END m_getSensorGeographicMapCellPositionList_0__p_rO;
+PROCEDURE (this: UnitLayer) m_select_0__p_rV*();
+BEGIN
+        this.f_pathAnimation := this.f_initPathAnimation
+        UnitLayer__super_select_0__h(this)
+END m_select_0__p_rV;
+PROCEDURE (this: UnitLayer) m_deselect_0__p_rV*();
+BEGIN
+        this.f_pathAnimation := jm_getInstance_1__hI__cNullAnimationFactory(NullAnimationFactory__s_getFactoryInstance_0__h(), 0)
+        UnitLayer__super_deselect_0__h(this)
+END m_deselect_0__p_rV;
+PROCEDURE (this: UnitLayer) m_setSelected_1__pZ_rV*(l_selected: BOOLEAN);
+BEGIN
+        UnitLayer__super_setSelected_1__hZ(this, l_selected)
+        IF l_selected THEN
+            IF this.f_debug THEN
+                this.f_rtsLogHelper := RTSLayerSelectedLogHelper__s_getInstance_0__h()
+            END
+            this.f_rtsLayer2LogHelper := RTSLayer2SelectedLogHelper__s_getInstance_0__h()
+        ELSE
+            IF this.f_debug THEN
+                this.f_rtsLogHelper := RTSLayerLogHelper__s_getInstance_0__h()
+            END
+            this.f_rtsLayer2LogHelper := RTSLayer2LogHelper__s_getInstance_0__h()
+        END
+END m_setSelected_1__pZ_rV;
+PROCEDURE (this: UnitLayer) m_setClosestGeographicMapCellHistory_1__pO_rV*(l_pathsList: Object);
+  VAR
+    l_closestIndex: INT32
+    l_shortestDistance: INT32
+    l_currentDistance: INT32
+    l_geographicMapCellPositionBasicArrayList: Object
+    l_geographicMapCellPosition: Object
+    l_index: INT32
+BEGIN
+        jm_setClosestGeographicMapCellHistory_2__hOO__cRTSLayerLogHelper(this.f_rtsLogHelper, this, l_pathsList)
+        l_closestIndex := (-1)
+        l_shortestDistance := Integer__sget_MAX_VALUE()
+        l_currentDistance := Integer__sget_MAX_VALUE()
+        l_index := (jm_size_0__h__cBasicArrayList(l_pathsList) - 1)
+        WHILE (l_index >= 0) DO
+            l_geographicMapCellPositionBasicArrayList := jcast_BasicArrayList(jm_get_1__hI__cBasicArrayList(l_pathsList, l_index))
+            l_geographicMapCellPosition := jcast_GeographicMapCellPosition(jm_get_1__hI__cBasicArrayList(l_geographicMapCellPositionBasicArrayList, (jm_size_0__h__cBasicArrayList(l_geographicMapCellPositionBasicArrayList) - 1)))
+            l_currentDistance := jm_getDistanceAt_2__hOO__cLayerDistanceUtil(this.f_layerDistanceUtil, this, jm_getMidPoint_0__h__cGeographicMapCellPosition(l_geographicMapCellPosition))
+            IF (l_currentDistance < l_shortestDistance) THEN
+                l_shortestDistance := l_currentDistance
+                l_closestIndex := l_index
+            END
+            l_index := l_index - 1
+        END
+        IF (l_closestIndex >= 0) THEN
+            l_geographicMapCellPositionBasicArrayList := jcast_BasicArrayList(jm_get_1__hI__cBasicArrayList(l_pathsList, l_closestIndex))
+            l_geographicMapCellPosition := jcast_GeographicMapCellPosition(jm_get_1__hI__cBasicArrayList(l_geographicMapCellPositionBasicArrayList, 0))
+            UnitLayer__u_teleportTo_1__hO(this, l_geographicMapCellPosition)
+        END
+END m_setClosestGeographicMapCellHistory_1__pO_rV;
+PROCEDURE (this: UnitLayer) m_init_2__pOO_rV*(l_geographicMapCellHistory: Object; l_geographicMapCellPositionBasicArrayList: Object);
+BEGIN
+        jm_trackAll_1__hO__cGeographicMapCellHistory(l_geographicMapCellHistory, l_geographicMapCellPositionBasicArrayList)
+END m_init_2__pOO_rV;
+PROCEDURE (this: UnitLayer) m_onMovement_1__pO_rV*(l_trackingEvent: Object);
+  VAR
+    l_layerInterface: Object
+    l_e: Object
+    jres_N108765: JAny
+    jexc_N108765: Object
+    jtbrk_N108765: BOOLEAN
+    jtcont_N108765: BOOLEAN
+  PROCEDURE jtry_N108765();
+  BEGIN
+            l_layerInterface := jcast_AdvancedRTSGameLayer(jm_getLayerInterface_0__h__cTrackingEvent(l_trackingEvent))
+            IF (jr_elemObjArray(jm_getGroupInterface_0__h__cAdvancedRTSGameLayer(l_layerInterface), 0) # jr_elemObjArray(UnitLayer__u_getGroupInterface_0__h(this), 0)) THEN
+                jm_add_1__hO__cBasicArrayList(jm_getPossibleTargetList_0__h__cUnitWaypointBehavior(UnitLayer__u_getUnitWaypointBehavior_0__h(this)), l_layerInterface)
+                jm_onMovementFound_1__hO__cAdvancedRTSGameLayer(l_layerInterface, UnitLayer__u_getTrackingEvent_0__h(this))
+            END
+  END jtry_N108765;
+BEGIN
+        jtbrk_N108765 := FALSE; jtcont_N108765 := FALSE
+        PCALL(jres_N108765, jtry_N108765)
+        IF jres_N108765 # NIL THEN
+            jexc_N108765 := jr_excObj(jres_N108765)
+            IF jisa_Exception(jexc_N108765) THEN
+                l_e := jexc_N108765
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("onMovement"), l_e)
+            ELSE
+                RAISE(jres_N108765)
+            END
+        END
+END m_onMovement_1__pO_rV;
+PROCEDURE (this: UnitLayer) m_onMovementFound_1__pO_rV*(l_trackingEvent: Object);
+  VAR
+    l_layerInterface: Object
+BEGIN
+        l_layerInterface := jcast_AdvancedRTSGameLayer(jm_getLayerInterface_0__h__cTrackingEvent(l_trackingEvent))
+        IF (jr_elemObjArray(jm_getGroupInterface_0__h__cAdvancedRTSGameLayer(l_layerInterface), 0) # jr_elemObjArray(UnitLayer__u_getGroupInterface_0__h(this), 0)) THEN
+            jm_add_1__hO__cBasicArrayList(jm_getPossibleTargetList_0__h__cUnitWaypointBehavior(UnitLayer__u_getUnitWaypointBehavior_0__h(this)), l_layerInterface)
+        END
+END m_onMovementFound_1__pO_rV;
+PROCEDURE (this: UnitLayer) m_initRangeHack_0__p_rV*();
+  VAR
+    l_basicWeaponPart: Object
+    l_weaponProperties: Object
+    l_sensorRange: INT32
+BEGIN
+        l_basicWeaponPart := jcast_BasicWeaponPart(jr_elemObjArray(UnitLayer__u_getPartInterfaceArray_0__h(this), 0))
+        l_weaponProperties := jm_getWeaponProperties_0__h__cBasicWeaponPart(l_basicWeaponPart)
+        this.f_weaponRange := jm_getRange_0__h__cWeaponProperties(l_weaponProperties)
+        this.f_initRangeAnimation := AdjustedCircleAnimation__s_createW_4__hIIIO(this.f_weaponRange, this.f_weaponRange, UnitLayer__u_getWidth_0__h(this), jgetf_GREEN__cBasicColorFactory(this.f_basicColorFactory))
+        l_sensorRange := (this.f_weaponRange * UnitLayer__sget_SENSOR_RANGE_MULTIPLIER())
+        this.f_initSensorRangeAnimation := AdjustedCircleAnimation__s_createW_4__hIIIO(l_sensorRange, l_sensorRange, UnitLayer__u_getWidth_0__h(this), jgetf_RED__cBasicColorFactory(this.f_basicColorFactory))
+        jm_initRange_1__hI__cUnitWaypointBehavior(UnitLayer__u_getUnitWaypointBehavior_0__h(this), this.f_weaponRange)
+        jgetf_delay__cTimeDelayHelper(this.f_fireTimeHelper) := (jr_l2i(jm_getReloadTime_0__h__cWeaponProperties(l_weaponProperties)))
+END m_initRangeHack_0__p_rV;
+PROCEDURE (this: UnitLayer) m_processBuiltTick_1__pO_rV*(l_allBinaryLayerManager: Object);
+  VAR
+    l_currentFrame: INT32
+    l_size: INT32
+BEGIN
+        IF (~jm_isAlive_0__h__cHealth(UnitLayer__u_getHealthInterface_0__h(this))) THEN
+            IF UnitLayer__u_isReadyForExplosion_0__h(this) THEN
+                l_currentFrame := jm_getFrame_0__h__cIndexedAnimation(this.f_destroyAnimationInterface)
+                l_size := (jm_getSize_0__h__cIndexedAnimation(this.f_destroyAnimationInterface) - 1)
+                IF (l_currentFrame = l_size) THEN
+                    IF (~jm_isAlive_0__h__cHealth(UnitLayer__u_getHealthInterface_0__h(this))) THEN
+                        UnitLayer__u_setDestroyed_1__hZ(this, TRUE)
+                    END
+                ELSE
+                    jm_nextFrame_0__h__cIndexedAnimation(this.f_destroyAnimationInterface)
+                END
+            ELSE
+                UnitLayer__u_setAnimationInterface_1__hU(this, this.f_destroyAnimationInterface)
+                jm_add_1__hO__cPlayerQueue(SecondaryPlayerQueueFactory__s_getInstance_0__h(), ExplosionBasicSound__s_getInstance_0__h())
+                jm_onSmallShakeEvent_0__h__cShakeAnimationListener(this.f_shakeListener)
+                jm_vibrate_3__hUII__cAllBinaryVibrationME(this.f_vibration, this.f_duration, 0, 0)
+                UnitLayer__u_setReadyForExplosion_1__hZ(this, TRUE)
+            END
+        ELSE
+            UnitLayer__super_processBuiltTick_1__hO(this, l_allBinaryLayerManager)
+        END
+        jm_tick_0__h__cCaptionAnimationHelperBase(this.f_captionAnimationHelper)
+        jm_processTick_1__hO__cUnitWaypointBehavior(UnitLayer__u_getUnitWaypointBehavior_0__h(this), l_allBinaryLayerManager)
+END m_processBuiltTick_1__pO_rV;
+PROCEDURE (this: UnitLayer) m_teleportTo_1__pO_rV*(l_geographicMapCellPosition: Object);
+  VAR
+    l_point: Object
+BEGIN
+        l_point := jm_getMidPoint_0__h__cGeographicMapCellPosition(l_geographicMapCellPosition)
+        UnitLayer__u_setPosition_3__hIIU(this, (jm_getX_0__h__cGPoint(l_point) - UnitLayer__u_getHalfWidth_0__h(this)), (jm_getY_0__h__cGPoint(l_point) - UnitLayer__u_getHalfHeight_0__h(this)), this.f_z)
+END m_teleportTo_1__pO_rV;
+PROCEDURE (this: UnitLayer) m_getCurrentGeographicMapCellPosition_0__p_rO*(): Object;
+  VAR
+    l_geographicMapCompositeInterface: Object
+    l_geographicMapInterface: Object
+    l_geographicMapCellPosition: Object
+    l_raceTrackGeographicMap: Object
+BEGIN
+        l_geographicMapCompositeInterface := jcast_GeographicMapCompositeInterface(this.f_allBinaryGameLayerManagerP)
+        l_geographicMapInterface := jr_elemObjArray(jm_getGeographicMapInterface_0__h__cGeographicMapCompositeInterface(l_geographicMapCompositeInterface), 0)
+        l_geographicMapCellPosition := jm_getCellPositionAtXY_2__hUU__cBasicGeographicMap(l_geographicMapInterface, (this.f_x + UnitLayer__u_getHalfWidth_0__h(this)), (this.f_y + UnitLayer__u_getHalfHeight_0__h(this)))
+        l_raceTrackGeographicMap := jcast_RaceTrackGeographicMap(l_geographicMapInterface)
+        IF (~jm_isValid_1__hO__cRaceTrackGeographicMap(l_raceTrackGeographicMap, l_geographicMapCellPosition)) THEN
+            jr_throw(Exception__new_1__hT(jr_concat(jr_str("Position is not really on the map: "), jr_strO(l_geographicMapCellPosition))))
+        END
+        RETURN l_geographicMapCellPosition
+    RETURN NIL
+END m_getCurrentGeographicMapCellPosition_0__p_rO;
+PROCEDURE (this: UnitLayer) m_fire_2__pOO_rV*(l_layerManager: Object; l_gameKeyEvent: Object);
+BEGIN
+        IF jm_isTimeTNT_0__h__cTimeDelayHelper(this.f_fireTimeHelper) THEN
+            UnitLayer__u_fireAll_1__hO(this, l_layerManager)
+        ELSE
+            UnitLayer__u_reload_0__h(this)
+        END
+END m_fire_2__pOO_rV;
+PROCEDURE (this: UnitLayer) m_left_0__p_rV*();
+BEGIN
+        jm_previousRotation_0__h__cRotationAnimation(this.f_initResourceAnimation)
+        jm_previousRotation_0__h__cRotationAnimation(this.f_decalAnimation)
+        jm_previousRotation_0__h__cRotationAnimation(this.f_rotationAnimationInterfaceP)
+END m_left_0__p_rV;
+PROCEDURE (this: UnitLayer) m_right_0__p_rV*();
+BEGIN
+        jm_nextRotation_0__h__cRotationAnimation(this.f_initResourceAnimation)
+        jm_nextRotation_0__h__cRotationAnimation(this.f_decalAnimation)
+        jm_nextRotation_0__h__cRotationAnimation(this.f_rotationAnimationInterfaceP)
+END m_right_0__p_rV;
+PROCEDURE (this: UnitLayer) m_down_0__p_rV*();
+  VAR
+    l_velocityProperties: Object
+BEGIN
+        l_velocityProperties := jm_getVelocityProperties_0__h__cVehicleProperties(UnitLayer__u_getVehicleProperties_0__h(this))
+        IF (~jm_isOverXYMaxForwardVelocity_0__h__cVelocityProperties(l_velocityProperties)) THEN
+            UnitLayer__u_accelerate_1__hO(this, this.f_decelerationBasicDecimal)
+        END
+END m_down_0__p_rV;
+PROCEDURE (this: UnitLayer) m_up_0__p_rV*();
+  VAR
+    l_velocityProperties: Object
+BEGIN
+        l_velocityProperties := jm_getVelocityProperties_0__h__cVehicleProperties(UnitLayer__u_getVehicleProperties_0__h(this))
+        IF (~jm_isOverXYMaxForwardVelocity_0__h__cVelocityProperties(l_velocityProperties)) THEN
+            UnitLayer__u_accelerate_1__hO(this, this.f_accelerationBasicDecimal)
+        END
+END m_up_0__p_rV;
+PROCEDURE (this: UnitLayer) m_initInputProcessors_0__p_rV*();
+BEGIN
+        this.f_inputProcessorArray.a[Canvas__sget_RIGHT()] := SpecialRightGameInputProcessor__new_1__hO(this)
+        this.f_inputProcessorArray.a[Canvas__sget_LEFT()] := SpecialLeftGameInputProcessor__new_1__hO(this)
+        this.f_inputProcessorArray.a[Canvas__sget_KEY_NUM0()] := SpecialFireGameInputProcessor__new_1__hO(this)
+        this.f_inputProcessorArray.a[Canvas__sget_KEY_POUND()] := this.f_inputProcessorArray.a[Canvas__sget_KEY_NUM0()]
+        this.f_inputProcessorArray.a[Canvas__sget_DOWN()] := SpecialDownGameInputProcessor__new_1__hO(this)
+        this.f_inputProcessorArray.a[Canvas__sget_UP()] := SpecialUpGameInputProcessor__new_1__hO(this)
+        UnitLayer__super_initInputProcessors_0__h(this)
+END m_initInputProcessors_0__p_rV;
+PROCEDURE (this: UnitLayer) m_processInput_1__pO_rV*(l_layerManager: Object);
+  VAR
+    l_list: Object
+    l_size: INT32
+    l_anyType: Object
+    l_key: INT32
+    l_index: INT32
+BEGIN
+        l_list := UnitLayer__u_getGameKeyEventList_0__h(this)
+        l_size := jm_size_0__h__cBasicArrayList(l_list)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_anyType := jm_get_1__hI__cBasicArrayList(l_list, l_index)
+            l_key := GameKeyEventUtil__s_getKey_1__hO(l_anyType)
+            jm_processEvent_2__hOO(this.f_inputProcessorArray.a[l_key], l_layerManager, GameKeyEvent__sget_NONE())
+            l_index := l_index + 1
+        END
+        jm_clear_0__h__cBasicArrayList(l_list)
+        UnitLayer__u_groundFriction_0__h(this)
+        UnitLayer__u_move_0__h(this)
+END m_processInput_1__pO_rV;
+PROCEDURE (this: UnitLayer) m_accelerate_1__pO_rV*(l_accelerate: Object);
+BEGIN
+        jm_addVelocityi_3__hJII__cVelocityProperties(jm_getVelocityProperties_0__h__cVehicleProperties(UnitLayer__u_getVehicleProperties_0__h(this)), jm_getUnscaled_0__h__cBasicDecimal(l_accelerate), jm_getAngle_0__h__cAngleInfo(jm_getAngleInfoP_0__h__cRotationAnimation(this.f_rotationAnimationInterfaceP)), 90)
+END m_accelerate_1__pO_rV;
+PROCEDURE (this: UnitLayer) m_fireAll_1__pO_rV*(l_layerManager: Object);
+  VAR
+    l_angleInfo: Object
+    l_angle: INT32
+    l_salvoInterface: Object
+BEGIN
+        l_angleInfo := jm_getAngleInfoP_0__h__cRotationAnimation(this.f_rotationAnimationInterfaceP)
+        l_angle := jr_l2i(((jm_getAngle_0__h__cAngleInfo(l_angleInfo) + this.f_slightAngle)))
+        jm_put_2__hOO__cABHashtable(this.f_hashtable, jm_getAt_1__hI__cSmallIntegerSingletonFactory(SmallIntegerSingletonFactory__s_getInstance_0__h(), 1), jm_getAt_1__hI__cSmallIntegerSingletonFactory(SmallIntegerSingletonFactory__s_getInstance_0__h(), jr_l2i(jm_getValue_0__h__cAngle(jm_getAt_1__hI__cAngleFactory(AngleFactory__s_getInstance_0__h(), l_angle)))))
+        l_salvoInterface := jcast_SalvoInterface(jr_elemObjArray(UnitLayer__u_getPartInterfaceArray_0__h(this), 0))
+        jm_process_3__hOII__cSalvoInterface(l_salvoInterface, l_layerManager, jr_i16(l_angle), jr_i16(90))
+END m_fireAll_1__pO_rV;
+PROCEDURE (this: UnitLayer) m_downgrade_0__p_rV*();
+BEGIN
+        IF (UnitLayer__u_getLevel_0__h(this) > 1) THEN
+            UnitLayer__super_downgrade_0__h(this)
+        END
+END m_downgrade_0__p_rV;
+PROCEDURE (this: UnitLayer) m_upgrade_0__p_rV*();
+BEGIN
+        UnitLayer__super_upgrade_0__h(this)
+        UnitLayer__u_initRangeHack_0__h(this)
+END m_upgrade_0__p_rV;
+PROCEDURE (this: UnitLayer) m_groundFriction_0__p_rV*();
+  VAR
+    l_vehicleFrictionProperties: Object
+BEGIN
+        l_vehicleFrictionProperties := jm_getVehicleFrictionProperties_0__h__cVehicleProperties(UnitLayer__u_getVehicleProperties_0__h(this))
+        jm_friction_2__hOI__cVehicleFrictionProperties(jm_getVehicleFrictionProperties_0__h__cVehicleProperties(UnitLayer__u_getVehicleProperties_0__h(this)), jm_getVelocityProperties_0__h__cVehicleProperties(UnitLayer__u_getVehicleProperties_0__h(this)), jm_getTireFrictionNominator_0__h__cVehicleFrictionProperties(l_vehicleFrictionProperties))
+END m_groundFriction_0__p_rV;
+PROCEDURE (this: UnitLayer) m_trackTo_1__pT_rV*(l_reason: Object);
+  VAR
+    l_waypointBehaviorBase: Object
+    l_nextUnvisitedPathGeographicMapCellPosition: Object
+    l_point: Object
+    l_dx: INT32
+    l_dy: INT32
+BEGIN
+        l_waypointBehaviorBase := jcast_WaypointBehaviorBase(this.f_waypointBehaviorBase)
+        l_nextUnvisitedPathGeographicMapCellPosition := jm_getNextUnvisitedPathGeographicMapCellPosition_0__h__cWaypointBehaviorBase(l_waypointBehaviorBase)
+        l_point := jm_getMidPoint_0__h__cGeographicMapCellPosition(l_nextUnvisitedPathGeographicMapCellPosition)
+        l_dx := (((UnitLayer__u_getXP_0__h(this) + UnitLayer__u_getHalfWidth_0__h(this))) - jm_getX_0__h__cGPoint(l_point))
+        l_dy := (((UnitLayer__u_getYP_0__h(this) + UnitLayer__u_getHalfHeight_0__h(this))) - jm_getY_0__h__cGPoint(l_point))
+        jm_trackTo_5__hOOIIT__cRTSLayerLogHelper(this.f_rtsLogHelper, this, l_nextUnvisitedPathGeographicMapCellPosition, l_dx, l_dy, l_reason)
+        UnitLayer__u_trackToDXY_2__hII(this, l_dx, l_dy)
+END m_trackTo_1__pT_rV;
+PROCEDURE (this: UnitLayer) m_trackToDXY_2__pII_rV*(l_dx: INT32; l_dy: INT32);
+  VAR
+    l_angleOfTarget: INT32
+BEGIN
+        l_angleOfTarget := 0
+        UnitLayer__u_trackToDXYTargetAngle_3__hIII(this, l_dx, l_dy, l_angleOfTarget)
+END m_trackToDXY_2__pII_rV;
+PROCEDURE (this: UnitLayer) m_turnTo_3__pIII_rZ*(l_dx: INT32; l_dy: INT32; l_targetAngle: INT32): BOOLEAN;
+  VAR
+    l_waypointBehaviorBase: Object
+    l_nextUnvisitedPathGeographicMapCellPosition: Object
+    l_evading: BOOLEAN
+    l_angleInfo: Object
+    l_angle: INT32
+    l_gameKeyEventFactory: Object
+    l_deltaAngle2: INT32
+BEGIN
+        l_waypointBehaviorBase := jcast_WaypointBehaviorBase(this.f_waypointBehaviorBase)
+        l_nextUnvisitedPathGeographicMapCellPosition := jm_getNextUnvisitedPathGeographicMapCellPosition_0__h__cWaypointBehaviorBase(l_waypointBehaviorBase)
+        l_evading := FALSE
+        IF (jm_getSensorAction_0__h__cUnitWaypointBehavior(UnitLayer__u_getUnitWaypointBehavior_0__h(this)) = jgetf_EVADE__cSensorActionFactory(SensorActionFactory__s_getInstance_0__h())) THEN
+            jm_evade_1__hO__cRTSLayerLogHelper(this.f_rtsLogHelper, this)
+            l_evading := TRUE
+            l_targetAngle := (l_targetAngle + 180)
+        END
+        l_angleInfo := jm_getAngleInfoP_0__h__cRotationAnimation(this.f_rotationAnimationInterfaceP)
+        l_angle := jm_adjustAngleToFrameAngle_1__hI__cFrameUtil(FrameUtil__s_getInstance_0__h(), (jm_getAngle_0__h__cAngleInfo(l_angleInfo) - 270))
+        jm_turnTo_8__hOIIOIOZI__cRTSLayerLogHelper(this.f_rtsLogHelper, this, l_dx, l_dy, l_angleInfo, l_angle, this.f_movementAngle, l_evading, l_targetAngle)
+        l_gameKeyEventFactory := GameKeyEventFactory__s_getInstance_0__h()
+        IF ((l_dx = 0) & (l_dy = 0)) THEN
+            jm_doneMoving_1__hO__cRTSLayerLogHelper(this.f_rtsLogHelper, this)
+            RETURN TRUE
+        ELSIF ((jr_l2i(jm_getValue_0__h__cNamedAngle(this.f_movementAngle))) = l_angle) THEN
+            IF ((l_dx > 0) & (this.f_movementAngle = jgetf_LEFT__cAngleFactory(this.f_angleFactory))) THEN
+                jm_movingLeft_1__hO__cRTSLayerLogHelper(this.f_rtsLogHelper, this)
+                RETURN FALSE
+            END
+            IF ((l_dx < 0) & (this.f_movementAngle = jgetf_RIGHT__cAngleFactory(this.f_angleFactory))) THEN
+                jm_movingRight_1__hO__cRTSLayerLogHelper(this.f_rtsLogHelper, this)
+                RETURN FALSE
+            END
+            IF ((l_dy > 0) & (this.f_movementAngle = jgetf_UP__cAngleFactory(this.f_angleFactory))) THEN
+                jm_movingUp_1__hO__cRTSLayerLogHelper(this.f_rtsLogHelper, this)
+                RETURN FALSE
+            END
+            IF ((l_dy < 0) & (this.f_movementAngle = jgetf_DOWN__cAngleFactory(this.f_angleFactory))) THEN
+                jm_movingDown_1__hO__cRTSLayerLogHelper(this.f_rtsLogHelper, this)
+                RETURN FALSE
+            END
+            jm_currentMoveEnded_1__hO__cRTSLayerLogHelper(this.f_rtsLogHelper, this)
+            IF ((this.f_movementAngle = jgetf_LEFT__cAngleFactory(this.f_angleFactory)) OR (this.f_movementAngle = jgetf_RIGHT__cAngleFactory(this.f_angleFactory))) THEN
+                UnitLayer__u_handleDeltalY_2__hII(this, l_dx, l_dy)
+            ELSIF ((this.f_movementAngle = jgetf_UP__cAngleFactory(this.f_angleFactory)) OR (this.f_movementAngle = jgetf_DOWN__cAngleFactory(this.f_angleFactory))) THEN
+                UnitLayer__u_handleDeltalX_2__hII(this, l_dx, l_dy)
+            END
+            RETURN TRUE
+        ELSE
+            IF (l_nextUnvisitedPathGeographicMapCellPosition # SimpleGeographicMapCellPositionFactory__sget_NULL_GEOGRAPHIC_MAP_CELL_POSITION()) THEN
+                IF (this.f_steeringInsideGeographicMapCellPosition # l_nextUnvisitedPathGeographicMapCellPosition) THEN
+                    IF ((Math__s_abs_1__hI(l_dx) > Math__s_abs_1__hI(l_dy)) & (l_dy # 0)) THEN
+                        UnitLayer__u_handleDeltalY_2__hII(this, l_dx, l_dy)
+                    ELSIF (l_dx # 0) THEN
+                        UnitLayer__u_handleDeltalX_2__hII(this, l_dx, l_dy)
+                    ELSE
+                        UnitLayer__u_handleDeltalY_2__hII(this, l_dx, l_dy)
+                    END
+                END
+                l_deltaAngle2 := (jm_getValue_0__h__cNamedAngle(this.f_movementAngle) - l_angle)
+                IF (l_deltaAngle2 > 0) THEN
+                    jm_rotateRight_1__hO__cRTSLayerLogHelper(this.f_rtsLogHelper, this)
+                    jm_add_1__hO__cBasicArrayList(UnitLayer__u_getGameKeyEventList_0__h(this), jm_getInstanceForKey_2__hOI__cGameKeyEventFactory(l_gameKeyEventFactory, this, Canvas__sget_RIGHT()))
+                ELSE
+                    jm_rotateLeft_1__hO__cRTSLayerLogHelper(this.f_rtsLogHelper, this)
+                    jm_add_1__hO__cBasicArrayList(UnitLayer__u_getGameKeyEventList_0__h(this), jm_getInstanceForKey_2__hOI__cGameKeyEventFactory(l_gameKeyEventFactory, this, Canvas__sget_LEFT()))
+                END
+                RETURN TRUE
+            ELSE
+                jm_noRotation_1__hO__cRTSLayerLogHelper(this.f_rtsLogHelper, this)
+            END
+            RETURN FALSE
+        END
+    RETURN FALSE
+END m_turnTo_3__pIII_rZ;
+PROCEDURE (this: UnitLayer) m_handleDeltalX_2__pII_rV*(l_dx: INT32; l_dy: INT32);
+  VAR
+    l_waypointBehaviorBase: Object
+    l_nextUnvisitedPathGeographicMapCellPosition: Object
+BEGIN
+        l_waypointBehaviorBase := jcast_WaypointBehaviorBase(this.f_waypointBehaviorBase)
+        l_nextUnvisitedPathGeographicMapCellPosition := jm_getNextUnvisitedPathGeographicMapCellPosition_0__h__cWaypointBehaviorBase(l_waypointBehaviorBase)
+        IF (l_dx > 0) THEN
+            this.f_movementAngle := jgetf_LEFT__cAngleFactory(this.f_angleFactory)
+            this.f_steeringInsideGeographicMapCellPosition := l_nextUnvisitedPathGeographicMapCellPosition
+        ELSE
+            this.f_movementAngle := jgetf_RIGHT__cAngleFactory(this.f_angleFactory)
+            this.f_steeringInsideGeographicMapCellPosition := l_nextUnvisitedPathGeographicMapCellPosition
+        END
+        jm_handle_2__hOO__cRTSLayerLogHelper(this.f_rtsLogHelper, this, this.f_movementAngle)
+END m_handleDeltalX_2__pII_rV;
+PROCEDURE (this: UnitLayer) m_handleDeltalY_2__pII_rV*(l_dx: INT32; l_dy: INT32);
+  VAR
+    l_waypointBehaviorBase: Object
+    l_nextUnvisitedPathGeographicMapCellPosition: Object
+BEGIN
+        l_waypointBehaviorBase := jcast_WaypointBehaviorBase(this.f_waypointBehaviorBase)
+        l_nextUnvisitedPathGeographicMapCellPosition := jm_getNextUnvisitedPathGeographicMapCellPosition_0__h__cWaypointBehaviorBase(l_waypointBehaviorBase)
+        IF (l_dy > 0) THEN
+            this.f_movementAngle := jgetf_UP__cAngleFactory(this.f_angleFactory)
+            this.f_steeringInsideGeographicMapCellPosition := l_nextUnvisitedPathGeographicMapCellPosition
+        ELSE
+            this.f_movementAngle := jgetf_DOWN__cAngleFactory(this.f_angleFactory)
+            this.f_steeringInsideGeographicMapCellPosition := l_nextUnvisitedPathGeographicMapCellPosition
+        END
+        jm_handle_2__hOO__cRTSLayerLogHelper(this.f_rtsLogHelper, this, this.f_movementAngle)
+END m_handleDeltalY_2__pII_rV;
+PROCEDURE (this: UnitLayer) m_trackToDXYTargetAngle_3__pIII_rV*(l_dx: INT32; l_dy: INT32; l_targetAngle: INT32);
+  VAR
+    l_list: Object
+    l_steeringVisitor: Object
+    l_anyType: Object
+    l_index: INT32
+BEGIN
+        l_list := jm_getSteeringVisitorList_0__h__cUnitWaypointBehavior(UnitLayer__u_getUnitWaypointBehavior_0__h(this))
+        IF (jm_size_0__h__cBasicArrayList(l_list) > 0) THEN
+            l_index := (jm_size_0__h__cBasicArrayList(l_list) - 1)
+            WHILE (l_index >= 0) DO
+                l_steeringVisitor := jcast_SteeringVisitor(jm_get_1__hI__cBasicArrayList(l_list, l_index))
+                l_anyType := jm_visit_1__hO__cSteeringVisitor(l_steeringVisitor, this)
+                IF (l_anyType = NIL) THEN
+                    jm_removeAt_1__hI__cBasicArrayList(l_list, l_index)
+                END
+                l_index := l_index - 1
+            END
+            UnitLayer__u_fireOrMove_0__h(this)
+        ELSIF (~UnitLayer__u_turnTo_3__hIII(this, l_dx, l_dy, l_targetAngle)) THEN
+            UnitLayer__u_fireOrMove_0__h(this)
+        END
+END m_trackToDXYTargetAngle_3__pIII_rV;
+PROCEDURE (this: UnitLayer) m_fireOrMove_0__p_rV*();
+  VAR
+    l_gameKeyEventFactory: Object
+BEGIN
+        l_gameKeyEventFactory := GameKeyEventFactory__s_getInstance_0__h()
+        IF jm_needToMove_0__h__cUnitWaypointBehavior(UnitLayer__u_getUnitWaypointBehavior_0__h(this)) THEN
+            jm_steeringUp_1__hO__cRTSLayer2LogHelper(this.f_rtsLayer2LogHelper, this)
+            IF (this.f_showMoreCaptionStates & (~jm_isShowing_0__h__cCaptionAnimationHelperBase(this.f_captionAnimationHelper))) THEN
+                jm_update_2__hTO__cCaptionAnimationHelperBase(this.f_captionAnimationHelper, UnitLayer__sget_MOVE(), jgetf_GREEN__cBasicColorFactory(this.f_basicColorFactory))
+            END
+            jm_add_1__hO__cBasicArrayList(UnitLayer__u_getGameKeyEventList_0__h(this), jm_getInstanceForKey_2__hOI__cGameKeyEventFactory(l_gameKeyEventFactory, this, Canvas__sget_UP()))
+        ELSE
+            jm_update_2__hTO__cCaptionAnimationHelperBase(this.f_captionAnimationHelper, jgetf_FIRE__cCommonPhoneStrings(CommonPhoneStrings__s_getInstance_0__h()), jgetf_RED__cBasicColorFactory(this.f_basicColorFactory))
+            jm_steeringFireOrStop_1__hO__cRTSLayer2LogHelper(this.f_rtsLayer2LogHelper, this)
+            UnitLayer__u_allStop_0__h(this)
+            jm_add_1__hO__cBasicArrayList(UnitLayer__u_getGameKeyEventList_0__h(this), jm_getInstanceForKey_2__hOI__cGameKeyEventFactory(l_gameKeyEventFactory, this, Canvas__sget_KEY_NUM0()))
+            jm_fireEvent_1__hO__cTrackingEventHandler(TrackingEventHandler__s_getInstance_0__h(), UnitLayer__u_getTrackingEvent_0__h(this))
+        END
+END m_fireOrMove_0__p_rV;
+PROCEDURE (this: UnitLayer) m_move_0__p_rV*();
+  VAR
+    l_velocityProperties: Object
+    l_velocityXScaled: INT64
+    l_velocityYScaled: INT64
+    l_geographicMapCompositeInterface: Object
+    l_geographicMapInterface: Object
+    l_cellPosition: Object
+    l_allbinaryLayer: Object
+    l_tiledLayer: Object
+    l_tiledLayerUtil: Object
+    l_x: INT32
+    l_y: INT32
+    l_e: Object
+    jres_N118402: JAny
+    jexc_N118402: Object
+    jtbrk_N118402: BOOLEAN
+    jtcont_N118402: BOOLEAN
+  PROCEDURE jtry_N118402();
+  BEGIN
+            l_velocityProperties := jm_getVelocityProperties_0__h__cVehicleProperties(UnitLayer__u_getVehicleProperties_0__h(this))
+            l_velocityXScaled := jm_getScaled_0__h__cBasicDecimal(jm_getVelocityXBasicDecimalP_0__h__cVelocityProperties(l_velocityProperties))
+            l_velocityYScaled := jm_getScaled_0__h__cBasicDecimal(jm_getVelocityYBasicDecimalP_0__h__cVelocityProperties(l_velocityProperties))
+            jm_move_0__h__cUnitWaypointBehavior(UnitLayer__u_getUnitWaypointBehavior_0__h(this))
+            IF ((l_velocityXScaled # 0L) OR (l_velocityYScaled # 0L)) THEN
+                jm_setMoving_1__hZ__cUnitWaypointBehavior(UnitLayer__u_getUnitWaypointBehavior_0__h(this), TRUE)
+                l_geographicMapCompositeInterface := jcast_GeographicMapCompositeInterface(this.f_allBinaryGameLayerManagerP)
+                l_geographicMapInterface := jr_elemObjArray(jm_getGeographicMapInterface_0__h__cGeographicMapCompositeInterface(l_geographicMapCompositeInterface), 0)
+                jm_getAllDXY_5__hOOIIO__cLayerPartialCellPositionsUtil(this.f_layerPartialCellPositionsUtil, l_geographicMapInterface, this, jr_l2i(l_velocityXScaled), jr_l2i(l_velocityYScaled), UnitLayer__s_getPartialpositionlist_0__h())
+                l_cellPosition := jcast_GeographicMapCellPosition(jm_getCellPositionWithDrop_1__hO__cDropCellPositionHistory(DropCellPositionHistory__s_getInstance_0__h(), UnitLayer__s_getPartialpositionlist_0__h()))
+                IF (l_cellPosition = jgetf_NONE__cCellPositionFactory(this.f_cellPositionFactory)) THEN
+                    l_tiledLayer := jm_getAllBinaryTiledLayer_0__h__cBasicGeographicMap(l_geographicMapInterface)
+                    l_tiledLayerUtil := TiledLayerUtil__s_getInstance_0__h()
+                    l_x := (this.f_x + jr_l2i(l_velocityXScaled))
+                    l_y := (this.f_y + jr_l2i(l_velocityYScaled))
+                    l_x := jm_keepOnMapX_3__hOII__cTiledLayerUtil(l_tiledLayerUtil, l_tiledLayer, l_x, UnitLayer__u_getWidth_0__h(this))
+                    l_y := jm_keepOnMapY_3__hOII__cTiledLayerUtil(l_tiledLayerUtil, l_tiledLayer, l_y, UnitLayer__u_getHeight_0__h(this))
+                    UnitLayer__u_setPosition_3__hIIU(this, l_x, l_y, this.f_z)
+                ELSE
+                    l_allbinaryLayer := jm_getLayerInterface_1__hO__cDropCellPositionHistory(DropCellPositionHistory__s_getInstance_0__h(), l_cellPosition)
+                    jm_setMovingFromStopped_1__hZ__cUnitWaypointBehavior(UnitLayer__u_getUnitWaypointBehavior_0__h(this), FALSE)
+                    jm_addBuildingChase_2__hOO__cUnitWaypointBehavior(UnitLayer__u_getUnitWaypointBehavior_0__h(this), l_allbinaryLayer, l_cellPosition)
+                END
+            END
+            IF jm_isMoving_0__h__cUnitWaypointBehavior(UnitLayer__u_getUnitWaypointBehavior_0__h(this)) THEN
+                jm_fireEvent_1__hO__cTrackingEventHandler(TrackingEventHandler__s_getInstance_0__h(), UnitLayer__u_getTrackingEvent_0__h(this))
+            ELSE
+                jm_setMovingFromStopped_1__hZ__cUnitWaypointBehavior(UnitLayer__u_getUnitWaypointBehavior_0__h(this), FALSE)
+            END
+            IF (jm_isMovingFromStopped_0__h__cUnitWaypointBehavior(UnitLayer__u_getUnitWaypointBehavior_0__h(this)) & UnitLayer__u_isVisible_0__h(this)) THEN
+                jm_add_1__hO__cPlayerQueue(SecondaryPlayerQueueFactory__s_getInstance_0__h(), this.f_moveSoundInterface)
+            END
+  END jtry_N118402;
+BEGIN
+        jtbrk_N118402 := FALSE; jtcont_N118402 := FALSE
+        PCALL(jres_N118402, jtry_N118402)
+        IF jres_N118402 # NIL THEN
+            jexc_N118402 := jr_excObj(jres_N118402)
+            IF jisa_Exception(jexc_N118402) THEN
+                l_e := jexc_N118402
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("move"), l_e)
+            ELSE
+                RAISE(jres_N118402)
+            END
+        END
+END m_move_0__p_rV;
+PROCEDURE (this: UnitLayer) m_allStop_0__p_rV*();
+  VAR
+    l_velocityProperties: Object
+BEGIN
+        l_velocityProperties := jm_getVelocityProperties_0__h__cVehicleProperties(UnitLayer__u_getVehicleProperties_0__h(this))
+        jm_setint_1__hI__cBasicDecimal(jm_getVelocityXBasicDecimalP_0__h__cVelocityProperties(l_velocityProperties), 0)
+        jm_setint_1__hI__cBasicDecimal(jm_getVelocityYBasicDecimalP_0__h__cVelocityProperties(l_velocityProperties), 0)
+END m_allStop_0__p_rV;
+PROCEDURE (this: UnitLayer) m_paint_1__pO_rV*(l_graphics: Object);
+  VAR
+    l_viewPosition: Object
+    l_viewX: INT32
+    l_viewY: INT32
+BEGIN
+        IF UnitLayer__u_isVisible_0__h(this) THEN
+            UnitLayer__super_paint_1__hO(this, l_graphics)
+            l_viewPosition := UnitLayer__u_getViewPosition_0__h(this)
+            l_viewX := jm_getX_0__h__cViewPositionBase(l_viewPosition)
+            l_viewY := jm_getY_0__h__cViewPositionBase(l_viewPosition)
+            jm_paintXY_3__hOII__cRotationAnimation(this.f_decalAnimation, l_graphics, l_viewX, l_viewY)
+            jm_paintXY_3__hOII__cAnimation(this.f_rangeAnimation, l_graphics, l_viewX, l_viewY)
+            jm_paintXY_3__hOII__cAnimation(this.f_sensorRangeAnimation, l_graphics, l_viewX, l_viewY)
+            jm_paint_1__hO__cPaintable(this.f_damageFloatersPaintableInterface, l_graphics)
+            jm_paint_1__hO__cPaintable(this.f_healthBar, l_graphics)
+            jm_paintXY_3__hOII__cCaptionAnimationHelperBase(this.f_captionAnimationHelper, l_graphics, l_viewX, l_viewY)
+            jm_paintXY_3__hOII__cAnimation(this.f_pathAnimation, l_graphics, l_viewX, l_viewY)
+            jm_paintXY_3__hOII__cIndexedAnimation(this.f_resourceAnimation, l_graphics, l_viewX, l_viewY)
+        END
+END m_paint_1__pO_rV;
+PROCEDURE (this: UnitLayer) m_onBuildingEvent_1__pO_rV*(l_event: Object);
+  VAR
+    l_buildingLayer: Object
+BEGIN
+        l_buildingLayer := jcast_BuildingLayer(jm_getRtsLayer_0__h__cRTSLayerEvent(l_event))
+        jm_moveAwayFromBuilding_1__hO__cUnitWaypointBehavior(UnitLayer__u_getUnitWaypointBehavior_0__h(this), l_buildingLayer)
+END m_onBuildingEvent_1__pO_rV;
+PROCEDURE (this: UnitLayer) m_getVehicleProperties_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_vehicleProperties
+    RETURN NIL
+END m_getVehicleProperties_0__p_rO;
+PROCEDURE (this: UnitLayer) m_damage_2__pII_rV*(l_damage: INT32; l_damageType: INT32);
+BEGIN
+        UnitLayer__super_damage_2__hII(this, l_damage, l_damageType)
+        jm_add_1__hI__cDamageFloaters(this.f_damageFloaters, l_damage)
+        IF (l_damage > 0) THEN
+            jm_damage_1__hI__cHealth(UnitLayer__u_getHealthInterface_0__h(this), l_damage)
+        END
+END m_damage_2__pII_rV;
+PROCEDURE (this: UnitLayer) m_getDamage_1__pI_rI*(l_damageType: INT32): INT32;
+BEGIN
+        RETURN 0
+    RETURN 0
+END m_getDamage_1__pI_rI;
+PROCEDURE (this: UnitLayer) m_setDestroyed_1__pZ_rV*(l_destroyed: BOOLEAN);
+  VAR
+    l_damage: INT32
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jr_str("setDestroyed"))
+        UnitLayer__super_setDestroyed_1__hZ(this, l_destroyed)
+        IF UnitLayer__u_isDestroyed_0__h(this) THEN
+            jm_removeListener_1__hO__cWaypointEventHandler(WaypointEventHandlerFactory__s_getInstance_1__hU(jr_elemObjArray(UnitLayer__u_getGroupInterface_0__h(this), 0)), UnitLayer__u_getUnitWaypointBehavior_0__h(this))
+            jm_removeListener_1__hO__cTrackingEventHandler(TrackingEventHandler__s_getInstance_0__h(), this)
+            jm_removeListener_1__hO__cBuildingEventHandler(BuildingEventHandler__s_getInstance_0__h(), this)
+            IF (~jm_isAlive_0__h__cHealth(UnitLayer__u_getHealthInterface_0__h(this))) THEN
+                l_damage := jm_getMaxHealth_0__h__cHealth(UnitLayer__u_getHealthInterface_0__h(this))
+                IF (l_damage > 10) THEN
+                    jm_add_1__hO__cPlayerQueue(SecondaryPlayerQueueFactory__s_getInstance_0__h(), ExplosionBasicSound__s_getInstance_0__h())
+                    IF (l_damage < 100) THEN
+                        jm_onSmallShakeEvent_0__h__cShakeAnimationListener(this.f_shakeListener)
+                        jm_vibrate_3__hUII__cAllBinaryVibrationME(this.f_vibration, this.f_duration, 0, 0)
+                    ELSIF (l_damage < 1000) THEN
+                        jm_onMediumShakeEvent_0__h__cShakeAnimationListener(this.f_shakeListener)
+                        jm_vibrate_3__hUII__cAllBinaryVibrationME(this.f_vibration, (this.f_duration * 2), 0, 0)
+                    ELSIF (l_damage < 3000) THEN
+                        jm_onLargeShakeEvent_0__h__cShakeAnimationListener(this.f_shakeListener)
+                        jm_vibrate_3__hUII__cAllBinaryVibrationME(this.f_vibration, (this.f_duration * 4), 0, 0)
+                    END
+                END
+            END
+        END
+END m_setDestroyed_1__pZ_rV;
+PROCEDURE (this: UnitLayer) m_getLoad_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_resourceLoad
+    RETURN 0
+END m_getLoad_0__p_rI;
+PROCEDURE (this: UnitLayer) m_clearResourceAnimation_0__p_rV*();
+BEGIN
+        this.f_resourceAnimation := jcast_IndexedAnimation(jm_getInstance_1__hI__cNullIndexedAnimationFactory(NullIndexedAnimationFactory__s_getFactoryInstance_0__h(), 0))
+END m_clearResourceAnimation_0__p_rV;
+PROCEDURE (this: UnitLayer) m_setLoad_1__pI_rV*(l_resource: INT32);
+BEGIN
+        IF (l_resource > 0) THEN
+            this.f_resourceAnimation := this.f_initResourceAnimation
+        ELSE
+            UnitLayer__u_clearResourceAnimation_0__h(this)
+        END
+        this.f_resourceLoad := l_resource
+END m_setLoad_1__pI_rV;
+PROCEDURE (this: UnitLayer) m_addLoad_1__pI_rV*(l_resource: INT32);
+BEGIN
+        this.f_resourceLoad := (this.f_resourceLoad + l_resource)
+END m_addLoad_1__pI_rV;
+PROCEDURE (this: UnitLayer) m_handleCost_1__pO_rV*(l_ownerLayer: Object);
+BEGIN
+        IF (UnitLayer__u_getLoad_0__h(this) > 0) THEN
+            jm_setValue_1__hI__cCapitalEvent(this.f_CAPITAL_EVENT, UnitLayer__u_getLoad_0__h(this))
+            jm_fireEvent_1__hO__cCapitalEventHandler(CapitalEventHandlerFactory__s_getInstance_1__hU(jr_elemObjArray(jm_getGroupInterface_0__h__cPathFindingLayerInterface(l_ownerLayer), 0)), this.f_CAPITAL_EVENT)
+            UnitLayer__u_setLoad_1__hI(this, 0)
+        END
+END m_handleCost_1__pO_rV;
+PROCEDURE (this: UnitLayer) m_createHudPaintable_0__p_rO*(): Object;
+  VAR
+    l_rtsLayerHudPaintable: Object
+BEGIN
+        l_rtsLayerHudPaintable := RTSLayerHudPaintable__s_getInstance_0__h()
+        jm_setBasicColorP_1__hU__cRTSLayerHudPaintable(l_rtsLayerHudPaintable, jm_getForegroundBasicColor_0__h__cAllBinaryGameLayerManager(this.f_allBinaryGameLayerManagerP))
+        jm_setRtsLayer_1__hO__cRTSLayerHudPaintable(l_rtsLayerHudPaintable, this)
+        RETURN l_rtsLayerHudPaintable
+    RETURN NIL
+END m_createHudPaintable_0__p_rO;
+PROCEDURE (this: UnitLayer) m_getHudPaintable_0__p_rO*(): Object;
+  VAR
+    l_rtsLayerHudPaintable: Object
+BEGIN
+        l_rtsLayerHudPaintable := RTSLayerHudPaintable__s_getInstance_0__h()
+        RETURN l_rtsLayerHudPaintable
+    RETURN NIL
+END m_getHudPaintable_0__p_rO;
+PROCEDURE (this: UnitLayer) m_getType_0__p_rI*(): INT32;
+BEGIN
+        RETURN 1
+    RETURN 0
+END m_getType_0__p_rI;
+PROCEDURE UnitLayer__s_getStaticType_0__p*(): INT32;
+BEGIN
+    UnitLayer__clinit()
+        RETURN 1
+    RETURN 0
+END UnitLayer__s_getStaticType_0__p;
+PROCEDURE (this: UnitLayer) m_getUnitWaypointBehavior_0__p_rO*(): Object;
+BEGIN
+        RETURN jcast_UnitWaypointBehavior(UnitLayer__u_getWaypointBehavior_0__h(this))
+    RETURN NIL
+END m_getUnitWaypointBehavior_0__p_rO;
+PROCEDURE (this: UnitLayer) m_getTrackingEvent_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_trackingEvent
+    RETURN NIL
+END m_getTrackingEvent_0__p_rO;
+PROCEDURE (this: UnitLayer) m_getCaptionAnimationHelper_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_captionAnimationHelper
+    RETURN NIL
+END m_getCaptionAnimationHelper_0__p_rO;
+PROCEDURE (this: UnitLayer) m_isSelfUpgradeable_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN FALSE
+    RETURN FALSE
+END m_isSelfUpgradeable_0__p_rZ;
+PROCEDURE (this: UnitLayer) m_getMaxResourceLoad_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_maxResourceLoad
+    RETURN 0
+END m_getMaxResourceLoad_0__p_rI;
+PROCEDURE UnitLayer__s_getPartialpositionlist_0__p*(): Object;
+BEGIN
+    UnitLayer__clinit()
+        RETURN UnitLayer__sget_partialPositionList()
+    RETURN NIL
+END UnitLayer__s_getPartialpositionlist_0__p;
 

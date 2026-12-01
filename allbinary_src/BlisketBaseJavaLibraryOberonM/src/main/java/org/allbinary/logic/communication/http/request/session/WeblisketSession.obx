@@ -1,285 +1,195 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.logic.communication.http.request.session*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.logic.communication.http.request.session
-unit WeblisketSession;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, OrderInterface, UserRole, WeblisketSessionInterface;
-
-type
-  {AB:TYPES}
-  TWeblisketSession = class(TInterfacedObject, IWeblisketSessionInterface)
-  public
-    session: THttpSession;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(hashMap_: TJavaHashMap<TObject, TObject>; pageContext_: TPageContext); overload;
-        constructor Create(hashMap_: TJavaHashMap<TObject, TObject>; httpServletRequest_: THttpServletRequest); overload;
-        function getId: string; virtual;
-        procedure setPassword(password: string); virtual;
-        procedure setUserName(userName: string); virtual;
-        procedure setPaymentMethod(value: string); virtual;
-        procedure setAuthenticated; overload; virtual;
-        procedure setRole(aRole: TUserRole); virtual;
-        procedure setAttempts(value: Integer); virtual;
-        procedure setTimeout(value: string); virtual;
-        procedure setStoreName(value: string); virtual;
-        function getWebAppPath: string; virtual;
-        function getUserName: string; virtual;
-        function getPassword: string; virtual;
-        function getPaymentMethod: string; virtual;
-        function getAuthentication: string; virtual;
-        function getAttempts: Integer; virtual;
-        function getTimeout: string; virtual;
-        function getStoreName: string; virtual;
-        function getRole: TUserRole; virtual;
-        function getOrder: IOrderInterface; virtual;
-        procedure setAuthenticated(value: Boolean); overload; virtual;
-        procedure clear; virtual;
-        function getCreationTime: Int64; virtual;
-        function getLastAccessedTime: Int64; virtual;
-        procedure removeBasket; virtual;
-  end;
-
-implementation
-uses
-  WeblisketSessionData, StoreFrontData, StoreFrontFactory, StoreFrontInterface, UserData, Basket, Order, PaymentGatewayData, UserRoleB, UserRoleData, BooleanFactory;
-
-
-{AB:CODE}
-
-procedure TWeblisketSession.InitFields;
-begin
-  
-end;
-
-function TWeblisketSession.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TWeblisketSession.Create(hashMap_: TJavaHashMap<TObject, TObject>; pageContext_: TPageContext);
-begin
-        Create(hashMap_, THttpServletRequest(TJava.ToObject(pageContext_.getRequest())));
-end;
-    
-
-constructor TWeblisketSession.Create(hashMap_: TJavaHashMap<TObject, TObject>; httpServletRequest_: THttpServletRequest);
-var
-  propertiesHashMap: TJavaHashMap<TObject, TObject>;
-  request: THttpServletRequest;
-begin
-    inherited Create;
-    InitFields;
-        propertiesHashMap := hashMap_;
-        request := httpServletRequest_;
-        Self.session := request.getSession(True);
-        if (Self.getStoreName()) = (nil) then begin
-            Self.setStoreName(TJava.UnboxString(TJava.ToObject(propertiesHashMap.get(TJava.Box(TStoreFrontData.getInstance().NAME)))));
-        end;
-end;
-    
-
-function TWeblisketSession.getId: string;
-begin
-        Exit(Self.session.getId());
-end;
-    
-
-procedure TWeblisketSession.setPassword(password: string);
-begin
-        Self.session.setAttribute(TUserData.PASSWORD, password);
-end;
-    
-
-procedure TWeblisketSession.setUserName(userName: string);
-begin
-        Self.session.setAttribute(TUserData.USERNAME, userName);
-end;
-    
-
-procedure TWeblisketSession.setPaymentMethod(value: string);
-begin
-        Self.session.setAttribute(TJava.ToString(TPaymentGatewayData.NAME), value);
-end;
-    
-
-procedure TWeblisketSession.setAuthenticated;
-begin
-        Self.session.setAttribute(TWeblisketSessionData.AUTHENTICATED, TBooleanFactory.getInstance().TRUE_STRING);
-end;
-    
-
-procedure TWeblisketSession.setRole(aRole: TUserRole);
-begin
-        Self.session.setAttribute(TJava.ToString(TUserRoleData.NAME), aRole);
-end;
-    
-
-procedure TWeblisketSession.setAttempts(value: Integer);
-begin
-        Self.session.setAttribute(TWeblisketSessionData.ATTEMPTS, value);
-end;
-    
-
-procedure TWeblisketSession.setTimeout(value: string);
-begin
-        Self.session.setAttribute(TWeblisketSessionData.TIMEOUT, value);
-end;
-    
-
-procedure TWeblisketSession.setStoreName(value: string);
-begin
-        Self.session.setAttribute(TStoreFrontData.getInstance().NAME, value);
-end;
-    
-
-function TWeblisketSession.getWebAppPath: string;
-begin
-        Exit(TJava.UnboxString(TJava.ToObject(Self.session.getAttribute(Torg.allbinary.globals.GLOBALS2.WEBAPPPATH))));
-end;
-    
-
-function TWeblisketSession.getUserName: string;
-begin
-        Exit(TJava.UnboxString(TJava.ToObject(Self.session.getAttribute(TUserData.USERNAME))));
-end;
-    
-
-function TWeblisketSession.getPassword: string;
-begin
-        Exit(TJava.UnboxString(TJava.ToObject(Self.session.getAttribute(TUserData.PASSWORD))));
-end;
-    
-
-function TWeblisketSession.getPaymentMethod: string;
-begin
-        Exit(TJava.UnboxString(TJava.ToObject(Self.session.getAttribute(TJava.ToString(TPaymentGatewayData.NAME)))));
-end;
-    
-
-function TWeblisketSession.getAuthentication: string;
-begin
-        Exit(TJava.UnboxString(TJava.ToObject(Self.session.getAttribute(TWeblisketSessionData.AUTHENTICATED))));
-end;
-    
-
-function TWeblisketSession.getAttempts: Integer;
-begin
-        Exit(Integer(Self.session.getAttribute(TWeblisketSessionData.ATTEMPTS)));
-end;
-    
-
-function TWeblisketSession.getTimeout: string;
-begin
-        Exit(TJava.UnboxString(TJava.ToObject(Self.session.getAttribute(TWeblisketSessionData.TIMEOUT))));
-end;
-    
-
-function TWeblisketSession.getStoreName: string;
-begin
-        Exit(TJava.UnboxString(TJava.ToObject(Self.session.getAttribute(TStoreFrontData.getInstance().NAME))));
-end;
-    
-
-// throws Exception
-function TWeblisketSession.getRole: TUserRole;
-var
-  userRole_: TUserRole;
-begin
-        userRole_ := TUserRole(TJava.ToObject(Self.session.getAttribute(TJava.ToString(TUserRoleData.NAME))));
-        if (userRole_) <> (nil) then begin
-            Exit(TUserRoleB.getRole(userRole_.getBasicUserRole().getRole()));
-        end else begin
-            Exit(nil);
-        end;
-end;
-    
-
-// throws Exception
-function TWeblisketSession.getOrder: IOrderInterface;
-var
-  storeFrontInterface_: IStoreFrontInterface;
-  basketName: string;
-  orderInterface_: IOrderInterface;
-begin
-        storeFrontInterface_ := TStoreFrontFactory.getInstance(Self.getStoreName());
-        basketName := storeFrontInterface_.getBasketName();
-        if not ((basketName = '')) then begin
-            orderInterface_ := (TJava.ToObject(Self.session.getAttribute(basketName)) as IOrderInterface);
-            if (orderInterface_) = (nil) then begin
-                orderInterface_ := (TJava.ToObject(TOrder.Create(TBasket.Create())) as IOrderInterface);
-            end;
-            Self.session.setAttribute(basketName, orderInterface_);
-            Exit(orderInterface_);
-        end else begin
-            raise SysUtils.Exception.Create('Basket Name Not Found');
-        end;
-end;
-    
-
-procedure TWeblisketSession.setAuthenticated(value: Boolean);
-begin
-        Self.session.setAttribute(TWeblisketSessionData.AUTHENTICATED, TBooleanFactory.getInstance().FALSE_STRING);
-end;
-    
-
-procedure TWeblisketSession.clear;
-begin
-        Self.session.removeAttribute(TWeblisketSessionData.AUTHENTICATED);
-        Self.session.removeAttribute(TWeblisketSessionData.TIMEOUT);
-        Self.session.removeAttribute(TJava.ToString(TUserRoleData.NAME));
-        Self.session.removeAttribute(TUserData.USERNAME);
-end;
-    
-
-function TWeblisketSession.getCreationTime: Int64;
-begin
-        Exit(Self.session.getCreationTime());
-end;
-    
-
-function TWeblisketSession.getLastAccessedTime: Int64;
-begin
-        Exit(Self.session.getLastAccessedTime());
-end;
-    
-
-procedure TWeblisketSession.removeBasket;
-var
-  storeFrontInterface_: IStoreFrontInterface;
-  basketName: string;
-begin
-        storeFrontInterface_ := TStoreFrontFactory.getInstance(Self.getStoreName());
-        basketName := storeFrontInterface_.getBasketName();
-        if not ((basketName = '')) then begin
-            Self.session.removeAttribute(basketName);
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass WeblisketSession extends Object implements WeblisketSessionInterface*)
+TYPE
+  WeblisketSession* = POINTER TO RECORD (Object)
+    f_session*: Object
+  END
+VAR
+  WeblisketSession__sinit: BOOLEAN
+PROCEDURE WeblisketSession__clinit*();
+BEGIN
+    IF WeblisketSession__sinit THEN RETURN END
+    WeblisketSession__sinit := TRUE
+    Object__clinit()
+END WeblisketSession__clinit;
+PROCEDURE WeblisketSession__initFields*(this: WeblisketSession);
+BEGIN
+END WeblisketSession__initFields;
+PROCEDURE WeblisketSession__init_2__pOO*(this: WeblisketSession; l_hashMap: Object; l_pageContext: Object);
+BEGIN
+        WeblisketSession__init_2__hOO(this, l_hashMap, jcast_HttpServletRequest(jm_getRequest_0__h__cPageContext(l_pageContext)))
+END WeblisketSession__init_2__pOO;
+PROCEDURE WeblisketSession__new_2__pOO*(l_hashMap: Object; l_pageContext: Object): Object;
+  VAR this: WeblisketSession
+BEGIN
+    WeblisketSession__clinit()
+    NEW(this)
+    WeblisketSession__init_2__pOO(this, l_hashMap, l_pageContext)
+    RETURN this
+END WeblisketSession__new_2__pOO;
+PROCEDURE WeblisketSession__init_2__pOO*(this: WeblisketSession; l_hashMap: Object; l_httpServletRequest: Object);
+  VAR
+    l_propertiesHashMap: Object
+    l_request: Object
+BEGIN
+    Object__init_0__h(this)
+    WeblisketSession__initFields(this)
+        l_propertiesHashMap := l_hashMap
+        l_request := l_httpServletRequest
+        this.f_session := jm_getSession_1__hZ__cHttpServletRequest(l_request, TRUE)
+        IF (WeblisketSession__u_getStoreName_0__h(this) = NIL) THEN
+            WeblisketSession__u_setStoreName_1__hT(this, jcast_String(jm_get_1__hT__cHashMap(l_propertiesHashMap, jgetf_NAME__cStoreFrontData(StoreFrontData__s_getInstance_0__h()))))
+        END
+END WeblisketSession__init_2__pOO;
+PROCEDURE WeblisketSession__new_2__pOO*(l_hashMap: Object; l_httpServletRequest: Object): Object;
+  VAR this: WeblisketSession
+BEGIN
+    WeblisketSession__clinit()
+    NEW(this)
+    WeblisketSession__init_2__pOO(this, l_hashMap, l_httpServletRequest)
+    RETURN this
+END WeblisketSession__new_2__pOO;
+PROCEDURE (this: WeblisketSession) m_getId_0__p_rT*(): Object;
+BEGIN
+        RETURN jm_getId_0__h__cHttpSession(this.f_session)
+    RETURN NIL
+END m_getId_0__p_rT;
+PROCEDURE (this: WeblisketSession) m_setPassword_1__pT_rV*(l_password: Object);
+BEGIN
+        jm_setAttribute_2__hTT__cHttpSession(this.f_session, UserData__sget_PASSWORD(), l_password)
+END m_setPassword_1__pT_rV;
+PROCEDURE (this: WeblisketSession) m_setUserName_1__pT_rV*(l_userName: Object);
+BEGIN
+        jm_setAttribute_2__hTT__cHttpSession(this.f_session, UserData__sget_USERNAME(), l_userName)
+END m_setUserName_1__pT_rV;
+PROCEDURE (this: WeblisketSession) m_setPaymentMethod_1__pT_rV*(l_value: Object);
+BEGIN
+        jm_setAttribute_2__hTT__cHttpSession(this.f_session, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_NAME()), l_value)
+END m_setPaymentMethod_1__pT_rV;
+PROCEDURE (this: WeblisketSession) m_setAuthenticated_0__p_rV*();
+BEGIN
+        jm_setAttribute_2__hTT__cHttpSession(this.f_session, WeblisketSessionData__sget_AUTHENTICATED(), jgetf_TRUE_STRING__cBooleanFactory(BooleanFactory__s_getInstance_0__h()))
+END m_setAuthenticated_0__p_rV;
+PROCEDURE (this: WeblisketSession) m_setRole_1__pO_rV*(l_aRole: Object);
+BEGIN
+        jm_setAttribute_2__hTO__cHttpSession(this.f_session, jm_toString_0__h__cString(UserRoleData__sget_NAME()), l_aRole)
+END m_setRole_1__pO_rV;
+PROCEDURE (this: WeblisketSession) m_setAttempts_1__pO_rV*(l_value: Object);
+BEGIN
+        jm_setAttribute_2__hTO__cHttpSession(this.f_session, WeblisketSessionData__sget_ATTEMPTS(), l_value)
+END m_setAttempts_1__pO_rV;
+PROCEDURE (this: WeblisketSession) m_setTimeout_1__pT_rV*(l_value: Object);
+BEGIN
+        jm_setAttribute_2__hTT__cHttpSession(this.f_session, WeblisketSessionData__sget_TIMEOUT(), l_value)
+END m_setTimeout_1__pT_rV;
+PROCEDURE (this: WeblisketSession) m_setStoreName_1__pT_rV*(l_value: Object);
+BEGIN
+        jm_setAttribute_2__hTT__cHttpSession(this.f_session, jgetf_NAME__cStoreFrontData(StoreFrontData__s_getInstance_0__h()), l_value)
+END m_setStoreName_1__pT_rV;
+PROCEDURE (this: WeblisketSession) m_getWebAppPath_0__p_rT*(): Object;
+BEGIN
+        RETURN jcast_String(jm_getAttribute_1__hT__cHttpSession(this.f_session, GLOBALS2__sget_WEBAPPPATH()))
+    RETURN NIL
+END m_getWebAppPath_0__p_rT;
+PROCEDURE (this: WeblisketSession) m_getUserName_0__p_rT*(): Object;
+BEGIN
+        RETURN jcast_String(jm_getAttribute_1__hT__cHttpSession(this.f_session, UserData__sget_USERNAME()))
+    RETURN NIL
+END m_getUserName_0__p_rT;
+PROCEDURE (this: WeblisketSession) m_getPassword_0__p_rT*(): Object;
+BEGIN
+        RETURN jcast_String(jm_getAttribute_1__hT__cHttpSession(this.f_session, UserData__sget_PASSWORD()))
+    RETURN NIL
+END m_getPassword_0__p_rT;
+PROCEDURE (this: WeblisketSession) m_getPaymentMethod_0__p_rT*(): Object;
+BEGIN
+        RETURN jcast_String(jm_getAttribute_1__hT__cHttpSession(this.f_session, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_NAME())))
+    RETURN NIL
+END m_getPaymentMethod_0__p_rT;
+PROCEDURE (this: WeblisketSession) m_getAuthentication_0__p_rT*(): Object;
+BEGIN
+        RETURN jcast_String(jm_getAttribute_1__hT__cHttpSession(this.f_session, WeblisketSessionData__sget_AUTHENTICATED()))
+    RETURN NIL
+END m_getAuthentication_0__p_rT;
+PROCEDURE (this: WeblisketSession) m_getAttempts_0__p_rO*(): Object;
+BEGIN
+        RETURN jcast_Integer(jm_getAttribute_1__hT__cHttpSession(this.f_session, WeblisketSessionData__sget_ATTEMPTS()))
+    RETURN NIL
+END m_getAttempts_0__p_rO;
+PROCEDURE (this: WeblisketSession) m_getTimeout_0__p_rT*(): Object;
+BEGIN
+        RETURN jcast_String(jm_getAttribute_1__hT__cHttpSession(this.f_session, WeblisketSessionData__sget_TIMEOUT()))
+    RETURN NIL
+END m_getTimeout_0__p_rT;
+PROCEDURE (this: WeblisketSession) m_getStoreName_0__p_rT*(): Object;
+BEGIN
+        RETURN jcast_String(jm_getAttribute_1__hT__cHttpSession(this.f_session, jgetf_NAME__cStoreFrontData(StoreFrontData__s_getInstance_0__h())))
+    RETURN NIL
+END m_getStoreName_0__p_rT;
+PROCEDURE (this: WeblisketSession) m_getRole_0__p_rO*(): Object;
+  VAR
+    l_userRole: Object
+BEGIN
+        l_userRole := jcast_UserRole(jm_getAttribute_1__hT__cHttpSession(this.f_session, jm_toString_0__h__cString(UserRoleData__sget_NAME())))
+        IF (l_userRole # NIL) THEN
+            RETURN UserRoleB__s_getRole_1__hU(jm_getRole_0__h__cBasicUserRole(jm_getBasicUserRole_0__h__cUserRole(l_userRole)))
+        ELSE
+            RETURN NIL
+        END
+    RETURN NIL
+END m_getRole_0__p_rO;
+PROCEDURE (this: WeblisketSession) m_getOrder_0__p_rO*(): Object;
+  VAR
+    l_storeFrontInterface: Object
+    l_basketName: Object
+    l_orderInterface: Object
+BEGIN
+        l_storeFrontInterface := StoreFrontFactory__s_getInstance_1__hO(WeblisketSession__u_getStoreName_0__h(this))
+        l_basketName := jm_getBasketName_0__h__cStoreFrontInterface(l_storeFrontInterface)
+        IF (~jm_isEmpty_1__hT__cStringValidationUtil(StringValidationUtil__s_getInstance_0__h(), l_basketName)) THEN
+            l_orderInterface := jcast_OrderInterface(jm_getAttribute_1__hT__cHttpSession(this.f_session, l_basketName))
+            IF (l_orderInterface = NIL) THEN
+                l_orderInterface := jcast_OrderInterface(Order__new_1__hO(Basket__new_0__h()))
+            END
+            jm_setAttribute_2__hTO__cHttpSession(this.f_session, l_basketName, l_orderInterface)
+            RETURN l_orderInterface
+        ELSE
+            jr_throw(Exception__new_1__hT(jr_str("Basket Name Not Found")))
+        END
+    RETURN NIL
+END m_getOrder_0__p_rO;
+PROCEDURE (this: WeblisketSession) m_setAuthenticated_1__pZ_rV*(l_value: BOOLEAN);
+BEGIN
+        jm_setAttribute_2__hTT__cHttpSession(this.f_session, WeblisketSessionData__sget_AUTHENTICATED(), jgetf_FALSE_STRING__cBooleanFactory(BooleanFactory__s_getInstance_0__h()))
+END m_setAuthenticated_1__pZ_rV;
+PROCEDURE (this: WeblisketSession) m_clear_0__p_rV*();
+BEGIN
+        jm_removeAttribute_1__hT__cHttpSession(this.f_session, WeblisketSessionData__sget_AUTHENTICATED())
+        jm_removeAttribute_1__hT__cHttpSession(this.f_session, WeblisketSessionData__sget_TIMEOUT())
+        jm_removeAttribute_1__hT__cHttpSession(this.f_session, jm_toString_0__h__cString(UserRoleData__sget_NAME()))
+        jm_removeAttribute_1__hT__cHttpSession(this.f_session, UserData__sget_USERNAME())
+END m_clear_0__p_rV;
+PROCEDURE (this: WeblisketSession) m_getCreationTime_0__p_rJ*(): INT64;
+BEGIN
+        RETURN jm_getCreationTime_0__h__cHttpSession(this.f_session)
+    RETURN 0
+END m_getCreationTime_0__p_rJ;
+PROCEDURE (this: WeblisketSession) m_getLastAccessedTime_0__p_rJ*(): INT64;
+BEGIN
+        RETURN jm_getLastAccessedTime_0__h__cHttpSession(this.f_session)
+    RETURN 0
+END m_getLastAccessedTime_0__p_rJ;
+PROCEDURE (this: WeblisketSession) m_removeBasket_0__p_rV*();
+  VAR
+    l_storeFrontInterface: Object
+    l_basketName: Object
+BEGIN
+        l_storeFrontInterface := StoreFrontFactory__s_getInstance_1__hO(WeblisketSession__u_getStoreName_0__h(this))
+        l_basketName := jm_getBasketName_0__h__cStoreFrontInterface(l_storeFrontInterface)
+        IF (~jm_isEmpty_1__hT__cStringValidationUtil(StringValidationUtil__s_getInstance_0__h(), l_basketName)) THEN
+            jm_removeAttribute_1__hT__cHttpSession(this.f_session, l_basketName)
+        END
+END m_removeBasket_0__p_rV;
 

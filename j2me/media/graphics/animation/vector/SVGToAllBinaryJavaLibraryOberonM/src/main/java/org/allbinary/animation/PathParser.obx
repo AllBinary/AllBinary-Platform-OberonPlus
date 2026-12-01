@@ -1,207 +1,200 @@
-// Generated Code Do Not Modify
-// package org.allbinary.animation
-unit PathParser;
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.animation*)
 
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto;
-
-type
-  {AB:TYPES}
-  TPathParser = class(TObject)
-  public
-    constructor Create;
-        class function tokenize(d: string): TArray<string>; static;
-        class function parsePath(d: string; outX: TArray<Integer>; outY: TArray<Integer>; maxPoints: Integer): Integer; static;
-        class function isCommand(tok: string): Boolean; static;
-  end;
-
-implementation
-uses
-  FixedPoint, PGUtil, BasicArrayList, BasicArrayListD, StdUtil;
-
-
-{AB:CODE}
-
-constructor TPathParser.Create;
-begin
-  inherited Create;
-end;
-    
-
-class function TPathParser.tokenize(d: string): TArray<string>;
-var
-  tokens: TBasicArrayList;
-  sb: string;
-  c: WideChar;
-  i: Integer;
-  res: TArray<string>;
-begin
-        tokens := TBasicArrayListD.Create();
-        sb := string.Create();
-        for i := 0 to System.Length(d) - 1 do begin
-            c := d[(i) + 1];
-            if (((((c) = (' ')) or ((c) = (','))) or ((c) = (#9))) or ((c) = (#10))) or ((c) = (#13)) then begin
-                if (sb.length()) > (0) then begin
-                    tokens.add(TJava.Box(sb.toString()));
-                    sb.setLength(0);
-                end;
-            end else if ((((((((((c) = ('M')) or ((c) = ('m'))) or ((c) = ('L'))) or ((c) = ('l'))) or ((c) = ('V'))) or ((c) = ('v'))) or ((c) = ('C'))) or ((c) = ('c'))) or ((c) = ('Z'))) or ((c) = ('z')) then begin
-                if (sb.length()) > (0) then begin
-                    tokens.add(TJava.Box(sb.toString()));
-                    sb.setLength(0);
-                end;
-                tokens.add(TJava.Box(TJava.ToString(c)));
-            end else begin
-                sb.append(c);
-            end;
-        end;
-        if (sb.length()) > (0) then begin
-            tokens.add(TJava.Box(sb.toString()));
-        end;
-        res := TJava.NewArray<string>(tokens.size());
-        tokens.toArrayType(res);
-        Exit(res);
-end;
-    
-
-class function TPathParser.parsePath(d: string; outX: TArray<Integer>; outY: TArray<Integer>; maxPoints: Integer): Integer;
-var
-  tokens: TArray<string>;
-  count: TArray<Integer>;
-  fixedPoint_: TFixedPoint;
-  curX: Integer;
-  curY: Integer;
-  startX: Integer;
-  startY: Integer;
-  idx: Integer;
-  tok: string;
-  cmd: WideChar;
-  x1: Integer;
-  y1: Integer;
-  x2: Integer;
-  y2: Integer;
-  x3: Integer;
-  y3: Integer;
-  y: Integer;
-  x: Integer;
-begin
-        tokens := TPathParser.tokenize(d);
-        count := TArray<Integer>.Create(0);
-        fixedPoint_ := TFixedPoint.getInstance();
-        curX := 0;
-        curY := 0;
-        startX := 0;
-        startY := 0;
-        idx := 0;
-        while (idx) < (System.Length(tokens)) do begin
-            tok := tokens[TJava.PostInc(idx)];
-            cmd := tok[(0) + 1];
-            if ((cmd) = ('M')) or ((cmd) = ('m')) then begin
-                x := fixedPoint_.toFixed(StrToFloat(tokens[TJava.PostInc(idx)]));
-                y := fixedPoint_.toFixed(StrToFloat(tokens[TJava.PostInc(idx)]));
-                if (cmd) = ('m') then begin
-                    x := (x) + (curX);
-                    y := (y) + (curY);
-                end;
-                curX := x;
-                curY := y;
-                startX := x;
-                startY := y;
-                outX[count[0]] := curX;
-                outY[count[0]] := curY;
-                Inc(count[0]);
-            end else if ((cmd) = ('L')) or ((cmd) = ('l')) then begin
-                x := fixedPoint_.toFixed(StrToFloat(tokens[TJava.PostInc(idx)]));
-                y := fixedPoint_.toFixed(StrToFloat(tokens[TJava.PostInc(idx)]));
-                if (cmd) = ('l') then begin
-                    x := (x) + (curX);
-                    y := (y) + (curY);
-                end;
-                curX := x;
-                curY := y;
-                outX[count[0]] := curX;
-                outY[count[0]] := curY;
-                Inc(count[0]);
-            end else if ((cmd) = ('V')) or ((cmd) = ('v')) then begin
-                y := fixedPoint_.toFixed(StrToFloat(tokens[TJava.PostInc(idx)]));
-                if (cmd) = ('v') then begin
-                    y := (y) + (curY);
-                end;
-                curY := y;
-                outX[count[0]] := curX;
-                outY[count[0]] := curY;
-                Inc(count[0]);
-            end else if ((cmd) = ('C')) or ((cmd) = ('c')) then begin
-                x1 := fixedPoint_.toFixed(StrToFloat(tokens[TJava.PostInc(idx)]));
-                y1 := fixedPoint_.toFixed(StrToFloat(tokens[TJava.PostInc(idx)]));
-                x2 := fixedPoint_.toFixed(StrToFloat(tokens[TJava.PostInc(idx)]));
-                y2 := fixedPoint_.toFixed(StrToFloat(tokens[TJava.PostInc(idx)]));
-                x3 := fixedPoint_.toFixed(StrToFloat(tokens[TJava.PostInc(idx)]));
-                y3 := fixedPoint_.toFixed(StrToFloat(tokens[TJava.PostInc(idx)]));
-                if (cmd) = ('c') then begin
-                    x1 := (x1) + (curX);
-                    y1 := (y1) + (curY);
-                    x2 := (x2) + (curX);
-                    y2 := (y2) + (curY);
-                    x3 := (x3) + (curX);
-                    y3 := (y3) + (curY);
-                end;
-                TPGUtil.getInstance().flattenCubicBezier(curX, curY, x1, y1, x2, y2, x3, y3, outX, outY, count, maxPoints);
-                curX := x3;
-                curY := y3;
-            end else if ((cmd) = ('Z')) or ((cmd) = ('z')) then begin
-                curX := startX;
-                curY := startY;
-                outX[count[0]] := curX;
-                outY[count[0]] := curY;
-                Inc(count[0]);
-            end;
-            while ((idx) < (System.Length(tokens))) and (not (TPathParser.isCommand(tokens[idx]))) do begin
-                if ((((cmd) = ('M')) or ((cmd) = ('m'))) or ((cmd) = ('L'))) or ((cmd) = ('l')) then begin
-                    x := fixedPoint_.toFixed(StrToFloat(tokens[TJava.PostInc(idx)]));
-                    y := fixedPoint_.toFixed(StrToFloat(tokens[TJava.PostInc(idx)]));
-                    if ((cmd) = ('m')) or ((cmd) = ('l')) then begin
-                        x := (x) + (curX);
-                        y := (y) + (curY);
-                    end;
-                    curX := x;
-                    curY := y;
-                    outX[count[0]] := curX;
-                    outY[count[0]] := curY;
-                    Inc(count[0]);
-                end else if ((cmd) = ('V')) or ((cmd) = ('v')) then begin
-                    y := fixedPoint_.toFixed(StrToFloat(tokens[TJava.PostInc(idx)]));
-                    if (cmd) = ('v') then begin
-                        y := (y) + (curY);
-                    end;
-                    curY := y;
-                    outX[count[0]] := curX;
-                    outY[count[0]] := curY;
-                    Inc(count[0]);
-                end;
-            end;
-        end;
-        Exit(count[0]);
-end;
-    
-
-class function TPathParser.isCommand(tok: string): Boolean;
-var
-  c: WideChar;
-begin
-        c := tok[(0) + 1];
-        Exit(((Pos(TJava.ToString(c), 'MmLlVvCcZz') - 1)) >= (0));
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass PathParser extends Object*)
+TYPE
+  PathParser* = POINTER TO RECORD (Object)
+  END
+VAR
+  PathParser__sinit: BOOLEAN
+PROCEDURE PathParser__clinit*();
+BEGIN
+    IF PathParser__sinit THEN RETURN END
+    PathParser__sinit := TRUE
+    Object__clinit()
+END PathParser__clinit;
+PROCEDURE PathParser__initFields*(this: PathParser);
+BEGIN
+END PathParser__initFields;
+PROCEDURE PathParser__init_0__p*(this: PathParser);
+BEGIN
+    Object__init_0__h(this)
+    PathParser__initFields(this)
+END PathParser__init_0__p;
+PROCEDURE PathParser__new_0__p*(): Object;
+  VAR this: PathParser
+BEGIN
+    PathParser__clinit()
+    NEW(this)
+    PathParser__init_0__p(this)
+    RETURN this
+END PathParser__new_0__p;
+PROCEDURE PathParser__s_tokenize_1__pT*(l_d: Object): JObjArray;
+  VAR
+    l_tokens: Object
+    l_sb: Object
+    l_c: INT32
+    l_i: INT32
+    l_res: JObjArray
+BEGIN
+    PathParser__clinit()
+        l_tokens := BasicArrayListD__new_0__h()
+        l_sb := StringBuffer__new_0__h()
+        l_i := 0
+        WHILE (l_i < jm_length_0__h__cString(l_d)) DO
+            l_c := jm_charAt_1__hI__cString(l_d, l_i)
+            IF (((((l_c = 32) OR (l_c = 44)) OR (l_c = 9)) OR (l_c = 10)) OR (l_c = 13)) THEN
+                IF (jm_length_0__h__cStringBuffer(l_sb) > 0) THEN
+                    jm_add_1__hT__cBasicArrayList(l_tokens, jm_toString_0__h__cStringBuffer(l_sb))
+                    jm_setLength_1__hI__cStringBuffer(l_sb, 0)
+                END
+            ELSIF ((((((((((l_c = 77) OR (l_c = 109)) OR (l_c = 76)) OR (l_c = 108)) OR (l_c = 86)) OR (l_c = 118)) OR (l_c = 67)) OR (l_c = 99)) OR (l_c = 90)) OR (l_c = 122)) THEN
+                IF (jm_length_0__h__cStringBuffer(l_sb) > 0) THEN
+                    jm_add_1__hT__cBasicArrayList(l_tokens, jm_toString_0__h__cStringBuffer(l_sb))
+                    jm_setLength_1__hI__cStringBuffer(l_sb, 0)
+                END
+                jm_add_1__hT__cBasicArrayList(l_tokens, String__s_valueOf_1__hC(l_c))
+            ELSE
+                jm_append_1__hC__cStringBuffer(l_sb, l_c)
+            END
+            l_i := l_i + 1
+        END
+        IF (jm_length_0__h__cStringBuffer(l_sb) > 0) THEN
+            jm_add_1__hT__cBasicArrayList(l_tokens, jm_toString_0__h__cStringBuffer(l_sb))
+        END
+        l_res := jr_newObjArray(jm_size_0__h__cBasicArrayList(l_tokens))
+        jm_toArrayType_1__hAT__cBasicArrayList(l_tokens, l_res)
+        RETURN l_res
+    RETURN NIL
+END PathParser__s_tokenize_1__pT;
+PROCEDURE PathParser__s_parsePath_4__pTAIAII*(l_d: Object; l_outX: JIntArray; l_outY: JIntArray; l_maxPoints: INT32): INT32;
+  VAR
+    l_tokens: JObjArray
+    l_count: JIntArray
+    l_fixedPoint: Object
+    l_curX: INT32
+    l_curY: INT32
+    l_startX: INT32
+    l_startY: INT32
+    l_idx: INT32
+    l_tok: Object
+    l_cmd: INT32
+    l_x1: INT32
+    l_y1: INT32
+    l_x2: INT32
+    l_y2: INT32
+    l_x3: INT32
+    l_y3: INT32
+    l_y: INT32
+    l_x: INT32
+BEGIN
+    PathParser__clinit()
+        l_tokens := PathParser__u_tokenize_1__hT(NIL, l_d)
+        l_count := jr_putInt(jr_newIntArray(1), 0, 0)
+        l_fixedPoint := FixedPoint__s_getInstance_0__h()
+        l_curX := 0
+        l_curY := 0
+        l_startX := 0
+        l_startY := 0
+        l_idx := 0
+        WHILE (l_idx < jr_alen(l_tokens)) DO
+            l_tok := l_tokens.a[jr_postincI(l_idx)]
+            l_cmd := jm_charAt_1__hI__cString(l_tok, 0)
+            IF ((l_cmd = 77) OR (l_cmd = 109)) THEN
+                l_x := jm_toFixed_1__hD__cFixedPoint(l_fixedPoint, Double__s_parseDouble_1__hT(l_tokens.a[jr_postincI(l_idx)]))
+                l_y := jm_toFixed_1__hD__cFixedPoint(l_fixedPoint, Double__s_parseDouble_1__hT(l_tokens.a[jr_postincI(l_idx)]))
+                IF (l_cmd = 109) THEN
+                    l_x := (l_x + l_curX)
+                    l_y := (l_y + l_curY)
+                END
+                l_curX := l_x
+                l_curY := l_y
+                l_startX := l_x
+                l_startY := l_y
+                l_outX.a[l_count.a[0]] := l_curX
+                l_outY.a[l_count.a[0]] := l_curY
+                l_count.a[0] := l_count.a[0] + 1
+            ELSIF ((l_cmd = 76) OR (l_cmd = 108)) THEN
+                l_x := jm_toFixed_1__hD__cFixedPoint(l_fixedPoint, Double__s_parseDouble_1__hT(l_tokens.a[jr_postincI(l_idx)]))
+                l_y := jm_toFixed_1__hD__cFixedPoint(l_fixedPoint, Double__s_parseDouble_1__hT(l_tokens.a[jr_postincI(l_idx)]))
+                IF (l_cmd = 108) THEN
+                    l_x := (l_x + l_curX)
+                    l_y := (l_y + l_curY)
+                END
+                l_curX := l_x
+                l_curY := l_y
+                l_outX.a[l_count.a[0]] := l_curX
+                l_outY.a[l_count.a[0]] := l_curY
+                l_count.a[0] := l_count.a[0] + 1
+            ELSIF ((l_cmd = 86) OR (l_cmd = 118)) THEN
+                l_y := jm_toFixed_1__hD__cFixedPoint(l_fixedPoint, Double__s_parseDouble_1__hT(l_tokens.a[jr_postincI(l_idx)]))
+                IF (l_cmd = 118) THEN
+                    l_y := (l_y + l_curY)
+                END
+                l_curY := l_y
+                l_outX.a[l_count.a[0]] := l_curX
+                l_outY.a[l_count.a[0]] := l_curY
+                l_count.a[0] := l_count.a[0] + 1
+            ELSIF ((l_cmd = 67) OR (l_cmd = 99)) THEN
+                l_x1 := jm_toFixed_1__hD__cFixedPoint(l_fixedPoint, Double__s_parseDouble_1__hT(l_tokens.a[jr_postincI(l_idx)]))
+                l_y1 := jm_toFixed_1__hD__cFixedPoint(l_fixedPoint, Double__s_parseDouble_1__hT(l_tokens.a[jr_postincI(l_idx)]))
+                l_x2 := jm_toFixed_1__hD__cFixedPoint(l_fixedPoint, Double__s_parseDouble_1__hT(l_tokens.a[jr_postincI(l_idx)]))
+                l_y2 := jm_toFixed_1__hD__cFixedPoint(l_fixedPoint, Double__s_parseDouble_1__hT(l_tokens.a[jr_postincI(l_idx)]))
+                l_x3 := jm_toFixed_1__hD__cFixedPoint(l_fixedPoint, Double__s_parseDouble_1__hT(l_tokens.a[jr_postincI(l_idx)]))
+                l_y3 := jm_toFixed_1__hD__cFixedPoint(l_fixedPoint, Double__s_parseDouble_1__hT(l_tokens.a[jr_postincI(l_idx)]))
+                IF (l_cmd = 99) THEN
+                    l_x1 := (l_x1 + l_curX)
+                    l_y1 := (l_y1 + l_curY)
+                    l_x2 := (l_x2 + l_curX)
+                    l_y2 := (l_y2 + l_curY)
+                    l_x3 := (l_x3 + l_curX)
+                    l_y3 := (l_y3 + l_curY)
+                END
+                jm_flattenCubicBezier_12__hIIIIIIIIAIAIAII__cPGUtil(PGUtil__s_getInstance_0__h(), l_curX, l_curY, l_x1, l_y1, l_x2, l_y2, l_x3, l_y3, l_outX, l_outY, l_count, l_maxPoints)
+                l_curX := l_x3
+                l_curY := l_y3
+            ELSIF ((l_cmd = 90) OR (l_cmd = 122)) THEN
+                l_curX := l_startX
+                l_curY := l_startY
+                l_outX.a[l_count.a[0]] := l_curX
+                l_outY.a[l_count.a[0]] := l_curY
+                l_count.a[0] := l_count.a[0] + 1
+            END
+            WHILE ((l_idx < jr_alen(l_tokens)) & (~PathParser__u_isCommand_1__hT(NIL, l_tokens.a[l_idx]))) DO
+                IF ((((l_cmd = 77) OR (l_cmd = 109)) OR (l_cmd = 76)) OR (l_cmd = 108)) THEN
+                    l_x := jm_toFixed_1__hD__cFixedPoint(l_fixedPoint, Double__s_parseDouble_1__hT(l_tokens.a[jr_postincI(l_idx)]))
+                    l_y := jm_toFixed_1__hD__cFixedPoint(l_fixedPoint, Double__s_parseDouble_1__hT(l_tokens.a[jr_postincI(l_idx)]))
+                    IF ((l_cmd = 109) OR (l_cmd = 108)) THEN
+                        l_x := (l_x + l_curX)
+                        l_y := (l_y + l_curY)
+                    END
+                    l_curX := l_x
+                    l_curY := l_y
+                    l_outX.a[l_count.a[0]] := l_curX
+                    l_outY.a[l_count.a[0]] := l_curY
+                    l_count.a[0] := l_count.a[0] + 1
+                ELSIF ((l_cmd = 86) OR (l_cmd = 118)) THEN
+                    l_y := jm_toFixed_1__hD__cFixedPoint(l_fixedPoint, Double__s_parseDouble_1__hT(l_tokens.a[jr_postincI(l_idx)]))
+                    IF (l_cmd = 118) THEN
+                        l_y := (l_y + l_curY)
+                    END
+                    l_curY := l_y
+                    l_outX.a[l_count.a[0]] := l_curX
+                    l_outY.a[l_count.a[0]] := l_curY
+                    l_count.a[0] := l_count.a[0] + 1
+                END
+            END
+        END
+        RETURN l_count.a[0]
+    RETURN 0
+END PathParser__s_parsePath_4__pTAIAII;
+PROCEDURE PathParser__s_isCommand_1__pT*(l_tok: Object): BOOLEAN;
+  VAR
+    l_c: INT32
+BEGIN
+    PathParser__clinit()
+        l_c := jm_charAt_1__hI__cString(l_tok, 0)
+        RETURN (jm_indexOf_1__hC__cString(jr_str("MmLlVvCcZz"), l_c) >= 0)
+    RETURN FALSE
+END PathParser__s_isCommand_1__pT;
 

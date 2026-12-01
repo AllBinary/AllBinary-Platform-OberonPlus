@@ -1,208 +1,172 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.logic.math*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.logic.math
-unit SmallIntegerSingletonFactory;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto;
-
-type
-  {AB:TYPES}
-  TSmallIntegerSingletonFactory = class(TObject)
-  public
-    NEGATIVE_MAX: Integer;
-    POSITIVE_MAX: Integer;
-    INTEGER_ARRAY: TArray<Integer>;
-    STRING_ARRAY: TArray<string>;
-    MIN: Integer;
-    lastMin: Integer;
-    lastNegativeMin: Integer;
-    class var instance: TSmallIntegerSingletonFactory;
-    procedure InitFields;
-        class function getInstance: TSmallIntegerSingletonFactory; static;
-        function getMin: Integer; virtual;
-        function getMinAllowed: Integer;
-        procedure initWithRange(value: Integer; negativeValue: Integer); virtual;
-        procedure init; virtual;
-        constructor Create;
-        function getAt(index: Integer): Integer; virtual;
-        function getAtNoThrow(index: Integer): Integer; virtual;
-        function createInstance(index: Integer): Integer; virtual;
-        function getString(index: Integer): string; virtual;
-  end;
-
-implementation
-uses
-  AndroidUtil, J2MEUtil, LogUtil, StringMaker;
-
-
-{AB:CODE}
-
-procedure TSmallIntegerSingletonFactory.InitFields;
-begin
-  Self.NEGATIVE_MAX := 500;
-  Self.POSITIVE_MAX := $2D1;
-  Self.INTEGER_ARRAY := TJava.NewArray<Integer>((Self.NEGATIVE_MAX) + (Self.POSITIVE_MAX));
-  Self.STRING_ARRAY := TJava.NewArray<string>((Self.NEGATIVE_MAX) + (Self.POSITIVE_MAX));
-  Self.MIN := 0;
-  Self.lastMin := 0;
-  Self.lastNegativeMin := 0;
-end;
-    
-
-class function TSmallIntegerSingletonFactory.getInstance: TSmallIntegerSingletonFactory;
-begin
-        Exit(TSmallIntegerSingletonFactory.instance);
-end;
-    
-
-function TSmallIntegerSingletonFactory.getMin: Integer;
-var
-  minAllowed: Integer;
-  logUtil_: TLogUtil;
-begin
-        minAllowed := Self.getMinAllowed();
-        if (Self.MIN) <= (minAllowed) then begin
-            if TJ2MEUtil.isJ2ME() then begin
-            end else if TAndroidUtil.isAndroid() then begin
-                logUtil_ := TLogUtil.getInstance();
-                logUtil_.putF(TStringMaker.Create().append('Android InputFactory was initialized before GameMidlet: ').appendint(Self.MIN).toString(), TJava.Box(Self), 'getMin');
-                Self.initWithRange($291, 6);
-            end else begin
-                logUtil_ := TLogUtil.getInstance();
-                logUtil_.putF(TStringMaker.Create().append('InputFactory was initialized before GameMidlet or KeyFactoryInitializer - Currently this is occurs on JS build by TouchMotionGestureFactory constructor: ').appendint(Self.MIN).toString(), TJava.Box(Self), 'getMin');
-                Self.initWithRange($2D0, 6);
-            end;
-        end;
-        if (Self.MIN) <= (minAllowed) then begin
-            logUtil_ := TLogUtil.getInstance();
-            logUtil_.put('This means you loaded the InputFactory before determining the platform input size requirements.', TJava.Box(Self), 'getMin', TJava.Box(SysUtils.Exception.Create('')));
-        end;
-        Exit(Self.MIN);
-end;
-    
-
-function TSmallIntegerSingletonFactory.getMinAllowed: Integer;
-begin
-        if TJ2MEUtil.isJ2ME() then begin
-            Exit(0);
-        end else begin
-            if TAndroidUtil.isAndroid() then begin
-                Exit($101);
-            end else begin
-                Exit(23);
-            end;
-        end;
-end;
-    
-
-procedure TSmallIntegerSingletonFactory.initWithRange(value: Integer; negativeValue: Integer);
-var
-  index: Integer;
-begin
-        for index := (value) - (1) downto Self.lastMin do begin
-            Self.INTEGER_ARRAY[(index) + (Self.NEGATIVE_MAX)] := index;
-        end;
-        for index := (negativeValue) - (1) downto Self.lastNegativeMin do begin
-            Self.INTEGER_ARRAY[index] := -index;
-        end;
-        if (Self.lastMin) < (value) then begin
-            Self.lastMin := value;
-            Self.MIN := value;
-        end;
-        if (Self.lastNegativeMin) < (negativeValue) then begin
-            Self.lastNegativeMin := negativeValue;
-        end;
-end;
-    
-
-procedure TSmallIntegerSingletonFactory.init;
-var
-  index: Integer;
-begin
-        if ((Self.lastMin) < (Self.POSITIVE_MAX)) or ((Self.lastNegativeMin) < (Self.NEGATIVE_MAX)) then begin
-            for index := (Self.POSITIVE_MAX) - (1) downto Self.lastMin do begin
-                Self.INTEGER_ARRAY[(index) + (Self.NEGATIVE_MAX)] := index;
-            end;
-            for index := (Self.NEGATIVE_MAX) - (1) downto Self.lastNegativeMin do begin
-                Self.INTEGER_ARRAY[index] := -index;
-            end;
-            Self.lastMin := Self.POSITIVE_MAX;
-            Self.MIN := Self.lastMin;
-            Self.lastNegativeMin := Self.NEGATIVE_MAX;
-        end;
-end;
-    
-
-constructor TSmallIntegerSingletonFactory.Create;
-begin
-    inherited Create;
-    InitFields;
-        Self.initWithRange(23, 0);
-end;
-    
-
-function TSmallIntegerSingletonFactory.getAt(index: Integer): Integer;
-begin
-        Exit(Self.INTEGER_ARRAY[(index) + (Self.NEGATIVE_MAX)]);
-end;
-    
-
-function TSmallIntegerSingletonFactory.getAtNoThrow(index: Integer): Integer;
-begin
-        if ((index) + (Self.NEGATIVE_MAX)) > ((System.Length(Self.INTEGER_ARRAY)) - (1)) then begin
-            Exit(Self.INTEGER_ARRAY[(-1) + (Self.NEGATIVE_MAX)]);
-        end;
-        Exit(Self.INTEGER_ARRAY[(index) + (Self.NEGATIVE_MAX)]);
-end;
-    
-
-function TSmallIntegerSingletonFactory.createInstance(index: Integer): Integer;
-var
-  integer_: Integer;
-begin
-        integer_ := Self.getAt(index);
-        if (integer_) = (0) then begin
-            integer_ := index;
-        end;
-        Exit(integer_);
-end;
-    
-
-function TSmallIntegerSingletonFactory.getString(index: Integer): string;
-var
-  i: Integer;
-begin
-        i := (index) + (Self.NEGATIVE_MAX);
-        if (Self.STRING_ARRAY[i]) = ('') then begin
-            Self.STRING_ARRAY[i] := Self.INTEGER_ARRAY[i].toString();
-        end;
-        Exit(Self.STRING_ARRAY[i]);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TSmallIntegerSingletonFactory.instance := TSmallIntegerSingletonFactory.Create();
-  {AB:END}
-
-end.
+(*jclass SmallIntegerSingletonFactory extends Object*)
+TYPE
+  SmallIntegerSingletonFactory* = POINTER TO RECORD (Object)
+    f_NEGATIVE_MAX*: INT32
+    f_POSITIVE_MAX*: INT32
+    f_INTEGER_ARRAY*: JObjArray
+    f_STRING_ARRAY*: JObjArray
+    f_MIN*: INT32
+    f_lastMin*: INT32
+    f_lastNegativeMin*: INT32
+  END
+VAR
+  SmallIntegerSingletonFactory__sinit: BOOLEAN
+  SmallIntegerSingletonFactory__sv_instance*: Object
+PROCEDURE SmallIntegerSingletonFactory__sget_instance*(): Object; BEGIN SmallIntegerSingletonFactory__clinit(); RETURN SmallIntegerSingletonFactory__sv_instance END SmallIntegerSingletonFactory__sget_instance;
+PROCEDURE SmallIntegerSingletonFactory__sset_instance*(v: Object): Object; BEGIN SmallIntegerSingletonFactory__clinit(); SmallIntegerSingletonFactory__sv_instance := v; RETURN v END SmallIntegerSingletonFactory__sset_instance;
+PROCEDURE SmallIntegerSingletonFactory__clinit*();
+BEGIN
+    IF SmallIntegerSingletonFactory__sinit THEN RETURN END
+    SmallIntegerSingletonFactory__sinit := TRUE
+    Object__clinit()
+    SmallIntegerSingletonFactory__sv_instance := SmallIntegerSingletonFactory__new_0__h()
+END SmallIntegerSingletonFactory__clinit;
+PROCEDURE SmallIntegerSingletonFactory__initFields*(this: SmallIntegerSingletonFactory);
+BEGIN
+    this.f_NEGATIVE_MAX := 500
+    this.f_POSITIVE_MAX := 721
+    this.f_INTEGER_ARRAY := jr_newObjArray((this.f_NEGATIVE_MAX + this.f_POSITIVE_MAX))
+    this.f_STRING_ARRAY := jr_newObjArray((this.f_NEGATIVE_MAX + this.f_POSITIVE_MAX))
+    this.f_MIN := 0
+    this.f_lastMin := 0
+    this.f_lastNegativeMin := 0
+END SmallIntegerSingletonFactory__initFields;
+PROCEDURE SmallIntegerSingletonFactory__s_getInstance_0__p*(): Object;
+BEGIN
+    SmallIntegerSingletonFactory__clinit()
+        RETURN SmallIntegerSingletonFactory__sget_instance()
+    RETURN NIL
+END SmallIntegerSingletonFactory__s_getInstance_0__p;
+PROCEDURE (this: SmallIntegerSingletonFactory) m_getMin_0__p_rI*(): INT32;
+  VAR
+    l_minAllowed: INT32
+    l_logUtil: Object
+BEGIN
+        l_minAllowed := SmallIntegerSingletonFactory__u_getMinAllowed_0__h(this)
+        IF (this.f_MIN <= l_minAllowed) THEN
+            IF J2MEUtil__s_isJ2ME_0__h() THEN
+            ELSIF AndroidUtil__s_isAndroid_0__h() THEN
+                l_logUtil := LogUtil__s_getInstance_0__h()
+                jm_putF_3__hTOT__cLogUtil(l_logUtil, jm_toString_0__h__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jr_str("Android InputFactory was initialized before GameMidlet: ")), this.f_MIN)), this, jr_str("getMin"))
+                SmallIntegerSingletonFactory__u_initWithRange_2__hII(this, 657, 6)
+            ELSE
+                l_logUtil := LogUtil__s_getInstance_0__h()
+                jm_putF_3__hTOT__cLogUtil(l_logUtil, jm_toString_0__h__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jr_str("InputFactory was initialized before GameMidlet or KeyFactoryInitializer - Currently this is occurs on JS build by TouchMotionGestureFactory constructor: ")), this.f_MIN)), this, jr_str("getMin"))
+                SmallIntegerSingletonFactory__u_initWithRange_2__hII(this, 720, 6)
+            END
+        END
+        IF (this.f_MIN <= l_minAllowed) THEN
+            l_logUtil := LogUtil__s_getInstance_0__h()
+            jm_put_4__hTOTO__cLogUtil(l_logUtil, jr_str("This means you loaded the InputFactory before determining the platform input size requirements."), this, jr_str("getMin"), Exception__new_0__h())
+        END
+        RETURN this.f_MIN
+    RETURN 0
+END m_getMin_0__p_rI;
+PROCEDURE (this: SmallIntegerSingletonFactory) m_getMinAllowed_0__p_rI*(): INT32;
+BEGIN
+        IF J2MEUtil__s_isJ2ME_0__h() THEN
+            RETURN 0
+        ELSE
+            IF AndroidUtil__s_isAndroid_0__h() THEN
+                RETURN 257
+            ELSE
+                RETURN 23
+            END
+        END
+    RETURN 0
+END m_getMinAllowed_0__p_rI;
+PROCEDURE (this: SmallIntegerSingletonFactory) m_initWithRange_2__pII_rV*(l_value: INT32; l_negativeValue: INT32);
+  VAR
+    l_index: INT32
+BEGIN
+        l_index := (l_value - 1)
+        WHILE (l_index >= this.f_lastMin) DO
+            this.f_INTEGER_ARRAY.a[(l_index + this.f_NEGATIVE_MAX)] := Integer__new_1__hI(l_index)
+            l_index := l_index - 1
+        END
+        l_index := (l_negativeValue - 1)
+        WHILE (l_index >= this.f_lastNegativeMin) DO
+            this.f_INTEGER_ARRAY.a[l_index] := Integer__new_1__hI((-l_index))
+            l_index := l_index - 1
+        END
+        IF (this.f_lastMin < l_value) THEN
+            this.f_lastMin := l_value
+            this.f_MIN := l_value
+        END
+        IF (this.f_lastNegativeMin < l_negativeValue) THEN
+            this.f_lastNegativeMin := l_negativeValue
+        END
+END m_initWithRange_2__pII_rV;
+PROCEDURE (this: SmallIntegerSingletonFactory) m_init_0__p_rV*();
+  VAR
+    l_index: INT32
+BEGIN
+        IF ((this.f_lastMin < this.f_POSITIVE_MAX) OR (this.f_lastNegativeMin < this.f_NEGATIVE_MAX)) THEN
+            l_index := (this.f_POSITIVE_MAX - 1)
+            WHILE (l_index >= this.f_lastMin) DO
+                this.f_INTEGER_ARRAY.a[(l_index + this.f_NEGATIVE_MAX)] := Integer__new_1__hI(l_index)
+                l_index := l_index - 1
+            END
+            l_index := (this.f_NEGATIVE_MAX - 1)
+            WHILE (l_index >= this.f_lastNegativeMin) DO
+                this.f_INTEGER_ARRAY.a[l_index] := Integer__new_1__hI((-l_index))
+                l_index := l_index - 1
+            END
+            this.f_lastMin := this.f_POSITIVE_MAX
+            this.f_MIN := this.f_lastMin
+            this.f_lastNegativeMin := this.f_NEGATIVE_MAX
+        END
+END m_init_0__p_rV;
+PROCEDURE SmallIntegerSingletonFactory__init_0__p*(this: SmallIntegerSingletonFactory);
+BEGIN
+    Object__init_0__h(this)
+    SmallIntegerSingletonFactory__initFields(this)
+        SmallIntegerSingletonFactory__u_initWithRange_2__hII(this, 23, 0)
+END SmallIntegerSingletonFactory__init_0__p;
+PROCEDURE SmallIntegerSingletonFactory__new_0__p*(): Object;
+  VAR this: SmallIntegerSingletonFactory
+BEGIN
+    SmallIntegerSingletonFactory__clinit()
+    NEW(this)
+    SmallIntegerSingletonFactory__init_0__p(this)
+    RETURN this
+END SmallIntegerSingletonFactory__new_0__p;
+PROCEDURE (this: SmallIntegerSingletonFactory) m_getAt_1__pI_rO*(l_index: INT32): Object;
+BEGIN
+        RETURN this.f_INTEGER_ARRAY.a[(l_index + this.f_NEGATIVE_MAX)]
+    RETURN NIL
+END m_getAt_1__pI_rO;
+PROCEDURE (this: SmallIntegerSingletonFactory) m_getAtNoThrow_1__pI_rO*(l_index: INT32): Object;
+BEGIN
+        IF ((l_index + this.f_NEGATIVE_MAX) > (jr_alen(this.f_INTEGER_ARRAY) - 1)) THEN
+            RETURN this.f_INTEGER_ARRAY.a[((-1) + this.f_NEGATIVE_MAX)]
+        END
+        RETURN this.f_INTEGER_ARRAY.a[(l_index + this.f_NEGATIVE_MAX)]
+    RETURN NIL
+END m_getAtNoThrow_1__pI_rO;
+PROCEDURE (this: SmallIntegerSingletonFactory) m_createInstance_1__pI_rO*(l_index: INT32): Object;
+  VAR
+    l_integer: Object
+BEGIN
+        l_integer := SmallIntegerSingletonFactory__u_getAt_1__hI(this, l_index)
+        IF (l_integer = NIL) THEN
+            l_integer := Integer__new_1__hI(l_index)
+        END
+        RETURN l_integer
+    RETURN NIL
+END m_createInstance_1__pI_rO;
+PROCEDURE (this: SmallIntegerSingletonFactory) m_getString_1__pI_rT*(l_index: INT32): Object;
+  VAR
+    l_i: INT32
+BEGIN
+        l_i := (l_index + this.f_NEGATIVE_MAX)
+        IF (this.f_STRING_ARRAY.a[l_i] = NIL) THEN
+            this.f_STRING_ARRAY.a[l_i] := jm_toString_0__h(this.f_INTEGER_ARRAY.a[l_i])
+        END
+        RETURN this.f_STRING_ARRAY.a[l_i]
+    RETURN NIL
+END m_getString_1__pI_rT;
 

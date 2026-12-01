@@ -1,245 +1,232 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.media.audio*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.media.audio
-unit PlayerComposite;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Control, Controllable, Player, PlayerListener, LogUtil, CommonStrings, GameTickTimeDelayHelper, TimeDelayHelper;
-
-type
-  {AB:TYPES}
-  // BasicPlayer
-  TPlayerComposite = class(TInterfacedObject, IControllable, IPlayer)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    player: IPlayer;
-    timeElapsedHelper: TTimeDelayHelper;
-    gameTickTimeDelayHelper: TGameTickTimeDelayHelper;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(player_: IPlayer; repeatTime: Integer);
-        procedure addPlayerListener(playerListener_: IPlayerListener); virtual;
-        procedure removePlayerListener(playerListener_: IPlayerListener); virtual;
-        procedure close; virtual;
-        procedure deallocate; virtual;
-        function getContentType: string; virtual;
-        function getDuration: Int64; virtual;
-        function getMediaTime: Int64; virtual;
-        procedure prefetch; virtual;
-        procedure realize; virtual;
-        function getState: Integer; virtual;
-        procedure setLoopCount(count: Integer); virtual;
-        function setMediaTime(now: Int64): Int64; virtual;
-        procedure start; virtual;
-        procedure stop; virtual;
-        function getControl(controlType: string): TControl; virtual;
-        function getControls: TArray<TControl>; virtual;
-        procedure setVolume(leftVolume: Integer; rightVolume: Integer); virtual;
-        function getPlayerP: IPlayer; virtual;
-  end;
-
-implementation
-uses
-  Controllable2, GameTickTimeDelayHelperFactory;
-
-
-{AB:CODE}
-
-procedure TPlayerComposite.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  
-  Self.timeElapsedHelper := TTimeDelayHelper.Create(0);
-  Self.gameTickTimeDelayHelper := TGameTickTimeDelayHelperFactory.getInstance();
-end;
-
-function TPlayerComposite.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TPlayerComposite.Create(player_: IPlayer; repeatTime: Integer);
-begin
-    inherited Create;
-    InitFields;
-        Self.player := player_;
-        Self.timeElapsedHelper.delay := repeatTime;
-end;
-    
-
-procedure TPlayerComposite.addPlayerListener(playerListener_: IPlayerListener);
-begin
-    TJava.MonitorEnter(Self);
-    try
-        Self.player.addPlayerListener(playerListener_);
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-procedure TPlayerComposite.removePlayerListener(playerListener_: IPlayerListener);
-begin
-        Self.player.removePlayerListener(playerListener_);
-end;
-    
-
-procedure TPlayerComposite.close;
-begin
-        Self.player.close();
-end;
-    
-
-procedure TPlayerComposite.deallocate;
-begin
-        Self.player.deallocate();
-end;
-    
-
-function TPlayerComposite.getContentType: string;
-begin
-        Exit(Self.player.getContentType());
-end;
-    
-
-function TPlayerComposite.getDuration: Int64;
-begin
-        Exit(Self.player.getDuration());
-end;
-    
-
-function TPlayerComposite.getMediaTime: Int64;
-begin
-        Exit(Self.player.getMediaTime());
-end;
-    
-
-procedure TPlayerComposite.prefetch;
-begin
-        try
-            Self.player.prefetch();
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'prefetch', TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-procedure TPlayerComposite.realize;
-begin
-        try
-            Self.player.realize();
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'realize', TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-function TPlayerComposite.getState: Integer;
-begin
-        Exit(Self.player.getState());
-end;
-    
-
-procedure TPlayerComposite.setLoopCount(count: Integer);
-begin
-        Self.player.setLoopCount(count);
-end;
-    
-
-function TPlayerComposite.setMediaTime(now: Int64): Int64;
-begin
-        try
-            Exit(Self.player.setMediaTime(now));
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'setMediaTime', TJava.Box(e));
-            Exit(Int64(-1));
-            end;
-        end;
-end;
-    
-
-procedure TPlayerComposite.start;
-begin
-        try
-            if Self.timeElapsedHelper.isTime(Self.gameTickTimeDelayHelper.startTime) then begin
-                Self.player.start();
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.START_METHOD_NAME, TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-procedure TPlayerComposite.stop;
-begin
-        try
-            Self.player.stop();
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'stop', TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-function TPlayerComposite.getControl(controlType: string): TControl;
-begin
-        Exit(Self.player.getControl(controlType));
-end;
-    
-
-function TPlayerComposite.getControls: TArray<TControl>;
-begin
-        raise SysUtils.Exception.Create('');
-end;
-    
-
-procedure TPlayerComposite.setVolume(leftVolume: Integer; rightVolume: Integer);
-var
-  controllable2_: IControllable2;
-begin
-        controllable2_ := ((TJava.ToObject(Self.player) as IControllable2));
-        controllable2_.setVolume(leftVolume, rightVolume);
-end;
-    
-
-function TPlayerComposite.getPlayerP: IPlayer;
-begin
-        Exit(Self.player);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass PlayerComposite extends Object implements Controllable Player*)
+TYPE
+  PlayerComposite* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+    f_player*: Object
+    f_timeElapsedHelper*: Object
+    f_gameTickTimeDelayHelper*: Object
+  END
+VAR
+  PlayerComposite__sinit: BOOLEAN
+PROCEDURE PlayerComposite__clinit*();
+BEGIN
+    IF PlayerComposite__sinit THEN RETURN END
+    PlayerComposite__sinit := TRUE
+    Object__clinit()
+END PlayerComposite__clinit;
+PROCEDURE PlayerComposite__initFields*(this: PlayerComposite);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+    this.f_timeElapsedHelper := TimeDelayHelper__new_1__hI(0)
+    this.f_gameTickTimeDelayHelper := GameTickTimeDelayHelperFactory__s_getInstance_0__h()
+END PlayerComposite__initFields;
+PROCEDURE PlayerComposite__init_2__pOI*(this: PlayerComposite; l_player: Object; l_repeatTime: INT32);
+BEGIN
+    Object__init_0__h(this)
+    PlayerComposite__initFields(this)
+        this.f_player := l_player
+        jgetf_delay__cTimeDelayHelper(this.f_timeElapsedHelper) := l_repeatTime
+END PlayerComposite__init_2__pOI;
+PROCEDURE PlayerComposite__new_2__pOI*(l_player: Object; l_repeatTime: INT32): Object;
+  VAR this: PlayerComposite
+BEGIN
+    PlayerComposite__clinit()
+    NEW(this)
+    PlayerComposite__init_2__pOI(this, l_player, l_repeatTime)
+    RETURN this
+END PlayerComposite__new_2__pOI;
+PROCEDURE (this: PlayerComposite) m_addPlayerListener_1__pO_rV*(l_playerListener: Object);
+BEGIN
+        jm_addPlayerListener_1__hO__cPlayer(this.f_player, l_playerListener)
+END m_addPlayerListener_1__pO_rV;
+PROCEDURE (this: PlayerComposite) m_removePlayerListener_1__pO_rV*(l_playerListener: Object);
+BEGIN
+        jm_removePlayerListener_1__hO__cPlayer(this.f_player, l_playerListener)
+END m_removePlayerListener_1__pO_rV;
+PROCEDURE (this: PlayerComposite) m_close_0__p_rV*();
+BEGIN
+        jm_close_0__h__cPlayer(this.f_player)
+END m_close_0__p_rV;
+PROCEDURE (this: PlayerComposite) m_deallocate_0__p_rV*();
+BEGIN
+        jm_deallocate_0__h__cPlayer(this.f_player)
+END m_deallocate_0__p_rV;
+PROCEDURE (this: PlayerComposite) m_getContentType_0__p_rT*(): Object;
+BEGIN
+        RETURN jm_getContentType_0__h__cPlayer(this.f_player)
+    RETURN NIL
+END m_getContentType_0__p_rT;
+PROCEDURE (this: PlayerComposite) m_getDuration_0__p_rJ*(): INT64;
+BEGIN
+        RETURN jm_getDuration_0__h__cPlayer(this.f_player)
+    RETURN 0
+END m_getDuration_0__p_rJ;
+PROCEDURE (this: PlayerComposite) m_getMediaTime_0__p_rJ*(): INT64;
+BEGIN
+        RETURN jm_getMediaTime_0__h__cPlayer(this.f_player)
+    RETURN 0
+END m_getMediaTime_0__p_rJ;
+PROCEDURE (this: PlayerComposite) m_prefetch_0__p_rV*();
+  VAR
+    l_e: Object
+    jres_N80550: JAny
+    jexc_N80550: Object
+    jtbrk_N80550: BOOLEAN
+    jtcont_N80550: BOOLEAN
+  PROCEDURE jtry_N80550();
+  BEGIN
+            jm_prefetch_0__h__cPlayer(this.f_player)
+  END jtry_N80550;
+BEGIN
+        jtbrk_N80550 := FALSE; jtcont_N80550 := FALSE
+        PCALL(jres_N80550, jtry_N80550)
+        IF jres_N80550 # NIL THEN
+            jexc_N80550 := jr_excObj(jres_N80550)
+            IF jisa_Exception(jexc_N80550) THEN
+                l_e := jexc_N80550
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("prefetch"), l_e)
+            ELSE
+                RAISE(jres_N80550)
+            END
+        END
+END m_prefetch_0__p_rV;
+PROCEDURE (this: PlayerComposite) m_realize_0__p_rV*();
+  VAR
+    l_e: Object
+    jres_N80715: JAny
+    jexc_N80715: Object
+    jtbrk_N80715: BOOLEAN
+    jtcont_N80715: BOOLEAN
+  PROCEDURE jtry_N80715();
+  BEGIN
+            jm_realize_0__h__cPlayer(this.f_player)
+  END jtry_N80715;
+BEGIN
+        jtbrk_N80715 := FALSE; jtcont_N80715 := FALSE
+        PCALL(jres_N80715, jtry_N80715)
+        IF jres_N80715 # NIL THEN
+            jexc_N80715 := jr_excObj(jres_N80715)
+            IF jisa_Exception(jexc_N80715) THEN
+                l_e := jexc_N80715
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("realize"), l_e)
+            ELSE
+                RAISE(jres_N80715)
+            END
+        END
+END m_realize_0__p_rV;
+PROCEDURE (this: PlayerComposite) m_getState_0__p_rI*(): INT32;
+BEGIN
+        RETURN jm_getState_0__h__cPlayer(this.f_player)
+    RETURN 0
+END m_getState_0__p_rI;
+PROCEDURE (this: PlayerComposite) m_setLoopCount_1__pI_rV*(l_count: INT32);
+BEGIN
+        jm_setLoopCount_1__hI__cPlayer(this.f_player, l_count)
+END m_setLoopCount_1__pI_rV;
+PROCEDURE (this: PlayerComposite) m_setMediaTime_1__pJ_rJ*(l_now: INT64): INT64;
+  VAR
+    l_e: Object
+    jres_N81022: JAny
+    jexc_N81022: Object
+    jtbrk_N81022: BOOLEAN
+    jtcont_N81022: BOOLEAN
+    jret: BOOLEAN
+    jretv: INT64
+  PROCEDURE jtry_N81022();
+  BEGIN
+            jretv := jm_setMediaTime_1__hJ__cPlayer(this.f_player, l_now); jret := TRUE; RETURN
+  END jtry_N81022;
+BEGIN
+        jtbrk_N81022 := FALSE; jtcont_N81022 := FALSE
+        PCALL(jres_N81022, jtry_N81022)
+        IF jres_N81022 # NIL THEN
+            jexc_N81022 := jr_excObj(jres_N81022)
+            IF jisa_Exception(jexc_N81022) THEN
+                l_e := jexc_N81022
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("setMediaTime"), l_e)
+            RETURN (-1)
+            ELSE
+                RAISE(jres_N81022)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN 0
+END m_setMediaTime_1__pJ_rJ;
+PROCEDURE (this: PlayerComposite) m_start_0__p_rV*();
+  VAR
+    l_e: Object
+    jres_N81278: JAny
+    jexc_N81278: Object
+    jtbrk_N81278: BOOLEAN
+    jtcont_N81278: BOOLEAN
+  PROCEDURE jtry_N81278();
+  BEGIN
+            IF jm_isTime_1__hJ__cTimeDelayHelper(this.f_timeElapsedHelper, jgetf_startTime__cGameTickTimeDelayHelper(this.f_gameTickTimeDelayHelper)) THEN
+                jm_start_0__h__cPlayer(this.f_player)
+            END
+  END jtry_N81278;
+BEGIN
+        jtbrk_N81278 := FALSE; jtcont_N81278 := FALSE
+        PCALL(jres_N81278, jtry_N81278)
+        IF jres_N81278 # NIL THEN
+            jexc_N81278 := jr_excObj(jres_N81278)
+            IF jisa_Exception(jexc_N81278) THEN
+                l_e := jexc_N81278
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_START_METHOD_NAME__cCommonStrings(this.f_commonStrings), l_e)
+            ELSE
+                RAISE(jres_N81278)
+            END
+        END
+END m_start_0__p_rV;
+PROCEDURE (this: PlayerComposite) m_stop_0__p_rV*();
+  VAR
+    l_e: Object
+    jres_N81510: JAny
+    jexc_N81510: Object
+    jtbrk_N81510: BOOLEAN
+    jtcont_N81510: BOOLEAN
+  PROCEDURE jtry_N81510();
+  BEGIN
+            jm_stop_0__h__cPlayer(this.f_player)
+  END jtry_N81510;
+BEGIN
+        jtbrk_N81510 := FALSE; jtcont_N81510 := FALSE
+        PCALL(jres_N81510, jtry_N81510)
+        IF jres_N81510 # NIL THEN
+            jexc_N81510 := jr_excObj(jres_N81510)
+            IF jisa_Exception(jexc_N81510) THEN
+                l_e := jexc_N81510
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("stop"), l_e)
+            ELSE
+                RAISE(jres_N81510)
+            END
+        END
+END m_stop_0__p_rV;
+PROCEDURE (this: PlayerComposite) m_getControl_1__pT_rO*(l_controlType: Object): Object;
+BEGIN
+        RETURN jm_getControl_1__hT__cPlayer(this.f_player, l_controlType)
+    RETURN NIL
+END m_getControl_1__pT_rO;
+PROCEDURE (this: PlayerComposite) m_getControls_0__p_rAO*(): JObjArray;
+BEGIN
+        jr_throw(RuntimeException__new_0__h())
+    RETURN NIL
+END m_getControls_0__p_rAO;
+PROCEDURE (this: PlayerComposite) m_setVolume_2__pII_rV*(l_leftVolume: INT32; l_rightVolume: INT32);
+  VAR
+    l_controllable2: Object
+BEGIN
+        l_controllable2 := (jcast_Controllable2(this.f_player))
+        jm_setVolume_2__hII__cControllable2(l_controllable2, l_leftVolume, l_rightVolume)
+END m_setVolume_2__pII_rV;
+PROCEDURE (this: PlayerComposite) m_getPlayerP_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_player
+    RETURN NIL
+END m_getPlayerP_0__p_rO;
 

@@ -1,132 +1,84 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.animation.image.sprite*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-    
-}
-// Generated Code Do Not Modify
-// package org.allbinary.animation.image.sprite
-unit SpriteIndexedAnimationFactory;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Image, Animation, AnimationBehaviorFactory, ProceduralAnimationInterfaceFactoryInterface, BaseImageAnimationFactory, BasicColor, AnimationFactorySpriteScaleUtil, BasicAnimationInterfaceFactoryInterface;
-
-type
-  {AB:TYPES}
-  TSpriteIndexedAnimationFactory = class(TBaseImageAnimationFactory, IProceduralAnimationInterfaceFactoryInterface, IBasicAnimationInterfaceFactoryInterface)
-  public
-    animationFactorySpriteScaleUtil: TAnimationFactorySpriteScaleUtil;
-    basicColorArray: TArray<TBasicColor>;
-    procedure InitFields;
-    function JavaObject: TObject;
-        class function createCWHDXY(image_: TImage; basicColorArray: TArray<TBasicColor>; width: Integer; height: Integer; dx: Integer; dy: Integer; animationBehaviorFactory_: TAnimationBehaviorFactory): TSpriteIndexedAnimationFactory; static;
-        class function createCWH(image_: TImage; basicColorArray: TArray<TBasicColor>; width: Integer; height: Integer; animationBehaviorFactory_: TAnimationBehaviorFactory): TSpriteIndexedAnimationFactory; static;
-        class function createWH(image_: TImage; width: Integer; height: Integer; animationBehaviorFactory_: TAnimationBehaviorFactory): TSpriteIndexedAnimationFactory; static;
-        constructor Create(image_: TImage; basicColorArray: TArray<TBasicColor>; sequenceArray: TArray<Integer>; width: Integer; height: Integer; dx: Integer; dy: Integer; animationBehaviorFactory_: TAnimationBehaviorFactory);
-        procedure initHWH;
-        function getInstance(instanceId: Integer): TAnimation; virtual;
-        function getInstanceAnimation(animationInterface: TAnimation): TAnimation; virtual;
-  end;
-
-implementation
-uses
-  SpriteIndexedAnimation, AdjustedSpriteIndexedAnimation, Sprite, AndroidUtil, BasicColorUtil, PrimitiveIntUtil;
-
-
-{AB:CODE}
-
-procedure TSpriteIndexedAnimationFactory.InitFields;
-begin
-  Self.animationFactorySpriteScaleUtil := TAnimationFactorySpriteScaleUtil.getInstance();
-  Self.basicColorArray := TBasicColorUtil.getInstance().ZERO_ARRAY;
-end;
-
-function TSpriteIndexedAnimationFactory.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-// throws Exception
-class function TSpriteIndexedAnimationFactory.createCWHDXY(image_: TImage; basicColorArray: TArray<TBasicColor>; width: Integer; height: Integer; dx: Integer; dy: Integer; animationBehaviorFactory_: TAnimationBehaviorFactory): TSpriteIndexedAnimationFactory;
-begin
-        Exit(TSpriteIndexedAnimationFactory.Create(image_, basicColorArray, TPrimitiveIntUtil.getArrayInstance(), width, height, dx, dy, animationBehaviorFactory_));
-end;
-    
-
-// throws Exception
-class function TSpriteIndexedAnimationFactory.createCWH(image_: TImage; basicColorArray: TArray<TBasicColor>; width: Integer; height: Integer; animationBehaviorFactory_: TAnimationBehaviorFactory): TSpriteIndexedAnimationFactory;
-var
-  spriteIndexedAnimationFactory_: TSpriteIndexedAnimationFactory;
-begin
-        spriteIndexedAnimationFactory_ := TSpriteIndexedAnimationFactory.Create(image_, basicColorArray, TPrimitiveIntUtil.getArrayInstance(), width, height, 0, 0, animationBehaviorFactory_);
-        spriteIndexedAnimationFactory_.initHWH();
-        Exit(spriteIndexedAnimationFactory_);
-end;
-    
-
-// throws Exception
-class function TSpriteIndexedAnimationFactory.createWH(image_: TImage; width: Integer; height: Integer; animationBehaviorFactory_: TAnimationBehaviorFactory): TSpriteIndexedAnimationFactory;
-begin
-        Exit(TSpriteIndexedAnimationFactory.Create(image_, TBasicColorUtil.getInstance().ZERO_ARRAY, TPrimitiveIntUtil.getArrayInstance(), width, height, 0, 0, animationBehaviorFactory_));
-end;
-    
-
-constructor TSpriteIndexedAnimationFactory.Create(image_: TImage; basicColorArray: TArray<TBasicColor>; sequenceArray: TArray<Integer>; width: Integer; height: Integer; dx: Integer; dy: Integer; animationBehaviorFactory_: TAnimationBehaviorFactory);
-begin
-        inherited Create(image_, sequenceArray, width, height, dx, dy, animationBehaviorFactory_);
-        InitFields;
-        Self.basicColorArray := basicColorArray;
-end;
-    
-
-procedure TSpriteIndexedAnimationFactory.initHWH;
-begin
-        Self.animationFactoryInitializationVisitor.dx := -(TJava.SignedRightShift(Self.animationFactoryInitializationVisitor.width, 2));
-        Self.animationFactoryInitializationVisitor.dy := -(TJava.SignedRightShift(Self.animationFactoryInitializationVisitor.height, 2));
-        if TAndroidUtil.isAndroid() then begin
-            Self.animationFactoryInitializationVisitor.dx := (Self.animationFactoryInitializationVisitor.dx) + (3);
-        end;
-end;
-    
-
-// throws Exception
-function TSpriteIndexedAnimationFactory.getInstance(instanceId: Integer): TAnimation;
-var
-  sprite_: TSprite;
-begin
-        sprite_ := Self.animationFactorySpriteScaleUtil.createImage(Self.getImage(), Self.animationFactoryInitializationVisitor.width, Self.animationFactoryInitializationVisitor.height, Self.scaleProperties.scaleWidth, Self.scaleProperties.scaleHeight);
-        if ((Self.animationFactoryInitializationVisitor.dx) <> (0)) or ((Self.animationFactoryInitializationVisitor.dy) <> (0)) then begin
-            Exit(TAdjustedSpriteIndexedAnimation.Create(sprite_, Self.getImage(), Self.basicColorArray, Self.animationFactoryInitializationVisitor.dx, Self.animationFactoryInitializationVisitor.dy, Self.animationBehaviorFactory.getOrCreateInstance()));
-        end else begin
-            Exit(TSpriteIndexedAnimation.Create(sprite_, Self.getImage(), Self.basicColorArray, Self.animationBehaviorFactory.getOrCreateInstance()));
-        end;
-end;
-    
-
-// throws Exception
-function TSpriteIndexedAnimationFactory.getInstanceAnimation(animationInterface: TAnimation): TAnimation;
-begin
-        Exit(Self.getInstance(0));
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass SpriteIndexedAnimationFactory extends BaseImageAnimationFactory implements ProceduralAnimationInterfaceFactoryInterface*)
+TYPE
+  SpriteIndexedAnimationFactory* = POINTER TO RECORD (BaseImageAnimationFactory)
+    f_animationFactorySpriteScaleUtil*: Object
+    f_basicColorArray*: JObjArray
+  END
+VAR
+  SpriteIndexedAnimationFactory__sinit: BOOLEAN
+PROCEDURE SpriteIndexedAnimationFactory__clinit*();
+BEGIN
+    IF SpriteIndexedAnimationFactory__sinit THEN RETURN END
+    SpriteIndexedAnimationFactory__sinit := TRUE
+    BaseImageAnimationFactory__clinit()
+END SpriteIndexedAnimationFactory__clinit;
+PROCEDURE SpriteIndexedAnimationFactory__initFields*(this: SpriteIndexedAnimationFactory);
+BEGIN
+    this.f_animationFactorySpriteScaleUtil := AnimationFactorySpriteScaleUtil__s_getInstance_0__h()
+    this.f_basicColorArray := jgetf_ZERO_ARRAY__cBasicColorUtil(BasicColorUtil__s_getInstance_0__h())
+END SpriteIndexedAnimationFactory__initFields;
+PROCEDURE SpriteIndexedAnimationFactory__s_createCWHDXY_7__pOAOIIIIO*(l_image: Object; l_basicColorArray: JObjArray; l_width: INT32; l_height: INT32; l_dx: INT32; l_dy: INT32; l_animationBehaviorFactory: Object): Object;
+BEGIN
+    SpriteIndexedAnimationFactory__clinit()
+        RETURN SpriteIndexedAnimationFactory__new_8__hOAOAIIIIIO(l_image, l_basicColorArray, PrimitiveIntUtil__s_getArrayInstance_0__h(), l_width, l_height, l_dx, l_dy, l_animationBehaviorFactory)
+    RETURN NIL
+END SpriteIndexedAnimationFactory__s_createCWHDXY_7__pOAOIIIIO;
+PROCEDURE SpriteIndexedAnimationFactory__s_createCWH_5__pOAOIIO*(l_image: Object; l_basicColorArray: JObjArray; l_width: INT32; l_height: INT32; l_animationBehaviorFactory: Object): Object;
+  VAR
+    l_spriteIndexedAnimationFactory: Object
+BEGIN
+    SpriteIndexedAnimationFactory__clinit()
+        l_spriteIndexedAnimationFactory := SpriteIndexedAnimationFactory__new_8__hOAOAIIIIIO(l_image, l_basicColorArray, PrimitiveIntUtil__s_getArrayInstance_0__h(), l_width, l_height, 0, 0, l_animationBehaviorFactory)
+        jm_initHWH_0__h__cSpriteIndexedAnimationFactory(l_spriteIndexedAnimationFactory)
+        RETURN l_spriteIndexedAnimationFactory
+    RETURN NIL
+END SpriteIndexedAnimationFactory__s_createCWH_5__pOAOIIO;
+PROCEDURE SpriteIndexedAnimationFactory__s_createWH_4__pOIIO*(l_image: Object; l_width: INT32; l_height: INT32; l_animationBehaviorFactory: Object): Object;
+BEGIN
+    SpriteIndexedAnimationFactory__clinit()
+        RETURN SpriteIndexedAnimationFactory__new_8__hOAOAIIIIIO(l_image, jgetf_ZERO_ARRAY__cBasicColorUtil(BasicColorUtil__s_getInstance_0__h()), PrimitiveIntUtil__s_getArrayInstance_0__h(), l_width, l_height, 0, 0, l_animationBehaviorFactory)
+    RETURN NIL
+END SpriteIndexedAnimationFactory__s_createWH_4__pOIIO;
+PROCEDURE SpriteIndexedAnimationFactory__init_8__pOAOAIIIIIO*(this: SpriteIndexedAnimationFactory; l_image: Object; l_basicColorArray: JObjArray; l_sequenceArray: JIntArray; l_width: INT32; l_height: INT32; l_dx: INT32; l_dy: INT32; l_animationBehaviorFactory: Object);
+BEGIN
+        BaseImageAnimationFactory__init_7__hOAIIIIIO(this, l_image, l_sequenceArray, l_width, l_height, l_dx, l_dy, l_animationBehaviorFactory)
+        SpriteIndexedAnimationFactory__initFields(this)
+        this.f_basicColorArray := l_basicColorArray
+END SpriteIndexedAnimationFactory__init_8__pOAOAIIIIIO;
+PROCEDURE SpriteIndexedAnimationFactory__new_8__pOAOAIIIIIO*(l_image: Object; l_basicColorArray: JObjArray; l_sequenceArray: JIntArray; l_width: INT32; l_height: INT32; l_dx: INT32; l_dy: INT32; l_animationBehaviorFactory: Object): Object;
+  VAR this: SpriteIndexedAnimationFactory
+BEGIN
+    SpriteIndexedAnimationFactory__clinit()
+    NEW(this)
+    SpriteIndexedAnimationFactory__init_8__pOAOAIIIIIO(this, l_image, l_basicColorArray, l_sequenceArray, l_width, l_height, l_dx, l_dy, l_animationBehaviorFactory)
+    RETURN this
+END SpriteIndexedAnimationFactory__new_8__pOAOAIIIIIO;
+PROCEDURE (this: SpriteIndexedAnimationFactory) m_initHWH_0__p_rV*();
+BEGIN
+        jgetf_dx__cAnimationFactoryInitializationVisitor(this.f_animationFactoryInitializationVisitor) := (-(jr_ishr(jgetf_width__cAnimationFactoryInitializationVisitor(this.f_animationFactoryInitializationVisitor), 2)))
+        jgetf_dy__cAnimationFactoryInitializationVisitor(this.f_animationFactoryInitializationVisitor) := (-(jr_ishr(jgetf_height__cAnimationFactoryInitializationVisitor(this.f_animationFactoryInitializationVisitor), 2)))
+        IF AndroidUtil__s_isAndroid_0__h() THEN
+            jgetf_dx__cAnimationFactoryInitializationVisitor(this.f_animationFactoryInitializationVisitor) := (jgetf_dx__cAnimationFactoryInitializationVisitor(this.f_animationFactoryInitializationVisitor) + 3)
+        END
+END m_initHWH_0__p_rV;
+PROCEDURE (this: SpriteIndexedAnimationFactory) m_getInstance_1__pI_rO*(l_instanceId: INT32): Object;
+  VAR
+    l_sprite: Object
+BEGIN
+        l_sprite := jm_createImage_5__hOIIII__cAnimationFactorySpriteScaleUtil(this.f_animationFactorySpriteScaleUtil, SpriteIndexedAnimationFactory__u_getImage_0__h(this), jgetf_width__cAnimationFactoryInitializationVisitor(this.f_animationFactoryInitializationVisitor), jgetf_height__cAnimationFactoryInitializationVisitor(this.f_animationFactoryInitializationVisitor), jgetf_scaleWidth__cScaleProperties(this.f_scaleProperties), jgetf_scaleHeight__cScaleProperties(this.f_scaleProperties))
+        IF ((jgetf_dx__cAnimationFactoryInitializationVisitor(this.f_animationFactoryInitializationVisitor) # 0) OR (jgetf_dy__cAnimationFactoryInitializationVisitor(this.f_animationFactoryInitializationVisitor) # 0)) THEN
+            RETURN AdjustedSpriteIndexedAnimation__new_6__hOOAOIIU(l_sprite, SpriteIndexedAnimationFactory__u_getImage_0__h(this), this.f_basicColorArray, jgetf_dx__cAnimationFactoryInitializationVisitor(this.f_animationFactoryInitializationVisitor), jgetf_dy__cAnimationFactoryInitializationVisitor(this.f_animationFactoryInitializationVisitor), jm_getOrCreateInstance_0__h__cAnimationBehaviorFactory(this.f_animationBehaviorFactory))
+        ELSE
+            RETURN SpriteIndexedAnimation__new_4__hOOAOU(l_sprite, SpriteIndexedAnimationFactory__u_getImage_0__h(this), this.f_basicColorArray, jm_getOrCreateInstance_0__h__cAnimationBehaviorFactory(this.f_animationBehaviorFactory))
+        END
+    RETURN NIL
+END m_getInstance_1__pI_rO;
+PROCEDURE (this: SpriteIndexedAnimationFactory) m_getInstanceAnimation_1__pO_rO*(l_animationInterface: Object): Object;
+BEGIN
+        RETURN SpriteIndexedAnimationFactory__u_getInstance_1__hI(this, 0)
+    RETURN NIL
+END m_getInstanceAnimation_1__pO_rO;
 

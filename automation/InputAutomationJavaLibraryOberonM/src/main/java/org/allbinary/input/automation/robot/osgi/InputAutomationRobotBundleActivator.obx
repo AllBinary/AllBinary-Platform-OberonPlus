@@ -1,206 +1,166 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.input.automation.robot.osgi*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.input.automation.robot.osgi
-unit InputAutomationRobotBundleActivator;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BundleActivator, BundleContext, ServiceFactory, InputAutomationRobotChangeListener, InputRobotInterface, LogUtil, CommonStrings;
-
-type
-  {AB:TYPES}
-  TInputAutomationRobotBundleActivator = class(TInterfacedObject, IBundleActivator)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    inputRobotInterface: TArray<IInputRobotInterface>;
-    serviceFactory: TServiceFactory;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create;
-        procedure init; virtual;
-        procedure registerAsService(bundleContext_: TBundleContext); virtual;
-        function getInputAutomationRobotChangeListener(context: TBundleContext): TInputAutomationRobotChangeListener;
-        procedure addRobots(context: TBundleContext);
-        procedure removeRobots(context: TBundleContext);
-        procedure start(context: TBundleContext); virtual;
-        procedure stop(context: TBundleContext); virtual;
-        function getServiceFactory: TObject; virtual;
-        procedure setServiceFactory(serviceObject: TServiceFactory); virtual;
-        function getInputRobotInterface: TArray<IInputRobotInterface>; virtual;
-        procedure setInputRobotInterface(inputRobotInterface: TArray<IInputRobotInterface>); virtual;
-  end;
-
-implementation
-uses
-  InputAutomationRobotUtil, InputAutomationRobotChangeEvent, ServiceReference, InputAutomationRobotServiceInterface, OSGIActivatorUtil;
-
-
-{AB:CODE}
-
-procedure TInputAutomationRobotBundleActivator.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  
-  
-end;
-
-function TInputAutomationRobotBundleActivator.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TInputAutomationRobotBundleActivator.Create;
-begin
-    inherited Create;
-    InitFields;
-        Self.init();
-end;
-    
-
-// throws Exception
-procedure TInputAutomationRobotBundleActivator.init;
-begin
-        raise SysUtils.Exception.Create('');
-end;
-    
-
-// throws Exception
-procedure TInputAutomationRobotBundleActivator.registerAsService(bundleContext_: TBundleContext);
-begin
-        TOSGIActivatorUtil.registerAsService(bundleContext_, Self.getServiceFactory(), IInputAutomationRobotServiceInterface.getName());
-end;
-    
-
-// throws Exception
-function TInputAutomationRobotBundleActivator.getInputAutomationRobotChangeListener(context: TBundleContext): TInputAutomationRobotChangeListener;
-var
-  serviceReference_: TServiceReference;
-  inputAutomationRobotChangeListener_: TInputAutomationRobotChangeListener;
-begin
-        serviceReference_ := context.getServiceReference(TInputAutomationRobotChangeListener.getName());
-        if (serviceReference_) <> (nil) then begin
-            inputAutomationRobotChangeListener_ := TInputAutomationRobotChangeListener(TJava.ToObject(context.getService(serviceReference_)));
-            if (inputAutomationRobotChangeListener_) = (nil) then begin
-                raise SysUtils.Exception.Create('No Service For ServiceReference');
-            end;
-            Exit(inputAutomationRobotChangeListener_);
-        end else begin
-            Self.logUtil.putF('No ServiceReference: ' + TInputAutomationRobotChangeListener.getName(), TJava.Box(Self), 'getInputAutomationRobotChangeListener');
-            Exit(nil);
-        end;
-end;
-    
-
-procedure TInputAutomationRobotBundleActivator.addRobots(context: TBundleContext);
-var
-  inputAutomationRobotChangeListener_: TInputAutomationRobotChangeListener;
-  inputAutomationRobotChangeEvent_: TInputAutomationRobotChangeEvent;
-  index: Integer;
-begin
-        try
-            Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), 'addRobots');
-            inputAutomationRobotChangeListener_ := Self.getInputAutomationRobotChangeListener(context);
-            if (inputAutomationRobotChangeListener_) <> (nil) then begin
-                for index := 0 to System.Length(Self.getInputRobotInterface()) - 1 do begin
-                    inputAutomationRobotChangeEvent_ := TInputAutomationRobotUtil.getChangeEvent(Self.getInputRobotInterface()[index]);
-                    inputAutomationRobotChangeListener_.onAdd(inputAutomationRobotChangeEvent_);
-                end;
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.putF(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'addModules');
-            end;
-        end;
-end;
-    
-
-procedure TInputAutomationRobotBundleActivator.removeRobots(context: TBundleContext);
-var
-  inputAutomationRobotChangeListener_: TInputAutomationRobotChangeListener;
-  inputAutomationRobotChangeEvent_: TInputAutomationRobotChangeEvent;
-  index: Integer;
-begin
-        try
-            Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), 'removeRobots');
-            inputAutomationRobotChangeListener_ := Self.getInputAutomationRobotChangeListener(context);
-            if (inputAutomationRobotChangeListener_) <> (nil) then begin
-                for index := 0 to System.Length(Self.getInputRobotInterface()) - 1 do begin
-                    inputAutomationRobotChangeEvent_ := TInputAutomationRobotUtil.getChangeEvent(Self.getInputRobotInterface()[index]);
-                    inputAutomationRobotChangeListener_.onRemove(inputAutomationRobotChangeEvent_);
-                end;
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.putF(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'removeRobots');
-            end;
-        end;
-end;
-    
-
-// throws Exception
-procedure TInputAutomationRobotBundleActivator.start(context: TBundleContext);
-begin
-        Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), Self.commonStrings.START);
-        Self.addRobots(context);
-        Self.registerAsService(context);
-end;
-    
-
-// throws Exception
-procedure TInputAutomationRobotBundleActivator.stop(context: TBundleContext);
-begin
-        Self.logUtil.putF('Stop', TJava.Box(Self), Self.commonStrings.START);
-        Self.removeRobots(context);
-end;
-    
-
-function TInputAutomationRobotBundleActivator.getServiceFactory: TObject;
-begin
-        Exit(TJava.Box(Self.serviceFactory));
-end;
-    
-
-procedure TInputAutomationRobotBundleActivator.setServiceFactory(serviceObject: TServiceFactory);
-begin
-        Self.serviceFactory := serviceObject;
-end;
-    
-
-function TInputAutomationRobotBundleActivator.getInputRobotInterface: TArray<IInputRobotInterface>;
-begin
-        Exit(Self.inputRobotInterface);
-end;
-    
-
-procedure TInputAutomationRobotBundleActivator.setInputRobotInterface(inputRobotInterface: TArray<IInputRobotInterface>);
-begin
-        Self.inputRobotInterface := inputRobotInterface;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass InputAutomationRobotBundleActivator extends Object implements BundleActivator*)
+TYPE
+  InputAutomationRobotBundleActivator* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+    f_inputRobotInterface*: JObjArray
+    f_serviceFactory*: Object
+  END
+VAR
+  InputAutomationRobotBundleActivator__sinit: BOOLEAN
+PROCEDURE InputAutomationRobotBundleActivator__clinit*();
+BEGIN
+    IF InputAutomationRobotBundleActivator__sinit THEN RETURN END
+    InputAutomationRobotBundleActivator__sinit := TRUE
+    Object__clinit()
+END InputAutomationRobotBundleActivator__clinit;
+PROCEDURE InputAutomationRobotBundleActivator__initFields*(this: InputAutomationRobotBundleActivator);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+END InputAutomationRobotBundleActivator__initFields;
+PROCEDURE InputAutomationRobotBundleActivator__init_0__p*(this: InputAutomationRobotBundleActivator);
+BEGIN
+    Object__init_0__h(this)
+    InputAutomationRobotBundleActivator__initFields(this)
+        InputAutomationRobotBundleActivator__u_init_0__h(this)
+END InputAutomationRobotBundleActivator__init_0__p;
+PROCEDURE InputAutomationRobotBundleActivator__new_0__p*(): Object;
+  VAR this: InputAutomationRobotBundleActivator
+BEGIN
+    InputAutomationRobotBundleActivator__clinit()
+    NEW(this)
+    InputAutomationRobotBundleActivator__init_0__p(this)
+    RETURN this
+END InputAutomationRobotBundleActivator__new_0__p;
+PROCEDURE (this: InputAutomationRobotBundleActivator) m_init_0__p_rV*();
+BEGIN
+        jr_throw(RuntimeException__new_0__h())
+END m_init_0__p_rV;
+PROCEDURE (this: InputAutomationRobotBundleActivator) m_registerAsService_1__pO_rV*(l_bundleContext: Object);
+BEGIN
+        OSGIActivatorUtil__s_registerAsService_3__hOOT(l_bundleContext, InputAutomationRobotBundleActivator__u_getServiceFactory_0__h(this), jm_getName_0__h(jr_classNamed(jr_str("InputAutomationRobotServiceInterface"))))
+END m_registerAsService_1__pO_rV;
+PROCEDURE (this: InputAutomationRobotBundleActivator) m_getInputAutomationRobotChangeListener_1__pO_rO*(l_context: Object): Object;
+  VAR
+    l_serviceReference: Object
+    l_inputAutomationRobotChangeListener: Object
+BEGIN
+        l_serviceReference := jm_getServiceReference_1__hT__cBundleContext(l_context, jm_getName_0__h(jr_classNamed(jr_str("InputAutomationRobotChangeListener"))))
+        IF (l_serviceReference # NIL) THEN
+            l_inputAutomationRobotChangeListener := jcast_InputAutomationRobotChangeListener(jm_getService_1__hO__cBundleContext(l_context, l_serviceReference))
+            IF (l_inputAutomationRobotChangeListener = NIL) THEN
+                jr_throw(Exception__new_1__hT(jr_str("No Service For ServiceReference")))
+            END
+            RETURN l_inputAutomationRobotChangeListener
+        ELSE
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("No ServiceReference: "), jm_getName_0__h(jr_classNamed(jr_str("InputAutomationRobotChangeListener")))), this, jr_str("getInputAutomationRobotChangeListener"))
+            RETURN NIL
+        END
+    RETURN NIL
+END m_getInputAutomationRobotChangeListener_1__pO_rO;
+PROCEDURE (this: InputAutomationRobotBundleActivator) m_addRobots_1__pO_rV*(l_context: Object);
+  VAR
+    l_inputAutomationRobotChangeListener: Object
+    l_inputAutomationRobotChangeEvent: Object
+    l_index: INT32
+    l_e: Object
+    jres_N69525: JAny
+    jexc_N69525: Object
+    jtbrk_N69525: BOOLEAN
+    jtcont_N69525: BOOLEAN
+  PROCEDURE jtry_N69525();
+  BEGIN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jr_str("addRobots"))
+            l_inputAutomationRobotChangeListener := InputAutomationRobotBundleActivator__u_getInputAutomationRobotChangeListener_1__hO(this, l_context)
+            IF (l_inputAutomationRobotChangeListener # NIL) THEN
+                l_index := 0
+                WHILE (l_index < jr_alen(InputAutomationRobotBundleActivator__u_getInputRobotInterface_0__h(this))) DO
+                    l_inputAutomationRobotChangeEvent := InputAutomationRobotUtil__s_getChangeEvent_1__hU(jr_elemObjArray(InputAutomationRobotBundleActivator__u_getInputRobotInterface_0__h(this), l_index))
+                    jm_onAdd_1__hO__cInputAutomationRobotChangeListener(l_inputAutomationRobotChangeListener, l_inputAutomationRobotChangeEvent)
+                    l_index := l_index + 1
+                END
+            END
+  END jtry_N69525;
+BEGIN
+        jtbrk_N69525 := FALSE; jtcont_N69525 := FALSE
+        PCALL(jres_N69525, jtry_N69525)
+        IF jres_N69525 # NIL THEN
+            jexc_N69525 := jr_excObj(jres_N69525)
+            IF jisa_Exception(jexc_N69525) THEN
+                l_e := jexc_N69525
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("addModules"))
+            ELSE
+                RAISE(jres_N69525)
+            END
+        END
+END m_addRobots_1__pO_rV;
+PROCEDURE (this: InputAutomationRobotBundleActivator) m_removeRobots_1__pO_rV*(l_context: Object);
+  VAR
+    l_inputAutomationRobotChangeListener: Object
+    l_inputAutomationRobotChangeEvent: Object
+    l_index: INT32
+    l_e: Object
+    jres_N69977: JAny
+    jexc_N69977: Object
+    jtbrk_N69977: BOOLEAN
+    jtcont_N69977: BOOLEAN
+  PROCEDURE jtry_N69977();
+  BEGIN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jr_str("removeRobots"))
+            l_inputAutomationRobotChangeListener := InputAutomationRobotBundleActivator__u_getInputAutomationRobotChangeListener_1__hO(this, l_context)
+            IF (l_inputAutomationRobotChangeListener # NIL) THEN
+                l_index := 0
+                WHILE (l_index < jr_alen(InputAutomationRobotBundleActivator__u_getInputRobotInterface_0__h(this))) DO
+                    l_inputAutomationRobotChangeEvent := InputAutomationRobotUtil__s_getChangeEvent_1__hU(jr_elemObjArray(InputAutomationRobotBundleActivator__u_getInputRobotInterface_0__h(this), l_index))
+                    jm_onRemove_1__hO__cInputAutomationRobotChangeListener(l_inputAutomationRobotChangeListener, l_inputAutomationRobotChangeEvent)
+                    l_index := l_index + 1
+                END
+            END
+  END jtry_N69977;
+BEGIN
+        jtbrk_N69977 := FALSE; jtcont_N69977 := FALSE
+        PCALL(jres_N69977, jtry_N69977)
+        IF jres_N69977 # NIL THEN
+            jexc_N69977 := jr_excObj(jres_N69977)
+            IF jisa_Exception(jexc_N69977) THEN
+                l_e := jexc_N69977
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("removeRobots"))
+            ELSE
+                RAISE(jres_N69977)
+            END
+        END
+END m_removeRobots_1__pO_rV;
+PROCEDURE (this: InputAutomationRobotBundleActivator) m_start_1__pO_rV*(l_context: Object);
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jgetf_START__cCommonStrings(this.f_commonStrings))
+        InputAutomationRobotBundleActivator__u_addRobots_1__hO(this, l_context)
+        InputAutomationRobotBundleActivator__u_registerAsService_1__hO(this, l_context)
+END m_start_1__pO_rV;
+PROCEDURE (this: InputAutomationRobotBundleActivator) m_stop_1__pO_rV*(l_context: Object);
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Stop"), this, jgetf_START__cCommonStrings(this.f_commonStrings))
+        InputAutomationRobotBundleActivator__u_removeRobots_1__hO(this, l_context)
+END m_stop_1__pO_rV;
+PROCEDURE (this: InputAutomationRobotBundleActivator) m_getServiceFactory_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_serviceFactory
+    RETURN NIL
+END m_getServiceFactory_0__p_rO;
+PROCEDURE (this: InputAutomationRobotBundleActivator) m_setServiceFactory_1__pO_rV*(l_serviceObject: Object);
+BEGIN
+        this.f_serviceFactory := l_serviceObject
+END m_setServiceFactory_1__pO_rV;
+PROCEDURE (this: InputAutomationRobotBundleActivator) m_getInputRobotInterface_0__p_rAO*(): JObjArray;
+BEGIN
+        RETURN this.f_inputRobotInterface
+    RETURN NIL
+END m_getInputRobotInterface_0__p_rAO;
+PROCEDURE (this: InputAutomationRobotBundleActivator) m_setInputRobotInterface_1__pAO_rV*(l_inputRobotInterface: JObjArray);
+BEGIN
+        this.f_inputRobotInterface := l_inputRobotInterface
+END m_setInputRobotInterface_1__pAO_rV;
 

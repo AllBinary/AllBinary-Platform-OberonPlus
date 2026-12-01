@@ -1,173 +1,129 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.displayable.canvas*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.displayable.canvas
-unit BasicPopupMenuPaintable;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Graphics, Animation, Rectangle, BasicColor, BasicColorSetUtil, DrawVerticalStringUtil, MyFontProcessor, UpdateMyFontInterface, Paintable;
-
-type
-  {AB:TYPES}
-  TBasicPopupMenuPaintable = class(TPaintable, IUpdateMyFontInterface)
-  public
-    basicSetColorUtil: TBasicColorSetUtil;
-    drawStringUtil: TDrawVerticalStringUtil;
-    label_: string;
-    foregroundBasicColor: TBasicColor;
-    myFontProcessor: TMyFontProcessor;
-    rectangle: TRectangle;
-    BORDER: Integer;
-    heightOffset: Integer;
-    offset: Integer;
-    animationInterface: TAnimation;
-    class var NAME: string;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(rectangle_: TRectangle; backgroundBasicColor: TBasicColor; foregroundBasicColor: TBasicColor);
-        procedure updateMeasurement(graphics_: TGraphics); virtual;
-        procedure init(rectangle_: TRectangle); virtual;
-        procedure paint(graphics_: TGraphics); virtual;
-  end;
-
-implementation
-uses
-  Font, AndroidUtil, J2MEUtil, NullAnimationFactory, RectangleFilledAnimation, Features, SWTUtil, GPoint, BasicColorFactory, UpdateMyFontProcessor, OpenGLFeatureFactory, OpenGLFeatureUtil, SWTJOGLProcessor;
-
-
-{AB:CODE}
-
-procedure TBasicPopupMenuPaintable.InitFields;
-begin
-  Self.basicSetColorUtil := TBasicColorSetUtil.getInstance();
-  Self.drawStringUtil := TDrawVerticalStringUtil.getInstance();
-  
-  
-  Self.myFontProcessor := TUpdateMyFontProcessor.Create(Self);
-  
-  
-  
-  
-  
-end;
-
-function TBasicPopupMenuPaintable.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TBasicPopupMenuPaintable.Create(rectangle_: TRectangle; backgroundBasicColor: TBasicColor; foregroundBasicColor: TBasicColor);
-begin
-    inherited Create;
-    InitFields;
-        Self.foregroundBasicColor := foregroundBasicColor;
-        Self.label_ := TBasicPopupMenuPaintable.NAME;
-        Self.rectangle := rectangle_;
-        if (TJ2MEUtil.isJ2ME()) or (TJ2MEUtil.isHTML()) then begin
-            Self.animationInterface := TNullAnimationFactory.getFactoryInstance().getInstance(0);
-        end else begin
-            Self.animationInterface := TRectangleFilledAnimation.Create(Self.rectangle.getWidth(), Self.rectangle.getHeight(), TBasicColorFactory.getInstance().TRANSPARENT_GREY);
-        end;
-        Self.init(rectangle_);
-end;
-    
-
-procedure TBasicPopupMenuPaintable.updateMeasurement(graphics_: TGraphics);
-var
-  font_: TFont;
-  features_: TFeatures;
-  isOpenGL: Boolean;
-  BORDER: Integer;
-begin
-        font_ := graphics_.getFont();
-        features_ := TFeatures.getInstance();
-        isOpenGL := features_.isDefault(TOpenGLFeatureFactory.getInstance().OPENGL);
-        Self.drawStringUtil.updateMeasurement(graphics_, Self.label_);
-        BORDER := 0;
-        if (TJ2MEUtil.isHTML()) or (isOpenGL) then begin
-            BORDER := TJava.Divide(TMyFontProcessor.defaultCharWidth(font_), 2);
-        end else if ((TAndroidUtil.isAndroid()) or (TJ2MEUtil.isJ2SE())) or (TSWTUtil.isSWT) then begin
-            BORDER := TMyFontProcessor.defaultCharWidth(font_);
-        end else begin
-            BORDER := (TMyFontProcessor.defaultCharWidth(font_)) * (2);
-        end;
-        Self.BORDER := BORDER;
-        Self.heightOffset := (Self.rectangle.getHeight()) - (((font_.getHeight()) * (System.Length(TBasicPopupMenuPaintable.NAME))));
-        if TOpenGLFeatureUtil.getInstance().isAnyThreed() then begin
-            Self.heightOffset := (Self.heightOffset) - ((font_.getHeight()) + (2));
-            if TAndroidUtil.isAndroid() then begin
-                Self.heightOffset := font_.getHeight();
-            end else begin
-                Self.heightOffset := (Self.heightOffset) - ((font_.getHeight()) + (2));
-            end;
-        end;
-        Self.offset := ((TJava.SignedRightShift(Self.heightOffset, 1))) + ((TJava.IfThen<Variant>(TSWTJOGLProcessor.getInstance().isJOGL(), 4, 0)));
-        Self.myFontProcessor := TMyFontProcessor.getInstance();
-end;
-    
-
-// throws Exception
-procedure TBasicPopupMenuPaintable.init(rectangle_: TRectangle);
-var
-  width: Integer;
-  height: Integer;
-  rectangleFilledAnimation_: TRectangleFilledAnimation;
-begin
-        Self.rectangle := rectangle_;
-        width := Self.rectangle.getWidth();
-        height := Self.rectangle.getHeight();
-        if (TJ2MEUtil.isJ2ME()) or (TJ2MEUtil.isHTML()) then begin
-        end else begin
-            rectangleFilledAnimation_ := TRectangleFilledAnimation(TJava.ToObject(Self.animationInterface));
-            rectangleFilledAnimation_.setWidth(width);
-            rectangleFilledAnimation_.setHeight(height);
-        end;
-end;
-    
-
-procedure TBasicPopupMenuPaintable.paint(graphics_: TGraphics);
-var
-  point: TGPoint;
-  x: Integer;
-  y: Integer;
-  width: Integer;
-  height: Integer;
-begin
-        Self.myFontProcessor.process(graphics_);
-        point := Self.rectangle.getPoint();
-        x := point.getX();
-        y := point.getY();
-        width := Self.rectangle.getWidth();
-        height := Self.rectangle.getHeight();
-        Self.animationInterface.paintXY(graphics_, x, y);
-        Self.basicSetColorUtil.setBasicColorP(graphics_, Self.foregroundBasicColor);
-        Self.drawStringUtil.paintVerticle(graphics_, Self.label_, (x) + (Self.BORDER), (y) + (Self.offset), 0);
-        graphics_.drawRect(x, y, width, height);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TBasicPopupMenuPaintable.NAME := 'MENU';
-  {AB:END}
-
-end.
+(*jclass BasicPopupMenuPaintable extends Paintable implements UpdateMyFontInterface*)
+TYPE
+  BasicPopupMenuPaintable* = POINTER TO RECORD (Paintable)
+    f_basicSetColorUtil*: Object
+    f_drawStringUtil*: Object
+    f_label*: Object
+    f_foregroundBasicColor*: Object
+    f_myFontProcessor*: Object
+    f_rectangle*: Object
+    f_BORDER*: INT32
+    f_heightOffset*: INT32
+    f_offset*: INT32
+    f_animationInterface*: Object
+  END
+VAR
+  BasicPopupMenuPaintable__sinit: BOOLEAN
+  BasicPopupMenuPaintable__sv_NAME*: Object
+PROCEDURE BasicPopupMenuPaintable__sget_NAME*(): Object; BEGIN BasicPopupMenuPaintable__clinit(); RETURN BasicPopupMenuPaintable__sv_NAME END BasicPopupMenuPaintable__sget_NAME;
+PROCEDURE BasicPopupMenuPaintable__sset_NAME*(v: Object): Object; BEGIN BasicPopupMenuPaintable__clinit(); BasicPopupMenuPaintable__sv_NAME := v; RETURN v END BasicPopupMenuPaintable__sset_NAME;
+PROCEDURE BasicPopupMenuPaintable__clinit*();
+BEGIN
+    IF BasicPopupMenuPaintable__sinit THEN RETURN END
+    BasicPopupMenuPaintable__sinit := TRUE
+    Paintable__clinit()
+    BasicPopupMenuPaintable__sv_NAME := jr_str("MENU")
+END BasicPopupMenuPaintable__clinit;
+PROCEDURE BasicPopupMenuPaintable__initFields*(this: BasicPopupMenuPaintable);
+BEGIN
+    this.f_basicSetColorUtil := BasicColorSetUtil__s_getInstance_0__h()
+    this.f_drawStringUtil := DrawVerticalStringUtil__s_getInstance_0__h()
+    this.f_myFontProcessor := UpdateMyFontProcessor__new_1__hO(this)
+END BasicPopupMenuPaintable__initFields;
+PROCEDURE BasicPopupMenuPaintable__init_3__pOOO*(this: BasicPopupMenuPaintable; l_rectangle: Object; l_backgroundBasicColor: Object; l_foregroundBasicColor: Object);
+BEGIN
+    Paintable__init_0__h(this)
+    BasicPopupMenuPaintable__initFields(this)
+        this.f_foregroundBasicColor := l_foregroundBasicColor
+        this.f_label := BasicPopupMenuPaintable__sget_NAME()
+        this.f_rectangle := l_rectangle
+        IF (J2MEUtil__s_isJ2ME_0__h() OR J2MEUtil__s_isHTML_0__h()) THEN
+            this.f_animationInterface := jm_getInstance_1__hI__cNullAnimationFactory(NullAnimationFactory__s_getFactoryInstance_0__h(), 0)
+        ELSE
+            this.f_animationInterface := RectangleFilledAnimation__new_3__hIIO(jm_getWidth_0__h__cRectangle(this.f_rectangle), jm_getHeight_0__h__cRectangle(this.f_rectangle), jgetf_TRANSPARENT_GREY__cBasicColorFactory(BasicColorFactory__s_getInstance_0__h()))
+        END
+        BasicPopupMenuPaintable__u_init_1__hO(this, l_rectangle)
+END BasicPopupMenuPaintable__init_3__pOOO;
+PROCEDURE BasicPopupMenuPaintable__new_3__pOOO*(l_rectangle: Object; l_backgroundBasicColor: Object; l_foregroundBasicColor: Object): Object;
+  VAR this: BasicPopupMenuPaintable
+BEGIN
+    BasicPopupMenuPaintable__clinit()
+    NEW(this)
+    BasicPopupMenuPaintable__init_3__pOOO(this, l_rectangle, l_backgroundBasicColor, l_foregroundBasicColor)
+    RETURN this
+END BasicPopupMenuPaintable__new_3__pOOO;
+PROCEDURE (this: BasicPopupMenuPaintable) m_updateMeasurement_1__pO_rV*(l_graphics: Object);
+  VAR
+    l_font: Object
+    l_features: Object
+    l_isOpenGL: BOOLEAN
+    l_BORDER: INT32
+  PROCEDURE jif_N78959(): INT32;
+  BEGIN
+    IF jm_isJOGL_0__h__cSWTJOGLProcessor(SWTJOGLProcessor__s_getInstance_0__h()) THEN RETURN 4 ELSE RETURN 0 END
+  END jif_N78959;
+BEGIN
+        l_font := jm_getFont_0__h__cGraphics(l_graphics)
+        l_features := Features__s_getInstance_0__h()
+        l_isOpenGL := jm_isDefault_1__hO__cFeatures(l_features, jgetf_OPENGL__cOpenGLFeatureFactory(OpenGLFeatureFactory__s_getInstance_0__h()))
+        jm_updateMeasurement_2__hOT__cDrawVerticalStringUtil(this.f_drawStringUtil, l_graphics, this.f_label)
+        l_BORDER := 0
+        IF (J2MEUtil__s_isHTML_0__h() OR l_isOpenGL) THEN
+            l_BORDER := jr_idiv(MyFontProcessor__s_defaultCharWidth_1__hO(l_font), 2)
+        ELSIF ((AndroidUtil__s_isAndroid_0__h() OR J2MEUtil__s_isJ2SE_0__h()) OR SWTUtil__sget_isSWT()) THEN
+            l_BORDER := MyFontProcessor__s_defaultCharWidth_1__hO(l_font)
+        ELSE
+            l_BORDER := (MyFontProcessor__s_defaultCharWidth_1__hO(l_font) * 2)
+        END
+        this.f_BORDER := l_BORDER
+        this.f_heightOffset := (jm_getHeight_0__h__cRectangle(this.f_rectangle) - ((jm_getHeight_0__h__cFont(l_font) * jm_length_0__h__cString(BasicPopupMenuPaintable__sget_NAME()))))
+        IF jm_isAnyThreed_0__h__cOpenGLFeatureUtil(OpenGLFeatureUtil__s_getInstance_0__h()) THEN
+            this.f_heightOffset := (this.f_heightOffset - (jm_getHeight_0__h__cFont(l_font) + 2))
+            IF AndroidUtil__s_isAndroid_0__h() THEN
+                this.f_heightOffset := jm_getHeight_0__h__cFont(l_font)
+            ELSE
+                this.f_heightOffset := (this.f_heightOffset - (jm_getHeight_0__h__cFont(l_font) + 2))
+            END
+        END
+        this.f_offset := ((jr_ishr(this.f_heightOffset, 1)) + (jif_N78959()))
+        this.f_myFontProcessor := MyFontProcessor__s_getInstance_0__h()
+END m_updateMeasurement_1__pO_rV;
+PROCEDURE (this: BasicPopupMenuPaintable) m_init_1__pO_rV*(l_rectangle: Object);
+  VAR
+    l_width: INT32
+    l_height: INT32
+    l_rectangleFilledAnimation: Object
+BEGIN
+        this.f_rectangle := l_rectangle
+        l_width := jm_getWidth_0__h__cRectangle(this.f_rectangle)
+        l_height := jm_getHeight_0__h__cRectangle(this.f_rectangle)
+        IF (J2MEUtil__s_isJ2ME_0__h() OR J2MEUtil__s_isHTML_0__h()) THEN
+        ELSE
+            l_rectangleFilledAnimation := jcast_RectangleFilledAnimation(this.f_animationInterface)
+            jm_setWidth_1__hI__cRectangleFilledAnimation(l_rectangleFilledAnimation, l_width)
+            jm_setHeight_1__hI__cRectangleFilledAnimation(l_rectangleFilledAnimation, l_height)
+        END
+END m_init_1__pO_rV;
+PROCEDURE (this: BasicPopupMenuPaintable) m_paint_1__pO_rV*(l_graphics: Object);
+  VAR
+    l_point: Object
+    l_x: INT32
+    l_y: INT32
+    l_width: INT32
+    l_height: INT32
+BEGIN
+        jm_process_1__hO__cMyFontProcessor(this.f_myFontProcessor, l_graphics)
+        l_point := jm_getPoint_0__h__cRectangle(this.f_rectangle)
+        l_x := jm_getX_0__h__cGPoint(l_point)
+        l_y := jm_getY_0__h__cGPoint(l_point)
+        l_width := jm_getWidth_0__h__cRectangle(this.f_rectangle)
+        l_height := jm_getHeight_0__h__cRectangle(this.f_rectangle)
+        jm_paintXY_3__hOII__cAnimation(this.f_animationInterface, l_graphics, l_x, l_y)
+        jm_setBasicColorP_2__hOO__cBasicColorSetUtil(this.f_basicSetColorUtil, l_graphics, this.f_foregroundBasicColor)
+        jm_paintVerticle_5__hOTIII__cDrawVerticalStringUtil(this.f_drawStringUtil, l_graphics, this.f_label, (l_x + this.f_BORDER), (l_y + this.f_offset), 0)
+        jm_drawRect_4__hIIII__cGraphics(l_graphics, l_x, l_y, l_width, l_height)
+END m_paint_1__pO_rV;
 

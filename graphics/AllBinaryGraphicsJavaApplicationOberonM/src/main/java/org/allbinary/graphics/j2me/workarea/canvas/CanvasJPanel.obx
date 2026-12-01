@@ -1,848 +1,776 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.graphics.j2me.workarea.canvas*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.graphics.j2me.workarea.canvas
-unit CanvasJPanel;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, GameInputStrings, GPoint, WorkAreaJTreeJPanel, GraphicItemInterface, MyGraphicItemEvent, MyGraphicItemEventListener, GuiLog, LogUtil, Node, IntegerDimension, CanvasTreeLabel, Color, Grid, Dimension, CanvasDom, Graphics, MouseEvent, KeyEvent, JPanel, MouseListener, MouseMotionListener, KeyListener, EventListener, SWTEventListener;
-
-type
-  {AB:TYPES}
-  TCanvasJPanel = class(TJPanel, IMouseListener, IMouseMotionListener, IKeyListener, IMyGraphicItemEventListener, IEventListener, ISWTEventListener)
-  public
-    logUtil: TLogUtil;
-    guiLog: TGuiLog;
-    gameInputStrings: TGameInputStrings;
-    selectedTool: IGraphicItemInterface;
-    graphicItemHashMap: TJavaHashMap<TObject, TObject>;
-    canvasDimension: TIntegerDimension;
-    angle: Double;
-    canvasTreeNode: TDefaultMutableTreeNode;
-    frameLabel: TCanvasTreeLabel;
-    workAreaJTreeJPanel: TWorkAreaJTreeJPanel;
-    grid: TGrid;
-    class var frame: Integer;
-    class var gridColor: TColor;
-    class var backgroundColor: TColor;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(workAreaJTreeJPanel_: TWorkAreaJTreeJPanel; dimension_: TDimension; x: Integer; y: Integer); overload;
-        constructor Create(workAreaJTreeJPanel_: TWorkAreaJTreeJPanel; dimension_: TDimension; canvasDom_: TCanvasDom); overload;
-        procedure initMyComponents;
-        function getTreeNode: TMutableTreeNode; virtual;
-        procedure initComponents;
-        procedure setCanvasSize(x: Integer; y: Integer); virtual;
-        procedure setGrid(point: TGPoint); overload; virtual;
-        procedure setGrid(xSize: Integer; ySize: Integer); overload; virtual;
-        procedure setDefaultGrid; virtual;
-        function getAngle: Double; virtual;
-        procedure setAngle(angle: Double); virtual;
-        procedure addAngle(angle: Double); virtual;
-        procedure explodeAll; virtual;
-        procedure explode(howMuch: Integer; explosionType: Integer); virtual;
-        procedure mirror; virtual;
-        procedure center; virtual;
-        procedure setNewTool; virtual;
-        procedure duplicateGraphicItem(graphicItem: IGraphicItemInterface); virtual;
-        procedure duplicateGraphicItemHashMap(hashMap_: TJavaHashMap<TObject, TObject>); virtual;
-        function getGraphicItemHashMap: TJavaHashMap<TObject, TObject>; virtual;
-        function getXPixelsPerWorkAreaPixel: Integer; virtual;
-        function getYPixelsPerWorkAreaPixel: Integer; virtual;
-        function getSelectedTool: IGraphicItemInterface; virtual;
-        procedure drawItems(graphics_: TGraphics); virtual;
-        procedure drawGrid(graphics_: TGraphics); virtual;
-        procedure paint(graphics_: TGraphics); virtual;
-        procedure repaint; virtual;
-        function toDom: TNode; virtual;
-        procedure changed; virtual;
-        procedure mouseClicked(mouseEvent_: TMouseEvent); virtual;
-        procedure mouseEntered(mouseEvent_: TMouseEvent); virtual;
-        procedure mouseExited(mouseEvent_: TMouseEvent); virtual;
-        procedure mousePressed(mouseEvent_: TMouseEvent); virtual;
-        procedure mouseReleased(mouseEvent_: TMouseEvent); virtual;
-        procedure mouseDragged(mouseEvent_: TMouseEvent); virtual;
-        procedure mouseMoved(mouseEvent_: TMouseEvent); virtual;
-        function logMouseEvent(mouseEvent_: TMouseEvent): string;
-        procedure keyPressed(keyEvent_: TKeyEvent); virtual;
-        procedure keyReleased(keyEvent_: TKeyEvent); virtual;
-        procedure keyTyped(keyEvent_: TKeyEvent); virtual;
-        procedure delete_(evt: TMyGraphicItemEvent); virtual;
-        procedure deselect(evt: TMyGraphicItemEvent); virtual;
-        procedure highlight(evt: TMyGraphicItemEvent); virtual;
-        function duplicate: TCanvasJPanel; overload; virtual;
-        procedure duplicate(event: TMyGraphicItemEvent); overload; virtual;
-        procedure rotate(event: TMyGraphicItemEvent); virtual;
-        function getCanvasDimension: TIntegerDimension; virtual;
-        procedure setCanvasDimension(canvasDimension: TIntegerDimension); virtual;
-        function getGrid: TGrid; virtual;
-  end;
-
-implementation
-uses
-  GridLayout, VectorExplosionGenerator, VectorMirrorGenerator, VectorCenterGenerator, PointFactory, BasicColorFactory, GraphicsException, StatusFactory, GraphicItemFactory, LinesGraphicItem, MouseStrings, Points, ToolFactory, MyGraphicItemEventService, RandomRotationFactory, LOGGING, StdUtil, StringMaker, PositionStrings, CommonSeps, CommonStrings, BasicArrayList, BasicArrayListD;
-
-
-{AB:CODE}
-
-procedure TCanvasJPanel.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.guiLog := TGuiLog.getInstance();
-  Self.gameInputStrings := TGameInputStrings.getInstance();
-  Self.selectedTool := nil;
-  
-  
-  Self.angle := 0.0;
-  
-  
-  
-  
-end;
-
-function TCanvasJPanel.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TCanvasJPanel.Create(workAreaJTreeJPanel_: TWorkAreaJTreeJPanel; dimension_: TDimension; x: Integer; y: Integer);
-begin
-    inherited Create;
-    InitFields;
-        Self.grid := TGrid.Create();
-        try
-            Self.workAreaJTreeJPanel := workAreaJTreeJPanel_;
-            Self.initComponents();
-            Self.initMyComponents();
-            Self.setSize(dimension_);
-            Self.setCanvasSize(x, y);
-        except
-            on e: SysUtils.Exception do begin
-            if LOGGING.contains(LOGGING.GRAPHICSCREATION) then begin
-                Self.guiLog.put('Constructor Error', TJava.Box(Self), 'contructor', TJava.Box(e));
-            end;
-            end;
-        end;
-end;
-    
-
-constructor TCanvasJPanel.Create(workAreaJTreeJPanel_: TWorkAreaJTreeJPanel; dimension_: TDimension; canvasDom_: TCanvasDom);
-var
-  graphicItemArray: TArray<TObject>;
-  size: Integer;
-  graphicItemTreeNode: TMutableTreeNode;
-  index: Integer;
-begin
-    inherited Create;
-    InitFields;
-        Self.grid := TGrid.Create(canvasDom_.getGrid());
-        try
-            Self.workAreaJTreeJPanel := workAreaJTreeJPanel_;
-            Self.initComponents();
-            Self.initMyComponents();
-            Self.setSize(dimension_);
-            Self.setCanvasSize(canvasDom_.getDimension().getWidth(), canvasDom_.getDimension().getHeight());
-            Self.graphicItemHashMap := canvasDom_.getGraphicItemHashMap();
-            graphicItemArray := Self.graphicItemHashMap.keySet().toArray();
-            size := System.Length(graphicItemArray);
-            for index := 0 to size - 1 do begin
-                graphicItemTreeNode := TMutableTreeNode(TJava.ToObject(graphicItemArray[index]));
-                Self.canvasTreeNode.add(graphicItemTreeNode);
-            end;
-            Self.repaint();
-            Self.setAngle(canvasDom_.getAngle());
-            Self.workAreaJTreeJPanel.updateTree();
-            Self.workAreaJTreeJPanel.expand();
-            Self.workAreaJTreeJPanel.repaint();
-        except
-            on e: SysUtils.Exception do begin
-            if LOGGING.contains(LOGGING.GRAPHICSCREATION) then begin
-                Self.guiLog.put('Constructor Error', TJava.Box(Self), 'contructor', TJava.Box(e));
-            end;
-            end;
-        end;
-end;
-    
-
-// throws Exception
-procedure TCanvasJPanel.initMyComponents;
-begin
-        Self.frameLabel := TCanvasTreeLabel.Create('FrameLabel' + TCanvasJPanel.frame.toString());
-        Self.canvasTreeNode := TDefaultMutableTreeNode.Create(Self.frameLabel);
-        Inc(TCanvasJPanel.frame);
-        Self.workAreaJTreeJPanel.add(Self.getTreeNode());
-        Self.graphicItemHashMap := TStdUtil.getInstance().createHashMap();
-        Self.grid.grid := TPointFactory.getInstance().createXY(0, 0);
-        Self.setCanvasDimension(TIntegerDimension.Create(0, 0));
-        Self.selectedTool := nil;
-        Self.addKeyListener(Self);
-        Self.addMouseListener(Self);
-        Self.addMouseMotionListener(Self);
-        TMyGraphicItemEventService.addListener(Self);
-end;
-    
-
-function TCanvasJPanel.getTreeNode: TMutableTreeNode;
-begin
-        Exit(Self.canvasTreeNode);
-end;
-    
-
-procedure TCanvasJPanel.initComponents;
-begin
-        Self.setLayout(TGridLayout.Create(1, 1));
-end;
-    
-
-// throws Exception
-procedure TCanvasJPanel.setCanvasSize(x: Integer; y: Integer);
-begin
-        Self.grid.isGridPossible := True;
-        if (x) <= (0) then begin
-            Self.grid.isGridPossible := False;
-            raise TGraphicsException.Create('X Size Error: ' + IntToStr(x), Self, 'setWorkAreaSize');
-        end;
-        if (y) <= (0) then begin
-            Self.grid.isGridPossible := False;
-            raise TGraphicsException.Create('Y Size Error: ' + IntToStr(y), Self, 'setWorkAreaSize');
-        end;
-        if (x) > (Self.getWidth()) then begin
-            Self.grid.isGridPossible := False;
-        end;
-        if (y) > (Self.getHeight()) then begin
-            Self.grid.isGridPossible := False;
-        end;
-        Self.setCanvasDimension(TIntegerDimension.Create(x, y));
-        Self.grid.isChanged := True;
-end;
-    
-
-procedure TCanvasJPanel.setGrid(point: TGPoint);
-begin
-        Self.setGrid(point.getX(), point.getY());
-end;
-    
-
-procedure TCanvasJPanel.setGrid(xSize: Integer; ySize: Integer);
-begin
-        try
-            if ((xSize) >= (TJava.Divide(Self.getCanvasDimension().getWidth(), 2))) or ((xSize) < (1)) then begin
-                raise TGraphicsException.Create('X Size Error: ' + IntToStr(xSize) + ' WorkArea X: ' + TJava.ToString(Self.getCanvasDimension().getWidth()), Self, 'setGrid');
-            end;
-            if ((ySize) >= (TJava.Divide(Self.getCanvasDimension().getHeight(), 2))) or ((ySize) < (1)) then begin
-                raise TGraphicsException.Create('Y Size Error' + IntToStr(ySize) + ' WorkArea Y: ' + TJava.ToString(Self.getCanvasDimension().getHeight()), Self, 'setGrid');
-            end;
-            Self.grid.grid := TPointFactory.getInstance().createXY(xSize, ySize);
-            Self.grid.isChanged := True;
-        except
-            on e: SysUtils.Exception do begin
-            end;
-        end;
-end;
-    
-
-// throws Exception
-procedure TCanvasJPanel.setDefaultGrid;
-var
-  xPixelsPerWorkAreaPixel: Integer;
-  yPixelsPerWorkAreaPixel: Integer;
-begin
-        xPixelsPerWorkAreaPixel := (Self.getWidth()) div (Self.getCanvasDimension().getWidth());
-        yPixelsPerWorkAreaPixel := (Self.getHeight()) div (Self.getCanvasDimension().getHeight());
-        Self.setGrid(1, 1);
-        Self.grid.isChanged := True;
-end;
-    
-
-function TCanvasJPanel.getAngle: Double;
-begin
-        Exit(Self.angle);
-end;
-    
-
-procedure TCanvasJPanel.setAngle(angle: Double);
-begin
-        Self.angle := angle;
-end;
-    
-
-procedure TCanvasJPanel.addAngle(angle: Double);
-begin
-        Self.setAngle((Self.angle) + (angle));
-end;
-    
-
-procedure TCanvasJPanel.explodeAll;
-var
-  newPoints: TBasicArrayList;
-  graphicItemArray: TArray<TObject>;
-  size: Integer;
-  graphicItemNode: TMutableTreeNode;
-  graphicItem: IGraphicItemInterface;
-  newGraphicItem: IGraphicItemInterface;
-  pointOne: TGPoint;
-  pointTwo: TGPoint;
-  index: Integer;
-  size2: Integer;
-begin
-        newPoints := TBasicArrayListD.Create();
-        graphicItemArray := Self.getGraphicItemHashMap().keySet().toArray();
-        size := System.Length(graphicItemArray);
-        for index := 0 to size - 1 do begin
-            graphicItemNode := TMutableTreeNode(TJava.ToObject(graphicItemArray[index]));
-            graphicItem := (TJava.ToObject(Self.getGraphicItemHashMap().get(graphicItemNode)) as IGraphicItemInterface);
-            if TJava.Equals(graphicItem.getName(), TLinesGraphicItem.getStaticName()) then begin
-                while (graphicItem.getPointsInterface().getSize()) > (2) do begin
-                    newGraphicItem := TGraphicItemFactory.getInstance().getInstance(graphicItem.getName()).getInstance(Self);
-                    pointOne := TGPoint.getInstance(graphicItem.removePoint());
-                    pointTwo := TGPoint.getInstance(graphicItem.removePoint());
-                    if ((pointOne) <> (nil)) and ((pointTwo) <> (nil)) then begin
-                        newGraphicItem.addPoint(pointOne);
-                        newGraphicItem.addPoint(pointTwo);
-                    end;
-                    newPoints.add(TJava.Box(newGraphicItem));
-                end;
-            end;
-        end;
-        size2 := newPoints.size();
-        for index := 0 to size2 - 1 do begin
-            newGraphicItem := (TJava.ToObject(newPoints.get(index)) as IGraphicItemInterface);
-            Self.canvasTreeNode.add(newGraphicItem.getTreeNode());
-            Self.getGraphicItemHashMap().put(newGraphicItem.getTreeNode(), TJava.ToObject(newGraphicItem));
-        end;
-        Self.workAreaJTreeJPanel.updateTree();
-        Self.workAreaJTreeJPanel.expand();
-        Self.workAreaJTreeJPanel.repaint();
-end;
-    
-
-// throws Exception
-procedure TCanvasJPanel.explode(howMuch: Integer; explosionType: Integer);
-var
-  graphicItemArray: TArray<TObject>;
-  size: Integer;
-  item: IGraphicItemInterface;
-  basicArrayList_: TBasicArrayList;
-  newPoints: TPoints;
-  angleDelta: Integer;
-  index: Integer;
-begin
-        graphicItemArray := Self.getGraphicItemHashMap().keySet().toArray();
-        size := System.Length(graphicItemArray);
-        for index := 0 to size - 1 do begin
-            item := (TJava.ToObject(Self.getGraphicItemHashMap().get(graphicItemArray[index])) as IGraphicItemInterface);
-            basicArrayList_ := TVectorExplosionGenerator.getInstance().createList(item.getPointsInterface().getPoints(), howMuch, TVectorExplosionGenerator.getInstance().RANDOM);
-            newPoints := TPoints.Create();
-            newPoints.addPoints(basicArrayList_);
-            item.setPointsInterface(newPoints);
-            angleDelta := TRandomRotationFactory.getInstance().getNextRandomAngle(howMuch);
-            item.setAngle(angleDelta);
-        end;
-        Self.repaint();
-end;
-    
-
-// throws Exception
-procedure TCanvasJPanel.mirror;
-var
-  width: Integer;
-  graphicItemArray: TArray<TObject>;
-  size: Integer;
-  item: IGraphicItemInterface;
-  basicArrayList_: TBasicArrayList;
-  newPoints: TPoints;
-  index: Integer;
-begin
-        width := Self.getCanvasDimension().getWidth();
-        graphicItemArray := Self.getGraphicItemHashMap().keySet().toArray();
-        size := System.Length(graphicItemArray);
-        for index := 0 to size - 1 do begin
-            item := (TJava.ToObject(Self.getGraphicItemHashMap().get(graphicItemArray[index])) as IGraphicItemInterface);
-            basicArrayList_ := TVectorMirrorGenerator.getInstance().getInstance(item.getPointsInterface().getPoints(), width);
-            newPoints := TPoints.Create();
-            newPoints.addPoints(basicArrayList_);
-            item.setPointsInterface(newPoints);
-        end;
-        Self.repaint();
-end;
-    
-
-// throws Exception
-procedure TCanvasJPanel.center;
-begin
-        TVectorCenterGenerator.Create().transform(Self.getGraphicItemHashMap());
-        Self.repaint();
-end;
-    
-
-procedure TCanvasJPanel.setNewTool;
-var
-  newNode: TMutableTreeNode;
-begin
-        try
-            TStatusFactory.getInstance().setStatus('Tool Selected');
-            Self.selectedTool := TToolFactory.getInstance().getSelectedToolFactory().getInstance(Self);
-            newNode := Self.selectedTool.getTreeNode();
-            Self.getGraphicItemHashMap().put(newNode, Self.selectedTool);
-            Self.canvasTreeNode.add(newNode);
-            if (Self.getSelectedTool()) = (nil) then begin
-                raise TGraphicsException.Create('No Tool Selected', Self, 'setSelectedTool');
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            end;
-        end;
-end;
-    
-
-// throws Exception
-procedure TCanvasJPanel.duplicateGraphicItem(graphicItem: IGraphicItemInterface);
-var
-  graphicItemClone: IGraphicItemInterface;
-begin
-        graphicItemClone := graphicItem.duplicate();
-        Self.getGraphicItemHashMap().put(graphicItemClone.getTreeNode(), TJava.ToObject(graphicItemClone));
-        Self.canvasTreeNode.add(graphicItemClone.getTreeNode());
-end;
-    
-
-// throws Exception
-procedure TCanvasJPanel.duplicateGraphicItemHashMap(hashMap_: TJavaHashMap<TObject, TObject>);
-var
-  mutableTreeNodeArray: TArray<TObject>;
-  size: Integer;
-  treeNode: TMutableTreeNode;
-  graphicItem: IGraphicItemInterface;
-  index: Integer;
-begin
-        mutableTreeNodeArray := hashMap_.keySet().toArray();
-        size := System.Length(mutableTreeNodeArray);
-        for index := 0 to size - 1 do begin
-            treeNode := TMutableTreeNode(TJava.ToObject(mutableTreeNodeArray[index]));
-            graphicItem := (TJava.ToObject(hashMap_.get(TJava.Box(treeNode))) as IGraphicItemInterface);
-            Self.duplicateGraphicItem(graphicItem);
-        end;
-end;
-    
-
-function TCanvasJPanel.getGraphicItemHashMap: TJavaHashMap<TObject, TObject>;
-begin
-        Exit(Self.graphicItemHashMap);
-end;
-    
-
-function TCanvasJPanel.getXPixelsPerWorkAreaPixel: Integer;
-var
-  x: Integer;
-begin
-        x := ((Self.getGrid().grid.getX()) * (((Self.getWidth()) - (10)))) div (Self.getCanvasDimension().getWidth());
-        if (Self.getGrid().getZoom()) = (1) then begin
-            Exit(1);
-        end else begin
-            Exit(x);
-        end;
-end;
-    
-
-function TCanvasJPanel.getYPixelsPerWorkAreaPixel: Integer;
-var
-  y: Integer;
-begin
-        y := ((Self.getGrid().grid.getY()) * (((Self.getHeight()) - (10)))) div (Self.getCanvasDimension().getHeight());
-        if (Self.getGrid().getZoom()) = (1) then begin
-            Exit(1);
-        end else begin
-            Exit(y);
-        end;
-end;
-    
-
-function TCanvasJPanel.getSelectedTool: IGraphicItemInterface;
-begin
-        Exit(Self.selectedTool);
-end;
-    
-
-procedure TCanvasJPanel.drawItems(graphics_: TGraphics);
-var
-  angleDouble: Double;
-  graphicItemArray: TArray<TObject>;
-  size: Integer;
-  item: IGraphicItemInterface;
-  index: Integer;
-begin
-        angleDouble := Self.angle;
-        graphicItemArray := Self.getGraphicItemHashMap().keySet().toArray();
-        size := System.Length(graphicItemArray);
-        for index := 0 to size - 1 do begin
-            item := (TJava.ToObject(Self.getGraphicItemHashMap().get(graphicItemArray[index])) as IGraphicItemInterface);
-            item.paint(graphics_, angleDouble, Self.getCanvasDimension(), Self.getXPixelsPerWorkAreaPixel(), Self.getYPixelsPerWorkAreaPixel());
-        end;
-end;
-    
-
-procedure TCanvasJPanel.drawGrid(graphics_: TGraphics);
-var
-  xAdjust: Integer;
-  yAdjust: Integer;
-  xLeft: Integer;
-  yUpper: Integer;
-  xRight: Integer;
-  yLower: Integer;
-  value: Integer;
-begin
-        xAdjust := (((Self.getWidth()) mod (Self.getXPixelsPerWorkAreaPixel()))) div (2);
-        yAdjust := (((Self.getHeight()) mod (Self.getYPixelsPerWorkAreaPixel()))) div (2);
-        xLeft := xAdjust;
-        yUpper := yAdjust;
-        xRight := (Self.getWidth()) - (xAdjust);
-        yLower := (Self.getHeight()) - (yAdjust);
-        graphics_.setColor(TCanvasJPanel.gridColor);
-        value := yAdjust;
-        while (value) <= ((Self.getHeight()) - (yAdjust)) do begin
-            graphics_.drawLine(xLeft, value, xRight, value);
-            value := (value) + (Self.getYPixelsPerWorkAreaPixel());
-        end;
-        value := xAdjust;
-        while (value) <= ((Self.getWidth()) - (xAdjust)) do begin
-            graphics_.drawLine(value, yUpper, value, yLower);
-            value := (value) + (Self.getYPixelsPerWorkAreaPixel());
-        end;
-end;
-    
-
-procedure TCanvasJPanel.paint(graphics_: TGraphics);
-begin
-        try
-            if Self.getGrid().isChanged then begin
-                graphics_.setColor(TCanvasJPanel.backgroundColor);
-                graphics_.fillRect(0, 0, Self.getWidth(), Self.getHeight());
-                if (((Self.getGrid().getZoom()) > (2)) and (Self.getGrid().isGridOn)) and (Self.getGrid().isGridPossible) then begin
-                    Self.setDefaultGrid();
-                    Self.drawGrid(graphics_);
-                end;
-                Self.drawItems(graphics_);
-                graphics_.drawString(Self.getAngle().toString(), (Self.getWidth()) - (75), (Self.getHeight()) - (15));
-                Self.grid.isChanged := False;
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            end;
-        end;
-end;
-    
-
-procedure TCanvasJPanel.repaint;
-begin
-        if (Self.grid) <> (nil) then begin
-            Self.grid.isChanged := True;
-        end;
-        inherited repaint();
-end;
-    
-
-// throws Exception
-function TCanvasJPanel.toDom: TNode;
-begin
-        Exit(TCanvasDom.Create(Self).toDom());
-end;
-    
-
-procedure TCanvasJPanel.changed;
-begin
-        Self.grid.isChanged := True;
-end;
-    
-
-procedure TCanvasJPanel.mouseClicked(mouseEvent_: TMouseEvent);
-var
-  graphicItem: IGraphicItemInterface;
-begin
-        TStatusFactory.getInstance().setStatusNoLog((TMouseStrings.getInstance().MOUSE_CLICKED_LABEL) + (Self.logMouseEvent(mouseEvent_)));
-        if ((Self.getSelectedTool()) <> (nil)) and (Self.getSelectedTool().isActive()) then begin
-            graphicItem := Self.getSelectedTool();
-            graphicItem.mouseClicked(mouseEvent_, Self.getXPixelsPerWorkAreaPixel(), Self.getYPixelsPerWorkAreaPixel());
-        end else begin
-            Self.setNewTool();
-            graphicItem := Self.getSelectedTool();
-            if (graphicItem) <> (nil) then begin
-                graphicItem.mouseClicked(mouseEvent_, Self.getXPixelsPerWorkAreaPixel(), Self.getYPixelsPerWorkAreaPixel());
-            end;
-        end;
-        Self.grid.isChanged := True;
-        Self.repaint();
-        Self.workAreaJTreeJPanel.updateTree();
-        Self.workAreaJTreeJPanel.expand();
-        Self.workAreaJTreeJPanel.repaint();
-end;
-    
-
-procedure TCanvasJPanel.mouseEntered(mouseEvent_: TMouseEvent);
-begin
-        TStatusFactory.getInstance().setStatusNoLog(Self.logMouseEvent(mouseEvent_));
-end;
-    
-
-procedure TCanvasJPanel.mouseExited(mouseEvent_: TMouseEvent);
-begin
-        TStatusFactory.getInstance().setStatusNoLog(Self.logMouseEvent(mouseEvent_));
-end;
-    
-
-procedure TCanvasJPanel.mousePressed(mouseEvent_: TMouseEvent);
-var
-  graphicItem: IGraphicItemInterface;
-begin
-        TStatusFactory.getInstance().setStatusNoLog((TMouseStrings.getInstance().MOUSE_PRESSED_LABEL) + (Self.logMouseEvent(mouseEvent_)));
-        if (Self.getSelectedTool()) <> (nil) then begin
-            graphicItem := Self.getSelectedTool();
-            graphicItem.mousePressed(mouseEvent_, Self.getXPixelsPerWorkAreaPixel(), Self.getYPixelsPerWorkAreaPixel());
-        end;
-        Self.requestFocus();
-        Self.grid.isChanged := True;
-        Self.repaint();
-end;
-    
-
-procedure TCanvasJPanel.mouseReleased(mouseEvent_: TMouseEvent);
-var
-  graphicItem: IGraphicItemInterface;
-begin
-        TStatusFactory.getInstance().setStatusNoLog((TMouseStrings.getInstance().MOUSE_RELEASED_LABEL) + (Self.logMouseEvent(mouseEvent_)));
-        graphicItem := Self.getSelectedTool();
-        if (graphicItem) <> (nil) then begin
-            graphicItem.mouseReleased(mouseEvent_, Self.getXPixelsPerWorkAreaPixel(), Self.getYPixelsPerWorkAreaPixel());
-        end;
-        Self.requestFocus();
-        Self.grid.isChanged := True;
-        Self.repaint();
-end;
-    
-
-procedure TCanvasJPanel.mouseDragged(mouseEvent_: TMouseEvent);
-var
-  graphicItem: IGraphicItemInterface;
-begin
-        TStatusFactory.getInstance().setStatusNoLog((TMouseStrings.getInstance().MOUSE_DRAGGED_LABEL) + (Self.logMouseEvent(mouseEvent_)));
-        graphicItem := Self.getSelectedTool();
-        if (graphicItem) <> (nil) then begin
-            graphicItem.mouseDragged(mouseEvent_, Self.getXPixelsPerWorkAreaPixel(), Self.getYPixelsPerWorkAreaPixel());
-        end;
-        Self.requestFocus();
-        Self.grid.isChanged := True;
-        Self.repaint();
-end;
-    
-
-procedure TCanvasJPanel.mouseMoved(mouseEvent_: TMouseEvent);
-var
-  graphicItem: IGraphicItemInterface;
-begin
-        TStatusFactory.getInstance().setStatusNoLog((TMouseStrings.getInstance().MOUSE_MOVED_LABEL) + (Self.logMouseEvent(mouseEvent_)));
-        if ((Self.getSelectedTool()) <> (nil)) and (Self.getSelectedTool().isActive()) then begin
-            graphicItem := Self.getSelectedTool();
-            graphicItem.mouseMoved(mouseEvent_, Self.getXPixelsPerWorkAreaPixel(), Self.getYPixelsPerWorkAreaPixel());
-        end;
-        Self.requestFocus();
-        Self.grid.isChanged := True;
-        Self.repaint();
-end;
-    
-
-function TCanvasJPanel.logMouseEvent(mouseEvent_: TMouseEvent): string;
-var
-  stringBuffer: TStringMaker;
-begin
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append(TPositionStrings.getInstance().X_LABEL);
-        stringBuffer.appendint(Integer(Trunc(TJava.Divide(mouseEvent_.getX(), Self.getXPixelsPerWorkAreaPixel()))));
-        stringBuffer.append(TCommonSeps.getInstance().SPACE);
-        stringBuffer.append(TPositionStrings.getInstance().Y_LABEL);
-        stringBuffer.appendint(Integer(Trunc(TJava.Divide(mouseEvent_.getY(), Self.getYPixelsPerWorkAreaPixel()))));
-        Exit(stringBuffer.toString());
-end;
-    
-
-procedure TCanvasJPanel.keyPressed(keyEvent_: TKeyEvent);
-var
-  graphicItemArray: TArray<TObject>;
-  size: Integer;
-  graphicItemInterface_: IGraphicItemInterface;
-  keyCode: Integer;
-  index: Integer;
-  commonStrings_: TCommonStrings;
-  graphicItem: IGraphicItemInterface;
-begin
-        TStatusFactory.getInstance().setStatus('Key Pressed');
-        try
-            graphicItemArray := Self.graphicItemHashMap.keySet().toArray();
-            size := System.Length(graphicItemArray);
-            for index := 0 to size - 1 do begin
-                graphicItemInterface_ := (TJava.ToObject(Self.graphicItemHashMap.get(TJava.Box(graphicItemArray[index]))) as IGraphicItemInterface);
-                keyCode := keyEvent_.getKeyCode();
-                if graphicItemInterface_.isActive() then begin
-                    if (keyCode) = (keyEvent_.VK_UP) then begin
-                        graphicItemInterface_.translate(0, -1);
-                    end else if (keyCode) = (keyEvent_.VK_DOWN) then begin
-                        graphicItemInterface_.translate(0, 1);
-                    end else if (keyCode) = (keyEvent_.VK_LEFT) then begin
-                        graphicItemInterface_.translate(-1, 0);
-                    end else if (keyCode) = (keyEvent_.VK_RIGHT) then begin
-                        graphicItemInterface_.translate(1, 0);
-                    end;
-                end;
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            commonStrings_ := TCommonStrings.getInstance();
-            Self.logUtil.put(commonStrings_.EXCEPTION, TJava.Box(Self), Self.gameInputStrings.KEY_PRESSED, TJava.Box(e));
-            end;
-        end;
-        if ((Self.getSelectedTool()) <> (nil)) and (Self.getSelectedTool().isActive()) then begin
-            TStatusFactory.getInstance().setStatus('Key Pressed for Tool');
-            graphicItem := Self.getSelectedTool();
-            graphicItem.keyPressed(keyEvent_);
-        end else begin
-            Self.setNewTool();
-        end;
-        Self.grid.isChanged := True;
-        Self.repaint();
-end;
-    
-
-procedure TCanvasJPanel.keyReleased(keyEvent_: TKeyEvent);
-begin
-end;
-    
-
-procedure TCanvasJPanel.keyTyped(keyEvent_: TKeyEvent);
-begin
-end;
-    
-
-procedure TCanvasJPanel.delete_(evt: TMyGraphicItemEvent);
-begin
-        Self.getGraphicItemHashMap().remove(evt.getTreeNode());
-        Self.workAreaJTreeJPanel.updateTree();
-        Self.workAreaJTreeJPanel.expand();
-        Self.workAreaJTreeJPanel.repaint();
-end;
-    
-
-procedure TCanvasJPanel.deselect(evt: TMyGraphicItemEvent);
-var
-  graphicItemInterface_: IGraphicItemInterface;
-begin
-        graphicItemInterface_ := (TJava.ToObject(Self.getGraphicItemHashMap().get(evt.getTreeNode())) as IGraphicItemInterface);
-        if (graphicItemInterface_) <> (nil) then begin
-            graphicItemInterface_.setColor(TColor.WHITE);
-            graphicItemInterface_.deactivate();
-            Self.workAreaJTreeJPanel.repaint();
-        end;
-end;
-    
-
-procedure TCanvasJPanel.highlight(evt: TMyGraphicItemEvent);
-var
-  graphicItemInterface_: IGraphicItemInterface;
-begin
-        graphicItemInterface_ := (TJava.ToObject(Self.getGraphicItemHashMap().get(evt.getTreeNode())) as IGraphicItemInterface);
-        if (graphicItemInterface_) <> (nil) then begin
-            graphicItemInterface_.setColor(TColor.YELLOW);
-            graphicItemInterface_.activate();
-            Self.workAreaJTreeJPanel.repaint();
-        end;
-end;
-    
-
-// throws Exception
-function TCanvasJPanel.duplicate: TCanvasJPanel;
-var
-  newCanvasJPanel: TCanvasJPanel;
-begin
-        newCanvasJPanel := TCanvasJPanel.Create(Self.workAreaJTreeJPanel, Self.getSize(), Self.getCanvasDimension().getWidth(), Self.getCanvasDimension().getHeight());
-        newCanvasJPanel.setGrid(Self.getGrid().getGrid());
-        newCanvasJPanel.setAngle(Self.getAngle());
-        newCanvasJPanel.duplicateGraphicItemHashMap(Self.getGraphicItemHashMap());
-        Self.workAreaJTreeJPanel.updateTree();
-        Self.workAreaJTreeJPanel.expand();
-        Self.workAreaJTreeJPanel.repaint();
-        Exit(newCanvasJPanel);
-end;
-    
-
-// throws Exception
-procedure TCanvasJPanel.duplicate(event: TMyGraphicItemEvent);
-var
-  treeNode: TMutableTreeNode;
-  graphicItem: IGraphicItemInterface;
-begin
-        treeNode := event.getTreeNode();
-        graphicItem := (TJava.ToObject(Self.getGraphicItemHashMap().get(treeNode)) as IGraphicItemInterface);
-        if (graphicItem) <> (nil) then begin
-            Self.duplicateGraphicItem(graphicItem);
-            Self.workAreaJTreeJPanel.updateTree();
-            Self.workAreaJTreeJPanel.expand();
-            Self.workAreaJTreeJPanel.repaint();
-        end;
-end;
-    
-
-procedure TCanvasJPanel.rotate(event: TMyGraphicItemEvent);
-var
-  treeNode: TMutableTreeNode;
-  graphicItem: IGraphicItemInterface;
-begin
-        treeNode := event.getTreeNode();
-        graphicItem := (TJava.ToObject(Self.getGraphicItemHashMap().get(treeNode)) as IGraphicItemInterface);
-        if (graphicItem) <> (nil) then begin
-            graphicItem.addAngle(event.getAngle());
-        end;
-end;
-    
-
-function TCanvasJPanel.getCanvasDimension: TIntegerDimension;
-begin
-        Exit(Self.canvasDimension);
-end;
-    
-
-procedure TCanvasJPanel.setCanvasDimension(canvasDimension: TIntegerDimension);
-begin
-        Self.canvasDimension := canvasDimension;
-end;
-    
-
-function TCanvasJPanel.getGrid: TGrid;
-begin
-        Exit(Self.grid);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TCanvasJPanel.frame := 0;
-  TCanvasJPanel.gridColor := TColor.Create(TBasicColorFactory.getInstance().WHITE.intValue());
-  TCanvasJPanel.backgroundColor := TColor.Create(TBasicColorFactory.getInstance().CLEAR_COLOR.intValue());
-  {AB:END}
-
-end.
+(*jclass CanvasJPanel extends JPanel implements MouseListener MouseMotionListener KeyListener MyGraphicItemEventListener*)
+TYPE
+  CanvasJPanel* = POINTER TO RECORD (JPanel)
+    f_logUtil*: Object
+    f_guiLog*: Object
+    f_gameInputStrings*: Object
+    f_selectedTool*: Object
+    f_graphicItemHashMap*: Object
+    f_canvasDimension*: Object
+    f_angle*: LONGREAL
+    f_canvasTreeNode*: Object
+    f_frameLabel*: Object
+    f_workAreaJTreeJPanel*: Object
+    f_grid*: Object
+  END
+VAR
+  CanvasJPanel__sinit: BOOLEAN
+  CanvasJPanel__sv_frame*: INT32
+  CanvasJPanel__sv_gridColor*: Object
+  CanvasJPanel__sv_backgroundColor*: Object
+PROCEDURE CanvasJPanel__sget_frame*(): INT32; BEGIN CanvasJPanel__clinit(); RETURN CanvasJPanel__sv_frame END CanvasJPanel__sget_frame;
+PROCEDURE CanvasJPanel__sset_frame*(v: INT32): INT32; BEGIN CanvasJPanel__clinit(); CanvasJPanel__sv_frame := v; RETURN v END CanvasJPanel__sset_frame;
+PROCEDURE CanvasJPanel__sget_gridColor*(): Object; BEGIN CanvasJPanel__clinit(); RETURN CanvasJPanel__sv_gridColor END CanvasJPanel__sget_gridColor;
+PROCEDURE CanvasJPanel__sset_gridColor*(v: Object): Object; BEGIN CanvasJPanel__clinit(); CanvasJPanel__sv_gridColor := v; RETURN v END CanvasJPanel__sset_gridColor;
+PROCEDURE CanvasJPanel__sget_backgroundColor*(): Object; BEGIN CanvasJPanel__clinit(); RETURN CanvasJPanel__sv_backgroundColor END CanvasJPanel__sget_backgroundColor;
+PROCEDURE CanvasJPanel__sset_backgroundColor*(v: Object): Object; BEGIN CanvasJPanel__clinit(); CanvasJPanel__sv_backgroundColor := v; RETURN v END CanvasJPanel__sset_backgroundColor;
+PROCEDURE CanvasJPanel__clinit*();
+BEGIN
+    IF CanvasJPanel__sinit THEN RETURN END
+    CanvasJPanel__sinit := TRUE
+    JPanel__clinit()
+    CanvasJPanel__sv_frame := 0
+    CanvasJPanel__sv_gridColor := Color__new_1__hI(jm_intValue_0__h__cBasicColor(jgetf_WHITE__cBasicColorFactory(BasicColorFactory__s_getInstance_0__h())))
+    CanvasJPanel__sv_backgroundColor := Color__new_1__hI(jm_intValue_0__h__cBasicColor(jgetf_CLEAR_COLOR__cBasicColorFactory(BasicColorFactory__s_getInstance_0__h())))
+END CanvasJPanel__clinit;
+PROCEDURE CanvasJPanel__initFields*(this: CanvasJPanel);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_guiLog := GuiLog__s_getInstance_0__h()
+    this.f_gameInputStrings := GameInputStrings__s_getInstance_0__h()
+    this.f_selectedTool := NIL
+    this.f_angle := 0.0D0
+END CanvasJPanel__initFields;
+PROCEDURE CanvasJPanel__init_4__pOOII*(this: CanvasJPanel; l_workAreaJTreeJPanel: Object; l_dimension: Object; l_x: INT32; l_y: INT32);
+  VAR
+    l_e: Object
+    jres_N81402: JAny
+    jexc_N81402: Object
+    jtbrk_N81402: BOOLEAN
+    jtcont_N81402: BOOLEAN
+  PROCEDURE jtry_N81402();
+  BEGIN
+            this.f_workAreaJTreeJPanel := l_workAreaJTreeJPanel
+            CanvasJPanel__u_initComponents_0__h(this)
+            CanvasJPanel__u_initMyComponents_0__h(this)
+            CanvasJPanel__u_setSize_1__hO(this, l_dimension)
+            CanvasJPanel__u_setCanvasSize_2__hII(this, l_x, l_y)
+  END jtry_N81402;
+BEGIN
+    JPanel__init_0__h(this)
+    CanvasJPanel__initFields(this)
+        this.f_grid := Grid__new_0__h()
+        jtbrk_N81402 := FALSE; jtcont_N81402 := FALSE
+        PCALL(jres_N81402, jtry_N81402)
+        IF jres_N81402 # NIL THEN
+            jexc_N81402 := jr_excObj(jres_N81402)
+            IF jisa_Exception(jexc_N81402) THEN
+                l_e := jexc_N81402
+            IF LOGGING__s_contains_1__hO(LOGGING__sget_GRAPHICSCREATION()) THEN
+                jm_put_4__hTOTU__cGuiLog(this.f_guiLog, jr_str("Constructor Error"), this, jr_str("contructor"), l_e)
+            END
+            ELSE
+                RAISE(jres_N81402)
+            END
+        END
+END CanvasJPanel__init_4__pOOII;
+PROCEDURE CanvasJPanel__new_4__pOOII*(l_workAreaJTreeJPanel: Object; l_dimension: Object; l_x: INT32; l_y: INT32): Object;
+  VAR this: CanvasJPanel
+BEGIN
+    CanvasJPanel__clinit()
+    NEW(this)
+    CanvasJPanel__init_4__pOOII(this, l_workAreaJTreeJPanel, l_dimension, l_x, l_y)
+    RETURN this
+END CanvasJPanel__new_4__pOOII;
+PROCEDURE CanvasJPanel__init_3__pOOO*(this: CanvasJPanel; l_workAreaJTreeJPanel: Object; l_dimension: Object; l_canvasDom: Object);
+  VAR
+    l_graphicItemArray: JObjArray
+    l_size: INT32
+    l_graphicItemTreeNode: Object
+    l_index: INT32
+    l_e: Object
+    jres_N81789: JAny
+    jexc_N81789: Object
+    jtbrk_N81789: BOOLEAN
+    jtcont_N81789: BOOLEAN
+  PROCEDURE jtry_N81789();
+  BEGIN
+            this.f_workAreaJTreeJPanel := l_workAreaJTreeJPanel
+            CanvasJPanel__u_initComponents_0__h(this)
+            CanvasJPanel__u_initMyComponents_0__h(this)
+            CanvasJPanel__u_setSize_1__hO(this, l_dimension)
+            CanvasJPanel__u_setCanvasSize_2__hII(this, jm_getWidth_0__h__cIntegerDimension(jm_getDimension_0__h__cCanvasDom(l_canvasDom)), jm_getHeight_0__h__cIntegerDimension(jm_getDimension_0__h__cCanvasDom(l_canvasDom)))
+            this.f_graphicItemHashMap := jm_getGraphicItemHashMap_0__h__cCanvasDom(l_canvasDom)
+            l_graphicItemArray := jm_toArray_0__h__cSet(jm_keySet_0__h__cHashMap(this.f_graphicItemHashMap))
+            l_size := jr_alen(l_graphicItemArray)
+            l_index := 0
+            WHILE (l_index < l_size) DO
+                l_graphicItemTreeNode := jcast_MutableTreeNode(l_graphicItemArray.a[l_index])
+                jm_add_1__hO__cDefaultMutableTreeNode(this.f_canvasTreeNode, l_graphicItemTreeNode)
+                l_index := l_index + 1
+            END
+            CanvasJPanel__u_repaint_0__h(this)
+            CanvasJPanel__u_setAngle_1__hD(this, jm_getAngle_0__h__cCanvasDom(l_canvasDom))
+            jm_updateTree_0__h__cWorkAreaJTreeJPanel(this.f_workAreaJTreeJPanel)
+            jm_expand_0__h__cWorkAreaJTreeJPanel(this.f_workAreaJTreeJPanel)
+            jm_repaint_0__h__cWorkAreaJTreeJPanel(this.f_workAreaJTreeJPanel)
+  END jtry_N81789;
+BEGIN
+    JPanel__init_0__h(this)
+    CanvasJPanel__initFields(this)
+        this.f_grid := Grid__new_1__hO(jm_getGrid_0__h__cCanvasDom(l_canvasDom))
+        jtbrk_N81789 := FALSE; jtcont_N81789 := FALSE
+        PCALL(jres_N81789, jtry_N81789)
+        IF jres_N81789 # NIL THEN
+            jexc_N81789 := jr_excObj(jres_N81789)
+            IF jisa_Exception(jexc_N81789) THEN
+                l_e := jexc_N81789
+            IF LOGGING__s_contains_1__hO(LOGGING__sget_GRAPHICSCREATION()) THEN
+                jm_put_4__hTOTU__cGuiLog(this.f_guiLog, jr_str("Constructor Error"), this, jr_str("contructor"), l_e)
+            END
+            ELSE
+                RAISE(jres_N81789)
+            END
+        END
+END CanvasJPanel__init_3__pOOO;
+PROCEDURE CanvasJPanel__new_3__pOOO*(l_workAreaJTreeJPanel: Object; l_dimension: Object; l_canvasDom: Object): Object;
+  VAR this: CanvasJPanel
+BEGIN
+    CanvasJPanel__clinit()
+    NEW(this)
+    CanvasJPanel__init_3__pOOO(this, l_workAreaJTreeJPanel, l_dimension, l_canvasDom)
+    RETURN this
+END CanvasJPanel__new_3__pOOO;
+PROCEDURE (this: CanvasJPanel) m_initMyComponents_0__p_rV*();
+BEGIN
+        this.f_frameLabel := CanvasTreeLabel__new_1__hT(jr_concat(jr_str("FrameLabel"), jm_toString_0__h__cInteger(Integer__new_1__hI(CanvasJPanel__sget_frame()))))
+        this.f_canvasTreeNode := DefaultMutableTreeNode__new_1__hO(this.f_frameLabel)
+        CanvasJPanel__sget_frame() := CanvasJPanel__sget_frame() + 1
+        jm_add_1__hO__cWorkAreaJTreeJPanel(this.f_workAreaJTreeJPanel, CanvasJPanel__u_getTreeNode_0__h(this))
+        this.f_graphicItemHashMap := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+        jgetf_grid__cGrid(this.f_grid) := jm_createXY_2__hII__cPointFactory(PointFactory__s_getInstance_0__h(), 0, 0)
+        CanvasJPanel__u_setCanvasDimension_1__hO(this, IntegerDimension__new_2__hII(0, 0))
+        this.f_selectedTool := NIL
+        CanvasJPanel__u_addKeyListener_1__hO(this, this)
+        CanvasJPanel__u_addMouseListener_1__hO(this, this)
+        CanvasJPanel__u_addMouseMotionListener_1__hO(this, this)
+        MyGraphicItemEventService__s_addListener_1__hO(this)
+END m_initMyComponents_0__p_rV;
+PROCEDURE (this: CanvasJPanel) m_getTreeNode_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_canvasTreeNode
+    RETURN NIL
+END m_getTreeNode_0__p_rO;
+PROCEDURE (this: CanvasJPanel) m_initComponents_0__p_rV*();
+BEGIN
+        CanvasJPanel__u_setLayout_1__hO(this, GridLayout__new_2__hII(1, 1))
+END m_initComponents_0__p_rV;
+PROCEDURE (this: CanvasJPanel) m_setCanvasSize_2__pII_rV*(l_x: INT32; l_y: INT32);
+BEGIN
+        jgetf_isGridPossible__cGrid(this.f_grid) := TRUE
+        IF (l_x <= 0) THEN
+            jgetf_isGridPossible__cGrid(this.f_grid) := FALSE
+            jr_throw(GraphicsException__new_3__hTOT(jr_concat(jr_str("X Size Error: "), jr_strI(l_x)), this, jr_str("setWorkAreaSize")))
+        END
+        IF (l_y <= 0) THEN
+            jgetf_isGridPossible__cGrid(this.f_grid) := FALSE
+            jr_throw(GraphicsException__new_3__hTOT(jr_concat(jr_str("Y Size Error: "), jr_strI(l_y)), this, jr_str("setWorkAreaSize")))
+        END
+        IF (l_x > CanvasJPanel__u_getWidth_0__h(this)) THEN
+            jgetf_isGridPossible__cGrid(this.f_grid) := FALSE
+        END
+        IF (l_y > CanvasJPanel__u_getHeight_0__h(this)) THEN
+            jgetf_isGridPossible__cGrid(this.f_grid) := FALSE
+        END
+        CanvasJPanel__u_setCanvasDimension_1__hO(this, IntegerDimension__new_2__hII(l_x, l_y))
+        jgetf_isChanged__cGrid(this.f_grid) := TRUE
+END m_setCanvasSize_2__pII_rV;
+PROCEDURE (this: CanvasJPanel) m_setGrid_1__pO_rV*(l_point: Object);
+BEGIN
+        CanvasJPanel__u_setGrid_2__hII(this, jm_getX_0__h__cGPoint(l_point), jm_getY_0__h__cGPoint(l_point))
+END m_setGrid_1__pO_rV;
+PROCEDURE (this: CanvasJPanel) m_setGrid_2__pII_rV*(l_xSize: INT32; l_ySize: INT32);
+  VAR
+    l_e: Object
+    jres_N83803: JAny
+    jexc_N83803: Object
+    jtbrk_N83803: BOOLEAN
+    jtcont_N83803: BOOLEAN
+  PROCEDURE jtry_N83803();
+  BEGIN
+            IF ((l_xSize >= jr_idiv(jm_getWidth_0__h__cIntegerDimension(CanvasJPanel__u_getCanvasDimension_0__h(this)), 2)) OR (l_xSize < 1)) THEN
+                jr_throw(GraphicsException__new_3__hTOT(jr_concat(jr_concat(jr_concat(jr_str("X Size Error: "), jr_strI(l_xSize)), jr_str(" WorkArea X: ")), jr_strI(jm_getWidth_0__h__cIntegerDimension(CanvasJPanel__u_getCanvasDimension_0__h(this)))), this, jr_str("setGrid")))
+            END
+            IF ((l_ySize >= jr_idiv(jm_getHeight_0__h__cIntegerDimension(CanvasJPanel__u_getCanvasDimension_0__h(this)), 2)) OR (l_ySize < 1)) THEN
+                jr_throw(GraphicsException__new_3__hTOT(jr_concat(jr_concat(jr_concat(jr_str("Y Size Error"), jr_strI(l_ySize)), jr_str(" WorkArea Y: ")), jr_strI(jm_getHeight_0__h__cIntegerDimension(CanvasJPanel__u_getCanvasDimension_0__h(this)))), this, jr_str("setGrid")))
+            END
+            jgetf_grid__cGrid(this.f_grid) := jm_createXY_2__hII__cPointFactory(PointFactory__s_getInstance_0__h(), l_xSize, l_ySize)
+            jgetf_isChanged__cGrid(this.f_grid) := TRUE
+  END jtry_N83803;
+BEGIN
+        jtbrk_N83803 := FALSE; jtcont_N83803 := FALSE
+        PCALL(jres_N83803, jtry_N83803)
+        IF jres_N83803 # NIL THEN
+            jexc_N83803 := jr_excObj(jres_N83803)
+            IF jisa_Exception(jexc_N83803) THEN
+                l_e := jexc_N83803
+            ELSE
+                RAISE(jres_N83803)
+            END
+        END
+END m_setGrid_2__pII_rV;
+PROCEDURE (this: CanvasJPanel) m_setDefaultGrid_0__p_rV*();
+  VAR
+    l_xPixelsPerWorkAreaPixel: INT32
+    l_yPixelsPerWorkAreaPixel: INT32
+BEGIN
+        l_xPixelsPerWorkAreaPixel := jr_idiv(CanvasJPanel__u_getWidth_0__h(this), jm_getWidth_0__h__cIntegerDimension(CanvasJPanel__u_getCanvasDimension_0__h(this)))
+        l_yPixelsPerWorkAreaPixel := jr_idiv(CanvasJPanel__u_getHeight_0__h(this), jm_getHeight_0__h__cIntegerDimension(CanvasJPanel__u_getCanvasDimension_0__h(this)))
+        CanvasJPanel__u_setGrid_2__hII(this, 1, 1)
+        jgetf_isChanged__cGrid(this.f_grid) := TRUE
+END m_setDefaultGrid_0__p_rV;
+PROCEDURE (this: CanvasJPanel) m_getAngle_0__p_rD*(): LONGREAL;
+BEGIN
+        RETURN this.f_angle
+    RETURN 0.0D0
+END m_getAngle_0__p_rD;
+PROCEDURE (this: CanvasJPanel) m_setAngle_1__pD_rV*(l_angle: LONGREAL);
+BEGIN
+        this.f_angle := l_angle
+END m_setAngle_1__pD_rV;
+PROCEDURE (this: CanvasJPanel) m_addAngle_1__pD_rV*(l_angle: LONGREAL);
+BEGIN
+        CanvasJPanel__u_setAngle_1__hD(this, (this.f_angle + l_angle))
+END m_addAngle_1__pD_rV;
+PROCEDURE (this: CanvasJPanel) m_explodeAll_0__p_rV*();
+  VAR
+    l_newPoints: Object
+    l_graphicItemArray: JObjArray
+    l_size: INT32
+    l_graphicItemNode: Object
+    l_graphicItem: Object
+    l_newGraphicItem: Object
+    l_pointOne: Object
+    l_pointTwo: Object
+    l_index: INT32
+    l_size2: INT32
+BEGIN
+        l_newPoints := BasicArrayListD__new_0__h()
+        l_graphicItemArray := jm_toArray_0__h__cSet(jm_keySet_0__h__cHashMap(CanvasJPanel__u_getGraphicItemHashMap_0__h(this)))
+        l_size := jr_alen(l_graphicItemArray)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_graphicItemNode := jcast_MutableTreeNode(l_graphicItemArray.a[l_index])
+            l_graphicItem := jcast_GraphicItemInterface(jm_get_1__hO__cHashMap(CanvasJPanel__u_getGraphicItemHashMap_0__h(this), l_graphicItemNode))
+            IF (jm_getName_0__h__cGraphicItemInterface(l_graphicItem) = LinesGraphicItem__s_getStaticName_0__h()) THEN
+                WHILE (jm_getSize_0__h__cPoints(jm_getPointsInterface_0__h__cGraphicItemInterface(l_graphicItem)) > 2) DO
+                    l_newGraphicItem := jm_getInstance_1__hO(jm_getInstance_1__hT__cGraphicItemFactory(GraphicItemFactory__s_getInstance_0__h(), jm_getName_0__h__cGraphicItemInterface(l_graphicItem)), this)
+                    l_pointOne := GPoint__s_getInstance_1__hO(jm_removePoint_0__h__cGraphicItemInterface(l_graphicItem))
+                    l_pointTwo := GPoint__s_getInstance_1__hO(jm_removePoint_0__h__cGraphicItemInterface(l_graphicItem))
+                    IF ((l_pointOne # NIL) & (l_pointTwo # NIL)) THEN
+                        jm_addPoint_1__hO__cGraphicItemInterface(l_newGraphicItem, l_pointOne)
+                        jm_addPoint_1__hO__cGraphicItemInterface(l_newGraphicItem, l_pointTwo)
+                    END
+                    jm_add_1__hO__cBasicArrayList(l_newPoints, l_newGraphicItem)
+                END
+            END
+            l_index := l_index + 1
+        END
+        l_size2 := jm_size_0__h__cBasicArrayList(l_newPoints)
+        l_index := 0
+        WHILE (l_index < l_size2) DO
+            l_newGraphicItem := jcast_GraphicItemInterface(jm_get_1__hI__cBasicArrayList(l_newPoints, l_index))
+            jm_add_1__hO__cDefaultMutableTreeNode(this.f_canvasTreeNode, jm_getTreeNode_0__h__cGraphicItemInterface(l_newGraphicItem))
+            jm_put_2__hOO__cHashMap(CanvasJPanel__u_getGraphicItemHashMap_0__h(this), jm_getTreeNode_0__h__cGraphicItemInterface(l_newGraphicItem), l_newGraphicItem)
+            l_index := l_index + 1
+        END
+        jm_updateTree_0__h__cWorkAreaJTreeJPanel(this.f_workAreaJTreeJPanel)
+        jm_expand_0__h__cWorkAreaJTreeJPanel(this.f_workAreaJTreeJPanel)
+        jm_repaint_0__h__cWorkAreaJTreeJPanel(this.f_workAreaJTreeJPanel)
+END m_explodeAll_0__p_rV;
+PROCEDURE (this: CanvasJPanel) m_explode_2__pII_rV*(l_howMuch: INT32; l_explosionType: INT32);
+  VAR
+    l_graphicItemArray: JObjArray
+    l_size: INT32
+    l_item: Object
+    l_basicArrayList: Object
+    l_newPoints: Object
+    l_angleDelta: INT32
+    l_index: INT32
+BEGIN
+        l_graphicItemArray := jm_toArray_0__h__cSet(jm_keySet_0__h__cHashMap(CanvasJPanel__u_getGraphicItemHashMap_0__h(this)))
+        l_size := jr_alen(l_graphicItemArray)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_item := jcast_GraphicItemInterface(jm_get_1__hO__cHashMap(CanvasJPanel__u_getGraphicItemHashMap_0__h(this), l_graphicItemArray.a[l_index]))
+            l_basicArrayList := jm_createList_3__hUIO__cVectorExplosionGenerator(VectorExplosionGenerator__s_getInstance_0__h(), jm_getPoints_0__h__cPoints(jm_getPointsInterface_0__h__cGraphicItemInterface(l_item)), l_howMuch, jgetf_RANDOM__cVectorExplosionGenerator(VectorExplosionGenerator__s_getInstance_0__h()))
+            l_newPoints := Points__new_0__h()
+            jm_addPoints_1__hO__cPoints(l_newPoints, l_basicArrayList)
+            jm_setPointsInterface_1__hO__cGraphicItemInterface(l_item, l_newPoints)
+            l_angleDelta := jm_getNextRandomAngle_1__hI__cRandomRotationFactory(RandomRotationFactory__s_getInstance_0__h(), l_howMuch)
+            jm_setAngle_1__hI__cGraphicItemInterface(l_item, l_angleDelta)
+            l_index := l_index + 1
+        END
+        CanvasJPanel__u_repaint_0__h(this)
+END m_explode_2__pII_rV;
+PROCEDURE (this: CanvasJPanel) m_mirror_0__p_rV*();
+  VAR
+    l_width: INT32
+    l_graphicItemArray: JObjArray
+    l_size: INT32
+    l_item: Object
+    l_basicArrayList: Object
+    l_newPoints: Object
+    l_index: INT32
+BEGIN
+        l_width := jm_getWidth_0__h__cIntegerDimension(CanvasJPanel__u_getCanvasDimension_0__h(this))
+        l_graphicItemArray := jm_toArray_0__h__cSet(jm_keySet_0__h__cHashMap(CanvasJPanel__u_getGraphicItemHashMap_0__h(this)))
+        l_size := jr_alen(l_graphicItemArray)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_item := jcast_GraphicItemInterface(jm_get_1__hO__cHashMap(CanvasJPanel__u_getGraphicItemHashMap_0__h(this), l_graphicItemArray.a[l_index]))
+            l_basicArrayList := jm_getInstance_2__hUI__cVectorMirrorGenerator(VectorMirrorGenerator__s_getInstance_0__h(), jm_getPoints_0__h__cPoints(jm_getPointsInterface_0__h__cGraphicItemInterface(l_item)), l_width)
+            l_newPoints := Points__new_0__h()
+            jm_addPoints_1__hO__cPoints(l_newPoints, l_basicArrayList)
+            jm_setPointsInterface_1__hO__cGraphicItemInterface(l_item, l_newPoints)
+            l_index := l_index + 1
+        END
+        CanvasJPanel__u_repaint_0__h(this)
+END m_mirror_0__p_rV;
+PROCEDURE (this: CanvasJPanel) m_center_0__p_rV*();
+BEGIN
+        jm_transform_1__hO__cVectorCenterGenerator(VectorCenterGenerator__new_0__h(), CanvasJPanel__u_getGraphicItemHashMap_0__h(this))
+        CanvasJPanel__u_repaint_0__h(this)
+END m_center_0__p_rV;
+PROCEDURE (this: CanvasJPanel) m_setNewTool_0__p_rV*();
+  VAR
+    l_newNode: Object
+    l_e: Object
+    jres_N87170: JAny
+    jexc_N87170: Object
+    jtbrk_N87170: BOOLEAN
+    jtcont_N87170: BOOLEAN
+  PROCEDURE jtry_N87170();
+  BEGIN
+            jm_setStatus_1__hT__cStatusFactory(StatusFactory__s_getInstance_0__h(), jr_str("Tool Selected"))
+            this.f_selectedTool := jm_getInstance_1__hO__cGraphicsItemInterfaceFactoryInterface(jm_getSelectedToolFactory_0__h__cToolFactory(ToolFactory__s_getInstance_0__h()), this)
+            l_newNode := jm_getTreeNode_0__h__cGraphicItemInterface(this.f_selectedTool)
+            jm_put_2__hOO__cHashMap(CanvasJPanel__u_getGraphicItemHashMap_0__h(this), l_newNode, this.f_selectedTool)
+            jm_add_1__hO__cDefaultMutableTreeNode(this.f_canvasTreeNode, l_newNode)
+            IF (CanvasJPanel__u_getSelectedTool_0__h(this) = NIL) THEN
+                jr_throw(GraphicsException__new_3__hTOT(jr_str("No Tool Selected"), this, jr_str("setSelectedTool")))
+            END
+  END jtry_N87170;
+BEGIN
+        jtbrk_N87170 := FALSE; jtcont_N87170 := FALSE
+        PCALL(jres_N87170, jtry_N87170)
+        IF jres_N87170 # NIL THEN
+            jexc_N87170 := jr_excObj(jres_N87170)
+            IF jisa_Exception(jexc_N87170) THEN
+                l_e := jexc_N87170
+            ELSE
+                RAISE(jres_N87170)
+            END
+        END
+END m_setNewTool_0__p_rV;
+PROCEDURE (this: CanvasJPanel) m_duplicateGraphicItem_1__pO_rV*(l_graphicItem: Object);
+  VAR
+    l_graphicItemClone: Object
+BEGIN
+        l_graphicItemClone := jm_duplicate_0__h__cGraphicItemInterface(l_graphicItem)
+        jm_put_2__hOO__cHashMap(CanvasJPanel__u_getGraphicItemHashMap_0__h(this), jm_getTreeNode_0__h__cGraphicItemInterface(l_graphicItemClone), l_graphicItemClone)
+        jm_add_1__hO__cDefaultMutableTreeNode(this.f_canvasTreeNode, jm_getTreeNode_0__h__cGraphicItemInterface(l_graphicItemClone))
+END m_duplicateGraphicItem_1__pO_rV;
+PROCEDURE (this: CanvasJPanel) m_duplicateGraphicItemHashMap_1__pO_rV*(l_hashMap: Object);
+  VAR
+    l_mutableTreeNodeArray: JObjArray
+    l_size: INT32
+    l_treeNode: Object
+    l_graphicItem: Object
+    l_index: INT32
+BEGIN
+        l_mutableTreeNodeArray := jm_toArray_0__h__cSet(jm_keySet_0__h__cHashMap(l_hashMap))
+        l_size := jr_alen(l_mutableTreeNodeArray)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_treeNode := jcast_MutableTreeNode(l_mutableTreeNodeArray.a[l_index])
+            l_graphicItem := jcast_GraphicItemInterface(jm_get_1__hO__cHashMap(l_hashMap, l_treeNode))
+            CanvasJPanel__u_duplicateGraphicItem_1__hO(this, l_graphicItem)
+            l_index := l_index + 1
+        END
+END m_duplicateGraphicItemHashMap_1__pO_rV;
+PROCEDURE (this: CanvasJPanel) m_getGraphicItemHashMap_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_graphicItemHashMap
+    RETURN NIL
+END m_getGraphicItemHashMap_0__p_rO;
+PROCEDURE (this: CanvasJPanel) m_getXPixelsPerWorkAreaPixel_0__p_rI*(): INT32;
+  VAR
+    l_x: INT32
+BEGIN
+        l_x := jr_idiv((jm_getX_0__h__cGPoint(jgetf_grid__cGrid(CanvasJPanel__u_getGrid_0__h(this))) * ((CanvasJPanel__u_getWidth_0__h(this) - 10))), jm_getWidth_0__h__cIntegerDimension(CanvasJPanel__u_getCanvasDimension_0__h(this)))
+        IF (jm_getZoom_0__h__cGrid(CanvasJPanel__u_getGrid_0__h(this)) = 1) THEN
+            RETURN 1
+        ELSE
+            RETURN l_x
+        END
+    RETURN 0
+END m_getXPixelsPerWorkAreaPixel_0__p_rI;
+PROCEDURE (this: CanvasJPanel) m_getYPixelsPerWorkAreaPixel_0__p_rI*(): INT32;
+  VAR
+    l_y: INT32
+BEGIN
+        l_y := jr_idiv((jm_getY_0__h__cGPoint(jgetf_grid__cGrid(CanvasJPanel__u_getGrid_0__h(this))) * ((CanvasJPanel__u_getHeight_0__h(this) - 10))), jm_getHeight_0__h__cIntegerDimension(CanvasJPanel__u_getCanvasDimension_0__h(this)))
+        IF (jm_getZoom_0__h__cGrid(CanvasJPanel__u_getGrid_0__h(this)) = 1) THEN
+            RETURN 1
+        ELSE
+            RETURN l_y
+        END
+    RETURN 0
+END m_getYPixelsPerWorkAreaPixel_0__p_rI;
+PROCEDURE (this: CanvasJPanel) m_getSelectedTool_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_selectedTool
+    RETURN NIL
+END m_getSelectedTool_0__p_rO;
+PROCEDURE (this: CanvasJPanel) m_drawItems_1__pO_rV*(l_graphics: Object);
+  VAR
+    l_angleDouble: Object
+    l_graphicItemArray: JObjArray
+    l_size: INT32
+    l_item: Object
+    l_index: INT32
+BEGIN
+        l_angleDouble := Double__new_1__hD(this.f_angle)
+        l_graphicItemArray := jm_toArray_0__h__cSet(jm_keySet_0__h__cHashMap(CanvasJPanel__u_getGraphicItemHashMap_0__h(this)))
+        l_size := jr_alen(l_graphicItemArray)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_item := jcast_GraphicItemInterface(jm_get_1__hO__cHashMap(CanvasJPanel__u_getGraphicItemHashMap_0__h(this), l_graphicItemArray.a[l_index]))
+            jm_paint_5__hOOOII__cGraphicItemInterface(l_item, l_graphics, l_angleDouble, CanvasJPanel__u_getCanvasDimension_0__h(this), CanvasJPanel__u_getXPixelsPerWorkAreaPixel_0__h(this), CanvasJPanel__u_getYPixelsPerWorkAreaPixel_0__h(this))
+            l_index := l_index + 1
+        END
+END m_drawItems_1__pO_rV;
+PROCEDURE (this: CanvasJPanel) m_drawGrid_1__pO_rV*(l_graphics: Object);
+  VAR
+    l_xAdjust: INT32
+    l_yAdjust: INT32
+    l_xLeft: INT32
+    l_yUpper: INT32
+    l_xRight: INT32
+    l_yLower: INT32
+    l_value: INT32
+BEGIN
+        l_xAdjust := jr_idiv((jr_irem(CanvasJPanel__u_getWidth_0__h(this), CanvasJPanel__u_getXPixelsPerWorkAreaPixel_0__h(this))), 2)
+        l_yAdjust := jr_idiv((jr_irem(CanvasJPanel__u_getHeight_0__h(this), CanvasJPanel__u_getYPixelsPerWorkAreaPixel_0__h(this))), 2)
+        l_xLeft := l_xAdjust
+        l_yUpper := l_yAdjust
+        l_xRight := (CanvasJPanel__u_getWidth_0__h(this) - l_xAdjust)
+        l_yLower := (CanvasJPanel__u_getHeight_0__h(this) - l_yAdjust)
+        jm_setColor_1__hO__cGraphics(l_graphics, CanvasJPanel__sget_gridColor())
+        l_value := l_yAdjust
+        WHILE (l_value <= (CanvasJPanel__u_getHeight_0__h(this) - l_yAdjust)) DO
+            jm_drawLine_4__hIIII__cGraphics(l_graphics, l_xLeft, l_value, l_xRight, l_value)
+            l_value := (l_value + CanvasJPanel__u_getYPixelsPerWorkAreaPixel_0__h(this))
+        END
+        l_value := l_xAdjust
+        WHILE (l_value <= (CanvasJPanel__u_getWidth_0__h(this) - l_xAdjust)) DO
+            jm_drawLine_4__hIIII__cGraphics(l_graphics, l_value, l_yUpper, l_value, l_yLower)
+            l_value := (l_value + CanvasJPanel__u_getYPixelsPerWorkAreaPixel_0__h(this))
+        END
+END m_drawGrid_1__pO_rV;
+PROCEDURE (this: CanvasJPanel) m_paint_1__pO_rV*(l_graphics: Object);
+  VAR
+    l_e: Object
+    jres_N89719: JAny
+    jexc_N89719: Object
+    jtbrk_N89719: BOOLEAN
+    jtcont_N89719: BOOLEAN
+  PROCEDURE jtry_N89719();
+  BEGIN
+            IF jgetf_isChanged__cGrid(CanvasJPanel__u_getGrid_0__h(this)) THEN
+                jm_setColor_1__hO__cGraphics(l_graphics, CanvasJPanel__sget_backgroundColor())
+                jm_fillRect_4__hIIUU__cGraphics(l_graphics, 0, 0, CanvasJPanel__u_getWidth_0__h(this), CanvasJPanel__u_getHeight_0__h(this))
+                IF (((jm_getZoom_0__h__cGrid(CanvasJPanel__u_getGrid_0__h(this)) > 2) & jgetf_isGridOn__cGrid(CanvasJPanel__u_getGrid_0__h(this))) & jgetf_isGridPossible__cGrid(CanvasJPanel__u_getGrid_0__h(this))) THEN
+                    CanvasJPanel__u_setDefaultGrid_0__h(this)
+                    CanvasJPanel__u_drawGrid_1__hO(this, l_graphics)
+                END
+                CanvasJPanel__u_drawItems_1__hO(this, l_graphics)
+                jm_drawString_3__hTUU__cGraphics(l_graphics, jm_toString_0__h__cDouble(Double__new_1__hD(CanvasJPanel__u_getAngle_0__h(this))), (CanvasJPanel__u_getWidth_0__h(this) - 75), (CanvasJPanel__u_getHeight_0__h(this) - 15))
+                jgetf_isChanged__cGrid(this.f_grid) := FALSE
+            END
+  END jtry_N89719;
+BEGIN
+        jtbrk_N89719 := FALSE; jtcont_N89719 := FALSE
+        PCALL(jres_N89719, jtry_N89719)
+        IF jres_N89719 # NIL THEN
+            jexc_N89719 := jr_excObj(jres_N89719)
+            IF jisa_Exception(jexc_N89719) THEN
+                l_e := jexc_N89719
+            ELSE
+                RAISE(jres_N89719)
+            END
+        END
+END m_paint_1__pO_rV;
+PROCEDURE (this: CanvasJPanel) m_repaint_0__p_rV*();
+BEGIN
+        IF (this.f_grid # NIL) THEN
+            jgetf_isChanged__cGrid(this.f_grid) := TRUE
+        END
+        CanvasJPanel__super_repaint_0__h(this)
+END m_repaint_0__p_rV;
+PROCEDURE (this: CanvasJPanel) m_toDom_0__p_rO*(): Object;
+BEGIN
+        RETURN jm_toDom_0__h__cCanvasDom(CanvasDom__new_1__hO(this))
+    RETURN NIL
+END m_toDom_0__p_rO;
+PROCEDURE (this: CanvasJPanel) m_changed_0__p_rV*();
+BEGIN
+        jgetf_isChanged__cGrid(this.f_grid) := TRUE
+END m_changed_0__p_rV;
+PROCEDURE (this: CanvasJPanel) m_mouseClicked_1__pO_rV*(l_mouseEvent: Object);
+  VAR
+    l_graphicItem: Object
+BEGIN
+        jm_setStatusNoLog_1__hT__cStatusFactory(StatusFactory__s_getInstance_0__h(), jr_concat(jgetf_MOUSE_CLICKED_LABEL__cMouseStrings(MouseStrings__s_getInstance_0__h()), jr_strO(CanvasJPanel__u_logMouseEvent_1__hO(this, l_mouseEvent))))
+        IF ((CanvasJPanel__u_getSelectedTool_0__h(this) # NIL) & jm_isActive_0__h__cGraphicItemInterface(CanvasJPanel__u_getSelectedTool_0__h(this))) THEN
+            l_graphicItem := CanvasJPanel__u_getSelectedTool_0__h(this)
+            jm_mouseClicked_3__hOII__cGraphicItemInterface(l_graphicItem, l_mouseEvent, CanvasJPanel__u_getXPixelsPerWorkAreaPixel_0__h(this), CanvasJPanel__u_getYPixelsPerWorkAreaPixel_0__h(this))
+        ELSE
+            CanvasJPanel__u_setNewTool_0__h(this)
+            l_graphicItem := CanvasJPanel__u_getSelectedTool_0__h(this)
+            IF (l_graphicItem # NIL) THEN
+                jm_mouseClicked_3__hOII__cGraphicItemInterface(l_graphicItem, l_mouseEvent, CanvasJPanel__u_getXPixelsPerWorkAreaPixel_0__h(this), CanvasJPanel__u_getYPixelsPerWorkAreaPixel_0__h(this))
+            END
+        END
+        jgetf_isChanged__cGrid(this.f_grid) := TRUE
+        CanvasJPanel__u_repaint_0__h(this)
+        jm_updateTree_0__h__cWorkAreaJTreeJPanel(this.f_workAreaJTreeJPanel)
+        jm_expand_0__h__cWorkAreaJTreeJPanel(this.f_workAreaJTreeJPanel)
+        jm_repaint_0__h__cWorkAreaJTreeJPanel(this.f_workAreaJTreeJPanel)
+END m_mouseClicked_1__pO_rV;
+PROCEDURE (this: CanvasJPanel) m_mouseEntered_1__pO_rV*(l_mouseEvent: Object);
+BEGIN
+        jm_setStatusNoLog_1__hO__cStatusFactory(StatusFactory__s_getInstance_0__h(), CanvasJPanel__u_logMouseEvent_1__hO(this, l_mouseEvent))
+END m_mouseEntered_1__pO_rV;
+PROCEDURE (this: CanvasJPanel) m_mouseExited_1__pO_rV*(l_mouseEvent: Object);
+BEGIN
+        jm_setStatusNoLog_1__hO__cStatusFactory(StatusFactory__s_getInstance_0__h(), CanvasJPanel__u_logMouseEvent_1__hO(this, l_mouseEvent))
+END m_mouseExited_1__pO_rV;
+PROCEDURE (this: CanvasJPanel) m_mousePressed_1__pO_rV*(l_mouseEvent: Object);
+  VAR
+    l_graphicItem: Object
+BEGIN
+        jm_setStatusNoLog_1__hT__cStatusFactory(StatusFactory__s_getInstance_0__h(), jr_concat(jgetf_MOUSE_PRESSED_LABEL__cMouseStrings(MouseStrings__s_getInstance_0__h()), jr_strO(CanvasJPanel__u_logMouseEvent_1__hO(this, l_mouseEvent))))
+        IF (CanvasJPanel__u_getSelectedTool_0__h(this) # NIL) THEN
+            l_graphicItem := CanvasJPanel__u_getSelectedTool_0__h(this)
+            jm_mousePressed_3__hOII__cGraphicItemInterface(l_graphicItem, l_mouseEvent, CanvasJPanel__u_getXPixelsPerWorkAreaPixel_0__h(this), CanvasJPanel__u_getYPixelsPerWorkAreaPixel_0__h(this))
+        END
+        CanvasJPanel__u_requestFocus_0__h(this)
+        jgetf_isChanged__cGrid(this.f_grid) := TRUE
+        CanvasJPanel__u_repaint_0__h(this)
+END m_mousePressed_1__pO_rV;
+PROCEDURE (this: CanvasJPanel) m_mouseReleased_1__pO_rV*(l_mouseEvent: Object);
+  VAR
+    l_graphicItem: Object
+BEGIN
+        jm_setStatusNoLog_1__hT__cStatusFactory(StatusFactory__s_getInstance_0__h(), jr_concat(jgetf_MOUSE_RELEASED_LABEL__cMouseStrings(MouseStrings__s_getInstance_0__h()), jr_strO(CanvasJPanel__u_logMouseEvent_1__hO(this, l_mouseEvent))))
+        l_graphicItem := CanvasJPanel__u_getSelectedTool_0__h(this)
+        IF (l_graphicItem # NIL) THEN
+            jm_mouseReleased_3__hOII__cGraphicItemInterface(l_graphicItem, l_mouseEvent, CanvasJPanel__u_getXPixelsPerWorkAreaPixel_0__h(this), CanvasJPanel__u_getYPixelsPerWorkAreaPixel_0__h(this))
+        END
+        CanvasJPanel__u_requestFocus_0__h(this)
+        jgetf_isChanged__cGrid(this.f_grid) := TRUE
+        CanvasJPanel__u_repaint_0__h(this)
+END m_mouseReleased_1__pO_rV;
+PROCEDURE (this: CanvasJPanel) m_mouseDragged_1__pO_rV*(l_mouseEvent: Object);
+  VAR
+    l_graphicItem: Object
+BEGIN
+        jm_setStatusNoLog_1__hT__cStatusFactory(StatusFactory__s_getInstance_0__h(), jr_concat(jgetf_MOUSE_DRAGGED_LABEL__cMouseStrings(MouseStrings__s_getInstance_0__h()), jr_strO(CanvasJPanel__u_logMouseEvent_1__hO(this, l_mouseEvent))))
+        l_graphicItem := CanvasJPanel__u_getSelectedTool_0__h(this)
+        IF (l_graphicItem # NIL) THEN
+            jm_mouseDragged_3__hOII__cGraphicItemInterface(l_graphicItem, l_mouseEvent, CanvasJPanel__u_getXPixelsPerWorkAreaPixel_0__h(this), CanvasJPanel__u_getYPixelsPerWorkAreaPixel_0__h(this))
+        END
+        CanvasJPanel__u_requestFocus_0__h(this)
+        jgetf_isChanged__cGrid(this.f_grid) := TRUE
+        CanvasJPanel__u_repaint_0__h(this)
+END m_mouseDragged_1__pO_rV;
+PROCEDURE (this: CanvasJPanel) m_mouseMoved_1__pO_rV*(l_mouseEvent: Object);
+  VAR
+    l_graphicItem: Object
+BEGIN
+        jm_setStatusNoLog_1__hT__cStatusFactory(StatusFactory__s_getInstance_0__h(), jr_concat(jgetf_MOUSE_MOVED_LABEL__cMouseStrings(MouseStrings__s_getInstance_0__h()), jr_strO(CanvasJPanel__u_logMouseEvent_1__hO(this, l_mouseEvent))))
+        IF ((CanvasJPanel__u_getSelectedTool_0__h(this) # NIL) & jm_isActive_0__h__cGraphicItemInterface(CanvasJPanel__u_getSelectedTool_0__h(this))) THEN
+            l_graphicItem := CanvasJPanel__u_getSelectedTool_0__h(this)
+            jm_mouseMoved_3__hOII__cGraphicItemInterface(l_graphicItem, l_mouseEvent, CanvasJPanel__u_getXPixelsPerWorkAreaPixel_0__h(this), CanvasJPanel__u_getYPixelsPerWorkAreaPixel_0__h(this))
+        END
+        CanvasJPanel__u_requestFocus_0__h(this)
+        jgetf_isChanged__cGrid(this.f_grid) := TRUE
+        CanvasJPanel__u_repaint_0__h(this)
+END m_mouseMoved_1__pO_rV;
+PROCEDURE (this: CanvasJPanel) m_logMouseEvent_1__pO_rT*(l_mouseEvent: Object): Object;
+  VAR
+    l_stringBuffer: Object
+BEGIN
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_X_LABEL__cPositionStrings(PositionStrings__s_getInstance_0__h()))
+        jm_appendint_1__hI__cStringMaker(l_stringBuffer, jr_idiv(jm_getX_0__h__cMouseEvent(l_mouseEvent), CanvasJPanel__u_getXPixelsPerWorkAreaPixel_0__h(this)))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_SPACE__cCommonSeps(CommonSeps__s_getInstance_0__h()))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_Y_LABEL__cPositionStrings(PositionStrings__s_getInstance_0__h()))
+        jm_appendint_1__hI__cStringMaker(l_stringBuffer, jr_idiv(jm_getY_0__h__cMouseEvent(l_mouseEvent), CanvasJPanel__u_getYPixelsPerWorkAreaPixel_0__h(this)))
+        RETURN jm_toString_0__h__cStringMaker(l_stringBuffer)
+    RETURN NIL
+END m_logMouseEvent_1__pO_rT;
+PROCEDURE (this: CanvasJPanel) m_keyPressed_1__pO_rV*(l_keyEvent: Object);
+  VAR
+    l_graphicItemArray: JObjArray
+    l_size: INT32
+    l_graphicItemInterface: Object
+    l_keyCode: INT32
+    l_index: INT32
+    l_commonStrings: Object
+    l_e: Object
+    l_graphicItem: Object
+    jres_N92850: JAny
+    jexc_N92850: Object
+    jtbrk_N92850: BOOLEAN
+    jtcont_N92850: BOOLEAN
+  PROCEDURE jtry_N92850();
+  BEGIN
+            l_graphicItemArray := jm_toArray_0__h__cSet(jm_keySet_0__h__cHashMap(this.f_graphicItemHashMap))
+            l_size := jr_alen(l_graphicItemArray)
+            l_index := 0
+            WHILE (l_index < l_size) DO
+                l_graphicItemInterface := jcast_GraphicItemInterface(jm_get_1__hO__cHashMap(this.f_graphicItemHashMap, l_graphicItemArray.a[l_index]))
+                l_keyCode := jm_getKeyCode_0__h__cAwtKeyEvent(l_keyEvent)
+                IF jm_isActive_0__h__cGraphicItemInterface(l_graphicItemInterface) THEN
+                    IF (l_keyCode = jgetf_VK_UP__cAwtKeyEvent(l_keyEvent)) THEN
+                        jm_translate_2__hII__cGraphicItemInterface(l_graphicItemInterface, 0, (-1))
+                    ELSIF (l_keyCode = jgetf_VK_DOWN__cAwtKeyEvent(l_keyEvent)) THEN
+                        jm_translate_2__hII__cGraphicItemInterface(l_graphicItemInterface, 0, 1)
+                    ELSIF (l_keyCode = jgetf_VK_LEFT__cAwtKeyEvent(l_keyEvent)) THEN
+                        jm_translate_2__hII__cGraphicItemInterface(l_graphicItemInterface, (-1), 0)
+                    ELSIF (l_keyCode = jgetf_VK_RIGHT__cAwtKeyEvent(l_keyEvent)) THEN
+                        jm_translate_2__hII__cGraphicItemInterface(l_graphicItemInterface, 1, 0)
+                    END
+                END
+                l_index := l_index + 1
+            END
+  END jtry_N92850;
+BEGIN
+        jm_setStatus_1__hT__cStatusFactory(StatusFactory__s_getInstance_0__h(), jr_str("Key Pressed"))
+        jtbrk_N92850 := FALSE; jtcont_N92850 := FALSE
+        PCALL(jres_N92850, jtry_N92850)
+        IF jres_N92850 # NIL THEN
+            jexc_N92850 := jr_excObj(jres_N92850)
+            IF jisa_Exception(jexc_N92850) THEN
+                l_e := jexc_N92850
+            l_commonStrings := CommonStrings__s_getInstance_0__h()
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(l_commonStrings), this, jgetf_KEY_PRESSED__cGameInputStrings(this.f_gameInputStrings), l_e)
+            ELSE
+                RAISE(jres_N92850)
+            END
+        END
+        IF ((CanvasJPanel__u_getSelectedTool_0__h(this) # NIL) & jm_isActive_0__h__cGraphicItemInterface(CanvasJPanel__u_getSelectedTool_0__h(this))) THEN
+            jm_setStatus_1__hT__cStatusFactory(StatusFactory__s_getInstance_0__h(), jr_str("Key Pressed for Tool"))
+            l_graphicItem := CanvasJPanel__u_getSelectedTool_0__h(this)
+            jm_keyPressed_1__hO__cGraphicItemInterface(l_graphicItem, l_keyEvent)
+        ELSE
+            CanvasJPanel__u_setNewTool_0__h(this)
+        END
+        jgetf_isChanged__cGrid(this.f_grid) := TRUE
+        CanvasJPanel__u_repaint_0__h(this)
+END m_keyPressed_1__pO_rV;
+PROCEDURE (this: CanvasJPanel) m_keyReleased_1__pO_rV*(l_keyEvent: Object);
+BEGIN
+END m_keyReleased_1__pO_rV;
+PROCEDURE (this: CanvasJPanel) m_keyTyped_1__pO_rV*(l_keyEvent: Object);
+BEGIN
+END m_keyTyped_1__pO_rV;
+PROCEDURE (this: CanvasJPanel) m_delete_1__pO_rV*(l_evt: Object);
+BEGIN
+        jm_remove_1__hO__cHashMap(CanvasJPanel__u_getGraphicItemHashMap_0__h(this), jm_getTreeNode_0__h__cMyGraphicItemEvent(l_evt))
+        jm_updateTree_0__h__cWorkAreaJTreeJPanel(this.f_workAreaJTreeJPanel)
+        jm_expand_0__h__cWorkAreaJTreeJPanel(this.f_workAreaJTreeJPanel)
+        jm_repaint_0__h__cWorkAreaJTreeJPanel(this.f_workAreaJTreeJPanel)
+END m_delete_1__pO_rV;
+PROCEDURE (this: CanvasJPanel) m_deselect_1__pO_rV*(l_evt: Object);
+  VAR
+    l_graphicItemInterface: Object
+BEGIN
+        l_graphicItemInterface := jcast_GraphicItemInterface(jm_get_1__hO__cHashMap(CanvasJPanel__u_getGraphicItemHashMap_0__h(this), jm_getTreeNode_0__h__cMyGraphicItemEvent(l_evt)))
+        IF (l_graphicItemInterface # NIL) THEN
+            jm_setColor_1__hU__cGraphicItemInterface(l_graphicItemInterface, Color__sget_WHITE())
+            jm_deactivate_0__h__cGraphicItemInterface(l_graphicItemInterface)
+            jm_repaint_0__h__cWorkAreaJTreeJPanel(this.f_workAreaJTreeJPanel)
+        END
+END m_deselect_1__pO_rV;
+PROCEDURE (this: CanvasJPanel) m_highlight_1__pO_rV*(l_evt: Object);
+  VAR
+    l_graphicItemInterface: Object
+BEGIN
+        l_graphicItemInterface := jcast_GraphicItemInterface(jm_get_1__hO__cHashMap(CanvasJPanel__u_getGraphicItemHashMap_0__h(this), jm_getTreeNode_0__h__cMyGraphicItemEvent(l_evt)))
+        IF (l_graphicItemInterface # NIL) THEN
+            jm_setColor_1__hU__cGraphicItemInterface(l_graphicItemInterface, Color__sget_YELLOW())
+            jm_activate_0__h__cGraphicItemInterface(l_graphicItemInterface)
+            jm_repaint_0__h__cWorkAreaJTreeJPanel(this.f_workAreaJTreeJPanel)
+        END
+END m_highlight_1__pO_rV;
+PROCEDURE (this: CanvasJPanel) m_duplicate_0__p_rO*(): Object;
+  VAR
+    l_newCanvasJPanel: Object
+BEGIN
+        l_newCanvasJPanel := CanvasJPanel__new_4__hOUII(this.f_workAreaJTreeJPanel, CanvasJPanel__u_getSize_0__h(this), jm_getWidth_0__h__cIntegerDimension(CanvasJPanel__u_getCanvasDimension_0__h(this)), jm_getHeight_0__h__cIntegerDimension(CanvasJPanel__u_getCanvasDimension_0__h(this)))
+        jm_setGrid_1__hO__cCanvasJPanel(l_newCanvasJPanel, jm_getGrid_0__h__cGrid(CanvasJPanel__u_getGrid_0__h(this)))
+        jm_setAngle_1__hD__cCanvasJPanel(l_newCanvasJPanel, CanvasJPanel__u_getAngle_0__h(this))
+        jm_duplicateGraphicItemHashMap_1__hO__cCanvasJPanel(l_newCanvasJPanel, CanvasJPanel__u_getGraphicItemHashMap_0__h(this))
+        jm_updateTree_0__h__cWorkAreaJTreeJPanel(this.f_workAreaJTreeJPanel)
+        jm_expand_0__h__cWorkAreaJTreeJPanel(this.f_workAreaJTreeJPanel)
+        jm_repaint_0__h__cWorkAreaJTreeJPanel(this.f_workAreaJTreeJPanel)
+        RETURN l_newCanvasJPanel
+    RETURN NIL
+END m_duplicate_0__p_rO;
+PROCEDURE (this: CanvasJPanel) m_duplicate_1__pO_rV*(l_event: Object);
+  VAR
+    l_treeNode: Object
+    l_graphicItem: Object
+BEGIN
+        l_treeNode := jm_getTreeNode_0__h__cMyGraphicItemEvent(l_event)
+        l_graphicItem := jcast_GraphicItemInterface(jm_get_1__hO__cHashMap(CanvasJPanel__u_getGraphicItemHashMap_0__h(this), l_treeNode))
+        IF (l_graphicItem # NIL) THEN
+            CanvasJPanel__u_duplicateGraphicItem_1__hO(this, l_graphicItem)
+            jm_updateTree_0__h__cWorkAreaJTreeJPanel(this.f_workAreaJTreeJPanel)
+            jm_expand_0__h__cWorkAreaJTreeJPanel(this.f_workAreaJTreeJPanel)
+            jm_repaint_0__h__cWorkAreaJTreeJPanel(this.f_workAreaJTreeJPanel)
+        END
+END m_duplicate_1__pO_rV;
+PROCEDURE (this: CanvasJPanel) m_rotate_1__pO_rV*(l_event: Object);
+  VAR
+    l_treeNode: Object
+    l_graphicItem: Object
+BEGIN
+        l_treeNode := jm_getTreeNode_0__h__cMyGraphicItemEvent(l_event)
+        l_graphicItem := jcast_GraphicItemInterface(jm_get_1__hO__cHashMap(CanvasJPanel__u_getGraphicItemHashMap_0__h(this), l_treeNode))
+        IF (l_graphicItem # NIL) THEN
+            jm_addAngle_1__hD__cGraphicItemInterface(l_graphicItem, jm_getAngle_0__h__cMyGraphicItemEvent(l_event))
+        END
+END m_rotate_1__pO_rV;
+PROCEDURE (this: CanvasJPanel) m_getCanvasDimension_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_canvasDimension
+    RETURN NIL
+END m_getCanvasDimension_0__p_rO;
+PROCEDURE (this: CanvasJPanel) m_setCanvasDimension_1__pO_rV*(l_canvasDimension: Object);
+BEGIN
+        this.f_canvasDimension := l_canvasDimension
+END m_setCanvasDimension_1__pO_rV;
+PROCEDURE (this: CanvasJPanel) m_getGrid_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_grid
+    RETURN NIL
+END m_getGrid_0__p_rO;
 

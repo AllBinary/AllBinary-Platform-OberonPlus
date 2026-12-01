@@ -1,228 +1,159 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.init*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.init
-unit BaseGameInitialization;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, CommandListener, ResourceInitialization, AbeClientInformationInterface, GameInitializationInterface;
-
-type
-  {AB:TYPES}
-  TBaseGameInitialization = class(TInterfacedObject, IGameInitializationInterface)
-  public
-    resourceInitializationArray: TArray<TResourceInitialization>;
-    portion: Integer;
-    initialized: Boolean;
-    EARLY_RESOURCES: Integer;
-    GAME_RESOURCES: Integer;
-    EARLY_CHANGABLE_RESOURCES: Integer;
-    GAME_CHANGABLE_RESOURCES: Integer;
-    gameInitialized: Boolean;
-    allLoaded: Boolean;
-    class var NULL_BASE_GAME_INITIALIZATION: TBaseGameInitialization;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(resourceInitializationArray: TArray<TResourceInitialization>; portion: Integer);
-        procedure initKey(portion: Integer); virtual;
-        procedure initKeyMapping(abeClientInformation: IAbeClientInformationInterface; portion: Integer); virtual;
-        procedure init(abeClientInformation: IAbeClientInformationInterface; commandListener_: ICommandListener; level: Integer); virtual;
-        procedure resourceInitialization(level: Integer); virtual;
-        function resourceAnimationChange: Boolean; virtual;
-        procedure clearResources;
-        procedure setGameInitialized(gameInitialized: Boolean); virtual;
-        function isGameInitialized: Boolean; virtual;
-        function getPortion: Integer; virtual;
-        procedure setInitialized(initialized: Boolean); virtual;
-        function isInitialized: Boolean; virtual;
-  end;
-
-implementation
-uses
-  FeaturedAnimationInterfaceFactoryInterfaceFactory, GameConfigurationCentral, ChangedGameFeatureListener, InputFeatureFactory, MainFeatureFactory, PlatformInputMappingFactory, GameKeyEventFactory, FeaturedResourceRelativeRelationshipFactory, ResourceLoadingLevelFactory, ProgressCanvas, ProgressCanvasFactory, GameFeatureImageCacheFactory, CompleteMotionGestureInputToGameMotionGestureInput, BasicTouchInputFactory, CancelTouchButtonInputFactory;
-
-
-{AB:CODE}
-
-procedure TBaseGameInitialization.InitFields;
-begin
-  
-  
-  
-  Self.EARLY_RESOURCES := 0;
-  Self.GAME_RESOURCES := 1;
-  Self.EARLY_CHANGABLE_RESOURCES := 2;
-  Self.GAME_CHANGABLE_RESOURCES := 3;
-  
-  
-end;
-
-function TBaseGameInitialization.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TBaseGameInitialization.Create(resourceInitializationArray: TArray<TResourceInitialization>; portion: Integer);
-begin
-    inherited Create;
-    InitFields;
-        Self.resourceInitializationArray := resourceInitializationArray;
-        Self.portion := portion;
-end;
-    
-
-// throws Exception
-procedure TBaseGameInitialization.initKey(portion: Integer);
-begin
-end;
-    
-
-// throws Exception
-procedure TBaseGameInitialization.initKeyMapping(abeClientInformation: IAbeClientInformationInterface; portion: Integer);
-begin
-        if TChangedGameFeatureListener.getInstance().isChangedFeature(TInputFeatureFactory.getInstance().INPUT_MAPPING) then begin
-            TPlatformInputMappingFactory.getInstance().getPersistentInputMappingInstance().init(abeClientInformation);
-            TProgressCanvasFactory.getInstance().addNormalPortion(50, 'Game Keys');
-            TChangedGameFeatureListener.getInstance().remove(TInputFeatureFactory.getInstance().INPUT_MAPPING);
-        end;
-end;
-    
-
-// throws Exception
-procedure TBaseGameInitialization.init(abeClientInformation: IAbeClientInformationInterface; commandListener_: ICommandListener; level: Integer);
-var
-  resourceLoadingLevelFactory_: TResourceLoadingLevelFactory;
-  localPortion: Integer;
-  progressCanvas_: TProgressCanvas;
-begin
-        resourceLoadingLevelFactory_ := TResourceLoadingLevelFactory.getInstance();
-        if (not (Self.isInitialized())) and ((((level) = (resourceLoadingLevelFactory_.LOAD_ALL.getLevel())) or ((level) = (resourceLoadingLevelFactory_.LOAD_EARLY.getLevel())))) then begin
-            localPortion := 40;
-            if (level) = (resourceLoadingLevelFactory_.LOAD_EARLY.getLevel()) then begin
-                localPortion := 8;
-            end;
-            Self.setInitialized(True);
-            Self.initKey(Self.getPortion());
-            Self.initKeyMapping(abeClientInformation, Self.getPortion());
-            TGameKeyEventFactory.getInstance().init();
-            progressCanvas_ := TProgressCanvasFactory.getInstance();
-            progressCanvas_.addNormalPortion(localPortion, 'Game Key Events');
-            TBasicTouchInputFactory.getInstance().init(TPlatformInputMappingFactory.getInstance().getPersistentInputMappingInstance().getInputMapping());
-            TCancelTouchButtonInputFactory.getInstance();
-            progressCanvas_.addNormalPortion(localPortion, 'Touch Input');
-            TCompleteMotionGestureInputToGameMotionGestureInput.getInstance().init();
-            progressCanvas_.addNormalPortion(localPortion, 'Motion Input');
-            TGameFeatureImageCacheFactory.init();
-            progressCanvas_.addNormalPortion(localPortion, 'Image Cache');
-            Self.resourceInitializationArray[Self.EARLY_RESOURCES].init();
-        end;
-end;
-    
-
-// throws Exception
-procedure TBaseGameInitialization.resourceInitialization(level: Integer);
-var
-  resourceLoadingLevelFactory_: TResourceLoadingLevelFactory;
-begin
-        resourceLoadingLevelFactory_ := TResourceLoadingLevelFactory.getInstance();
-        if (Self.resourceAnimationChange()) and ((level) = (resourceLoadingLevelFactory_.LOAD_EARLY.getLevel())) then begin
-            Self.clearResources();
-            Self.resourceInitializationArray[Self.EARLY_CHANGABLE_RESOURCES].init();
-        end;
-        if (Self.resourceAnimationChange()) and ((level) = (resourceLoadingLevelFactory_.LOAD_ALL.getLevel())) then begin
-            if Self.allLoaded then begin
-                Self.clearResources();
-            end;
-            if (TFeaturedAnimationInterfaceFactoryInterfaceFactory.getInstance().getList().size()) = (0) then begin
-                Self.resourceInitializationArray[Self.EARLY_CHANGABLE_RESOURCES].init();
-            end;
-            Self.resourceInitializationArray[Self.GAME_CHANGABLE_RESOURCES].init();
-            Self.allLoaded := True;
-        end;
-end;
-    
-
-function TBaseGameInitialization.resourceAnimationChange: Boolean;
-var
-  changedGameFeatureListener_: TChangedGameFeatureListener;
-  gameConfigurationCentral_: TGameConfigurationCentral;
-begin
-        changedGameFeatureListener_ := TChangedGameFeatureListener.getInstance();
-        gameConfigurationCentral_ := TGameConfigurationCentral.getInstance();
-        if changedGameFeatureListener_.isChangedGameConfiguration(gameConfigurationCentral_.SCALE) then begin
-            Exit(True);
-        end;
-        if TChangedGameFeatureListener.getInstance().isChangedFeature(TMainFeatureFactory.getInstance().STATIC_) then begin
-            Exit(True);
-        end;
-        Exit(False);
-end;
-    
-
-procedure TBaseGameInitialization.clearResources;
-var
-  featuredAnimationInterfaceFactoryInterfaceFactory_: TFeaturedAnimationInterfaceFactoryInterfaceFactory;
-begin
-        Self.allLoaded := False;
-        TGameFeatureImageCacheFactory.releaseAll();
-        featuredAnimationInterfaceFactoryInterfaceFactory_ := TFeaturedAnimationInterfaceFactoryInterfaceFactory.getInstance();
-        featuredAnimationInterfaceFactoryInterfaceFactory_.clear();
-        TFeaturedResourceRelativeRelationshipFactory.getInstance().clear();
-end;
-    
-
-procedure TBaseGameInitialization.setGameInitialized(gameInitialized: Boolean);
-begin
-        Self.gameInitialized := gameInitialized;
-end;
-    
-
-function TBaseGameInitialization.isGameInitialized: Boolean;
-begin
-        Exit(Self.gameInitialized);
-end;
-    
-
-function TBaseGameInitialization.getPortion: Integer;
-begin
-        Exit(Self.portion);
-end;
-    
-
-procedure TBaseGameInitialization.setInitialized(initialized: Boolean);
-begin
-        Self.initialized := initialized;
-end;
-    
-
-function TBaseGameInitialization.isInitialized: Boolean;
-begin
-        Exit(Self.initialized);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TBaseGameInitialization.NULL_BASE_GAME_INITIALIZATION := TBaseGameInitialization.Create(nil, 0);
-  {AB:END}
-
-end.
+(*jclass BaseGameInitialization extends Object implements GameInitializationInterface*)
+TYPE
+  BaseGameInitialization* = POINTER TO RECORD (Object)
+    f_resourceInitializationArray*: JObjArray
+    f_portion*: INT32
+    f_initialized*: BOOLEAN
+    f_EARLY_RESOURCES*: INT32
+    f_GAME_RESOURCES*: INT32
+    f_EARLY_CHANGABLE_RESOURCES*: INT32
+    f_GAME_CHANGABLE_RESOURCES*: INT32
+    f_gameInitialized*: BOOLEAN
+    f_allLoaded*: BOOLEAN
+  END
+VAR
+  BaseGameInitialization__sinit: BOOLEAN
+  BaseGameInitialization__sv_NULL_BASE_GAME_INITIALIZATION*: Object
+PROCEDURE BaseGameInitialization__sget_NULL_BASE_GAME_INITIALIZATION*(): Object; BEGIN BaseGameInitialization__clinit(); RETURN BaseGameInitialization__sv_NULL_BASE_GAME_INITIALIZATION END BaseGameInitialization__sget_NULL_BASE_GAME_INITIALIZATION;
+PROCEDURE BaseGameInitialization__sset_NULL_BASE_GAME_INITIALIZATION*(v: Object): Object; BEGIN BaseGameInitialization__clinit(); BaseGameInitialization__sv_NULL_BASE_GAME_INITIALIZATION := v; RETURN v END BaseGameInitialization__sset_NULL_BASE_GAME_INITIALIZATION;
+PROCEDURE BaseGameInitialization__clinit*();
+BEGIN
+    IF BaseGameInitialization__sinit THEN RETURN END
+    BaseGameInitialization__sinit := TRUE
+    Object__clinit()
+    BaseGameInitialization__sv_NULL_BASE_GAME_INITIALIZATION := BaseGameInitialization__new_2__hAOI(jr_newObjArray(0), 0)
+END BaseGameInitialization__clinit;
+PROCEDURE BaseGameInitialization__initFields*(this: BaseGameInitialization);
+BEGIN
+    this.f_EARLY_RESOURCES := 0
+    this.f_GAME_RESOURCES := 1
+    this.f_EARLY_CHANGABLE_RESOURCES := 2
+    this.f_GAME_CHANGABLE_RESOURCES := 3
+END BaseGameInitialization__initFields;
+PROCEDURE BaseGameInitialization__init_2__pAOI*(this: BaseGameInitialization; l_resourceInitializationArray: JObjArray; l_portion: INT32);
+BEGIN
+    Object__init_0__h(this)
+    BaseGameInitialization__initFields(this)
+        this.f_resourceInitializationArray := l_resourceInitializationArray
+        this.f_portion := l_portion
+END BaseGameInitialization__init_2__pAOI;
+PROCEDURE BaseGameInitialization__new_2__pAOI*(l_resourceInitializationArray: JObjArray; l_portion: INT32): Object;
+  VAR this: BaseGameInitialization
+BEGIN
+    BaseGameInitialization__clinit()
+    NEW(this)
+    BaseGameInitialization__init_2__pAOI(this, l_resourceInitializationArray, l_portion)
+    RETURN this
+END BaseGameInitialization__new_2__pAOI;
+PROCEDURE (this: BaseGameInitialization) m_initKey_1__pI_rV*(l_portion: INT32);
+BEGIN
+END m_initKey_1__pI_rV;
+PROCEDURE (this: BaseGameInitialization) m_initKeyMapping_2__pOI_rV*(l_abeClientInformation: Object; l_portion: INT32);
+BEGIN
+        IF jm_isChangedFeature_1__hO__cChangedGameFeatureListener(ChangedGameFeatureListener__s_getInstance_0__h(), jgetf_INPUT_MAPPING__cInputFeatureFactory(InputFeatureFactory__s_getInstance_0__h())) THEN
+            jm_init_1__hO__cPersistentInputMapping(jm_getPersistentInputMappingInstance_0__h__cPlatformInputMappingFactory(PlatformInputMappingFactory__s_getInstance_0__h()), l_abeClientInformation)
+            jm_addNormalPortion_2__hIT__cProgressCanvas(ProgressCanvasFactory__s_getInstance_0__h(), 50, jr_str("Game Keys"))
+            jm_remove_1__hO__cChangedGameFeatureListener(ChangedGameFeatureListener__s_getInstance_0__h(), jgetf_INPUT_MAPPING__cInputFeatureFactory(InputFeatureFactory__s_getInstance_0__h()))
+        END
+END m_initKeyMapping_2__pOI_rV;
+PROCEDURE (this: BaseGameInitialization) m_init_3__pOOI_rV*(l_abeClientInformation: Object; l_commandListener: Object; l_level: INT32);
+  VAR
+    l_resourceLoadingLevelFactory: Object
+    l_localPortion: INT32
+    l_progressCanvas: Object
+BEGIN
+        l_resourceLoadingLevelFactory := ResourceLoadingLevelFactory__s_getInstance_0__h()
+        IF ((~BaseGameInitialization__u_isInitialized_0__h(this)) & (((l_level = jm_getLevel_0__h__cResourceLoadingLevel(jgetf_LOAD_ALL__cResourceLoadingLevelFactory(l_resourceLoadingLevelFactory))) OR (l_level = jm_getLevel_0__h__cResourceLoadingLevel(jgetf_LOAD_EARLY__cResourceLoadingLevelFactory(l_resourceLoadingLevelFactory)))))) THEN
+            l_localPortion := 40
+            IF (l_level = jm_getLevel_0__h__cResourceLoadingLevel(jgetf_LOAD_EARLY__cResourceLoadingLevelFactory(l_resourceLoadingLevelFactory))) THEN
+                l_localPortion := 8
+            END
+            BaseGameInitialization__u_setInitialized_1__hZ(this, TRUE)
+            BaseGameInitialization__u_initKey_1__hI(this, BaseGameInitialization__u_getPortion_0__h(this))
+            BaseGameInitialization__u_initKeyMapping_2__hOI(this, l_abeClientInformation, BaseGameInitialization__u_getPortion_0__h(this))
+            jm_init_0__h__cGameKeyEventFactory(GameKeyEventFactory__s_getInstance_0__h())
+            l_progressCanvas := ProgressCanvasFactory__s_getInstance_0__h()
+            jm_addNormalPortion_2__hIT__cProgressCanvas(l_progressCanvas, l_localPortion, jr_str("Game Key Events"))
+            jm_init_1__hU__cBasicTouchInputFactory(BasicTouchInputFactory__s_getInstance_0__h(), jm_getInputMapping_0__h__cPersistentInputMapping(jm_getPersistentInputMappingInstance_0__h__cPlatformInputMappingFactory(PlatformInputMappingFactory__s_getInstance_0__h())))
+            CancelTouchButtonInputFactory__s_getInstance_0__h()
+            jm_addNormalPortion_2__hIT__cProgressCanvas(l_progressCanvas, l_localPortion, jr_str("Touch Input"))
+            jm_init_0__h__cCompleteMotionGestureInputToGameMotionGestureInput(CompleteMotionGestureInputToGameMotionGestureInput__s_getInstance_0__h())
+            jm_addNormalPortion_2__hIT__cProgressCanvas(l_progressCanvas, l_localPortion, jr_str("Motion Input"))
+            GameFeatureImageCacheFactory__s_init_0__h()
+            jm_addNormalPortion_2__hIT__cProgressCanvas(l_progressCanvas, l_localPortion, jr_str("Image Cache"))
+            jm_init_0__h(this.f_resourceInitializationArray.a[this.f_EARLY_RESOURCES])
+        END
+END m_init_3__pOOI_rV;
+PROCEDURE (this: BaseGameInitialization) m_resourceInitialization_1__pI_rV*(l_level: INT32);
+  VAR
+    l_resourceLoadingLevelFactory: Object
+BEGIN
+        l_resourceLoadingLevelFactory := ResourceLoadingLevelFactory__s_getInstance_0__h()
+        IF (BaseGameInitialization__u_resourceAnimationChange_0__h(this) & (l_level = jm_getLevel_0__h__cResourceLoadingLevel(jgetf_LOAD_EARLY__cResourceLoadingLevelFactory(l_resourceLoadingLevelFactory)))) THEN
+            BaseGameInitialization__u_clearResources_0__h(this)
+            jm_init_0__h(this.f_resourceInitializationArray.a[this.f_EARLY_CHANGABLE_RESOURCES])
+        END
+        IF (BaseGameInitialization__u_resourceAnimationChange_0__h(this) & (l_level = jm_getLevel_0__h__cResourceLoadingLevel(jgetf_LOAD_ALL__cResourceLoadingLevelFactory(l_resourceLoadingLevelFactory)))) THEN
+            IF this.f_allLoaded THEN
+                BaseGameInitialization__u_clearResources_0__h(this)
+            END
+            IF (jm_size_0__h__cBasicArrayList(jm_getList_0__h__cFeaturedAnimationInterfaceFactoryInterfaceFactory(FeaturedAnimationInterfaceFactoryInterfaceFactory__s_getInstance_0__h())) = 0) THEN
+                jm_init_0__h(this.f_resourceInitializationArray.a[this.f_EARLY_CHANGABLE_RESOURCES])
+            END
+            jm_init_0__h(this.f_resourceInitializationArray.a[this.f_GAME_CHANGABLE_RESOURCES])
+            this.f_allLoaded := TRUE
+        END
+END m_resourceInitialization_1__pI_rV;
+PROCEDURE (this: BaseGameInitialization) m_resourceAnimationChange_0__p_rZ*(): BOOLEAN;
+  VAR
+    l_changedGameFeatureListener: Object
+    l_gameConfigurationCentral: Object
+BEGIN
+        l_changedGameFeatureListener := ChangedGameFeatureListener__s_getInstance_0__h()
+        l_gameConfigurationCentral := GameConfigurationCentral__s_getInstance_0__h()
+        IF jm_isChangedGameConfiguration_1__hO__cChangedGameFeatureListener(l_changedGameFeatureListener, jgetf_SCALE__cGameConfigurationCentral(l_gameConfigurationCentral)) THEN
+            RETURN TRUE
+        END
+        IF jm_isChangedFeature_1__hO__cChangedGameFeatureListener(ChangedGameFeatureListener__s_getInstance_0__h(), jgetf_STATIC__cMainFeatureFactory(MainFeatureFactory__s_getInstance_0__h())) THEN
+            RETURN TRUE
+        END
+        RETURN FALSE
+    RETURN FALSE
+END m_resourceAnimationChange_0__p_rZ;
+PROCEDURE (this: BaseGameInitialization) m_clearResources_0__p_rV*();
+  VAR
+    l_featuredAnimationInterfaceFactoryInterfaceFactory: Object
+BEGIN
+        this.f_allLoaded := FALSE
+        GameFeatureImageCacheFactory__s_releaseAll_0__h()
+        l_featuredAnimationInterfaceFactoryInterfaceFactory := FeaturedAnimationInterfaceFactoryInterfaceFactory__s_getInstance_0__h()
+        jm_clear_0__h__cFeaturedAnimationInterfaceFactoryInterfaceFactory(l_featuredAnimationInterfaceFactoryInterfaceFactory)
+        jm_clear_0__h__cFeaturedResourceRelativeRelationshipFactory(FeaturedResourceRelativeRelationshipFactory__s_getInstance_0__h())
+END m_clearResources_0__p_rV;
+PROCEDURE (this: BaseGameInitialization) m_setGameInitialized_1__pZ_rV*(l_gameInitialized: BOOLEAN);
+BEGIN
+        this.f_gameInitialized := l_gameInitialized
+END m_setGameInitialized_1__pZ_rV;
+PROCEDURE (this: BaseGameInitialization) m_isGameInitialized_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN this.f_gameInitialized
+    RETURN FALSE
+END m_isGameInitialized_0__p_rZ;
+PROCEDURE (this: BaseGameInitialization) m_getPortion_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_portion
+    RETURN 0
+END m_getPortion_0__p_rI;
+PROCEDURE (this: BaseGameInitialization) m_setInitialized_1__pZ_rV*(l_initialized: BOOLEAN);
+BEGIN
+        this.f_initialized := l_initialized
+END m_setInitialized_1__pZ_rV;
+PROCEDURE (this: BaseGameInitialization) m_isInitialized_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN this.f_initialized
+    RETURN FALSE
+END m_isInitialized_0__p_rZ;
 

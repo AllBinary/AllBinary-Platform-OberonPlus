@@ -1,207 +1,183 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage views.admin.orderhistory*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package views.admin.orderhistory
-unit UserNameOrderHistoryView;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, DomNodeInterface, LogUtil, ValidationComponentInterface, TransformInfoInterface, Document, Node, HttpStoreComponentView;
-
-type
-  {AB:TYPES}
-  TUserNameOrderHistoryView = class(THttpStoreComponentView, IValidationComponentInterface, IDomNodeInterface)
-  public
-    logUtil: TLogUtil;
-    request: THttpServletRequest;
-    userName: string;
-    shipped: string;
-    partiallyShipped: string;
-    processing: string;
-    preprocessing: string;
-    cancelled: string;
-    ON_: string;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(transformInfoInterface_: ITransformInfoInterface);
-        procedure addDomNodeInterfaces; virtual;
-        function view: string; virtual;
-        function toXmlNode(document_: TDocument): TNode; virtual;
-        function isValid: Boolean; virtual;
-        function toValidationInfoDoc: TDocument; virtual;
-        function toValidationInfoNode(document_: TDocument): TNode; virtual;
-        function validationInfo: string; virtual;
-        function getTransformInfoInterface: ITransformInfoInterface; virtual;
-  end;
-
-implementation
-uses
-  BasicArrayList, BasicArrayListD, UserData, OrderData, OrderHistory, OrderHistoryData, UserName, OrderHistoryEntity, ModDomHelper, GLOBALS2;
-
-
-{AB:CODE}
-
-procedure TUserNameOrderHistoryView.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  
-  
-  
-  
-  
-  
-  
-  Self.ON_ := 'on';
-end;
-
-function TUserNameOrderHistoryView.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TUserNameOrderHistoryView.Create(transformInfoInterface_: ITransformInfoInterface);
-begin
-        inherited Create(transformInfoInterface_);
-        InitFields;
-        Self.request := THttpServletRequest(TJava.ToObject(Self.getPageContext().getRequest()));
-        Self.userName := Self.request.getParameter(TUserData.USERNAME);
-        Self.preprocessing := Self.request.getParameter(TOrderHistoryData.PREPROCESSINGNAME);
-        Self.shipped := Self.request.getParameter(TOrderHistoryData.SHIPPEDNAME);
-        Self.partiallyShipped := Self.request.getParameter(TOrderHistoryData.PARTIALLYSHIPPEDNAME);
-        Self.processing := Self.request.getParameter(TOrderHistoryData.PROCESSINGNAME);
-        Self.cancelled := Self.request.getParameter(TOrderHistoryData.CANCELLEDNAME);
-end;
-    
-
-procedure TUserNameOrderHistoryView.addDomNodeInterfaces;
-begin
-        Self.addDomNodeInterface((TJava.ToObject(Self) as IDomNodeInterface));
-end;
-    
-
-// throws Exception
-function TUserNameOrderHistoryView.view: string;
-begin
-        try
-            Self.addDomNodeInterfaces();
-            Exit(inherited view());
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().TAGHELPERERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'view()', TJava.Box(e));
-            end;
-            raise e;
-            end;
-        end;
-end;
-    
-
-function TUserNameOrderHistoryView.toXmlNode(document_: TDocument): TNode;
-var
-  node_: TNode;
-  orderHistoryEntity_: TOrderHistoryEntity;
-  orderReviewVector: TBasicArrayList;
-  size: Integer;
-  orderHistory_: TOrderHistory;
-  orderHistoryNode: TNode;
-  orderNode: TNode;
-  index: Integer;
-begin
-        try
-            node_ := document_.createElement(TOrderData.ORDERS);
-            orderHistoryEntity_ := TOrderHistoryEntity.Create();
-            orderReviewVector := orderHistoryEntity_.getOrders(Self.userName);
-            size := orderReviewVector.size();
-            for index := 0 to size - 1 do begin
-                orderHistory_ := TOrderHistory(TJava.ToObject(orderReviewVector.get(index)));
-                orderHistoryNode := orderHistory_.toXmlNode(document_);
-                orderNode := document_.createElement(orderHistory_.getPaymentMethod());
-                node_.appendChild(orderHistory_.toXmlNode(document_));
-            end;
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEW) then begin
-                Self.logUtil.putF('Attempt to View a users order history', TJava.Box(Self), 'view');
-            end;
-            node_.appendChild(TModDomHelper.createNameValueNodes(document_, TOrderHistoryData.PREPROCESSINGNAME, TOrderHistoryData.PREPROCESSING));
-            node_.appendChild(TModDomHelper.createNameValueNodes(document_, TOrderHistoryData.PROCESSINGNAME, TOrderHistoryData.PROCESSING));
-            node_.appendChild(TModDomHelper.createNameValueNodes(document_, TOrderHistoryData.CANCELLEDNAME, TOrderHistoryData.CANCELLED));
-            node_.appendChild(TModDomHelper.createNameValueNodes(document_, TOrderHistoryData.PARTIALLYSHIPPEDNAME, TOrderHistoryData.PARTIALLYSHIPPED));
-            node_.appendChild(TModDomHelper.createNameValueNodes(document_, TOrderHistoryData.SHIPPEDNAME, TOrderHistoryData.SHIPPED));
-            node_.appendChild(TModDomHelper.createNameValueNodes(document_, GLOBALS2.VIEWNAME, GLOBALS2.VIEW));
-            Exit(node_);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().XSLLOGGINGERROR) then begin
-                Self.logUtil.put(Self.commonStrings.FAILURE, TJava.Box(Self), 'toXmlNode', TJava.Box(e));
-            end;
-            Exit(nil);
-            end;
-        end;
-end;
-    
-
-function TUserNameOrderHistoryView.isValid: Boolean;
-begin
-        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEW) then begin
-            Self.logUtil.putF('Started', TJava.Box(Self), Self.commonStrings.IS_VALID);
-        end;
-        if (TUserName.getInstance().isValid(Self.userName)) = (True) then begin
-            Exit(True);
-        end;
-        Exit(False);
-end;
-    
-
-function TUserNameOrderHistoryView.toValidationInfoDoc: TDocument;
-begin
-        Exit(nil);
-end;
-    
-
-function TUserNameOrderHistoryView.toValidationInfoNode(document_: TDocument): TNode;
-begin
-        Exit(nil);
-end;
-    
-
-function TUserNameOrderHistoryView.validationInfo: string;
-begin
-        if (Self.userName) = ('') then begin
-            Exit('No User Name Specified<br />');
-        end;
-        if (TUserName.getInstance().isValid(Self.userName)) = (False) then begin
-            Exit('Invalid User Name<br />');
-        end;
-        Exit('Unknown Error<br />');
-end;
-    
-
-// throws Exception
-function TUserNameOrderHistoryView.getTransformInfoInterface: ITransformInfoInterface;
-begin
-        Exit(inherited getTransformInfoInterface());
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass UserNameOrderHistoryView extends HttpStoreComponentView implements ValidationComponentInterface DomNodeInterface*)
+TYPE
+  UserNameOrderHistoryView* = POINTER TO RECORD (HttpStoreComponentView)
+    f_logUtil*: Object
+    f_request*: Object
+    f_userName*: Object
+    f_shipped*: Object
+    f_partiallyShipped*: Object
+    f_processing*: Object
+    f_preprocessing*: Object
+    f_cancelled*: Object
+    f_ON*: Object
+  END
+VAR
+  UserNameOrderHistoryView__sinit: BOOLEAN
+PROCEDURE UserNameOrderHistoryView__clinit*();
+BEGIN
+    IF UserNameOrderHistoryView__sinit THEN RETURN END
+    UserNameOrderHistoryView__sinit := TRUE
+    HttpStoreComponentView__clinit()
+END UserNameOrderHistoryView__clinit;
+PROCEDURE UserNameOrderHistoryView__initFields*(this: UserNameOrderHistoryView);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_ON := jr_str("on")
+END UserNameOrderHistoryView__initFields;
+PROCEDURE UserNameOrderHistoryView__init_1__pO*(this: UserNameOrderHistoryView; l_transformInfoInterface: Object);
+BEGIN
+        HttpStoreComponentView__init_1__hO(this, l_transformInfoInterface)
+        UserNameOrderHistoryView__initFields(this)
+        this.f_request := jcast_HttpServletRequest(jm_getRequest_0__h__cPageContext(UserNameOrderHistoryView__u_getPageContext_0__h(this)))
+        this.f_userName := jm_getParameter_1__hT__cHttpServletRequest(this.f_request, UserData__sget_USERNAME())
+        this.f_preprocessing := jm_getParameter_1__hT__cHttpServletRequest(this.f_request, OrderHistoryData__sget_PREPROCESSINGNAME())
+        this.f_shipped := jm_getParameter_1__hT__cHttpServletRequest(this.f_request, OrderHistoryData__sget_SHIPPEDNAME())
+        this.f_partiallyShipped := jm_getParameter_1__hT__cHttpServletRequest(this.f_request, OrderHistoryData__sget_PARTIALLYSHIPPEDNAME())
+        this.f_processing := jm_getParameter_1__hT__cHttpServletRequest(this.f_request, OrderHistoryData__sget_PROCESSINGNAME())
+        this.f_cancelled := jm_getParameter_1__hT__cHttpServletRequest(this.f_request, OrderHistoryData__sget_CANCELLEDNAME())
+END UserNameOrderHistoryView__init_1__pO;
+PROCEDURE UserNameOrderHistoryView__new_1__pO*(l_transformInfoInterface: Object): Object;
+  VAR this: UserNameOrderHistoryView
+BEGIN
+    UserNameOrderHistoryView__clinit()
+    NEW(this)
+    UserNameOrderHistoryView__init_1__pO(this, l_transformInfoInterface)
+    RETURN this
+END UserNameOrderHistoryView__new_1__pO;
+PROCEDURE (this: UserNameOrderHistoryView) m_addDomNodeInterfaces_0__p_rV*();
+BEGIN
+        UserNameOrderHistoryView__u_addDomNodeInterface_1__hO(this, jcast_DomNodeInterface(this))
+END m_addDomNodeInterfaces_0__p_rV;
+PROCEDURE (this: UserNameOrderHistoryView) m_view_0__p_rT*(): Object;
+  VAR
+    l_e: Object
+    jres_N78533: JAny
+    jexc_N78533: Object
+    jtbrk_N78533: BOOLEAN
+    jtcont_N78533: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N78533();
+  BEGIN
+            UserNameOrderHistoryView__u_addDomNodeInterfaces_0__h(this)
+            jretv := UserNameOrderHistoryView__super_view_0__h(this); jret := TRUE; RETURN
+  END jtry_N78533;
+BEGIN
+        jtbrk_N78533 := FALSE; jtcont_N78533 := FALSE
+        PCALL(jres_N78533, jtry_N78533)
+        IF jres_N78533 # NIL THEN
+            jexc_N78533 := jr_excObj(jres_N78533)
+            IF jisa_Exception(jexc_N78533) THEN
+                l_e := jexc_N78533
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_TAGHELPERERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("view()"), l_e)
+            END
+            jr_throw(l_e)
+            ELSE
+                RAISE(jres_N78533)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_view_0__p_rT;
+PROCEDURE (this: UserNameOrderHistoryView) m_toXmlNode_1__pO_rO*(l_document: Object): Object;
+  VAR
+    l_node: Object
+    l_orderHistoryEntity: Object
+    l_orderReviewVector: Object
+    l_size: INT32
+    l_orderHistory: Object
+    l_orderHistoryNode: Object
+    l_orderNode: Object
+    l_index: INT32
+    l_e: Object
+    jres_N78780: JAny
+    jexc_N78780: Object
+    jtbrk_N78780: BOOLEAN
+    jtcont_N78780: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N78780();
+  BEGIN
+            l_node := jm_createElement_1__hT__cDocument(l_document, OrderData__sget_ORDERS())
+            l_orderHistoryEntity := OrderHistoryEntity__new_0__h()
+            l_orderReviewVector := jm_getOrders_1__hT__cOrderHistoryEntity(l_orderHistoryEntity, this.f_userName)
+            l_size := jm_size_0__h__cBasicArrayList(l_orderReviewVector)
+            l_index := 0
+            WHILE (l_index < l_size) DO
+                l_orderHistory := jcast_OrderHistory(jm_get_1__hI__cBasicArrayList(l_orderReviewVector, l_index))
+                l_orderHistoryNode := jm_toXmlNode_1__hO__cOrderHistory(l_orderHistory, l_document)
+                l_orderNode := jm_createElement_1__hT__cDocument(l_document, jm_getPaymentMethod_0__h__cOrderHistory(l_orderHistory))
+                jm_appendChild_1__hO__cNode(l_node, jm_toXmlNode_1__hO__cOrderHistory(l_orderHistory, l_document))
+                l_index := l_index + 1
+            END
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEW__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Attempt to View a users order history"), this, jr_str("view"))
+            END
+            jm_appendChild_1__hO__cNode(l_node, ModDomHelper__s_createNameValueNodes_3__hOTT(l_document, OrderHistoryData__sget_PREPROCESSINGNAME(), OrderHistoryData__sget_PREPROCESSING()))
+            jm_appendChild_1__hO__cNode(l_node, ModDomHelper__s_createNameValueNodes_3__hOTT(l_document, OrderHistoryData__sget_PROCESSINGNAME(), OrderHistoryData__sget_PROCESSING()))
+            jm_appendChild_1__hO__cNode(l_node, ModDomHelper__s_createNameValueNodes_3__hOTT(l_document, OrderHistoryData__sget_CANCELLEDNAME(), OrderHistoryData__sget_CANCELLED()))
+            jm_appendChild_1__hO__cNode(l_node, ModDomHelper__s_createNameValueNodes_3__hOTT(l_document, OrderHistoryData__sget_PARTIALLYSHIPPEDNAME(), OrderHistoryData__sget_PARTIALLYSHIPPED()))
+            jm_appendChild_1__hO__cNode(l_node, ModDomHelper__s_createNameValueNodes_3__hOTT(l_document, OrderHistoryData__sget_SHIPPEDNAME(), OrderHistoryData__sget_SHIPPED()))
+            jm_appendChild_1__hO__cNode(l_node, ModDomHelper__s_createNameValueNodes_3__hOTT(l_document, GLOBALS2__sget_VIEWNAME(), GLOBALS2__sget_VIEW()))
+            jretv := l_node; jret := TRUE; RETURN
+  END jtry_N78780;
+BEGIN
+        jtbrk_N78780 := FALSE; jtcont_N78780 := FALSE
+        PCALL(jres_N78780, jtry_N78780)
+        IF jres_N78780 # NIL THEN
+            jexc_N78780 := jr_excObj(jres_N78780)
+            IF jisa_Exception(jexc_N78780) THEN
+                l_e := jexc_N78780
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_XSLLOGGINGERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_FAILURE__cCommonStrings(this.f_commonStrings), this, jr_str("toXmlNode"), l_e)
+            END
+            RETURN NIL
+            ELSE
+                RAISE(jres_N78780)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_toXmlNode_1__pO_rO;
+PROCEDURE (this: UserNameOrderHistoryView) m_isValid_0__p_rO*(): Object;
+BEGIN
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEW__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Started"), this, jgetf_IS_VALID__cCommonStrings(this.f_commonStrings))
+        END
+        IF (jm_isValid_1__hT__cUserName(UserName__s_getInstance_0__h(), this.f_userName) = TRUE) THEN
+            RETURN TRUE
+        END
+        RETURN FALSE
+    RETURN NIL
+END m_isValid_0__p_rO;
+PROCEDURE (this: UserNameOrderHistoryView) m_toValidationInfoDoc_0__p_rO*(): Object;
+BEGIN
+        RETURN NIL
+    RETURN NIL
+END m_toValidationInfoDoc_0__p_rO;
+PROCEDURE (this: UserNameOrderHistoryView) m_toValidationInfoNode_1__pO_rO*(l_document: Object): Object;
+BEGIN
+        RETURN NIL
+    RETURN NIL
+END m_toValidationInfoNode_1__pO_rO;
+PROCEDURE (this: UserNameOrderHistoryView) m_validationInfo_0__p_rT*(): Object;
+BEGIN
+        IF (this.f_userName = NIL) THEN
+            RETURN jr_str("No User Name Specified<br />")
+        END
+        IF (jm_isValid_1__hT__cUserName(UserName__s_getInstance_0__h(), this.f_userName) = FALSE) THEN
+            RETURN jr_str("Invalid User Name<br />")
+        END
+        RETURN jr_str("Unknown Error<br />")
+    RETURN NIL
+END m_validationInfo_0__p_rT;
+PROCEDURE (this: UserNameOrderHistoryView) m_getTransformInfoInterface_0__p_rO*(): Object;
+BEGIN
+        RETURN UserNameOrderHistoryView__super_getTransformInfoInterface_0__h(this)
+    RETURN NIL
+END m_getTransformInfoInterface_0__p_rO;
 

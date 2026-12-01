@@ -1,169 +1,191 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.logic.system.security.crypt.jcehelper*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.logic.system.security.crypt.jcehelper
-unit AbBasicCrypt;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, CryptInterface;
-
-type
-  {AB:TYPES}
-  TAbBasicCrypt = class(TInterfacedObject, ICryptInterface)
-  public
-    cipher: TCipher;
-    secretKey: TSecretKey;
-    algorithm: string;
-    key: TArray<ShortInt>;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(algorithm: string; key: string);
-        procedure init;
-        function encrypt(array_: TArray<ShortInt>): TArray<ShortInt>; virtual;
-        function decrypt(array_: TArray<ShortInt>): TArray<ShortInt>; virtual;
-  end;
-
-implementation
-uses
-  SunJCE, KeySpecFactory, PreLogUtil, CommonStrings;
-
-
-{AB:CODE}
-
-procedure TAbBasicCrypt.InitFields;
-begin
-  
-  
-  
-  
-end;
-
-function TAbBasicCrypt.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TAbBasicCrypt.Create(algorithm: string; key: string);
-var
-  commonStrings_: TCommonStrings;
-begin
-    inherited Create;
-    InitFields;
-        try
-            Self.algorithm := algorithm;
-            Self.key := key.getBytes();
-            Self.init();
-        except
-            on e: SysUtils.Exception do begin
-            commonStrings_ := TCommonStrings.getInstance();
-            TPreLogUtil.putOE(commonStrings_.EXCEPTION, TJava.Box(Self), 'AbCrypt(alg,key)', TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-procedure TAbBasicCrypt.init;
-var
-  sunJce_: TProvider;
-  keySpec_: TKeySpec;
-  keyFactory: TSecretKeyFactory;
-  commonStrings_: TCommonStrings;
-begin
-        try
-            sunJce_ := TSunJCE.Create();
-            TSecurity.addProvider(sunJce_);
-            keySpec_ := TKeySpecFactory.getInstance().getInstance(Self.algorithm, Self.key);
-            keyFactory := TSecretKeyFactory.getInstance(Self.algorithm);
-            Self.secretKey := keyFactory.generateSecret(keySpec_);
-            Self.cipher := TCipher.getInstance(Self.algorithm);
-        except
-            on e: SysUtils.Exception do begin
-            commonStrings_ := TCommonStrings.getInstance();
-            TPreLogUtil.putOE('init Failed', TJava.Box(Self), commonStrings_.INIT, TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-function TAbBasicCrypt.encrypt(array_: TArray<ShortInt>): TArray<ShortInt>;
-var
-  ivArray: TArray<ShortInt>;
-  encrypted: TArray<ShortInt>;
-  result_: TArray<ShortInt>;
-  index: Integer;
-begin
-        try
-            Self.cipher.init(TCipher.ENCRYPT_MODE, Self.secretKey);
-            ivArray := Self.secretKey.getEncoded();
-            encrypted := Self.cipher.doFinal(array_);
-            result_ := TJava.NewArray<ShortInt>((System.Length(ivArray)) + (System.Length(encrypted)));
-            TPreLogUtil.put('ivArray Length: ' + IntToStr(System.Length(ivArray)), TJava.Box(Self), 'encrypt');
-            for index := 0 to System.Length(ivArray) - 1 do begin
-                result_[index] := ivArray[index];
-            end;
-            for index := 0 to System.Length(encrypted) - 1 do begin
-                result_[(index) + (System.Length(ivArray))] := encrypted[index];
-            end;
-            Exit(result_);
-        except
-            on e: SysUtils.Exception do begin
-            TPreLogUtil.putOE('Encrypt Failed', TJava.Box(Self), 'encrypt', TJava.Box(e));
-            Exit(nil);
-            end;
-        end;
-end;
-    
-
-function TAbBasicCrypt.decrypt(array_: TArray<ShortInt>): TArray<ShortInt>;
-var
-  ivArray: TArray<ShortInt>;
-  index: Integer;
-  result_: TArray<ShortInt>;
-  decrypted: TArray<ShortInt>;
-begin
-        try
-            Self.cipher.init(TCipher.DECRYPT_MODE, Self.secretKey);
-            ivArray := TJava.NewArray<ShortInt>(8);
-            for index := 0 to 8 - 1 do begin
-                ivArray[index] := array_[index];
-            end;
-            TPreLogUtil.put('ivArray Length: ' + IntToStr(System.Length(ivArray)), TJava.Box(Self), 'encrypt');
-            result_ := TJava.NewArray<ShortInt>((System.Length(array_)) - (System.Length(ivArray)));
-            for index := System.Length(ivArray) to System.Length(array_) - 1 do begin
-                result_[(index) - (System.Length(ivArray))] := array_[index];
-            end;
-            decrypted := Self.cipher.doFinal(result_);
-            Exit(result_);
-        except
-            on e: SysUtils.Exception do begin
-            TPreLogUtil.putOE('decrypt Failed', TJava.Box(Self), 'decrypt', TJava.Box(e));
-            Exit(nil);
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass AbBasicCrypt extends Object implements CryptInterface*)
+TYPE
+  AbBasicCrypt* = POINTER TO RECORD (Object)
+    f_cipher*: Object
+    f_secretKey*: Object
+    f_algorithm*: Object
+    f_key*: JIntArray
+  END
+VAR
+  AbBasicCrypt__sinit: BOOLEAN
+PROCEDURE AbBasicCrypt__clinit*();
+BEGIN
+    IF AbBasicCrypt__sinit THEN RETURN END
+    AbBasicCrypt__sinit := TRUE
+    Object__clinit()
+END AbBasicCrypt__clinit;
+PROCEDURE AbBasicCrypt__initFields*(this: AbBasicCrypt);
+BEGIN
+END AbBasicCrypt__initFields;
+PROCEDURE AbBasicCrypt__init_2__pTT*(this: AbBasicCrypt; l_algorithm: Object; l_key: Object);
+  VAR
+    l_commonStrings: Object
+    l_e: Object
+    jres_N66864: JAny
+    jexc_N66864: Object
+    jtbrk_N66864: BOOLEAN
+    jtcont_N66864: BOOLEAN
+  PROCEDURE jtry_N66864();
+  BEGIN
+            this.f_algorithm := l_algorithm
+            this.f_key := jm_getBytes_0__h__cString(l_key)
+            AbBasicCrypt__u_init_0__h(this)
+  END jtry_N66864;
+BEGIN
+    Object__init_0__h(this)
+    AbBasicCrypt__initFields(this)
+        jtbrk_N66864 := FALSE; jtcont_N66864 := FALSE
+        PCALL(jres_N66864, jtry_N66864)
+        IF jres_N66864 # NIL THEN
+            jexc_N66864 := jr_excObj(jres_N66864)
+            IF jisa_Exception(jexc_N66864) THEN
+                l_e := jexc_N66864
+            l_commonStrings := CommonStrings__s_getInstance_0__h()
+            PreLogUtil__s_putOE_4__hTOTU(jgetf_EXCEPTION__cCommonStrings(l_commonStrings), this, jr_str("AbCrypt(alg,key)"), l_e)
+            ELSE
+                RAISE(jres_N66864)
+            END
+        END
+END AbBasicCrypt__init_2__pTT;
+PROCEDURE AbBasicCrypt__new_2__pTT*(l_algorithm: Object; l_key: Object): Object;
+  VAR this: AbBasicCrypt
+BEGIN
+    AbBasicCrypt__clinit()
+    NEW(this)
+    AbBasicCrypt__init_2__pTT(this, l_algorithm, l_key)
+    RETURN this
+END AbBasicCrypt__new_2__pTT;
+PROCEDURE (this: AbBasicCrypt) m_init_0__p_rV*();
+  VAR
+    l_sunJce: Object
+    l_keySpec: Object
+    l_keyFactory: Object
+    l_commonStrings: Object
+    l_e: Object
+    jres_N67152: JAny
+    jexc_N67152: Object
+    jtbrk_N67152: BOOLEAN
+    jtcont_N67152: BOOLEAN
+  PROCEDURE jtry_N67152();
+  BEGIN
+            l_sunJce := SunJCE__new_0__h()
+            Security__s_addProvider_1__hO(l_sunJce)
+            l_keySpec := jm_getInstance_2__hTAB__cKeySpecFactory(KeySpecFactory__s_getInstance_0__h(), this.f_algorithm, this.f_key)
+            l_keyFactory := SecretKeyFactory__s_getInstance_1__hT(this.f_algorithm)
+            this.f_secretKey := jm_generateSecret_1__hO__cSecretKeyFactory(l_keyFactory, l_keySpec)
+            this.f_cipher := Cipher__s_getInstance_1__hT(this.f_algorithm)
+  END jtry_N67152;
+BEGIN
+        jtbrk_N67152 := FALSE; jtcont_N67152 := FALSE
+        PCALL(jres_N67152, jtry_N67152)
+        IF jres_N67152 # NIL THEN
+            jexc_N67152 := jr_excObj(jres_N67152)
+            IF jisa_Exception(jexc_N67152) THEN
+                l_e := jexc_N67152
+            l_commonStrings := CommonStrings__s_getInstance_0__h()
+            PreLogUtil__s_putOE_4__hTOTU(jr_str("init Failed"), this, jgetf_INIT__cCommonStrings(l_commonStrings), l_e)
+            ELSE
+                RAISE(jres_N67152)
+            END
+        END
+END m_init_0__p_rV;
+PROCEDURE (this: AbBasicCrypt) m_encrypt_1__pAB_rAB*(l_array: JIntArray): JIntArray;
+  VAR
+    l_ivArray: JIntArray
+    l_encrypted: JIntArray
+    l_result: JIntArray
+    l_index: INT32
+    l_e: Object
+    jres_N67627: JAny
+    jexc_N67627: Object
+    jtbrk_N67627: BOOLEAN
+    jtcont_N67627: BOOLEAN
+    jret: BOOLEAN
+    jretv: JIntArray
+  PROCEDURE jtry_N67627();
+  BEGIN
+            jm_init_2__hUO__cCipher(this.f_cipher, Cipher__sget_ENCRYPT_MODE(), AbBasicCrypt__uget_secretKey(this))
+            l_ivArray := jm_getEncoded_0__h__cSecretKey(this.f_secretKey)
+            l_encrypted := jm_doFinal_1__hAB__cCipher(this.f_cipher, l_array)
+            l_result := jr_newIntArray((jr_alen(l_ivArray) + jr_alen(l_encrypted)))
+            PreLogUtil__s_put_3__hTOT(jr_concat(jr_str("ivArray Length: "), jr_strI(jr_alen(l_ivArray))), this, jr_str("encrypt"))
+            l_index := 0
+            WHILE (l_index < jr_alen(l_ivArray)) DO
+                l_result.a[l_index] := l_ivArray.a[l_index]
+                l_index := l_index + 1
+            END
+            l_index := 0
+            WHILE (l_index < jr_alen(l_encrypted)) DO
+                l_result.a[(l_index + jr_alen(l_ivArray))] := l_encrypted.a[l_index]
+                l_index := l_index + 1
+            END
+            jretv := l_result; jret := TRUE; RETURN
+  END jtry_N67627;
+BEGIN
+        jtbrk_N67627 := FALSE; jtcont_N67627 := FALSE
+        PCALL(jres_N67627, jtry_N67627)
+        IF jres_N67627 # NIL THEN
+            jexc_N67627 := jr_excObj(jres_N67627)
+            IF jisa_Exception(jexc_N67627) THEN
+                l_e := jexc_N67627
+            PreLogUtil__s_putOE_4__hTOTU(jr_str("Encrypt Failed"), this, jr_str("encrypt"), l_e)
+            RETURN NIL
+            ELSE
+                RAISE(jres_N67627)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_encrypt_1__pAB_rAB;
+PROCEDURE (this: AbBasicCrypt) m_decrypt_1__pAB_rAB*(l_array: JIntArray): JIntArray;
+  VAR
+    l_ivArray: JIntArray
+    l_index: INT32
+    l_result: JIntArray
+    l_decrypted: JIntArray
+    l_e: Object
+    jres_N68371: JAny
+    jexc_N68371: Object
+    jtbrk_N68371: BOOLEAN
+    jtcont_N68371: BOOLEAN
+    jret: BOOLEAN
+    jretv: JIntArray
+  PROCEDURE jtry_N68371();
+  BEGIN
+            jm_init_2__hUO__cCipher(this.f_cipher, Cipher__sget_DECRYPT_MODE(), AbBasicCrypt__uget_secretKey(this))
+            l_ivArray := jr_newIntArray(8)
+            l_index := 0
+            WHILE (l_index < 8) DO
+                l_ivArray.a[l_index] := l_array.a[l_index]
+                l_index := l_index + 1
+            END
+            PreLogUtil__s_put_3__hTOT(jr_concat(jr_str("ivArray Length: "), jr_strI(jr_alen(l_ivArray))), this, jr_str("encrypt"))
+            l_result := jr_newIntArray((jr_alen(l_array) - jr_alen(l_ivArray)))
+            l_index := jr_alen(l_ivArray)
+            WHILE (l_index < jr_alen(l_array)) DO
+                l_result.a[(l_index - jr_alen(l_ivArray))] := l_array.a[l_index]
+                l_index := l_index + 1
+            END
+            l_decrypted := jm_doFinal_1__hAB__cCipher(this.f_cipher, l_result)
+            jretv := l_result; jret := TRUE; RETURN
+  END jtry_N68371;
+BEGIN
+        jtbrk_N68371 := FALSE; jtcont_N68371 := FALSE
+        PCALL(jres_N68371, jtry_N68371)
+        IF jres_N68371 # NIL THEN
+            jexc_N68371 := jr_excObj(jres_N68371)
+            IF jisa_Exception(jexc_N68371) THEN
+                l_e := jexc_N68371
+            PreLogUtil__s_putOE_4__hTOTU(jr_str("decrypt Failed"), this, jr_str("decrypt"), l_e)
+            RETURN NIL
+            ELSE
+                RAISE(jres_N68371)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_decrypt_1__pAB_rAB;
 

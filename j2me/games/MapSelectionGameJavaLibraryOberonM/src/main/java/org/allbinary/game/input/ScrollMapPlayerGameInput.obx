@@ -1,336 +1,266 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.input*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.input
-unit ScrollMapPlayerGameInput;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicArrayList, AllBinaryLayerManager, ScrollMapEvent, BasicGeographicMap, GameInputProcessor, PlayerGameInput;
-
-type
-  {AB:TYPES}
-  TScrollMapPlayerGameInput = class(TPlayerGameInput)
-  public
-    inputProcessorArray: TArray<TGameInputProcessor>;
-    border: Integer;
-    inputList: TBasicArrayList;
-    isSingleKeyProcessing: Boolean;
-    geographicMapInterface: TBasicGeographicMap;
-    maxBottom: Integer;
-    maxRight: Integer;
-    scrollMapEvent: TScrollMapEvent;
-    procedure InitFields;
-        constructor Create(geographicMapInterface: TBasicGeographicMap; list: TBasicArrayList; playerInputId: Integer);
-        procedure move(dx: Integer; dy: Integer);
-        procedure init; virtual;
-        procedure scrollMiddleX; virtual;
-        procedure scrollY(anchor: Integer); virtual;
-        procedure up; virtual;
-        procedure down; virtual;
-        procedure right; virtual;
-        procedure left; virtual;
-        procedure initInputProcessors; virtual;
-        procedure processInputKey(key: Integer); virtual;
-        procedure processInput(layerManager: TAllBinaryLayerManager); virtual;
-        function getSpecialHeight: Integer;
-        function getSpecialWidth: Integer;
-        function keepOnMapMaxY(newY: Integer): Boolean; virtual;
-        function keepOnMapMinY(newY: Integer): Boolean; virtual;
-        function keepOnMapMaxX(newX: Integer): Boolean; virtual;
-        function keepOnMapMinX(newX: Integer): Boolean; virtual;
-  end;
-
-implementation
-uses
-  InputFactory, ScrollMapUpGameInputProcessor, ScrollMapDownGameInputProcessor, ScrollMapRightGameInputProcessor, ScrollMapLeftGameInputProcessor, GameInputProcessorUtil, Canvas, Graphics, Features, InputFeatureFactory, GameKeyEvent, AllBinaryGameLayerManager, AllBinaryTiledLayer, DisplayInfoSingleton, ScrollMapEventHandler, BasicArrayListD;
-
-
-{AB:CODE}
-
-procedure TScrollMapPlayerGameInput.InitFields;
-begin
-  Self.inputProcessorArray := TJava.NewArray<TGameInputProcessor>(TInputFactory.getInstance().MAX);
-  Self.border := 150;
-  
-  Self.isSingleKeyProcessing := (TFeatures.getInstance().isFeature(TInputFeatureFactory.getInstance().SINGLE_KEY_REPEAT_PRESS)) or (TFeatures.getInstance().isFeature(TInputFeatureFactory.getInstance().SINGLE_KEY_PRESS));
-  
-  
-  
-  Self.scrollMapEvent := TScrollMapEvent.Create(TJava.Box(Self));
-end;
-    
-
-constructor TScrollMapPlayerGameInput.Create(geographicMapInterface: TBasicGeographicMap; list: TBasicArrayList; playerInputId: Integer);
-begin
-        inherited Create(list, TBasicArrayListD.Create(), playerInputId);
-        InitFields;
-        Self.initInputProcessors();
-        Self.geographicMapInterface := geographicMapInterface;
-        Self.inputList := list;
-        Self.init();
-end;
-    
-
-// throws Exception
-procedure TScrollMapPlayerGameInput.move(dx: Integer; dy: Integer);
-var
-  terrainTiledLayer: TAllBinaryTiledLayer;
-begin
-        terrainTiledLayer := Self.geographicMapInterface.getAllBinaryTiledLayer();
-        terrainTiledLayer.moveDXY(-dx, -dy);
-        Self.scrollMapEvent.setDxDy(-dx, -dy);
-        TScrollMapEventHandler.getInstance().fireEvent(Self.scrollMapEvent);
-end;
-    
-
-procedure TScrollMapPlayerGameInput.init;
-begin
-        Self.maxBottom := Self.getSpecialHeight();
-        Self.maxRight := Self.getSpecialWidth();
-end;
-    
-
-// throws Exception
-procedure TScrollMapPlayerGameInput.scrollMiddleX;
-var
-  terrainTiledLayer: TAllBinaryTiledLayer;
-  displayInfo: TDisplayInfoSingleton;
-  diffX: Integer;
-begin
-        terrainTiledLayer := Self.geographicMapInterface.getAllBinaryTiledLayer();
-        displayInfo := TDisplayInfoSingleton.getInstance();
-        Self.move(-terrainTiledLayer.getXP(), 0);
-        if (terrainTiledLayer.getWidth()) < (displayInfo.getLastWidth()) then begin
-            diffX := (TJava.SignedRightShift(((displayInfo.getLastWidth()) - (terrainTiledLayer.getWidth())), 1));
-            Self.move(-diffX, 0);
-        end else begin
-            diffX := (TJava.SignedRightShift(((terrainTiledLayer.getWidth()) - (displayInfo.getLastWidth())), 1));
-            Self.move(diffX, 0);
-        end;
-end;
-    
-
-// throws Exception
-procedure TScrollMapPlayerGameInput.scrollY(anchor: Integer);
-var
-  terrainTiledLayer: TAllBinaryTiledLayer;
-  displayInfo: TDisplayInfoSingleton;
-  diffY: Integer;
-begin
-        terrainTiledLayer := Self.geographicMapInterface.getAllBinaryTiledLayer();
-        displayInfo := TDisplayInfoSingleton.getInstance();
-        if (anchor) = (TGraphics.TOP) then begin
-            Self.logUtil.putF('Top', TJava.Box(Self), 'scrollY');
-        end else if (anchor) = (TGraphics.BOTTOM) then begin
-            Self.logUtil.putF('Bottom', TJava.Box(Self), 'scrollY');
-            diffY := ((terrainTiledLayer.getHeight()) - (displayInfo.getLastHeight()));
-            Self.move(0, diffY);
-        end else if (anchor) = (TGraphics.VCENTER) then begin
-            Self.logUtil.putF('Center', TJava.Box(Self), 'scrollY');
-            diffY := (((terrainTiledLayer.getHeight()) - (displayInfo.getLastHeight()))) div (2);
-            Self.move(0, diffY);
-        end else begin
-            raise SysUtils.Exception.Create('No Such Anchor Supported');
-        end;
-end;
-    
-
-// throws Exception
-procedure TScrollMapPlayerGameInput.up;
-var
-  y: Integer;
-begin
-        y := (Self.geographicMapInterface.getAllBinaryTiledLayer().getYP()) - (10);
-        if Self.keepOnMapMinY(y) then begin
-            Self.move(0, -10);
-        end;
-end;
-    
-
-// throws Exception
-procedure TScrollMapPlayerGameInput.down;
-var
-  y: Integer;
-begin
-        y := (-Self.geographicMapInterface.getAllBinaryTiledLayer().getYP()) + (10);
-        if Self.keepOnMapMaxY(y) then begin
-            Self.move(0, 10);
-        end;
-end;
-    
-
-// throws Exception
-procedure TScrollMapPlayerGameInput.right;
-var
-  x: Integer;
-begin
-        x := (Self.geographicMapInterface.getAllBinaryTiledLayer().getYP()) + (10);
-        if Self.keepOnMapMinX(x) then begin
-            Self.move(10, 0);
-        end;
-end;
-    
-
-// throws Exception
-procedure TScrollMapPlayerGameInput.left;
-var
-  x: Integer;
-begin
-        x := (-Self.geographicMapInterface.getAllBinaryTiledLayer().getYP()) - (10);
-        if Self.keepOnMapMaxX(x) then begin
-            Self.move(-10, 0);
-        end;
-end;
-    
-
-procedure TScrollMapPlayerGameInput.initInputProcessors;
-begin
-        Self.inputProcessorArray[TCanvas.UP] := TScrollMapUpGameInputProcessor.Create(Self);
-        Self.inputProcessorArray[TCanvas.DOWN] := TScrollMapDownGameInputProcessor.Create(Self);
-        Self.inputProcessorArray[TCanvas.KEY_NUM9] := TScrollMapRightGameInputProcessor.Create(Self);
-        Self.inputProcessorArray[TCanvas.KEY_NUM7] := TScrollMapLeftGameInputProcessor.Create(Self);
-        TGameInputProcessorUtil.init(Self.inputProcessorArray);
-end;
-    
-
-// throws Exception
-procedure TScrollMapPlayerGameInput.processInputKey(key: Integer);
-begin
-        Self.inputProcessorArray[key].processEvent(TAllBinaryGameLayerManager.getNullInstance(), TGameKeyEvent.NONE);
-end;
-    
-
-// throws Exception
-procedure TScrollMapPlayerGameInput.processInput(layerManager: TAllBinaryLayerManager);
-var
-  size: Integer;
-  key: Integer;
-  gameKeyEvent_: TGameKeyEvent;
-  index: Integer;
-begin
-        try
-            size := Self.inputList.size();
-            key := 0;
-            for index := 0 to size - 1 do begin
-                gameKeyEvent_ := TGameKeyEvent(TJava.ToObject(Self.inputList.get(index)));
-                key := gameKeyEvent_.getKey();
-                Self.processInputKey(key);
-            end;
-            if Self.isSingleKeyProcessing then begin
-                Self.clear();
-            end else begin
-                Self.update();
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.gameInputStrings.PROCESS_INPUT, TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-function TScrollMapPlayerGameInput.getSpecialHeight: Integer;
-var
-  terrainTiledLayer: TAllBinaryTiledLayer;
-  displayInfo: TDisplayInfoSingleton;
-begin
-        terrainTiledLayer := Self.geographicMapInterface.getAllBinaryTiledLayer();
-        displayInfo := TDisplayInfoSingleton.getInstance();
-        if (terrainTiledLayer.getHeight()) > (displayInfo.getLastHeight()) then begin
-            Exit((terrainTiledLayer.getHeight()) - (displayInfo.getLastHeight()));
-        end else begin
-            Exit(((displayInfo.getLastHeight()) - (terrainTiledLayer.getHeight())) + (terrainTiledLayer.getCellHeight()));
-        end;
-end;
-    
-
-function TScrollMapPlayerGameInput.getSpecialWidth: Integer;
-var
-  terrainTiledLayer: TAllBinaryTiledLayer;
-  displayInfo: TDisplayInfoSingleton;
-begin
-        terrainTiledLayer := Self.geographicMapInterface.getAllBinaryTiledLayer();
-        displayInfo := TDisplayInfoSingleton.getInstance();
-        if (terrainTiledLayer.getWidth()) > (displayInfo.getLastWidth()) then begin
-            Exit((terrainTiledLayer.getWidth()) - (displayInfo.getLastWidth()));
-        end else begin
-            Exit(((displayInfo.getLastWidth()) - (terrainTiledLayer.getWidth())) + (terrainTiledLayer.getCellWidth()));
-        end;
-end;
-    
-
-function TScrollMapPlayerGameInput.keepOnMapMaxY(newY: Integer): Boolean;
-var
-  y: Integer;
-begin
-        y := Self.geographicMapInterface.getAllBinaryTiledLayer().getYP();
-        if (y) > ((Self.maxBottom) + (Self.border)) then begin
-            Exit(False);
-        end else begin
-            Exit(True);
-        end;
-end;
-    
-
-function TScrollMapPlayerGameInput.keepOnMapMinY(newY: Integer): Boolean;
-var
-  y: Integer;
-begin
-        y := Self.geographicMapInterface.getAllBinaryTiledLayer().getYP();
-        if (y) < (-Self.border) then begin
-            Exit(False);
-        end else begin
-            Exit(True);
-        end;
-end;
-    
-
-function TScrollMapPlayerGameInput.keepOnMapMaxX(newX: Integer): Boolean;
-var
-  x: Integer;
-begin
-        x := Self.geographicMapInterface.getAllBinaryTiledLayer().getXP();
-        if (x) < ((-Self.maxRight) - (Self.border)) then begin
-            Exit(False);
-        end else begin
-            Exit(True);
-        end;
-end;
-    
-
-function TScrollMapPlayerGameInput.keepOnMapMinX(newX: Integer): Boolean;
-var
-  x: Integer;
-begin
-        x := Self.geographicMapInterface.getAllBinaryTiledLayer().getXP();
-        if (x) > (Self.border) then begin
-            Exit(False);
-        end else begin
-            Exit(True);
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass ScrollMapPlayerGameInput extends PlayerGameInput*)
+TYPE
+  ScrollMapPlayerGameInput* = POINTER TO RECORD (PlayerGameInput)
+    f_inputProcessorArray*: JObjArray
+    f_border*: INT32
+    f_inputList*: Object
+    f_isSingleKeyProcessing*: BOOLEAN
+    f_geographicMapInterface*: Object
+    f_maxBottom*: INT32
+    f_maxRight*: INT32
+    f_scrollMapEvent*: Object
+  END
+VAR
+  ScrollMapPlayerGameInput__sinit: BOOLEAN
+PROCEDURE ScrollMapPlayerGameInput__clinit*();
+BEGIN
+    IF ScrollMapPlayerGameInput__sinit THEN RETURN END
+    ScrollMapPlayerGameInput__sinit := TRUE
+    PlayerGameInput__clinit()
+END ScrollMapPlayerGameInput__clinit;
+PROCEDURE ScrollMapPlayerGameInput__initFields*(this: ScrollMapPlayerGameInput);
+BEGIN
+    this.f_inputProcessorArray := jr_newObjArray(jgetf_MAX__cInputFactory(InputFactory__s_getInstance_0__h()))
+    this.f_border := 150
+    this.f_isSingleKeyProcessing := (jm_isFeature_1__hO__cFeatures(Features__s_getInstance_0__h(), jgetf_SINGLE_KEY_REPEAT_PRESS__cInputFeatureFactory(InputFeatureFactory__s_getInstance_0__h())) OR jm_isFeature_1__hO__cFeatures(Features__s_getInstance_0__h(), jgetf_SINGLE_KEY_PRESS__cInputFeatureFactory(InputFeatureFactory__s_getInstance_0__h())))
+    this.f_scrollMapEvent := ScrollMapEvent__new_1__hO(this)
+END ScrollMapPlayerGameInput__initFields;
+PROCEDURE ScrollMapPlayerGameInput__init_3__pOOI*(this: ScrollMapPlayerGameInput; l_geographicMapInterface: Object; l_list: Object; l_playerInputId: INT32);
+BEGIN
+        PlayerGameInput__init_3__hOOI(this, l_list, BasicArrayListD__new_0__h(), l_playerInputId)
+        ScrollMapPlayerGameInput__initFields(this)
+        ScrollMapPlayerGameInput__u_initInputProcessors_0__h(this)
+        this.f_geographicMapInterface := l_geographicMapInterface
+        this.f_inputList := l_list
+        ScrollMapPlayerGameInput__u_init_0__h(this)
+END ScrollMapPlayerGameInput__init_3__pOOI;
+PROCEDURE ScrollMapPlayerGameInput__new_3__pOOI*(l_geographicMapInterface: Object; l_list: Object; l_playerInputId: INT32): Object;
+  VAR this: ScrollMapPlayerGameInput
+BEGIN
+    ScrollMapPlayerGameInput__clinit()
+    NEW(this)
+    ScrollMapPlayerGameInput__init_3__pOOI(this, l_geographicMapInterface, l_list, l_playerInputId)
+    RETURN this
+END ScrollMapPlayerGameInput__new_3__pOOI;
+PROCEDURE (this: ScrollMapPlayerGameInput) m_move_2__pII_rV*(l_dx: INT32; l_dy: INT32);
+  VAR
+    l_terrainTiledLayer: Object
+BEGIN
+        l_terrainTiledLayer := jm_getAllBinaryTiledLayer_0__h__cBasicGeographicMap(this.f_geographicMapInterface)
+        jm_moveDXY_2__hII__cAllBinaryTiledLayer(l_terrainTiledLayer, (-l_dx), (-l_dy))
+        jm_setDxDy_2__hII__cScrollMapEvent(this.f_scrollMapEvent, (-l_dx), (-l_dy))
+        jm_fireEvent_1__hO__cScrollMapEventHandler(ScrollMapEventHandler__s_getInstance_0__h(), this.f_scrollMapEvent)
+END m_move_2__pII_rV;
+PROCEDURE (this: ScrollMapPlayerGameInput) m_init_0__p_rV*();
+BEGIN
+        this.f_maxBottom := ScrollMapPlayerGameInput__u_getSpecialHeight_0__h(this)
+        this.f_maxRight := ScrollMapPlayerGameInput__u_getSpecialWidth_0__h(this)
+END m_init_0__p_rV;
+PROCEDURE (this: ScrollMapPlayerGameInput) m_scrollMiddleX_0__p_rV*();
+  VAR
+    l_terrainTiledLayer: Object
+    l_displayInfo: Object
+    l_diffX: INT32
+BEGIN
+        l_terrainTiledLayer := jm_getAllBinaryTiledLayer_0__h__cBasicGeographicMap(this.f_geographicMapInterface)
+        l_displayInfo := DisplayInfoSingleton__s_getInstance_0__h()
+        ScrollMapPlayerGameInput__u_move_2__hII(this, (-jm_getXP_0__h__cAllBinaryTiledLayer(l_terrainTiledLayer)), 0)
+        IF (jm_getWidth_0__h__cAllBinaryTiledLayer(l_terrainTiledLayer) < jm_getLastWidth_0__h__cDisplayInfoSingleton(l_displayInfo)) THEN
+            l_diffX := (jr_ishr(((jm_getLastWidth_0__h__cDisplayInfoSingleton(l_displayInfo) - jm_getWidth_0__h__cAllBinaryTiledLayer(l_terrainTiledLayer))), 1))
+            ScrollMapPlayerGameInput__u_move_2__hII(this, (-l_diffX), 0)
+        ELSE
+            l_diffX := (jr_ishr(((jm_getWidth_0__h__cAllBinaryTiledLayer(l_terrainTiledLayer) - jm_getLastWidth_0__h__cDisplayInfoSingleton(l_displayInfo))), 1))
+            ScrollMapPlayerGameInput__u_move_2__hII(this, l_diffX, 0)
+        END
+END m_scrollMiddleX_0__p_rV;
+PROCEDURE (this: ScrollMapPlayerGameInput) m_scrollY_1__pI_rV*(l_anchor: INT32);
+  VAR
+    l_terrainTiledLayer: Object
+    l_displayInfo: Object
+    l_diffY: INT32
+BEGIN
+        l_terrainTiledLayer := jm_getAllBinaryTiledLayer_0__h__cBasicGeographicMap(this.f_geographicMapInterface)
+        l_displayInfo := DisplayInfoSingleton__s_getInstance_0__h()
+        IF (l_anchor = Graphics__sget_TOP()) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Top"), this, jr_str("scrollY"))
+        ELSIF (l_anchor = Graphics__sget_BOTTOM()) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Bottom"), this, jr_str("scrollY"))
+            l_diffY := ((jm_getHeight_0__h__cAllBinaryTiledLayer(l_terrainTiledLayer) - jm_getLastHeight_0__h__cDisplayInfoSingleton(l_displayInfo)))
+            ScrollMapPlayerGameInput__u_move_2__hII(this, 0, l_diffY)
+        ELSIF (l_anchor = Graphics__sget_VCENTER()) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Center"), this, jr_str("scrollY"))
+            l_diffY := jr_idiv(((jm_getHeight_0__h__cAllBinaryTiledLayer(l_terrainTiledLayer) - jm_getLastHeight_0__h__cDisplayInfoSingleton(l_displayInfo))), 2)
+            ScrollMapPlayerGameInput__u_move_2__hII(this, 0, l_diffY)
+        ELSE
+            jr_throw(Exception__new_1__hT(jr_str("No Such Anchor Supported")))
+        END
+END m_scrollY_1__pI_rV;
+PROCEDURE (this: ScrollMapPlayerGameInput) m_up_0__p_rV*();
+  VAR
+    l_y: INT32
+BEGIN
+        l_y := (jm_getYP_0__h__cAllBinaryTiledLayer(jm_getAllBinaryTiledLayer_0__h__cBasicGeographicMap(this.f_geographicMapInterface)) - 10)
+        IF ScrollMapPlayerGameInput__u_keepOnMapMinY_1__hI(this, l_y) THEN
+            ScrollMapPlayerGameInput__u_move_2__hII(this, 0, (-10))
+        END
+END m_up_0__p_rV;
+PROCEDURE (this: ScrollMapPlayerGameInput) m_down_0__p_rV*();
+  VAR
+    l_y: INT32
+BEGIN
+        l_y := ((-jm_getYP_0__h__cAllBinaryTiledLayer(jm_getAllBinaryTiledLayer_0__h__cBasicGeographicMap(this.f_geographicMapInterface))) + 10)
+        IF ScrollMapPlayerGameInput__u_keepOnMapMaxY_1__hI(this, l_y) THEN
+            ScrollMapPlayerGameInput__u_move_2__hII(this, 0, 10)
+        END
+END m_down_0__p_rV;
+PROCEDURE (this: ScrollMapPlayerGameInput) m_right_0__p_rV*();
+  VAR
+    l_x: INT32
+BEGIN
+        l_x := (jm_getYP_0__h__cAllBinaryTiledLayer(jm_getAllBinaryTiledLayer_0__h__cBasicGeographicMap(this.f_geographicMapInterface)) + 10)
+        IF ScrollMapPlayerGameInput__u_keepOnMapMinX_1__hI(this, l_x) THEN
+            ScrollMapPlayerGameInput__u_move_2__hII(this, 10, 0)
+        END
+END m_right_0__p_rV;
+PROCEDURE (this: ScrollMapPlayerGameInput) m_left_0__p_rV*();
+  VAR
+    l_x: INT32
+BEGIN
+        l_x := ((-jm_getYP_0__h__cAllBinaryTiledLayer(jm_getAllBinaryTiledLayer_0__h__cBasicGeographicMap(this.f_geographicMapInterface))) - 10)
+        IF ScrollMapPlayerGameInput__u_keepOnMapMaxX_1__hI(this, l_x) THEN
+            ScrollMapPlayerGameInput__u_move_2__hII(this, (-10), 0)
+        END
+END m_left_0__p_rV;
+PROCEDURE (this: ScrollMapPlayerGameInput) m_initInputProcessors_0__p_rV*();
+BEGIN
+        this.f_inputProcessorArray.a[Canvas__sget_UP()] := ScrollMapUpGameInputProcessor__new_1__hO(this)
+        this.f_inputProcessorArray.a[Canvas__sget_DOWN()] := ScrollMapDownGameInputProcessor__new_1__hO(this)
+        this.f_inputProcessorArray.a[Canvas__sget_KEY_NUM9()] := ScrollMapRightGameInputProcessor__new_1__hO(this)
+        this.f_inputProcessorArray.a[Canvas__sget_KEY_NUM7()] := ScrollMapLeftGameInputProcessor__new_1__hO(this)
+        GameInputProcessorUtil__s_init_1__hAO(this.f_inputProcessorArray)
+END m_initInputProcessors_0__p_rV;
+PROCEDURE (this: ScrollMapPlayerGameInput) m_processInputKey_1__pI_rV*(l_key: INT32);
+BEGIN
+        jm_processEvent_2__hOO(this.f_inputProcessorArray.a[l_key], AllBinaryGameLayerManager__s_getNullInstance_0__h(), GameKeyEvent__sget_NONE())
+END m_processInputKey_1__pI_rV;
+PROCEDURE (this: ScrollMapPlayerGameInput) m_processInput_1__pO_rV*(l_layerManager: Object);
+  VAR
+    l_size: INT32
+    l_key: INT32
+    l_gameKeyEvent: Object
+    l_index: INT32
+    l_e: Object
+    jres_N83122: JAny
+    jexc_N83122: Object
+    jtbrk_N83122: BOOLEAN
+    jtcont_N83122: BOOLEAN
+  PROCEDURE jtry_N83122();
+  BEGIN
+            l_size := jm_size_0__h__cBasicArrayList(this.f_inputList)
+            l_key := 0
+            l_index := 0
+            WHILE (l_index < l_size) DO
+                l_gameKeyEvent := jcast_GameKeyEvent(jm_get_1__hI__cBasicArrayList(this.f_inputList, l_index))
+                l_key := jm_getKey_0__h__cGameKeyEvent(l_gameKeyEvent)
+                ScrollMapPlayerGameInput__u_processInputKey_1__hI(this, l_key)
+                l_index := l_index + 1
+            END
+            IF this.f_isSingleKeyProcessing THEN
+                ScrollMapPlayerGameInput__u_clear_0__h(this)
+            ELSE
+                ScrollMapPlayerGameInput__u_update_0__h(this)
+            END
+  END jtry_N83122;
+BEGIN
+        jtbrk_N83122 := FALSE; jtcont_N83122 := FALSE
+        PCALL(jres_N83122, jtry_N83122)
+        IF jres_N83122 # NIL THEN
+            jexc_N83122 := jr_excObj(jres_N83122)
+            IF jisa_Exception(jexc_N83122) THEN
+                l_e := jexc_N83122
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_PROCESS_INPUT__cGameInputStrings(this.f_gameInputStrings), l_e)
+            ELSE
+                RAISE(jres_N83122)
+            END
+        END
+END m_processInput_1__pO_rV;
+PROCEDURE (this: ScrollMapPlayerGameInput) m_getSpecialHeight_0__p_rI*(): INT32;
+  VAR
+    l_terrainTiledLayer: Object
+    l_displayInfo: Object
+BEGIN
+        l_terrainTiledLayer := jm_getAllBinaryTiledLayer_0__h__cBasicGeographicMap(this.f_geographicMapInterface)
+        l_displayInfo := DisplayInfoSingleton__s_getInstance_0__h()
+        IF (jm_getHeight_0__h__cAllBinaryTiledLayer(l_terrainTiledLayer) > jm_getLastHeight_0__h__cDisplayInfoSingleton(l_displayInfo)) THEN
+            RETURN (jm_getHeight_0__h__cAllBinaryTiledLayer(l_terrainTiledLayer) - jm_getLastHeight_0__h__cDisplayInfoSingleton(l_displayInfo))
+        ELSE
+            RETURN ((jm_getLastHeight_0__h__cDisplayInfoSingleton(l_displayInfo) - jm_getHeight_0__h__cAllBinaryTiledLayer(l_terrainTiledLayer)) + jm_getCellHeight_0__h__cAllBinaryTiledLayer(l_terrainTiledLayer))
+        END
+    RETURN 0
+END m_getSpecialHeight_0__p_rI;
+PROCEDURE (this: ScrollMapPlayerGameInput) m_getSpecialWidth_0__p_rI*(): INT32;
+  VAR
+    l_terrainTiledLayer: Object
+    l_displayInfo: Object
+BEGIN
+        l_terrainTiledLayer := jm_getAllBinaryTiledLayer_0__h__cBasicGeographicMap(this.f_geographicMapInterface)
+        l_displayInfo := DisplayInfoSingleton__s_getInstance_0__h()
+        IF (jm_getWidth_0__h__cAllBinaryTiledLayer(l_terrainTiledLayer) > jm_getLastWidth_0__h__cDisplayInfoSingleton(l_displayInfo)) THEN
+            RETURN (jm_getWidth_0__h__cAllBinaryTiledLayer(l_terrainTiledLayer) - jm_getLastWidth_0__h__cDisplayInfoSingleton(l_displayInfo))
+        ELSE
+            RETURN ((jm_getLastWidth_0__h__cDisplayInfoSingleton(l_displayInfo) - jm_getWidth_0__h__cAllBinaryTiledLayer(l_terrainTiledLayer)) + jm_getCellWidth_0__h__cAllBinaryTiledLayer(l_terrainTiledLayer))
+        END
+    RETURN 0
+END m_getSpecialWidth_0__p_rI;
+PROCEDURE (this: ScrollMapPlayerGameInput) m_keepOnMapMaxY_1__pI_rZ*(l_newY: INT32): BOOLEAN;
+  VAR
+    l_y: INT32
+BEGIN
+        l_y := jm_getYP_0__h__cAllBinaryTiledLayer(jm_getAllBinaryTiledLayer_0__h__cBasicGeographicMap(this.f_geographicMapInterface))
+        IF (l_y > (this.f_maxBottom + this.f_border)) THEN
+            RETURN FALSE
+        ELSE
+            RETURN TRUE
+        END
+    RETURN FALSE
+END m_keepOnMapMaxY_1__pI_rZ;
+PROCEDURE (this: ScrollMapPlayerGameInput) m_keepOnMapMinY_1__pI_rZ*(l_newY: INT32): BOOLEAN;
+  VAR
+    l_y: INT32
+BEGIN
+        l_y := jm_getYP_0__h__cAllBinaryTiledLayer(jm_getAllBinaryTiledLayer_0__h__cBasicGeographicMap(this.f_geographicMapInterface))
+        IF (l_y < (-this.f_border)) THEN
+            RETURN FALSE
+        ELSE
+            RETURN TRUE
+        END
+    RETURN FALSE
+END m_keepOnMapMinY_1__pI_rZ;
+PROCEDURE (this: ScrollMapPlayerGameInput) m_keepOnMapMaxX_1__pI_rZ*(l_newX: INT32): BOOLEAN;
+  VAR
+    l_x: INT32
+BEGIN
+        l_x := jm_getXP_0__h__cAllBinaryTiledLayer(jm_getAllBinaryTiledLayer_0__h__cBasicGeographicMap(this.f_geographicMapInterface))
+        IF (l_x < ((-this.f_maxRight) - this.f_border)) THEN
+            RETURN FALSE
+        ELSE
+            RETURN TRUE
+        END
+    RETURN FALSE
+END m_keepOnMapMaxX_1__pI_rZ;
+PROCEDURE (this: ScrollMapPlayerGameInput) m_keepOnMapMinX_1__pI_rZ*(l_newX: INT32): BOOLEAN;
+  VAR
+    l_x: INT32
+BEGIN
+        l_x := jm_getXP_0__h__cAllBinaryTiledLayer(jm_getAllBinaryTiledLayer_0__h__cBasicGeographicMap(this.f_geographicMapInterface))
+        IF (l_x > this.f_border) THEN
+            RETURN FALSE
+        ELSE
+            RETURN TRUE
+        END
+    RETURN FALSE
+END m_keepOnMapMinX_1__pI_rZ;
 

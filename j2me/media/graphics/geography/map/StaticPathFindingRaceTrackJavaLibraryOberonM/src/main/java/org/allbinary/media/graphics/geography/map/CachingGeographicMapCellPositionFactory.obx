@@ -1,73 +1,49 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.media.graphics.geography.map*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.media.graphics.geography.map
-unit CachingGeographicMapCellPositionFactory;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicGeographicMap, GeographicMapCellPosition, BasicGeographicMapCellPositionFactory;
-
-type
-  {AB:TYPES}
-  TCachingGeographicMapCellPositionFactory = class(TBasicGeographicMapCellPositionFactory)
-  public
-        constructor Create(geographicMapInterface: TBasicGeographicMap);
-        function createInstance(i_column: Integer; i_row: Integer; width: Integer; height: Integer): TGeographicMapCellPosition; override;
-  end;
-
-implementation
-uses
-  GeographicMapCellPositionFactory, CellPosition, ABHashtable;
-
-
-{AB:CODE}
-    
-
-constructor TCachingGeographicMapCellPositionFactory.Create(geographicMapInterface: TBasicGeographicMap);
-begin
-        inherited Create(geographicMapInterface);
-end;
-    
-
-// throws Exception
-function TCachingGeographicMapCellPositionFactory.createInstance(i_column: Integer; i_row: Integer; width: Integer; height: Integer): TGeographicMapCellPosition;
-var
-  hashtable: TABHashtable<TObject, TObject>;
-  cellPositionKey: string;
-  cellPositionCanBeNull: TObject;
-begin
-        hashtable := TGeographicMapCellPositionFactory.getHashtable();
-        cellPositionKey := TCellPosition.toStringColRow(i_column, i_row);
-        cellPositionCanBeNull := TJava.Box(hashtable.get(TJava.Box(cellPositionKey)));
-        if (cellPositionCanBeNull) = (nil) then begin
-            cellPositionCanBeNull := TJava.Box(Self.geographicMapCellPositionFactoryInterface.getInstance(Self.geographicMapInterface, i_column, i_row, Self.getColumns(), Self.getRows(), width, height));
-            Self.geographicMapCellPositionArray[i_row][i_column] := TGeographicMapCellPosition(TJava.ToObject(cellPositionCanBeNull));
-            hashtable.put(TJava.Box(cellPositionKey), TJava.Box(cellPositionCanBeNull));
-        end;
-        Exit(TGeographicMapCellPosition(TJava.ToObject(cellPositionCanBeNull)));
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass CachingGeographicMapCellPositionFactory extends BasicGeographicMapCellPositionFactory*)
+TYPE
+  CachingGeographicMapCellPositionFactory* = POINTER TO RECORD (BasicGeographicMapCellPositionFactory)
+  END
+VAR
+  CachingGeographicMapCellPositionFactory__sinit: BOOLEAN
+PROCEDURE CachingGeographicMapCellPositionFactory__clinit*();
+BEGIN
+    IF CachingGeographicMapCellPositionFactory__sinit THEN RETURN END
+    CachingGeographicMapCellPositionFactory__sinit := TRUE
+    BasicGeographicMapCellPositionFactory__clinit()
+END CachingGeographicMapCellPositionFactory__clinit;
+PROCEDURE CachingGeographicMapCellPositionFactory__initFields*(this: CachingGeographicMapCellPositionFactory);
+BEGIN
+END CachingGeographicMapCellPositionFactory__initFields;
+PROCEDURE CachingGeographicMapCellPositionFactory__init_1__pO*(this: CachingGeographicMapCellPositionFactory; l_geographicMapInterface: Object);
+BEGIN
+        BasicGeographicMapCellPositionFactory__init_1__hO(this, l_geographicMapInterface)
+        CachingGeographicMapCellPositionFactory__initFields(this)
+END CachingGeographicMapCellPositionFactory__init_1__pO;
+PROCEDURE CachingGeographicMapCellPositionFactory__new_1__pO*(l_geographicMapInterface: Object): Object;
+  VAR this: CachingGeographicMapCellPositionFactory
+BEGIN
+    CachingGeographicMapCellPositionFactory__clinit()
+    NEW(this)
+    CachingGeographicMapCellPositionFactory__init_1__pO(this, l_geographicMapInterface)
+    RETURN this
+END CachingGeographicMapCellPositionFactory__new_1__pO;
+PROCEDURE (this: CachingGeographicMapCellPositionFactory) m_createInstance_4__pIIII_rO*(l_i_column: INT32; l_i_row: INT32; l_width: INT32; l_height: INT32): Object;
+  VAR
+    l_hashtable: Object
+    l_cellPositionKey: Object
+    l_cellPositionCanBeNull: Object
+BEGIN
+        l_hashtable := GeographicMapCellPositionFactory__s_getHashtable_0__h()
+        l_cellPositionKey := CellPosition__s_toStringColRow_2__hII(l_i_column, l_i_row)
+        l_cellPositionCanBeNull := jm_get_1__hT__cABHashtable(l_hashtable, l_cellPositionKey)
+        IF (l_cellPositionCanBeNull = NIL) THEN
+            l_cellPositionCanBeNull := jm_getInstance_7__hUIIIIII__cGeographicMapCellPositionFactoryInterface(this.f_geographicMapCellPositionFactoryInterface, this.f_geographicMapInterface, l_i_column, l_i_row, CachingGeographicMapCellPositionFactory__u_getColumns_0__h(this), CachingGeographicMapCellPositionFactory__u_getRows_0__h(this), l_width, l_height)
+            this.f_geographicMapCellPositionArray.a[l_i_row](JObjArray).a[l_i_column] := jcast_GeographicMapCellPosition(l_cellPositionCanBeNull)
+            jm_put_2__hTO__cABHashtable(l_hashtable, l_cellPositionKey, l_cellPositionCanBeNull)
+        END
+        RETURN jcast_GeographicMapCellPosition(l_cellPositionCanBeNull)
+    RETURN NIL
+END m_createInstance_4__pIIII_rO;
 

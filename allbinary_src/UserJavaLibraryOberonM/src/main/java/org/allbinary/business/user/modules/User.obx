@@ -1,713 +1,549 @@
-{
-
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.business.user.modules
-unit User;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicArrayList, UserInterface, UserConfigurationInterface, Password, UserRole, WeblisketSessionInterface, LogUtil, Document, Node;
-
-type
-  {AB:TYPES}
-  TUser = class(TInterfacedObject, IUserInterface)
-  public
-    logUtil: TLogUtil;
-    userName: string;
-    prefixName: string;
-    firstName: string;
-    lastName: string;
-    middleName: string;
-    suffixName: string;
-    company: string;
-    positionAtCompany: string;
-    mainEmail: string;
-    secondaryEmail: string;
-    homePhone: string;
-    cellPhone: string;
-    workPhone: string;
-    otherContact: string;
-    electronicDevice: string;
-    fax: string;
-    role: TUserRole;
-    encryption: string;
-    secret: string;
-    password: TPassword;
-    enable_: string;
-    permissions: string;
-    userConfigurationInterface: IUserConfigurationInterface;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create; overload;
-        constructor Create(request: THttpServletRequest); overload;
-        constructor Create(userHashMap: TJavaHashMap<TObject, TObject>); overload;
-        procedure getFormData(userHashMap: TJavaHashMap<TObject, TObject>); virtual;
-        function isValid: Boolean; virtual;
-        function validationInfo: string; virtual;
-        procedure setUserName(value: string); virtual;
-        procedure setPrefixName(value: string); virtual;
-        procedure setFirstName(value: string); virtual;
-        procedure setLastName(value: string); virtual;
-        procedure setMiddleName(value: string); virtual;
-        procedure setSuffixName(value: string); virtual;
-        procedure setCompany(value: string); virtual;
-        procedure setPositionAtCompany(value: string); virtual;
-        procedure setMainEmail(value: string); virtual;
-        procedure setSecondaryEmail(value: string); virtual;
-        procedure setHomePhone(value: string); virtual;
-        procedure setCellPhone(value: string); virtual;
-        procedure setWorkPhone(value: string); virtual;
-        procedure setOtherContact(value: string); virtual;
-        procedure setElectronicContact(value: string); virtual;
-        procedure setFax(value: string); virtual;
-        procedure setRole(role: TUserRole); virtual;
-        procedure setPermissions(value: string); virtual;
-        procedure setEncryption(value: string); virtual;
-        procedure setSecret(value: string); virtual;
-        procedure setPassword(value: string); virtual;
-        procedure enable; virtual;
-        procedure disable; virtual;
-        procedure setEnable(enable: string); virtual;
-        function getUserName: string; virtual;
-        function getPrefixName: string; virtual;
-        function getFirstName: string; virtual;
-        function getLastName: string; virtual;
-        function getMiddleName: string; virtual;
-        function getSuffixName: string; virtual;
-        function getCompany: string; virtual;
-        function getPositionAtCompany: string; virtual;
-        function getMainEmail: string; virtual;
-        function getSecondaryEmail: string; virtual;
-        function getHomePhone: string; virtual;
-        function getCellPhone: string; virtual;
-        function getWorkPhone: string; virtual;
-        function getOtherContact: string; virtual;
-        function getElectronicContact: string; virtual;
-        function getFax: string; virtual;
-        function getRole: TUserRole; virtual;
-        function getPermissions: string; virtual;
-        function getEncryption: string; virtual;
-        function getSecret: string; virtual;
-        function getPassword: string; virtual;
-        function toVector: TBasicArrayList; virtual;
-        function toHashMap: TJavaHashMap<TObject, TObject>; virtual;
-        function toPasswordHashMap: TJavaHashMap<TObject, TObject>; virtual;
-        procedure validateSession(weblisketSession: IWeblisketSessionInterface); virtual;
-        procedure updateSession(weblisketSession: IWeblisketSessionInterface); virtual;
-        function isSessionValid: Boolean; virtual;
-        function getKey: TObject; virtual;
-        function toValidationInfoDoc: TDocument; virtual;
-        function toValidationInfoNode(document_: TDocument): TNode; virtual;
-        function getUserConfigurationInterface: IUserConfigurationInterface; virtual;
-        procedure setUserConfigurationInterface(userConfigurationInterface_: IUserConfigurationInterface); virtual;
-  end;
-
-implementation
-uses
-  BasicArrayListD, StoreFrontData, EntryData, UserData, UserConfigurationDomDocumentMapping, UserConfigurationInterfaceFactory, UserRoleB, UserRoleData, UserName, StdUtil, RequestParams, WeblisketSessionData, StringMaker, StringUtil, CommonStrings;
-
-
-{AB:CODE}
-
-procedure TUser.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-end;
-
-function TUser.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TUser.Create;
-begin
-    inherited Create;
-    InitFields;
-        Self.userConfigurationInterface := TUserConfigurationInterfaceFactory.getInstance();
-        Self.password := TPassword.Create(TStringUtil.getInstance().EMPTY_STRING);
-end;
-    
-
-constructor TUser.Create(request: THttpServletRequest);
-begin
-    inherited Create;
-    InitFields;
-        Self.getFormData(TRequestParams.Create(request).toHashMap());
-        Self.userConfigurationInterface := TUserConfigurationInterfaceFactory.getInstance(Self.getRole());
-end;
-    
-
-constructor TUser.Create(userHashMap: TJavaHashMap<TObject, TObject>);
-begin
-    inherited Create;
-    InitFields;
-        Self.getFormData(userHashMap);
-        Self.userConfigurationInterface := TUserConfigurationInterfaceFactory.getInstance(Self.getRole());
-end;
-    
-
-// throws Exception
-procedure TUser.getFormData(userHashMap: TJavaHashMap<TObject, TObject>);
-var
-  stringUtil_: TStringUtil;
-  passwordString: string;
-  stringValidationUtil_: TObject;
-  encryption: string;
-  secret: string;
-begin
-        Self.userName := TUserName.Create(userHashMap).get();
-        stringUtil_ := TStringUtil.getInstance();
-        passwordString := stringUtil_.getNonNull(TJava.UnboxString(TJava.ToObject(userHashMap.get(TJava.Box(TUserData.PASSWORD)))));
-        stringValidationUtil_ := nil;
-        if ((Self.userName = '')) and ((passwordString = '')) then begin
-            Self.userName := stringUtil_.getNonNull(TJava.UnboxString(TJava.ToObject(userHashMap.get(TJava.Box(TWeblisketSessionData.REMOVABLEUSERNAME)))));
-            passwordString := stringUtil_.getNonNull(TJava.UnboxString(TJava.ToObject(userHashMap.get(TJava.Box(TWeblisketSessionData.REMOVABLEPASSWORD)))));
-        end;
-        encryption := stringUtil_.getNonNull(TJava.UnboxString(TJava.ToObject(userHashMap.get(TJava.Box(TEntryData.getInstance().ENCRYPTION)))));
-        secret := stringUtil_.getNonNull(TJava.UnboxString(TJava.ToObject(userHashMap.get(TJava.Box(TUserData.SECRET)))));
-        Self.password := TPassword.Create(passwordString);
-        Self.prefixName := stringUtil_.getNonNull(TJava.UnboxString(TJava.ToObject(userHashMap.get(TJava.Box(TUserData.PREFIXNAME)))));
-        Self.firstName := stringUtil_.getNonNull(TJava.UnboxString(TJava.ToObject(userHashMap.get(TJava.Box(TUserData.FIRSTNAME)))));
-        Self.lastName := stringUtil_.getNonNull(TJava.UnboxString(TJava.ToObject(userHashMap.get(TJava.Box(TUserData.LASTNAME)))));
-        Self.middleName := stringUtil_.getNonNull(TJava.UnboxString(TJava.ToObject(userHashMap.get(TJava.Box(TUserData.MIDDLENAME)))));
-        Self.suffixName := stringUtil_.getNonNull(TJava.UnboxString(TJava.ToObject(userHashMap.get(TJava.Box(TUserData.SUFFIXNAME)))));
-        Self.company := stringUtil_.getNonNull(TJava.UnboxString(TJava.ToObject(userHashMap.get(TJava.Box(TUserData.COMPANY)))));
-        Self.positionAtCompany := stringUtil_.getNonNull(TJava.UnboxString(TJava.ToObject(userHashMap.get(TJava.Box(TUserData.POSITIONATCOMPANY)))));
-        Self.mainEmail := stringUtil_.getNonNull(TJava.UnboxString(TJava.ToObject(userHashMap.get(TJava.Box(TUserData.MAINEMAIL)))));
-        Self.secondaryEmail := stringUtil_.getNonNull(TJava.UnboxString(TJava.ToObject(userHashMap.get(TJava.Box(TUserData.SECONDARYEMAIL)))));
-        Self.homePhone := stringUtil_.getNonNull(TJava.UnboxString(TJava.ToObject(userHashMap.get(TJava.Box(TUserData.HOMEPHONE)))));
-        Self.cellPhone := stringUtil_.getNonNull(TJava.UnboxString(TJava.ToObject(userHashMap.get(TJava.Box(TUserData.CELLPHONE)))));
-        Self.workPhone := stringUtil_.getNonNull(TJava.UnboxString(TJava.ToObject(userHashMap.get(TJava.Box(TUserData.WORKPHONE)))));
-        Self.otherContact := stringUtil_.getNonNull(TJava.UnboxString(TJava.ToObject(userHashMap.get(TJava.Box(TUserData.OTHERCONTACT)))));
-        Self.electronicDevice := stringUtil_.getNonNull(TJava.UnboxString(TJava.ToObject(userHashMap.get(TJava.Box(TUserData.ELECTRONICDEVICE)))));
-        Self.fax := stringUtil_.getNonNull(TJava.UnboxString(TJava.ToObject(userHashMap.get(TJava.Box(TUserData.FAX)))));
-        Self.role := TUserRoleB.getRole(TJava.UnboxString(TJava.ToObject(userHashMap.get(TJava.Box(TJava.ToString(TUserRoleData.NAME))))));
-        Self.permissions := stringUtil_.getNonNull(TJava.UnboxString(TJava.ToObject(userHashMap.get(TJava.Box(TUserData.PERMISSIONS)))));
-        if (not ((Self.permissions = ''))) and ((CompareStr(Self.permissions, TStoreFrontData.getInstance().NAME)) = (0)) then begin
-            Self.permissions := stringUtil_.getNonNull(TJava.UnboxString(TJava.ToObject(userHashMap.get(TJava.Box(TStoreFrontData.getInstance().NAME)))));
-        end else if (Self.permissions) = ('') then begin
-            Self.permissions := 'No Permissions';
-        end;
-        Self.enable_ := stringUtil_.getNonNull(TJava.UnboxString(TJava.ToObject(userHashMap.get(TJava.Box(TEntryData.getInstance().ENABLE)))));
-end;
-    
-
-function TUser.isValid: Boolean;
-var
-  valid: Boolean;
-  stringValidationUtil_: TObject;
-  commonStrings_: TCommonStrings;
-begin
-        try
-            valid := True;
-            if not (TUserName.getInstance().isValid(Self.userName).booleanValue()) then begin
-                valid := False;
-            end;
-            if not ((Self.password.isValid())) then begin
-                valid := False;
-            end;
-            stringValidationUtil_ := nil;
-            if not (stringValidationUtil_.isValidRequired(Self.firstName, 1, TUserData.MAXLEN)) then begin
-                valid := False;
-            end;
-            if not (stringValidationUtil_.isValidRequired(Self.lastName, 1, TUserData.MAXLEN)) then begin
-                valid := False;
-            end;
-            if (not (stringValidationUtil_.isValidRequired(Self.mainEmail, 1, TUserData.MAXLEN))) or (((Pos(TJava.ToString('@'), Self.mainEmail) - 1)) = (-1)) then begin
-                valid := False;
-            end;
-            Exit(valid);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VALIDATIONERROR) then begin
-                commonStrings_ := TCommonStrings.getInstance();
-                Self.logUtil.put('Failed to validate form', TJava.Box(Self), commonStrings_.IS_VALID, TJava.Box(e));
-            end;
-            Exit(False);
-            end;
-        end;
-end;
-    
-
-function TUser.validationInfo: string;
-var
-  stringValidationUtil_: TObject;
-  stringBuffer: TStringMaker;
-begin
-        try
-            stringValidationUtil_ := nil;
-            stringBuffer := TStringMaker.Create();
-            stringBuffer.append(TUserName.getValidationInfo(Self.userName));
-            stringBuffer.append(Self.password.getValidationInfo());
-            if not (stringValidationUtil_.isValidRequired(Self.firstName, 1, TUserData.MAXLEN)) then begin
-                stringBuffer.append('Please enter a valid First Name.<br />');
-            end;
-            if not (stringValidationUtil_.isValidRequired(Self.lastName, 1, TUserData.MAXLEN)) then begin
-                stringBuffer.append('Please enter a valid Last Name.<br />');
-            end;
-            if (not (stringValidationUtil_.isValidRequired(Self.mainEmail, 1, TUserData.MAXLEN))) or (((Pos(TJava.ToString('@'), Self.mainEmail) - 1)) = (-1)) then begin
-                stringBuffer.append('Please enter a valid email address.<br />');
-            end;
-            Exit(stringBuffer.toString());
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                Self.logUtil.put('Failed to generate validation error info', TJava.Box(Self), 'validationInfo()', TJava.Box(e));
-            end;
-            Exit('Error Validating Form');
-            end;
-        end;
-end;
-    
-
-procedure TUser.setUserName(value: string);
-begin
-        Self.userName := value;
-end;
-    
-
-procedure TUser.setPrefixName(value: string);
-begin
-        Self.prefixName := value;
-end;
-    
-
-procedure TUser.setFirstName(value: string);
-begin
-        Self.firstName := value;
-end;
-    
-
-procedure TUser.setLastName(value: string);
-begin
-        Self.lastName := value;
-end;
-    
-
-procedure TUser.setMiddleName(value: string);
-begin
-        Self.middleName := value;
-end;
-    
-
-procedure TUser.setSuffixName(value: string);
-begin
-        Self.suffixName := value;
-end;
-    
-
-procedure TUser.setCompany(value: string);
-begin
-        Self.company := value;
-end;
-    
-
-procedure TUser.setPositionAtCompany(value: string);
-begin
-        Self.positionAtCompany := value;
-end;
-    
-
-procedure TUser.setMainEmail(value: string);
-begin
-        Self.mainEmail := value;
-end;
-    
-
-procedure TUser.setSecondaryEmail(value: string);
-begin
-        Self.secondaryEmail := value;
-end;
-    
-
-procedure TUser.setHomePhone(value: string);
-begin
-        Self.homePhone := value;
-end;
-    
-
-procedure TUser.setCellPhone(value: string);
-begin
-        Self.cellPhone := value;
-end;
-    
-
-procedure TUser.setWorkPhone(value: string);
-begin
-        Self.workPhone := value;
-end;
-    
-
-procedure TUser.setOtherContact(value: string);
-begin
-        Self.otherContact := value;
-end;
-    
-
-procedure TUser.setElectronicContact(value: string);
-begin
-        Self.electronicDevice := value;
-end;
-    
-
-procedure TUser.setFax(value: string);
-begin
-        Self.fax := value;
-end;
-    
-
-procedure TUser.setRole(role: TUserRole);
-begin
-        Self.role := role;
-end;
-    
-
-procedure TUser.setPermissions(value: string);
-begin
-        Self.permissions := value;
-end;
-    
-
-procedure TUser.setEncryption(value: string);
-begin
-        Self.encryption := value;
-end;
-    
-
-procedure TUser.setSecret(value: string);
-begin
-        Self.secret := value;
-end;
-    
-
-procedure TUser.setPassword(value: string);
-begin
-        Self.password.set_(value);
-end;
-    
-
-procedure TUser.enable;
-begin
-        Self.setEnable('Yes');
-end;
-    
-
-procedure TUser.disable;
-begin
-        Self.setEnable('No');
-end;
-    
-
-procedure TUser.setEnable(enable: string);
-begin
-        Self.enable_ := enable;
-end;
-    
-
-function TUser.getUserName: string;
-begin
-        Exit(Self.userName);
-end;
-    
-
-function TUser.getPrefixName: string;
-begin
-        Exit(Self.prefixName);
-end;
-    
-
-function TUser.getFirstName: string;
-begin
-        Exit(Self.firstName);
-end;
-    
-
-function TUser.getLastName: string;
-begin
-        Exit(Self.lastName);
-end;
-    
-
-function TUser.getMiddleName: string;
-begin
-        Exit(Self.middleName);
-end;
-    
-
-function TUser.getSuffixName: string;
-begin
-        Exit(Self.suffixName);
-end;
-    
-
-function TUser.getCompany: string;
-begin
-        Exit(Self.company);
-end;
-    
-
-function TUser.getPositionAtCompany: string;
-begin
-        Exit(Self.positionAtCompany);
-end;
-    
-
-function TUser.getMainEmail: string;
-begin
-        Exit(Self.mainEmail);
-end;
-    
-
-function TUser.getSecondaryEmail: string;
-begin
-        Exit(Self.secondaryEmail);
-end;
-    
-
-function TUser.getHomePhone: string;
-begin
-        Exit(Self.homePhone);
-end;
-    
-
-function TUser.getCellPhone: string;
-begin
-        Exit(Self.cellPhone);
-end;
-    
-
-function TUser.getWorkPhone: string;
-begin
-        Exit(Self.workPhone);
-end;
-    
-
-function TUser.getOtherContact: string;
-begin
-        Exit(Self.otherContact);
-end;
-    
-
-function TUser.getElectronicContact: string;
-begin
-        Exit(Self.electronicDevice);
-end;
-    
-
-function TUser.getFax: string;
-begin
-        Exit(Self.fax);
-end;
-    
-
-function TUser.getRole: TUserRole;
-begin
-        Exit(Self.role);
-end;
-    
-
-function TUser.getPermissions: string;
-begin
-        Exit(Self.permissions);
-end;
-    
-
-function TUser.getEncryption: string;
-begin
-        Exit(Self.encryption);
-end;
-    
-
-function TUser.getSecret: string;
-begin
-        Exit(Self.secret);
-end;
-    
-
-function TUser.getPassword: string;
-begin
-        Exit(Self.password.get());
-end;
-    
-
-// throws Exception
-function TUser.toVector: TBasicArrayList;
-var
-  values: TBasicArrayList;
-  userConfigurationDomDocumentMapping_: TUserConfigurationDomDocumentMapping;
-  calendar: TCalendar;
-  time: string;
-begin
-        values := TBasicArrayListD.Create();
-        values.add(TJava.Box(Self.userName));
-        values.add(TJava.Box(Self.prefixName));
-        values.add(TJava.Box(Self.firstName));
-        values.add(TJava.Box(Self.lastName));
-        values.add(TJava.Box(Self.middleName));
-        values.add(TJava.Box(Self.suffixName));
-        values.add(TJava.Box(Self.company));
-        values.add(TJava.Box(Self.positionAtCompany));
-        values.add(TJava.Box(Self.mainEmail));
-        values.add(TJava.Box(Self.secondaryEmail));
-        values.add(TJava.Box(Self.homePhone));
-        values.add(TJava.Box(Self.cellPhone));
-        values.add(TJava.Box(Self.workPhone));
-        values.add(TJava.Box(Self.otherContact));
-        values.add(TJava.Box(Self.electronicDevice));
-        values.add(TJava.Box(Self.fax));
-        values.add(TJava.Box(Self.getRole().toString()));
-        userConfigurationDomDocumentMapping_ := TUserConfigurationDomDocumentMapping.Create(Self.getUserConfigurationInterface());
-        values.add(TJava.Box(userConfigurationDomDocumentMapping_.toDomDocumentString()));
-        values.add(TJava.Box(Self.permissions));
-        values.addAllList(Self.password.toVector(Self.secret));
-        values.add(TJava.Box(Self.enable_));
-        calendar := TCalendar.getInstance();
-        time := TJava.NewString(calendar.getTimeInMillis().toString());
-        values.add(TJava.Box(time));
-        values.add(TJava.Box(time));
-        Exit(values);
-end;
-    
-
-// throws Exception
-function TUser.toHashMap: TJavaHashMap<TObject, TObject>;
-var
-  values: TJavaHashMap<TObject, TObject>;
-  userConfigurationDomDocumentMapping_: TUserConfigurationDomDocumentMapping;
-  calendar: TCalendar;
-  time: string;
-begin
-        values := TStdUtil.getInstance().createHashMap();
-        values.put(TJava.Box(TUserData.USERNAME), TJava.Box(Self.userName));
-        values.put(TJava.Box(TUserData.PREFIXNAME), TJava.Box(Self.prefixName));
-        values.put(TJava.Box(TUserData.FIRSTNAME), TJava.Box(Self.firstName));
-        values.put(TJava.Box(TUserData.LASTNAME), TJava.Box(Self.lastName));
-        values.put(TJava.Box(TUserData.MIDDLENAME), TJava.Box(Self.middleName));
-        values.put(TJava.Box(TUserData.SUFFIXNAME), TJava.Box(Self.suffixName));
-        values.put(TJava.Box(TUserData.COMPANY), TJava.Box(Self.company));
-        values.put(TJava.Box(TUserData.POSITIONATCOMPANY), TJava.Box(Self.positionAtCompany));
-        values.put(TJava.Box(TUserData.MAINEMAIL), TJava.Box(Self.mainEmail));
-        values.put(TJava.Box(TUserData.SECONDARYEMAIL), TJava.Box(Self.secondaryEmail));
-        values.put(TJava.Box(TUserData.HOMEPHONE), TJava.Box(Self.homePhone));
-        values.put(TJava.Box(TUserData.CELLPHONE), TJava.Box(Self.cellPhone));
-        values.put(TJava.Box(TUserData.WORKPHONE), TJava.Box(Self.workPhone));
-        values.put(TJava.Box(TUserData.OTHERCONTACT), TJava.Box(Self.otherContact));
-        values.put(TJava.Box(TUserData.ELECTRONICDEVICE), TJava.Box(Self.electronicDevice));
-        values.put(TJava.Box(TUserData.FAX), TJava.Box(Self.fax));
-        if (Self.getRole()) <> (nil) then begin
-            values.put(TJava.Box(TJava.ToString(TUserRoleData.NAME)), TJava.Box(Self.getRole().toString()));
-        end;
-        userConfigurationDomDocumentMapping_ := TUserConfigurationDomDocumentMapping.Create(Self.getUserConfigurationInterface());
-        values.put(TJava.Box(TUserData.CONFIGURATION), TJava.Box(userConfigurationDomDocumentMapping_.toDomDocumentString()));
-        values.put(TJava.Box(TUserData.PERMISSIONS), TJava.Box(Self.permissions));
-        values.putAll(Self.password.toHashMap(Self.secret));
-        values.put(TJava.Box(TEntryData.getInstance().ENABLE), TJava.Box(Self.enable_));
-        calendar := TCalendar.getInstance();
-        time := TJava.NewString(calendar.getTimeInMillis().toString());
-        values.put(TJava.Box(TEntryData.getInstance().LASTMODIFIED), TJava.Box(time));
-        Exit(values);
-end;
-    
-
-function TUser.toPasswordHashMap: TJavaHashMap<TObject, TObject>;
-begin
-        Exit(Self.password.toHashMap(Self.secret));
-end;
-    
-
-procedure TUser.validateSession(weblisketSession: IWeblisketSessionInterface);
-begin
-        weblisketSession.setAuthenticated();
-        weblisketSession.setRole(Self.getRole());
-        weblisketSession.setUserName(Self.getUserName());
-end;
-    
-
-procedure TUser.updateSession(weblisketSession: IWeblisketSessionInterface);
-begin
-end;
-    
-
-function TUser.isSessionValid: Boolean;
-begin
-        Exit(True);
-end;
-    
-
-// throws Exception
-function TUser.getKey: TObject;
-begin
-        Exit(TJava.Box(TJava.Box(Self.userName)));
-end;
-    
-
-function TUser.toValidationInfoDoc: TDocument;
-begin
-        Exit(nil);
-end;
-    
-
-function TUser.toValidationInfoNode(document_: TDocument): TNode;
-begin
-        Exit(nil);
-end;
-    
-
-function TUser.getUserConfigurationInterface: IUserConfigurationInterface;
-begin
-        Exit(Self.userConfigurationInterface);
-end;
-    
-
-procedure TUser.setUserConfigurationInterface(userConfigurationInterface_: IUserConfigurationInterface);
-begin
-        Self.userConfigurationInterface := userConfigurationInterface_;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.business.user.modules*)
+
+(*jclass User extends Object implements UserInterface*)
+TYPE
+  User* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_userName*: Object
+    f_prefixName*: Object
+    f_firstName*: Object
+    f_lastName*: Object
+    f_middleName*: Object
+    f_suffixName*: Object
+    f_company*: Object
+    f_positionAtCompany*: Object
+    f_mainEmail*: Object
+    f_secondaryEmail*: Object
+    f_homePhone*: Object
+    f_cellPhone*: Object
+    f_workPhone*: Object
+    f_otherContact*: Object
+    f_electronicDevice*: Object
+    f_fax*: Object
+    f_role*: Object
+    f_encryption*: Object
+    f_secret*: Object
+    f_password*: Object
+    f_enable*: Object
+    f_permissions*: Object
+    f_userConfigurationInterface*: Object
+  END
+VAR
+  User__sinit: BOOLEAN
+PROCEDURE User__clinit*();
+BEGIN
+    IF User__sinit THEN RETURN END
+    User__sinit := TRUE
+    Object__clinit()
+END User__clinit;
+PROCEDURE User__initFields*(this: User);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+END User__initFields;
+PROCEDURE User__init_0__p*(this: User);
+BEGIN
+    Object__init_0__h(this)
+    User__initFields(this)
+        this.f_userConfigurationInterface := UserConfigurationInterfaceFactory__s_getInstance_0__h()
+        this.f_password := Password__new_1__hT(jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h()))
+END User__init_0__p;
+PROCEDURE User__new_0__p*(): Object;
+  VAR this: User
+BEGIN
+    User__clinit()
+    NEW(this)
+    User__init_0__p(this)
+    RETURN this
+END User__new_0__p;
+PROCEDURE User__init_1__pO*(this: User; l_request: Object);
+BEGIN
+    Object__init_0__h(this)
+    User__initFields(this)
+        User__u_getFormData_1__hO(this, jm_toHashMap_0__h__cRequestParams(RequestParams__new_1__hO(l_request)))
+        this.f_userConfigurationInterface := UserConfigurationInterfaceFactory__s_getInstance_1__hO(User__u_getRole_0__h(this))
+END User__init_1__pO;
+PROCEDURE User__new_1__pO*(l_request: Object): Object;
+  VAR this: User
+BEGIN
+    User__clinit()
+    NEW(this)
+    User__init_1__pO(this, l_request)
+    RETURN this
+END User__new_1__pO;
+PROCEDURE User__init_1__pO*(this: User; l_userHashMap: Object);
+BEGIN
+    Object__init_0__h(this)
+    User__initFields(this)
+        User__u_getFormData_1__hO(this, l_userHashMap)
+        this.f_userConfigurationInterface := UserConfigurationInterfaceFactory__s_getInstance_1__hO(User__u_getRole_0__h(this))
+END User__init_1__pO;
+PROCEDURE User__new_1__pO*(l_userHashMap: Object): Object;
+  VAR this: User
+BEGIN
+    User__clinit()
+    NEW(this)
+    User__init_1__pO(this, l_userHashMap)
+    RETURN this
+END User__new_1__pO;
+PROCEDURE (this: User) m_getFormData_1__pO_rV*(l_userHashMap: Object);
+  VAR
+    l_stringUtil: Object
+    l_passwordString: Object
+    l_stringValidationUtil: Object
+    l_encryption: Object
+    l_secret: Object
+BEGIN
+        this.f_userName := jm_get_0__h__cUserName(UserName__new_1__hO(l_userHashMap))
+        l_stringUtil := StringUtil__s_getInstance_0__h()
+        l_passwordString := jm_getNonNull_1__hT__cStringUtil(l_stringUtil, jcast_String(jm_get_1__hT__cHashMap(l_userHashMap, UserData__sget_PASSWORD())))
+        l_stringValidationUtil := StringValidationUtil__s_getInstance_0__h()
+        IF (jm_isEmpty_1__hT__cStringValidationUtil(l_stringValidationUtil, this.f_userName) & jm_isEmpty_1__hT__cStringValidationUtil(l_stringValidationUtil, l_passwordString)) THEN
+            this.f_userName := jm_getNonNull_1__hT__cStringUtil(l_stringUtil, jcast_String(jm_get_1__hT__cHashMap(l_userHashMap, WeblisketSessionData__sget_REMOVABLEUSERNAME())))
+            l_passwordString := jm_getNonNull_1__hT__cStringUtil(l_stringUtil, jcast_String(jm_get_1__hT__cHashMap(l_userHashMap, WeblisketSessionData__sget_REMOVABLEPASSWORD())))
+        END
+        l_encryption := jm_getNonNull_1__hT__cStringUtil(l_stringUtil, jcast_String(jm_get_1__hT__cHashMap(l_userHashMap, jgetf_ENCRYPTION__cEntryData(EntryData__s_getInstance_0__h()))))
+        l_secret := jm_getNonNull_1__hT__cStringUtil(l_stringUtil, jcast_String(jm_get_1__hT__cHashMap(l_userHashMap, UserData__sget_SECRET())))
+        this.f_password := Password__new_1__hT(l_passwordString)
+        this.f_prefixName := jm_getNonNull_1__hT__cStringUtil(l_stringUtil, jcast_String(jm_get_1__hT__cHashMap(l_userHashMap, UserData__sget_PREFIXNAME())))
+        this.f_firstName := jm_getNonNull_1__hT__cStringUtil(l_stringUtil, jcast_String(jm_get_1__hT__cHashMap(l_userHashMap, UserData__sget_FIRSTNAME())))
+        this.f_lastName := jm_getNonNull_1__hT__cStringUtil(l_stringUtil, jcast_String(jm_get_1__hT__cHashMap(l_userHashMap, UserData__sget_LASTNAME())))
+        this.f_middleName := jm_getNonNull_1__hT__cStringUtil(l_stringUtil, jcast_String(jm_get_1__hT__cHashMap(l_userHashMap, UserData__sget_MIDDLENAME())))
+        this.f_suffixName := jm_getNonNull_1__hT__cStringUtil(l_stringUtil, jcast_String(jm_get_1__hT__cHashMap(l_userHashMap, UserData__sget_SUFFIXNAME())))
+        this.f_company := jm_getNonNull_1__hT__cStringUtil(l_stringUtil, jcast_String(jm_get_1__hT__cHashMap(l_userHashMap, UserData__sget_COMPANY())))
+        this.f_positionAtCompany := jm_getNonNull_1__hT__cStringUtil(l_stringUtil, jcast_String(jm_get_1__hT__cHashMap(l_userHashMap, UserData__sget_POSITIONATCOMPANY())))
+        this.f_mainEmail := jm_getNonNull_1__hT__cStringUtil(l_stringUtil, jcast_String(jm_get_1__hT__cHashMap(l_userHashMap, UserData__sget_MAINEMAIL())))
+        this.f_secondaryEmail := jm_getNonNull_1__hT__cStringUtil(l_stringUtil, jcast_String(jm_get_1__hT__cHashMap(l_userHashMap, UserData__sget_SECONDARYEMAIL())))
+        this.f_homePhone := jm_getNonNull_1__hT__cStringUtil(l_stringUtil, jcast_String(jm_get_1__hT__cHashMap(l_userHashMap, UserData__sget_HOMEPHONE())))
+        this.f_cellPhone := jm_getNonNull_1__hT__cStringUtil(l_stringUtil, jcast_String(jm_get_1__hT__cHashMap(l_userHashMap, UserData__sget_CELLPHONE())))
+        this.f_workPhone := jm_getNonNull_1__hT__cStringUtil(l_stringUtil, jcast_String(jm_get_1__hT__cHashMap(l_userHashMap, UserData__sget_WORKPHONE())))
+        this.f_otherContact := jm_getNonNull_1__hT__cStringUtil(l_stringUtil, jcast_String(jm_get_1__hT__cHashMap(l_userHashMap, UserData__sget_OTHERCONTACT())))
+        this.f_electronicDevice := jm_getNonNull_1__hT__cStringUtil(l_stringUtil, jcast_String(jm_get_1__hT__cHashMap(l_userHashMap, UserData__sget_ELECTRONICDEVICE())))
+        this.f_fax := jm_getNonNull_1__hT__cStringUtil(l_stringUtil, jcast_String(jm_get_1__hT__cHashMap(l_userHashMap, UserData__sget_FAX())))
+        this.f_role := UserRoleB__s_getRole_1__hT(jcast_String(jm_get_1__hT__cHashMap(l_userHashMap, jm_toString_0__h__cString(UserRoleData__sget_NAME()))))
+        this.f_permissions := jm_getNonNull_1__hT__cStringUtil(l_stringUtil, jcast_String(jm_get_1__hT__cHashMap(l_userHashMap, UserData__sget_PERMISSIONS())))
+        IF ((~jm_isEmpty_1__hT__cStringValidationUtil(l_stringValidationUtil, this.f_permissions)) & (jm_compareTo_1__hT__cString(this.f_permissions, jgetf_NAME__cStoreFrontData(StoreFrontData__s_getInstance_0__h())) = 0)) THEN
+            this.f_permissions := jm_getNonNull_1__hT__cStringUtil(l_stringUtil, jcast_String(jm_get_1__hT__cHashMap(l_userHashMap, jgetf_NAME__cStoreFrontData(StoreFrontData__s_getInstance_0__h()))))
+        ELSIF (this.f_permissions = NIL) THEN
+            this.f_permissions := jr_str("No Permissions")
+        END
+        this.f_enable := jm_getNonNull_1__hT__cStringUtil(l_stringUtil, jcast_String(jm_get_1__hT__cHashMap(l_userHashMap, jgetf_ENABLE__cEntryData(EntryData__s_getInstance_0__h()))))
+END m_getFormData_1__pO_rV;
+PROCEDURE (this: User) m_isValid_0__p_rO*(): Object;
+  VAR
+    l_valid: Object
+    l_stringValidationUtil: Object
+    l_commonStrings: Object
+    l_e: Object
+    jres_N80330: JAny
+    jexc_N80330: Object
+    jtbrk_N80330: BOOLEAN
+    jtcont_N80330: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N80330();
+  BEGIN
+            l_valid := TRUE
+            IF (~jm_booleanValue_0__h__cBoolean(jm_isValid_1__hT__cUserName(UserName__s_getInstance_0__h(), this.f_userName))) THEN
+                l_valid := FALSE
+            END
+            IF (~jm_booleanValue_0__h__cBoolean(jm_isValid_0__h__cPassword(this.f_password))) THEN
+                l_valid := FALSE
+            END
+            l_stringValidationUtil := StringValidationUtil__s_getInstance_0__h()
+            IF (~jm_isValidRequired_3__hTII__cStringValidationUtil(l_stringValidationUtil, this.f_firstName, 1, UserData__sget_MAXLEN())) THEN
+                l_valid := FALSE
+            END
+            IF (~jm_isValidRequired_3__hTII__cStringValidationUtil(l_stringValidationUtil, this.f_lastName, 1, UserData__sget_MAXLEN())) THEN
+                l_valid := FALSE
+            END
+            IF ((~jm_isValidRequired_3__hTII__cStringValidationUtil(l_stringValidationUtil, this.f_mainEmail, 1, UserData__sget_MAXLEN())) OR (jm_indexOf_1__hT__cString(this.f_mainEmail, jr_str("@")) = (-1))) THEN
+                l_valid := FALSE
+            END
+            jretv := l_valid; jret := TRUE; RETURN
+  END jtry_N80330;
+BEGIN
+        jtbrk_N80330 := FALSE; jtcont_N80330 := FALSE
+        PCALL(jres_N80330, jtry_N80330)
+        IF jres_N80330 # NIL THEN
+            jexc_N80330 := jr_excObj(jres_N80330)
+            IF jisa_Exception(jexc_N80330) THEN
+                l_e := jexc_N80330
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VALIDATIONERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                l_commonStrings := CommonStrings__s_getInstance_0__h()
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_str("Failed to validate form"), this, jgetf_IS_VALID__cCommonStrings(l_commonStrings), l_e)
+            END
+            RETURN FALSE
+            ELSE
+                RAISE(jres_N80330)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_isValid_0__p_rO;
+PROCEDURE (this: User) m_validationInfo_0__p_rT*(): Object;
+  VAR
+    l_stringValidationUtil: Object
+    l_stringBuffer: Object
+    l_e: Object
+    jres_N81209: JAny
+    jexc_N81209: Object
+    jtbrk_N81209: BOOLEAN
+    jtcont_N81209: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N81209();
+  BEGIN
+            l_stringValidationUtil := StringValidationUtil__s_getInstance_0__h()
+            l_stringBuffer := StringMaker__new_0__h()
+            jm_append_1__hT__cStringMaker(l_stringBuffer, UserName__s_getValidationInfo_1__hT(this.f_userName))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getValidationInfo_0__h__cPassword(this.f_password))
+            IF (~jm_isValidRequired_3__hTII__cStringValidationUtil(l_stringValidationUtil, this.f_firstName, 1, UserData__sget_MAXLEN())) THEN
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Please enter a valid First Name.<br />"))
+            END
+            IF (~jm_isValidRequired_3__hTII__cStringValidationUtil(l_stringValidationUtil, this.f_lastName, 1, UserData__sget_MAXLEN())) THEN
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Please enter a valid Last Name.<br />"))
+            END
+            IF ((~jm_isValidRequired_3__hTII__cStringValidationUtil(l_stringValidationUtil, this.f_mainEmail, 1, UserData__sget_MAXLEN())) OR (jm_indexOf_1__hT__cString(this.f_mainEmail, jr_str("@")) = (-1))) THEN
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Please enter a valid email address.<br />"))
+            END
+            jretv := jm_toString_0__h__cStringMaker(l_stringBuffer); jret := TRUE; RETURN
+  END jtry_N81209;
+BEGIN
+        jtbrk_N81209 := FALSE; jtcont_N81209 := FALSE
+        PCALL(jres_N81209, jtry_N81209)
+        IF jres_N81209 # NIL THEN
+            jexc_N81209 := jr_excObj(jres_N81209)
+            IF jisa_Exception(jexc_N81209) THEN
+                l_e := jexc_N81209
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_str("Failed to generate validation error info"), this, jr_str("validationInfo()"), l_e)
+            END
+            RETURN jr_str("Error Validating Form")
+            ELSE
+                RAISE(jres_N81209)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_validationInfo_0__p_rT;
+PROCEDURE (this: User) m_setUserName_1__pT_rV*(l_value: Object);
+BEGIN
+        this.f_userName := l_value
+END m_setUserName_1__pT_rV;
+PROCEDURE (this: User) m_setPrefixName_1__pT_rV*(l_value: Object);
+BEGIN
+        this.f_prefixName := l_value
+END m_setPrefixName_1__pT_rV;
+PROCEDURE (this: User) m_setFirstName_1__pT_rV*(l_value: Object);
+BEGIN
+        this.f_firstName := l_value
+END m_setFirstName_1__pT_rV;
+PROCEDURE (this: User) m_setLastName_1__pT_rV*(l_value: Object);
+BEGIN
+        this.f_lastName := l_value
+END m_setLastName_1__pT_rV;
+PROCEDURE (this: User) m_setMiddleName_1__pT_rV*(l_value: Object);
+BEGIN
+        this.f_middleName := l_value
+END m_setMiddleName_1__pT_rV;
+PROCEDURE (this: User) m_setSuffixName_1__pT_rV*(l_value: Object);
+BEGIN
+        this.f_suffixName := l_value
+END m_setSuffixName_1__pT_rV;
+PROCEDURE (this: User) m_setCompany_1__pT_rV*(l_value: Object);
+BEGIN
+        this.f_company := l_value
+END m_setCompany_1__pT_rV;
+PROCEDURE (this: User) m_setPositionAtCompany_1__pT_rV*(l_value: Object);
+BEGIN
+        this.f_positionAtCompany := l_value
+END m_setPositionAtCompany_1__pT_rV;
+PROCEDURE (this: User) m_setMainEmail_1__pT_rV*(l_value: Object);
+BEGIN
+        this.f_mainEmail := l_value
+END m_setMainEmail_1__pT_rV;
+PROCEDURE (this: User) m_setSecondaryEmail_1__pT_rV*(l_value: Object);
+BEGIN
+        this.f_secondaryEmail := l_value
+END m_setSecondaryEmail_1__pT_rV;
+PROCEDURE (this: User) m_setHomePhone_1__pT_rV*(l_value: Object);
+BEGIN
+        this.f_homePhone := l_value
+END m_setHomePhone_1__pT_rV;
+PROCEDURE (this: User) m_setCellPhone_1__pT_rV*(l_value: Object);
+BEGIN
+        this.f_cellPhone := l_value
+END m_setCellPhone_1__pT_rV;
+PROCEDURE (this: User) m_setWorkPhone_1__pT_rV*(l_value: Object);
+BEGIN
+        this.f_workPhone := l_value
+END m_setWorkPhone_1__pT_rV;
+PROCEDURE (this: User) m_setOtherContact_1__pT_rV*(l_value: Object);
+BEGIN
+        this.f_otherContact := l_value
+END m_setOtherContact_1__pT_rV;
+PROCEDURE (this: User) m_setElectronicContact_1__pT_rV*(l_value: Object);
+BEGIN
+        this.f_electronicDevice := l_value
+END m_setElectronicContact_1__pT_rV;
+PROCEDURE (this: User) m_setFax_1__pT_rV*(l_value: Object);
+BEGIN
+        this.f_fax := l_value
+END m_setFax_1__pT_rV;
+PROCEDURE (this: User) m_setRole_1__pO_rV*(l_role: Object);
+BEGIN
+        this.f_role := l_role
+END m_setRole_1__pO_rV;
+PROCEDURE (this: User) m_setPermissions_1__pT_rV*(l_value: Object);
+BEGIN
+        this.f_permissions := l_value
+END m_setPermissions_1__pT_rV;
+PROCEDURE (this: User) m_setEncryption_1__pT_rV*(l_value: Object);
+BEGIN
+        this.f_encryption := l_value
+END m_setEncryption_1__pT_rV;
+PROCEDURE (this: User) m_setSecret_1__pT_rV*(l_value: Object);
+BEGIN
+        this.f_secret := l_value
+END m_setSecret_1__pT_rV;
+PROCEDURE (this: User) m_setPassword_1__pT_rV*(l_value: Object);
+BEGIN
+        jm_set_1__hT__cPassword(this.f_password, l_value)
+END m_setPassword_1__pT_rV;
+PROCEDURE (this: User) m_enable_0__p_rV*();
+BEGIN
+        User__u_setEnable_1__hT(this, jr_str("Yes"))
+END m_enable_0__p_rV;
+PROCEDURE (this: User) m_disable_0__p_rV*();
+BEGIN
+        User__u_setEnable_1__hT(this, jr_str("No"))
+END m_disable_0__p_rV;
+PROCEDURE (this: User) m_setEnable_1__pT_rV*(l_enable: Object);
+BEGIN
+        this.f_enable := l_enable
+END m_setEnable_1__pT_rV;
+PROCEDURE (this: User) m_getUserName_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_userName
+    RETURN NIL
+END m_getUserName_0__p_rT;
+PROCEDURE (this: User) m_getPrefixName_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_prefixName
+    RETURN NIL
+END m_getPrefixName_0__p_rT;
+PROCEDURE (this: User) m_getFirstName_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_firstName
+    RETURN NIL
+END m_getFirstName_0__p_rT;
+PROCEDURE (this: User) m_getLastName_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_lastName
+    RETURN NIL
+END m_getLastName_0__p_rT;
+PROCEDURE (this: User) m_getMiddleName_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_middleName
+    RETURN NIL
+END m_getMiddleName_0__p_rT;
+PROCEDURE (this: User) m_getSuffixName_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_suffixName
+    RETURN NIL
+END m_getSuffixName_0__p_rT;
+PROCEDURE (this: User) m_getCompany_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_company
+    RETURN NIL
+END m_getCompany_0__p_rT;
+PROCEDURE (this: User) m_getPositionAtCompany_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_positionAtCompany
+    RETURN NIL
+END m_getPositionAtCompany_0__p_rT;
+PROCEDURE (this: User) m_getMainEmail_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_mainEmail
+    RETURN NIL
+END m_getMainEmail_0__p_rT;
+PROCEDURE (this: User) m_getSecondaryEmail_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_secondaryEmail
+    RETURN NIL
+END m_getSecondaryEmail_0__p_rT;
+PROCEDURE (this: User) m_getHomePhone_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_homePhone
+    RETURN NIL
+END m_getHomePhone_0__p_rT;
+PROCEDURE (this: User) m_getCellPhone_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_cellPhone
+    RETURN NIL
+END m_getCellPhone_0__p_rT;
+PROCEDURE (this: User) m_getWorkPhone_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_workPhone
+    RETURN NIL
+END m_getWorkPhone_0__p_rT;
+PROCEDURE (this: User) m_getOtherContact_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_otherContact
+    RETURN NIL
+END m_getOtherContact_0__p_rT;
+PROCEDURE (this: User) m_getElectronicContact_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_electronicDevice
+    RETURN NIL
+END m_getElectronicContact_0__p_rT;
+PROCEDURE (this: User) m_getFax_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_fax
+    RETURN NIL
+END m_getFax_0__p_rT;
+PROCEDURE (this: User) m_getRole_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_role
+    RETURN NIL
+END m_getRole_0__p_rO;
+PROCEDURE (this: User) m_getPermissions_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_permissions
+    RETURN NIL
+END m_getPermissions_0__p_rT;
+PROCEDURE (this: User) m_getEncryption_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_encryption
+    RETURN NIL
+END m_getEncryption_0__p_rT;
+PROCEDURE (this: User) m_getSecret_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_secret
+    RETURN NIL
+END m_getSecret_0__p_rT;
+PROCEDURE (this: User) m_getPassword_0__p_rT*(): Object;
+BEGIN
+        RETURN jm_get_0__h__cPassword(this.f_password)
+    RETURN NIL
+END m_getPassword_0__p_rT;
+PROCEDURE (this: User) m_toVector_0__p_rO*(): Object;
+  VAR
+    l_values: Object
+    l_userConfigurationDomDocumentMapping: Object
+    l_calendar: Object
+    l_time: Object
+BEGIN
+        l_values := BasicArrayListD__new_0__h()
+        jm_add_1__hT__cBasicArrayList(l_values, this.f_userName)
+        jm_add_1__hT__cBasicArrayList(l_values, this.f_prefixName)
+        jm_add_1__hT__cBasicArrayList(l_values, this.f_firstName)
+        jm_add_1__hT__cBasicArrayList(l_values, this.f_lastName)
+        jm_add_1__hT__cBasicArrayList(l_values, this.f_middleName)
+        jm_add_1__hT__cBasicArrayList(l_values, this.f_suffixName)
+        jm_add_1__hT__cBasicArrayList(l_values, this.f_company)
+        jm_add_1__hT__cBasicArrayList(l_values, this.f_positionAtCompany)
+        jm_add_1__hT__cBasicArrayList(l_values, this.f_mainEmail)
+        jm_add_1__hT__cBasicArrayList(l_values, this.f_secondaryEmail)
+        jm_add_1__hT__cBasicArrayList(l_values, this.f_homePhone)
+        jm_add_1__hT__cBasicArrayList(l_values, this.f_cellPhone)
+        jm_add_1__hT__cBasicArrayList(l_values, this.f_workPhone)
+        jm_add_1__hT__cBasicArrayList(l_values, this.f_otherContact)
+        jm_add_1__hT__cBasicArrayList(l_values, this.f_electronicDevice)
+        jm_add_1__hT__cBasicArrayList(l_values, this.f_fax)
+        jm_add_1__hT__cBasicArrayList(l_values, jm_toString_0__h__cUserRole(User__u_getRole_0__h(this)))
+        l_userConfigurationDomDocumentMapping := UserConfigurationDomDocumentMapping__new_1__hO(User__u_getUserConfigurationInterface_0__h(this))
+        jm_add_1__hT__cBasicArrayList(l_values, jm_toDomDocumentString_0__h__cUserConfigurationDomDocumentMapping(l_userConfigurationDomDocumentMapping))
+        jm_add_1__hT__cBasicArrayList(l_values, this.f_permissions)
+        jm_addAllList_1__hO__cBasicArrayList(l_values, jm_toVector_1__hT__cPassword(this.f_password, this.f_secret))
+        jm_add_1__hT__cBasicArrayList(l_values, this.f_enable)
+        l_calendar := Calendar__s_getInstance_0__h()
+        l_time := String__new_1__hT(jm_toString_0__h__cLong(Long__new_1__hJ(jm_getTimeInMillis_0__h__cCalendar(l_calendar))))
+        jm_add_1__hT__cBasicArrayList(l_values, l_time)
+        jm_add_1__hT__cBasicArrayList(l_values, l_time)
+        RETURN l_values
+    RETURN NIL
+END m_toVector_0__p_rO;
+PROCEDURE (this: User) m_toHashMap_0__p_rO*(): Object;
+  VAR
+    l_values: Object
+    l_userConfigurationDomDocumentMapping: Object
+    l_calendar: Object
+    l_time: Object
+BEGIN
+        l_values := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+        jm_put_2__hTT__cHashMap(l_values, UserData__sget_USERNAME(), User__uget_userName(this))
+        jm_put_2__hTT__cHashMap(l_values, UserData__sget_PREFIXNAME(), User__uget_prefixName(this))
+        jm_put_2__hTT__cHashMap(l_values, UserData__sget_FIRSTNAME(), User__uget_firstName(this))
+        jm_put_2__hTT__cHashMap(l_values, UserData__sget_LASTNAME(), User__uget_lastName(this))
+        jm_put_2__hTT__cHashMap(l_values, UserData__sget_MIDDLENAME(), User__uget_middleName(this))
+        jm_put_2__hTT__cHashMap(l_values, UserData__sget_SUFFIXNAME(), User__uget_suffixName(this))
+        jm_put_2__hTT__cHashMap(l_values, UserData__sget_COMPANY(), User__uget_company(this))
+        jm_put_2__hTT__cHashMap(l_values, UserData__sget_POSITIONATCOMPANY(), User__uget_positionAtCompany(this))
+        jm_put_2__hTT__cHashMap(l_values, UserData__sget_MAINEMAIL(), User__uget_mainEmail(this))
+        jm_put_2__hTT__cHashMap(l_values, UserData__sget_SECONDARYEMAIL(), User__uget_secondaryEmail(this))
+        jm_put_2__hTT__cHashMap(l_values, UserData__sget_HOMEPHONE(), User__uget_homePhone(this))
+        jm_put_2__hTT__cHashMap(l_values, UserData__sget_CELLPHONE(), User__uget_cellPhone(this))
+        jm_put_2__hTT__cHashMap(l_values, UserData__sget_WORKPHONE(), User__uget_workPhone(this))
+        jm_put_2__hTT__cHashMap(l_values, UserData__sget_OTHERCONTACT(), User__uget_otherContact(this))
+        jm_put_2__hTT__cHashMap(l_values, UserData__sget_ELECTRONICDEVICE(), User__uget_electronicDevice(this))
+        jm_put_2__hTT__cHashMap(l_values, UserData__sget_FAX(), User__uget_fax(this))
+        IF (User__u_getRole_0__h(this) # NIL) THEN
+            jm_put_2__hTT__cHashMap(l_values, jm_toString_0__h__cString(UserRoleData__sget_NAME()), jm_toString_0__h__cUserRole(User__u_getRole_0__h(this)))
+        END
+        l_userConfigurationDomDocumentMapping := UserConfigurationDomDocumentMapping__new_1__hO(User__u_getUserConfigurationInterface_0__h(this))
+        jm_put_2__hTT__cHashMap(l_values, UserData__sget_CONFIGURATION(), jm_toDomDocumentString_0__h__cUserConfigurationDomDocumentMapping(l_userConfigurationDomDocumentMapping))
+        jm_put_2__hTT__cHashMap(l_values, UserData__sget_PERMISSIONS(), this.f_permissions)
+        jm_putAll_1__hO__cHashMap(l_values, jm_toHashMap_1__hT__cPassword(this.f_password, this.f_secret))
+        jm_put_2__hTT__cHashMap(l_values, jgetf_ENABLE__cEntryData(EntryData__s_getInstance_0__h()), this.f_enable)
+        l_calendar := Calendar__s_getInstance_0__h()
+        l_time := String__new_1__hT(jm_toString_0__h__cLong(Long__new_1__hJ(jm_getTimeInMillis_0__h__cCalendar(l_calendar))))
+        jm_put_2__hTT__cHashMap(l_values, jgetf_LASTMODIFIED__cEntryData(EntryData__s_getInstance_0__h()), l_time)
+        RETURN l_values
+    RETURN NIL
+END m_toHashMap_0__p_rO;
+PROCEDURE (this: User) m_toPasswordHashMap_0__p_rO*(): Object;
+BEGIN
+        RETURN jm_toHashMap_1__hT__cPassword(this.f_password, this.f_secret)
+    RETURN NIL
+END m_toPasswordHashMap_0__p_rO;
+PROCEDURE (this: User) m_validateSession_1__pO_rV*(l_weblisketSession: Object);
+BEGIN
+        jm_setAuthenticated_0__h__cWeblisketSessionInterface(l_weblisketSession)
+        jm_setRole_1__hO__cWeblisketSessionInterface(l_weblisketSession, User__u_getRole_0__h(this))
+        jm_setUserName_1__hO__cWeblisketSessionInterface(l_weblisketSession, User__u_getUserName_0__h(this))
+END m_validateSession_1__pO_rV;
+PROCEDURE (this: User) m_updateSession_1__pO_rV*(l_weblisketSession: Object);
+BEGIN
+END m_updateSession_1__pO_rV;
+PROCEDURE (this: User) m_isSessionValid_0__p_rO*(): Object;
+BEGIN
+        RETURN TRUE
+    RETURN NIL
+END m_isSessionValid_0__p_rO;
+PROCEDURE (this: User) m_getKey_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_userName
+    RETURN NIL
+END m_getKey_0__p_rO;
+PROCEDURE (this: User) m_toValidationInfoDoc_0__p_rO*(): Object;
+BEGIN
+        RETURN NIL
+    RETURN NIL
+END m_toValidationInfoDoc_0__p_rO;
+PROCEDURE (this: User) m_toValidationInfoNode_1__pO_rO*(l_document: Object): Object;
+BEGIN
+        RETURN NIL
+    RETURN NIL
+END m_toValidationInfoNode_1__pO_rO;
+PROCEDURE (this: User) m_getUserConfigurationInterface_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_userConfigurationInterface
+    RETURN NIL
+END m_getUserConfigurationInterface_0__p_rO;
+PROCEDURE (this: User) m_setUserConfigurationInterface_1__pO_rV*(l_userConfigurationInterface: Object);
+BEGIN
+        this.f_userConfigurationInterface := l_userConfigurationInterface
+END m_setUserConfigurationInterface_1__pO_rV;
 

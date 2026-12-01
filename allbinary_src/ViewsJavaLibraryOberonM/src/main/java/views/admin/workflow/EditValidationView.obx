@@ -1,148 +1,136 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage views.admin.workflow*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package views.admin.workflow
-unit EditValidationView;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, ValidationComponentInterface, TransformInfoInterface, Document, Node, WorkFlowView;
-
-type
-  {AB:TYPES}
-  TEditValidationView = class(TWorkFlowView, IValidationComponentInterface)
-  public
-    logUtil: TLogUtil;
-    workFlowName: string;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(transformInfoInterface_: ITransformInfoInterface);
-        function isValid: Boolean; virtual;
-        function validationInfo: string; virtual;
-        function toValidationInfoDoc: TDocument; virtual;
-        function toValidationInfoNode(document_: TDocument): TNode; virtual;
-        function getTransformInfoInterface: ITransformInfoInterface; virtual;
-  end;
-
-implementation
-uses
-  WorkFlowEntityFactory, WorkFlowData, StringMaker, TransformInfoHttpInterface;
-
-
-{AB:CODE}
-
-procedure TEditValidationView.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  
-end;
-
-function TEditValidationView.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TEditValidationView.Create(transformInfoInterface_: ITransformInfoInterface);
-var
-  httpTransformInfoInterface: ITransformInfoHttpInterface;
-begin
-        inherited Create(transformInfoInterface_);
-        InitFields;
-        httpTransformInfoInterface := (TJava.ToObject(Self.getTransformInfoInterface()) as ITransformInfoHttpInterface);
-        Self.workFlowName := httpTransformInfoInterface.getPageContext().getRequest().getParameter(TWorkFlowData.getInstance().NAME);
-end;
-    
-
-function TEditValidationView.isValid: Boolean;
-begin
-        try
-            if (Self.workFlowName) = ('') then begin
-                Exit(False);
-            end;
-            if TJava.IsNull(TWorkFlowEntityFactory.getInstance().create2().get(Self.workFlowName, Self.getTransformInfoInterface().getStoreName())) then begin
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEW) then begin
-                    Self.logUtil.putF('WorkFlow does not exist.', TJava.Box(Self), Self.commonStrings.IS_VALID);
-                end;
-                Exit(False);
-            end;
-            Exit(True);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEWERROR) then begin
-                Self.logUtil.put('Failed to validate form', TJava.Box(Self), Self.commonStrings.IS_VALID, TJava.Box(e));
-            end;
-            Exit(False);
-            end;
-        end;
-end;
-    
-
-function TEditValidationView.validationInfo: string;
-var
-  stringBuffer: TStringMaker;
-begin
-        try
-            stringBuffer := TStringMaker.Create();
-            if (Self.workFlowName) = ('') then begin
-                stringBuffer.append('WorkFlow name is invalid<br />');
-            end;
-            if TJava.IsNull(TWorkFlowEntityFactory.getInstance().create2().get(Self.workFlowName, Self.getTransformInfoInterface().getStoreName())) then begin
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEW) then begin
-                    Self.logUtil.putF('WorkFlow does not exist.', TJava.Box(Self), 'validationInfo()');
-                end;
-                stringBuffer.append('WorkFlow does not exist<br />');
-            end;
-            Exit(stringBuffer.toString());
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEWERROR) then begin
-                Self.logUtil.put('Failed to generate validation error info', TJava.Box(Self), 'validationInfo()', TJava.Box(e));
-            end;
-            Exit('Error Validating Form');
-            end;
-        end;
-end;
-    
-
-function TEditValidationView.toValidationInfoDoc: TDocument;
-begin
-        Exit(nil);
-end;
-    
-
-function TEditValidationView.toValidationInfoNode(document_: TDocument): TNode;
-begin
-        Exit(nil);
-end;
-    
-
-// throws Exception
-function TEditValidationView.getTransformInfoInterface: ITransformInfoInterface;
-begin
-        Exit(inherited getTransformInfoInterface());
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass EditValidationView extends WorkFlowView implements ValidationComponentInterface*)
+TYPE
+  EditValidationView* = POINTER TO RECORD (WorkFlowView)
+    f_logUtil*: Object
+    f_workFlowName*: Object
+  END
+VAR
+  EditValidationView__sinit: BOOLEAN
+PROCEDURE EditValidationView__clinit*();
+BEGIN
+    IF EditValidationView__sinit THEN RETURN END
+    EditValidationView__sinit := TRUE
+    WorkFlowView__clinit()
+END EditValidationView__clinit;
+PROCEDURE EditValidationView__initFields*(this: EditValidationView);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+END EditValidationView__initFields;
+PROCEDURE EditValidationView__init_1__pO*(this: EditValidationView; l_transformInfoInterface: Object);
+  VAR
+    l_httpTransformInfoInterface: Object
+BEGIN
+        WorkFlowView__init_1__hO(this, l_transformInfoInterface)
+        EditValidationView__initFields(this)
+        l_httpTransformInfoInterface := jcast_TransformInfoHttpInterface(EditValidationView__u_getTransformInfoInterface_0__h(this))
+        this.f_workFlowName := jm_getParameter_1__hT(jm_getRequest_0__h__cPageContext(jm_getPageContext_0__h__cTransformInfoHttpInterface(l_httpTransformInfoInterface)), jgetf_NAME__cWorkFlowData(WorkFlowData__s_getInstance_0__h()))
+END EditValidationView__init_1__pO;
+PROCEDURE EditValidationView__new_1__pO*(l_transformInfoInterface: Object): Object;
+  VAR this: EditValidationView
+BEGIN
+    EditValidationView__clinit()
+    NEW(this)
+    EditValidationView__init_1__pO(this, l_transformInfoInterface)
+    RETURN this
+END EditValidationView__new_1__pO;
+PROCEDURE (this: EditValidationView) m_isValid_0__p_rO*(): Object;
+  VAR
+    l_e: Object
+    jres_N73766: JAny
+    jexc_N73766: Object
+    jtbrk_N73766: BOOLEAN
+    jtcont_N73766: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N73766();
+  BEGIN
+            IF (this.f_workFlowName = NIL) THEN
+                jretv := FALSE; jret := TRUE; RETURN
+            END
+            IF (jm_get_2__hTT__cWorkFlowEntity(jm_create2_0__h__cWorkFlowEntityFactory(WorkFlowEntityFactory__s_getInstance_0__h()), this.f_workFlowName, jm_getStoreName_0__h__cTransformInfoInterface(EditValidationView__u_getTransformInfoInterface_0__h(this))) = NIL) THEN
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEW__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("WorkFlow does not exist."), this, jgetf_IS_VALID__cCommonStrings(this.f_commonStrings))
+                END
+                jretv := FALSE; jret := TRUE; RETURN
+            END
+            jretv := TRUE; jret := TRUE; RETURN
+  END jtry_N73766;
+BEGIN
+        jtbrk_N73766 := FALSE; jtcont_N73766 := FALSE
+        PCALL(jres_N73766, jtry_N73766)
+        IF jres_N73766 # NIL THEN
+            jexc_N73766 := jr_excObj(jres_N73766)
+            IF jisa_Exception(jexc_N73766) THEN
+                l_e := jexc_N73766
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEWERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_str("Failed to validate form"), this, jgetf_IS_VALID__cCommonStrings(this.f_commonStrings), l_e)
+            END
+            RETURN FALSE
+            ELSE
+                RAISE(jres_N73766)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_isValid_0__p_rO;
+PROCEDURE (this: EditValidationView) m_validationInfo_0__p_rT*(): Object;
+  VAR
+    l_stringBuffer: Object
+    l_e: Object
+    jres_N74268: JAny
+    jexc_N74268: Object
+    jtbrk_N74268: BOOLEAN
+    jtcont_N74268: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N74268();
+  BEGIN
+            l_stringBuffer := StringMaker__new_0__h()
+            IF (this.f_workFlowName = NIL) THEN
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("WorkFlow name is invalid<br />"))
+            END
+            IF (jm_get_2__hTT__cWorkFlowEntity(jm_create2_0__h__cWorkFlowEntityFactory(WorkFlowEntityFactory__s_getInstance_0__h()), this.f_workFlowName, jm_getStoreName_0__h__cTransformInfoInterface(EditValidationView__u_getTransformInfoInterface_0__h(this))) = NIL) THEN
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEW__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("WorkFlow does not exist."), this, jr_str("validationInfo()"))
+                END
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("WorkFlow does not exist<br />"))
+            END
+            jretv := jm_toString_0__h__cStringMaker(l_stringBuffer); jret := TRUE; RETURN
+  END jtry_N74268;
+BEGIN
+        jtbrk_N74268 := FALSE; jtcont_N74268 := FALSE
+        PCALL(jres_N74268, jtry_N74268)
+        IF jres_N74268 # NIL THEN
+            jexc_N74268 := jr_excObj(jres_N74268)
+            IF jisa_Exception(jexc_N74268) THEN
+                l_e := jexc_N74268
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEWERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_str("Failed to generate validation error info"), this, jr_str("validationInfo()"), l_e)
+            END
+            RETURN jr_str("Error Validating Form")
+            ELSE
+                RAISE(jres_N74268)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_validationInfo_0__p_rT;
+PROCEDURE (this: EditValidationView) m_toValidationInfoDoc_0__p_rO*(): Object;
+BEGIN
+        RETURN NIL
+    RETURN NIL
+END m_toValidationInfoDoc_0__p_rO;
+PROCEDURE (this: EditValidationView) m_toValidationInfoNode_1__pO_rO*(l_document: Object): Object;
+BEGIN
+        RETURN NIL
+    RETURN NIL
+END m_toValidationInfoNode_1__pO_rO;
+PROCEDURE (this: EditValidationView) m_getTransformInfoInterface_0__p_rO*(): Object;
+BEGIN
+        RETURN EditValidationView__super_getTransformInfoInterface_0__h(this)
+    RETURN NIL
+END m_getTransformInfoInterface_0__p_rO;
 

@@ -1,448 +1,521 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.graphics.canvas.transition.progress*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.graphics.canvas.transition.progress
-unit AndroidBasicTitleProgressBar;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Graphics, Image, Activity, Animation, BasicColor, DisplayChangeEvent, DisplayChangeEventListener, AllBinaryEventObject, ARunnable, ProgressCanvas, EventListenerInterface;
-
-type
-  {AB:TYPES}
-  TAndroidBasicTitleProgressBar = class(TProgressCanvas, IDisplayChangeEventListener, IEventListenerInterface)
-  public
-    showTitleProgressBarRunnable: TARunnable;
-    dismissTitleProgressBarRunnable: TARunnable;
-    titleProgressDialogPortionSetProgressRunnable: TARunnable;
-    titleProgressDialogSetProgressRunnable: TARunnable;
-    midletActivity: TActivity;
-    portion: Integer;
-    IMAGE_: TArray<TImage>;
-    image: TImage;
-    animation: TAnimation;
-    class var RESOURCE: string;
-    class var background: Integer;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(title: string; backgroundBasicColor: TBasicColor; foregroundBasicColor: TBasicColor);
-        procedure init;
-        procedure initActivity(activity_: TActivity); virtual;
-        procedure updateCurrent;
-        procedure onEvent(eventObject: TAllBinaryEventObject); virtual;
-        procedure onDisplayChangeEvent(displayChangeEvent_: TDisplayChangeEvent); virtual;
-        procedure loadProgressImages;
-        function isInitialized: Boolean; virtual;
-        procedure start; virtual;
-        procedure end_; virtual;
-        procedure addEarlyPortion(value: Integer; text: string; index: Integer); virtual;
-        procedure addPortion(value: Integer; text: string; index: Integer); virtual;
-        procedure addNormalPortion(value: Integer; text: string); virtual;
-        procedure setValue(value: Integer); virtual;
-        procedure waitUntilDisplayed; virtual;
-        procedure setImages(index: Integer; lastWidth: Integer; lastHeight: Integer);
-        procedure initOpenGL(graphics_: TGraphics); virtual;
-        procedure update(graphics_: TGraphics); virtual;
-        function getImage(index: Integer): TImage;
-        procedure paint2(graphics_: TGraphics); virtual;
-        class procedure setBackgroundResource(background: Integer); static;
-        procedure setBackground(background: Boolean); virtual;
-        procedure setPortion(portion: Integer); virtual;
-        function getPortion: Integer; virtual;
-  end;
-
-implementation
-uses
-  ShowTitleProgressBarRunnable, DismissTitleProgressBarRunnable, TitleProgressBarSetProgressRunnable, TitleProgressBarPortionSetProgressRunnable, NullImage, AndroidUtil, GameFeatureImageCacheFactory, PreResourceImageUtil, ForcedLogUtil, ExceptionUtil, NullAnimationFactory, Features, MainFeatureFactory, DisplayInfoSingleton, DisplayChangeEventHandler, ImageCacheFactory, ImageScaleUtil, AnimationBehavior, ImageAnimation, ResourceUtil, EventStrings, NullRunnable;
-
-
-{AB:CODE}
-
-procedure TAndroidBasicTitleProgressBar.InitFields;
-begin
-  Self.showTitleProgressBarRunnable := TNullRunnable.getInstance();
-  Self.dismissTitleProgressBarRunnable := TNullRunnable.getInstance();
-  Self.titleProgressDialogPortionSetProgressRunnable := TNullRunnable.getInstance();
-  Self.titleProgressDialogSetProgressRunnable := TNullRunnable.getInstance();
-  Self.midletActivity := TAndroidUtil.NULL_ACTIVITY;
-  Self.portion := 0;
-  Self.IMAGE_ := TJava.NewArray<TImage>(4);
-  Self.image := TNullImage.NULL_IMAGE;
-  Self.animation := TNullAnimationFactory.getFactoryInstance().getInstance(0);
-end;
-
-function TAndroidBasicTitleProgressBar.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TAndroidBasicTitleProgressBar.Create(title: string; backgroundBasicColor: TBasicColor; foregroundBasicColor: TBasicColor);
-var
-  size: Integer;
-  index: Integer;
-begin
-        inherited Create(title, backgroundBasicColor, foregroundBasicColor);
-        InitFields;
-        Self.init();
-        TDisplayChangeEventHandler.getInstance().addListenerInterface(Self);
-        size := System.Length(Self.IMAGE_);
-        for index := 0 to size - 1 do begin
-            Self.IMAGE_[index] := TNullImage.NULL_IMAGE;
-        end;
-end;
-    
-
-procedure TAndroidBasicTitleProgressBar.init;
-begin
-        try
-            if (TAndroidBasicTitleProgressBar.background) <> (0) then begin
-                TResourceUtil.getInstance().addResource(TAndroidBasicTitleProgressBar.RESOURCE, TAndroidBasicTitleProgressBar.background);
-                TGameFeatureImageCacheFactory.init();
-                Self.image := TImageCacheFactory.getInstance().getWithKey(TJava.Box(TAndroidBasicTitleProgressBar.RESOURCE));
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.INIT, TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-procedure TAndroidBasicTitleProgressBar.initActivity(activity_: TActivity);
-begin
-        try
-            if (Self.midletActivity) <> (activity_) then begin
-                Self.midletActivity := activity_;
-                Self.showTitleProgressBarRunnable := TShowTitleProgressBarRunnable.Create(Self.midletActivity, Self);
-                Self.dismissTitleProgressBarRunnable := TDismissTitleProgressBarRunnable.Create(Self.midletActivity, Self);
-                Self.titleProgressDialogSetProgressRunnable := TTitleProgressBarSetProgressRunnable.Create(Self.midletActivity, Self);
-                Self.titleProgressDialogPortionSetProgressRunnable := TTitleProgressBarPortionSetProgressRunnable.Create(Self.midletActivity, Self);
-                Self.loadProgressImages();
-            end;
-            Self.updateCurrent();
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.INIT, TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-procedure TAndroidBasicTitleProgressBar.updateCurrent;
-var
-  displayInfo: TDisplayInfoSingleton;
-  currentImage: TImage;
-begin
-        try
-            if not (Self.isBackground()) then begin
-                Self.animation := TNullAnimationFactory.getFactoryInstance().getInstance(0);
-            end else if (TAndroidBasicTitleProgressBar.background) <> (0) then begin
-                displayInfo := TDisplayInfoSingleton.getInstance();
+(*jclass AndroidBasicTitleProgressBar extends ProgressCanvas implements DisplayChangeEventListener*)
+TYPE
+  AndroidBasicTitleProgressBar* = POINTER TO RECORD (ProgressCanvas)
+    f_showTitleProgressBarRunnable*: Object
+    f_dismissTitleProgressBarRunnable*: Object
+    f_titleProgressDialogPortionSetProgressRunnable*: Object
+    f_titleProgressDialogSetProgressRunnable*: Object
+    f_midletActivity*: Object
+    f_portion*: INT32
+    f_IMAGE*: JObjArray
+    f_image*: Object
+    f_animation*: Object
+  END
+VAR
+  AndroidBasicTitleProgressBar__sinit: BOOLEAN
+  AndroidBasicTitleProgressBar__sv_RESOURCE*: Object
+  AndroidBasicTitleProgressBar__sv_background*: INT32
+PROCEDURE AndroidBasicTitleProgressBar__sget_RESOURCE*(): Object; BEGIN AndroidBasicTitleProgressBar__clinit(); RETURN AndroidBasicTitleProgressBar__sv_RESOURCE END AndroidBasicTitleProgressBar__sget_RESOURCE;
+PROCEDURE AndroidBasicTitleProgressBar__sset_RESOURCE*(v: Object): Object; BEGIN AndroidBasicTitleProgressBar__clinit(); AndroidBasicTitleProgressBar__sv_RESOURCE := v; RETURN v END AndroidBasicTitleProgressBar__sset_RESOURCE;
+PROCEDURE AndroidBasicTitleProgressBar__sget_background*(): INT32; BEGIN AndroidBasicTitleProgressBar__clinit(); RETURN AndroidBasicTitleProgressBar__sv_background END AndroidBasicTitleProgressBar__sget_background;
+PROCEDURE AndroidBasicTitleProgressBar__sset_background*(v: INT32): INT32; BEGIN AndroidBasicTitleProgressBar__clinit(); AndroidBasicTitleProgressBar__sv_background := v; RETURN v END AndroidBasicTitleProgressBar__sset_background;
+PROCEDURE AndroidBasicTitleProgressBar__clinit*();
+BEGIN
+    IF AndroidBasicTitleProgressBar__sinit THEN RETURN END
+    AndroidBasicTitleProgressBar__sinit := TRUE
+    ProgressCanvas__clinit()
+    AndroidBasicTitleProgressBar__sv_RESOURCE := jr_str("ProgressImage")
+END AndroidBasicTitleProgressBar__clinit;
+PROCEDURE AndroidBasicTitleProgressBar__initFields*(this: AndroidBasicTitleProgressBar);
+BEGIN
+    this.f_showTitleProgressBarRunnable := NullRunnable__s_getInstance_0__h()
+    this.f_dismissTitleProgressBarRunnable := NullRunnable__s_getInstance_0__h()
+    this.f_titleProgressDialogPortionSetProgressRunnable := NullRunnable__s_getInstance_0__h()
+    this.f_titleProgressDialogSetProgressRunnable := NullRunnable__s_getInstance_0__h()
+    this.f_midletActivity := AndroidUtil__sget_NULL_ACTIVITY()
+    this.f_portion := 0
+    this.f_IMAGE := jr_newObjArray(4)
+    this.f_image := NullImage__sget_NULL_IMAGE()
+    this.f_animation := jm_getInstance_1__hI__cNullAnimationFactory(NullAnimationFactory__s_getFactoryInstance_0__h(), 0)
+END AndroidBasicTitleProgressBar__initFields;
+PROCEDURE AndroidBasicTitleProgressBar__init_3__pTOO*(this: AndroidBasicTitleProgressBar; l_title: Object; l_backgroundBasicColor: Object; l_foregroundBasicColor: Object);
+  VAR
+    l_size: INT32
+    l_index: INT32
+BEGIN
+        ProgressCanvas__init_3__hTOO(this, l_title, l_backgroundBasicColor, l_foregroundBasicColor)
+        AndroidBasicTitleProgressBar__initFields(this)
+        AndroidBasicTitleProgressBar__u_init_0__h(this)
+        jm_addListenerInterface_1__hO__cDisplayChangeEventHandler(DisplayChangeEventHandler__s_getInstance_0__h(), this)
+        l_size := jr_alen(this.f_IMAGE)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            this.f_IMAGE.a[l_index] := NullImage__sget_NULL_IMAGE()
+            l_index := l_index + 1
+        END
+END AndroidBasicTitleProgressBar__init_3__pTOO;
+PROCEDURE AndroidBasicTitleProgressBar__new_3__pTOO*(l_title: Object; l_backgroundBasicColor: Object; l_foregroundBasicColor: Object): Object;
+  VAR this: AndroidBasicTitleProgressBar
+BEGIN
+    AndroidBasicTitleProgressBar__clinit()
+    NEW(this)
+    AndroidBasicTitleProgressBar__init_3__pTOO(this, l_title, l_backgroundBasicColor, l_foregroundBasicColor)
+    RETURN this
+END AndroidBasicTitleProgressBar__new_3__pTOO;
+PROCEDURE (this: AndroidBasicTitleProgressBar) m_init_0__p_rV*();
+  VAR
+    l_e: Object
+    jres_N88128: JAny
+    jexc_N88128: Object
+    jtbrk_N88128: BOOLEAN
+    jtcont_N88128: BOOLEAN
+  PROCEDURE jtry_N88128();
+  BEGIN
+            IF (AndroidBasicTitleProgressBar__sget_background() # 0) THEN
+                jm_addResource_2__hTO__cResourceUtil(ResourceUtil__s_getInstance_0__h(), AndroidBasicTitleProgressBar__sget_RESOURCE(), Integer__new_1__hI(AndroidBasicTitleProgressBar__sget_background()))
+                GameFeatureImageCacheFactory__s_init_0__h()
+                this.f_image := jm_getWithKey_1__hT__cImageCache(ImageCacheFactory__s_getInstance_0__h(), AndroidBasicTitleProgressBar__sget_RESOURCE())
+            END
+  END jtry_N88128;
+BEGIN
+        jtbrk_N88128 := FALSE; jtcont_N88128 := FALSE
+        PCALL(jres_N88128, jtry_N88128)
+        IF jres_N88128 # NIL THEN
+            jexc_N88128 := jr_excObj(jres_N88128)
+            IF jisa_Exception(jexc_N88128) THEN
+                l_e := jexc_N88128
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_INIT__cCommonStrings(this.f_commonStrings), l_e)
+            ELSE
+                RAISE(jres_N88128)
+            END
+        END
+END m_init_0__p_rV;
+PROCEDURE (this: AndroidBasicTitleProgressBar) m_initActivity_1__pO_rV*(l_activity: Object);
+  VAR
+    l_e: Object
+    jres_N88467: JAny
+    jexc_N88467: Object
+    jtbrk_N88467: BOOLEAN
+    jtcont_N88467: BOOLEAN
+  PROCEDURE jtry_N88467();
+  BEGIN
+            IF (this.f_midletActivity # l_activity) THEN
+                this.f_midletActivity := l_activity
+                this.f_showTitleProgressBarRunnable := ShowTitleProgressBarRunnable__new_2__hOO(this.f_midletActivity, this)
+                this.f_dismissTitleProgressBarRunnable := DismissTitleProgressBarRunnable__new_2__hOO(this.f_midletActivity, this)
+                this.f_titleProgressDialogSetProgressRunnable := TitleProgressBarSetProgressRunnable__new_2__hOO(this.f_midletActivity, this)
+                this.f_titleProgressDialogPortionSetProgressRunnable := TitleProgressBarPortionSetProgressRunnable__new_2__hOO(this.f_midletActivity, this)
+                AndroidBasicTitleProgressBar__u_loadProgressImages_0__h(this)
+            END
+            AndroidBasicTitleProgressBar__u_updateCurrent_0__h(this)
+  END jtry_N88467;
+BEGIN
+        jtbrk_N88467 := FALSE; jtcont_N88467 := FALSE
+        PCALL(jres_N88467, jtry_N88467)
+        IF jres_N88467 # NIL THEN
+            jexc_N88467 := jr_excObj(jres_N88467)
+            IF jisa_Exception(jexc_N88467) THEN
+                l_e := jexc_N88467
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_INIT__cCommonStrings(this.f_commonStrings), l_e)
+            ELSE
+                RAISE(jres_N88467)
+            END
+        END
+END m_initActivity_1__pO_rV;
+PROCEDURE (this: AndroidBasicTitleProgressBar) m_updateCurrent_0__p_rV*();
+  VAR
+    l_displayInfo: Object
+    l_currentImage: Object
+    l_e: Object
+    jres_N88918: JAny
+    jexc_N88918: Object
+    jtbrk_N88918: BOOLEAN
+    jtcont_N88918: BOOLEAN
+  PROCEDURE jtry_N88918();
+  BEGIN
+            IF (~AndroidBasicTitleProgressBar__u_isBackground_0__h(this)) THEN
+                this.f_animation := jm_getInstance_1__hI__cNullAnimationFactory(NullAnimationFactory__s_getFactoryInstance_0__h(), 0)
+            ELSIF (AndroidBasicTitleProgressBar__sget_background() # 0) THEN
+                l_displayInfo := DisplayInfoSingleton__s_getInstance_0__h()
                 
-                if displayInfo.isPortrait() then begin
-                    currentImage := Self.getImage(0);
-                end else begin
-                    currentImage := Self.getImage(2);
-                end;
-                if (currentImage) = (nil) then begin
-                    Self.animation := TNullAnimationFactory.getFactoryInstance().getInstance(0);
-                end else begin
-                    Self.animation := TImageAnimation.Create(currentImage, TAnimationBehavior.getInstance());
-                end;
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.UPDATE, TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-procedure TAndroidBasicTitleProgressBar.onEvent(eventObject: TAllBinaryEventObject);
-begin
-        TForcedLogUtil.log(TEventStrings.getInstance().PERFORMANCE_MESSAGE, TJava.Box(Self));
-end;
-    
-
-procedure TAndroidBasicTitleProgressBar.onDisplayChangeEvent(displayChangeEvent_: TDisplayChangeEvent);
-begin
-        try
-            Self.loadProgressImages();
-            Self.updateCurrent();
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.putF((Self.commonStrings.EXCEPTION_LABEL) + (TExceptionUtil.getInstance().getStackTrace(e)), TJava.Box(Self), Self.canvasStrings.ON_DISPLAY_CHANGE_EVENT);
-            Self.animation := TNullAnimationFactory.getFactoryInstance().getInstance(0);
-            end;
-        end;
-end;
-    
-
-procedure TAndroidBasicTitleProgressBar.loadProgressImages;
-var
-  displayInfo: TDisplayInfoSingleton;
-  lastWidth: Integer;
-  lastHeight: Integer;
-begin
-        try
-            displayInfo := TDisplayInfoSingleton.getInstance();
-            lastWidth := displayInfo.getLastWidth();
-            lastHeight := displayInfo.getLastHeight();
-            if displayInfo.isPortraitWH(lastWidth, lastHeight) then begin
-                Self.setImages(0, lastWidth, lastHeight);
-            end else begin
-                Self.setImages(2, lastWidth, lastHeight);
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.putF('IllegalArgumentException ' + TJava.ToString(TExceptionUtil.getInstance().getStackTrace(e)), TJava.Box(Self), 'loadProgressImages');
-            Self.animation := TNullAnimationFactory.getFactoryInstance().getInstance(0);
-            end;
-            on e: SysUtils.Exception do begin
-            Self.logUtil.putF((Self.commonStrings.EXCEPTION_LABEL) + (TExceptionUtil.getInstance().getStackTrace(e)), TJava.Box(Self), 'loadProgressImages');
-            Self.animation := TNullAnimationFactory.getFactoryInstance().getInstance(0);
-            end;
-        end;
-end;
-    
-
-function TAndroidBasicTitleProgressBar.isInitialized: Boolean;
-begin
-        if (Self.midletActivity) <> (TAndroidUtil.NULL_ACTIVITY) then begin
-            Exit(True);
-        end else begin
-            Exit(False);
-        end;
-end;
-    
-
-procedure TAndroidBasicTitleProgressBar.start;
-begin
-        try
-            Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), Self.commonStrings.START_METHOD_NAME);
-            inherited start();
-            Self.midletActivity.runOnUiThread(Self.showTitleProgressBarRunnable);
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.START_METHOD_NAME, TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-procedure TAndroidBasicTitleProgressBar.end_;
-begin
-        try
-            Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), Self.commonStrings.END_METHOD_NAME);
-            Self.midletActivity.runOnUiThread(Self.dismissTitleProgressBarRunnable);
-            inherited end_();
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.END_METHOD_NAME, TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-procedure TAndroidBasicTitleProgressBar.addEarlyPortion(value: Integer; text: string; index: Integer);
-begin
-        try
-            Self.portion := value;
-            inherited addEarlyPortion(value, text, index);
-            if (Self.midletActivity) <> (TAndroidUtil.NULL_ACTIVITY) then begin
-                Self.midletActivity.runOnUiThread(Self.titleProgressDialogPortionSetProgressRunnable);
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.ADD_PORTION, TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-procedure TAndroidBasicTitleProgressBar.addPortion(value: Integer; text: string; index: Integer);
-begin
-        try
-            Self.portion := value;
-            inherited addPortion(value, text, index);
-            Self.midletActivity.runOnUiThread(Self.titleProgressDialogPortionSetProgressRunnable);
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.ADD_PORTION, TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-procedure TAndroidBasicTitleProgressBar.addNormalPortion(value: Integer; text: string);
-begin
-        try
-            Self.portion := value;
-            inherited addNormalPortion(value, text);
-            Self.midletActivity.runOnUiThread(Self.titleProgressDialogPortionSetProgressRunnable);
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.ADD_PORTION, TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-procedure TAndroidBasicTitleProgressBar.setValue(value: Integer);
-begin
-        try
-            inherited setValue(value);
-            Self.midletActivity.runOnUiThread(Self.titleProgressDialogSetProgressRunnable);
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'setValue', TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-procedure TAndroidBasicTitleProgressBar.waitUntilDisplayed;
-begin
-end;
-    
-
-// throws Exception
-procedure TAndroidBasicTitleProgressBar.setImages(index: Integer; lastWidth: Integer; lastHeight: Integer);
-var
-  image_: TImage;
-  nextIndex: Integer;
-begin
-        image_ := Self.image;
-        if (image_) <> (TNullImage.NULL_IMAGE) then begin
-            if TFeatures.getInstance().isFeature(TMainFeatureFactory.getInstance().FULL_SCREEN) then begin
-                if (Self.IMAGE_[index]) = (TNullImage.NULL_IMAGE) then begin
-                    Self.IMAGE_[index] := TImageScaleUtil.getInstance().createImage2(TImageCacheFactory.getInstance(), image_, lastWidth, (1.0 * (image_.getWidth())), (lastHeight) - (20.0), (1.0 * (image_.getHeight())), False);
-                end;
-            end else begin
-                nextIndex := (index) + (1);
-                if (Self.IMAGE_[nextIndex]) = (TNullImage.NULL_IMAGE) then begin
-                    Self.IMAGE_[nextIndex] := TImageScaleUtil.getInstance().createImage2(TImageCacheFactory.getInstance(), image_, lastWidth, (1.0 * (image_.getWidth())), (lastHeight) - (28.0), (1.0 * (image_.getHeight())), False);
-                end;
-            end;
-        end;
-end;
-    
-
-// throws Exception
-procedure TAndroidBasicTitleProgressBar.initOpenGL(graphics_: TGraphics);
-var
-  preResourceImageUtil_: TPreResourceImageUtil;
-  size: Integer;
-  index: Integer;
-begin
-        Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), Self.commonStrings.INIT);
-        Self.image := TGameFeatureImageCacheFactory.getInstance().getWithKey(TJava.Box(TAndroidBasicTitleProgressBar.RESOURCE));
-        preResourceImageUtil_ := TPreResourceImageUtil.getInstance();
-        size := System.Length(Self.IMAGE_);
-        for index := 0 to size - 1 do begin
-            if (Self.IMAGE_[index]) <> (TNullImage.NULL_IMAGE) then begin
-                Self.IMAGE_[index] := preResourceImageUtil_.encapsulate(Self.IMAGE_[index]);
-            end;
-        end;
-        Self.updateCurrent();
-end;
-    
-
-// throws Exception
-procedure TAndroidBasicTitleProgressBar.update(graphics_: TGraphics);
-var
-  preResourceImageUtil_: TPreResourceImageUtil;
-  size: Integer;
-  index: Integer;
-begin
-        Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), Self.commonStrings.UPDATE);
-        Self.initOpenGL(graphics_);
-        Self.image := TGameFeatureImageCacheFactory.getInstance().getWithKey(TJava.Box(TAndroidBasicTitleProgressBar.RESOURCE));
-        preResourceImageUtil_ := TPreResourceImageUtil.getInstance();
-        size := System.Length(Self.IMAGE_);
-        for index := 0 to size - 1 do begin
-            if (Self.IMAGE_[index]) <> (TNullImage.NULL_IMAGE) then begin
-                preResourceImageUtil_.update(graphics_, Self.IMAGE_[index]);
-            end;
-        end;
-end;
-    
-
-// throws Exception
-function TAndroidBasicTitleProgressBar.getImage(index: Integer): TImage;
-var
-  image_: TImage;
-begin
-        image_ := TNullImage.NULL_IMAGE;
-        if TFeatures.getInstance().isFeature(TMainFeatureFactory.getInstance().FULL_SCREEN) then begin
-            image_ := Self.IMAGE_[index];
-        end else begin
-            image_ := Self.IMAGE_[(index) + (1)];
-        end;
-        Exit(image_);
-end;
-    
-
-procedure TAndroidBasicTitleProgressBar.paint2(graphics_: TGraphics);
-begin
-        try
-            Self.animation.paintXY(graphics_, 0, 20);
-            inherited paint2(graphics_);
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.canvasStrings.PAINT, TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-class procedure TAndroidBasicTitleProgressBar.setBackgroundResource(background: Integer);
-begin
-        TAndroidBasicTitleProgressBar.background := background;
-end;
-    
-
-procedure TAndroidBasicTitleProgressBar.setBackground(background: Boolean);
-begin
-        inherited setBackground(background);
-        Self.updateCurrent();
-end;
-    
-
-procedure TAndroidBasicTitleProgressBar.setPortion(portion: Integer);
-begin
-        Self.portion := portion;
-end;
-    
-
-function TAndroidBasicTitleProgressBar.getPortion: Integer;
-begin
-        Exit(Self.portion);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TAndroidBasicTitleProgressBar.RESOURCE := 'ProgressImage';
-  
-  {AB:END}
-
-end.
+                IF jm_isPortrait_0__h__cDisplayInfoSingleton(l_displayInfo) THEN
+                    l_currentImage := AndroidBasicTitleProgressBar__u_getImage_1__hI(this, 0)
+                ELSE
+                    l_currentImage := AndroidBasicTitleProgressBar__u_getImage_1__hI(this, 2)
+                END
+                IF (l_currentImage = NIL) THEN
+                    this.f_animation := jm_getInstance_1__hI__cNullAnimationFactory(NullAnimationFactory__s_getFactoryInstance_0__h(), 0)
+                ELSE
+                    this.f_animation := ImageAnimation__new_2__hOO(l_currentImage, AnimationBehavior__s_getInstance_0__h())
+                END
+            END
+  END jtry_N88918;
+BEGIN
+        jtbrk_N88918 := FALSE; jtcont_N88918 := FALSE
+        PCALL(jres_N88918, jtry_N88918)
+        IF jres_N88918 # NIL THEN
+            jexc_N88918 := jr_excObj(jres_N88918)
+            IF jisa_Exception(jexc_N88918) THEN
+                l_e := jexc_N88918
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_UPDATE__cCommonStrings(this.f_commonStrings), l_e)
+            ELSE
+                RAISE(jres_N88918)
+            END
+        END
+END m_updateCurrent_0__p_rV;
+PROCEDURE (this: AndroidBasicTitleProgressBar) m_onEvent_1__pO_rV*(l_eventObject: Object);
+BEGIN
+        ForcedLogUtil__s_log_2__hTO(jgetf_PERFORMANCE_MESSAGE__cEventStrings(EventStrings__s_getInstance_0__h()), this)
+END m_onEvent_1__pO_rV;
+PROCEDURE (this: AndroidBasicTitleProgressBar) m_onDisplayChangeEvent_1__pO_rV*(l_displayChangeEvent: Object);
+  VAR
+    l_e: Object
+    jres_N89598: JAny
+    jexc_N89598: Object
+    jtbrk_N89598: BOOLEAN
+    jtcont_N89598: BOOLEAN
+  PROCEDURE jtry_N89598();
+  BEGIN
+            AndroidBasicTitleProgressBar__u_loadProgressImages_0__h(this)
+            AndroidBasicTitleProgressBar__u_updateCurrent_0__h(this)
+  END jtry_N89598;
+BEGIN
+        jtbrk_N89598 := FALSE; jtcont_N89598 := FALSE
+        PCALL(jres_N89598, jtry_N89598)
+        IF jres_N89598 # NIL THEN
+            jexc_N89598 := jr_excObj(jres_N89598)
+            IF jisa_Exception(jexc_N89598) THEN
+                l_e := jexc_N89598
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jgetf_EXCEPTION_LABEL__cCommonStrings(this.f_commonStrings), jm_getStackTrace_1__hU__cExceptionUtil(ExceptionUtil__s_getInstance_0__h(), l_e)), this, jgetf_ON_DISPLAY_CHANGE_EVENT__cCanvasStrings(this.f_canvasStrings))
+            this.f_animation := jm_getInstance_1__hI__cNullAnimationFactory(NullAnimationFactory__s_getFactoryInstance_0__h(), 0)
+            ELSE
+                RAISE(jres_N89598)
+            END
+        END
+END m_onDisplayChangeEvent_1__pO_rV;
+PROCEDURE (this: AndroidBasicTitleProgressBar) m_loadProgressImages_0__p_rV*();
+  VAR
+    l_displayInfo: Object
+    l_lastWidth: INT32
+    l_lastHeight: INT32
+    l_e: Object
+    jres_N89884: JAny
+    jexc_N89884: Object
+    jtbrk_N89884: BOOLEAN
+    jtcont_N89884: BOOLEAN
+  PROCEDURE jtry_N89884();
+  BEGIN
+            l_displayInfo := DisplayInfoSingleton__s_getInstance_0__h()
+            l_lastWidth := jm_getLastWidth_0__h__cDisplayInfoSingleton(l_displayInfo)
+            l_lastHeight := jm_getLastHeight_0__h__cDisplayInfoSingleton(l_displayInfo)
+            IF jm_isPortraitWH_2__hII__cDisplayInfoSingleton(l_displayInfo, l_lastWidth, l_lastHeight) THEN
+                AndroidBasicTitleProgressBar__u_setImages_3__hIII(this, 0, l_lastWidth, l_lastHeight)
+            ELSE
+                AndroidBasicTitleProgressBar__u_setImages_3__hIII(this, 2, l_lastWidth, l_lastHeight)
+            END
+  END jtry_N89884;
+BEGIN
+        jtbrk_N89884 := FALSE; jtcont_N89884 := FALSE
+        PCALL(jres_N89884, jtry_N89884)
+        IF jres_N89884 # NIL THEN
+            jexc_N89884 := jr_excObj(jres_N89884)
+            IF jisa_IllegalArgumentException(jexc_N89884) THEN
+                l_e := jexc_N89884
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("IllegalArgumentException "), jm_getStackTrace_1__hU__cExceptionUtil(ExceptionUtil__s_getInstance_0__h(), l_e)), this, jr_str("loadProgressImages"))
+            this.f_animation := jm_getInstance_1__hI__cNullAnimationFactory(NullAnimationFactory__s_getFactoryInstance_0__h(), 0)
+            ELSIF jisa_Exception(jexc_N89884) THEN
+                l_e := jexc_N89884
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jgetf_EXCEPTION_LABEL__cCommonStrings(this.f_commonStrings), jm_getStackTrace_1__hU__cExceptionUtil(ExceptionUtil__s_getInstance_0__h(), l_e)), this, jr_str("loadProgressImages"))
+            this.f_animation := jm_getInstance_1__hI__cNullAnimationFactory(NullAnimationFactory__s_getFactoryInstance_0__h(), 0)
+            ELSE
+                RAISE(jres_N89884)
+            END
+        END
+END m_loadProgressImages_0__p_rV;
+PROCEDURE (this: AndroidBasicTitleProgressBar) m_isInitialized_0__p_rZ*(): BOOLEAN;
+BEGIN
+        IF (this.f_midletActivity # AndroidUtil__sget_NULL_ACTIVITY()) THEN
+            RETURN TRUE
+        ELSE
+            RETURN FALSE
+        END
+    RETURN FALSE
+END m_isInitialized_0__p_rZ;
+PROCEDURE (this: AndroidBasicTitleProgressBar) m_start_0__p_rV*();
+  VAR
+    l_e: Object
+    jres_N90596: JAny
+    jexc_N90596: Object
+    jtbrk_N90596: BOOLEAN
+    jtcont_N90596: BOOLEAN
+  PROCEDURE jtry_N90596();
+  BEGIN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jgetf_START_METHOD_NAME__cCommonStrings(this.f_commonStrings))
+            AndroidBasicTitleProgressBar__super_start_0__h(this)
+            jm_runOnUiThread_1__hO__cActivity(this.f_midletActivity, this.f_showTitleProgressBarRunnable)
+  END jtry_N90596;
+BEGIN
+        jtbrk_N90596 := FALSE; jtcont_N90596 := FALSE
+        PCALL(jres_N90596, jtry_N90596)
+        IF jres_N90596 # NIL THEN
+            jexc_N90596 := jr_excObj(jres_N90596)
+            IF jisa_Exception(jexc_N90596) THEN
+                l_e := jexc_N90596
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_START_METHOD_NAME__cCommonStrings(this.f_commonStrings), l_e)
+            ELSE
+                RAISE(jres_N90596)
+            END
+        END
+END m_start_0__p_rV;
+PROCEDURE (this: AndroidBasicTitleProgressBar) m_end_0__p_rV*();
+  VAR
+    l_e: Object
+    jres_N90868: JAny
+    jexc_N90868: Object
+    jtbrk_N90868: BOOLEAN
+    jtcont_N90868: BOOLEAN
+  PROCEDURE jtry_N90868();
+  BEGIN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jgetf_END_METHOD_NAME__cCommonStrings(this.f_commonStrings))
+            jm_runOnUiThread_1__hO__cActivity(this.f_midletActivity, this.f_dismissTitleProgressBarRunnable)
+            AndroidBasicTitleProgressBar__super_end_0__h(this)
+  END jtry_N90868;
+BEGIN
+        jtbrk_N90868 := FALSE; jtcont_N90868 := FALSE
+        PCALL(jres_N90868, jtry_N90868)
+        IF jres_N90868 # NIL THEN
+            jexc_N90868 := jr_excObj(jres_N90868)
+            IF jisa_Exception(jexc_N90868) THEN
+                l_e := jexc_N90868
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_END_METHOD_NAME__cCommonStrings(this.f_commonStrings), l_e)
+            ELSE
+                RAISE(jres_N90868)
+            END
+        END
+END m_end_0__p_rV;
+PROCEDURE (this: AndroidBasicTitleProgressBar) m_addEarlyPortion_3__pITI_rV*(l_value: INT32; l_text: Object; l_index: INT32);
+  VAR
+    l_e: Object
+    jres_N91140: JAny
+    jexc_N91140: Object
+    jtbrk_N91140: BOOLEAN
+    jtcont_N91140: BOOLEAN
+  PROCEDURE jtry_N91140();
+  BEGIN
+            this.f_portion := l_value
+            AndroidBasicTitleProgressBar__super_addEarlyPortion_3__hITI(this, l_value, l_text, l_index)
+            IF (this.f_midletActivity # AndroidUtil__sget_NULL_ACTIVITY()) THEN
+                jm_runOnUiThread_1__hO__cActivity(this.f_midletActivity, this.f_titleProgressDialogPortionSetProgressRunnable)
+            END
+  END jtry_N91140;
+BEGIN
+        jtbrk_N91140 := FALSE; jtcont_N91140 := FALSE
+        PCALL(jres_N91140, jtry_N91140)
+        IF jres_N91140 # NIL THEN
+            jexc_N91140 := jr_excObj(jres_N91140)
+            IF jisa_Exception(jexc_N91140) THEN
+                l_e := jexc_N91140
+            jm_put_4__hTOUU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, this.f_ADD_PORTION, l_e)
+            ELSE
+                RAISE(jres_N91140)
+            END
+        END
+END m_addEarlyPortion_3__pITI_rV;
+PROCEDURE (this: AndroidBasicTitleProgressBar) m_addPortion_3__pITI_rV*(l_value: INT32; l_text: Object; l_index: INT32);
+  VAR
+    l_e: Object
+    jres_N91485: JAny
+    jexc_N91485: Object
+    jtbrk_N91485: BOOLEAN
+    jtcont_N91485: BOOLEAN
+  PROCEDURE jtry_N91485();
+  BEGIN
+            this.f_portion := l_value
+            AndroidBasicTitleProgressBar__super_addPortion_3__hITI(this, l_value, l_text, l_index)
+            jm_runOnUiThread_1__hO__cActivity(this.f_midletActivity, this.f_titleProgressDialogPortionSetProgressRunnable)
+  END jtry_N91485;
+BEGIN
+        jtbrk_N91485 := FALSE; jtcont_N91485 := FALSE
+        PCALL(jres_N91485, jtry_N91485)
+        IF jres_N91485 # NIL THEN
+            jexc_N91485 := jr_excObj(jres_N91485)
+            IF jisa_Exception(jexc_N91485) THEN
+                l_e := jexc_N91485
+            jm_put_4__hTOUU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, this.f_ADD_PORTION, l_e)
+            ELSE
+                RAISE(jres_N91485)
+            END
+        END
+END m_addPortion_3__pITI_rV;
+PROCEDURE (this: AndroidBasicTitleProgressBar) m_addNormalPortion_2__pIT_rV*(l_value: INT32; l_text: Object);
+  VAR
+    l_e: Object
+    jres_N91787: JAny
+    jexc_N91787: Object
+    jtbrk_N91787: BOOLEAN
+    jtcont_N91787: BOOLEAN
+  PROCEDURE jtry_N91787();
+  BEGIN
+            this.f_portion := l_value
+            AndroidBasicTitleProgressBar__super_addNormalPortion_2__hIT(this, l_value, l_text)
+            jm_runOnUiThread_1__hO__cActivity(this.f_midletActivity, this.f_titleProgressDialogPortionSetProgressRunnable)
+  END jtry_N91787;
+BEGIN
+        jtbrk_N91787 := FALSE; jtcont_N91787 := FALSE
+        PCALL(jres_N91787, jtry_N91787)
+        IF jres_N91787 # NIL THEN
+            jexc_N91787 := jr_excObj(jres_N91787)
+            IF jisa_Exception(jexc_N91787) THEN
+                l_e := jexc_N91787
+            jm_put_4__hTOUU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, this.f_ADD_PORTION, l_e)
+            ELSE
+                RAISE(jres_N91787)
+            END
+        END
+END m_addNormalPortion_2__pIT_rV;
+PROCEDURE (this: AndroidBasicTitleProgressBar) m_setValue_1__pI_rV*(l_value: INT32);
+  VAR
+    l_e: Object
+    jres_N92068: JAny
+    jexc_N92068: Object
+    jtbrk_N92068: BOOLEAN
+    jtcont_N92068: BOOLEAN
+  PROCEDURE jtry_N92068();
+  BEGIN
+            AndroidBasicTitleProgressBar__super_setValue_1__hI(this, l_value)
+            jm_runOnUiThread_1__hO__cActivity(this.f_midletActivity, this.f_titleProgressDialogSetProgressRunnable)
+  END jtry_N92068;
+BEGIN
+        jtbrk_N92068 := FALSE; jtcont_N92068 := FALSE
+        PCALL(jres_N92068, jtry_N92068)
+        IF jres_N92068 # NIL THEN
+            jexc_N92068 := jr_excObj(jres_N92068)
+            IF jisa_Exception(jexc_N92068) THEN
+                l_e := jexc_N92068
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("setValue"), l_e)
+            ELSE
+                RAISE(jres_N92068)
+            END
+        END
+END m_setValue_1__pI_rV;
+PROCEDURE (this: AndroidBasicTitleProgressBar) m_waitUntilDisplayed_0__p_rV*();
+BEGIN
+END m_waitUntilDisplayed_0__p_rV;
+PROCEDURE (this: AndroidBasicTitleProgressBar) m_setImages_3__pIII_rV*(l_index: INT32; l_lastWidth: INT32; l_lastHeight: INT32);
+  VAR
+    l_image: Object
+    l_nextIndex: INT32
+BEGIN
+        l_image := this.f_image
+        IF (l_image # NullImage__sget_NULL_IMAGE()) THEN
+            IF jm_isFeature_1__hO__cFeatures(Features__s_getInstance_0__h(), jgetf_FULL_SCREEN__cMainFeatureFactory(MainFeatureFactory__s_getInstance_0__h())) THEN
+                IF (this.f_IMAGE.a[l_index] = NullImage__sget_NULL_IMAGE()) THEN
+                    this.f_IMAGE.a[l_index] := jm_createImage2_7__hOOFFFFZ__cImageScaleUtil(ImageScaleUtil__s_getInstance_0__h(), ImageCacheFactory__s_getInstance_0__h(), l_image, jr_d2f(l_lastWidth), jr_d2f(jm_getWidth_0__h__cImage(l_image)), (jr_d2f(l_lastHeight) - 20.0S0), jr_d2f(jm_getHeight_0__h__cImage(l_image)), FALSE)
+                END
+            ELSE
+                l_nextIndex := (l_index + 1)
+                IF (this.f_IMAGE.a[l_nextIndex] = NullImage__sget_NULL_IMAGE()) THEN
+                    this.f_IMAGE.a[l_nextIndex] := jm_createImage2_7__hOOFFFFZ__cImageScaleUtil(ImageScaleUtil__s_getInstance_0__h(), ImageCacheFactory__s_getInstance_0__h(), l_image, jr_d2f(l_lastWidth), jr_d2f(jm_getWidth_0__h__cImage(l_image)), (jr_d2f(l_lastHeight) - 28.0S0), jr_d2f(jm_getHeight_0__h__cImage(l_image)), FALSE)
+                END
+            END
+        END
+END m_setImages_3__pIII_rV;
+PROCEDURE (this: AndroidBasicTitleProgressBar) m_initOpenGL_1__pO_rV*(l_graphics: Object);
+  VAR
+    l_preResourceImageUtil: Object
+    l_size: INT32
+    l_index: INT32
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jgetf_INIT__cCommonStrings(this.f_commonStrings))
+        this.f_image := jm_getWithKey_1__hT__cImageCache(GameFeatureImageCacheFactory__s_getInstance_0__h(), AndroidBasicTitleProgressBar__sget_RESOURCE())
+        l_preResourceImageUtil := PreResourceImageUtil__s_getInstance_0__h()
+        l_size := jr_alen(this.f_IMAGE)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            IF (this.f_IMAGE.a[l_index] # NullImage__sget_NULL_IMAGE()) THEN
+                this.f_IMAGE.a[l_index] := jm_encapsulate_1__hO__cPreResourceImageUtil(l_preResourceImageUtil, this.f_IMAGE.a[l_index])
+            END
+            l_index := l_index + 1
+        END
+        AndroidBasicTitleProgressBar__u_updateCurrent_0__h(this)
+END m_initOpenGL_1__pO_rV;
+PROCEDURE (this: AndroidBasicTitleProgressBar) m_update_1__pO_rV*(l_graphics: Object);
+  VAR
+    l_preResourceImageUtil: Object
+    l_size: INT32
+    l_index: INT32
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jgetf_UPDATE__cCommonStrings(this.f_commonStrings))
+        AndroidBasicTitleProgressBar__u_initOpenGL_1__hO(this, l_graphics)
+        this.f_image := jm_getWithKey_1__hT__cImageCache(GameFeatureImageCacheFactory__s_getInstance_0__h(), AndroidBasicTitleProgressBar__sget_RESOURCE())
+        l_preResourceImageUtil := PreResourceImageUtil__s_getInstance_0__h()
+        l_size := jr_alen(this.f_IMAGE)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            IF (this.f_IMAGE.a[l_index] # NullImage__sget_NULL_IMAGE()) THEN
+                jm_update_2__hOO__cPreResourceImageUtil(l_preResourceImageUtil, l_graphics, this.f_IMAGE.a[l_index])
+            END
+            l_index := l_index + 1
+        END
+END m_update_1__pO_rV;
+PROCEDURE (this: AndroidBasicTitleProgressBar) m_getImage_1__pI_rO*(l_index: INT32): Object;
+  VAR
+    l_image: Object
+BEGIN
+        l_image := NullImage__sget_NULL_IMAGE()
+        IF jm_isFeature_1__hO__cFeatures(Features__s_getInstance_0__h(), jgetf_FULL_SCREEN__cMainFeatureFactory(MainFeatureFactory__s_getInstance_0__h())) THEN
+            l_image := this.f_IMAGE.a[l_index]
+        ELSE
+            l_image := this.f_IMAGE.a[(l_index + 1)]
+        END
+        RETURN l_image
+    RETURN NIL
+END m_getImage_1__pI_rO;
+PROCEDURE (this: AndroidBasicTitleProgressBar) m_paint2_1__pO_rV*(l_graphics: Object);
+  VAR
+    l_e: Object
+    jres_N94294: JAny
+    jexc_N94294: Object
+    jtbrk_N94294: BOOLEAN
+    jtcont_N94294: BOOLEAN
+  PROCEDURE jtry_N94294();
+  BEGIN
+            jm_paintXY_3__hOII__cAnimation(this.f_animation, l_graphics, 0, 20)
+            AndroidBasicTitleProgressBar__super_paint2_1__hO(this, l_graphics)
+  END jtry_N94294;
+BEGIN
+        jtbrk_N94294 := FALSE; jtcont_N94294 := FALSE
+        PCALL(jres_N94294, jtry_N94294)
+        IF jres_N94294 # NIL THEN
+            jexc_N94294 := jr_excObj(jres_N94294)
+            IF jisa_Exception(jexc_N94294) THEN
+                l_e := jexc_N94294
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_PAINT__cCanvasStrings(this.f_canvasStrings), l_e)
+            ELSE
+                RAISE(jres_N94294)
+            END
+        END
+END m_paint2_1__pO_rV;
+PROCEDURE AndroidBasicTitleProgressBar__s_setBackgroundResource_1__pI*(l_background: INT32);
+BEGIN
+    AndroidBasicTitleProgressBar__clinit()
+        AndroidBasicTitleProgressBar__sget_background() := l_background
+END AndroidBasicTitleProgressBar__s_setBackgroundResource_1__pI;
+PROCEDURE (this: AndroidBasicTitleProgressBar) m_setBackground_1__pZ_rV*(l_background: BOOLEAN);
+BEGIN
+        AndroidBasicTitleProgressBar__super_setBackground_1__hZ(this, l_background)
+        AndroidBasicTitleProgressBar__u_updateCurrent_0__h(this)
+END m_setBackground_1__pZ_rV;
+PROCEDURE (this: AndroidBasicTitleProgressBar) m_setPortion_1__pI_rV*(l_portion: INT32);
+BEGIN
+        this.f_portion := l_portion
+END m_setPortion_1__pI_rV;
+PROCEDURE (this: AndroidBasicTitleProgressBar) m_getPortion_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_portion
+    RETURN 0
+END m_getPortion_0__p_rI;
 

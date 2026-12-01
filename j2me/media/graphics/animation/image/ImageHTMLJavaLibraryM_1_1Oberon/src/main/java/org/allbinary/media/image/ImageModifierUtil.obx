@@ -1,233 +1,218 @@
-{
- 
-  AllBinary Open License Version 1 
-  Copyright (c) 2022 AllBinary 
-   
-  By agreeing to this license you and any business entity you represent are 
-  legally bound to the AllBinary Open License Version 1 legal agreement. 
-   
-  You may obtain the AllBinary Open License Version 1 legal agreement from 
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository. 
-   
-  Created By: Travis Berthelot 
-    
-}
-// Generated Code Do Not Modify
-// package org.allbinary.media.image
-unit ImageModifierUtil;
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.media.image*)
 
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
+(*jclass ImageModifierUtil extends Object*)
+TYPE
+  ImageModifierUtil* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+    f_resourceCallbackStrings*: Object
+    f_alphaArray*: JBoolArray
+  END
+VAR
+  ImageModifierUtil__sinit: BOOLEAN
+PROCEDURE ImageModifierUtil__clinit*();
+BEGIN
+    IF ImageModifierUtil__sinit THEN RETURN END
+    ImageModifierUtil__sinit := TRUE
+    Object__clinit()
+END ImageModifierUtil__clinit;
+PROCEDURE ImageModifierUtil__initFields*(this: ImageModifierUtil);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+    this.f_resourceCallbackStrings := ResourceCallbackStrings__s_getInstance_0__h()
+END ImageModifierUtil__initFields;
+PROCEDURE ImageModifierUtil__init_0__p*(this: ImageModifierUtil);
+BEGIN
+    Object__init_0__h(this)
+    ImageModifierUtil__initFields(this)
+END ImageModifierUtil__init_0__p;
+PROCEDURE ImageModifierUtil__new_0__p*(): Object;
+  VAR this: ImageModifierUtil
+BEGIN
+    ImageModifierUtil__clinit()
+    NEW(this)
+    ImageModifierUtil__init_0__p(this)
+    RETURN this
+END ImageModifierUtil__new_0__p;
+PROCEDURE ImageModifierUtil__s_getInstanceOrCreate_0__p*(): Object;
+BEGIN
+    ImageModifierUtil__clinit()
+        RETURN ImageModifierUtil__new_0__h()
+    RETURN NIL
+END ImageModifierUtil__s_getInstanceOrCreate_0__p;
+PROCEDURE (this: ImageModifierUtil) m_setColor_4__pOOIO_rV*(l_unusedOriginalImage: Object; l_image: Object; l_imageIndex: INT32; l_basicColor: Object);
+BEGIN
+END m_setColor_4__pOOIO_rV;
+PROCEDURE (this: ImageModifierUtil) m_changeColor_4__pOOIO_rV*(l_unusedOriginalImage: Object; l_image: Object; l_imageIndex: INT32; l_basicColor: Object);
+BEGIN
+END m_changeColor_4__pOOIO_rV;
+PROCEDURE (this: ImageModifierUtil) m_setAlpha_4__pOOII_rV*(l_originalImage: Object; l_image: Object; l_imageIndex: INT32; l_alpha: INT32);
+  VAR
+    l_alphaF: REAL
+    l_alphaFloat: REAL
+BEGIN
+        l_alphaF := jr_d2f(l_alpha)
+        l_alphaFloat := (l_alphaF / 255.0S0)
+        ImageModifierUtil__u_setAlphaF_4__hOOIF(this, l_originalImage, l_image, l_imageIndex, l_alphaFloat)
+END m_setAlpha_4__pOOII_rV;
+PROCEDURE (this: ImageModifierUtil) m_setAlphaF_4__pOOIF_rV*(l_originalImage: Object; l_image: Object; l_imageIndex: INT32; l_alpha: REAL);
+BEGIN
+        IF this.f_alphaArray.a[l_imageIndex] THEN
+            this.f_alphaArray.a[l_imageIndex] := FALSE
+            ImageModifierUtil__u_setAlpha2_4__hOOIF(this, l_originalImage, l_image, l_imageIndex, l_alpha)
+        END
+END m_setAlphaF_4__pOOIF_rV;
+PROCEDURE (this: ImageModifierUtil) m_setAlpha2_4__pOOIF_rV*(l_originalImage: Object; l_image: Object; l_imageIndex: INT32; l_alpha: REAL);
+  VAR
+    l_htmlImage: Object
+    l_canvasImage: Object
+    l_originalPlaynImage: Object
+    l_canvas: Object
+BEGIN
+        l_htmlImage := jcast_PlaynImage(l_image)
+        l_canvasImage := jcast_CanvasImage(jm_getImage_0__h__cPlaynImage(l_htmlImage))
+        l_originalPlaynImage := jcast_Image(jm_getImage_0__h__cPlaynImage((jcast_PlaynImage(l_originalImage))))
+        l_canvas := jm_canvas_0__h__cCanvasImage(l_canvasImage)
+        jm_clear_0__h__cCanvas(l_canvas)
+        jm_setAlpha_1__hF__cCanvas(l_canvas, l_alpha)
+        jm_drawImage_3__hOII__cCanvas(l_canvas, l_originalPlaynImage, 0, 0)
+END m_setAlpha2_4__pOOIF_rV;
+PROCEDURE (this: ImageModifierUtil) m_setAlpha3_2__pOF_rV*(l_image: Object; l_alpha: REAL);
+  VAR
+    l_alphaF: REAL
+    l_alphaFloat: REAL
+    l_htmlImage: Object
+    l_canvasImage: Object
+    l_canvas: Object
+BEGIN
+        l_alphaF := l_alpha
+        l_alphaFloat := (l_alphaF / 255.0S0)
+        l_htmlImage := jcast_PlaynImage(l_image)
+        l_canvasImage := jcast_CanvasImage(jm_getImage_0__h__cPlaynImage(l_htmlImage))
+        l_canvas := jm_canvas_0__h__cCanvasImage(l_canvasImage)
+        jm_setAlpha_1__hF__cCanvas(l_canvas, l_alphaFloat)
+END m_setAlpha3_2__pOF_rV;
+PROCEDURE (this: ImageModifierUtil) m_getImageArray_1__pAO_rAO*(l_originalImageArray: JObjArray): JObjArray;
+  VAR
+    l_size: INT32
+    l_imageArray: JObjArray
+    l_index: INT32
+BEGIN
+        l_size := jr_alen(l_originalImageArray)
+        this.f_alphaArray := jr_newBoolArray(l_size)
+        l_imageArray := jr_newObjArray(l_size)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_imageArray.a[l_index] := l_originalImageArray.a[l_index]
+            ImageModifierUtil__u_handleImage_3__hAOIO(this, l_imageArray, l_index, l_originalImageArray.a[l_index])
+            l_index := l_index + 1
+        END
+        RETURN l_imageArray
+    RETURN NIL
+END m_getImageArray_1__pAO_rAO;
+PROCEDURE (this: ImageModifierUtil) m_handleImage_3__pAOIO_rV*(l_imageArray: JObjArray; l_index: INT32; l_image: Object);
+  VAR
+    l_image3: Object
+    l_callback: Object
+BEGIN
+        l_image3 := jcast_Image(jm_getImage_0__h__cPlaynImage((jcast_PlaynImage(l_image))))
+        IF (l_image3 # NIL) THEN
+            IF ((jm_isReady_0__h__cImage(l_image3) OR ((jm_width_0__h__cImage(l_image3) + jm_height_0__h__cImage(l_image3)) <= 0)) OR (jm_getName_0__h__cImage(l_image) = jgetf_FROM_DATA__cResourceCallbackStrings(this.f_resourceCallbackStrings))) THEN
+                ImageModifierUtil__u_copy_4__hAOIOO(this, l_imageArray, l_index, l_image, l_image3)
+            ELSE
+                l_callback := ImageModifierUtil_1__anew(this, l_image, l_imageArray, l_index, l_image3)
+                jm_addCallback_1__hO__cImage(l_image3, l_callback)
+            END
+        ELSE
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jgetf_NULL__cResourceCallbackStrings(this.f_resourceCallbackStrings), jr_strZ(jm_isMutable_0__h__cImage(l_image))), this, jgetf_HANDLE_IMAGE__cResourceCallbackStrings(this.f_resourceCallbackStrings))
+        END
+END m_handleImage_3__pAOIO_rV;
+PROCEDURE (this: ImageModifierUtil) m_copy_4__pAOIOO_rV*(l_imageArray: JObjArray; l_index: INT32; l_image: Object; l_image3: Object);
+  VAR
+    l_image2: Object
+    l_graphics: Object
+    l_e: Object
+    jres_N82265: JAny
+    jexc_N82265: Object
+    jtbrk_N82265: BOOLEAN
+    jtcont_N82265: BOOLEAN
+  PROCEDURE jtry_N82265();
+  BEGIN
+            l_image2 := Image__s_createImage_2__hUU(jm_width_0__h__cImage(l_image3), jm_height_0__h__cImage(l_image3))
+            l_graphics := jm_getGraphics_0__h__cImage(l_image2)
+            jm_drawImage_4__hOIII__cGraphics(l_graphics, l_image, 0, 0, Anchor__sget_TOP_LEFT())
+            l_imageArray.a[l_index] := l_image2
+  END jtry_N82265;
+BEGIN
+        jtbrk_N82265 := FALSE; jtcont_N82265 := FALSE
+        PCALL(jres_N82265, jtry_N82265)
+        IF jres_N82265 # NIL THEN
+            jexc_N82265 := jr_excObj(jres_N82265)
+            IF jisa_Exception(jexc_N82265) THEN
+                l_e := jexc_N82265
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jgetf_EXCEPTION_LABEL__cCommonStrings(this.f_commonStrings), jgetf_DONE__cResourceCallbackStrings(ImageModifierUtil__uget_resourceCallbackStrings(this))), this, jgetf_HANDLE_IMAGE__cResourceCallbackStrings(ImageModifierUtil__uget_resourceCallbackStrings(this)))
+            ELSE
+                RAISE(jres_N82265)
+            END
+        END
+END m_copy_4__pAOIOO_rV;
+PROCEDURE (this: ImageModifierUtil) m_reset_0__p_rV*();
+  VAR
+    l_size: INT32
+    l_index: INT32
+BEGIN
+        l_size := jr_alen(this.f_alphaArray)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            this.f_alphaArray.a[l_index] := TRUE
+            l_index := l_index + 1
+        END
+END m_reset_0__p_rV;
 
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Image, BasicColor, CommonStrings, LogUtil, ResourceCallbackStrings;
-
-type
-  {AB:TYPES}
-  TImageModifierUtil = class(TObject)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    resourceCallbackStrings: TResourceCallbackStrings;
-    alphaArray: TArray<Boolean>;
-    procedure InitFields;
-    constructor Create;
-        class function getInstanceOrCreate: TImageModifierUtil; static;
-        procedure setColor(unusedOriginalImage: TImage; image_: TImage; imageIndex: Integer; basicColor_: TBasicColor); virtual;
-        procedure changeColor(unusedOriginalImage: TImage; image_: TImage; imageIndex: Integer; basicColor_: TBasicColor); virtual;
-        procedure setAlpha(originalImage: TImage; image_: TImage; imageIndex: Integer; alpha: Integer); virtual;
-        procedure setAlphaF(originalImage: TImage; image_: TImage; imageIndex: Integer; alpha: Single); virtual;
-        procedure setAlpha2(originalImage: TImage; image_: TImage; imageIndex: Integer; alpha: Single); virtual;
-        procedure setAlpha3(image_: TImage; alpha: Single); virtual;
-        function getImageArray(originalImageArray: TArray<TImage>): TArray<TImage>; virtual;
-        procedure handleImage(imageArray: TArray<TImage>; index: Integer; image_: TImage); virtual;
-        procedure copy(imageArray: TArray<TImage>; index: Integer; image_: TImage; image3: TImage); virtual;
-        procedure reset; virtual;
-  end;
-
-implementation
-uses
-  Graphics, Anchor, StringMaker, PlaynImage, Canvas, CanvasImage, Callback;
-
-
-{AB:CODE}
-
-procedure TImageModifierUtil.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  Self.resourceCallbackStrings := TResourceCallbackStrings.getInstance();
-  
-end;
-
-constructor TImageModifierUtil.Create;
-begin
-  inherited Create;
-  InitFields;
-end;
-    
-
-class function TImageModifierUtil.getInstanceOrCreate: TImageModifierUtil;
-begin
-        Exit(TImageModifierUtil.Create());
-end;
-    
-
-procedure TImageModifierUtil.setColor(unusedOriginalImage: TImage; image_: TImage; imageIndex: Integer; basicColor_: TBasicColor);
-begin
-end;
-    
-
-procedure TImageModifierUtil.changeColor(unusedOriginalImage: TImage; image_: TImage; imageIndex: Integer; basicColor_: TBasicColor);
-begin
-end;
-    
-
-procedure TImageModifierUtil.setAlpha(originalImage: TImage; image_: TImage; imageIndex: Integer; alpha: Integer);
-var
-  alphaF: Single;
-  alphaFloat: Single;
-begin
-        alphaF := alpha;
-        alphaFloat := (alphaF) / (255.0);
-        Self.setAlphaF(originalImage, image_, imageIndex, alphaFloat);
-end;
-    
-
-procedure TImageModifierUtil.setAlphaF(originalImage: TImage; image_: TImage; imageIndex: Integer; alpha: Single);
-begin
-        if Self.alphaArray[imageIndex] then begin
-            Self.alphaArray[imageIndex] := False;
-            Self.setAlpha2(originalImage, image_, imageIndex, alpha);
-        end;
-end;
-    
-
-procedure TImageModifierUtil.setAlpha2(originalImage: TImage; image_: TImage; imageIndex: Integer; alpha: Single);
-var
-  htmlImage: TPlaynImage;
-  canvasImage_: TCanvasImage;
-  originalPlaynImage: TImage;
-  canvas_: TCanvas;
-begin
-        htmlImage := TPlaynImage(TJava.ToObject(image_));
-        canvasImage_ := TCanvasImage(TJava.ToObject(htmlImage.getImage()));
-        originalPlaynImage := TImage(TJava.ToObject((TPlaynImage(TJava.ToObject(originalImage))).getImage()));
-        canvas_ := canvasImage_.canvas();
-        canvas_.clear();
-        canvas_.setAlpha(alpha);
-        canvas_.drawImage(originalPlaynImage, 0, 0);
-end;
-    
-
-procedure TImageModifierUtil.setAlpha3(image_: TImage; alpha: Single);
-var
-  alphaF: Single;
-  alphaFloat: Single;
-  htmlImage: TPlaynImage;
-  canvasImage_: TCanvasImage;
-  canvas_: TCanvas;
-begin
-        alphaF := alpha;
-        alphaFloat := (alphaF) / (255.0);
-        htmlImage := TPlaynImage(TJava.ToObject(image_));
-        canvasImage_ := TCanvasImage(TJava.ToObject(htmlImage.getImage()));
-        canvas_ := canvasImage_.canvas();
-        canvas_.setAlpha(alphaFloat);
-end;
-    
-
-function TImageModifierUtil.getImageArray(originalImageArray: TArray<TImage>): TArray<TImage>;
-var
-  size: Integer;
-  imageArray: TArray<TImage>;
-  index: Integer;
-begin
-        size := System.Length(originalImageArray);
-        Self.alphaArray := TJava.NewArray<Boolean>(size);
-        imageArray := TJava.NewArray<TImage>(size);
-        for index := 0 to size - 1 do begin
-            imageArray[index] := originalImageArray[index];
-            Self.handleImage(imageArray, index, originalImageArray[index]);
-        end;
-        Exit(imageArray);
-end;
-    
-
-procedure TImageModifierUtil.handleImage(imageArray: TArray<TImage>; index: Integer; image_: TImage);
-var
-  image3: TImage;
-  callback_: TCallback;
-begin
-        image3 := TImage(TJava.ToObject((TPlaynImage(TJava.ToObject(image_))).getImage()));
-        if (image3) <> (nil) then begin
-            if ((image3.isReady()) or (((image3.width()) + (image3.height())) <= (0))) or (TJava.Equals(image_.getName(), Self.resourceCallbackStrings.FROM_DATA)) then begin
-                Self.copy(imageArray, index, image_, image3);
-            end else begin
-                callback_ := TCallback.Create() (* Java anonymous class body: implement it as a named class
-                    
-
-                procedure T.onSuccess(resource: TObject);
-var
-  logUtil_: TLogUtil;
-begin
-                        logUtil_ := TLogUtil.getInstance();
-                        logUtil_.putF(Self.resourceCallbackStrings.DONE + image_.getName(), TJava.Box(Self), Self.resourceCallbackStrings.HANDLE_IMAGE);
-                        Self.copy(imageArray, index, image_, image3);
-end;
-                    
-
-                procedure T.onFailure(e: SysUtils.Exception);
-var
-  logUtil_: TLogUtil;
-begin
-                        logUtil_ := TLogUtil.getInstance();
-                        logUtil_.putF(TStringMaker.Create().append(Self.commonStrings.EXCEPTION_LABEL).append(Self.resourceCallbackStrings.ERROR).append(image_.getName()).toString(), TJava.Box(Self), Self.resourceCallbackStrings.HANDLE_IMAGE);
-end;
-*);
-                image3.addCallback(callback_);
-            end;
-        end else begin
-            Self.logUtil.putF((Self.resourceCallbackStrings.NULL) + (image_.isMutable()), TJava.Box(Self), Self.resourceCallbackStrings.HANDLE_IMAGE);
-        end;
-end;
-    
-
-procedure TImageModifierUtil.copy(imageArray: TArray<TImage>; index: Integer; image_: TImage; image3: TImage);
-var
-  image2: TImage;
-  graphics_: TGraphics;
-begin
-        try
-            image2 := TImage.createImage(image3.width(), image3.height());
-            graphics_ := image2.getGraphics();
-            graphics_.drawImage(image_, 0, 0, TAnchor.TOP_LEFT);
-            imageArray[index] := image2;
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.putF(TJava.ToString(Self.commonStrings.EXCEPTION_LABEL) + Self.resourceCallbackStrings.DONE, TJava.Box(Self), Self.resourceCallbackStrings.HANDLE_IMAGE);
-            end;
-        end;
-end;
-    
-
-procedure TImageModifierUtil.reset;
-var
-  size: Integer;
-  index: Integer;
-begin
-        size := System.Length(Self.alphaArray);
-        for index := 0 to size - 1 do begin
-            Self.alphaArray[index] := True;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass ImageModifierUtil_1 extends Callback*)
+(*jouter ImageModifierUtil_1 ImageModifierUtil inner*)
+TYPE
+  ImageModifierUtil_1* = POINTER TO RECORD (Callback)
+    f_jouter_ImageModifierUtil_1*: Object
+    f_c_image*: Object
+    f_c_imageArray*: JObjArray
+    f_c_index*: INT32
+    f_c_image3*: Object
+  END
+VAR
+  ImageModifierUtil_1__sinit: BOOLEAN
+PROCEDURE ImageModifierUtil_1__clinit*(); BEGIN END ImageModifierUtil_1__clinit;
+PROCEDURE ImageModifierUtil_1__initFields*(this: ImageModifierUtil_1);
+BEGIN
+END ImageModifierUtil_1__initFields;
+PROCEDURE ImageModifierUtil_1__anew*(l_jouter: Object; c_image: Object; c_imageArray: JObjArray; c_index: INT32; c_image3: Object): Object;
+  VAR this: ImageModifierUtil_1
+BEGIN
+    NEW(this)
+    this.f_jouter_ImageModifierUtil_1 := l_jouter
+    this.f_c_image := c_image
+    this.f_c_imageArray := c_imageArray
+    this.f_c_index := c_index
+    this.f_c_image3 := c_image3
+    Callback__init_0__h(this)
+    ImageModifierUtil_1__initFields(this)
+    RETURN this
+END ImageModifierUtil_1__anew;
+PROCEDURE (this: ImageModifierUtil_1) m_onSuccess_1__pO_rV*(l_resource: Object);
+  VAR
+    l_logUtil: Object
+BEGIN
+                        l_logUtil := LogUtil__s_getInstance_0__h()
+                        jm_putF_3__hTOT__cLogUtil(l_logUtil, jr_concat(jgetf_DONE__cResourceCallbackStrings(ImageModifierUtil_1__uget_resourceCallbackStrings(this)), jm_getName_0__h__cImage(this.f_c_image)), this, jgetf_HANDLE_IMAGE__cResourceCallbackStrings(ImageModifierUtil_1__uget_resourceCallbackStrings(this)))
+                        ImageModifierUtil_1__u_copy_4__hAUIOO(this, this.f_c_imageArray, this.f_c_index, this.f_c_image, this.f_c_image3)
+END m_onSuccess_1__pO_rV;
+PROCEDURE (this: ImageModifierUtil_1) m_onFailure_1__pO_rV*(l_e: Object);
+  VAR
+    l_logUtil: Object
+BEGIN
+                        l_logUtil := LogUtil__s_getInstance_0__h()
+                        jm_putF_3__hTOT__cLogUtil(l_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jgetf_EXCEPTION_LABEL__cCommonStrings(ImageModifierUtil_1__uget_commonStrings(this))), jgetf_ERROR__cResourceCallbackStrings(ImageModifierUtil_1__uget_resourceCallbackStrings(this))), jm_getName_0__h__cImage(this.f_c_image))), this, jgetf_HANDLE_IMAGE__cResourceCallbackStrings(ImageModifierUtil_1__uget_resourceCallbackStrings(this)))
+END m_onFailure_1__pO_rV;
 

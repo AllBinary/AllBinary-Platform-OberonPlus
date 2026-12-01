@@ -1,172 +1,136 @@
-{
- 
-  AllBinary Open License Version 1 
-  Copyright (c) 2011 AllBinary 
-   
-  By agreeing to this license you and any business entity you represent are 
-  legally bound to the AllBinary Open License Version 1 legal agreement. 
-   
-  You may obtain the AllBinary Open License Version 1 legal agreement from 
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository. 
-   
-  Created By: Travis Berthelot 
-    
-}
-// Generated Code Do Not Modify
-// package org.allbinary.data.tables.advertisement
-unit AdvertisementsEntity;
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.data.tables.advertisement*)
 
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicArrayList, AdvertisementInterface, LogUtil, AbSqlBean, AdvertisementsEntityInterface;
-
-type
-  {AB:TYPES}
-  TAdvertisementsEntity = class(TAbSqlBean, IAdvertisementsEntityInterface)
-  public
-    logUtil: TLogUtil;
-    tableName: string;
-    _INDEX: string;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create;
-        procedure delete_(value: string); virtual;
-        function get(storeName: string): TBasicArrayList; overload; virtual;
-        function get(storeName: string; advertismentName: string): IAdvertisementInterface; overload; virtual;
-        function createTableStatement: string;
-        function createTable: string; virtual;
-        procedure update(updatedValues: TJavaHashMap<TObject, TObject>); virtual;
-        function dropTable: string; virtual;
-        procedure insert(values: TBasicArrayList); virtual;
-  end;
-
-implementation
-uses
-  BasicArrayListD, DynamicObjectData, AdvertisementData, StoreFrontData, EntryData, UserDbInitInfo, StdUtil, StringMaker;
-
-
-{AB:CODE}
-
-procedure TAdvertisementsEntity.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.tableName := 'advertisements';
-  Self._INDEX := '_index';
-end;
-
-function TAdvertisementsEntity.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TAdvertisementsEntity.Create;
-begin
-        inherited Create(TUserDbInitInfo.Create());
-        InitFields;
-        Self.setTableName(Self.tableName);
-end;
-    
-
-procedure TAdvertisementsEntity.delete_(value: string);
-begin
-        try
-            inherited deleteWhere(TEntryData.getInstance().ID, value);
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.putF(Self.commonStrings.SUCCESS, TJava.Box(Self), Self.commonStrings.delete_);
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.put(Self.commonStrings.FAILURE, TJava.Box(Self), Self.commonStrings.delete_, TJava.Box(e));
-            end;
-            end;
-        end;
-end;
-    
-
-function TAdvertisementsEntity.get(storeName: string): TBasicArrayList;
-var
-  keysAndValues: TJavaHashMap<TObject, TObject>;
-  hashMapVector: TBasicArrayList;
-  vector: TBasicArrayList;
-  size: Integer;
-  hashMap_: TJavaHashMap<TObject, TObject>;
-  index: Integer;
-begin
-        keysAndValues := TStdUtil.getInstance().createHashMap();
-        keysAndValues.put(TJava.Box(TStoreFrontData.getInstance().NAME), TJava.Box(storeName));
-        hashMapVector := inherited getRows(keysAndValues);
-        vector := TBasicArrayListD.Create();
-        size := hashMapVector.size();
-        for index := 0 to size - 1 do begin
-            hashMap_ := TJavaHashMap<TObject, TObject>(TJava.ToObject(hashMapVector.get(index)));
-        end;
-        Exit(vector);
-end;
-    
-
-function TAdvertisementsEntity.get(storeName: string; advertismentName: string): IAdvertisementInterface;
-var
-  keysAndValues: TJavaHashMap<TObject, TObject>;
-  hashMap_: TJavaHashMap<TObject, TObject>;
-begin
-        keysAndValues := TStdUtil.getInstance().createHashMap();
-        keysAndValues.put(TJava.Box(TStoreFrontData.getInstance().NAME), TJava.Box(storeName));
-        keysAndValues.put(TJava.Box(TAdvertisementData.getInstance().NAME), TJava.Box(advertismentName));
-        hashMap_ := inherited getRow(keysAndValues);
-        Exit(nil);
-end;
-    
-
-function TAdvertisementsEntity.createTableStatement: string;
-var
-  advertisementData_: TAdvertisementData;
-  stringBuffer: TStringMaker;
-begin
-        advertisementData_ := TAdvertisementData.getInstance();
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append(Self.sqlStrings.CREATE_TABLE);
-        stringBuffer.append(Self.getTableName()).append(Self.sqlStrings.START).append(advertisementData_.NAME).append(Self._INDEX).append(Self.sqlTypeStrings.MAX_BIG_INT_UNSIGNED_NOT_NULL).append(advertisementData_.NAME).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(TStoreFrontData.getInstance().NAME).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(advertisementData_.DESCRIPTION).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TDynamicObjectData.NAME).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(TEntryData.getInstance().TIMECREATED).append(Self.sqlTypeStrings.MAX_BIG_INT_UNSIGNED_NOT_NULL).append(TEntryData.getInstance().LASTMODIFIED).append(Self.sqlTypeStrings.MAX_BIG_INT_UNSIGNED_NOT_NULL).append(Self.sqlStrings.PRIMARY_KEY).append(advertisementData_.NAME).append(Self.sqlStrings.END_);
-        Exit(stringBuffer.toString());
-end;
-    
-
-function TAdvertisementsEntity.createTable: string;
-var
-  returnStr: string;
-begin
-        returnStr := inherited createTable(Self.createTableStatement());
-        Exit(returnStr);
-end;
-    
-
-procedure TAdvertisementsEntity.update(updatedValues: TJavaHashMap<TObject, TObject>);
-begin
-        inherited updateWhere(TEntryData.getInstance().ID, TJava.UnboxString(TJava.ToObject(updatedValues.get(TJava.Box(TEntryData.getInstance().ID)))), updatedValues);
-end;
-    
-
-function TAdvertisementsEntity.dropTable: string;
-begin
-        Exit(inherited dropTable());
-end;
-    
-
-procedure TAdvertisementsEntity.insert(values: TBasicArrayList);
-begin
-        inherited insert(values);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass AdvertisementsEntity extends AbSqlBean implements AdvertisementsEntityInterface*)
+TYPE
+  AdvertisementsEntity* = POINTER TO RECORD (AbSqlBean)
+    f_logUtil*: Object
+    f_tableName*: Object
+    f__INDEX*: Object
+  END
+VAR
+  AdvertisementsEntity__sinit: BOOLEAN
+PROCEDURE AdvertisementsEntity__clinit*();
+BEGIN
+    IF AdvertisementsEntity__sinit THEN RETURN END
+    AdvertisementsEntity__sinit := TRUE
+    AbSqlBean__clinit()
+END AdvertisementsEntity__clinit;
+PROCEDURE AdvertisementsEntity__initFields*(this: AdvertisementsEntity);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_tableName := jr_str("advertisements")
+    this.f__INDEX := jr_str("_index")
+END AdvertisementsEntity__initFields;
+PROCEDURE AdvertisementsEntity__init_0__p*(this: AdvertisementsEntity);
+BEGIN
+        AbSqlBean__init_1__hO(this, UserDbInitInfo__new_0__h())
+        AdvertisementsEntity__initFields(this)
+        AdvertisementsEntity__u_setTableName_1__hT(this, this.f_tableName)
+END AdvertisementsEntity__init_0__p;
+PROCEDURE AdvertisementsEntity__new_0__p*(): Object;
+  VAR this: AdvertisementsEntity
+BEGIN
+    AdvertisementsEntity__clinit()
+    NEW(this)
+    AdvertisementsEntity__init_0__p(this)
+    RETURN this
+END AdvertisementsEntity__new_0__p;
+PROCEDURE (this: AdvertisementsEntity) m_delete_1__pT_rV*(l_value: Object);
+  VAR
+    l_e: Object
+    jres_N75315: JAny
+    jexc_N75315: Object
+    jtbrk_N75315: BOOLEAN
+    jtcont_N75315: BOOLEAN
+  PROCEDURE jtry_N75315();
+  BEGIN
+            AdvertisementsEntity__super_deleteWhere_2__hTT(this, jgetf_ID__cEntryData(EntryData__s_getInstance_0__h()), l_value)
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_SUCCESS__cCommonStrings(this.f_commonStrings), this, jgetf_delete__cCommonStrings(this.f_commonStrings))
+            END
+  END jtry_N75315;
+BEGIN
+        jtbrk_N75315 := FALSE; jtcont_N75315 := FALSE
+        PCALL(jres_N75315, jtry_N75315)
+        IF jres_N75315 # NIL THEN
+            jexc_N75315 := jr_excObj(jres_N75315)
+            IF jisa_Exception(jexc_N75315) THEN
+                l_e := jexc_N75315
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_FAILURE__cCommonStrings(this.f_commonStrings), this, jgetf_delete__cCommonStrings(this.f_commonStrings), l_e)
+            END
+            ELSE
+                RAISE(jres_N75315)
+            END
+        END
+END m_delete_1__pT_rV;
+PROCEDURE (this: AdvertisementsEntity) m_get_1__pT_rO*(l_storeName: Object): Object;
+  VAR
+    l_keysAndValues: Object
+    l_hashMapVector: Object
+    l_vector: Object
+    l_size: INT32
+    l_hashMap: Object
+    l_index: INT32
+BEGIN
+        l_keysAndValues := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+        jm_put_2__hTT__cHashMap(l_keysAndValues, jgetf_NAME__cStoreFrontData(StoreFrontData__s_getInstance_0__h()), l_storeName)
+        l_hashMapVector := AdvertisementsEntity__super_getRows_1__hO(this, l_keysAndValues)
+        l_vector := BasicArrayListD__new_0__h()
+        l_size := jm_size_0__h__cBasicArrayList(l_hashMapVector)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_hashMap := jcast_HashMap(jm_get_1__hI__cBasicArrayList(l_hashMapVector, l_index))
+            l_index := l_index + 1
+        END
+        RETURN l_vector
+    RETURN NIL
+END m_get_1__pT_rO;
+PROCEDURE (this: AdvertisementsEntity) m_get_2__pTT_rO*(l_storeName: Object; l_advertismentName: Object): Object;
+  VAR
+    l_keysAndValues: Object
+    l_hashMap: Object
+BEGIN
+        l_keysAndValues := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+        jm_put_2__hTT__cHashMap(l_keysAndValues, jgetf_NAME__cStoreFrontData(StoreFrontData__s_getInstance_0__h()), l_storeName)
+        jm_put_2__hTT__cHashMap(l_keysAndValues, jgetf_NAME__cAdvertisementData(AdvertisementData__s_getInstance_0__h()), l_advertismentName)
+        l_hashMap := AdvertisementsEntity__super_getRow_1__hO(this, l_keysAndValues)
+        RETURN NIL
+    RETURN NIL
+END m_get_2__pTT_rO;
+PROCEDURE (this: AdvertisementsEntity) m_createTableStatement_0__p_rT*(): Object;
+  VAR
+    l_advertisementData: Object
+    l_stringBuffer: Object
+BEGIN
+        l_advertisementData := AdvertisementData__s_getInstance_0__h()
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_CREATE_TABLE__cSqlStrings(this.f_sqlStrings))
+        jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(l_stringBuffer, AdvertisementsEntity__u_getTableName_0__h(this)), jgetf_START__cSqlStrings(this.f_sqlStrings)), jgetf_NAME__cAdvertisementData(l_advertisementData)), AdvertisementsEntity__uget__INDEX(this)), jgetf_MAX_BIG_INT_UNSIGNED_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jgetf_NAME__cAdvertisementData(l_advertisementData)), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jgetf_NAME__cStoreFrontData(StoreFrontData__s_getInstance_0__h())), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jgetf_DESCRIPTION__cAdvertisementData(l_advertisementData)), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(l_stringBuffer, DynamicObjectData__sget_NAME()), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jgetf_TIMECREATED__cEntryData(EntryData__s_getInstance_0__h())), jgetf_MAX_BIG_INT_UNSIGNED_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jgetf_LASTMODIFIED__cEntryData(EntryData__s_getInstance_0__h())), jgetf_MAX_BIG_INT_UNSIGNED_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jgetf_PRIMARY_KEY__cSqlStrings(this.f_sqlStrings)), jgetf_NAME__cAdvertisementData(l_advertisementData)), jgetf_END__cSqlStrings(this.f_sqlStrings))
+        RETURN jm_toString_0__h__cStringMaker(l_stringBuffer)
+    RETURN NIL
+END m_createTableStatement_0__p_rT;
+PROCEDURE (this: AdvertisementsEntity) m_createTable_0__p_rT*(): Object;
+  VAR
+    l_returnStr: Object
+BEGIN
+        l_returnStr := AdvertisementsEntity__super_createTable_1__hO(this, AdvertisementsEntity__u_createTableStatement_0__h(this))
+        RETURN l_returnStr
+    RETURN NIL
+END m_createTable_0__p_rT;
+PROCEDURE (this: AdvertisementsEntity) m_update_1__pO_rV*(l_updatedValues: Object);
+BEGIN
+        AdvertisementsEntity__super_updateWhere_3__hTTO(this, jgetf_ID__cEntryData(EntryData__s_getInstance_0__h()), jcast_String(jm_get_1__hT__cHashMap(l_updatedValues, jgetf_ID__cEntryData(EntryData__s_getInstance_0__h()))), l_updatedValues)
+END m_update_1__pO_rV;
+PROCEDURE (this: AdvertisementsEntity) m_dropTable_0__p_rT*(): Object;
+BEGIN
+        RETURN AdvertisementsEntity__super_dropTable_0__h(this)
+    RETURN NIL
+END m_dropTable_0__p_rT;
+PROCEDURE (this: AdvertisementsEntity) m_insert_1__pO_rV*(l_values: Object);
+BEGIN
+        AdvertisementsEntity__super_insert_1__hO(this, l_values)
+END m_insert_1__pO_rV;
 

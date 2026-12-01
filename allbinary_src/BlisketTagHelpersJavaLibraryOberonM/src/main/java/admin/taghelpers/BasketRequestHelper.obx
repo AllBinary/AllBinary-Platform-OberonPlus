@@ -1,178 +1,183 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage admin.taghelpers*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package admin.taghelpers
-unit BasketRequestHelper;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, StoreFrontInterface, BasicItemData, WeblisketSession, LogUtil, TagHelper;
-
-type
-  {AB:TYPES}
-  TBasketRequestHelper = class(TTagHelper)
-  public
-    logUtil: TLogUtil;
-    basicItemData: TBasicItemData;
-    weblisketSession: TWeblisketSession;
-    storeFrontInterface: IStoreFrontInterface;
-    propertiesHashMap: TJavaHashMap<TObject, TObject>;
-    pageContext: TPageContext;
-    request: THttpServletRequest;
-    id: string;
-    num: string;
-    MAX: Integer;
-    procedure InitFields;
-        constructor Create(propertiesHashMap: TJavaHashMap<TObject, TObject>; pageContext_: TPageContext);
-        procedure getFormData;
-        function addItemToBasket: Boolean; virtual;
-        function removeItemFromBasket: Boolean; virtual;
-        function adjustBasket: Boolean; virtual;
-  end;
-
-implementation
-uses
-  StoreFront, StoreFrontData, StoreFrontFactory, BasketData, BasketInterface, InventoryEntityFactory;
-
-
-{AB:CODE}
-
-procedure TBasketRequestHelper.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.basicItemData := TBasicItemData.getInstance();
-  
-  
-  
-  
-  
-  
-  
-  Self.MAX := 200;
-end;
-    
-
-constructor TBasketRequestHelper.Create(propertiesHashMap: TJavaHashMap<TObject, TObject>; pageContext_: TPageContext);
-var
-  storeName: string;
-begin
-    inherited Create;
-    InitFields;
-        Self.propertiesHashMap := propertiesHashMap;
-        Self.pageContext := pageContext_;
-        Self.request := THttpServletRequest(TJava.ToObject(pageContext_.getRequest()));
-        storeName := TJava.UnboxString(TJava.ToObject(propertiesHashMap.get(TJava.Box(TStoreFrontData.getInstance().NAME))));
-        if (storeName) <> ('') then begin
-            Self.storeFrontInterface := TStoreFrontFactory.getInstance(storeName);
-        end else begin
-            Self.storeFrontInterface := TStoreFront.Create();
-        end;
-        Self.weblisketSession := TWeblisketSession.Create(propertiesHashMap, pageContext_);
-        Self.getFormData();
-end;
-    
-
-procedure TBasketRequestHelper.getFormData;
-begin
-        Self.id := Self.request.getParameter(Self.basicItemData.ID);
-        Self.num := Self.request.getParameter(TBasketData.ITEMTOTALINBASKET);
-end;
-    
-
-function TBasketRequestHelper.addItemToBasket: Boolean;
-var
-  basket: IBasketInterface;
-begin
-        try
-            if ((Self.id) <> ('')) and ((Self.num) <> ('')) then begin
-                basket := Self.weblisketSession.getOrder().getBasket();
-                if TJava.IsNull(TInventoryEntityFactory.getInstance().getInventoryEntityInstance().getItem(Self.id)) then begin
-                    Exit(False);
-                end;
-                basket.addItem(Self.id, Self.num);
-            end;
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGS) then begin
-                Self.logUtil.putF('Successfully added item to Basket', TJava.Box(Self), 'addItemToBasket()');
-            end;
-            Exit(True);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'addItemToBasket()', TJava.Box(e));
-            end;
-            Exit(False);
-            end;
-        end;
-end;
-    
-
-function TBasketRequestHelper.removeItemFromBasket: Boolean;
-var
-  basket: IBasketInterface;
-begin
-        try
-            if (Self.id) <> ('') then begin
-                basket := Self.weblisketSession.getOrder().getBasket();
-                basket.removeItem(Self.id);
-            end;
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGS) then begin
-                Self.logUtil.putF('Successfully removed item from Basket', TJava.Box(Self), 'removeItemFromBasket()');
-            end;
-            Exit(True);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'removeItemFromBasket()', TJava.Box(e));
-            end;
-            Exit(False);
-            end;
-        end;
-end;
-    
-
-function TBasketRequestHelper.adjustBasket: Boolean;
-var
-  basket: IBasketInterface;
-begin
-        try
-            basket := Self.weblisketSession.getOrder().getBasket();
-            if ((Self.id) <> ('')) and ((Self.num) <> ('')) then begin
-                basket.adjustItem(Self.id, Self.num);
-            end;
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGS) then begin
-                Self.logUtil.putF('Successfull Adjusted Basket', TJava.Box(Self), 'adjustBasket()');
-            end;
-            Exit(True);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'adjustBasket()', TJava.Box(e));
-            end;
-            Exit(False);
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass BasketRequestHelper extends TagHelper*)
+TYPE
+  BasketRequestHelper* = POINTER TO RECORD (TagHelper)
+    f_logUtil*: Object
+    f_basicItemData*: Object
+    f_weblisketSession*: Object
+    f_storeFrontInterface*: Object
+    f_propertiesHashMap*: Object
+    f_pageContext*: Object
+    f_request*: Object
+    f_id*: Object
+    f_num*: Object
+    f_MAX*: INT32
+  END
+VAR
+  BasketRequestHelper__sinit: BOOLEAN
+PROCEDURE BasketRequestHelper__clinit*();
+BEGIN
+    IF BasketRequestHelper__sinit THEN RETURN END
+    BasketRequestHelper__sinit := TRUE
+    TagHelper__clinit()
+END BasketRequestHelper__clinit;
+PROCEDURE BasketRequestHelper__initFields*(this: BasketRequestHelper);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_basicItemData := BasicItemData__s_getInstance_0__h()
+    this.f_MAX := 200
+END BasketRequestHelper__initFields;
+PROCEDURE BasketRequestHelper__init_2__pOO*(this: BasketRequestHelper; l_propertiesHashMap: Object; l_pageContext: Object);
+  VAR
+    l_storeName: Object
+BEGIN
+    TagHelper__init_0__h(this)
+    BasketRequestHelper__initFields(this)
+        this.f_propertiesHashMap := l_propertiesHashMap
+        this.f_pageContext := l_pageContext
+        this.f_request := jcast_HttpServletRequest(jm_getRequest_0__h__cPageContext(l_pageContext))
+        l_storeName := jcast_String(jm_get_1__hT__cHashMap(l_propertiesHashMap, jgetf_NAME__cStoreFrontData(StoreFrontData__s_getInstance_0__h())))
+        IF (l_storeName # NIL) THEN
+            this.f_storeFrontInterface := StoreFrontFactory__s_getInstance_1__hT(l_storeName)
+        ELSE
+            this.f_storeFrontInterface := StoreFront__new_0__h()
+        END
+        this.f_weblisketSession := WeblisketSession__new_2__hOO(l_propertiesHashMap, l_pageContext)
+        BasketRequestHelper__u_getFormData_0__h(this)
+END BasketRequestHelper__init_2__pOO;
+PROCEDURE BasketRequestHelper__new_2__pOO*(l_propertiesHashMap: Object; l_pageContext: Object): Object;
+  VAR this: BasketRequestHelper
+BEGIN
+    BasketRequestHelper__clinit()
+    NEW(this)
+    BasketRequestHelper__init_2__pOO(this, l_propertiesHashMap, l_pageContext)
+    RETURN this
+END BasketRequestHelper__new_2__pOO;
+PROCEDURE (this: BasketRequestHelper) m_getFormData_0__p_rV*();
+BEGIN
+        this.f_id := jm_getParameter_1__hT__cHttpServletRequest(this.f_request, jgetf_ID__cBasicItemData(BasketRequestHelper__uget_basicItemData(this)))
+        this.f_num := jm_getParameter_1__hT__cHttpServletRequest(this.f_request, BasketData__sget_ITEMTOTALINBASKET())
+END m_getFormData_0__p_rV;
+PROCEDURE (this: BasketRequestHelper) m_addItemToBasket_0__p_rO*(): Object;
+  VAR
+    l_basket: Object
+    l_e: Object
+    jres_N73664: JAny
+    jexc_N73664: Object
+    jtbrk_N73664: BOOLEAN
+    jtcont_N73664: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N73664();
+  BEGIN
+            IF ((this.f_id # NIL) & (this.f_num # NIL)) THEN
+                l_basket := jm_getBasket_0__h__cOrderInterface(jm_getOrder_0__h__cWeblisketSession(this.f_weblisketSession))
+                IF (jm_getItem_1__hT__cInventoryEntity(jm_getInventoryEntityInstance_0__h__cInventoryEntityFactory(InventoryEntityFactory__s_getInstance_0__h()), this.f_id) = NIL) THEN
+                    jretv := FALSE; jret := TRUE; RETURN
+                END
+                jm_addItem_2__hTT__cBasketInterface(l_basket, this.f_id, BasketRequestHelper__uget_num(this))
+            END
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGS__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Successfully added item to Basket"), this, jr_str("addItemToBasket()"))
+            END
+            jretv := TRUE; jret := TRUE; RETURN
+  END jtry_N73664;
+BEGIN
+        jtbrk_N73664 := FALSE; jtcont_N73664 := FALSE
+        PCALL(jres_N73664, jtry_N73664)
+        IF jres_N73664 # NIL THEN
+            jexc_N73664 := jr_excObj(jres_N73664)
+            IF jisa_Exception(jexc_N73664) THEN
+                l_e := jexc_N73664
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("addItemToBasket()"), l_e)
+            END
+            RETURN FALSE
+            ELSE
+                RAISE(jres_N73664)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_addItemToBasket_0__p_rO;
+PROCEDURE (this: BasketRequestHelper) m_removeItemFromBasket_0__p_rO*(): Object;
+  VAR
+    l_basket: Object
+    l_e: Object
+    jres_N74232: JAny
+    jexc_N74232: Object
+    jtbrk_N74232: BOOLEAN
+    jtcont_N74232: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N74232();
+  BEGIN
+            IF (this.f_id # NIL) THEN
+                l_basket := jm_getBasket_0__h__cOrderInterface(jm_getOrder_0__h__cWeblisketSession(this.f_weblisketSession))
+                jm_removeItem_1__hT__cBasketInterface(l_basket, this.f_id)
+            END
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGS__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Successfully removed item from Basket"), this, jr_str("removeItemFromBasket()"))
+            END
+            jretv := TRUE; jret := TRUE; RETURN
+  END jtry_N74232;
+BEGIN
+        jtbrk_N74232 := FALSE; jtcont_N74232 := FALSE
+        PCALL(jres_N74232, jtry_N74232)
+        IF jres_N74232 # NIL THEN
+            jexc_N74232 := jr_excObj(jres_N74232)
+            IF jisa_Exception(jexc_N74232) THEN
+                l_e := jexc_N74232
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("removeItemFromBasket()"), l_e)
+            END
+            RETURN FALSE
+            ELSE
+                RAISE(jres_N74232)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_removeItemFromBasket_0__p_rO;
+PROCEDURE (this: BasketRequestHelper) m_adjustBasket_0__p_rO*(): Object;
+  VAR
+    l_basket: Object
+    l_e: Object
+    jres_N74683: JAny
+    jexc_N74683: Object
+    jtbrk_N74683: BOOLEAN
+    jtcont_N74683: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N74683();
+  BEGIN
+            l_basket := jm_getBasket_0__h__cOrderInterface(jm_getOrder_0__h__cWeblisketSession(this.f_weblisketSession))
+            IF ((this.f_id # NIL) & (this.f_num # NIL)) THEN
+                jm_adjustItem_2__hTT__cBasketInterface(l_basket, this.f_id, this.f_num)
+            END
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGS__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Successfull Adjusted Basket"), this, jr_str("adjustBasket()"))
+            END
+            jretv := TRUE; jret := TRUE; RETURN
+  END jtry_N74683;
+BEGIN
+        jtbrk_N74683 := FALSE; jtcont_N74683 := FALSE
+        PCALL(jres_N74683, jtry_N74683)
+        IF jres_N74683 # NIL THEN
+            jexc_N74683 := jr_excObj(jres_N74683)
+            IF jisa_Exception(jexc_N74683) THEN
+                l_e := jexc_N74683
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("adjustBasket()"), l_e)
+            END
+            RETURN FALSE
+            ELSE
+                RAISE(jres_N74683)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_adjustBasket_0__p_rO;
 

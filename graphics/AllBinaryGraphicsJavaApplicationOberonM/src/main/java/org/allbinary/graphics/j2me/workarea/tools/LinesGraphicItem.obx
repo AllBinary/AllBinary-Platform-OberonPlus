@@ -1,558 +1,494 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.graphics.j2me.workarea.tools*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.graphics.j2me.workarea.tools
-unit LinesGraphicItem;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicArrayList, GameInputStrings, GPoint, CanvasDom, IntegerDimension, LogUtil, CommonStrings, Node, NodeList, Color, Points, GraphicItemInterface, Graphics, MouseEvent, KeyEvent;
-
-type
-  {AB:TYPES}
-  TLinesGraphicItem = class(TInterfacedObject, IGraphicItemInterface)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    gameInputStrings: TGameInputStrings;
-    treeNode: TDefaultMutableTreeNode;
-    pointTreeNodeVector: TBasicArrayList;
-    currentMousePoint: TGPoint;
-    fulcrumPoint: TGPoint;
-    active: Boolean;
-    theta: Double;
-    color: TColor;
-    points: TPoints;
-    class var RECT: string;
-    class var ARC: string;
-    class var STRING_: string;
-    class var CHAR_: string;
-    class var IMAGE: string;
-    class var item: Integer;
-    class var NAME: string;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create; overload;
-        constructor Create(linesNode: TNode); overload;
-        procedure init; virtual;
-        procedure translate(x: Integer; y: Integer); virtual;
-        procedure setRotate(theta: Double); virtual;
-        procedure addRotate(theta: Double); virtual;
-        procedure setAngle(angle: Double); virtual;
-        procedure addAngle(angle: Double); virtual;
-        function getTreeNode: TMutableTreeNode; virtual;
-        function getName: string; virtual;
-        class function getStaticName: string; static;
-        procedure addPoint(pointNodes: TNodeList); overload;
-        procedure addPoint(point: TGPoint); overload; virtual;
-        function removePoint: TGPoint; virtual;
-        function isActive: Boolean; virtual;
-        procedure deactivate; virtual;
-        procedure activate; virtual;
-        procedure duplicatePoints(list: TBasicArrayList); virtual;
-        function duplicate: IGraphicItemInterface; virtual;
-        function getAngle: Double; virtual;
-        procedure setFulcrumPoint(point: TGPoint); virtual;
-        procedure paint(g: TGraphics; canvasAngle: Double; dimension: TIntegerDimension; x: Integer; y: Integer); virtual;
-        function toDom(canvasDom_: TCanvasDom): TNode; virtual;
-        function isValid: Boolean; virtual;
-        function getPointsInterface: TPoints; virtual;
-        procedure setPointsInterface(points_: TPoints); virtual;
-        function getColor: TColor; virtual;
-        procedure setColor(color_: TColor); virtual;
-        procedure mouseClicked(mouseEvent_: TMouseEvent; x: Integer; y: Integer); virtual;
-        procedure mouseEntered(mouseEvent_: TMouseEvent); virtual;
-        procedure mouseExited(mouseEvent_: TMouseEvent); virtual;
-        procedure mousePressed(mouseEvent_: TMouseEvent; xPixelsPerCell: Integer; yPixelsPerCell: Integer); virtual;
-        procedure mouseReleased(mouseEvent_: TMouseEvent; xPixelsPerCell: Integer; yPixelsPerCell: Integer); virtual;
-        procedure mouseDragged(mouseEvent_: TMouseEvent; xPixelsPerCell: Integer; yPixelsPerCell: Integer); virtual;
-        procedure mouseMoved(mouseEvent_: TMouseEvent; x: Integer; y: Integer); virtual;
-        procedure keyPressed(keyEvent_: TKeyEvent); virtual;
-        procedure keyReleased(keyEvent_: TKeyEvent); virtual;
-        procedure keyTyped(keyEvent_: TKeyEvent); virtual;
-  end;
-
-implementation
-uses
-  PointsDomUtil, Graphics2D, BasicStroke, PointsUtil, BasicArrayListD, DomHelper, PointFactory, BasicColorFactory, StatusFactory, BasicGraphicsPipeline, StdUtil, PositionStrings;
-
-
-{AB:CODE}
-
-procedure TLinesGraphicItem.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  Self.gameInputStrings := TGameInputStrings.getInstance();
-  
-  
-  
-  
-  Self.active := False;
-  Self.theta := 0.0;
-  Self.color := TColor.Create(TBasicColorFactory.getInstance().WHITE.intValue());
-  
-end;
-
-function TLinesGraphicItem.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TLinesGraphicItem.Create;
-begin
-    inherited Create;
-    InitFields;
-        Self.points := TPoints.Create();
-        try
-            Self.init();
-            Self.active := True;
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.CONSTRUCTOR_, TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-constructor TLinesGraphicItem.Create(linesNode: TNode);
-var
-  lineNodes: TBasicArrayList;
-  numberOfLines: Integer;
-  lineNode: TNode;
-  pointNodes: TBasicArrayList;
-  pointOneNode: TNode;
-  pointTwoNode: TNode;
-  index: Integer;
-begin
-    inherited Create;
-    InitFields;
-        Self.points := TPoints.Create();
-        Self.init();
-        Self.active := False;
-        lineNodes := TDomHelper.getInstance().getWithoutTextNodes(linesNode.getChildNodes());
-        numberOfLines := lineNodes.size();
-        for index := 0 to numberOfLines - 1 do begin
-            lineNode := TNode(TJava.ToObject(lineNodes.get(index)));
-            pointNodes := TDomHelper.getInstance().getWithoutTextNodes(lineNode.getChildNodes());
-            pointOneNode := TDomHelper.getInstance().searchNodeList(TPointsDomUtil.getInstance().POINTONE, pointNodes);
-            Self.addPoint(pointOneNode.getChildNodes());
-            if (index) = ((numberOfLines) - (1)) then begin
-                pointTwoNode := TDomHelper.getInstance().searchNodeList(TPointsDomUtil.getInstance().POINTTWO, pointNodes);
-                Self.addPoint(pointTwoNode.getChildNodes());
-            end;
-        end;
-        if (numberOfLines) = (0) then begin
-            raise SysUtils.Exception.Create('Lines node does not contain a line');
-        end;
-end;
-    
-
-// throws Exception
-procedure TLinesGraphicItem.init;
-begin
-        Self.treeNode := TDefaultMutableTreeNode.Create((TPointsDomUtil.getInstance().LINES) + (TLinesGraphicItem.item));
-        Inc(TLinesGraphicItem.item);
-        Self.points.init();
-        Self.pointTreeNodeVector := TBasicArrayListD.Create();
-        Self.fulcrumPoint := TPointFactory.getInstance().createXY(0, 0);
-end;
-    
-
-// throws Exception
-procedure TLinesGraphicItem.translate(x: Integer; y: Integer);
-var
-  basicGraphicsPipeline_: TBasicGraphicsPipeline;
-begin
-        TStatusFactory.getInstance().setStatus('Translating: ' + TJava.ToString(Self.points.getPoints()));
-        basicGraphicsPipeline_ := TBasicGraphicsPipeline.Create(Self.points.getPoints());
-        basicGraphicsPipeline_.translate(x, y);
-        Self.points := TPoints.Create();
-        Self.points.addPoints(basicGraphicsPipeline_.getMatrix());
-end;
-    
-
-procedure TLinesGraphicItem.setRotate(theta: Double);
-begin
-        while (theta) > ((2) * (TMath.PI)) do begin
-            theta := (theta) - ((2) * (TMath.PI));
-        end;
-        while (theta) < (0.0) do begin
-            theta := (theta) + ((2) * (TMath.PI));
-        end;
-        Self.theta := theta;
-end;
-    
-
-procedure TLinesGraphicItem.addRotate(theta: Double);
-begin
-        Self.setRotate((Self.theta) + (theta));
-end;
-    
-
-procedure TLinesGraphicItem.setAngle(angle: Double);
-begin
-        Self.setRotate(DegToRad(angle));
-end;
-    
-
-procedure TLinesGraphicItem.addAngle(angle: Double);
-begin
-        Self.setRotate((Self.theta) + (DegToRad(angle)));
-end;
-    
-
-function TLinesGraphicItem.getTreeNode: TMutableTreeNode;
-begin
-        Exit(TMutableTreeNode(TJava.ToObject(Self.treeNode)));
-end;
-    
-
-function TLinesGraphicItem.getName: string;
-begin
-        Exit(TLinesGraphicItem.NAME);
-end;
-    
-
-class function TLinesGraphicItem.getStaticName: string;
-begin
-        Exit(TLinesGraphicItem.NAME);
-end;
-    
-
-// throws Exception
-procedure TLinesGraphicItem.addPoint(pointNodes: TNodeList);
-var
-  list: TBasicArrayList;
-  xNode: TNode;
-  xTextNode: TNode;
-  xInteger: Integer;
-  yNode: TNode;
-  yTextNode: TNode;
-  yInteger: Integer;
-  point: TGPoint;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        list := TDomHelper.getInstance().getWithoutTextNodes(pointNodes);
-        xNode := TDomHelper.getInstance().searchNodeList(TPositionStrings.getInstance().X, list);
-        xTextNode := xNode.getFirstChild();
-        xInteger := xTextNode.getNodeValue();
-        yNode := TDomHelper.getInstance().searchNodeList(TPositionStrings.getInstance().Y, list);
-        yTextNode := yNode.getFirstChild();
-        yInteger := yTextNode.getNodeValue();
-        point := TPointFactory.getInstance().createXY((xInteger), (yInteger));
-        Self.addPoint(point);
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-procedure TLinesGraphicItem.addPoint(point: TGPoint);
-begin
-    TJava.MonitorEnter(Self);
-    try
-        Self.points.getPoints().add(point);
-        Self.logUtil.putF(point.toString(), TJava.Box(Self), 'addPoint');
-        Self.pointTreeNodeVector.add(TJava.Box(TDefaultMutableTreeNode.Create(point.toString())));
-        Self.treeNode.add(TDefaultMutableTreeNode(TJava.ToObject(Self.pointTreeNodeVector.get((Self.pointTreeNodeVector.size()) - (1)))));
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-function TLinesGraphicItem.removePoint: TGPoint;
-var
-  point: TGPoint;
-  lastPoint: Integer;
-  index: Integer;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        point := nil;
-        if (Self.points.getSize()) > (0) then begin
-            lastPoint := (Self.points.getSize()) - (1);
-            point := TGPoint(TJava.ToObject(Self.points.getPoints().removeAt(lastPoint)));
-            index := (Self.pointTreeNodeVector.size()) - (1);
-            if (index) > (0) then begin
-                Self.treeNode.remove(TDefaultMutableTreeNode(TJava.ToObject(Self.pointTreeNodeVector.get(index))));
-                Self.pointTreeNodeVector.remove(index);
-            end;
-        end;
-        Exit(point);
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-function TLinesGraphicItem.isActive: Boolean;
-begin
-        Exit(Self.active);
-end;
-    
-
-procedure TLinesGraphicItem.deactivate;
-begin
-        Self.active := False;
-end;
-    
-
-procedure TLinesGraphicItem.activate;
-begin
-        Self.active := True;
-end;
-    
-
-// throws Exception
-procedure TLinesGraphicItem.duplicatePoints(list: TBasicArrayList);
-var
-  size: Integer;
-  point: TGPoint;
-  index: Integer;
-begin
-        size := list.size();
-        for index := 0 to size - 1 do begin
-            point := TGPoint(TJava.ToObject(list.get(index)));
-            if (point) <> (nil) then begin
-                Self.points.getPoints().add(TPointFactory.getInstance().createXY(point.getX(), point.getY()));
-                Self.pointTreeNodeVector.add(TJava.Box(TDefaultMutableTreeNode.Create(point.toString())));
-                Self.treeNode.add(TDefaultMutableTreeNode(TJava.ToObject(Self.pointTreeNodeVector.get((Self.pointTreeNodeVector.size()) - (1)))));
-            end;
-        end;
-end;
-    
-
-// throws Exception
-function TLinesGraphicItem.duplicate: IGraphicItemInterface;
-var
-  linesGraphicItem_: TLinesGraphicItem;
-begin
-        linesGraphicItem_ := TLinesGraphicItem.Create();
-        linesGraphicItem_.duplicatePoints(Self.points.getPoints());
-        linesGraphicItem_.deactivate();
-        Exit(linesGraphicItem_);
-end;
-    
-
-function TLinesGraphicItem.getAngle: Double;
-begin
-        Exit(RadToDeg(Self.theta));
-end;
-    
-
-procedure TLinesGraphicItem.setFulcrumPoint(point: TGPoint);
-begin
-        Self.fulcrumPoint := point;
-end;
-    
-
-procedure TLinesGraphicItem.paint(g: TGraphics; canvasAngle: Double; dimension: TIntegerDimension; x: Integer; y: Integer);
-var
-  graphics_: TGraphics2D;
-  tempPointVector: TBasicArrayList;
-  size: Integer;
-  firstPoint: TGPoint;
-  secondPoint: TGPoint;
-  index: Integer;
-begin
-        try
-            graphics_ := TGraphics2D(TJava.ToObject(g));
-            graphics_.setColor(Self.getColor());
-            graphics_.setStroke(TBasicStroke.Create(x));
-            if (Self.isActive()) and ((Self.currentMousePoint) <> (nil)) then begin
-                Self.points.getPoints().add(Self.currentMousePoint);
-            end;
-            tempPointVector := TPointsUtil.getInstance().doTransforms(Self.points.getPoints(), canvasAngle, TPointFactory.getInstance().createXY(dimension.getWidth(), dimension.getHeight()));
-            if (Self.isActive()) and ((Self.currentMousePoint) <> (nil)) then begin
-                Self.currentMousePoint := TGPoint(TJava.ToObject(Self.points.getPoints().removeAt((Self.points.getSize()) - (1))));
-            end;
-            size := tempPointVector.size();
-            firstPoint := nil;
-            if (size) > (0) then begin
-                firstPoint := TGPoint(TJava.ToObject(tempPointVector.get(0)));
-            end;
-            for index := 1 to size - 1 do begin
-                secondPoint := TGPoint(TJava.ToObject(tempPointVector.get(index)));
-                graphics_.drawLine((((firstPoint.getX()) * (x))) - (((x) div (4))), (((firstPoint.getY()) * (y))) - (((y) div (4))), (((secondPoint.getX()) * (x))) - (((x) div (4))), (((secondPoint.getY()) * (y))) - (((y) div (4))));
-                firstPoint := secondPoint;
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'mouseMoved', TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-// throws Exception
-function TLinesGraphicItem.toDom(canvasDom_: TCanvasDom): TNode;
-begin
-        Exit(TPointsDomUtil.getInstance().toDom(canvasDom_, Self.points.getPoints()));
-end;
-    
-
-function TLinesGraphicItem.isValid: Boolean;
-begin
-        Exit(Self.points.isValid());
-end;
-    
-
-function TLinesGraphicItem.getPointsInterface: TPoints;
-begin
-        Exit(Self.points);
-end;
-    
-
-procedure TLinesGraphicItem.setPointsInterface(points_: TPoints);
-begin
-        Self.points := points_;
-end;
-    
-
-function TLinesGraphicItem.getColor: TColor;
-begin
-        Exit(Self.color);
-end;
-    
-
-procedure TLinesGraphicItem.setColor(color_: TColor);
-begin
-        Self.color := color_;
-end;
-    
-
-procedure TLinesGraphicItem.mouseClicked(mouseEvent_: TMouseEvent; x: Integer; y: Integer);
-var
-  mousePoint: TGPoint;
-  point: TGPoint;
-begin
-        try
-            mousePoint := TPointFactory.getInstance().createXY(mouseEvent_.getPoint().x, mouseEvent_.getPoint().y);
-            if (((mouseEvent_.getModifiers()) and (mouseEvent_.BUTTON1_MASK))) = (mouseEvent_.BUTTON1_MASK) then begin
-                point := TPointFactory.getInstance().createXY(TJava.Divide(mousePoint.getX(), x), TJava.Divide(mousePoint.getY(), y));
-                TStatusFactory.getInstance().setStatus('Line Point Added: ' + point.toString());
-                Self.addPoint(point);
-            end else if (((mouseEvent_.getModifiers()) and (mouseEvent_.BUTTON3_MASK))) = (mouseEvent_.BUTTON3_MASK) then begin
-                TStatusFactory.getInstance().setStatus('Line Point Removed');
-                Self.removePoint();
-            end;
-            Self.currentMousePoint := mousePoint;
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'mouseMoved', TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-procedure TLinesGraphicItem.mouseEntered(mouseEvent_: TMouseEvent);
-begin
-end;
-    
-
-procedure TLinesGraphicItem.mouseExited(mouseEvent_: TMouseEvent);
-begin
-end;
-    
-
-procedure TLinesGraphicItem.mousePressed(mouseEvent_: TMouseEvent; xPixelsPerCell: Integer; yPixelsPerCell: Integer);
-begin
-end;
-    
-
-procedure TLinesGraphicItem.mouseReleased(mouseEvent_: TMouseEvent; xPixelsPerCell: Integer; yPixelsPerCell: Integer);
-begin
-end;
-    
-
-procedure TLinesGraphicItem.mouseDragged(mouseEvent_: TMouseEvent; xPixelsPerCell: Integer; yPixelsPerCell: Integer);
-begin
-end;
-    
-
-procedure TLinesGraphicItem.mouseMoved(mouseEvent_: TMouseEvent; x: Integer; y: Integer);
-var
-  mousePoint: TGPoint;
-  point: TGPoint;
-begin
-        try
-            mousePoint := TPointFactory.getInstance().createXY(mouseEvent_.getPoint().x, mouseEvent_.getPoint().y);
-            point := TPointFactory.getInstance().createXY(TJava.Divide(mousePoint.getX(), x), TJava.Divide(mousePoint.getY(), y));
-            Self.currentMousePoint := point;
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'mouseMoved', TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-procedure TLinesGraphicItem.keyPressed(keyEvent_: TKeyEvent);
-var
-  keyCode: Integer;
-begin
-        try
-            keyCode := keyEvent_.getKeyCode();
-            if (keyCode) = (keyEvent_.VK_ESCAPE) then begin
-                TStatusFactory.getInstance().setStatus('Deactivated');
-                Self.deactivate();
-            end else if (keyCode) = (keyEvent_.VK_UP) then begin
-                Self.translate(0, -1);
-            end else if (keyCode) = (keyEvent_.VK_DOWN) then begin
-                Self.translate(0, 1);
-            end else if (keyCode) = (keyEvent_.VK_LEFT) then begin
-                Self.translate(-1, 0);
-            end else if (keyCode) = (keyEvent_.VK_RIGHT) then begin
-                Self.translate(1, 0);
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.gameInputStrings.KEY_PRESSED, TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-procedure TLinesGraphicItem.keyReleased(keyEvent_: TKeyEvent);
-begin
-end;
-    
-
-procedure TLinesGraphicItem.keyTyped(keyEvent_: TKeyEvent);
-begin
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TLinesGraphicItem.RECT := 'rect';
-  TLinesGraphicItem.ARC := 'arc';
-  TLinesGraphicItem.STRING_ := 'string';
-  TLinesGraphicItem.CHAR_ := 'char';
-  TLinesGraphicItem.IMAGE := 'image';
-  TLinesGraphicItem.item := 0;
-  TLinesGraphicItem.NAME := 'Line Tool';
-  {AB:END}
-
-end.
+(*jclass LinesGraphicItem extends Object implements GraphicItemInterface*)
+TYPE
+  LinesGraphicItem* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+    f_gameInputStrings*: Object
+    f_treeNode*: Object
+    f_pointTreeNodeVector*: Object
+    f_currentMousePoint*: Object
+    f_fulcrumPoint*: Object
+    f_active*: BOOLEAN
+    f_theta*: LONGREAL
+    f_color*: Object
+    f_points*: Object
+  END
+VAR
+  LinesGraphicItem__sinit: BOOLEAN
+  LinesGraphicItem__sv_RECT*: Object
+  LinesGraphicItem__sv_ARC*: Object
+  LinesGraphicItem__sv_STRING*: Object
+  LinesGraphicItem__sv_CHAR*: Object
+  LinesGraphicItem__sv_IMAGE*: Object
+  LinesGraphicItem__sv_item*: INT32
+  LinesGraphicItem__sv_NAME*: Object
+PROCEDURE LinesGraphicItem__sget_RECT*(): Object; BEGIN LinesGraphicItem__clinit(); RETURN LinesGraphicItem__sv_RECT END LinesGraphicItem__sget_RECT;
+PROCEDURE LinesGraphicItem__sset_RECT*(v: Object): Object; BEGIN LinesGraphicItem__clinit(); LinesGraphicItem__sv_RECT := v; RETURN v END LinesGraphicItem__sset_RECT;
+PROCEDURE LinesGraphicItem__sget_ARC*(): Object; BEGIN LinesGraphicItem__clinit(); RETURN LinesGraphicItem__sv_ARC END LinesGraphicItem__sget_ARC;
+PROCEDURE LinesGraphicItem__sset_ARC*(v: Object): Object; BEGIN LinesGraphicItem__clinit(); LinesGraphicItem__sv_ARC := v; RETURN v END LinesGraphicItem__sset_ARC;
+PROCEDURE LinesGraphicItem__sget_STRING*(): Object; BEGIN LinesGraphicItem__clinit(); RETURN LinesGraphicItem__sv_STRING END LinesGraphicItem__sget_STRING;
+PROCEDURE LinesGraphicItem__sset_STRING*(v: Object): Object; BEGIN LinesGraphicItem__clinit(); LinesGraphicItem__sv_STRING := v; RETURN v END LinesGraphicItem__sset_STRING;
+PROCEDURE LinesGraphicItem__sget_CHAR*(): Object; BEGIN LinesGraphicItem__clinit(); RETURN LinesGraphicItem__sv_CHAR END LinesGraphicItem__sget_CHAR;
+PROCEDURE LinesGraphicItem__sset_CHAR*(v: Object): Object; BEGIN LinesGraphicItem__clinit(); LinesGraphicItem__sv_CHAR := v; RETURN v END LinesGraphicItem__sset_CHAR;
+PROCEDURE LinesGraphicItem__sget_IMAGE*(): Object; BEGIN LinesGraphicItem__clinit(); RETURN LinesGraphicItem__sv_IMAGE END LinesGraphicItem__sget_IMAGE;
+PROCEDURE LinesGraphicItem__sset_IMAGE*(v: Object): Object; BEGIN LinesGraphicItem__clinit(); LinesGraphicItem__sv_IMAGE := v; RETURN v END LinesGraphicItem__sset_IMAGE;
+PROCEDURE LinesGraphicItem__sget_item*(): INT32; BEGIN LinesGraphicItem__clinit(); RETURN LinesGraphicItem__sv_item END LinesGraphicItem__sget_item;
+PROCEDURE LinesGraphicItem__sset_item*(v: INT32): INT32; BEGIN LinesGraphicItem__clinit(); LinesGraphicItem__sv_item := v; RETURN v END LinesGraphicItem__sset_item;
+PROCEDURE LinesGraphicItem__sget_NAME*(): Object; BEGIN LinesGraphicItem__clinit(); RETURN LinesGraphicItem__sv_NAME END LinesGraphicItem__sget_NAME;
+PROCEDURE LinesGraphicItem__sset_NAME*(v: Object): Object; BEGIN LinesGraphicItem__clinit(); LinesGraphicItem__sv_NAME := v; RETURN v END LinesGraphicItem__sset_NAME;
+PROCEDURE LinesGraphicItem__clinit*();
+BEGIN
+    IF LinesGraphicItem__sinit THEN RETURN END
+    LinesGraphicItem__sinit := TRUE
+    Object__clinit()
+    LinesGraphicItem__sv_RECT := jr_str("rect")
+    LinesGraphicItem__sv_ARC := jr_str("arc")
+    LinesGraphicItem__sv_STRING := jr_str("string")
+    LinesGraphicItem__sv_CHAR := jr_str("char")
+    LinesGraphicItem__sv_IMAGE := jr_str("image")
+    LinesGraphicItem__sv_item := 0
+    LinesGraphicItem__sv_NAME := jr_str("Line Tool")
+END LinesGraphicItem__clinit;
+PROCEDURE LinesGraphicItem__initFields*(this: LinesGraphicItem);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+    this.f_gameInputStrings := GameInputStrings__s_getInstance_0__h()
+    this.f_active := FALSE
+    this.f_theta := 0.0D0
+    this.f_color := Color__new_1__hI(jm_intValue_0__h__cBasicColor(jgetf_WHITE__cBasicColorFactory(BasicColorFactory__s_getInstance_0__h())))
+END LinesGraphicItem__initFields;
+PROCEDURE LinesGraphicItem__init_0__p*(this: LinesGraphicItem);
+  VAR
+    l_e: Object
+    jres_N79300: JAny
+    jexc_N79300: Object
+    jtbrk_N79300: BOOLEAN
+    jtcont_N79300: BOOLEAN
+  PROCEDURE jtry_N79300();
+  BEGIN
+            LinesGraphicItem__u_init_0__h(this)
+            this.f_active := TRUE
+  END jtry_N79300;
+BEGIN
+    Object__init_0__h(this)
+    LinesGraphicItem__initFields(this)
+        this.f_points := Points__new_0__h()
+        jtbrk_N79300 := FALSE; jtcont_N79300 := FALSE
+        PCALL(jres_N79300, jtry_N79300)
+        IF jres_N79300 # NIL THEN
+            jexc_N79300 := jr_excObj(jres_N79300)
+            IF jisa_Exception(jexc_N79300) THEN
+                l_e := jexc_N79300
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_CONSTRUCTOR__cCommonStrings(this.f_commonStrings), l_e)
+            ELSE
+                RAISE(jres_N79300)
+            END
+        END
+END LinesGraphicItem__init_0__p;
+PROCEDURE LinesGraphicItem__new_0__p*(): Object;
+  VAR this: LinesGraphicItem
+BEGIN
+    LinesGraphicItem__clinit()
+    NEW(this)
+    LinesGraphicItem__init_0__p(this)
+    RETURN this
+END LinesGraphicItem__new_0__p;
+PROCEDURE LinesGraphicItem__init_1__pO*(this: LinesGraphicItem; l_linesNode: Object);
+  VAR
+    l_lineNodes: Object
+    l_numberOfLines: INT32
+    l_lineNode: Object
+    l_pointNodes: Object
+    l_pointOneNode: Object
+    l_pointTwoNode: Object
+    l_index: INT32
+BEGIN
+    Object__init_0__h(this)
+    LinesGraphicItem__initFields(this)
+        this.f_points := Points__new_0__h()
+        LinesGraphicItem__u_init_0__h(this)
+        this.f_active := FALSE
+        l_lineNodes := jm_getWithoutTextNodes_1__hU__cDomHelper(DomHelper__s_getInstance_0__h(), jm_getChildNodes_0__h__cNode(l_linesNode))
+        l_numberOfLines := jm_size_0__h__cBasicArrayList(l_lineNodes)
+        l_index := 0
+        WHILE (l_index < l_numberOfLines) DO
+            l_lineNode := jcast_Node(jm_get_1__hI__cBasicArrayList(l_lineNodes, l_index))
+            l_pointNodes := jm_getWithoutTextNodes_1__hU__cDomHelper(DomHelper__s_getInstance_0__h(), jm_getChildNodes_0__h__cNode(l_lineNode))
+            l_pointOneNode := jm_searchNodeList_2__hTO__cDomHelper(DomHelper__s_getInstance_0__h(), jgetf_POINTONE__cPointsDomUtil(PointsDomUtil__s_getInstance_0__h()), l_pointNodes)
+            LinesGraphicItem__u_addPoint_1__hU(this, jm_getChildNodes_0__h__cNode(l_pointOneNode))
+            IF (l_index = (l_numberOfLines - 1)) THEN
+                l_pointTwoNode := jm_searchNodeList_2__hTO__cDomHelper(DomHelper__s_getInstance_0__h(), jgetf_POINTTWO__cPointsDomUtil(PointsDomUtil__s_getInstance_0__h()), l_pointNodes)
+                LinesGraphicItem__u_addPoint_1__hU(this, jm_getChildNodes_0__h__cNode(l_pointTwoNode))
+            END
+            l_index := l_index + 1
+        END
+        IF (l_numberOfLines = 0) THEN
+            jr_throw(Exception__new_1__hT(jr_str("Lines node does not contain a line")))
+        END
+END LinesGraphicItem__init_1__pO;
+PROCEDURE LinesGraphicItem__new_1__pO*(l_linesNode: Object): Object;
+  VAR this: LinesGraphicItem
+BEGIN
+    LinesGraphicItem__clinit()
+    NEW(this)
+    LinesGraphicItem__init_1__pO(this, l_linesNode)
+    RETURN this
+END LinesGraphicItem__new_1__pO;
+PROCEDURE (this: LinesGraphicItem) m_init_0__p_rV*();
+BEGIN
+        this.f_treeNode := DefaultMutableTreeNode__new_1__hT(jr_concat(jgetf_LINES__cPointsDomUtil(PointsDomUtil__s_getInstance_0__h()), jr_strI(LinesGraphicItem__sget_item())))
+        LinesGraphicItem__sget_item() := LinesGraphicItem__sget_item() + 1
+        jm_init_0__h__cPoints(this.f_points)
+        this.f_pointTreeNodeVector := BasicArrayListD__new_0__h()
+        this.f_fulcrumPoint := jm_createXY_2__hII__cPointFactory(PointFactory__s_getInstance_0__h(), 0, 0)
+END m_init_0__p_rV;
+PROCEDURE (this: LinesGraphicItem) m_translate_2__pII_rV*(l_x: INT32; l_y: INT32);
+  VAR
+    l_basicGraphicsPipeline: Object
+BEGIN
+        jm_setStatus_1__hT__cStatusFactory(StatusFactory__s_getInstance_0__h(), jr_concat(jr_str("Translating: "), jr_strO(jm_getPoints_0__h__cPoints(this.f_points))))
+        l_basicGraphicsPipeline := BasicGraphicsPipeline__new_1__hO(jm_getPoints_0__h__cPoints(this.f_points))
+        jm_translate_2__hII__cBasicGraphicsPipeline(l_basicGraphicsPipeline, l_x, l_y)
+        this.f_points := Points__new_0__h()
+        jm_addPoints_1__hO__cPoints(this.f_points, jm_getMatrix_0__h__cBasicGraphicsPipeline(l_basicGraphicsPipeline))
+END m_translate_2__pII_rV;
+PROCEDURE (this: LinesGraphicItem) m_setRotate_1__pD_rV*(l_theta: LONGREAL);
+BEGIN
+        WHILE (l_theta > (2.0D0 * Math__sget_PI())) DO
+            l_theta := (l_theta - (2.0D0 * Math__sget_PI()))
+        END
+        WHILE (l_theta < 0.0D0) DO
+            l_theta := (l_theta + (2.0D0 * Math__sget_PI()))
+        END
+        this.f_theta := l_theta
+END m_setRotate_1__pD_rV;
+PROCEDURE (this: LinesGraphicItem) m_addRotate_1__pD_rV*(l_theta: LONGREAL);
+BEGIN
+        LinesGraphicItem__u_setRotate_1__hD(this, (this.f_theta + l_theta))
+END m_addRotate_1__pD_rV;
+PROCEDURE (this: LinesGraphicItem) m_setAngle_1__pD_rV*(l_angle: LONGREAL);
+BEGIN
+        LinesGraphicItem__u_setRotate_1__hD(this, Math__s_toRadians_1__hD(l_angle))
+END m_setAngle_1__pD_rV;
+PROCEDURE (this: LinesGraphicItem) m_addAngle_1__pD_rV*(l_angle: LONGREAL);
+BEGIN
+        LinesGraphicItem__u_setRotate_1__hD(this, (this.f_theta + Math__s_toRadians_1__hD(l_angle)))
+END m_addAngle_1__pD_rV;
+PROCEDURE (this: LinesGraphicItem) m_getTreeNode_0__p_rO*(): Object;
+BEGIN
+        RETURN jcast_MutableTreeNode(this.f_treeNode)
+    RETURN NIL
+END m_getTreeNode_0__p_rO;
+PROCEDURE (this: LinesGraphicItem) m_getName_0__p_rT*(): Object;
+BEGIN
+        RETURN LinesGraphicItem__sget_NAME()
+    RETURN NIL
+END m_getName_0__p_rT;
+PROCEDURE LinesGraphicItem__s_getStaticName_0__p*(): Object;
+BEGIN
+    LinesGraphicItem__clinit()
+        RETURN LinesGraphicItem__sget_NAME()
+    RETURN NIL
+END LinesGraphicItem__s_getStaticName_0__p;
+PROCEDURE (this: LinesGraphicItem) m_addPoint_1__pO_rV*(l_pointNodes: Object);
+  VAR
+    l_list: Object
+    l_xNode: Object
+    l_xTextNode: Object
+    l_xInteger: Object
+    l_yNode: Object
+    l_yTextNode: Object
+    l_yInteger: Object
+    l_point: Object
+BEGIN
+        l_list := jm_getWithoutTextNodes_1__hO__cDomHelper(DomHelper__s_getInstance_0__h(), l_pointNodes)
+        l_xNode := jm_searchNodeList_2__hTO__cDomHelper(DomHelper__s_getInstance_0__h(), jgetf_X__cPositionStrings(PositionStrings__s_getInstance_0__h()), l_list)
+        l_xTextNode := jm_getFirstChild_0__h__cNode(l_xNode)
+        l_xInteger := Integer__new_1__hU(jm_getNodeValue_0__h__cNode(l_xTextNode))
+        l_yNode := jm_searchNodeList_2__hTO__cDomHelper(DomHelper__s_getInstance_0__h(), jgetf_Y__cPositionStrings(PositionStrings__s_getInstance_0__h()), l_list)
+        l_yTextNode := jm_getFirstChild_0__h__cNode(l_yNode)
+        l_yInteger := Integer__new_1__hU(jm_getNodeValue_0__h__cNode(l_yTextNode))
+        l_point := jm_createXY_2__hII__cPointFactory(PointFactory__s_getInstance_0__h(), jm_intValue_0__h__cInteger(l_xInteger), jm_intValue_0__h__cInteger(l_yInteger))
+        LinesGraphicItem__u_addPoint_1__hO(this, l_point)
+END m_addPoint_1__pO_rV;
+PROCEDURE (this: LinesGraphicItem) m_addPoint_1__pO_rV*(l_point: Object);
+BEGIN
+        jm_add_1__hO__cBasicArrayList(jm_getPoints_0__h__cPoints(this.f_points), l_point)
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cGPoint(l_point), this, jr_str("addPoint"))
+        jm_add_1__hO__cBasicArrayList(this.f_pointTreeNodeVector, DefaultMutableTreeNode__new_1__hT(jm_toString_0__h__cGPoint(l_point)))
+        jm_add_1__hO__cDefaultMutableTreeNode(this.f_treeNode, jcast_DefaultMutableTreeNode(jm_get_1__hI__cBasicArrayList(this.f_pointTreeNodeVector, (jm_size_0__h__cBasicArrayList(this.f_pointTreeNodeVector) - 1))))
+END m_addPoint_1__pO_rV;
+PROCEDURE (this: LinesGraphicItem) m_removePoint_0__p_rO*(): Object;
+  VAR
+    l_point: Object
+    l_lastPoint: INT32
+    l_index: INT32
+BEGIN
+        l_point := NIL
+        IF (jm_getSize_0__h__cPoints(this.f_points) > 0) THEN
+            l_lastPoint := (jm_getSize_0__h__cPoints(this.f_points) - 1)
+            l_point := jcast_GPoint(jm_removeAt_1__hI__cBasicArrayList(jm_getPoints_0__h__cPoints(this.f_points), l_lastPoint))
+            l_index := (jm_size_0__h__cBasicArrayList(this.f_pointTreeNodeVector) - 1)
+            IF (l_index > 0) THEN
+                jm_remove_1__hO__cDefaultMutableTreeNode(this.f_treeNode, jcast_DefaultMutableTreeNode(jm_get_1__hI__cBasicArrayList(this.f_pointTreeNodeVector, l_index)))
+                jm_remove_1__hI__cBasicArrayList(this.f_pointTreeNodeVector, l_index)
+            END
+        END
+        RETURN l_point
+    RETURN NIL
+END m_removePoint_0__p_rO;
+PROCEDURE (this: LinesGraphicItem) m_isActive_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN this.f_active
+    RETURN FALSE
+END m_isActive_0__p_rZ;
+PROCEDURE (this: LinesGraphicItem) m_deactivate_0__p_rV*();
+BEGIN
+        this.f_active := FALSE
+END m_deactivate_0__p_rV;
+PROCEDURE (this: LinesGraphicItem) m_activate_0__p_rV*();
+BEGIN
+        this.f_active := TRUE
+END m_activate_0__p_rV;
+PROCEDURE (this: LinesGraphicItem) m_duplicatePoints_1__pO_rV*(l_list: Object);
+  VAR
+    l_size: INT32
+    l_point: Object
+    l_index: INT32
+BEGIN
+        l_size := jm_size_0__h__cBasicArrayList(l_list)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_point := jcast_GPoint(jm_get_1__hI__cBasicArrayList(l_list, l_index))
+            IF (l_point # NIL) THEN
+                jm_add_1__hO__cBasicArrayList(jm_getPoints_0__h__cPoints(this.f_points), jm_createXY_2__hII__cPointFactory(PointFactory__s_getInstance_0__h(), jm_getX_0__h__cGPoint(l_point), jm_getY_0__h__cGPoint(l_point)))
+                jm_add_1__hO__cBasicArrayList(this.f_pointTreeNodeVector, DefaultMutableTreeNode__new_1__hT(jm_toString_0__h__cGPoint(l_point)))
+                jm_add_1__hO__cDefaultMutableTreeNode(this.f_treeNode, jcast_DefaultMutableTreeNode(jm_get_1__hI__cBasicArrayList(this.f_pointTreeNodeVector, (jm_size_0__h__cBasicArrayList(this.f_pointTreeNodeVector) - 1))))
+            END
+            l_index := l_index + 1
+        END
+END m_duplicatePoints_1__pO_rV;
+PROCEDURE (this: LinesGraphicItem) m_duplicate_0__p_rO*(): Object;
+  VAR
+    l_linesGraphicItem: Object
+BEGIN
+        l_linesGraphicItem := LinesGraphicItem__new_0__h()
+        jm_duplicatePoints_1__hO__cLinesGraphicItem(l_linesGraphicItem, jm_getPoints_0__h__cPoints(this.f_points))
+        jm_deactivate_0__h__cLinesGraphicItem(l_linesGraphicItem)
+        RETURN l_linesGraphicItem
+    RETURN NIL
+END m_duplicate_0__p_rO;
+PROCEDURE (this: LinesGraphicItem) m_getAngle_0__p_rD*(): LONGREAL;
+BEGIN
+        RETURN Math__s_toDegrees_1__hD(this.f_theta)
+    RETURN 0.0D0
+END m_getAngle_0__p_rD;
+PROCEDURE (this: LinesGraphicItem) m_setFulcrumPoint_1__pO_rV*(l_point: Object);
+BEGIN
+        this.f_fulcrumPoint := l_point
+END m_setFulcrumPoint_1__pO_rV;
+PROCEDURE (this: LinesGraphicItem) m_paint_5__pOOOII_rV*(l_g: Object; l_canvasAngle: Object; l_dimension: Object; l_x: INT32; l_y: INT32);
+  VAR
+    l_graphics: Object
+    l_tempPointVector: Object
+    l_size: INT32
+    l_firstPoint: Object
+    l_secondPoint: Object
+    l_index: INT32
+    l_e: Object
+    jres_N83744: JAny
+    jexc_N83744: Object
+    jtbrk_N83744: BOOLEAN
+    jtcont_N83744: BOOLEAN
+  PROCEDURE jtry_N83744();
+  BEGIN
+            l_graphics := jcast_Graphics2D(l_g)
+            jm_setColor_1__hO__cGraphics2D(l_graphics, LinesGraphicItem__u_getColor_0__h(this))
+            jm_setStroke_1__hO__cGraphics2D(l_graphics, BasicStroke__new_1__hI(l_x))
+            IF (LinesGraphicItem__u_isActive_0__h(this) & (this.f_currentMousePoint # NIL)) THEN
+                jm_add_1__hO__cBasicArrayList(jm_getPoints_0__h__cPoints(this.f_points), this.f_currentMousePoint)
+            END
+            l_tempPointVector := jm_doTransforms_3__hOOO__cPointsUtil(PointsUtil__s_getInstance_0__h(), jm_getPoints_0__h__cPoints(this.f_points), l_canvasAngle, jm_createXY_2__hII__cPointFactory(PointFactory__s_getInstance_0__h(), jm_getWidth_0__h__cIntegerDimension(l_dimension), jm_getHeight_0__h__cIntegerDimension(l_dimension)))
+            IF (LinesGraphicItem__u_isActive_0__h(this) & (this.f_currentMousePoint # NIL)) THEN
+                this.f_currentMousePoint := jcast_GPoint(jm_removeAt_1__hI__cBasicArrayList(jm_getPoints_0__h__cPoints(this.f_points), (jm_getSize_0__h__cPoints(this.f_points) - 1)))
+            END
+            l_size := jm_size_0__h__cBasicArrayList(l_tempPointVector)
+            l_firstPoint := NIL
+            IF (l_size > 0) THEN
+                l_firstPoint := jcast_GPoint(jm_get_1__hI__cBasicArrayList(l_tempPointVector, 0))
+            END
+            l_index := 1
+            WHILE (l_index < l_size) DO
+                l_secondPoint := jcast_GPoint(jm_get_1__hI__cBasicArrayList(l_tempPointVector, l_index))
+                jm_drawLine_4__hIIII__cGraphics2D(l_graphics, (((jm_getX_0__h__cGPoint(l_firstPoint) * l_x)) - (jr_idiv(l_x, 4))), (((jm_getY_0__h__cGPoint(l_firstPoint) * l_y)) - (jr_idiv(l_y, 4))), (((jm_getX_0__h__cGPoint(l_secondPoint) * l_x)) - (jr_idiv(l_x, 4))), (((jm_getY_0__h__cGPoint(l_secondPoint) * l_y)) - (jr_idiv(l_y, 4))))
+                l_firstPoint := l_secondPoint
+                l_index := l_index + 1
+            END
+  END jtry_N83744;
+BEGIN
+        jtbrk_N83744 := FALSE; jtcont_N83744 := FALSE
+        PCALL(jres_N83744, jtry_N83744)
+        IF jres_N83744 # NIL THEN
+            jexc_N83744 := jr_excObj(jres_N83744)
+            IF jisa_Exception(jexc_N83744) THEN
+                l_e := jexc_N83744
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("mouseMoved"), l_e)
+            ELSE
+                RAISE(jres_N83744)
+            END
+        END
+END m_paint_5__pOOOII_rV;
+PROCEDURE (this: LinesGraphicItem) m_toDom_1__pO_rO*(l_canvasDom: Object): Object;
+BEGIN
+        RETURN jm_toDom_2__hOO__cPointsDomUtil(PointsDomUtil__s_getInstance_0__h(), l_canvasDom, jm_getPoints_0__h__cPoints(this.f_points))
+    RETURN NIL
+END m_toDom_1__pO_rO;
+PROCEDURE (this: LinesGraphicItem) m_isValid_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN jm_isValid_0__h__cPoints(this.f_points)
+    RETURN FALSE
+END m_isValid_0__p_rZ;
+PROCEDURE (this: LinesGraphicItem) m_getPointsInterface_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_points
+    RETURN NIL
+END m_getPointsInterface_0__p_rO;
+PROCEDURE (this: LinesGraphicItem) m_setPointsInterface_1__pO_rV*(l_points: Object);
+BEGIN
+        this.f_points := l_points
+END m_setPointsInterface_1__pO_rV;
+PROCEDURE (this: LinesGraphicItem) m_getColor_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_color
+    RETURN NIL
+END m_getColor_0__p_rO;
+PROCEDURE (this: LinesGraphicItem) m_setColor_1__pO_rV*(l_color: Object);
+BEGIN
+        this.f_color := l_color
+END m_setColor_1__pO_rV;
+PROCEDURE (this: LinesGraphicItem) m_mouseClicked_3__pOII_rV*(l_mouseEvent: Object; l_x: INT32; l_y: INT32);
+  VAR
+    l_mousePoint: Object
+    l_point: Object
+    l_e: Object
+    jres_N85419: JAny
+    jexc_N85419: Object
+    jtbrk_N85419: BOOLEAN
+    jtcont_N85419: BOOLEAN
+  PROCEDURE jtry_N85419();
+  BEGIN
+            l_mousePoint := jm_createXY_2__hII__cPointFactory(PointFactory__s_getInstance_0__h(), jgetf_x(jm_getPoint_0__h__cMouseEvent(l_mouseEvent)), jgetf_y(jm_getPoint_0__h__cMouseEvent(l_mouseEvent)))
+            IF ((BITAND(jm_getModifiers_0__h__cMouseEvent(l_mouseEvent), jgetf_BUTTON1_MASK__cMouseEvent(l_mouseEvent))) = jgetf_BUTTON1_MASK__cMouseEvent(l_mouseEvent)) THEN
+                l_point := jm_createXY_2__hII__cPointFactory(PointFactory__s_getInstance_0__h(), jr_idiv(jm_getX_0__h__cGPoint(l_mousePoint), l_x), jr_idiv(jm_getY_0__h__cGPoint(l_mousePoint), l_y))
+                jm_setStatus_1__hT__cStatusFactory(StatusFactory__s_getInstance_0__h(), jr_concat(jr_str("Line Point Added: "), jm_toString_0__h__cGPoint(l_point)))
+                LinesGraphicItem__u_addPoint_1__hO(this, l_point)
+            ELSIF ((BITAND(jm_getModifiers_0__h__cMouseEvent(l_mouseEvent), jgetf_BUTTON3_MASK__cMouseEvent(l_mouseEvent))) = jgetf_BUTTON3_MASK__cMouseEvent(l_mouseEvent)) THEN
+                jm_setStatus_1__hT__cStatusFactory(StatusFactory__s_getInstance_0__h(), jr_str("Line Point Removed"))
+                LinesGraphicItem__u_removePoint_0__h(this)
+            END
+            this.f_currentMousePoint := l_mousePoint
+  END jtry_N85419;
+BEGIN
+        jtbrk_N85419 := FALSE; jtcont_N85419 := FALSE
+        PCALL(jres_N85419, jtry_N85419)
+        IF jres_N85419 # NIL THEN
+            jexc_N85419 := jr_excObj(jres_N85419)
+            IF jisa_Exception(jexc_N85419) THEN
+                l_e := jexc_N85419
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("mouseMoved"), l_e)
+            ELSE
+                RAISE(jres_N85419)
+            END
+        END
+END m_mouseClicked_3__pOII_rV;
+PROCEDURE (this: LinesGraphicItem) m_mouseEntered_1__pO_rV*(l_mouseEvent: Object);
+BEGIN
+END m_mouseEntered_1__pO_rV;
+PROCEDURE (this: LinesGraphicItem) m_mouseExited_1__pO_rV*(l_mouseEvent: Object);
+BEGIN
+END m_mouseExited_1__pO_rV;
+PROCEDURE (this: LinesGraphicItem) m_mousePressed_3__pOII_rV*(l_mouseEvent: Object; l_xPixelsPerCell: INT32; l_yPixelsPerCell: INT32);
+BEGIN
+END m_mousePressed_3__pOII_rV;
+PROCEDURE (this: LinesGraphicItem) m_mouseReleased_3__pOII_rV*(l_mouseEvent: Object; l_xPixelsPerCell: INT32; l_yPixelsPerCell: INT32);
+BEGIN
+END m_mouseReleased_3__pOII_rV;
+PROCEDURE (this: LinesGraphicItem) m_mouseDragged_3__pOII_rV*(l_mouseEvent: Object; l_xPixelsPerCell: INT32; l_yPixelsPerCell: INT32);
+BEGIN
+END m_mouseDragged_3__pOII_rV;
+PROCEDURE (this: LinesGraphicItem) m_mouseMoved_3__pOII_rV*(l_mouseEvent: Object; l_x: INT32; l_y: INT32);
+  VAR
+    l_mousePoint: Object
+    l_point: Object
+    l_e: Object
+    jres_N86399: JAny
+    jexc_N86399: Object
+    jtbrk_N86399: BOOLEAN
+    jtcont_N86399: BOOLEAN
+  PROCEDURE jtry_N86399();
+  BEGIN
+            l_mousePoint := jm_createXY_2__hII__cPointFactory(PointFactory__s_getInstance_0__h(), jgetf_x(jm_getPoint_0__h__cMouseEvent(l_mouseEvent)), jgetf_y(jm_getPoint_0__h__cMouseEvent(l_mouseEvent)))
+            l_point := jm_createXY_2__hII__cPointFactory(PointFactory__s_getInstance_0__h(), jr_idiv(jm_getX_0__h__cGPoint(l_mousePoint), l_x), jr_idiv(jm_getY_0__h__cGPoint(l_mousePoint), l_y))
+            this.f_currentMousePoint := l_point
+  END jtry_N86399;
+BEGIN
+        jtbrk_N86399 := FALSE; jtcont_N86399 := FALSE
+        PCALL(jres_N86399, jtry_N86399)
+        IF jres_N86399 # NIL THEN
+            jexc_N86399 := jr_excObj(jres_N86399)
+            IF jisa_Exception(jexc_N86399) THEN
+                l_e := jexc_N86399
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("mouseMoved"), l_e)
+            ELSE
+                RAISE(jres_N86399)
+            END
+        END
+END m_mouseMoved_3__pOII_rV;
+PROCEDURE (this: LinesGraphicItem) m_keyPressed_1__pO_rV*(l_keyEvent: Object);
+  VAR
+    l_keyCode: INT32
+    l_e: Object
+    jres_N86814: JAny
+    jexc_N86814: Object
+    jtbrk_N86814: BOOLEAN
+    jtcont_N86814: BOOLEAN
+  PROCEDURE jtry_N86814();
+  BEGIN
+            l_keyCode := jm_getKeyCode_0__h__cAwtKeyEvent(l_keyEvent)
+            IF (l_keyCode = jgetf_VK_ESCAPE__cAwtKeyEvent(l_keyEvent)) THEN
+                jm_setStatus_1__hT__cStatusFactory(StatusFactory__s_getInstance_0__h(), jr_str("Deactivated"))
+                LinesGraphicItem__u_deactivate_0__h(this)
+            ELSIF (l_keyCode = jgetf_VK_UP__cAwtKeyEvent(l_keyEvent)) THEN
+                LinesGraphicItem__u_translate_2__hII(this, 0, (-1))
+            ELSIF (l_keyCode = jgetf_VK_DOWN__cAwtKeyEvent(l_keyEvent)) THEN
+                LinesGraphicItem__u_translate_2__hII(this, 0, 1)
+            ELSIF (l_keyCode = jgetf_VK_LEFT__cAwtKeyEvent(l_keyEvent)) THEN
+                LinesGraphicItem__u_translate_2__hII(this, (-1), 0)
+            ELSIF (l_keyCode = jgetf_VK_RIGHT__cAwtKeyEvent(l_keyEvent)) THEN
+                LinesGraphicItem__u_translate_2__hII(this, 1, 0)
+            END
+  END jtry_N86814;
+BEGIN
+        jtbrk_N86814 := FALSE; jtcont_N86814 := FALSE
+        PCALL(jres_N86814, jtry_N86814)
+        IF jres_N86814 # NIL THEN
+            jexc_N86814 := jr_excObj(jres_N86814)
+            IF jisa_Exception(jexc_N86814) THEN
+                l_e := jexc_N86814
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_KEY_PRESSED__cGameInputStrings(LinesGraphicItem__uget_gameInputStrings(this)), l_e)
+            ELSE
+                RAISE(jres_N86814)
+            END
+        END
+END m_keyPressed_1__pO_rV;
+PROCEDURE (this: LinesGraphicItem) m_keyReleased_1__pO_rV*(l_keyEvent: Object);
+BEGIN
+END m_keyReleased_1__pO_rV;
+PROCEDURE (this: LinesGraphicItem) m_keyTyped_1__pO_rV*(l_keyEvent: Object);
+BEGIN
+END m_keyTyped_1__pO_rV;
 

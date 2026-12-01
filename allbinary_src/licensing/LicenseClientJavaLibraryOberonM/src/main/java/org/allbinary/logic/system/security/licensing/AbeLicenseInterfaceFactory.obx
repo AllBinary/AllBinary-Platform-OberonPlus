@@ -1,152 +1,129 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.logic.system.security.licensing*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.logic.system.security.licensing
-unit AbeLicenseInterfaceFactory;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, CommonStrings, AbeLicenseInterface, AbeClientInformationInterface;
-
-type
-  {AB:TYPES}
-  TAbeLicenseInterfaceFactory = class(TObject)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    time: Int64;
-    check: Boolean;
-    checkPeriod: Integer;
-    abeLicenseInterface: IAbeLicenseInterface;
-    class var SINGLETON: TAbeLicenseInterfaceFactory;
-    procedure InitFields;
-        class function getInstance: TAbeLicenseInterfaceFactory; static;
-        constructor Create;
-        function getLicenseInstance(abeClientInformation: IAbeClientInformationInterface): IAbeLicenseInterface; virtual;
-        function get(abeClientInformation: IAbeClientInformationInterface): IAbeLicenseInterface;
-        function isTimeToGetKey: Boolean;
-        procedure setCheck(check: Boolean); virtual;
-        function isCheck: Boolean;
-  end;
-
-implementation
-uses
-  AbeNoLicense, AbeClientInformationData, LicensingException, AbeLicenseClient;
-
-
-{AB:CODE}
-
-procedure TAbeLicenseInterfaceFactory.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  Self.time := 0;
-  Self.check := False;
-  Self.checkPeriod := 36000000;
-  Self.abeLicenseInterface := nil;
-end;
-    
-
-class function TAbeLicenseInterfaceFactory.getInstance: TAbeLicenseInterfaceFactory;
-begin
-        Exit(TAbeLicenseInterfaceFactory.SINGLETON);
-end;
-    
-
-constructor TAbeLicenseInterfaceFactory.Create;
-begin
-    inherited Create;
-    InitFields;
-end;
-    
-
-// throws LicensingException
-function TAbeLicenseInterfaceFactory.getLicenseInstance(abeClientInformation: IAbeClientInformationInterface): IAbeLicenseInterface;
-begin
-        if Self.isTimeToGetKey() then begin
-            Exit(Self.get(abeClientInformation));
-        end else begin
-            Exit(Self.abeLicenseInterface);
-        end;
-end;
-    
-
-// throws LicensingException
-function TAbeLicenseInterfaceFactory.get(abeClientInformation: IAbeClientInformationInterface): IAbeLicenseInterface;
-var
-  licenseClient: TAbeLicenseClient;
-begin
-        try
-            Self.logUtil.putF('Getting Keys', TJava.Box(Self), Self.commonStrings.GET);
-            Self.abeLicenseInterface := TAbeNoLicense.getInstance();
-            licenseClient := TAbeLicenseClient.Create();
-            Self.abeLicenseInterface := licenseClient.get(TJava.ToObject(abeClientInformation));
-            if (Self.abeLicenseInterface) <> (nil) then begin
-                Self.logUtil.putF('Default Key: ' + TJava.ToString(Self.abeLicenseInterface.getKey(TJava.Box(TAbeClientInformationData.getInstance().KEY))), TJava.Box(Self), Self.commonStrings.GET);
-            end;
-            Exit(Self.abeLicenseInterface);
-        except
-            on e: TIOException do begin
-            Self.logUtil.put('Licensing IO Error', TJava.Box(Self), Self.commonStrings.GET, TJava.Box(e));
-            raise TLicensingException.Create('License Server Connection Error');
-            end;
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put('Licensing Failure', TJava.Box(Self), Self.commonStrings.GET, TJava.Box(e));
-            raise TLicensingException.Create('Unknown License Failure: ' + Self.ClassType.ClassName);
-            end;
-        end;
-end;
-    
-
-function TAbeLicenseInterfaceFactory.isTimeToGetKey: Boolean;
-var
-  calendar: TCalendar;
-  currentTime: Int64;
-begin
-        calendar := TCalendar.getInstance();
-        currentTime := calendar.getTimeInMillis();
-        if (((((Self.abeLicenseInterface) = (nil)) or (TJava.ToObject(Self.abeLicenseInterface) = TJava.ToObject(TAbeNoLicense.getInstance()))) or (not (Self.abeLicenseInterface.hasKey()))) or (Self.isCheck())) or (((currentTime) - (Int64(Self.checkPeriod))) > (Self.time)) then begin
-            Self.abeLicenseInterface := nil;
-            Self.time := currentTime;
-            Exit(True);
-        end else begin
-            Exit(False);
-        end;
-end;
-    
-
-procedure TAbeLicenseInterfaceFactory.setCheck(check: Boolean);
-begin
-        Self.check := check;
-end;
-    
-
-function TAbeLicenseInterfaceFactory.isCheck: Boolean;
-begin
-        Exit(Self.check);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TAbeLicenseInterfaceFactory.SINGLETON := TAbeLicenseInterfaceFactory.Create();
-  {AB:END}
-
-end.
+(*jclass AbeLicenseInterfaceFactory extends Object*)
+TYPE
+  AbeLicenseInterfaceFactory* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+    f_time*: INT64
+    f_check*: BOOLEAN
+    f_checkPeriod*: INT32
+    f_abeLicenseInterface*: Object
+  END
+VAR
+  AbeLicenseInterfaceFactory__sinit: BOOLEAN
+  AbeLicenseInterfaceFactory__sv_SINGLETON*: Object
+PROCEDURE AbeLicenseInterfaceFactory__sget_SINGLETON*(): Object; BEGIN AbeLicenseInterfaceFactory__clinit(); RETURN AbeLicenseInterfaceFactory__sv_SINGLETON END AbeLicenseInterfaceFactory__sget_SINGLETON;
+PROCEDURE AbeLicenseInterfaceFactory__sset_SINGLETON*(v: Object): Object; BEGIN AbeLicenseInterfaceFactory__clinit(); AbeLicenseInterfaceFactory__sv_SINGLETON := v; RETURN v END AbeLicenseInterfaceFactory__sset_SINGLETON;
+PROCEDURE AbeLicenseInterfaceFactory__clinit*();
+BEGIN
+    IF AbeLicenseInterfaceFactory__sinit THEN RETURN END
+    AbeLicenseInterfaceFactory__sinit := TRUE
+    Object__clinit()
+    AbeLicenseInterfaceFactory__sv_SINGLETON := AbeLicenseInterfaceFactory__new_0__h()
+END AbeLicenseInterfaceFactory__clinit;
+PROCEDURE AbeLicenseInterfaceFactory__initFields*(this: AbeLicenseInterfaceFactory);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+    this.f_time := 0
+    this.f_check := FALSE
+    this.f_checkPeriod := 36000000
+    this.f_abeLicenseInterface := NIL
+END AbeLicenseInterfaceFactory__initFields;
+PROCEDURE AbeLicenseInterfaceFactory__s_getInstance_0__p*(): Object;
+BEGIN
+    AbeLicenseInterfaceFactory__clinit()
+        RETURN AbeLicenseInterfaceFactory__sget_SINGLETON()
+    RETURN NIL
+END AbeLicenseInterfaceFactory__s_getInstance_0__p;
+PROCEDURE AbeLicenseInterfaceFactory__init_0__p*(this: AbeLicenseInterfaceFactory);
+BEGIN
+    Object__init_0__h(this)
+    AbeLicenseInterfaceFactory__initFields(this)
+END AbeLicenseInterfaceFactory__init_0__p;
+PROCEDURE AbeLicenseInterfaceFactory__new_0__p*(): Object;
+  VAR this: AbeLicenseInterfaceFactory
+BEGIN
+    AbeLicenseInterfaceFactory__clinit()
+    NEW(this)
+    AbeLicenseInterfaceFactory__init_0__p(this)
+    RETURN this
+END AbeLicenseInterfaceFactory__new_0__p;
+PROCEDURE (this: AbeLicenseInterfaceFactory) m_getLicenseInstance_1__pO_rO*(l_abeClientInformation: Object): Object;
+BEGIN
+        IF AbeLicenseInterfaceFactory__u_isTimeToGetKey_0__h(this) THEN
+            RETURN AbeLicenseInterfaceFactory__u_get_1__hO(this, l_abeClientInformation)
+        ELSE
+            RETURN this.f_abeLicenseInterface
+        END
+    RETURN NIL
+END m_getLicenseInstance_1__pO_rO;
+PROCEDURE (this: AbeLicenseInterfaceFactory) m_get_1__pO_rO*(l_abeClientInformation: Object): Object;
+  VAR
+    l_licenseClient: Object
+    l_e: Object
+    jres_N69597: JAny
+    jexc_N69597: Object
+    jtbrk_N69597: BOOLEAN
+    jtcont_N69597: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N69597();
+  BEGIN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Getting Keys"), this, jgetf_GET__cCommonStrings(this.f_commonStrings))
+            this.f_abeLicenseInterface := AbeNoLicense__s_getInstance_0__h()
+            l_licenseClient := AbeLicenseClient__new_0__h()
+            this.f_abeLicenseInterface := jm_get_1__hO__cAbeLicenseClient(l_licenseClient, l_abeClientInformation)
+            IF (this.f_abeLicenseInterface # NIL) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Default Key: "), jm_getKey_1__hT__cAbeLicenseInterface(this.f_abeLicenseInterface, jgetf_KEY__cAbeClientInformationData(AbeClientInformationData__s_getInstance_0__h()))), this, jgetf_GET__cCommonStrings(this.f_commonStrings))
+            END
+            jretv := this.f_abeLicenseInterface; jret := TRUE; RETURN
+  END jtry_N69597;
+BEGIN
+        jtbrk_N69597 := FALSE; jtcont_N69597 := FALSE
+        PCALL(jres_N69597, jtry_N69597)
+        IF jres_N69597 # NIL THEN
+            jexc_N69597 := jr_excObj(jres_N69597)
+            IF jisa_IOException(jexc_N69597) THEN
+                l_e := jexc_N69597
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_str("Licensing IO Error"), this, jgetf_GET__cCommonStrings(this.f_commonStrings), l_e)
+            jr_throw(LicensingException__new_1__hT(jr_str("License Server Connection Error")))
+            ELSIF jisa_Exception(jexc_N69597) THEN
+                l_e := jexc_N69597
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_str("Licensing Failure"), this, jgetf_GET__cCommonStrings(this.f_commonStrings), l_e)
+            jr_throw(LicensingException__new_1__hT(jr_concat(jr_str("Unknown License Failure: "), jm_getName_0__h(jr_classOf(this)))))
+            ELSE
+                RAISE(jres_N69597)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_get_1__pO_rO;
+PROCEDURE (this: AbeLicenseInterfaceFactory) m_isTimeToGetKey_0__p_rZ*(): BOOLEAN;
+  VAR
+    l_calendar: Object
+    l_currentTime: INT64
+BEGIN
+        l_calendar := Calendar__s_getInstance_0__h()
+        l_currentTime := jm_getTimeInMillis_0__h__cCalendar(l_calendar)
+        IF (((((this.f_abeLicenseInterface = NIL) OR (this.f_abeLicenseInterface = AbeNoLicense__s_getInstance_0__h())) OR (~jm_hasKey_0__h__cAbeLicenseInterface(this.f_abeLicenseInterface))) OR AbeLicenseInterfaceFactory__u_isCheck_0__h(this)) OR ((l_currentTime - AbeLicenseInterfaceFactory__uget_checkPeriod(this)) > AbeLicenseInterfaceFactory__uget_time(this))) THEN
+            this.f_abeLicenseInterface := NIL
+            this.f_time := l_currentTime
+            RETURN TRUE
+        ELSE
+            RETURN FALSE
+        END
+    RETURN FALSE
+END m_isTimeToGetKey_0__p_rZ;
+PROCEDURE (this: AbeLicenseInterfaceFactory) m_setCheck_1__pZ_rV*(l_check: BOOLEAN);
+BEGIN
+        this.f_check := l_check
+END m_setCheck_1__pZ_rV;
+PROCEDURE (this: AbeLicenseInterfaceFactory) m_isCheck_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN this.f_check
+    RETURN FALSE
+END m_isCheck_0__p_rZ;
 

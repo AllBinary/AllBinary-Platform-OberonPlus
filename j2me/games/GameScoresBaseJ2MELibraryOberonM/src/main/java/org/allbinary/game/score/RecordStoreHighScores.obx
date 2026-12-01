@@ -1,386 +1,458 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.score*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.score
-unit RecordStoreHighScores;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, RecordComparator, TsUtil, GameInfo, LogUtil, AbeClientInformationInterface, PlatformRecordIdUtil, CommonStrings, ABHashtable, HighScores, HighScore;
-
-type
-  {AB:TYPES}
-  TRecordStoreHighScores = class(THighScores)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    platformRecordIdUtil: TPlatformRecordIdUtil;
-    tsUtil: TTsUtil;
-    RECORD_ID: string;
-    MAXHIGHSCORES: Integer;
-    gameInfo: TGameInfo;
-    abeClientInformation: IAbeClientInformationInterface;
-    recordComparatorInterface: IRecordComparator;
-    class var hashTable: TABHashtable<TObject, TObject>;
-    procedure InitFields;
-        constructor Create(abeClientInformation: IAbeClientInformationInterface; gameInfo_: TGameInfo; name: string; heading: string; columnTwoHeading: string; recordComparatorInterface: IRecordComparator);
-        class function getInstance(abeClientInformation: IAbeClientInformationInterface; gameInfo_: TGameInfo; highScoreName: string; heading: string; columnTwoHeading: string; recordComparatorInterface: IRecordComparator): THighScores; static;
-        function getRecordId(abeClientInformation: IAbeClientInformationInterface): string;
-        procedure addHighScore(newHighScore: THighScore); override;
-        procedure removeLowestHighScore;
-        procedure load;
-        function isTooManyHighScores: Boolean;
-        function isBestScore(newHighScore: THighScore): Boolean; override;
-        function toString: string; override;
-  end;
-
-implementation
-uses
-  ScoreComparator, RecordEnumeration, RecordStore, RecordStoreException, RecordStoreNotFoundException, NullRecordComparator, NullRecordFilter, NullRecordStore, StdUtil, PreLogUtil, StringMaker, CommonSeps, BasicArrayList, BasicArrayListD;
-
-
-{AB:CODE}
-
-procedure TRecordStoreHighScores.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  Self.platformRecordIdUtil := TPlatformRecordIdUtil.getInstance();
-  Self.tsUtil := TTsUtil.getInstance();
-  Self.RECORD_ID := '_HS';
-  Self.MAXHIGHSCORES := 100;
-  
-  
-  
-end;
-    
-
-constructor TRecordStoreHighScores.Create(abeClientInformation: IAbeClientInformationInterface; gameInfo_: TGameInfo; name: string; heading: string; columnTwoHeading: string; recordComparatorInterface: IRecordComparator);
-begin
-        inherited Create(name, heading, columnTwoHeading);
-        InitFields;
-        Self.abeClientInformation := abeClientInformation;
-        Self.gameInfo := gameInfo_;
-        Self.recordComparatorInterface := recordComparatorInterface;
-        Self.load();
-end;
-    
-
-class function TRecordStoreHighScores.getInstance(abeClientInformation: IAbeClientInformationInterface; gameInfo_: TGameInfo; highScoreName: string; heading: string; columnTwoHeading: string; recordComparatorInterface: IRecordComparator): THighScores;
-var
-  highScoresCanBeNull: TObject;
-  highScores_: THighScores;
-begin
-    TJava.MonitorEnter(nil);
-    try
-        highScoresCanBeNull := TJava.Box(TRecordStoreHighScores.hashTable.get(TJava.Box(TJava.Box(highScoreName))));
-        if (highScoresCanBeNull) = (nil) then begin
-            highScores_ := TRecordStoreHighScores.Create(abeClientInformation, gameInfo_, highScoreName, heading, columnTwoHeading, recordComparatorInterface);
-            TRecordStoreHighScores.hashTable.put(TJava.Box(highScores_.getName()), TJava.Box(highScores_));
-            Exit(highScores_);
-        end;
-        Exit(THighScores(TJava.ToObject(highScoresCanBeNull)));
-    finally
-    TJava.MonitorExit(nil);
-    end;
-end;
-    
-
-function TRecordStoreHighScores.getRecordId(abeClientInformation: IAbeClientInformationInterface): string;
-begin
-        Exit(Self.platformRecordIdUtil.getRecordId(abeClientInformation, TStringMaker.Create().append(TCommonSeps.getInstance().UNDERSCORE).append(Self.getName()).append(Self.RECORD_ID).toString()));
-end;
-    
-
-procedure TRecordStoreHighScores.addHighScore(newHighScore: THighScore);
-var
-  recordStore_: TRecordStore;
-  highScoreBytes: TArray<ShortInt>;
-  recordId: Integer;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        recordStore_ := TNullRecordStore.NULL_RECORD_STORE;
-        try
-        try
-            Self.logUtil.putF(TStringMaker.Create().append('Adding HighScore: ').appendlong(Int64(Trunc(newHighScore.getScore()))).toString(), TJava.Box(Self), Self.commonStrings.ADD);
-            if Self.isTooManyHighScores() then begin
-                Self.logUtil.putF('Removing Lowest Score', TJava.Box(Self), Self.commonStrings.ADD);
-                Self.removeLowestHighScore();
-            end;
-            recordStore_ := TRecordStore.openRecordStore(Self.getRecordId(Self.abeClientInformation), True);
-            highScoreBytes := newHighScore.getAsBytes();
-            recordId := recordStore_.addRecord(highScoreBytes, 0, System.Length(highScoreBytes));
-            Self.load();
-        except
-            on e: TRecordStoreException do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.ADD, TJava.Box(e));
-            end;
-            on e: TIOException do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.ADD, TJava.Box(e));
-            end;
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.ADD, TJava.Box(e));
-            end;
-        end;
-        finally
-            try
-                if (recordStore_) <> (nil) then begin
-                    TPreLogUtil.put('Closing RecordStore', TJava.Box(Self), Self.commonStrings.ADD);
-                    recordStore_.closeRecordStore();
-                end;
-            except
-                on e: TRecordStoreException do begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.ADD, TJava.Box(e));
-                end;
-            end;
-        end;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-procedure TRecordStoreHighScores.removeLowestHighScore;
-var
-  recordStore_: TRecordStore;
-  recordEnum: IRecordEnumeration;
-  scoreComparator_: TScoreComparator;
-  bestHighScore: THighScore;
-  recordAsBytes: TArray<ShortInt>;
-  byteArrayInputStream_: TByteArrayInputStream;
-  inputStream: TDataInputStream;
-  id: Integer;
-  name: string;
-  nextScore: Int64;
-  nextCurrentHighScore: THighScore;
-begin
-        recordStore_ := TNullRecordStore.NULL_RECORD_STORE;
-        try
-        try
-            recordStore_ := TRecordStore.openRecordStore(Self.getRecordId(Self.abeClientInformation), True);
-            recordEnum := recordStore_.enumerateRecords(TNullRecordFilter.NULL_RECORD_FILTER, TNullRecordComparator.NULL_RECORD_COMPARATOR, True);
-            scoreComparator_ := (TScoreComparator(TJava.ToObject(Self.recordComparatorInterface)));
-            bestHighScore := THighScore.Create(-1, 'none', TGameInfo.NONE, scoreComparator_.getBestScore());
+(*jclass RecordStoreHighScores extends HighScores*)
+TYPE
+  RecordStoreHighScores* = POINTER TO RECORD (HighScores)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+    f_platformRecordIdUtil*: Object
+    f_tsUtil*: Object
+    f_RECORD_ID*: Object
+    f_MAXHIGHSCORES*: INT32
+    f_gameInfo*: Object
+    f_abeClientInformation*: Object
+    f_recordComparatorInterface*: Object
+  END
+VAR
+  RecordStoreHighScores__sinit: BOOLEAN
+  RecordStoreHighScores__sv_hashTable*: Object
+PROCEDURE RecordStoreHighScores__sget_hashTable*(): Object; BEGIN RecordStoreHighScores__clinit(); RETURN RecordStoreHighScores__sv_hashTable END RecordStoreHighScores__sget_hashTable;
+PROCEDURE RecordStoreHighScores__sset_hashTable*(v: Object): Object; BEGIN RecordStoreHighScores__clinit(); RecordStoreHighScores__sv_hashTable := v; RETURN v END RecordStoreHighScores__sset_hashTable;
+PROCEDURE RecordStoreHighScores__clinit*();
+BEGIN
+    IF RecordStoreHighScores__sinit THEN RETURN END
+    RecordStoreHighScores__sinit := TRUE
+    HighScores__clinit()
+    RecordStoreHighScores__sv_hashTable := jm_createHashtable_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+END RecordStoreHighScores__clinit;
+PROCEDURE RecordStoreHighScores__initFields*(this: RecordStoreHighScores);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+    this.f_platformRecordIdUtil := PlatformRecordIdUtil__s_getInstance_0__h()
+    this.f_tsUtil := TsUtil__s_getInstance_0__h()
+    this.f_RECORD_ID := jr_str("_HS")
+    this.f_MAXHIGHSCORES := 100
+END RecordStoreHighScores__initFields;
+PROCEDURE RecordStoreHighScores__init_6__pOOTTTO*(this: RecordStoreHighScores; l_abeClientInformation: Object; l_gameInfo: Object; l_name: Object; l_heading: Object; l_columnTwoHeading: Object; l_recordComparatorInterface: Object);
+BEGIN
+        HighScores__init_3__hTTT(this, l_name, l_heading, l_columnTwoHeading)
+        RecordStoreHighScores__initFields(this)
+        this.f_abeClientInformation := l_abeClientInformation
+        this.f_gameInfo := l_gameInfo
+        this.f_recordComparatorInterface := l_recordComparatorInterface
+        RecordStoreHighScores__u_load_0__h(this)
+END RecordStoreHighScores__init_6__pOOTTTO;
+PROCEDURE RecordStoreHighScores__new_6__pOOTTTO*(l_abeClientInformation: Object; l_gameInfo: Object; l_name: Object; l_heading: Object; l_columnTwoHeading: Object; l_recordComparatorInterface: Object): Object;
+  VAR this: RecordStoreHighScores
+BEGIN
+    RecordStoreHighScores__clinit()
+    NEW(this)
+    RecordStoreHighScores__init_6__pOOTTTO(this, l_abeClientInformation, l_gameInfo, l_name, l_heading, l_columnTwoHeading, l_recordComparatorInterface)
+    RETURN this
+END RecordStoreHighScores__new_6__pOOTTTO;
+PROCEDURE RecordStoreHighScores__s_getInstance_6__pOOTTTO*(l_abeClientInformation: Object; l_gameInfo: Object; l_highScoreName: Object; l_heading: Object; l_columnTwoHeading: Object; l_recordComparatorInterface: Object): Object;
+  VAR
+    l_highScoresCanBeNull: Object
+    l_highScores: Object
+BEGIN
+    RecordStoreHighScores__clinit()
+        l_highScoresCanBeNull := jm_get_1__hO__cABHashtable(RecordStoreHighScores__sget_hashTable(), l_highScoreName)
+        IF (l_highScoresCanBeNull = NIL) THEN
+            l_highScores := RecordStoreHighScores__new_6__hOOTTTO(l_abeClientInformation, l_gameInfo, l_highScoreName, l_heading, l_columnTwoHeading, l_recordComparatorInterface)
+            jm_put_2__hTO__cABHashtable(RecordStoreHighScores__sget_hashTable(), jm_getName_0__h__cHighScores(l_highScores), l_highScores)
+            RETURN l_highScores
+        END
+        RETURN jcast_HighScores(l_highScoresCanBeNull)
+    RETURN NIL
+END RecordStoreHighScores__s_getInstance_6__pOOTTTO;
+PROCEDURE (this: RecordStoreHighScores) m_getRecordId_1__pO_rT*(l_abeClientInformation: Object): Object;
+BEGIN
+        RETURN jm_getRecordId_2__hOT__cPlatformRecordIdUtil(this.f_platformRecordIdUtil, l_abeClientInformation, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jgetf_UNDERSCORE__cCommonSeps(CommonSeps__s_getInstance_0__h())), RecordStoreHighScores__u_getName_0__h(this)), this.f_RECORD_ID)))
+    RETURN NIL
+END m_getRecordId_1__pO_rT;
+PROCEDURE (this: RecordStoreHighScores) m_addHighScore_1__pO_rV*(l_newHighScore: Object);
+  VAR
+    l_recordStore: Object
+    l_e: Object
+    l_highScoreBytes: JIntArray
+    l_recordId: INT32
+    jres_N75958: JAny
+    jexc_N75958: Object
+    jtbrk_N75958: BOOLEAN
+    jtcont_N75958: BOOLEAN
+    jres_N75966: JAny
+    jexc_N75966: Object
+    jtbrk_N75966: BOOLEAN
+    jtcont_N75966: BOOLEAN
+  PROCEDURE jtry_N75958();
+  BEGIN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_appendlong_1__hJ__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jr_str("Adding HighScore: ")), jm_getScore_0__h__cHighScore(l_newHighScore))), this, jgetf_ADD__cCommonStrings(this.f_commonStrings))
+            IF RecordStoreHighScores__u_isTooManyHighScores_0__h(this) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Removing Lowest Score"), this, jgetf_ADD__cCommonStrings(this.f_commonStrings))
+                RecordStoreHighScores__u_removeLowestHighScore_0__h(this)
+            END
+            l_recordStore := RecordStore__s_openRecordStore_2__hOZ(RecordStoreHighScores__u_getRecordId_1__hO(this, this.f_abeClientInformation), TRUE)
+            l_highScoreBytes := jm_getAsBytes_0__h__cHighScore(l_newHighScore)
+            l_recordId := jm_addRecord_3__hABII__cRecordStore(l_recordStore, l_highScoreBytes, 0, jr_alen(l_highScoreBytes))
+            RecordStoreHighScores__u_load_0__h(this)
+  END jtry_N75958;
+  PROCEDURE jtry_N75966();
+  BEGIN
+                IF (l_recordStore # NIL) THEN
+                    PreLogUtil__s_put_3__hTOT(jr_str("Closing RecordStore"), this, jgetf_ADD__cCommonStrings(this.f_commonStrings))
+                    jm_closeRecordStore_0__h__cRecordStore(l_recordStore)
+                END
+  END jtry_N75966;
+BEGIN
+        l_recordStore := NullRecordStore__sget_NULL_RECORD_STORE()
+        jtbrk_N75958 := FALSE; jtcont_N75958 := FALSE
+        PCALL(jres_N75958, jtry_N75958)
+        IF jres_N75958 # NIL THEN
+            jexc_N75958 := jr_excObj(jres_N75958)
+            IF jisa_RecordStoreException(jexc_N75958) THEN
+                l_e := jexc_N75958
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_ADD__cCommonStrings(this.f_commonStrings), l_e)
+            ELSIF jisa_IOException(jexc_N75958) THEN
+                l_e := jexc_N75958
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_ADD__cCommonStrings(this.f_commonStrings), l_e)
+            ELSIF jisa_Exception(jexc_N75958) THEN
+                l_e := jexc_N75958
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_ADD__cCommonStrings(this.f_commonStrings), l_e)
+            ELSE
+            jtbrk_N75966 := FALSE; jtcont_N75966 := FALSE
+            PCALL(jres_N75966, jtry_N75966)
+            IF jres_N75966 # NIL THEN
+                jexc_N75966 := jr_excObj(jres_N75966)
+            IF jisa_RecordStoreException(jexc_N75966) THEN
+                    l_e := jexc_N75966
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_ADD__cCommonStrings(this.f_commonStrings), l_e)
+            ELSE
+                    RAISE(jres_N75966)
+                END
+            END
+                RAISE(jres_N75958)
+            END
+        END
+            jtbrk_N75966 := FALSE; jtcont_N75966 := FALSE
+            PCALL(jres_N75966, jtry_N75966)
+            IF jres_N75966 # NIL THEN
+                jexc_N75966 := jr_excObj(jres_N75966)
+            IF jisa_RecordStoreException(jexc_N75966) THEN
+                    l_e := jexc_N75966
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_ADD__cCommonStrings(this.f_commonStrings), l_e)
+            ELSE
+                    RAISE(jres_N75966)
+                END
+            END
+END m_addHighScore_1__pO_rV;
+PROCEDURE (this: RecordStoreHighScores) m_removeLowestHighScore_0__p_rV*();
+  VAR
+    l_recordStore: Object
+    l_e: Object
+    l_recordEnum: Object
+    l_scoreComparator: Object
+    l_bestHighScore: Object
+    l_recordAsBytes: JIntArray
+    l_byteArrayInputStream: Object
+    l_inputStream: Object
+    l_id: INT32
+    l_name: Object
+    l_nextScore: INT64
+    l_nextCurrentHighScore: Object
+    jres_N77040: JAny
+    jexc_N77040: Object
+    jtbrk_N77040: BOOLEAN
+    jtcont_N77040: BOOLEAN
+    jres_N77048: JAny
+    jexc_N77048: Object
+    jtbrk_N77048: BOOLEAN
+    jtcont_N77048: BOOLEAN
+  PROCEDURE jtry_N77040();
+  BEGIN
+            l_recordStore := RecordStore__s_openRecordStore_2__hOZ(RecordStoreHighScores__u_getRecordId_1__hO(this, this.f_abeClientInformation), TRUE)
+            l_recordEnum := jm_enumerateRecords_3__hOOZ__cRecordStore(l_recordStore, NullRecordFilter__sget_NULL_RECORD_FILTER(), NullRecordComparator__sget_NULL_RECORD_COMPARATOR(), TRUE)
+            l_scoreComparator := (jcast_ScoreComparator(this.f_recordComparatorInterface))
+            l_bestHighScore := HighScore__new_4__hITOJ((-1), jr_str("none"), GameInfo__sget_NONE(), jm_getBestScore_0__h__cScoreComparator(l_scoreComparator))
             
             
             
-            while recordEnum.hasNextElement() do begin
-                id := recordEnum.nextRecordId();
-                recordAsBytes := Self.tsUtil.getRecord(TJava.Box(recordStore_), id);
-                if (recordAsBytes) <> (nil) then begin
-                    byteArrayInputStream_ := TByteArrayInputStream.Create(recordAsBytes);
-                    inputStream := TDataInputStream.Create(byteArrayInputStream_);
-                    name := inputStream.readUTF();
-                    nextScore := inputStream.readLong();
-                    nextCurrentHighScore := THighScore.Create(id, name, TGameInfo.NONE, nextScore);
-                    if (Self.recordComparatorInterface.compare(nextCurrentHighScore.getAsBytes(), bestHighScore.getAsBytes())) = (IRecordComparator.FOLLOWS) then begin
-                        bestHighScore := nextCurrentHighScore;
-                    end;
-                end;
-            end;
-            if (bestHighScore.getId()) <> (-1) then begin
-                Self.logUtil.putF(TStringMaker.Create().append('Removing Lowest HighScore: ').appendlong(Int64(Trunc(bestHighScore.getScore()))).toString(), TJava.Box(Self), Self.commonStrings.LOAD);
-                recordStore_.deleteRecord(bestHighScore.getId());
-            end;
-        except
-            on e: TRecordStoreException do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'removeLowestHighScore', TJava.Box(e));
-            end;
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'removeLowestHighScore', TJava.Box(e));
-            end;
-        end;
-        finally
-            try
-                if (recordStore_) <> (nil) then begin
-                    TPreLogUtil.put('Closing RecordStore', TJava.Box(Self), 'removeLowestHighScore');
-                    recordStore_.closeRecordStore();
-                end;
-            except
-                on e: TRecordStoreException do begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'removeLowestHighScore', TJava.Box(e));
-                end;
-            end;
-        end;
-end;
-    
-
-procedure TRecordStoreHighScores.load;
-var
-  recordStore_: TRecordStore;
-  recordEnum: IRecordEnumeration;
-  recordAsBytes: TArray<ShortInt>;
-  byteArrayInputStream_: TByteArrayInputStream;
-  inputStream: TDataInputStream;
-  id: Integer;
-  name: string;
-  score: Int64;
-  newHighScore: THighScore;
-  list: TBasicArrayList;
-  size: Integer;
-  lastIndex: Integer;
-  highScore_: THighScore;
-  index: Integer;
-begin
-        recordStore_ := TNullRecordStore.NULL_RECORD_STORE;
-        try
-        try
-            recordStore_ := TRecordStore.openRecordStore(Self.getRecordId(Self.abeClientInformation), True);
-            Self.setList(TBasicArrayListD.Create());
-            recordEnum := recordStore_.enumerateRecords(TNullRecordFilter.NULL_RECORD_FILTER, TNullRecordComparator.NULL_RECORD_COMPARATOR, True);
+            WHILE jm_hasNextElement_0__h__cRecordEnumeration(l_recordEnum) DO
+                l_id := jm_nextRecordId_0__h__cRecordEnumeration(l_recordEnum)
+                l_recordAsBytes := jm_getRecord_2__hOI__cTsUtil(this.f_tsUtil, l_recordStore, l_id)
+                IF (l_recordAsBytes # NIL) THEN
+                    l_byteArrayInputStream := ByteArrayInputStream__new_1__hAB(l_recordAsBytes)
+                    l_inputStream := DataInputStream__new_1__hO(l_byteArrayInputStream)
+                    l_name := jm_readUTF_0__h__cDataInputStream(l_inputStream)
+                    l_nextScore := jm_readLong_0__h__cDataInputStream(l_inputStream)
+                    l_nextCurrentHighScore := HighScore__new_4__hITOJ(l_id, l_name, GameInfo__sget_NONE(), l_nextScore)
+                    IF (jm_compare_2__hABAB__cRecordComparator(this.f_recordComparatorInterface, jm_getAsBytes_0__h__cHighScore(l_nextCurrentHighScore), jm_getAsBytes_0__h__cHighScore(l_bestHighScore)) = RecordComparator__sget_FOLLOWS()) THEN
+                        l_bestHighScore := l_nextCurrentHighScore
+                    END
+                END
+            END
+            IF (jm_getId_0__h__cHighScore(l_bestHighScore) # (-1)) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_appendlong_1__hJ__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jr_str("Removing Lowest HighScore: ")), jm_getScore_0__h__cHighScore(l_bestHighScore))), this, jgetf_LOAD__cCommonStrings(this.f_commonStrings))
+                jm_deleteRecord_1__hI__cRecordStore(l_recordStore, jm_getId_0__h__cHighScore(l_bestHighScore))
+            END
+  END jtry_N77040;
+  PROCEDURE jtry_N77048();
+  BEGIN
+                IF (l_recordStore # NIL) THEN
+                    PreLogUtil__s_put_3__hTOT(jr_str("Closing RecordStore"), this, jr_str("removeLowestHighScore"))
+                    jm_closeRecordStore_0__h__cRecordStore(l_recordStore)
+                END
+  END jtry_N77048;
+BEGIN
+        l_recordStore := NullRecordStore__sget_NULL_RECORD_STORE()
+        jtbrk_N77040 := FALSE; jtcont_N77040 := FALSE
+        PCALL(jres_N77040, jtry_N77040)
+        IF jres_N77040 # NIL THEN
+            jexc_N77040 := jr_excObj(jres_N77040)
+            IF jisa_RecordStoreException(jexc_N77040) THEN
+                l_e := jexc_N77040
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("removeLowestHighScore"), l_e)
+            ELSIF jisa_Exception(jexc_N77040) THEN
+                l_e := jexc_N77040
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("removeLowestHighScore"), l_e)
+            ELSE
+            jtbrk_N77048 := FALSE; jtcont_N77048 := FALSE
+            PCALL(jres_N77048, jtry_N77048)
+            IF jres_N77048 # NIL THEN
+                jexc_N77048 := jr_excObj(jres_N77048)
+            IF jisa_RecordStoreException(jexc_N77048) THEN
+                    l_e := jexc_N77048
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("removeLowestHighScore"), l_e)
+            ELSE
+                    RAISE(jres_N77048)
+                END
+            END
+                RAISE(jres_N77040)
+            END
+        END
+            jtbrk_N77048 := FALSE; jtcont_N77048 := FALSE
+            PCALL(jres_N77048, jtry_N77048)
+            IF jres_N77048 # NIL THEN
+                jexc_N77048 := jr_excObj(jres_N77048)
+            IF jisa_RecordStoreException(jexc_N77048) THEN
+                    l_e := jexc_N77048
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("removeLowestHighScore"), l_e)
+            ELSE
+                    RAISE(jres_N77048)
+                END
+            END
+END m_removeLowestHighScore_0__p_rV;
+PROCEDURE (this: RecordStoreHighScores) m_load_0__p_rV*();
+  VAR
+    l_recordStore: Object
+    l_e: Object
+    l_recordEnum: Object
+    l_recordAsBytes: JIntArray
+    l_byteArrayInputStream: Object
+    l_inputStream: Object
+    l_id: INT32
+    l_name: Object
+    l_score: INT64
+    l_newHighScore: Object
+    l_list: Object
+    l_size: INT32
+    l_lastIndex: INT32
+    l_highScore: Object
+    l_index: INT32
+    jres_N78603: JAny
+    jexc_N78603: Object
+    jtbrk_N78603: BOOLEAN
+    jtcont_N78603: BOOLEAN
+    jres_N78611: JAny
+    jexc_N78611: Object
+    jtbrk_N78611: BOOLEAN
+    jtcont_N78611: BOOLEAN
+    jres_N79322: JAny
+    jexc_N79322: Object
+    jtbrk_N79322: BOOLEAN
+    jtcont_N79322: BOOLEAN
+  PROCEDURE jtry_N78603();
+  BEGIN
+            l_recordStore := RecordStore__s_openRecordStore_2__hOZ(RecordStoreHighScores__u_getRecordId_1__hO(this, this.f_abeClientInformation), TRUE)
+            RecordStoreHighScores__u_setList_1__hO(this, BasicArrayListD__new_0__h())
+            l_recordEnum := jm_enumerateRecords_3__hOOZ__cRecordStore(l_recordStore, NullRecordFilter__sget_NULL_RECORD_FILTER(), NullRecordComparator__sget_NULL_RECORD_COMPARATOR(), TRUE)
             
             
             
-            while recordEnum.hasNextElement() do begin
-                id := recordEnum.nextRecordId();
-                recordAsBytes := Self.tsUtil.getRecord(TJava.Box(recordStore_), id);
-                if (recordAsBytes) <> (nil) then begin
-                    byteArrayInputStream_ := TByteArrayInputStream.Create(recordAsBytes);
-                    inputStream := TDataInputStream.Create(byteArrayInputStream_);
-                    try
-                        name := inputStream.readUTF();
-                        score := inputStream.readLong();
-                        newHighScore := THighScore.Create(id, name, TGameInfo.NONE, score);
-                        list := Self.getList();
-                        size := list.size();
-                        lastIndex := size;
-                        for index := 0 to size - 1 do begin
-                            highScore_ := THighScore(TJava.ToObject(list.objectArray[index]));
-                            if (Self.recordComparatorInterface.compare(newHighScore.getAsBytes(), highScore_.getAsBytes())) = (IRecordComparator.PRECEDES) then begin
-                                lastIndex := index;
-                                Break;
-                            end;
-                        end;
-                        list.addAt(lastIndex, TJava.Box(newHighScore));
-                    except
-                        on e: TEOFException do begin
-                        Self.logUtil.put('EOF', TJava.Box(Self), Self.commonStrings.LOAD, TJava.Box(e));
-                        raise e;
-                        end;
-                    end;
-                end;
-            end;
-        except
-            on e: TRecordStoreNotFoundException do begin
-            Self.logUtil.put('No High Scores', TJava.Box(Self), Self.commonStrings.LOAD, TJava.Box(e));
-            end;
-            on e: TRecordStoreException do begin
-            Self.logUtil.put(Self.commonStrings.UNKNOWN, TJava.Box(Self), Self.commonStrings.LOAD, TJava.Box(e));
-            end;
-            on e: TIOException do begin
-            Self.logUtil.put(Self.commonStrings.UNKNOWN, TJava.Box(Self), Self.commonStrings.LOAD, TJava.Box(e));
-            end;
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.UNKNOWN, TJava.Box(Self), Self.commonStrings.LOAD, TJava.Box(e));
-            end;
-        end;
-        finally
-            try
-                if (recordStore_) <> (nil) then begin
-                    TPreLogUtil.put('Closing RecordStore', TJava.Box(Self), Self.commonStrings.LOAD);
-                    recordStore_.closeRecordStore();
-                end;
-            except
-                on e: TRecordStoreException do begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.LOAD, TJava.Box(e));
-                end;
-            end;
-        end;
-end;
-    
-
-function TRecordStoreHighScores.isTooManyHighScores: Boolean;
-begin
-        if (not TJava.IsNull(Self.getList())) and ((Self.getList().size()) < (Self.MAXHIGHSCORES)) then begin
-            Exit(False);
-        end else begin
-            Self.logUtil.putF(TStringMaker.Create().append('HighScores RecordStore Max Reached: ').appendint(Self.MAXHIGHSCORES).toString(), TJava.Box(Self), 'isTooManyHighScores');
-            Exit(True);
-        end;
-end;
-    
-
-// throws Exception
-function TRecordStoreHighScores.isBestScore(newHighScore: THighScore): Boolean;
-var
-  list: TBasicArrayList;
-  size: Integer;
-  highScore_: THighScore;
-  index: Integer;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        try
-            if not (Self.isTooManyHighScores()) then begin
-                Self.logUtil.putF('Slot Available for a High Score', TJava.Box(Self), 'isBestScore');
-                Exit(True);
-            end else begin
-                list := Self.getList();
-                size := list.size();
-                for index := 0 to size - 1 do begin
-                    highScore_ := THighScore(TJava.ToObject(list.objectArray[index]));
-                    if (Self.recordComparatorInterface.compare(newHighScore.getAsBytes(), highScore_.getAsBytes())) = (IRecordComparator.FOLLOWS) then begin
-                        Self.logUtil.putF('Obtained a High Score', TJava.Box(Self), 'isBestScore');
-                        Exit(True);
-                    end;
-                end;
-            end;
-            Self.logUtil.putF('Not a High Score', TJava.Box(Self), 'isBestScore');
-            Exit(False);
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.ADD, TJava.Box(e));
-            raise e;
-            end;
-        end;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-function TRecordStoreHighScores.toString: string;
-var
-  stringBuffer: TStringMaker;
-  list: TBasicArrayList;
-  size: Integer;
-  highScore_: THighScore;
-  index: Integer;
-begin
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append(inherited toString());
-        list := Self.getList();
-        size := list.size();
-        for index := 0 to size - 1 do begin
-            highScore_ := THighScore(TJava.ToObject(list.objectArray[index]));
-            stringBuffer.append(highScore_.getScoreString());
-            stringBuffer.append(TCommonSeps.getInstance().COMMA_SEP);
-        end;
-        Exit(stringBuffer.toString());
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TRecordStoreHighScores.hashTable := TStdUtil.getInstance().createHashtable();
-  {AB:END}
-
-end.
+            WHILE jm_hasNextElement_0__h__cRecordEnumeration(l_recordEnum) DO
+                l_id := jm_nextRecordId_0__h__cRecordEnumeration(l_recordEnum)
+                l_recordAsBytes := jm_getRecord_2__hOI__cTsUtil(this.f_tsUtil, l_recordStore, l_id)
+                IF (l_recordAsBytes # NIL) THEN
+                    l_byteArrayInputStream := ByteArrayInputStream__new_1__hAB(l_recordAsBytes)
+                    l_inputStream := DataInputStream__new_1__hO(l_byteArrayInputStream)
+                    jtbrk_N79322 := FALSE; jtcont_N79322 := FALSE
+                    PCALL(jres_N79322, jtry_N79322)
+                    IF jres_N79322 # NIL THEN
+                        jexc_N79322 := jr_excObj(jres_N79322)
+            IF jisa_EOFException(jexc_N79322) THEN
+                            l_e := jexc_N79322
+                        jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_str("EOF"), this, jgetf_LOAD__cCommonStrings(this.f_commonStrings), l_e)
+                        jr_throw(l_e)
+            ELSE
+                            RAISE(jres_N79322)
+                        END
+                    END
+                END
+            END
+  END jtry_N78603;
+  PROCEDURE jtry_N78611();
+  BEGIN
+                IF (l_recordStore # NIL) THEN
+                    PreLogUtil__s_put_3__hTOT(jr_str("Closing RecordStore"), this, jgetf_LOAD__cCommonStrings(this.f_commonStrings))
+                    jm_closeRecordStore_0__h__cRecordStore(l_recordStore)
+                END
+  END jtry_N78611;
+  PROCEDURE jtry_N79322();
+  BEGIN
+                        l_name := jm_readUTF_0__h__cDataInputStream(l_inputStream)
+                        l_score := jm_readLong_0__h__cDataInputStream(l_inputStream)
+                        l_newHighScore := HighScore__new_4__hITOJ(l_id, l_name, GameInfo__sget_NONE(), l_score)
+                        l_list := RecordStoreHighScores__u_getList_0__h(this)
+                        l_size := jm_size_0__h__cBasicArrayList(l_list)
+                        l_lastIndex := l_size
+                        l_index := 0
+                        LOOP
+                            IF ~((l_index < l_size)) THEN EXIT END
+                            l_highScore := jcast_HighScore(jr_elemObjArray(jgetf_objectArray__cBasicArrayList(l_list), l_index))
+                            IF (jm_compare_2__hABAB__cRecordComparator(this.f_recordComparatorInterface, jm_getAsBytes_0__h__cHighScore(l_newHighScore), jm_getAsBytes_0__h__cHighScore(l_highScore)) = RecordComparator__sget_PRECEDES()) THEN
+                                l_lastIndex := l_index
+                                EXIT
+                            END
+                            l_index := l_index + 1
+                        END
+                        jm_addAt_2__hIO__cBasicArrayList(l_list, l_lastIndex, l_newHighScore)
+  END jtry_N79322;
+BEGIN
+        l_recordStore := NullRecordStore__sget_NULL_RECORD_STORE()
+        jtbrk_N78603 := FALSE; jtcont_N78603 := FALSE
+        PCALL(jres_N78603, jtry_N78603)
+        IF jres_N78603 # NIL THEN
+            jexc_N78603 := jr_excObj(jres_N78603)
+            IF jisa_RecordStoreNotFoundException(jexc_N78603) THEN
+                l_e := jexc_N78603
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_str("No High Scores"), this, jgetf_LOAD__cCommonStrings(this.f_commonStrings), l_e)
+            ELSIF jisa_RecordStoreException(jexc_N78603) THEN
+                l_e := jexc_N78603
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_UNKNOWN__cCommonStrings(this.f_commonStrings), this, jgetf_LOAD__cCommonStrings(this.f_commonStrings), l_e)
+            ELSIF jisa_IOException(jexc_N78603) THEN
+                l_e := jexc_N78603
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_UNKNOWN__cCommonStrings(this.f_commonStrings), this, jgetf_LOAD__cCommonStrings(this.f_commonStrings), l_e)
+            ELSIF jisa_Exception(jexc_N78603) THEN
+                l_e := jexc_N78603
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_UNKNOWN__cCommonStrings(this.f_commonStrings), this, jgetf_LOAD__cCommonStrings(this.f_commonStrings), l_e)
+            ELSE
+            jtbrk_N78611 := FALSE; jtcont_N78611 := FALSE
+            PCALL(jres_N78611, jtry_N78611)
+            IF jres_N78611 # NIL THEN
+                jexc_N78611 := jr_excObj(jres_N78611)
+            IF jisa_RecordStoreException(jexc_N78611) THEN
+                    l_e := jexc_N78611
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_LOAD__cCommonStrings(this.f_commonStrings), l_e)
+            ELSE
+                    RAISE(jres_N78611)
+                END
+            END
+                RAISE(jres_N78603)
+            END
+        END
+            jtbrk_N78611 := FALSE; jtcont_N78611 := FALSE
+            PCALL(jres_N78611, jtry_N78611)
+            IF jres_N78611 # NIL THEN
+                jexc_N78611 := jr_excObj(jres_N78611)
+            IF jisa_RecordStoreException(jexc_N78611) THEN
+                    l_e := jexc_N78611
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_LOAD__cCommonStrings(this.f_commonStrings), l_e)
+            ELSE
+                    RAISE(jres_N78611)
+                END
+            END
+END m_load_0__p_rV;
+PROCEDURE (this: RecordStoreHighScores) m_isTooManyHighScores_0__p_rZ*(): BOOLEAN;
+BEGIN
+        IF ((RecordStoreHighScores__u_getList_0__h(this) # NIL) & (jm_size_0__h__cBasicArrayList(RecordStoreHighScores__u_getList_0__h(this)) < this.f_MAXHIGHSCORES)) THEN
+            RETURN FALSE
+        ELSE
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jr_str("HighScores RecordStore Max Reached: ")), this.f_MAXHIGHSCORES)), this, jr_str("isTooManyHighScores"))
+            RETURN TRUE
+        END
+    RETURN FALSE
+END m_isTooManyHighScores_0__p_rZ;
+PROCEDURE (this: RecordStoreHighScores) m_isBestScore_1__pO_rZ*(l_newHighScore: Object): BOOLEAN;
+  VAR
+    l_list: Object
+    l_size: INT32
+    l_highScore: Object
+    l_index: INT32
+    l_e: Object
+    jres_N80730: JAny
+    jexc_N80730: Object
+    jtbrk_N80730: BOOLEAN
+    jtcont_N80730: BOOLEAN
+    jret: BOOLEAN
+    jretv: BOOLEAN
+  PROCEDURE jtry_N80730();
+  BEGIN
+            IF (~RecordStoreHighScores__u_isTooManyHighScores_0__h(this)) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Slot Available for a High Score"), this, jr_str("isBestScore"))
+                jretv := TRUE; jret := TRUE; RETURN
+            ELSE
+                l_list := RecordStoreHighScores__u_getList_0__h(this)
+                l_size := jm_size_0__h__cBasicArrayList(l_list)
+                l_index := 0
+                WHILE (l_index < l_size) DO
+                    l_highScore := jcast_HighScore(jr_elemObjArray(jgetf_objectArray__cBasicArrayList(l_list), l_index))
+                    IF (jm_compare_2__hABAB__cRecordComparator(this.f_recordComparatorInterface, jm_getAsBytes_0__h__cHighScore(l_newHighScore), jm_getAsBytes_0__h__cHighScore(l_highScore)) = RecordComparator__sget_FOLLOWS()) THEN
+                        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Obtained a High Score"), this, jr_str("isBestScore"))
+                        jretv := TRUE; jret := TRUE; RETURN
+                    END
+                    l_index := l_index + 1
+                END
+            END
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Not a High Score"), this, jr_str("isBestScore"))
+            jretv := FALSE; jret := TRUE; RETURN
+  END jtry_N80730;
+BEGIN
+        jtbrk_N80730 := FALSE; jtcont_N80730 := FALSE
+        PCALL(jres_N80730, jtry_N80730)
+        IF jres_N80730 # NIL THEN
+            jexc_N80730 := jr_excObj(jres_N80730)
+            IF jisa_Exception(jexc_N80730) THEN
+                l_e := jexc_N80730
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_ADD__cCommonStrings(this.f_commonStrings), l_e)
+            jr_throw(l_e)
+            ELSE
+                RAISE(jres_N80730)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN FALSE
+END m_isBestScore_1__pO_rZ;
+PROCEDURE (this: RecordStoreHighScores) m_toString_0__p_rT*(): Object;
+  VAR
+    l_stringBuffer: Object
+    l_list: Object
+    l_size: INT32
+    l_highScore: Object
+    l_index: INT32
+BEGIN
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, RecordStoreHighScores__super_toString_0__h(this))
+        l_list := RecordStoreHighScores__u_getList_0__h(this)
+        l_size := jm_size_0__h__cBasicArrayList(l_list)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_highScore := jcast_HighScore(jr_elemObjArray(jgetf_objectArray__cBasicArrayList(l_list), l_index))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getScoreString_0__h__cHighScore(l_highScore))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_COMMA_SEP__cCommonSeps(CommonSeps__s_getInstance_0__h()))
+            l_index := l_index + 1
+        END
+        RETURN jm_toString_0__h__cStringMaker(l_stringBuffer)
+    RETURN NIL
+END m_toString_0__p_rT;
 

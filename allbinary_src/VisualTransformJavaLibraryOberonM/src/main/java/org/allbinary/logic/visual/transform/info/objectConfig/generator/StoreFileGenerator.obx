@@ -1,145 +1,112 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.logic.visual.transform.info.objectConfig.generator*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.logic.visual.transform.info.objectConfig.generator
-unit StoreFileGenerator;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, AbFile, AbPath, TransformInfoInterface, CommonStrings, TransformInfoObjectConfigGenerator;
-
-type
-  {AB:TYPES}
-  TStoreFileGenerator = class(TTransformInfoObjectConfigGenerator)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    output: string;
-    fileAbPath: TAbPath;
-    file_: TAbFile;
-    procedure InitFields;
-        constructor Create(transformInfoInterface_: ITransformInfoInterface);
-        function process(input: string): string; virtual;
-  end;
-
-implementation
-uses
-  URLGLOBALS, StdUtil, WeblisketSession, InputOutputTypeData, FileUtil, AbPathData, StringMaker, StringUtil, Replace, TransformInfoHttpInterface, TransformInfoHttpStoreInterface, TransformInfosData, CommonSeps;
-
-
-{AB:CODE}
-
-procedure TStoreFileGenerator.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  
-  
-  
-end;
-    
-
-constructor TStoreFileGenerator.Create(transformInfoInterface_: ITransformInfoInterface);
-var
-  httpTransformInfoInterface: ITransformInfoHttpInterface;
-  weblisketSession_: TWeblisketSession;
-  stringBuffer: TStringMaker;
-  abPath_: TAbPath;
-  fileName: string;
-  stringValidationUtil_: TObject;
-  transformInfoHttpStoreInterface_: ITransformInfoHttpStoreInterface;
-  outputMappingHashMap: TJavaHashMap<TObject, TObject>;
-  replace_: TReplace;
-  tempOutput: string;
-begin
-    inherited Create;
-    InitFields;
-        httpTransformInfoInterface := (TJava.ToObject(transformInfoInterface_) as ITransformInfoHttpInterface);
-        weblisketSession_ := TWeblisketSession.Create(httpTransformInfoInterface.getPropertiesHashMap(), httpTransformInfoInterface.getPageContext());
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append(TURLGLOBALS.getWebappPath());
-        stringBuffer.append(weblisketSession_.getStoreName());
-        stringBuffer.append(TAbPathData.getInstance().SEPARATOR);
-        abPath_ := TAbPath.Create(stringBuffer.toString(), TStringUtil.getInstance().EMPTY_STRING);
-        fileName := TJava.UnboxString(TJava.ToObject(httpTransformInfoInterface.getPropertiesHashMap().get(TInputOutputTypeData.getInstance().FILE_)));
-        stringValidationUtil_ := nil;
-        if (fileName = '') then begin
-            transformInfoHttpStoreInterface_ := (TJava.ToObject(transformInfoInterface_) as ITransformInfoHttpStoreInterface);
-            fileName := transformInfoInterface_.getName().substring((transformInfoHttpStoreInterface_.getStoreName().length()) + (1));
-            outputMappingHashMap := TStdUtil.getInstance().createHashMap();
-            outputMappingHashMap.put(TJava.Box(TTransformInfosData.getInstance().PREVIEW), TJava.Box('Preview'));
-            outputMappingHashMap.put(TJava.Box(TTransformInfosData.getInstance().SMALL_PREVIEW), TJava.Box('SmallPreview'));
-            outputMappingHashMap.put(TJava.Box(TCommonSeps.getInstance().SPACE), TJava.Box(TStringUtil.getInstance().EMPTY_STRING));
-            replace_ := TReplace.Create(outputMappingHashMap);
-            fileName := replace_.all(fileName);
-        end;
-        if (fileName = '') then begin
-            raise SysUtils.Exception.Create('TransformInfoObjectConfigGenerator FileName Not Specified');
-        end;
-        tempOutput := TJava.UnboxString(TJava.ToObject(httpTransformInfoInterface.getPropertiesHashMap().get(TInputOutputTypeData.getInstance().NAME)));
-        if (tempOutput = '') then begin
-            tempOutput := TInputOutputTypeData.getInstance().DEFAULT;
-        end;
-        Self.output := tempOutput;
-        if (Self.output = '') then begin
-            raise SysUtils.Exception.Create('TransformInfoObjectConfigGenerator Output=extension Not Specified');
-        end;
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append(fileName);
-        stringBuffer.append(TAbPathData.getInstance().EXTENSION_SEP);
-        stringBuffer.append(Self.output);
-        abPath_ := TAbPath.Create(abPath_.toString(), stringBuffer.toString());
-        Self.fileAbPath := abPath_;
-        Self.file_ := TAbFile.createAbFileFromAbPath(Self.fileAbPath);
-        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEW) then begin
-            Self.logUtil.putF('File: ' + Self.fileAbPath.toString(), TJava.Box(Self), Self.commonStrings.CONSTRUCTOR_);
-        end;
-end;
-    
-
-// throws Exception
-function TStoreFileGenerator.process(input: string): string;
-var
-  inputStream_: TInputStream;
-begin
-        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEW) then begin
-            Self.logUtil.putF('Processing', TJava.Box(Self), Self.commonStrings.PROCESS);
-        end;
-        if not (Self.file_.exists()) then begin
-            Self.file_.createNewFile();
-        end;
-        if Self.file_.exists() then begin
-            inputStream_ := TByteArrayInputStream.Create(TJava.GetBytes(input));
-            TFileUtil.getInstance().write(inputStream_, Self.file_);
-        end else begin
-            raise SysUtils.Exception.Create('Could Not Create: ' + Self.fileAbPath.toString());
-        end;
-        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEW) then begin
-            Self.logUtil.putF('Processed', TJava.Box(Self), Self.commonStrings.PROCESS);
-        end;
-        Exit(TStringUtil.getInstance().EMPTY_STRING);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass StoreFileGenerator extends TransformInfoObjectConfigGenerator*)
+TYPE
+  StoreFileGenerator* = POINTER TO RECORD (TransformInfoObjectConfigGenerator)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+    f_output*: Object
+    f_fileAbPath*: Object
+    f_file*: Object
+  END
+VAR
+  StoreFileGenerator__sinit: BOOLEAN
+PROCEDURE StoreFileGenerator__clinit*();
+BEGIN
+    IF StoreFileGenerator__sinit THEN RETURN END
+    StoreFileGenerator__sinit := TRUE
+    TransformInfoObjectConfigGenerator__clinit()
+END StoreFileGenerator__clinit;
+PROCEDURE StoreFileGenerator__initFields*(this: StoreFileGenerator);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+END StoreFileGenerator__initFields;
+PROCEDURE StoreFileGenerator__init_1__pO*(this: StoreFileGenerator; l_transformInfoInterface: Object);
+  VAR
+    l_httpTransformInfoInterface: Object
+    l_weblisketSession: Object
+    l_stringBuffer: Object
+    l_abPath: Object
+    l_fileName: Object
+    l_stringValidationUtil: Object
+    l_transformInfoHttpStoreInterface: Object
+    l_outputMappingHashMap: Object
+    l_replace: Object
+    l_tempOutput: Object
+BEGIN
+    TransformInfoObjectConfigGenerator__init_0__h(this)
+    StoreFileGenerator__initFields(this)
+        l_httpTransformInfoInterface := jcast_TransformInfoHttpInterface(l_transformInfoInterface)
+        l_weblisketSession := WeblisketSession__new_2__hOO(jm_getPropertiesHashMap_0__h__cTransformInfoHttpInterface(l_httpTransformInfoInterface), jm_getPageContext_0__h__cTransformInfoHttpInterface(l_httpTransformInfoInterface))
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, URLGLOBALS__s_getWebappPath_0__h())
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getStoreName_0__h__cWeblisketSession(l_weblisketSession))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_SEPARATOR__cAbPathData(AbPathData__s_getInstance_0__h()))
+        l_abPath := AbPath__new_2__hTT(jm_toString_0__h__cStringMaker(l_stringBuffer), jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h()))
+        l_fileName := jcast_String(jm_get_1__hT__cHashMap(jm_getPropertiesHashMap_0__h__cTransformInfoHttpInterface(l_httpTransformInfoInterface), jgetf_FILE__cInputOutputTypeData(InputOutputTypeData__s_getInstance_0__h())))
+        l_stringValidationUtil := StringValidationUtil__s_getInstance_0__h()
+        IF jm_isEmpty_1__hT__cStringValidationUtil(l_stringValidationUtil, l_fileName) THEN
+            l_transformInfoHttpStoreInterface := jcast_TransformInfoHttpStoreInterface(l_transformInfoInterface)
+            l_fileName := jm_substring_1__hI__cString(jm_getName_0__h__cTransformInfoInterface(l_transformInfoInterface), (jm_length_0__h__cString(jm_getStoreName_0__h__cTransformInfoHttpStoreInterface(l_transformInfoHttpStoreInterface)) + 1))
+            l_outputMappingHashMap := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+            jm_put_2__hTT__cHashMap(l_outputMappingHashMap, jgetf_PREVIEW__cTransformInfosData(TransformInfosData__s_getInstance_0__h()), jr_str("Preview"))
+            jm_put_2__hTT__cHashMap(l_outputMappingHashMap, jgetf_SMALL_PREVIEW__cTransformInfosData(TransformInfosData__s_getInstance_0__h()), jr_str("SmallPreview"))
+            jm_put_2__hTT__cHashMap(l_outputMappingHashMap, jgetf_SPACE__cCommonSeps(CommonSeps__s_getInstance_0__h()), jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h()))
+            l_replace := Replace__new_1__hO(l_outputMappingHashMap)
+            l_fileName := jm_all_1__hT__cReplace(l_replace, l_fileName)
+        END
+        IF jm_isEmpty_1__hT__cStringValidationUtil(l_stringValidationUtil, l_fileName) THEN
+            jr_throw(Exception__new_1__hT(jr_str("TransformInfoObjectConfigGenerator FileName Not Specified")))
+        END
+        l_tempOutput := jcast_String(jm_get_1__hT__cHashMap(jm_getPropertiesHashMap_0__h__cTransformInfoHttpInterface(l_httpTransformInfoInterface), jgetf_NAME__cInputOutputTypeData(InputOutputTypeData__s_getInstance_0__h())))
+        IF jm_isEmpty_1__hT__cStringValidationUtil(l_stringValidationUtil, l_tempOutput) THEN
+            l_tempOutput := jgetf_DEFAULT__cInputOutputTypeData(InputOutputTypeData__s_getInstance_0__h())
+        END
+        this.f_output := l_tempOutput
+        IF jm_isEmpty_1__hT__cStringValidationUtil(l_stringValidationUtil, this.f_output) THEN
+            jr_throw(Exception__new_1__hT(jr_str("TransformInfoObjectConfigGenerator Output=extension Not Specified")))
+        END
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, l_fileName)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_EXTENSION_SEP__cAbPathData(AbPathData__s_getInstance_0__h()))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_output)
+        l_abPath := AbPath__new_2__hTT(jm_toString_0__h__cAbPath(l_abPath), jm_toString_0__h__cStringMaker(l_stringBuffer))
+        this.f_fileAbPath := l_abPath
+        this.f_file := AbFile__s_createAbFileFromAbPath_1__hO(this.f_fileAbPath)
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEW__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("File: "), jm_toString_0__h__cAbPath(this.f_fileAbPath)), this, jgetf_CONSTRUCTOR__cCommonStrings(this.f_commonStrings))
+        END
+END StoreFileGenerator__init_1__pO;
+PROCEDURE StoreFileGenerator__new_1__pO*(l_transformInfoInterface: Object): Object;
+  VAR this: StoreFileGenerator
+BEGIN
+    StoreFileGenerator__clinit()
+    NEW(this)
+    StoreFileGenerator__init_1__pO(this, l_transformInfoInterface)
+    RETURN this
+END StoreFileGenerator__new_1__pO;
+PROCEDURE (this: StoreFileGenerator) m_process_1__pT_rT*(l_input: Object): Object;
+  VAR
+    l_inputStream: Object
+BEGIN
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEW__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Processing"), this, jgetf_PROCESS__cCommonStrings(this.f_commonStrings))
+        END
+        IF (~jm_exists_0__h__cAbFile(this.f_file)) THEN
+            jm_createNewFile_0__h__cAbFile(this.f_file)
+        END
+        IF jm_exists_0__h__cAbFile(this.f_file) THEN
+            l_inputStream := ByteArrayInputStream__new_1__hAB(jm_getBytes_0__h__cString(l_input))
+            jm_write_2__hOO__cFileUtil(FileUtil__s_getInstance_0__h(), l_inputStream, this.f_file)
+        ELSE
+            jr_throw(Exception__new_1__hT(jr_concat(jr_str("Could Not Create: "), jm_toString_0__h__cAbPath(this.f_fileAbPath))))
+        END
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEW__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Processed"), this, jgetf_PROCESS__cCommonStrings(this.f_commonStrings))
+        END
+        RETURN jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h())
+    RETURN NIL
+END m_process_1__pT_rT;
 

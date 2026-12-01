@@ -1,145 +1,139 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage admin.taghelpers*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package admin.taghelpers
-unit OrderHistoryRequestHelper;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, AbeClientInformationInterface, TagHelper;
-
-type
-  {AB:TYPES}
-  TOrderHistoryRequestHelper = class(TTagHelper)
-  public
-    logUtil: TLogUtil;
-    abeClientInformation: IAbeClientInformationInterface;
-    request: THttpServletRequest;
-    id: string;
-    groupId: string;
-    status: string;
-    procedure InitFields;
-        constructor Create(hashMap_: TJavaHashMap<TObject, TObject>; pageContext_: TPageContext);
-        procedure getFormData;
-        function setOrderStatus: string; overload; virtual;
-        function setOrderStatus(newStatus: string): string; overload; virtual;
-  end;
-
-implementation
-uses
-  OrderData, OrderHistory, OrderHistoryData, OrderStatusEmail, ShippingMethodData, OrderHistoryEntityFactory, OrderItemsEntityFactory, ServiceClientInformationInterfaceFactory, CommonPhoneStrings;
-
-
-{AB:CODE}
-
-procedure TOrderHistoryRequestHelper.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.abeClientInformation := TServiceClientInformationInterfaceFactory.getInstance();
-  
-  
-  
-  
-end;
-    
-
-constructor TOrderHistoryRequestHelper.Create(hashMap_: TJavaHashMap<TObject, TObject>; pageContext_: TPageContext);
-begin
-    inherited Create;
-    InitFields;
-        Self.request := THttpServletRequest(TJava.ToObject(pageContext_.getRequest()));
-        Self.getFormData();
-end;
-    
-
-procedure TOrderHistoryRequestHelper.getFormData;
-begin
-        Self.id := Self.request.getParameter(TOrderData.ID);
-        Self.groupId := Self.request.getParameter(TShippingMethodData.GROUP);
-        Self.status := Self.request.getParameter(TOrderHistoryData.STATUS);
-end;
-    
-
-function TOrderHistoryRequestHelper.setOrderStatus: string;
-var
-  success: string;
-  error: string;
-begin
-        try
-            if (CompareStr(Self.groupId, TCommonPhoneStrings.getInstance().ZERO)) <> (0) then begin
-                if TOrderItemsEntityFactory.getInstance().isEverythingShipped(Self.id) then begin
-                    Self.status := TOrderHistoryData.SHIPPED;
-                end else begin
-                    Self.status := TOrderHistoryData.PARTIALLYSHIPPED;
-                end;
-            end;
-            success := 'Status successfully set to: ' + Self.status;
-            TOrderHistoryEntityFactory.getInstance().setStatus(Self.id, Self.status);
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGS) then begin
-                Self.logUtil.putF('Success', TJava.Box(Self), 'setOrderStatus()');
-            end;
-            Exit(success);
-        except
-            on e: SysUtils.Exception do begin
-            error := 'Failed to set order status';
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'setOrderStatus()', TJava.Box(e));
-            end;
-            Exit(error);
-            end;
-        end;
-end;
-    
-
-function TOrderHistoryRequestHelper.setOrderStatus(newStatus: string): string;
-var
-  success: string;
-  orderHistory_: TOrderHistory;
-  error: string;
-begin
-        try
-            if (newStatus) = ('') then begin
-                newStatus := Self.status;
-            end;
-            success := 'Status successfully set to: ' + newStatus;
-            TOrderHistoryEntityFactory.getInstance().setStatus(Self.id, newStatus);
-            orderHistory_ := TOrderHistoryEntityFactory.getInstance().getOrder(Self.id);
-            TOrderStatusEmail.Create(Self.abeClientInformation, orderHistory_).process();
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGS) then begin
-                Self.logUtil.putF('Success', TJava.Box(Self), 'setOrderStatus()');
-            end;
-            Exit(success);
-        except
-            on e: SysUtils.Exception do begin
-            error := 'Failed to view order table';
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'setOrderStatus(newStatus)', TJava.Box(e));
-            end;
-            Exit(error);
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass OrderHistoryRequestHelper extends TagHelper*)
+TYPE
+  OrderHistoryRequestHelper* = POINTER TO RECORD (TagHelper)
+    f_logUtil*: Object
+    f_abeClientInformation*: Object
+    f_request*: Object
+    f_id*: Object
+    f_groupId*: Object
+    f_status*: Object
+  END
+VAR
+  OrderHistoryRequestHelper__sinit: BOOLEAN
+PROCEDURE OrderHistoryRequestHelper__clinit*();
+BEGIN
+    IF OrderHistoryRequestHelper__sinit THEN RETURN END
+    OrderHistoryRequestHelper__sinit := TRUE
+    TagHelper__clinit()
+END OrderHistoryRequestHelper__clinit;
+PROCEDURE OrderHistoryRequestHelper__initFields*(this: OrderHistoryRequestHelper);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_abeClientInformation := ServiceClientInformationInterfaceFactory__s_getInstance_0__h()
+END OrderHistoryRequestHelper__initFields;
+PROCEDURE OrderHistoryRequestHelper__init_2__pOO*(this: OrderHistoryRequestHelper; l_hashMap: Object; l_pageContext: Object);
+BEGIN
+    TagHelper__init_0__h(this)
+    OrderHistoryRequestHelper__initFields(this)
+        this.f_request := jcast_HttpServletRequest(jm_getRequest_0__h__cPageContext(l_pageContext))
+        OrderHistoryRequestHelper__u_getFormData_0__h(this)
+END OrderHistoryRequestHelper__init_2__pOO;
+PROCEDURE OrderHistoryRequestHelper__new_2__pOO*(l_hashMap: Object; l_pageContext: Object): Object;
+  VAR this: OrderHistoryRequestHelper
+BEGIN
+    OrderHistoryRequestHelper__clinit()
+    NEW(this)
+    OrderHistoryRequestHelper__init_2__pOO(this, l_hashMap, l_pageContext)
+    RETURN this
+END OrderHistoryRequestHelper__new_2__pOO;
+PROCEDURE (this: OrderHistoryRequestHelper) m_getFormData_0__p_rV*();
+BEGIN
+        this.f_id := jm_getParameter_1__hT__cHttpServletRequest(this.f_request, OrderData__sget_ID())
+        this.f_groupId := jm_getParameter_1__hT__cHttpServletRequest(this.f_request, ShippingMethodData__sget_GROUP())
+        this.f_status := jm_getParameter_1__hT__cHttpServletRequest(this.f_request, OrderHistoryData__sget_STATUS())
+END m_getFormData_0__p_rV;
+PROCEDURE (this: OrderHistoryRequestHelper) m_setOrderStatus_0__p_rT*(): Object;
+  VAR
+    l_success: Object
+    l_error: Object
+    l_e: Object
+    jres_N74419: JAny
+    jexc_N74419: Object
+    jtbrk_N74419: BOOLEAN
+    jtcont_N74419: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N74419();
+  BEGIN
+            IF (jm_compareTo_1__hT__cString(this.f_groupId, jgetf_ZERO__cCommonPhoneStrings(CommonPhoneStrings__s_getInstance_0__h())) # 0) THEN
+                IF jm_isEverythingShipped_1__hT__cOrderItemsEntity(OrderItemsEntityFactory__s_getInstance_0__h(), this.f_id) THEN
+                    this.f_status := OrderHistoryData__sget_SHIPPED()
+                ELSE
+                    this.f_status := OrderHistoryData__sget_PARTIALLYSHIPPED()
+                END
+            END
+            l_success := jr_concat(jr_str("Status successfully set to: "), this.f_status)
+            jm_setStatus_2__hTT__cOrderHistoryEntity(OrderHistoryEntityFactory__s_getInstance_0__h(), this.f_id, this.f_status)
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGS__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Success"), this, jr_str("setOrderStatus()"))
+            END
+            jretv := l_success; jret := TRUE; RETURN
+  END jtry_N74419;
+BEGIN
+        jtbrk_N74419 := FALSE; jtcont_N74419 := FALSE
+        PCALL(jres_N74419, jtry_N74419)
+        IF jres_N74419 # NIL THEN
+            jexc_N74419 := jr_excObj(jres_N74419)
+            IF jisa_Exception(jexc_N74419) THEN
+                l_e := jexc_N74419
+            l_error := jr_str("Failed to set order status")
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("setOrderStatus()"), l_e)
+            END
+            RETURN l_error
+            ELSE
+                RAISE(jres_N74419)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_setOrderStatus_0__p_rT;
+PROCEDURE (this: OrderHistoryRequestHelper) m_setOrderStatus_1__pT_rT*(l_newStatus: Object): Object;
+  VAR
+    l_success: Object
+    l_orderHistory: Object
+    l_error: Object
+    l_e: Object
+    jres_N75065: JAny
+    jexc_N75065: Object
+    jtbrk_N75065: BOOLEAN
+    jtcont_N75065: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N75065();
+  BEGIN
+            IF (l_newStatus = NIL) THEN
+                l_newStatus := this.f_status
+            END
+            l_success := jr_concat(jr_str("Status successfully set to: "), l_newStatus)
+            jm_setStatus_2__hTT__cOrderHistoryEntity(OrderHistoryEntityFactory__s_getInstance_0__h(), this.f_id, l_newStatus)
+            l_orderHistory := jm_getOrder_1__hT__cOrderHistoryEntity(OrderHistoryEntityFactory__s_getInstance_0__h(), this.f_id)
+            jm_process_0__h__cOrderStatusEmail(OrderStatusEmail__new_2__hOO(this.f_abeClientInformation, l_orderHistory))
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGS__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Success"), this, jr_str("setOrderStatus()"))
+            END
+            jretv := l_success; jret := TRUE; RETURN
+  END jtry_N75065;
+BEGIN
+        jtbrk_N75065 := FALSE; jtcont_N75065 := FALSE
+        PCALL(jres_N75065, jtry_N75065)
+        IF jres_N75065 # NIL THEN
+            jexc_N75065 := jr_excObj(jres_N75065)
+            IF jisa_Exception(jexc_N75065) THEN
+                l_e := jexc_N75065
+            l_error := jr_str("Failed to view order table")
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("setOrderStatus(newStatus)"), l_e)
+            END
+            RETURN l_error
+            ELSE
+                RAISE(jres_N75065)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_setOrderStatus_1__pT_rT;
 

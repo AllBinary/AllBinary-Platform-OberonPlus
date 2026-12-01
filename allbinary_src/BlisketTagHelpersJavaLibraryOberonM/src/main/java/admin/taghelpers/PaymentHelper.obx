@@ -1,281 +1,342 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage admin.taghelpers*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package admin.taghelpers
-unit PaymentHelper;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Portion, WeblisketSession, LogUtil, Table;
-
-type
-  {AB:TYPES}
-  TPaymentHelper = class(TTable)
-  public
-    logUtil: TLogUtil;
-    weblisketSession: TWeblisketSession;
-    request: THttpServletRequest;
-    value: string;
-    portion: TPortion;
-    procedure InitFields;
-        constructor Create(hashMap_: TJavaHashMap<TObject, TObject>; pageContext_: TPageContext);
-        procedure getFormData;
-        function insert: string; virtual;
-        function select: string; virtual;
-        function delete_: string; virtual;
-        function drop: string; virtual;
-        function create_: string; virtual;
-        function restore: string; virtual;
-        function backup: string; virtual;
-        function update: string; virtual;
-  end;
-
-implementation
-uses
-  PaymentFactory, PaymentInterface, PaymentEntity, PaymentEntityFactory, AbSqlTableUtil, LicensingException;
-
-
-{AB:CODE}
-
-procedure TPaymentHelper.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  
-  
-  
-  
-end;
-    
-
-constructor TPaymentHelper.Create(hashMap_: TJavaHashMap<TObject, TObject>; pageContext_: TPageContext);
-begin
-    inherited Create;
-    InitFields;
-        Self.request := THttpServletRequest(TJava.ToObject(pageContext_.getRequest()));
-        Self.weblisketSession := TWeblisketSession.Create(hashMap_, pageContext_);
-        Self.portion := TPortion.Create(hashMap_);
-        Self.getFormData();
-end;
-    
-
-procedure TPaymentHelper.getFormData;
-begin
-        Self.value := Self.request.getParameter('VALUE');
-end;
-    
-
-function TPaymentHelper.insert: string;
-var
-  success: string;
-  paymentEntity_: TPaymentEntity;
-  paymentInterface_: IPaymentInterface;
-  error: string;
-begin
-        try
-            success := 'Successfully Added Payment';
-            paymentEntity_ := TPaymentEntityFactory.getInstance().getPaymentEntityInstance();
-            paymentInterface_ := TPaymentFactory.getInstance(Self.request);
-            paymentEntity_.add(Self.weblisketSession.getUserName(), TJava.ToObject(paymentInterface_));
-            paymentEntity_.setDefault(Self.weblisketSession.getUserName(), paymentEntity_.getLastId(Self.weblisketSession.getUserName()));
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGS) then begin
-                Self.logUtil.putF(success, TJava.Box(Self), 'addPayment()');
-            end;
-            Exit(success);
-        except
-            on e: SysUtils.Exception do begin
-            error := 'Failed to add Payment';
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'addPayment()', TJava.Box(e));
-            end;
-            Exit(error);
-            end;
-        end;
-end;
-    
-
-function TPaymentHelper.select: string;
-var
-  success: string;
-  paymentEntity_: TPaymentEntity;
-  error: string;
-begin
-        try
-            success := 'Successfully Selected Payment';
-            paymentEntity_ := TPaymentEntityFactory.getInstance().getPaymentEntityInstance();
-            paymentEntity_.setDefault(Self.weblisketSession.getUserName(), Self.value);
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGS) then begin
-                Self.logUtil.putF(success, TJava.Box(Self), 'selectPayment()');
-            end;
-            Exit(success);
-        except
-            on e: SysUtils.Exception do begin
-            error := 'Failed to select Payment';
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'selectPayment()', TJava.Box(e));
-            end;
-            Exit(error);
-            end;
-        end;
-end;
-    
-
-function TPaymentHelper.delete_: string;
-var
-  success: string;
-  paymentEntity_: TPaymentEntity;
-  paymentInterface_: IPaymentInterface;
-  error: string;
-begin
-        try
-            success := 'Successfully Removed Payment';
-            paymentEntity_ := TPaymentEntityFactory.getInstance().getPaymentEntityInstance();
-            paymentEntity_.remove(Self.weblisketSession.getUserName(), Self.value);
-            paymentInterface_ := paymentEntity_.getDefault(Self.weblisketSession.getUserName());
-            if (paymentInterface_) = (nil) then begin
-                paymentEntity_.setDefault(Self.weblisketSession.getUserName(), paymentEntity_.getLastId(Self.weblisketSession.getUserName()));
-            end;
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGS) then begin
-                Self.logUtil.putF(success, TJava.Box(Self), 'removePayment()');
-            end;
-            Exit(success);
-        except
-            on e: SysUtils.Exception do begin
-            error := 'Failed to remove Payment';
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'removePayment()', TJava.Box(e));
-            end;
-            Exit(error);
-            end;
-        end;
-end;
-    
-
-function TPaymentHelper.drop: string;
-var
-  paymentEntity_: TPaymentEntity;
-  success: string;
-  error: string;
-begin
-        try
-            paymentEntity_ := TPaymentEntityFactory.getInstance().getPaymentEntityInstance();
-            success := paymentEntity_.dropTable();
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGS) then begin
-                Self.logUtil.putF(success, TJava.Box(Self), Self.commonStrings.DROP);
-            end;
-            Exit(success);
-        except
-            on e: SysUtils.Exception do begin
-            error := 'Failed to drop Admin table';
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.DROP, TJava.Box(e));
-            end;
-            Exit(error);
-            end;
-        end;
-end;
-    
-
-function TPaymentHelper.create_: string;
-var
-  paymentEntity_: TPaymentEntity;
-  success: string;
-  error: string;
-begin
-        try
-            paymentEntity_ := TPaymentEntityFactory.getInstance().getPaymentEntityInstance();
-            success := paymentEntity_.createTable();
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGS) then begin
-                Self.logUtil.putF(success, TJava.Box(Self), 'create()');
-            end;
-            Exit(success);
-        except
-            on e: SysUtils.Exception do begin
-            error := 'Failed to create user table';
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'create()', TJava.Box(e));
-            end;
-            Exit(error);
-            end;
-        end;
-end;
-    
-
-function TPaymentHelper.restore: string;
-var
-  success: string;
-  result_: string;
-  error: string;
-begin
-        try
-            success := 'Restore Successful';
-            result_ := TAbSqlTableUtil.getInstance().restoreTable(TPaymentEntityFactory.getInstance().getPaymentEntityInstance(), Self.portion);
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGS) then begin
-                Self.logUtil.putF(success, TJava.Box(Self), 'restore()');
-            end;
-            Exit(result_);
-        except
-            on e: SysUtils.Exception do begin
-            error := 'Failed to restore backup';
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'restore()', TJava.Box(e));
-            end;
-            Exit(error);
-            end;
-        end;
-end;
-    
-
-function TPaymentHelper.backup: string;
-var
-  success: string;
-  result_: string;
-  error: string;
-begin
-        try
-            success := 'Backup Successful';
-            result_ := TAbSqlTableUtil.getInstance().backupTable(TPaymentEntityFactory.getInstance().getPaymentEntityInstance());
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGS) then begin
-                Self.logUtil.putF(success, TJava.Box(Self), 'backup()');
-            end;
-            Exit(result_);
-        except
-            on e: SysUtils.Exception do begin
-            error := 'Failed to make backup';
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'backup()', TJava.Box(e));
-            end;
-            Exit(error);
-            end;
-        end;
-end;
-    
-
-// throws LicensingException
-function TPaymentHelper.update: string;
-begin
-        Exit(Self.commonStrings.NOT_IMPLEMENTED);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass PaymentHelper extends Table*)
+TYPE
+  PaymentHelper* = POINTER TO RECORD (Table)
+    f_logUtil*: Object
+    f_weblisketSession*: Object
+    f_request*: Object
+    f_value*: Object
+    f_portion*: Object
+  END
+VAR
+  PaymentHelper__sinit: BOOLEAN
+PROCEDURE PaymentHelper__clinit*();
+BEGIN
+    IF PaymentHelper__sinit THEN RETURN END
+    PaymentHelper__sinit := TRUE
+    Table__clinit()
+END PaymentHelper__clinit;
+PROCEDURE PaymentHelper__initFields*(this: PaymentHelper);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+END PaymentHelper__initFields;
+PROCEDURE PaymentHelper__init_2__pOO*(this: PaymentHelper; l_hashMap: Object; l_pageContext: Object);
+BEGIN
+    Table__init_0__h(this)
+    PaymentHelper__initFields(this)
+        this.f_request := jcast_HttpServletRequest(jm_getRequest_0__h__cPageContext(l_pageContext))
+        this.f_weblisketSession := WeblisketSession__new_2__hOO(l_hashMap, l_pageContext)
+        this.f_portion := Portion__new_1__hO(l_hashMap)
+        PaymentHelper__u_getFormData_0__h(this)
+END PaymentHelper__init_2__pOO;
+PROCEDURE PaymentHelper__new_2__pOO*(l_hashMap: Object; l_pageContext: Object): Object;
+  VAR this: PaymentHelper
+BEGIN
+    PaymentHelper__clinit()
+    NEW(this)
+    PaymentHelper__init_2__pOO(this, l_hashMap, l_pageContext)
+    RETURN this
+END PaymentHelper__new_2__pOO;
+PROCEDURE (this: PaymentHelper) m_getFormData_0__p_rV*();
+BEGIN
+        this.f_value := jm_getParameter_1__hT__cHttpServletRequest(this.f_request, jr_str("VALUE"))
+END m_getFormData_0__p_rV;
+PROCEDURE (this: PaymentHelper) m_insert_0__p_rT*(): Object;
+  VAR
+    l_success: Object
+    l_paymentEntity: Object
+    l_paymentInterface: Object
+    l_error: Object
+    l_e: Object
+    jres_N90362: JAny
+    jexc_N90362: Object
+    jtbrk_N90362: BOOLEAN
+    jtcont_N90362: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N90362();
+  BEGIN
+            l_success := jr_str("Successfully Added Payment")
+            l_paymentEntity := jm_getPaymentEntityInstance_0__h__cPaymentEntityFactory(PaymentEntityFactory__s_getInstance_0__h())
+            l_paymentInterface := PaymentFactory__s_getInstance_1__hO(this.f_request)
+            jm_add_2__hTO__cPaymentEntity(l_paymentEntity, jm_getUserName_0__h__cWeblisketSession(this.f_weblisketSession), l_paymentInterface)
+            jm_setDefault_2__hTO__cPaymentEntity(l_paymentEntity, jm_getUserName_0__h__cWeblisketSession(this.f_weblisketSession), Integer__new_1__hT(jm_getLastId_1__hT__cPaymentEntity(l_paymentEntity, jm_getUserName_0__h__cWeblisketSession(this.f_weblisketSession))))
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGS__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, l_success, this, jr_str("addPayment()"))
+            END
+            jretv := l_success; jret := TRUE; RETURN
+  END jtry_N90362;
+BEGIN
+        jtbrk_N90362 := FALSE; jtcont_N90362 := FALSE
+        PCALL(jres_N90362, jtry_N90362)
+        IF jres_N90362 # NIL THEN
+            jexc_N90362 := jr_excObj(jres_N90362)
+            IF jisa_Exception(jexc_N90362) THEN
+                l_e := jexc_N90362
+            l_error := jr_str("Failed to add Payment")
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("addPayment()"), l_e)
+            END
+            RETURN l_error
+            ELSE
+                RAISE(jres_N90362)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_insert_0__p_rT;
+PROCEDURE (this: PaymentHelper) m_select_0__p_rT*(): Object;
+  VAR
+    l_success: Object
+    l_paymentEntity: Object
+    l_error: Object
+    l_e: Object
+    jres_N90998: JAny
+    jexc_N90998: Object
+    jtbrk_N90998: BOOLEAN
+    jtcont_N90998: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N90998();
+  BEGIN
+            l_success := jr_str("Successfully Selected Payment")
+            l_paymentEntity := jm_getPaymentEntityInstance_0__h__cPaymentEntityFactory(PaymentEntityFactory__s_getInstance_0__h())
+            jm_setDefault_2__hTO__cPaymentEntity(l_paymentEntity, jm_getUserName_0__h__cWeblisketSession(this.f_weblisketSession), Integer__new_1__hT(this.f_value))
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGS__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, l_success, this, jr_str("selectPayment()"))
+            END
+            jretv := l_success; jret := TRUE; RETURN
+  END jtry_N90998;
+BEGIN
+        jtbrk_N90998 := FALSE; jtcont_N90998 := FALSE
+        PCALL(jres_N90998, jtry_N90998)
+        IF jres_N90998 # NIL THEN
+            jexc_N90998 := jr_excObj(jres_N90998)
+            IF jisa_Exception(jexc_N90998) THEN
+                l_e := jexc_N90998
+            l_error := jr_str("Failed to select Payment")
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("selectPayment()"), l_e)
+            END
+            RETURN l_error
+            ELSE
+                RAISE(jres_N90998)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_select_0__p_rT;
+PROCEDURE (this: PaymentHelper) m_delete_0__p_rT*(): Object;
+  VAR
+    l_success: Object
+    l_paymentEntity: Object
+    l_paymentInterface: Object
+    l_error: Object
+    l_e: Object
+    jres_N91500: JAny
+    jexc_N91500: Object
+    jtbrk_N91500: BOOLEAN
+    jtcont_N91500: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N91500();
+  BEGIN
+            l_success := jr_str("Successfully Removed Payment")
+            l_paymentEntity := jm_getPaymentEntityInstance_0__h__cPaymentEntityFactory(PaymentEntityFactory__s_getInstance_0__h())
+            jm_remove_2__hTO__cPaymentEntity(l_paymentEntity, jm_getUserName_0__h__cWeblisketSession(this.f_weblisketSession), Integer__new_1__hT(this.f_value))
+            l_paymentInterface := jm_getDefault_1__hT__cPaymentEntity(l_paymentEntity, jm_getUserName_0__h__cWeblisketSession(this.f_weblisketSession))
+            IF (l_paymentInterface = NIL) THEN
+                jm_setDefault_2__hTO__cPaymentEntity(l_paymentEntity, jm_getUserName_0__h__cWeblisketSession(this.f_weblisketSession), Integer__new_1__hT(jm_getLastId_1__hT__cPaymentEntity(l_paymentEntity, jm_getUserName_0__h__cWeblisketSession(this.f_weblisketSession))))
+            END
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGS__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, l_success, this, jr_str("removePayment()"))
+            END
+            jretv := l_success; jret := TRUE; RETURN
+  END jtry_N91500;
+BEGIN
+        jtbrk_N91500 := FALSE; jtcont_N91500 := FALSE
+        PCALL(jres_N91500, jtry_N91500)
+        IF jres_N91500 # NIL THEN
+            jexc_N91500 := jr_excObj(jres_N91500)
+            IF jisa_Exception(jexc_N91500) THEN
+                l_e := jexc_N91500
+            l_error := jr_str("Failed to remove Payment")
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("removePayment()"), l_e)
+            END
+            RETURN l_error
+            ELSE
+                RAISE(jres_N91500)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_delete_0__p_rT;
+PROCEDURE (this: PaymentHelper) m_drop_0__p_rT*(): Object;
+  VAR
+    l_paymentEntity: Object
+    l_success: Object
+    l_error: Object
+    l_e: Object
+    jres_N92189: JAny
+    jexc_N92189: Object
+    jtbrk_N92189: BOOLEAN
+    jtcont_N92189: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N92189();
+  BEGIN
+            l_paymentEntity := jm_getPaymentEntityInstance_0__h__cPaymentEntityFactory(PaymentEntityFactory__s_getInstance_0__h())
+            l_success := jm_dropTable_0__h__cPaymentEntity(l_paymentEntity)
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGS__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, l_success, this, jgetf_DROP__cCommonStrings(this.f_commonStrings))
+            END
+            jretv := l_success; jret := TRUE; RETURN
+  END jtry_N92189;
+BEGIN
+        jtbrk_N92189 := FALSE; jtcont_N92189 := FALSE
+        PCALL(jres_N92189, jtry_N92189)
+        IF jres_N92189 # NIL THEN
+            jexc_N92189 := jr_excObj(jres_N92189)
+            IF jisa_Exception(jexc_N92189) THEN
+                l_e := jexc_N92189
+            l_error := jr_str("Failed to drop Admin table")
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_DROP__cCommonStrings(this.f_commonStrings), l_e)
+            END
+            RETURN l_error
+            ELSE
+                RAISE(jres_N92189)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_drop_0__p_rT;
+PROCEDURE (this: PaymentHelper) m_create_0__p_rT*(): Object;
+  VAR
+    l_paymentEntity: Object
+    l_success: Object
+    l_error: Object
+    l_e: Object
+    jres_N92665: JAny
+    jexc_N92665: Object
+    jtbrk_N92665: BOOLEAN
+    jtcont_N92665: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N92665();
+  BEGIN
+            l_paymentEntity := jm_getPaymentEntityInstance_0__h__cPaymentEntityFactory(PaymentEntityFactory__s_getInstance_0__h())
+            l_success := jm_createTable_0__h__cPaymentEntity(l_paymentEntity)
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGS__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, l_success, this, jr_str("create()"))
+            END
+            jretv := l_success; jret := TRUE; RETURN
+  END jtry_N92665;
+BEGIN
+        jtbrk_N92665 := FALSE; jtcont_N92665 := FALSE
+        PCALL(jres_N92665, jtry_N92665)
+        IF jres_N92665 # NIL THEN
+            jexc_N92665 := jr_excObj(jres_N92665)
+            IF jisa_Exception(jexc_N92665) THEN
+                l_e := jexc_N92665
+            l_error := jr_str("Failed to create user table")
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("create()"), l_e)
+            END
+            RETURN l_error
+            ELSE
+                RAISE(jres_N92665)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_create_0__p_rT;
+PROCEDURE (this: PaymentHelper) m_restore_0__p_rT*(): Object;
+  VAR
+    l_success: Object
+    l_result: Object
+    l_error: Object
+    l_e: Object
+    jres_N93111: JAny
+    jexc_N93111: Object
+    jtbrk_N93111: BOOLEAN
+    jtcont_N93111: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N93111();
+  BEGIN
+            l_success := jr_str("Restore Successful")
+            l_result := jm_restoreTable_2__hOO__cAbSqlTableUtil(AbSqlTableUtil__s_getInstance_0__h(), jm_getPaymentEntityInstance_0__h__cPaymentEntityFactory(PaymentEntityFactory__s_getInstance_0__h()), PaymentHelper__uget_portion(this))
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGS__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, l_success, this, jr_str("restore()"))
+            END
+            jretv := l_result; jret := TRUE; RETURN
+  END jtry_N93111;
+BEGIN
+        jtbrk_N93111 := FALSE; jtcont_N93111 := FALSE
+        PCALL(jres_N93111, jtry_N93111)
+        IF jres_N93111 # NIL THEN
+            jexc_N93111 := jr_excObj(jres_N93111)
+            IF jisa_Exception(jexc_N93111) THEN
+                l_e := jexc_N93111
+            l_error := jr_str("Failed to restore backup")
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("restore()"), l_e)
+            END
+            RETURN l_error
+            ELSE
+                RAISE(jres_N93111)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_restore_0__p_rT;
+PROCEDURE (this: PaymentHelper) m_backup_0__p_rT*(): Object;
+  VAR
+    l_success: Object
+    l_result: Object
+    l_error: Object
+    l_e: Object
+    jres_N93594: JAny
+    jexc_N93594: Object
+    jtbrk_N93594: BOOLEAN
+    jtcont_N93594: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N93594();
+  BEGIN
+            l_success := jr_str("Backup Successful")
+            l_result := jm_backupTable_1__hO__cAbSqlTableUtil(AbSqlTableUtil__s_getInstance_0__h(), jm_getPaymentEntityInstance_0__h__cPaymentEntityFactory(PaymentEntityFactory__s_getInstance_0__h()))
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGS__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, l_success, this, jr_str("backup()"))
+            END
+            jretv := l_result; jret := TRUE; RETURN
+  END jtry_N93594;
+BEGIN
+        jtbrk_N93594 := FALSE; jtcont_N93594 := FALSE
+        PCALL(jres_N93594, jtry_N93594)
+        IF jres_N93594 # NIL THEN
+            jexc_N93594 := jr_excObj(jres_N93594)
+            IF jisa_Exception(jexc_N93594) THEN
+                l_e := jexc_N93594
+            l_error := jr_str("Failed to make backup")
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("backup()"), l_e)
+            END
+            RETURN l_error
+            ELSE
+                RAISE(jres_N93594)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_backup_0__p_rT;
+PROCEDURE (this: PaymentHelper) m_update_0__p_rT*(): Object;
+BEGIN
+        RETURN jgetf_NOT_IMPLEMENTED__cCommonStrings(PaymentHelper__uget_commonStrings(this))
+    RETURN NIL
+END m_update_0__p_rT;
 

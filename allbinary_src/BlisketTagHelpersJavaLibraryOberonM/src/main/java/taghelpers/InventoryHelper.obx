@@ -1,158 +1,150 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage taghelpers*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package taghelpers
-unit InventoryHelper;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, TagHelper, StreetAddress, BasicItemData, WeblisketSession, LogUtil, SearchRequest;
-
-type
-  {AB:TYPES}
-  TInventoryHelper = class(TTagHelper)
-  public
-    logUtil: TLogUtil;
-    basicItemData: TBasicItemData;
-    weblisketSession: TWeblisketSession;
-    response: THttpServletResponse;
-    request: THttpServletRequest;
-    streetAddress: TStreetAddress;
-    id: string;
-    searchRequest: TSearchRequest;
-    procedure InitFields;
-        constructor Create(propertiesHashMap: TJavaHashMap<TObject, TObject>; pageContext_: TPageContext);
-        procedure getFormData;
-        function viewSummary: string; virtual;
-        function search: string; virtual;
-  end;
-
-implementation
-uses
-  StoreFrontData, StoreFrontFactory, StoreFrontInterface, AcceptableResponseGenerator, SearchParams, StringUtil, TransformInfoData, InventoryViewFactory, InventoryViewSearchInterface;
-
-
-{AB:CODE}
-
-procedure TInventoryHelper.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.basicItemData := TBasicItemData.getInstance();
-  
-  
-  
-  
-  
-  
-end;
-    
-
-constructor TInventoryHelper.Create(propertiesHashMap: TJavaHashMap<TObject, TObject>; pageContext_: TPageContext);
-var
-  storeName: string;
-  xslFile: string;
-  storeFrontInterface_: IStoreFrontInterface;
-  contentType: string;
-  searchParams_: TSearchParams;
-begin
-    inherited Create;
-    InitFields;
-        Self.response := THttpServletResponse(TJava.ToObject(pageContext_.getResponse()));
-        Self.request := THttpServletRequest(TJava.ToObject(pageContext_.getRequest()));
-        storeName := TJava.UnboxString(TJava.ToObject(propertiesHashMap.get(TJava.Box(TStoreFrontData.getInstance().NAME))));
-        xslFile := TJava.UnboxString(TJava.ToObject(propertiesHashMap.get(TJava.Box(TTransformInfoData.getInstance().TEMPLATEFILENAME))));
-        if (storeName) <> ('') then begin
-            storeFrontInterface_ := TStoreFrontFactory.getInstance(storeName);
-            contentType := TAcceptableResponseGenerator.getInstance().get(Self.request);
-            searchParams_ := TSearchParams.Create(Self.request);
-            Self.searchRequest := TSearchRequest.Create(storeFrontInterface_, searchParams_, xslFile, contentType, propertiesHashMap, pageContext_);
-        end;
-        Self.getFormData();
-end;
-    
-
-procedure TInventoryHelper.getFormData;
-begin
-        Self.id := Self.request.getParameter(Self.basicItemData.ID);
-end;
-    
-
-function TInventoryHelper.viewSummary: string;
-var
-  inventoryViewSearchInterface_: IInventoryViewSearchInterface;
-  result_: string;
-  error: string;
-begin
-        try
-            inventoryViewSearchInterface_ := TInventoryViewFactory.getInstance(Self.searchRequest);
-            result_ := inventoryViewSearchInterface_.getProduct(Self.id);
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGS) then begin
-                Self.logUtil.putF('Successfull Inventory View Summary', TJava.Box(Self), 'viewSummary()');
-            end;
-            Exit(result_);
-        except
-            on e: SysUtils.Exception do begin
-            error := 'Failed to View Summary';
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'viewSummary()', TJava.Box(e));
-            end;
-            Exit(error + '<br>' + 'Exception: ' + TJava.ToString(e) + '<br>');
-            end;
-        end;
-end;
-    
-
-function TInventoryHelper.search: string;
-var
-  stringUtil_: TStringUtil;
-  keywords: string;
-  inventoryViewSearchInterface_: IInventoryViewSearchInterface;
-  result_: string;
-  error: string;
-begin
-        try
-            stringUtil_ := TStringUtil.getInstance();
-            keywords := TJava.UnboxString(TJava.ToObject(Self.searchRequest.getParams().get().get(Self.basicItemData.KEYWORDS)));
-            if ((keywords) = ('')) or ((CompareStr(keywords, stringUtil_.EMPTY_STRING)) = (0)) then begin
-                Exit('Please enter a keyword in the search field above the Search button.');
-            end;
-            inventoryViewSearchInterface_ := TInventoryViewFactory.getInstance(Self.searchRequest);
-            result_ := inventoryViewSearchInterface_.searchSingleDynamicPage();
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGS) then begin
-                Self.logUtil.putF('Successful Inventory Dynamic Search', TJava.Box(Self), 'searchSingleDynamicPage()');
-            end;
-            Exit(result_);
-        except
-            on e: SysUtils.Exception do begin
-            error := 'Failed to search Inventory by keyword';
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'searchSingleDynamicPage()', TJava.Box(e));
-            end;
-            Exit(error + '<br>' + 'Exception: ' + TJava.ToString(e) + '<br>');
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass InventoryHelper extends TagHelper*)
+TYPE
+  InventoryHelper* = POINTER TO RECORD (TagHelper)
+    f_logUtil*: Object
+    f_basicItemData*: Object
+    f_weblisketSession*: Object
+    f_response*: Object
+    f_request*: Object
+    f_streetAddress*: Object
+    f_id*: Object
+    f_searchRequest*: Object
+  END
+VAR
+  InventoryHelper__sinit: BOOLEAN
+PROCEDURE InventoryHelper__clinit*();
+BEGIN
+    IF InventoryHelper__sinit THEN RETURN END
+    InventoryHelper__sinit := TRUE
+    TagHelper__clinit()
+END InventoryHelper__clinit;
+PROCEDURE InventoryHelper__initFields*(this: InventoryHelper);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_basicItemData := BasicItemData__s_getInstance_0__h()
+END InventoryHelper__initFields;
+PROCEDURE InventoryHelper__init_2__pOO*(this: InventoryHelper; l_propertiesHashMap: Object; l_pageContext: Object);
+  VAR
+    l_storeName: Object
+    l_xslFile: Object
+    l_storeFrontInterface: Object
+    l_contentType: Object
+    l_searchParams: Object
+BEGIN
+    TagHelper__init_0__h(this)
+    InventoryHelper__initFields(this)
+        this.f_response := jcast_HttpServletResponse(jm_getResponse_0__h__cPageContext(l_pageContext))
+        this.f_request := jcast_HttpServletRequest(jm_getRequest_0__h__cPageContext(l_pageContext))
+        l_storeName := jcast_String(jm_get_1__hT__cHashMap(l_propertiesHashMap, jgetf_NAME__cStoreFrontData(StoreFrontData__s_getInstance_0__h())))
+        l_xslFile := jcast_String(jm_get_1__hT__cHashMap(l_propertiesHashMap, jgetf_TEMPLATEFILENAME__cTransformInfoData(TransformInfoData__s_getInstance_0__h())))
+        IF (l_storeName # NIL) THEN
+            l_storeFrontInterface := StoreFrontFactory__s_getInstance_1__hT(l_storeName)
+            l_contentType := jm_get_1__hO__cAcceptableResponseGenerator(AcceptableResponseGenerator__s_getInstance_0__h(), this.f_request)
+            l_searchParams := SearchParams__new_1__hO(this.f_request)
+            this.f_searchRequest := SearchRequest__new_6__hOOTTOO(l_storeFrontInterface, l_searchParams, l_xslFile, l_contentType, l_propertiesHashMap, l_pageContext)
+        END
+        InventoryHelper__u_getFormData_0__h(this)
+END InventoryHelper__init_2__pOO;
+PROCEDURE InventoryHelper__new_2__pOO*(l_propertiesHashMap: Object; l_pageContext: Object): Object;
+  VAR this: InventoryHelper
+BEGIN
+    InventoryHelper__clinit()
+    NEW(this)
+    InventoryHelper__init_2__pOO(this, l_propertiesHashMap, l_pageContext)
+    RETURN this
+END InventoryHelper__new_2__pOO;
+PROCEDURE (this: InventoryHelper) m_getFormData_0__p_rV*();
+BEGIN
+        this.f_id := jm_getParameter_1__hT__cHttpServletRequest(this.f_request, jgetf_ID__cBasicItemData(InventoryHelper__uget_basicItemData(this)))
+END m_getFormData_0__p_rV;
+PROCEDURE (this: InventoryHelper) m_viewSummary_0__p_rT*(): Object;
+  VAR
+    l_inventoryViewSearchInterface: Object
+    l_result: Object
+    l_error: Object
+    l_e: Object
+    jres_N73719: JAny
+    jexc_N73719: Object
+    jtbrk_N73719: BOOLEAN
+    jtcont_N73719: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N73719();
+  BEGIN
+            l_inventoryViewSearchInterface := InventoryViewFactory__s_getInstance_1__hO(this.f_searchRequest)
+            l_result := jm_getProduct_1__hT__cInventoryViewSearchInterface(l_inventoryViewSearchInterface, this.f_id)
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGS__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Successfull Inventory View Summary"), this, jr_str("viewSummary()"))
+            END
+            jretv := l_result; jret := TRUE; RETURN
+  END jtry_N73719;
+BEGIN
+        jtbrk_N73719 := FALSE; jtcont_N73719 := FALSE
+        PCALL(jres_N73719, jtry_N73719)
+        IF jres_N73719 # NIL THEN
+            jexc_N73719 := jr_excObj(jres_N73719)
+            IF jisa_Exception(jexc_N73719) THEN
+                l_e := jexc_N73719
+            l_error := jr_str("Failed to View Summary")
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("viewSummary()"), l_e)
+            END
+            RETURN jr_concat(jr_concat(jr_concat(jr_concat(l_error, jr_str("<br>")), jr_str("Exception: ")), jr_strO(l_e)), jr_str("<br>"))
+            ELSE
+                RAISE(jres_N73719)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_viewSummary_0__p_rT;
+PROCEDURE (this: InventoryHelper) m_search_0__p_rT*(): Object;
+  VAR
+    l_stringUtil: Object
+    l_keywords: Object
+    l_inventoryViewSearchInterface: Object
+    l_result: Object
+    l_error: Object
+    l_e: Object
+    jres_N74221: JAny
+    jexc_N74221: Object
+    jtbrk_N74221: BOOLEAN
+    jtcont_N74221: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N74221();
+  BEGIN
+            l_stringUtil := StringUtil__s_getInstance_0__h()
+            l_keywords := jcast_String(jm_get_1__hT__cHashMap(jm_get_0__h__cSearchParams(jm_getParams_0__h__cSearchRequest(this.f_searchRequest)), jgetf_KEYWORDS__cBasicItemData(InventoryHelper__uget_basicItemData(this))))
+            IF ((l_keywords = NIL) OR (jm_compareTo_1__hT__cString(l_keywords, jgetf_EMPTY_STRING__cStringUtil(l_stringUtil)) = 0)) THEN
+                jretv := jr_str("Please enter a keyword in the search field above the Search button."); jret := TRUE; RETURN
+            END
+            l_inventoryViewSearchInterface := InventoryViewFactory__s_getInstance_1__hO(this.f_searchRequest)
+            l_result := jm_searchSingleDynamicPage_0__h__cInventoryViewSearchInterface(l_inventoryViewSearchInterface)
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGS__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Successful Inventory Dynamic Search"), this, jr_str("searchSingleDynamicPage()"))
+            END
+            jretv := l_result; jret := TRUE; RETURN
+  END jtry_N74221;
+BEGIN
+        jtbrk_N74221 := FALSE; jtcont_N74221 := FALSE
+        PCALL(jres_N74221, jtry_N74221)
+        IF jres_N74221 # NIL THEN
+            jexc_N74221 := jr_excObj(jres_N74221)
+            IF jisa_Exception(jexc_N74221) THEN
+                l_e := jexc_N74221
+            l_error := jr_str("Failed to search Inventory by keyword")
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("searchSingleDynamicPage()"), l_e)
+            END
+            RETURN jr_concat(jr_concat(jr_concat(jr_concat(l_error, jr_str("<br>")), jr_str("Exception: ")), jr_strO(l_e)), jr_str("<br>"))
+            ELSE
+                RAISE(jres_N74221)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_search_0__p_rT;
 

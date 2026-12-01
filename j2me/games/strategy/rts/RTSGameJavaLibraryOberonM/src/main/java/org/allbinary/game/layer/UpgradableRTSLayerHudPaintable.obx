@@ -1,180 +1,125 @@
-{
- 
-  AllBinary Open License Version 1 
-  Copyright (c) 2003 AllBinary 
-   
-  By agreeing to this license you and any business entity you represent are 
-  legally bound to the AllBinary Open License Version 1 legal agreement. 
-   
-  You may obtain the AllBinary Open License Version 1 legal agreement from 
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository. 
-   
-  Created By: Travis Berthelot 
-    
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.layer
-unit UpgradableRTSLayerHudPaintable;
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.layer*)
 
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Graphics, CollidableDestroyableDamageableLayer, RTSLayerCompositePaintable, RTSLayer, SelectionHudPaintable;
-
-type
-  {AB:TYPES}
-  TUpgradableRTSLayerHudPaintable = class(TSelectionHudPaintable)
-  public
-    PERCENT: string;
-    rtsLayer: TCollidableDestroyableDamageableLayer;
-    costY: Integer;
-    costY1: Integer;
-    percentCompleteX2: Integer;
-    rtsLayerCompositePaintableLateInit: TRTSLayerCompositePaintable;
-    charHeight: Integer;
-    charWidth: Integer;
-    percentComplete: Integer;
-    percentCompleteX: Integer;
-    percentCompleteArray: TArray<WideChar>;
-    currentTotalDigits: Integer;
-    class var instance: TUpgradableRTSLayerHudPaintable;
-    procedure InitFields;
-        class function getInstance: TUpgradableRTSLayerHudPaintable; static;
-        constructor Create;
-        procedure updateMeasurement(graphics_: TGraphics); override;
-        procedure update; override;
-        procedure updateSelectionInfo; override;
-        procedure updateInfo; override;
-        procedure paint(graphics_: TGraphics); override;
-        procedure setRtsLayer(rtsLayer_: TRTSLayer); virtual;
-        function getRtsLayer: TCollidableDestroyableDamageableLayer; virtual;
-  end;
-
-implementation
-uses
-  UpgradableWideRTSLayerPaintable, Font, CharArrayFactory, DisplayInfoSingleton, MyFontProcessor, CommonButtons;
-
-
-{AB:CODE}
-
-procedure TUpgradableRTSLayerHudPaintable.InitFields;
-begin
-  Self.PERCENT := '%';
-  Self.rtsLayer := TCollidableDestroyableDamageableLayer.getNullInstance();
-  
-  
-  
-  
-  
-  
-  
-  
-  Self.percentCompleteArray := TCharArrayFactory.getInstance().getZeroCharArray();
-  
-end;
-    
-
-class function TUpgradableRTSLayerHudPaintable.getInstance: TUpgradableRTSLayerHudPaintable;
-begin
-        Exit(TUpgradableRTSLayerHudPaintable.instance);
-end;
-    
-
-constructor TUpgradableRTSLayerHudPaintable.Create;
-begin
-    inherited Create;
-    InitFields;
-end;
-    
-
-procedure TUpgradableRTSLayerHudPaintable.updateMeasurement(graphics_: TGraphics);
-var
-  font_: TFont;
-begin
-        inherited updateMeasurement(graphics_);
-        font_ := graphics_.getFont();
-        Self.charHeight := font_.getHeight();
-        Self.charWidth := TMyFontProcessor.defaultCharWidth(font_);
-end;
-    
-
-procedure TUpgradableRTSLayerHudPaintable.update;
-var
-  commonButtons_: TCommonButtons;
-  displayInfoSingleton_: TDisplayInfoSingleton;
-begin
-        inherited update();
-        commonButtons_ := TCommonButtons.getInstance();
-        Self.costY := ((Self.y) + (commonButtons_.STANDARD_BUTTON_SIZE));
-        Self.costY1 := (((Self.y) + (commonButtons_.STANDARD_BUTTON_SIZE)) - (Self.charHeight));
-        Self.percentCompleteX2 := ((Self.imageX) + (commonButtons_.STANDARD_BUTTON_SIZE)) - (Self.charWidth);
-        displayInfoSingleton_ := TDisplayInfoSingleton.getInstance();
-        if (displayInfoSingleton_.getLastWidth()) > (320) then begin
-            Self.rtsLayerCompositePaintableLateInit := TUpgradableWideRTSLayerPaintable.Create(Self);
-        end else begin
-            Self.rtsLayerCompositePaintableLateInit := TRTSLayerCompositePaintable.Create(Self);
-        end;
-end;
-    
-
-procedure TUpgradableRTSLayerHudPaintable.updateSelectionInfo;
-var
-  rtsLayer_: TRTSLayer;
-begin
-        rtsLayer_ := TRTSLayer(TJava.ToObject(Self.getRtsLayer()));
-        Self.rtsLayerCompositePaintableLateInit.update(rtsLayer_);
-        Self.setAnimationInterface(rtsLayer_.getVerticleBuildAnimationInterface());
-        Self.setName(rtsLayer_.getName());
-end;
-    
-
-procedure TUpgradableRTSLayerHudPaintable.updateInfo;
-var
-  rtsLayer_: TRTSLayer;
-begin
-        rtsLayer_ := TRTSLayer(TJava.ToObject(Self.getRtsLayer()));
-        Self.percentComplete := rtsLayer_.getPercentComplete();
-        if (Self.percentComplete) < (10) then begin
-            Self.percentCompleteX := 32;
-        end else if (Self.percentComplete) < (100) then begin
-            Self.percentCompleteX := 24;
-        end else begin
-            Self.percentCompleteX := 16;
-        end;
-        Self.percentCompleteArray := Self.getPrimitiveLongUtil().getCharArray(Self.percentComplete);
-        Self.currentTotalDigits := Self.getPrimitiveLongUtil().getCurrentTotalDigits();
-end;
-    
-
-procedure TUpgradableRTSLayerHudPaintable.paint(graphics_: TGraphics);
-begin
-        inherited paint(graphics_);
-        Self.rtsLayerCompositePaintableLateInit.paint(graphics_);
-        graphics_.drawChars(Self.percentCompleteArray, 0, Self.currentTotalDigits, (Self.imageX) + (Self.percentCompleteX), Self.costY, 0);
-        graphics_.drawString(Self.PERCENT, Self.percentCompleteX2, Self.costY, 0);
-        Self.getAnimationInterface().paintXY(graphics_, Self.imageX, Self.y);
-end;
-    
-
-procedure TUpgradableRTSLayerHudPaintable.setRtsLayer(rtsLayer_: TRTSLayer);
-begin
-        Self.rtsLayer := rtsLayer_;
-end;
-    
-
-function TUpgradableRTSLayerHudPaintable.getRtsLayer: TCollidableDestroyableDamageableLayer;
-begin
-        Exit(Self.rtsLayer);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TUpgradableRTSLayerHudPaintable.instance := TUpgradableRTSLayerHudPaintable.Create();
-  {AB:END}
-
-end.
+(*jclass UpgradableRTSLayerHudPaintable extends SelectionHudPaintable*)
+TYPE
+  UpgradableRTSLayerHudPaintable* = POINTER TO RECORD (SelectionHudPaintable)
+    f_PERCENT*: Object
+    f_rtsLayer*: Object
+    f_costY*: INT32
+    f_costY1*: INT32
+    f_percentCompleteX2*: INT32
+    f_rtsLayerCompositePaintableLateInit*: Object
+    f_charHeight*: INT32
+    f_charWidth*: INT32
+    f_percentComplete*: INT32
+    f_percentCompleteX*: INT32
+    f_percentCompleteArray*: JIntArray
+    f_currentTotalDigits*: INT32
+  END
+VAR
+  UpgradableRTSLayerHudPaintable__sinit: BOOLEAN
+  UpgradableRTSLayerHudPaintable__sv_instance*: Object
+PROCEDURE UpgradableRTSLayerHudPaintable__sget_instance*(): Object; BEGIN UpgradableRTSLayerHudPaintable__clinit(); RETURN UpgradableRTSLayerHudPaintable__sv_instance END UpgradableRTSLayerHudPaintable__sget_instance;
+PROCEDURE UpgradableRTSLayerHudPaintable__sset_instance*(v: Object): Object; BEGIN UpgradableRTSLayerHudPaintable__clinit(); UpgradableRTSLayerHudPaintable__sv_instance := v; RETURN v END UpgradableRTSLayerHudPaintable__sset_instance;
+PROCEDURE UpgradableRTSLayerHudPaintable__clinit*();
+BEGIN
+    IF UpgradableRTSLayerHudPaintable__sinit THEN RETURN END
+    UpgradableRTSLayerHudPaintable__sinit := TRUE
+    SelectionHudPaintable__clinit()
+    UpgradableRTSLayerHudPaintable__sv_instance := UpgradableRTSLayerHudPaintable__new_0__h()
+END UpgradableRTSLayerHudPaintable__clinit;
+PROCEDURE UpgradableRTSLayerHudPaintable__initFields*(this: UpgradableRTSLayerHudPaintable);
+BEGIN
+    this.f_PERCENT := jr_str("%")
+    this.f_rtsLayer := CollidableDestroyableDamageableLayer__s_getNullInstance_0__h()
+    this.f_percentCompleteArray := jm_getZeroCharArray_0__h__cCharArrayFactory(CharArrayFactory__s_getInstance_0__h())
+END UpgradableRTSLayerHudPaintable__initFields;
+PROCEDURE UpgradableRTSLayerHudPaintable__s_getInstance_0__p*(): Object;
+BEGIN
+    UpgradableRTSLayerHudPaintable__clinit()
+        RETURN UpgradableRTSLayerHudPaintable__sget_instance()
+    RETURN NIL
+END UpgradableRTSLayerHudPaintable__s_getInstance_0__p;
+PROCEDURE UpgradableRTSLayerHudPaintable__init_0__p*(this: UpgradableRTSLayerHudPaintable);
+BEGIN
+    SelectionHudPaintable__init_0__h(this)
+    UpgradableRTSLayerHudPaintable__initFields(this)
+END UpgradableRTSLayerHudPaintable__init_0__p;
+PROCEDURE UpgradableRTSLayerHudPaintable__new_0__p*(): Object;
+  VAR this: UpgradableRTSLayerHudPaintable
+BEGIN
+    UpgradableRTSLayerHudPaintable__clinit()
+    NEW(this)
+    UpgradableRTSLayerHudPaintable__init_0__p(this)
+    RETURN this
+END UpgradableRTSLayerHudPaintable__new_0__p;
+PROCEDURE (this: UpgradableRTSLayerHudPaintable) m_updateMeasurement_1__pO_rV*(l_graphics: Object);
+  VAR
+    l_font: Object
+BEGIN
+        UpgradableRTSLayerHudPaintable__super_updateMeasurement_1__hO(this, l_graphics)
+        l_font := jm_getFont_0__h__cGraphics(l_graphics)
+        this.f_charHeight := jm_getHeight_0__h__cFont(l_font)
+        this.f_charWidth := MyFontProcessor__s_defaultCharWidth_1__hO(l_font)
+END m_updateMeasurement_1__pO_rV;
+PROCEDURE (this: UpgradableRTSLayerHudPaintable) m_update_0__p_rV*();
+  VAR
+    l_commonButtons: Object
+    l_displayInfoSingleton: Object
+BEGIN
+        UpgradableRTSLayerHudPaintable__super_update_0__h(this)
+        l_commonButtons := CommonButtons__s_getInstance_0__h()
+        this.f_costY := ((this.f_y + jgetf_STANDARD_BUTTON_SIZE__cCommonButtons(l_commonButtons)))
+        this.f_costY1 := (((this.f_y + jgetf_STANDARD_BUTTON_SIZE__cCommonButtons(l_commonButtons)) - this.f_charHeight))
+        this.f_percentCompleteX2 := ((this.f_imageX + jgetf_STANDARD_BUTTON_SIZE__cCommonButtons(l_commonButtons)) - this.f_charWidth)
+        l_displayInfoSingleton := DisplayInfoSingleton__s_getInstance_0__h()
+        IF (jm_getLastWidth_0__h__cDisplayInfoSingleton(l_displayInfoSingleton) > 320) THEN
+            this.f_rtsLayerCompositePaintableLateInit := UpgradableWideRTSLayerPaintable__new_1__hO(this)
+        ELSE
+            this.f_rtsLayerCompositePaintableLateInit := RTSLayerCompositePaintable__new_1__hO(this)
+        END
+END m_update_0__p_rV;
+PROCEDURE (this: UpgradableRTSLayerHudPaintable) m_updateSelectionInfo_0__p_rV*();
+  VAR
+    l_rtsLayer: Object
+BEGIN
+        l_rtsLayer := jcast_RTSLayer(UpgradableRTSLayerHudPaintable__u_getRtsLayer_0__h(this))
+        jm_update_1__hO__cRTSLayerCompositePaintable(this.f_rtsLayerCompositePaintableLateInit, l_rtsLayer)
+        UpgradableRTSLayerHudPaintable__u_setAnimationInterface_1__hO(this, jm_getVerticleBuildAnimationInterface_0__h__cRTSLayer(l_rtsLayer))
+        UpgradableRTSLayerHudPaintable__u_setName_1__hT(this, jm_getName_0__h__cRTSLayer(l_rtsLayer))
+END m_updateSelectionInfo_0__p_rV;
+PROCEDURE (this: UpgradableRTSLayerHudPaintable) m_updateInfo_0__p_rV*();
+  VAR
+    l_rtsLayer: Object
+BEGIN
+        l_rtsLayer := jcast_RTSLayer(UpgradableRTSLayerHudPaintable__u_getRtsLayer_0__h(this))
+        this.f_percentComplete := jm_getPercentComplete_0__h__cRTSLayer(l_rtsLayer)
+        IF (this.f_percentComplete < 10) THEN
+            this.f_percentCompleteX := 32
+        ELSIF (this.f_percentComplete < 100) THEN
+            this.f_percentCompleteX := 24
+        ELSE
+            this.f_percentCompleteX := 16
+        END
+        this.f_percentCompleteArray := jm_getCharArray_1__hI__cPrimitiveLongUtil(UpgradableRTSLayerHudPaintable__u_getPrimitiveLongUtil_0__h(this), this.f_percentComplete)
+        this.f_currentTotalDigits := jm_getCurrentTotalDigits_0__h__cPrimitiveLongUtil(UpgradableRTSLayerHudPaintable__u_getPrimitiveLongUtil_0__h(this))
+END m_updateInfo_0__p_rV;
+PROCEDURE (this: UpgradableRTSLayerHudPaintable) m_paint_1__pO_rV*(l_graphics: Object);
+BEGIN
+        UpgradableRTSLayerHudPaintable__super_paint_1__hO(this, l_graphics)
+        jm_paint_1__hO__cRTSLayerCompositePaintable(this.f_rtsLayerCompositePaintableLateInit, l_graphics)
+        jm_drawChars_6__hACIIUII__cGraphics(l_graphics, this.f_percentCompleteArray, 0, this.f_currentTotalDigits, (this.f_imageX + this.f_percentCompleteX), this.f_costY, 0)
+        jm_drawString_4__hTIII__cGraphics(l_graphics, this.f_PERCENT, this.f_percentCompleteX2, this.f_costY, 0)
+        jm_paintXY_3__hOUU__cAnimation(UpgradableRTSLayerHudPaintable__u_getAnimationInterface_0__h(this), l_graphics, this.f_imageX, this.f_y)
+END m_paint_1__pO_rV;
+PROCEDURE (this: UpgradableRTSLayerHudPaintable) m_setRtsLayer_1__pO_rV*(l_rtsLayer: Object);
+BEGIN
+        this.f_rtsLayer := l_rtsLayer
+END m_setRtsLayer_1__pO_rV;
+PROCEDURE (this: UpgradableRTSLayerHudPaintable) m_getRtsLayer_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_rtsLayer
+    RETURN NIL
+END m_getRtsLayer_0__p_rO;
 

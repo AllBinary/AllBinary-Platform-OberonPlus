@@ -1,189 +1,136 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.ag.ai.scroller*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.ag.ai.scroller
-unit PacePatrolAI;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Direction, GameInput, TrackingEvent, TrackingEventListenerInterface, AllBinaryLayer, AllBinaryLayerManager, AllBinaryEventObject, ABHashtable, BasicArrayList, BasePatrolAI, EventListenerInterface;
-
-type
-  {AB:TYPES}
-  TPacePatrolAI = class(TBasePatrolAI, ITrackingEventListenerInterface, IEventListenerInterface)
-  public
-    trackingList: TBasicArrayList;
-    firingDistance: Integer;
-    isFollowLimitedByTerrain: Boolean;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(hashtable: TABHashtable<TObject, TObject>; ownerLayerInterface: TAllBinaryLayer; gameInput_: TGameInput);
-        procedure processAI(allBinaryLayerManager_: TAllBinaryLayerManager); virtual;
-        function setFiringDirectionForTargetIfInRange: TDirection;
-        procedure disable; virtual;
-        procedure onEvent(eventObject: TAllBinaryEventObject); virtual;
-        procedure onMovement(trackingEvent_: TTrackingEvent); virtual;
-        function getFiringDistance: Integer; virtual;
-        procedure setFiringDistance(firingDistance: Integer); virtual;
-  end;
-
-implementation
-uses
-  Canvas, DirectionCompositeInterface, DirectionFactory, TrackingEventHandler, LayerInterface, ForcedLogUtil, EventStrings, BasicArrayListD;
-
-
-{AB:CODE}
-
-procedure TPacePatrolAI.InitFields;
-begin
-  
-  
-  Self.isFollowLimitedByTerrain := False;
-end;
-
-function TPacePatrolAI.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TPacePatrolAI.Create(hashtable: TABHashtable<TObject, TObject>; ownerLayerInterface: TAllBinaryLayer; gameInput_: TGameInput);
-begin
-        inherited Create(hashtable, ownerLayerInterface, gameInput_);
-        InitFields;
-        TTrackingEventHandler.getInstance().addListenerInterface(Self);
-        Self.trackingList := TBasicArrayListD.Create();
-end;
-    
-
-// throws Exception
-procedure TPacePatrolAI.processAI(allBinaryLayerManager_: TAllBinaryLayerManager);
-var
-  direction_: TDirection;
-  directionFactory_: TDirectionFactory;
-begin
-        Self.update();
-        direction_ := Self.setFiringDirectionForTargetIfInRange();
-        directionFactory_ := TDirectionFactory.getInstance();
-        if (direction_) = (directionFactory_.LEFT) then begin
-            if ((Self.lastKeyDirection) <> (Self.keyDirection)) or (not (Self.isFollowLimitedByTerrain)) then begin
-                inherited processKeyAI(TCanvas.LEFT);
-            end;
-            Self.keyDirection := TCanvas.LEFT;
-            Self.lastKeyDirection := Self.keyDirection;
-            Self.xTotalDistance := 0;
-            inherited processKeyAI(TCanvas.KEY_NUM1);
-        end else if (direction_) = (directionFactory_.RIGHT) then begin
-            if ((Self.lastKeyDirection) <> (Self.keyDirection)) or (not (Self.isFollowLimitedByTerrain)) then begin
-                inherited processKeyAI(TCanvas.RIGHT);
-            end;
-            Self.keyDirection := TCanvas.RIGHT;
-            Self.lastKeyDirection := Self.keyDirection;
-            Self.xTotalDistance := 0;
-            inherited processKeyAI(TCanvas.KEY_NUM1);
-        end else begin
-            inherited processKeyAI(Self.keyDirection);
-        end;
-end;
-    
-
-function TPacePatrolAI.setFiringDirectionForTargetIfInRange: TDirection;
-var
-  directionFactory_: TDirectionFactory;
-  ownerLayerInterface: TAllBinaryLayer;
-  direction_: TDirection;
-  lastTrackingEvent: TTrackingEvent;
-  lastTrackingLayerInterface: ILayerInterface;
-  directionCompositeInterface_: IDirectionCompositeInterface;
-  size: Integer;
-  x: Integer;
-  y: Integer;
-  yDistance: Integer;
-  xDistance: Integer;
-  absXDistance: Integer;
-  absYDistance: Integer;
-  index: Integer;
-begin
-        directionFactory_ := TDirectionFactory.getInstance();
-        ownerLayerInterface := Self.getOwnerLayerInterface();
-        direction_ := directionFactory_.NOT_BORDERED_WITH;
+(*jclass PacePatrolAI extends BasePatrolAI implements TrackingEventListenerInterface*)
+TYPE
+  PacePatrolAI* = POINTER TO RECORD (BasePatrolAI)
+    f_trackingList*: Object
+    f_firingDistance*: INT32
+    f_isFollowLimitedByTerrain*: BOOLEAN
+  END
+VAR
+  PacePatrolAI__sinit: BOOLEAN
+PROCEDURE PacePatrolAI__clinit*();
+BEGIN
+    IF PacePatrolAI__sinit THEN RETURN END
+    PacePatrolAI__sinit := TRUE
+    BasePatrolAI__clinit()
+END PacePatrolAI__clinit;
+PROCEDURE PacePatrolAI__initFields*(this: PacePatrolAI);
+BEGIN
+    this.f_isFollowLimitedByTerrain := FALSE
+END PacePatrolAI__initFields;
+PROCEDURE PacePatrolAI__init_3__pOOO*(this: PacePatrolAI; l_hashtable: Object; l_ownerLayerInterface: Object; l_gameInput: Object);
+BEGIN
+        BasePatrolAI__init_3__hOOO(this, l_hashtable, l_ownerLayerInterface, l_gameInput)
+        PacePatrolAI__initFields(this)
+        jm_addListenerInterface_1__hO__cTrackingEventHandler(TrackingEventHandler__s_getInstance_0__h(), this)
+        this.f_trackingList := BasicArrayListD__new_0__h()
+END PacePatrolAI__init_3__pOOO;
+PROCEDURE PacePatrolAI__new_3__pOOO*(l_hashtable: Object; l_ownerLayerInterface: Object; l_gameInput: Object): Object;
+  VAR this: PacePatrolAI
+BEGIN
+    PacePatrolAI__clinit()
+    NEW(this)
+    PacePatrolAI__init_3__pOOO(this, l_hashtable, l_ownerLayerInterface, l_gameInput)
+    RETURN this
+END PacePatrolAI__new_3__pOOO;
+PROCEDURE (this: PacePatrolAI) m_processAI_1__pO_rV*(l_allBinaryLayerManager: Object);
+  VAR
+    l_direction: Object
+    l_directionFactory: Object
+BEGIN
+        PacePatrolAI__u_update_0__h(this)
+        l_direction := PacePatrolAI__u_setFiringDirectionForTargetIfInRange_0__h(this)
+        l_directionFactory := DirectionFactory__s_getInstance_0__h()
+        IF (l_direction = jgetf_LEFT__cDirectionFactory(l_directionFactory)) THEN
+            IF ((this.f_lastKeyDirection # PacePatrolAI__uget_keyDirection(this)) OR (~this.f_isFollowLimitedByTerrain)) THEN
+                PacePatrolAI__super_processKeyAI_1__hI(this, Canvas__sget_LEFT())
+            END
+            PacePatrolAI__uget_keyDirection(this) := Canvas__sget_LEFT()
+            this.f_lastKeyDirection := PacePatrolAI__uget_keyDirection(this)
+            PacePatrolAI__uget_xTotalDistance(this) := 0
+            PacePatrolAI__super_processKeyAI_1__hI(this, Canvas__sget_KEY_NUM1())
+        ELSIF (l_direction = jgetf_RIGHT__cDirectionFactory(l_directionFactory)) THEN
+            IF ((this.f_lastKeyDirection # PacePatrolAI__uget_keyDirection(this)) OR (~this.f_isFollowLimitedByTerrain)) THEN
+                PacePatrolAI__super_processKeyAI_1__hI(this, Canvas__sget_RIGHT())
+            END
+            PacePatrolAI__uget_keyDirection(this) := Canvas__sget_RIGHT()
+            this.f_lastKeyDirection := PacePatrolAI__uget_keyDirection(this)
+            PacePatrolAI__uget_xTotalDistance(this) := 0
+            PacePatrolAI__super_processKeyAI_1__hI(this, Canvas__sget_KEY_NUM1())
+        ELSE
+            PacePatrolAI__super_processKeyAI_1__hU(this, this.f_keyDirection)
+        END
+END m_processAI_1__pO_rV;
+PROCEDURE (this: PacePatrolAI) m_setFiringDirectionForTargetIfInRange_0__p_rO*(): Object;
+  VAR
+    l_directionFactory: Object
+    l_ownerLayerInterface: Object
+    l_direction: Object
+    l_lastTrackingEvent: Object
+    l_lastTrackingLayerInterface: Object
+    l_directionCompositeInterface: Object
+    l_size: INT32
+    l_x: INT32
+    l_y: INT32
+    l_yDistance: INT32
+    l_xDistance: INT32
+    l_absXDistance: INT32
+    l_absYDistance: INT32
+    l_index: INT32
+BEGIN
+        l_directionFactory := DirectionFactory__s_getInstance_0__h()
+        l_ownerLayerInterface := PacePatrolAI__u_getOwnerLayerInterface_0__h(this)
+        l_direction := jgetf_NOT_BORDERED_WITH__cDirectionFactory(l_directionFactory)
         
         
         
-        size := Self.trackingList.size();
-        for index := 0 to size - 1 do begin
-            lastTrackingEvent := TTrackingEvent(TJava.ToObject(Self.trackingList.get(0)));
-            lastTrackingLayerInterface := lastTrackingEvent.getLayerInterface();
-            x := lastTrackingLayerInterface.getXP();
-            y := lastTrackingLayerInterface.getYP();
-            yDistance := ((ownerLayerInterface.getYP()) - (y)) - (ownerLayerInterface.getHeight());
-            xDistance := ((ownerLayerInterface.getXP()) - (x)) - (ownerLayerInterface.getWidth());
-            absXDistance := Abs(xDistance);
-            absYDistance := Abs(yDistance);
-            if (absYDistance) <= (100) then begin
-                if (absXDistance) < ((Self.getFiringDistance()) div (2)) then begin
-                    directionCompositeInterface_ := (TJava.ToObject(Self.getOwnerLayerInterface()) as IDirectionCompositeInterface);
-                    if ((xDistance) < (0)) and ((directionCompositeInterface_.getDirection()) = (directionFactory_.RIGHT)) then begin
-                        direction_ := directionFactory_.RIGHT;
-                    end else if ((xDistance) > (0)) and ((directionCompositeInterface_.getDirection()) = (directionFactory_.LEFT)) then begin
-                        direction_ := directionFactory_.LEFT;
-                    end;
-                end;
-            end;
-        end;
-        Exit(direction_);
-end;
-    
-
-procedure TPacePatrolAI.disable;
-begin
-end;
-    
-
-procedure TPacePatrolAI.onEvent(eventObject: TAllBinaryEventObject);
-begin
-        TForcedLogUtil.log(TEventStrings.getInstance().PERFORMANCE_MESSAGE, TJava.Box(Self));
-end;
-    
-
-procedure TPacePatrolAI.onMovement(trackingEvent_: TTrackingEvent);
-begin
-        Self.trackingList.clear();
-        Self.trackingList.add(TJava.Box(trackingEvent_));
-end;
-    
-
-function TPacePatrolAI.getFiringDistance: Integer;
-begin
-        Exit(Self.firingDistance);
-end;
-    
-
-procedure TPacePatrolAI.setFiringDistance(firingDistance: Integer);
-begin
-        Self.firingDistance := firingDistance;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+        l_size := jm_size_0__h__cBasicArrayList(this.f_trackingList)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_lastTrackingEvent := jcast_TrackingEvent(jm_get_1__hI__cBasicArrayList(this.f_trackingList, 0))
+            l_lastTrackingLayerInterface := jm_getLayerInterface_0__h__cTrackingEvent(l_lastTrackingEvent)
+            l_x := jm_getXP_0__h__cLayerInterface(l_lastTrackingLayerInterface)
+            l_y := jm_getYP_0__h__cLayerInterface(l_lastTrackingLayerInterface)
+            l_yDistance := ((jm_getYP_0__h__cAllBinaryLayer(l_ownerLayerInterface) - l_y) - jm_getHeight_0__h__cAllBinaryLayer(l_ownerLayerInterface))
+            l_xDistance := ((jm_getXP_0__h__cAllBinaryLayer(l_ownerLayerInterface) - l_x) - jm_getWidth_0__h__cAllBinaryLayer(l_ownerLayerInterface))
+            l_absXDistance := Math__s_abs_1__hI(l_xDistance)
+            l_absYDistance := Math__s_abs_1__hI(l_yDistance)
+            IF (l_absYDistance <= 100) THEN
+                IF (l_absXDistance < jr_idiv(PacePatrolAI__u_getFiringDistance_0__h(this), 2)) THEN
+                    l_directionCompositeInterface := jcast_DirectionCompositeInterface(PacePatrolAI__u_getOwnerLayerInterface_0__h(this))
+                    IF ((l_xDistance < 0) & (jm_getDirection_0__h__cDirectionCompositeInterface(l_directionCompositeInterface) = jgetf_RIGHT__cDirectionFactory(l_directionFactory))) THEN
+                        l_direction := jgetf_RIGHT__cDirectionFactory(l_directionFactory)
+                    ELSIF ((l_xDistance > 0) & (jm_getDirection_0__h__cDirectionCompositeInterface(l_directionCompositeInterface) = jgetf_LEFT__cDirectionFactory(l_directionFactory))) THEN
+                        l_direction := jgetf_LEFT__cDirectionFactory(l_directionFactory)
+                    END
+                END
+            END
+            l_index := l_index + 1
+        END
+        RETURN l_direction
+    RETURN NIL
+END m_setFiringDirectionForTargetIfInRange_0__p_rO;
+PROCEDURE (this: PacePatrolAI) m_disable_0__p_rV*();
+BEGIN
+END m_disable_0__p_rV;
+PROCEDURE (this: PacePatrolAI) m_onEvent_1__pO_rV*(l_eventObject: Object);
+BEGIN
+        ForcedLogUtil__s_log_2__hTO(jgetf_PERFORMANCE_MESSAGE__cEventStrings(EventStrings__s_getInstance_0__h()), this)
+END m_onEvent_1__pO_rV;
+PROCEDURE (this: PacePatrolAI) m_onMovement_1__pO_rV*(l_trackingEvent: Object);
+BEGIN
+        jm_clear_0__h__cBasicArrayList(this.f_trackingList)
+        jm_add_1__hO__cBasicArrayList(this.f_trackingList, l_trackingEvent)
+END m_onMovement_1__pO_rV;
+PROCEDURE (this: PacePatrolAI) m_getFiringDistance_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_firingDistance
+    RETURN 0
+END m_getFiringDistance_0__p_rI;
+PROCEDURE (this: PacePatrolAI) m_setFiringDistance_1__pI_rV*(l_firingDistance: INT32);
+BEGIN
+        this.f_firingDistance := l_firingDistance
+END m_setFiringDistance_1__pI_rV;
 

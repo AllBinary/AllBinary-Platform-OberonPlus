@@ -1,197 +1,171 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.input.automation.module.configuration*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.input.automation.module.configuration
-unit InputAutomationModuleConfiguration;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, InputAutomationModuleFactoryInterface, LogUtil, AbeClientInformationInterface, CommonStrings, Document, Node;
-
-type
-  {AB:TYPES}
-  TInputAutomationModuleConfiguration = class(TObject)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    className: string;
-    name: string;
-    inputAutomationModuleInterface: IInputAutomationModuleFactoryInterface;
-    procedure InitFields;
-        constructor Create; overload;
-        constructor Create(abeClientInformation: IAbeClientInformationInterface; node_: TNode); overload;
-        constructor Create(abeClientInformation: IAbeClientInformationInterface; name: string; className: string); overload;
-        constructor Create(inputAutomationModuleInterface: IInputAutomationModuleFactoryInterface); overload;
-        procedure init(abeClientInformation: IAbeClientInformationInterface; node_: TNode); overload; virtual;
-        procedure init(abeClientInformation: IAbeClientInformationInterface); overload; virtual;
-        function toDomNode(document_: TDocument): TNode; virtual;
-        function getName: string; virtual;
-        procedure setName(name: string); virtual;
-        function getClassName: string; virtual;
-        procedure setClassName(className: string); virtual;
-        function getInputAutomationModuleInterface: IInputAutomationModuleFactoryInterface; virtual;
-        procedure setInputAutomationModuleInterface(inputAutomationModuleInterface: IInputAutomationModuleFactoryInterface); virtual;
-  end;
-
-implementation
-uses
-  DynamicObjectData, DomNodeHelper, DomSearchHelper, ModDomHelper, InputAutomationData, InputAutomationModuleData, AbeFactory, NodeList;
-
-
-{AB:CODE}
-
-procedure TInputAutomationModuleConfiguration.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  
-  
-  
-end;
-    
-
-constructor TInputAutomationModuleConfiguration.Create;
-begin
-    inherited Create;
-    InitFields;
-end;
-    
-
-constructor TInputAutomationModuleConfiguration.Create(abeClientInformation: IAbeClientInformationInterface; node_: TNode);
-begin
-    inherited Create;
-    InitFields;
-        Self.init(abeClientInformation, node_);
-end;
-    
-
-constructor TInputAutomationModuleConfiguration.Create(abeClientInformation: IAbeClientInformationInterface; name: string; className: string);
-begin
-    inherited Create;
-    InitFields;
-        Self.setName(name);
-        Self.setClassName(className);
-        Self.init(abeClientInformation);
-end;
-    
-
-constructor TInputAutomationModuleConfiguration.Create(inputAutomationModuleInterface: IInputAutomationModuleFactoryInterface);
-begin
-    inherited Create;
-    InitFields;
-        Self.setInputAutomationModuleInterface(inputAutomationModuleInterface);
-        Self.setClassName(TJava.ToObject(Self.inputAutomationModuleInterface).ClassType.ClassName);
-end;
-    
-
-// throws Exception
-procedure TInputAutomationModuleConfiguration.init(abeClientInformation: IAbeClientInformationInterface; node_: TNode);
-var
-  nodeList_: TNodeList;
-  classNameNode: TNode;
-begin
-        nodeList_ := node_.getChildNodes();
-        if (nodeList_) <> (nil) then begin
-            classNameNode := TDomSearchHelper.getNode(TDynamicObjectData.NAME, nodeList_);
-            if (classNameNode) <> (nil) then begin
-                Self.setClassName(TDomNodeHelper.getTextNodeValue(classNameNode));
-                Self.init(abeClientInformation);
-            end else begin
-                Self.logUtil.putF('Class Node Null', TJava.Box(Self), Self.commonStrings.INIT);
-            end;
-        end else begin
-            Self.logUtil.putF(TJava.ToString(TInputAutomationData.NAME) + ' Node Has No Children', TJava.Box(Self), 'Contructor');
-        end;
-end;
-    
-
-procedure TInputAutomationModuleConfiguration.init(abeClientInformation: IAbeClientInformationInterface);
-begin
-        try
-            Self.logUtil.putF('Name: ' + Self.getName(), TJava.Box(Self), Self.commonStrings.INIT);
-            Self.logUtil.putF('ClassName: ' + Self.className, TJava.Box(Self), Self.commonStrings.INIT);
-            Self.setInputAutomationModuleInterface((TJava.ToObject(TAbeFactory.getInstance().getInstance().getInstance(abeClientInformation, Self.getClassName())) as IInputAutomationModuleFactoryInterface));
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.INIT, TJava.Box(e));
-            raise SysUtils.Exception.Create('');
-            end;
-        end;
-end;
-    
-
-// throws Exception
-function TInputAutomationModuleConfiguration.toDomNode(document_: TDocument): TNode;
-var
-  node_: TNode;
-  classNameNode: TNode;
-begin
-        node_ := document_.createElement(TInputAutomationModuleData.NAME);
-        classNameNode := TModDomHelper.createTextNode(document_, TDynamicObjectData.NAME, Self.getClassName());
-        node_.appendChild(classNameNode);
-        Exit(node_);
-end;
-    
-
-function TInputAutomationModuleConfiguration.getName: string;
-begin
-        Exit(Self.name);
-end;
-    
-
-procedure TInputAutomationModuleConfiguration.setName(name: string);
-begin
-        Self.logUtil.putF('Name: ' + name, TJava.Box(Self), 'setName');
-        Self.name := name;
-end;
-    
-
-function TInputAutomationModuleConfiguration.getClassName: string;
-begin
-        Exit(Self.className);
-end;
-    
-
-procedure TInputAutomationModuleConfiguration.setClassName(className: string);
-begin
-        Self.logUtil.putF('ClassName : ' + className, TJava.Box(Self), 'setClassName');
-        Self.className := className;
-end;
-    
-
-function TInputAutomationModuleConfiguration.getInputAutomationModuleInterface: IInputAutomationModuleFactoryInterface;
-begin
-        Exit(Self.inputAutomationModuleInterface);
-end;
-    
-
-procedure TInputAutomationModuleConfiguration.setInputAutomationModuleInterface(inputAutomationModuleInterface: IInputAutomationModuleFactoryInterface);
-begin
-        Self.logUtil.putF('InputAutomationModuleFactoryInterface : ' + TJava.ToString(inputAutomationModuleInterface), TJava.Box(Self), 'setInputAutomationModuleInterface');
-        Self.inputAutomationModuleInterface := inputAutomationModuleInterface;
-        Self.setName(Self.inputAutomationModuleInterface.getName());
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass InputAutomationModuleConfiguration extends Object*)
+TYPE
+  InputAutomationModuleConfiguration* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+    f_className*: Object
+    f_name*: Object
+    f_inputAutomationModuleInterface*: Object
+  END
+VAR
+  InputAutomationModuleConfiguration__sinit: BOOLEAN
+PROCEDURE InputAutomationModuleConfiguration__clinit*();
+BEGIN
+    IF InputAutomationModuleConfiguration__sinit THEN RETURN END
+    InputAutomationModuleConfiguration__sinit := TRUE
+    Object__clinit()
+END InputAutomationModuleConfiguration__clinit;
+PROCEDURE InputAutomationModuleConfiguration__initFields*(this: InputAutomationModuleConfiguration);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+END InputAutomationModuleConfiguration__initFields;
+PROCEDURE InputAutomationModuleConfiguration__init_0__p*(this: InputAutomationModuleConfiguration);
+BEGIN
+    Object__init_0__h(this)
+    InputAutomationModuleConfiguration__initFields(this)
+END InputAutomationModuleConfiguration__init_0__p;
+PROCEDURE InputAutomationModuleConfiguration__new_0__p*(): Object;
+  VAR this: InputAutomationModuleConfiguration
+BEGIN
+    InputAutomationModuleConfiguration__clinit()
+    NEW(this)
+    InputAutomationModuleConfiguration__init_0__p(this)
+    RETURN this
+END InputAutomationModuleConfiguration__new_0__p;
+PROCEDURE InputAutomationModuleConfiguration__init_2__pOO*(this: InputAutomationModuleConfiguration; l_abeClientInformation: Object; l_node: Object);
+BEGIN
+    Object__init_0__h(this)
+    InputAutomationModuleConfiguration__initFields(this)
+        InputAutomationModuleConfiguration__u_init_2__hOO(this, l_abeClientInformation, l_node)
+END InputAutomationModuleConfiguration__init_2__pOO;
+PROCEDURE InputAutomationModuleConfiguration__new_2__pOO*(l_abeClientInformation: Object; l_node: Object): Object;
+  VAR this: InputAutomationModuleConfiguration
+BEGIN
+    InputAutomationModuleConfiguration__clinit()
+    NEW(this)
+    InputAutomationModuleConfiguration__init_2__pOO(this, l_abeClientInformation, l_node)
+    RETURN this
+END InputAutomationModuleConfiguration__new_2__pOO;
+PROCEDURE InputAutomationModuleConfiguration__init_3__pOTT*(this: InputAutomationModuleConfiguration; l_abeClientInformation: Object; l_name: Object; l_className: Object);
+BEGIN
+    Object__init_0__h(this)
+    InputAutomationModuleConfiguration__initFields(this)
+        InputAutomationModuleConfiguration__u_setName_1__hT(this, l_name)
+        InputAutomationModuleConfiguration__u_setClassName_1__hT(this, l_className)
+        InputAutomationModuleConfiguration__u_init_1__hO(this, l_abeClientInformation)
+END InputAutomationModuleConfiguration__init_3__pOTT;
+PROCEDURE InputAutomationModuleConfiguration__new_3__pOTT*(l_abeClientInformation: Object; l_name: Object; l_className: Object): Object;
+  VAR this: InputAutomationModuleConfiguration
+BEGIN
+    InputAutomationModuleConfiguration__clinit()
+    NEW(this)
+    InputAutomationModuleConfiguration__init_3__pOTT(this, l_abeClientInformation, l_name, l_className)
+    RETURN this
+END InputAutomationModuleConfiguration__new_3__pOTT;
+PROCEDURE InputAutomationModuleConfiguration__init_1__pO*(this: InputAutomationModuleConfiguration; l_inputAutomationModuleInterface: Object);
+BEGIN
+    Object__init_0__h(this)
+    InputAutomationModuleConfiguration__initFields(this)
+        InputAutomationModuleConfiguration__u_setInputAutomationModuleInterface_1__hO(this, l_inputAutomationModuleInterface)
+        InputAutomationModuleConfiguration__u_setClassName_1__hT(this, jm_getName_0__h(jr_classOf(this.f_inputAutomationModuleInterface)))
+END InputAutomationModuleConfiguration__init_1__pO;
+PROCEDURE InputAutomationModuleConfiguration__new_1__pO*(l_inputAutomationModuleInterface: Object): Object;
+  VAR this: InputAutomationModuleConfiguration
+BEGIN
+    InputAutomationModuleConfiguration__clinit()
+    NEW(this)
+    InputAutomationModuleConfiguration__init_1__pO(this, l_inputAutomationModuleInterface)
+    RETURN this
+END InputAutomationModuleConfiguration__new_1__pO;
+PROCEDURE (this: InputAutomationModuleConfiguration) m_init_2__pOO_rV*(l_abeClientInformation: Object; l_node: Object);
+  VAR
+    l_nodeList: Object
+    l_classNameNode: Object
+BEGIN
+        l_nodeList := jm_getChildNodes_0__h__cNode(l_node)
+        IF (l_nodeList # NIL) THEN
+            l_classNameNode := DomSearchHelper__s_getNode_2__hTO(DynamicObjectData__sget_NAME(), l_nodeList)
+            IF (l_classNameNode # NIL) THEN
+                InputAutomationModuleConfiguration__u_setClassName_1__hT(this, DomNodeHelper__s_getTextNodeValue_1__hO(l_classNameNode))
+                InputAutomationModuleConfiguration__u_init_1__hO(this, l_abeClientInformation)
+            ELSE
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Class Node Null"), this, jgetf_INIT__cCommonStrings(this.f_commonStrings))
+            END
+        ELSE
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(InputAutomationData__sget_NAME(), jr_str(" Node Has No Children")), this, jr_str("Contructor"))
+        END
+END m_init_2__pOO_rV;
+PROCEDURE (this: InputAutomationModuleConfiguration) m_init_1__pO_rV*(l_abeClientInformation: Object);
+  VAR
+    l_e: Object
+    jres_N72439: JAny
+    jexc_N72439: Object
+    jtbrk_N72439: BOOLEAN
+    jtcont_N72439: BOOLEAN
+  PROCEDURE jtry_N72439();
+  BEGIN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Name: "), InputAutomationModuleConfiguration__u_getName_0__h(this)), this, jgetf_INIT__cCommonStrings(this.f_commonStrings))
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("ClassName: "), InputAutomationModuleConfiguration__uget_className(this)), this, jgetf_INIT__cCommonStrings(this.f_commonStrings))
+            InputAutomationModuleConfiguration__u_setInputAutomationModuleInterface_1__hO(this, jcast_InputAutomationModuleFactoryInterface(jm_getInstance_2__hOO__cAbeFactory(jm_getInstance_0__h__cAbeFactory(AbeFactory__s_getInstance_0__h()), l_abeClientInformation, InputAutomationModuleConfiguration__u_getClassName_0__h(this))))
+  END jtry_N72439;
+BEGIN
+        jtbrk_N72439 := FALSE; jtcont_N72439 := FALSE
+        PCALL(jres_N72439, jtry_N72439)
+        IF jres_N72439 # NIL THEN
+            jexc_N72439 := jr_excObj(jres_N72439)
+            IF jisa_Exception(jexc_N72439) THEN
+                l_e := jexc_N72439
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(InputAutomationModuleConfiguration__uget_commonStrings(this)), this, jgetf_INIT__cCommonStrings(this.f_commonStrings), l_e)
+            jr_throw(RuntimeException__new_0__h())
+            ELSE
+                RAISE(jres_N72439)
+            END
+        END
+END m_init_1__pO_rV;
+PROCEDURE (this: InputAutomationModuleConfiguration) m_toDomNode_1__pO_rO*(l_document: Object): Object;
+  VAR
+    l_node: Object
+    l_classNameNode: Object
+BEGIN
+        l_node := jm_createElement_1__hT__cDocument(l_document, InputAutomationModuleData__sget_NAME())
+        l_classNameNode := ModDomHelper__s_createTextNode_3__hOTO(l_document, DynamicObjectData__sget_NAME(), InputAutomationModuleConfiguration__u_getClassName_0__h(this))
+        jm_appendChild_1__hO__cNode(l_node, l_classNameNode)
+        RETURN l_node
+    RETURN NIL
+END m_toDomNode_1__pO_rO;
+PROCEDURE (this: InputAutomationModuleConfiguration) m_getName_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_name
+    RETURN NIL
+END m_getName_0__p_rT;
+PROCEDURE (this: InputAutomationModuleConfiguration) m_setName_1__pT_rV*(l_name: Object);
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Name: "), l_name), this, jr_str("setName"))
+        this.f_name := l_name
+END m_setName_1__pT_rV;
+PROCEDURE (this: InputAutomationModuleConfiguration) m_getClassName_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_className
+    RETURN NIL
+END m_getClassName_0__p_rT;
+PROCEDURE (this: InputAutomationModuleConfiguration) m_setClassName_1__pT_rV*(l_className: Object);
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("ClassName : "), l_className), this, jr_str("setClassName"))
+        this.f_className := l_className
+END m_setClassName_1__pT_rV;
+PROCEDURE (this: InputAutomationModuleConfiguration) m_getInputAutomationModuleInterface_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_inputAutomationModuleInterface
+    RETURN NIL
+END m_getInputAutomationModuleInterface_0__p_rO;
+PROCEDURE (this: InputAutomationModuleConfiguration) m_setInputAutomationModuleInterface_1__pO_rV*(l_inputAutomationModuleInterface: Object);
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("InputAutomationModuleFactoryInterface : "), jr_strO(l_inputAutomationModuleInterface)), this, jr_str("setInputAutomationModuleInterface"))
+        this.f_inputAutomationModuleInterface := l_inputAutomationModuleInterface
+        InputAutomationModuleConfiguration__u_setName_1__hT(this, jm_getName_0__h__cInputAutomationModuleFactoryInterface(this.f_inputAutomationModuleInterface))
+END m_setInputAutomationModuleInterface_1__pO_rV;
 

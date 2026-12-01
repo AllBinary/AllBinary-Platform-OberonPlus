@@ -1,233 +1,276 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.logic.communication.sql*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.logic.communication.sql
-unit AbSqlBasic;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, DatabaseConnectionInfoInterface, DbConnectionInfo, StdUtil, LogUtil, SqlConnectionPool, StringUtil, CommonSeps, CommonStrings, SqlTypeStrings, SqlStrings;
-
-type
-  {AB:TYPES}
-  TAbSqlBasic = class(TObject)
-  public
-    logUtil: TLogUtil;
-    sqlConnectionPool: TSqlConnectionPool;
-    databaseConnectionInfoInterface: TDbConnectionInfo;
-    connectAttemptCounter: Integer;
-    conn: IConnection;
-    stringUtil: TStringUtil;
-    commonStrings: TCommonStrings;
-    commonSeps: TCommonSeps;
-    stdUtil: TStdUtil;
-    sqlTypeStrings: TSqlTypeStrings;
-    sqlStrings: TSqlStrings;
-    INSERT: string;
-    UPDATE: string;
-    FAILED_SQL_STATEMENT: string;
-    SUCCESS_SQL_STATEMENT: string;
-    METHOD_EXECUTED_SQL_STATEMENT: string;
-    METHOD_CREATE: string;
-    DATABASE_CREATED_LABEL: string;
-    DATABASE_CREATION_FAILED_LABEL: string;
-    SQL_CONNECTION_FAILED: string;
-    SQL_CONNECTION_RETRYING: string;
-    SQL_CONNECTION_RETRY: string;
-    METHOD_CREATE_CONNECTION: string;
-    METHOD_INITIALIZE: string;
-    LOAD_JDBC_DRIVER_FAILED_LABEL: string;
-    procedure InitFields;
-        constructor Create(databaseConnectionInfoInterface_: TDbConnectionInfo);
-        function executeSQLStatement(statement_: string): TResultSet; virtual;
-        function create_(databaseName: string): string; virtual;
-        procedure createConnection;
-        procedure initialize;
-        function getDatabaseConnectionInfoInterface: IDatabaseConnectionInfoInterface; virtual;
-        procedure setDatabaseConnectionInfoInterface(databaseConnectionInfoInterface_: TDbConnectionInfo); virtual;
-  end;
-
-implementation
-
-{AB:CODE}
-
-procedure TAbSqlBasic.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.sqlConnectionPool := TSqlConnectionPool.getInstance();
-  
-  
-  
-  Self.stringUtil := TStringUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  Self.commonSeps := TCommonSeps.getInstance();
-  Self.stdUtil := TStdUtil.getInstance();
-  Self.sqlTypeStrings := TSqlTypeStrings.getInstance();
-  Self.sqlStrings := TSqlStrings.getInstance();
-  Self.INSERT := 'insert';
-  Self.UPDATE := 'update';
-  Self.FAILED_SQL_STATEMENT := 'Failed'#10'SQL Statement: ';
-  Self.SUCCESS_SQL_STATEMENT := 'Success'#10'SQL Statement: ';
-  Self.METHOD_EXECUTED_SQL_STATEMENT := 'executedSQLStatement';
-  Self.METHOD_CREATE := 'create';
-  Self.DATABASE_CREATED_LABEL := 'Database Created: ';
-  Self.DATABASE_CREATION_FAILED_LABEL := 'Database Creation Failed: ';
-  Self.SQL_CONNECTION_FAILED := 'SQL Connection Failed';
-  Self.SQL_CONNECTION_RETRYING := 'SQL Connection Retrying';
-  Self.SQL_CONNECTION_RETRY := 'SQL Connection Retry';
-  Self.METHOD_CREATE_CONNECTION := 'createConnection()';
-  Self.METHOD_INITIALIZE := 'initialize';
-  Self.LOAD_JDBC_DRIVER_FAILED_LABEL := 'Load JDBC Driver Failed: ';
-end;
-    
-
-constructor TAbSqlBasic.Create(databaseConnectionInfoInterface_: TDbConnectionInfo);
-begin
-    inherited Create;
-    InitFields;
-        Self.databaseConnectionInfoInterface := databaseConnectionInfoInterface_;
-        Self.connectAttemptCounter := 0;
-        Self.conn := nil;
-end;
-    
-
-// throws SQLException
-function TAbSqlBasic.executeSQLStatement(statement_: string): TResultSet;
-var
-  stmt: TStatement;
-  rset: TResultSet;
-  tempConnection: IConnection;
-begin
-        try
-            Self.initialize();
-            stmt := Self.conn.createStatement();
-            stmt.execute(statement_);
-            rset := stmt.getResultSet();
-            stmt.close();
-            tempConnection := Self.conn;
-            Self.conn := nil;
-            Self.sqlConnectionPool.add(Self.getDatabaseConnectionInfoInterface().getUrl(), TJava.ToObject(tempConnection));
-            Exit(rset);
-        except
-            on e: TSQLException do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGINGERROR) then begin
-                Self.logUtil.put(Self.FAILED_SQL_STATEMENT + statement_, TJava.Box(Self), Self.METHOD_EXECUTED_SQL_STATEMENT, TJava.Box(e));
-            end;
-            Self.conn.close();
-            Self.conn := nil;
-            raise e;
-            end;
-        end;
-end;
-    
-
-function TAbSqlBasic.create_(databaseName: string): string;
-begin
-        try
-            Self.executeSQLStatement(TJava.ToString(Self.sqlStrings.CREATE_DATABASE) + databaseName);
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.putF(Self.DATABASE_CREATED_LABEL + databaseName, TJava.Box(Self), Self.METHOD_CREATE);
-            end;
-            Exit(databaseName + TJava.ToString(Self.sqlStrings.CREATE_RETURN));
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGINGERROR) then begin
-                Self.logUtil.put(Self.DATABASE_CREATION_FAILED_LABEL + databaseName, TJava.Box(Self), Self.METHOD_CREATE, TJava.Box(e));
-            end;
-            Exit(Self.DATABASE_CREATION_FAILED_LABEL + databaseName);
-            end;
-        end;
-end;
-    
-
-procedure TAbSqlBasic.createConnection;
-begin
-        try
-            Self.conn := Self.sqlConnectionPool.get(Self.getDatabaseConnectionInfoInterface().getUrl());
-        except
-            on se: TSQLException do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGINGERROR) then begin
-                Self.logUtil.put(Self.SQL_CONNECTION_RETRYING, TJava.Box(Self), Self.METHOD_CREATE_CONNECTION, TJava.Box(se));
-            end;
-            try
-                TThread.CurrentThread.sleep(2000);
-                if (Self.connectAttemptCounter) < (10) then begin
-                    Inc(Self.connectAttemptCounter);
-                    Self.initialize();
-                end;
-            except
-                on e: SysUtils.Exception do begin
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGINGERROR) then begin
-                    Self.logUtil.put(Self.SQL_CONNECTION_RETRY + se.Message, TJava.Box(Self), Self.METHOD_CREATE_CONNECTION, TJava.Box(e));
-                end;
-                end;
-            end;
-            end;
-        end;
-end;
-    
-
-procedure TAbSqlBasic.initialize;
-var
-  loader: TClassLoader;
-  jdbcDriverClass: TClass;
-begin
-        try
-            begin
-                try
-                    loader := TClassLoader.getSystemClassLoader();
-                    jdbcDriverClass := loader.loadClass(Self.getDatabaseConnectionInfoInterface().getJdbcDriver());
-                    jdbcDriverClass.newInstance();
-                except
-                    on e: SysUtils.Exception do begin
-                    if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGINGERROR) then begin
-                        Self.logUtil.put(Self.LOAD_JDBC_DRIVER_FAILED_LABEL + TJava.ToString(Self.getDatabaseConnectionInfoInterface().getJdbcDriver()), TJava.Box(Self), Self.METHOD_INITIALIZE, TJava.Box(e));
-                    end;
-                    end;
-                end;
-            end;
-            Self.createConnection();
-        except
-            on se: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGINGERROR) then begin
-                Self.logUtil.put(Self.SQL_CONNECTION_FAILED, TJava.Box(Self), Self.METHOD_INITIALIZE, TJava.Box(se));
-            end;
-            end;
-        end;
-end;
-    
-
-function TAbSqlBasic.getDatabaseConnectionInfoInterface: IDatabaseConnectionInfoInterface;
-begin
-        Exit(Self.databaseConnectionInfoInterface);
-end;
-    
-
-procedure TAbSqlBasic.setDatabaseConnectionInfoInterface(databaseConnectionInfoInterface_: TDbConnectionInfo);
-begin
-        Self.databaseConnectionInfoInterface := databaseConnectionInfoInterface_;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass AbSqlBasic extends Object*)
+TYPE
+  AbSqlBasic* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_sqlConnectionPool*: Object
+    f_databaseConnectionInfoInterface*: Object
+    f_connectAttemptCounter*: INT32
+    f_conn*: Object
+    f_stringUtil*: Object
+    f_commonStrings*: Object
+    f_commonSeps*: Object
+    f_stdUtil*: Object
+    f_sqlTypeStrings*: Object
+    f_sqlStrings*: Object
+    f_INSERT*: Object
+    f_UPDATE*: Object
+    f_FAILED_SQL_STATEMENT*: Object
+    f_SUCCESS_SQL_STATEMENT*: Object
+    f_METHOD_EXECUTED_SQL_STATEMENT*: Object
+    f_METHOD_CREATE*: Object
+    f_DATABASE_CREATED_LABEL*: Object
+    f_DATABASE_CREATION_FAILED_LABEL*: Object
+    f_SQL_CONNECTION_FAILED*: Object
+    f_SQL_CONNECTION_RETRYING*: Object
+    f_SQL_CONNECTION_RETRY*: Object
+    f_METHOD_CREATE_CONNECTION*: Object
+    f_METHOD_INITIALIZE*: Object
+    f_LOAD_JDBC_DRIVER_FAILED_LABEL*: Object
+  END
+VAR
+  AbSqlBasic__sinit: BOOLEAN
+PROCEDURE AbSqlBasic__clinit*();
+BEGIN
+    IF AbSqlBasic__sinit THEN RETURN END
+    AbSqlBasic__sinit := TRUE
+    Object__clinit()
+END AbSqlBasic__clinit;
+PROCEDURE AbSqlBasic__initFields*(this: AbSqlBasic);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_sqlConnectionPool := SqlConnectionPool__s_getInstance_0__h()
+    this.f_stringUtil := StringUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+    this.f_commonSeps := CommonSeps__s_getInstance_0__h()
+    this.f_stdUtil := StdUtil__s_getInstance_0__h()
+    this.f_sqlTypeStrings := SqlTypeStrings__s_getInstance_0__h()
+    this.f_sqlStrings := SqlStrings__s_getInstance_0__h()
+    this.f_INSERT := jr_str("insert")
+    this.f_UPDATE := jr_str("update")
+    this.f_FAILED_SQL_STATEMENT := jr_strx("Failed\nSQL Statement: ")
+    this.f_SUCCESS_SQL_STATEMENT := jr_strx("Success\nSQL Statement: ")
+    this.f_METHOD_EXECUTED_SQL_STATEMENT := jr_str("executedSQLStatement")
+    this.f_METHOD_CREATE := jr_str("create")
+    this.f_DATABASE_CREATED_LABEL := jr_str("Database Created: ")
+    this.f_DATABASE_CREATION_FAILED_LABEL := jr_str("Database Creation Failed: ")
+    this.f_SQL_CONNECTION_FAILED := jr_str("SQL Connection Failed")
+    this.f_SQL_CONNECTION_RETRYING := jr_str("SQL Connection Retrying")
+    this.f_SQL_CONNECTION_RETRY := jr_str("SQL Connection Retry")
+    this.f_METHOD_CREATE_CONNECTION := jr_str("createConnection()")
+    this.f_METHOD_INITIALIZE := jr_str("initialize")
+    this.f_LOAD_JDBC_DRIVER_FAILED_LABEL := jr_str("Load JDBC Driver Failed: ")
+END AbSqlBasic__initFields;
+PROCEDURE AbSqlBasic__init_1__pO*(this: AbSqlBasic; l_databaseConnectionInfoInterface: Object);
+BEGIN
+    Object__init_0__h(this)
+    AbSqlBasic__initFields(this)
+        this.f_databaseConnectionInfoInterface := l_databaseConnectionInfoInterface
+        this.f_connectAttemptCounter := 0
+        this.f_conn := NIL
+END AbSqlBasic__init_1__pO;
+PROCEDURE AbSqlBasic__new_1__pO*(l_databaseConnectionInfoInterface: Object): Object;
+  VAR this: AbSqlBasic
+BEGIN
+    AbSqlBasic__clinit()
+    NEW(this)
+    AbSqlBasic__init_1__pO(this, l_databaseConnectionInfoInterface)
+    RETURN this
+END AbSqlBasic__new_1__pO;
+PROCEDURE (this: AbSqlBasic) m_executeSQLStatement_1__pT_rO*(l_statement: Object): Object;
+  VAR
+    l_stmt: Object
+    l_rset: Object
+    l_tempConnection: Object
+    l_e: Object
+    jres_N77091: JAny
+    jexc_N77091: Object
+    jtbrk_N77091: BOOLEAN
+    jtcont_N77091: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N77091();
+  BEGIN
+            AbSqlBasic__u_initialize_0__h(this)
+            l_stmt := jm_createStatement_0__h__cConnection(this.f_conn)
+            jm_execute_1__hT__cStatement(l_stmt, l_statement)
+            l_rset := jm_getResultSet_0__h__cStatement(l_stmt)
+            jm_close_0__h__cStatement(l_stmt)
+            l_tempConnection := this.f_conn
+            this.f_conn := NIL
+            jm_add_2__hTO__cSqlConnectionPool(this.f_sqlConnectionPool, jm_getUrl_0__h__cDatabaseConnectionInfoInterface(AbSqlBasic__u_getDatabaseConnectionInfoInterface_0__h(this)), l_tempConnection)
+            jretv := l_rset; jret := TRUE; RETURN
+  END jtry_N77091;
+BEGIN
+        jtbrk_N77091 := FALSE; jtcont_N77091 := FALSE
+        PCALL(jres_N77091, jtry_N77091)
+        IF jres_N77091 # NIL THEN
+            jexc_N77091 := jr_excObj(jres_N77091)
+            IF jisa_SQLException(jexc_N77091) THEN
+                l_e := jexc_N77091
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGINGERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_concat(this.f_FAILED_SQL_STATEMENT, l_statement), this, AbSqlBasic__uget_METHOD_EXECUTED_SQL_STATEMENT(this), l_e)
+            END
+            jm_close_0__h__cConnection(this.f_conn)
+            this.f_conn := NIL
+            jr_throw(l_e)
+            ELSE
+                RAISE(jres_N77091)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_executeSQLStatement_1__pT_rO;
+PROCEDURE (this: AbSqlBasic) m_create_1__pT_rT*(l_databaseName: Object): Object;
+  VAR
+    l_e: Object
+    jres_N77687: JAny
+    jexc_N77687: Object
+    jtbrk_N77687: BOOLEAN
+    jtcont_N77687: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N77687();
+  BEGIN
+            AbSqlBasic__u_executeSQLStatement_1__hT(this, jr_concat(jgetf_CREATE_DATABASE__cSqlStrings(this.f_sqlStrings), l_databaseName))
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(this.f_DATABASE_CREATED_LABEL, l_databaseName), this, this.f_METHOD_CREATE)
+            END
+            jretv := jr_concat(l_databaseName, jgetf_CREATE_RETURN__cSqlStrings(this.f_sqlStrings)); jret := TRUE; RETURN
+  END jtry_N77687;
+BEGIN
+        jtbrk_N77687 := FALSE; jtcont_N77687 := FALSE
+        PCALL(jres_N77687, jtry_N77687)
+        IF jres_N77687 # NIL THEN
+            jexc_N77687 := jr_excObj(jres_N77687)
+            IF jisa_Exception(jexc_N77687) THEN
+                l_e := jexc_N77687
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGINGERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_concat(this.f_DATABASE_CREATION_FAILED_LABEL, l_databaseName), this, this.f_METHOD_CREATE, l_e)
+            END
+            RETURN jr_concat(this.f_DATABASE_CREATION_FAILED_LABEL, l_databaseName)
+            ELSE
+                RAISE(jres_N77687)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_create_1__pT_rT;
+PROCEDURE (this: AbSqlBasic) m_createConnection_0__p_rV*();
+  VAR
+    l_e: Object
+    l_se: Object
+    jres_N78160: JAny
+    jexc_N78160: Object
+    jtbrk_N78160: BOOLEAN
+    jtcont_N78160: BOOLEAN
+    jres_N78363: JAny
+    jexc_N78363: Object
+    jtbrk_N78363: BOOLEAN
+    jtcont_N78363: BOOLEAN
+  PROCEDURE jtry_N78160();
+  BEGIN
+            this.f_conn := jm_get_1__hT__cSqlConnectionPool(this.f_sqlConnectionPool, jm_getUrl_0__h__cDatabaseConnectionInfoInterface(AbSqlBasic__u_getDatabaseConnectionInfoInterface_0__h(this)))
+  END jtry_N78160;
+  PROCEDURE jtry_N78363();
+  BEGIN
+                jm_sleep_1__hI__cThread(Thread__s_currentThread_0__h(), 2000)
+                IF (this.f_connectAttemptCounter < 10) THEN
+                    this.f_connectAttemptCounter := this.f_connectAttemptCounter + 1
+                    AbSqlBasic__u_initialize_0__h(this)
+                END
+  END jtry_N78363;
+BEGIN
+        jtbrk_N78160 := FALSE; jtcont_N78160 := FALSE
+        PCALL(jres_N78160, jtry_N78160)
+        IF jres_N78160 # NIL THEN
+            jexc_N78160 := jr_excObj(jres_N78160)
+            IF jisa_SQLException(jexc_N78160) THEN
+                l_se := jexc_N78160
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGINGERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, this.f_SQL_CONNECTION_RETRYING, this, AbSqlBasic__uget_METHOD_CREATE_CONNECTION(this), l_se)
+            END
+            jtbrk_N78363 := FALSE; jtcont_N78363 := FALSE
+            PCALL(jres_N78363, jtry_N78363)
+            IF jres_N78363 # NIL THEN
+                jexc_N78363 := jr_excObj(jres_N78363)
+            IF jisa_Exception(jexc_N78363) THEN
+                    l_e := jexc_N78363
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGINGERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_concat(this.f_SQL_CONNECTION_RETRY, jm_getMessage_0__h(l_se)), this, this.f_METHOD_CREATE_CONNECTION, l_e)
+                END
+            ELSE
+                    RAISE(jres_N78363)
+                END
+            END
+            ELSE
+                RAISE(jres_N78160)
+            END
+        END
+END m_createConnection_0__p_rV;
+PROCEDURE (this: AbSqlBasic) m_initialize_0__p_rV*();
+  VAR
+    l_loader: Object
+    l_jdbcDriverClass: Object
+    l_e: Object
+    l_se: Object
+    jres_N78703: JAny
+    jexc_N78703: Object
+    jtbrk_N78703: BOOLEAN
+    jtcont_N78703: BOOLEAN
+    jres_N78720: JAny
+    jexc_N78720: Object
+    jtbrk_N78720: BOOLEAN
+    jtcont_N78720: BOOLEAN
+  PROCEDURE jtry_N78703();
+  BEGIN
+            IF TRUE THEN
+                jtbrk_N78720 := FALSE; jtcont_N78720 := FALSE
+                PCALL(jres_N78720, jtry_N78720)
+                IF jres_N78720 # NIL THEN
+                    jexc_N78720 := jr_excObj(jres_N78720)
+            IF jisa_Exception(jexc_N78720) THEN
+                        l_e := jexc_N78720
+                    IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGINGERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                        jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_concat(this.f_LOAD_JDBC_DRIVER_FAILED_LABEL, jm_getJdbcDriver_0__h__cDatabaseConnectionInfoInterface(AbSqlBasic__u_getDatabaseConnectionInfoInterface_0__h(this))), this, AbSqlBasic__uget_METHOD_INITIALIZE(this), l_e)
+                    END
+            ELSE
+                        RAISE(jres_N78720)
+                    END
+                END
+            END
+            AbSqlBasic__u_createConnection_0__h(this)
+  END jtry_N78703;
+  PROCEDURE jtry_N78720();
+  BEGIN
+                    l_loader := jm_getContextClassLoader_0__h__cThread(Thread__s_currentThread_0__h())
+                    l_jdbcDriverClass := jm_loadClass_1__hT__cClassLoader(l_loader, jm_getJdbcDriver_0__h__cDatabaseConnectionInfoInterface(AbSqlBasic__u_getDatabaseConnectionInfoInterface_0__h(this)))
+                    jm_newInstance_0__h__cClass(l_jdbcDriverClass)
+  END jtry_N78720;
+BEGIN
+        jtbrk_N78703 := FALSE; jtcont_N78703 := FALSE
+        PCALL(jres_N78703, jtry_N78703)
+        IF jres_N78703 # NIL THEN
+            jexc_N78703 := jr_excObj(jres_N78703)
+            IF jisa_Exception(jexc_N78703) THEN
+                l_se := jexc_N78703
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGINGERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, this.f_SQL_CONNECTION_FAILED, this, this.f_METHOD_INITIALIZE, l_se)
+            END
+            ELSE
+                RAISE(jres_N78703)
+            END
+        END
+END m_initialize_0__p_rV;
+PROCEDURE (this: AbSqlBasic) m_getDatabaseConnectionInfoInterface_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_databaseConnectionInfoInterface
+    RETURN NIL
+END m_getDatabaseConnectionInfoInterface_0__p_rO;
+PROCEDURE (this: AbSqlBasic) m_setDatabaseConnectionInfoInterface_1__pO_rV*(l_databaseConnectionInfoInterface: Object);
+BEGIN
+        this.f_databaseConnectionInfoInterface := l_databaseConnectionInfoInterface
+END m_setDatabaseConnectionInfoInterface_1__pO_rV;
 

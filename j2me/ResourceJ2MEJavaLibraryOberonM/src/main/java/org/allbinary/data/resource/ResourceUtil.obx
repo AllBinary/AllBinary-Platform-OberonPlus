@@ -1,173 +1,134 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.data.resource*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.data.resource
-unit ResourceUtil;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil;
-
-type
-  {AB:TYPES}
-  // J2ME
-  TResourceUtil = class(TObject)
-  public
-    logUtil: TLogUtil;
-    class var instance: TResourceUtil;
-    procedure InitFields;
-        class function getInstance: TResourceUtil; static;
-        constructor Create;
-        procedure setLoadingPaths(path: string; ext: string); virtual;
-        function getResourceAsStream(resource: string): TInputStream; virtual;
-        function getResourceAsStreamAtStart(resource: string; startIndex: Integer): TInputStream;
-        procedure addResource(resource: string; value: Integer); virtual;
-  end;
-
-implementation
-uses
-  StringMaker, CommonSeps, CommonStrings;
-
-
-{AB:CODE}
-
-procedure TResourceUtil.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-end;
-    
-
-class function TResourceUtil.getInstance: TResourceUtil;
-begin
-        Exit(TResourceUtil.instance);
-end;
-    
-
-constructor TResourceUtil.Create;
-begin
-    inherited Create;
-    InitFields;
-end;
-    
-
-procedure TResourceUtil.setLoadingPaths(path: string; ext: string);
-begin
-        Self.logUtil.putF(TCommonStrings.getInstance().NOT_IMPLEMENTED, TJava.Box(Self), 'setLoadingPaths');
-end;
-    
-
-// throws Exception
-function TResourceUtil.getResourceAsStream(resource: string): TInputStream;
-var
-  inputStream_: TInputStream;
-  stringMaker_: TStringMaker;
-  index: Integer;
-  resourcePath: string;
-  RES: string;
-  COLON: string;
-  RESOURCE_STRING: string;
-begin
-        inputStream_ := TClassLoader.getSystemClassLoader().getResourceAsStream(resource);
-        if (inputStream_) = (nil) then begin
-            inputStream_ := Self.getResourceAsStreamAtStart(resource, 2);
-            if (inputStream_) = (nil) then begin
-                inputStream_ := Self.getResourceAsStreamAtStart(resource, 1);
-                if (inputStream_) = (nil) then begin
-                    stringMaker_ := TStringMaker.Create();
-                    index := (RPos(TJava.ToString('/'), resource) - 1);
-                    resourcePath := Copy(resource, ((index) + (1)) + 1, MaxInt);
-                    inputStream_ := TClassLoader.getSystemClassLoader().getResourceAsStream(resourcePath);
-                    if (inputStream_) = (nil) then begin
-                        resourcePath := Copy(resource, (index) + 1, MaxInt);
-                        inputStream_ := TClassLoader.getSystemClassLoader().getResourceAsStream(resourcePath);
-                        if (inputStream_) = (nil) then begin
-                            RES := 'res';
-                            resourcePath := stringMaker_.append(RES).append(Copy(resource, (index) + 1, MaxInt)).toString();
-                            inputStream_ := TClassLoader.getSystemClassLoader().getResourceAsStream(resourcePath);
-                            if (inputStream_) = (nil) then begin
-                                stringMaker_.delete_(0, stringMaker_.length());
-                                resourcePath := stringMaker_.append('/').append(RES).append(Copy(resource, (index) + 1, MaxInt)).toString();
-                                inputStream_ := TClassLoader.getSystemClassLoader().getResourceAsStream(resourcePath);
-                                COLON := TCommonSeps.getInstance().COLON;
-                                if (inputStream_) = (nil) then begin
-                                    stringMaker_.delete_(0, stringMaker_.length());
-                                    resourcePath := stringMaker_.append(RES).append(COLON).append(Copy(resource, (index) + 1, MaxInt)).toString();
-                                    inputStream_ := TClassLoader.getSystemClassLoader().getResourceAsStream(resourcePath);
-                                    if (inputStream_) = (nil) then begin
-                                        stringMaker_.delete_(0, stringMaker_.length());
-                                        resourcePath := stringMaker_.append(RES).append(COLON).append(Copy(resource, ((index) + (1)) + 1, MaxInt)).toString();
-                                        inputStream_ := TClassLoader.getSystemClassLoader().getResourceAsStream(resourcePath);
-                                        if (inputStream_) = (nil) then begin
-                                            RESOURCE_STRING := 'resource';
-                                            stringMaker_.delete_(0, stringMaker_.length());
-                                            resourcePath := stringMaker_.append(RESOURCE_STRING).append(COLON).append(Copy(resource, (index) + 1, MaxInt)).toString();
-                                            inputStream_ := TClassLoader.getSystemClassLoader().getResourceAsStream(resourcePath);
-                                            if (inputStream_) = (nil) then begin
-                                                stringMaker_.delete_(0, stringMaker_.length());
-                                                resourcePath := stringMaker_.append(RESOURCE_STRING).append(COLON).append(Copy(resource, ((index) + (1)) + 1, MaxInt)).toString();
-                                                inputStream_ := TClassLoader.getSystemClassLoader().getResourceAsStream(resourcePath);
-                                                if (inputStream_) = (nil) then begin
-                                                    stringMaker_.delete_(0, stringMaker_.length());
-                                                    raise SysUtils.Exception.Create(stringMaker_.append('Unable to obtain: ').append(resource).toString());
-                                                end;
-                                            end;
-                                        end;
-                                    end;
-                                end;
-                            end;
-                        end;
-                    end;
-                end;
-            end;
-        end;
-        Exit(inputStream_);
-end;
-    
-
-// throws Exception
-function TResourceUtil.getResourceAsStreamAtStart(resource: string; startIndex: Integer): TInputStream;
-var
-  stringMaker_: TStringMaker;
-  index: Integer;
-  resourcePath: string;
-  inputStream_: TInputStream;
-begin
-        stringMaker_ := TStringMaker.Create();
-        index := (Pos(TJava.ToString(TCommonSeps.getInstance().COLON), resource) - 1);
-        resourcePath := Copy(resource, ((index) + (startIndex)) + 1, MaxInt);
-        inputStream_ := TClassLoader.getSystemClassLoader().getResourceAsStream(resourcePath);
-        if (inputStream_) <> (nil) then begin
-            Exit(inputStream_);
-        end;
-        Exit(inputStream_);
-end;
-    
-
-procedure TResourceUtil.addResource(resource: string; value: Integer);
-begin
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TResourceUtil.instance := TResourceUtil.Create();
-  {AB:END}
-
-end.
+(*jclass ResourceUtil extends Object*)
+TYPE
+  ResourceUtil* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+  END
+VAR
+  ResourceUtil__sinit: BOOLEAN
+  ResourceUtil__sv_instance*: Object
+PROCEDURE ResourceUtil__sget_instance*(): Object; BEGIN ResourceUtil__clinit(); RETURN ResourceUtil__sv_instance END ResourceUtil__sget_instance;
+PROCEDURE ResourceUtil__sset_instance*(v: Object): Object; BEGIN ResourceUtil__clinit(); ResourceUtil__sv_instance := v; RETURN v END ResourceUtil__sset_instance;
+PROCEDURE ResourceUtil__clinit*();
+BEGIN
+    IF ResourceUtil__sinit THEN RETURN END
+    ResourceUtil__sinit := TRUE
+    Object__clinit()
+    ResourceUtil__sv_instance := ResourceUtil__new_0__h()
+END ResourceUtil__clinit;
+PROCEDURE ResourceUtil__initFields*(this: ResourceUtil);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+END ResourceUtil__initFields;
+PROCEDURE ResourceUtil__s_getInstance_0__p*(): Object;
+BEGIN
+    ResourceUtil__clinit()
+        RETURN ResourceUtil__sget_instance()
+    RETURN NIL
+END ResourceUtil__s_getInstance_0__p;
+PROCEDURE ResourceUtil__init_0__p*(this: ResourceUtil);
+BEGIN
+    Object__init_0__h(this)
+    ResourceUtil__initFields(this)
+END ResourceUtil__init_0__p;
+PROCEDURE ResourceUtil__new_0__p*(): Object;
+  VAR this: ResourceUtil
+BEGIN
+    ResourceUtil__clinit()
+    NEW(this)
+    ResourceUtil__init_0__p(this)
+    RETURN this
+END ResourceUtil__new_0__p;
+PROCEDURE (this: ResourceUtil) m_setLoadingPaths_2__pTT_rV*(l_path: Object; l_ext: Object);
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_NOT_IMPLEMENTED__cCommonStrings(CommonStrings__s_getInstance_0__h()), this, jr_str("setLoadingPaths"))
+END m_setLoadingPaths_2__pTT_rV;
+PROCEDURE (this: ResourceUtil) m_getResourceAsStream_1__pT_rO*(l_resource: Object): Object;
+  VAR
+    l_inputStream: Object
+    l_stringMaker: Object
+    l_index: INT32
+    l_resourcePath: Object
+    l_RES: Object
+    l_COLON: Object
+    l_RESOURCE_STRING: Object
+BEGIN
+        l_inputStream := jm_getResourceAsStream_1__hT(jr_classOf(l_resource), l_resource)
+        IF (l_inputStream = NIL) THEN
+            l_inputStream := ResourceUtil__u_getResourceAsStreamAtStart_2__hTI(this, l_resource, 2)
+            IF (l_inputStream = NIL) THEN
+                l_inputStream := ResourceUtil__u_getResourceAsStreamAtStart_2__hTI(this, l_resource, 1)
+                IF (l_inputStream = NIL) THEN
+                    l_stringMaker := StringMaker__new_0__h()
+                    l_index := jm_lastIndexOf_1__hC__cString(l_resource, 47)
+                    l_resourcePath := jm_substring_1__hI__cString(l_resource, (l_index + 1))
+                    l_inputStream := jm_getResourceAsStream_1__hT(jr_classOf(l_resource), l_resourcePath)
+                    IF (l_inputStream = NIL) THEN
+                        l_resourcePath := jm_substring_1__hI__cString(l_resource, l_index)
+                        l_inputStream := jm_getResourceAsStream_1__hT(jr_classOf(l_resource), l_resourcePath)
+                        IF (l_inputStream = NIL) THEN
+                            l_RES := jr_str("res")
+                            l_resourcePath := jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(l_stringMaker, l_RES), jm_substring_1__hI__cString(l_resource, l_index)))
+                            l_inputStream := jm_getResourceAsStream_1__hT(jr_classOf(l_resource), l_resourcePath)
+                            IF (l_inputStream = NIL) THEN
+                                jm_delete_2__hII__cStringMaker(l_stringMaker, 0, jm_length_0__h__cStringMaker(l_stringMaker))
+                                l_resourcePath := jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(l_stringMaker, jr_str("/")), l_RES), jm_substring_1__hI__cString(l_resource, l_index)))
+                                l_inputStream := jm_getResourceAsStream_1__hT(jr_classOf(l_resource), l_resourcePath)
+                                l_COLON := jgetf_COLON__cCommonSeps(CommonSeps__s_getInstance_0__h())
+                                IF (l_inputStream = NIL) THEN
+                                    jm_delete_2__hII__cStringMaker(l_stringMaker, 0, jm_length_0__h__cStringMaker(l_stringMaker))
+                                    l_resourcePath := jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(l_stringMaker, l_RES), l_COLON), jm_substring_1__hI__cString(l_resource, l_index)))
+                                    l_inputStream := jm_getResourceAsStream_1__hT(jr_classOf(l_resource), l_resourcePath)
+                                    IF (l_inputStream = NIL) THEN
+                                        jm_delete_2__hII__cStringMaker(l_stringMaker, 0, jm_length_0__h__cStringMaker(l_stringMaker))
+                                        l_resourcePath := jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(l_stringMaker, l_RES), l_COLON), jm_substring_1__hI__cString(l_resource, (l_index + 1))))
+                                        l_inputStream := jm_getResourceAsStream_1__hT(jr_classOf(l_resource), l_resourcePath)
+                                        IF (l_inputStream = NIL) THEN
+                                            l_RESOURCE_STRING := jr_str("resource")
+                                            jm_delete_2__hII__cStringMaker(l_stringMaker, 0, jm_length_0__h__cStringMaker(l_stringMaker))
+                                            l_resourcePath := jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(l_stringMaker, l_RESOURCE_STRING), l_COLON), jm_substring_1__hI__cString(l_resource, l_index)))
+                                            l_inputStream := jm_getResourceAsStream_1__hT(jr_classOf(l_resource), l_resourcePath)
+                                            IF (l_inputStream = NIL) THEN
+                                                jm_delete_2__hII__cStringMaker(l_stringMaker, 0, jm_length_0__h__cStringMaker(l_stringMaker))
+                                                l_resourcePath := jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(l_stringMaker, l_RESOURCE_STRING), l_COLON), jm_substring_1__hI__cString(l_resource, (l_index + 1))))
+                                                l_inputStream := jm_getResourceAsStream_1__hT(jr_classOf(l_resource), l_resourcePath)
+                                                IF (l_inputStream = NIL) THEN
+                                                    jm_delete_2__hII__cStringMaker(l_stringMaker, 0, jm_length_0__h__cStringMaker(l_stringMaker))
+                                                    jr_throw(Exception__new_1__hT(jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(l_stringMaker, jr_str("Unable to obtain: ")), l_resource))))
+                                                END
+                                            END
+                                        END
+                                    END
+                                END
+                            END
+                        END
+                    END
+                END
+            END
+        END
+        RETURN l_inputStream
+    RETURN NIL
+END m_getResourceAsStream_1__pT_rO;
+PROCEDURE (this: ResourceUtil) m_getResourceAsStreamAtStart_2__pTI_rO*(l_resource: Object; l_startIndex: INT32): Object;
+  VAR
+    l_stringMaker: Object
+    l_index: INT32
+    l_resourcePath: Object
+    l_inputStream: Object
+BEGIN
+        l_stringMaker := StringMaker__new_0__h()
+        l_index := jm_indexOf_1__hT__cString(l_resource, jgetf_COLON__cCommonSeps(CommonSeps__s_getInstance_0__h()))
+        l_resourcePath := jm_substring_1__hI__cString(l_resource, (l_index + l_startIndex))
+        l_inputStream := jm_getResourceAsStream_1__hT(jr_classOf(l_resource), l_resourcePath)
+        IF (l_inputStream # NIL) THEN
+            RETURN l_inputStream
+        END
+        RETURN l_inputStream
+    RETURN NIL
+END m_getResourceAsStreamAtStart_2__pTI_rO;
+PROCEDURE (this: ResourceUtil) m_addResource_2__pTO_rV*(l_resource: Object; l_value: Object);
+BEGIN
+END m_addResource_2__pTO_rV;
 

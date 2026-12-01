@@ -1,202 +1,147 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.health*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.health
-unit Health;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, HealthListenerInterface, HealthInterface;
-
-type
-  {AB:TYPES}
-  THealth = class(TInterfacedObject, IHealthInterface)
-  public
-    health: Integer;
-    maxHealth: Integer;
-    healthListenerInterface: IHealthListenerInterface;
-    class var NULL_HEALTH: THealth;
-    class var NAME: string;
-    class var HEALTH_LABEL: string;
-    class var MAX_HEALTH_LABEL: string;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(maxHealth: Integer);
-        procedure heal(ahealth: Integer); virtual;
-        procedure healMax; virtual;
-        function isDamaged: Boolean; virtual;
-        procedure damage(ahealth: Integer); virtual;
-        function isAlive: Boolean; virtual;
-        function getMaxHealth: Integer; virtual;
-        procedure setMaxHealth(maxHealth: Integer); virtual;
-        procedure setHealth(health_: Integer); virtual;
-        function getHealth: Integer; virtual;
-        procedure addListener(healthGraphic: IHealthListenerInterface); virtual;
-        function toString: string; virtual;
-  end;
-
-implementation
-uses
-  NullHealthListener, ForcedLogUtil, StringMaker, CommonSeps;
-
-
-{AB:CODE}
-
-procedure THealth.InitFields;
-begin
-  
-  
-  Self.healthListenerInterface := TNullHealthListener.NULL_HEALTH_LISTENER;
-end;
-
-function THealth.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor THealth.Create(maxHealth: Integer);
-begin
-    inherited Create;
-    InitFields;
-        Self.setMaxHealth(maxHealth);
-        Self.setHealth(maxHealth);
-end;
-    
-
-procedure THealth.heal(ahealth: Integer);
-var
-  newHealth: Integer;
-begin
-        newHealth := (Self.getHealth()) + (ahealth);
-        if (newHealth) > (Self.getMaxHealth()) then begin
-            Self.setHealth(Self.getMaxHealth());
-        end else begin
-            Self.setHealth(newHealth);
-        end;
-end;
-    
-
-procedure THealth.healMax;
-begin
-        Self.setHealth(Self.getMaxHealth());
-end;
-    
-
-function THealth.isDamaged: Boolean;
-begin
-        if (Self.getHealth()) <> (Self.getMaxHealth()) then begin
-            Exit(True);
-        end else begin
-            Exit(False);
-        end;
-end;
-    
-
-procedure THealth.damage(ahealth: Integer);
-var
-  stringBuffer: TStringMaker;
-  health_: Integer;
-begin
-        if (ahealth) < (0) then begin
-            stringBuffer := TStringMaker.Create();
-            stringBuffer.append('******* Trying to heal when damaging. Damage: ');
-            stringBuffer.appendint(ahealth);
-            stringBuffer.append(TCommonSeps.getInstance().SPACE);
-            stringBuffer.append(Self.toString());
-            TForcedLogUtil.log(stringBuffer.toString(), TJava.Box(Self));
-            Exit;
-        end;
-        health_ := (Self.getHealth()) - (ahealth);
-        Self.setHealth(health_);
-end;
-    
-
-function THealth.isAlive: Boolean;
-begin
-        if (Self.getHealth()) <= (0) then begin
-            Exit(False);
-        end else begin
-            Exit(True);
-        end;
-end;
-    
-
-function THealth.getMaxHealth: Integer;
-begin
-        Exit(Self.maxHealth);
-end;
-    
-
-procedure THealth.setMaxHealth(maxHealth: Integer);
-begin
-        Self.maxHealth := maxHealth;
-end;
-    
-
-procedure THealth.setHealth(health_: Integer);
-begin
-        if (health_) > (Self.getMaxHealth()) then begin
-            Self.health := Self.getMaxHealth();
-        end else if (health_) < (0) then begin
-            Self.health := 0;
-        end else begin
-            Self.health := health_;
-        end;
-        if (Self.healthListenerInterface) <> (nil) then begin
-            Self.healthListenerInterface.onHealthChange();
-        end;
-end;
-    
-
-function THealth.getHealth: Integer;
-begin
-        Exit(Self.health);
-end;
-    
-
-procedure THealth.addListener(healthGraphic: IHealthListenerInterface);
-begin
-        Self.healthListenerInterface := healthGraphic;
-end;
-    
-
-function THealth.toString: string;
-var
-  stringBuffer: TStringMaker;
-begin
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append(THealth.HEALTH_LABEL);
-        stringBuffer.appendint(Self.health);
-        stringBuffer.append(THealth.MAX_HEALTH_LABEL);
-        stringBuffer.appendint(Self.maxHealth);
-        Exit(stringBuffer.toString());
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  THealth.NULL_HEALTH := THealth.Create(0);
-  THealth.NAME := 'Health Resource';
-  THealth.HEALTH_LABEL := 'Health: ';
-  THealth.MAX_HEALTH_LABEL := ' Max: ';
-  {AB:END}
-
-end.
+(*jclass Health extends Object implements HealthInterface*)
+TYPE
+  Health* = POINTER TO RECORD (Object)
+    f_health*: INT32
+    f_maxHealth*: INT32
+    f_healthListenerInterface*: Object
+  END
+VAR
+  Health__sinit: BOOLEAN
+  Health__sv_NULL_HEALTH*: Object
+  Health__sv_NAME*: Object
+  Health__sv_HEALTH_LABEL*: Object
+  Health__sv_MAX_HEALTH_LABEL*: Object
+PROCEDURE Health__sget_NULL_HEALTH*(): Object; BEGIN Health__clinit(); RETURN Health__sv_NULL_HEALTH END Health__sget_NULL_HEALTH;
+PROCEDURE Health__sset_NULL_HEALTH*(v: Object): Object; BEGIN Health__clinit(); Health__sv_NULL_HEALTH := v; RETURN v END Health__sset_NULL_HEALTH;
+PROCEDURE Health__sget_NAME*(): Object; BEGIN Health__clinit(); RETURN Health__sv_NAME END Health__sget_NAME;
+PROCEDURE Health__sset_NAME*(v: Object): Object; BEGIN Health__clinit(); Health__sv_NAME := v; RETURN v END Health__sset_NAME;
+PROCEDURE Health__sget_HEALTH_LABEL*(): Object; BEGIN Health__clinit(); RETURN Health__sv_HEALTH_LABEL END Health__sget_HEALTH_LABEL;
+PROCEDURE Health__sset_HEALTH_LABEL*(v: Object): Object; BEGIN Health__clinit(); Health__sv_HEALTH_LABEL := v; RETURN v END Health__sset_HEALTH_LABEL;
+PROCEDURE Health__sget_MAX_HEALTH_LABEL*(): Object; BEGIN Health__clinit(); RETURN Health__sv_MAX_HEALTH_LABEL END Health__sget_MAX_HEALTH_LABEL;
+PROCEDURE Health__sset_MAX_HEALTH_LABEL*(v: Object): Object; BEGIN Health__clinit(); Health__sv_MAX_HEALTH_LABEL := v; RETURN v END Health__sset_MAX_HEALTH_LABEL;
+PROCEDURE Health__clinit*();
+BEGIN
+    IF Health__sinit THEN RETURN END
+    Health__sinit := TRUE
+    Object__clinit()
+    Health__sv_NULL_HEALTH := Health__new_1__hI(0)
+    Health__sv_NAME := jr_str("Health Resource")
+    Health__sv_HEALTH_LABEL := jr_str("Health: ")
+    Health__sv_MAX_HEALTH_LABEL := jr_str(" Max: ")
+END Health__clinit;
+PROCEDURE Health__initFields*(this: Health);
+BEGIN
+    this.f_healthListenerInterface := NullHealthListener__sget_NULL_HEALTH_LISTENER()
+END Health__initFields;
+PROCEDURE Health__init_1__pI*(this: Health; l_maxHealth: INT32);
+BEGIN
+    Object__init_0__h(this)
+    Health__initFields(this)
+        Health__u_setMaxHealth_1__hI(this, l_maxHealth)
+        Health__u_setHealth_1__hI(this, l_maxHealth)
+END Health__init_1__pI;
+PROCEDURE Health__new_1__pI*(l_maxHealth: INT32): Object;
+  VAR this: Health
+BEGIN
+    Health__clinit()
+    NEW(this)
+    Health__init_1__pI(this, l_maxHealth)
+    RETURN this
+END Health__new_1__pI;
+PROCEDURE (this: Health) m_heal_1__pI_rV*(l_ahealth: INT32);
+  VAR
+    l_newHealth: INT32
+BEGIN
+        l_newHealth := (Health__u_getHealth_0__h(this) + l_ahealth)
+        IF (l_newHealth > Health__u_getMaxHealth_0__h(this)) THEN
+            Health__u_setHealth_1__hI(this, Health__u_getMaxHealth_0__h(this))
+        ELSE
+            Health__u_setHealth_1__hI(this, l_newHealth)
+        END
+END m_heal_1__pI_rV;
+PROCEDURE (this: Health) m_healMax_0__p_rV*();
+BEGIN
+        Health__u_setHealth_1__hI(this, Health__u_getMaxHealth_0__h(this))
+END m_healMax_0__p_rV;
+PROCEDURE (this: Health) m_isDamaged_0__p_rZ*(): BOOLEAN;
+BEGIN
+        IF (Health__u_getHealth_0__h(this) # Health__u_getMaxHealth_0__h(this)) THEN
+            RETURN TRUE
+        ELSE
+            RETURN FALSE
+        END
+    RETURN FALSE
+END m_isDamaged_0__p_rZ;
+PROCEDURE (this: Health) m_damage_1__pI_rV*(l_ahealth: INT32);
+  VAR
+    l_stringBuffer: Object
+    l_health: INT32
+BEGIN
+        IF (l_ahealth < 0) THEN
+            l_stringBuffer := StringMaker__new_0__h()
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("******* Trying to heal when damaging. Damage: "))
+            jm_appendint_1__hI__cStringMaker(l_stringBuffer, l_ahealth)
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_SPACE__cCommonSeps(CommonSeps__s_getInstance_0__h()))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, Health__u_toString_0__h(this))
+            ForcedLogUtil__s_log_2__hTO(jm_toString_0__h__cStringMaker(l_stringBuffer), this)
+            RETURN
+        END
+        l_health := (Health__u_getHealth_0__h(this) - l_ahealth)
+        Health__u_setHealth_1__hI(this, l_health)
+END m_damage_1__pI_rV;
+PROCEDURE (this: Health) m_isAlive_0__p_rZ*(): BOOLEAN;
+BEGIN
+        IF (Health__u_getHealth_0__h(this) <= 0) THEN
+            RETURN FALSE
+        ELSE
+            RETURN TRUE
+        END
+    RETURN FALSE
+END m_isAlive_0__p_rZ;
+PROCEDURE (this: Health) m_getMaxHealth_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_maxHealth
+    RETURN 0
+END m_getMaxHealth_0__p_rI;
+PROCEDURE (this: Health) m_setMaxHealth_1__pI_rV*(l_maxHealth: INT32);
+BEGIN
+        this.f_maxHealth := l_maxHealth
+END m_setMaxHealth_1__pI_rV;
+PROCEDURE (this: Health) m_setHealth_1__pI_rV*(l_health: INT32);
+BEGIN
+        IF (l_health > Health__u_getMaxHealth_0__h(this)) THEN
+            this.f_health := Health__u_getMaxHealth_0__h(this)
+        ELSIF (l_health < 0) THEN
+            this.f_health := 0
+        ELSE
+            this.f_health := l_health
+        END
+        IF (this.f_healthListenerInterface # NIL) THEN
+            jm_onHealthChange_0__h__cHealthListenerInterface(this.f_healthListenerInterface)
+        END
+END m_setHealth_1__pI_rV;
+PROCEDURE (this: Health) m_getHealth_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_health
+    RETURN 0
+END m_getHealth_0__p_rI;
+PROCEDURE (this: Health) m_addListener_1__pO_rV*(l_healthGraphic: Object);
+BEGIN
+        this.f_healthListenerInterface := l_healthGraphic
+END m_addListener_1__pO_rV;
+PROCEDURE (this: Health) m_toString_0__p_rT*(): Object;
+  VAR
+    l_stringBuffer: Object
+BEGIN
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, Health__sget_HEALTH_LABEL())
+        jm_appendint_1__hI__cStringMaker(l_stringBuffer, this.f_health)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, Health__sget_MAX_HEALTH_LABEL())
+        jm_appendint_1__hI__cStringMaker(l_stringBuffer, this.f_maxHealth)
+        RETURN jm_toString_0__h__cStringMaker(l_stringBuffer)
+    RETURN NIL
+END m_toString_0__p_rT;
 

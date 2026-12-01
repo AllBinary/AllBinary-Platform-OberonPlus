@@ -1,379 +1,253 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.graphics.j2me.workarea.tools*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.graphics.j2me.workarea.tools
-unit SelectionTool;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, GPoint, CanvasDom, CanvasJPanel, IntegerDimension, LogUtil, CommonStrings, Node, Color, Points, Graphics, MouseEvent, KeyEvent, GraphicItemInterface;
-
-type
-  {AB:TYPES}
-  TSelectionTool = class(TInterfacedObject, IGraphicItemInterface)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    canvasJPanel: TCanvasJPanel;
-    active: Boolean;
-    controlIdDown: Boolean;
-    rectColor: TColor;
-    startPoint: TGPoint;
-    endPoint: TGPoint;
-    class var NAME: string;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(canvasJPanel_: TCanvasJPanel);
-        procedure setColor(color_: TColor); virtual;
-        function getTreeNode: TMutableTreeNode; virtual;
-        function getPointsInterface: TPoints; virtual;
-        procedure setPointsInterface(points_: TPoints); virtual;
-        function isValid: Boolean; virtual;
-        function isActive: Boolean; virtual;
-        procedure deactivate; virtual;
-        procedure activate; virtual;
-        procedure setFulcrumPoint(point: TGPoint); virtual;
-        procedure translate(x: Integer; y: Integer); virtual;
-        procedure setRotate(theta: Double); virtual;
-        procedure addRotate(theta: Double); virtual;
-        procedure setAngle(angle: Double); virtual;
-        procedure addAngle(angle: Double); virtual;
-        function getAngle: Double; virtual;
-        procedure makeSelection;
-        function getXRect: Integer; virtual;
-        function getYRect: Integer; virtual;
-        procedure paint(g: TGraphics; canvasAngle: Double; dimension: TIntegerDimension; x: Integer; y: Integer); virtual;
-        function toDom(canvasDom_: TCanvasDom): TNode; virtual;
-        function removePoint: TGPoint; virtual;
-        procedure addPoint(point: TGPoint); virtual;
-        function getName: string; virtual;
-        class function getStaticName: string; static;
-        procedure mouseClicked(mouseEvent_: TMouseEvent; xPixelsPerCell: Integer; yPixelsPerCell: Integer); virtual;
-        procedure mouseMoved(mouseEvent_: TMouseEvent; xPixelsPerCell: Integer; yPixelsPerCell: Integer); virtual;
-        procedure mouseEntered(mouseEvent_: TMouseEvent); virtual;
-        procedure mouseExited(mouseEvent_: TMouseEvent); virtual;
-        procedure mousePressed(mouseEvent_: TMouseEvent; xPixelsPerCell: Integer; yPixelsPerCell: Integer); virtual;
-        procedure mouseReleased(mouseEvent_: TMouseEvent; xPixelsPerCell: Integer; yPixelsPerCell: Integer); virtual;
-        procedure mouseDragged(mouseEvent_: TMouseEvent; xPixelsPerCell: Integer; yPixelsPerCell: Integer); virtual;
-        procedure keyPressed(keyEvent_: TKeyEvent); virtual;
-        procedure keyReleased(keyEvent_: TKeyEvent); virtual;
-        procedure keyTyped(keyEvent_: TKeyEvent); virtual;
-        function duplicate: IGraphicItemInterface; virtual;
-  end;
-
-implementation
-uses
-  LinesGraphicItem, MouseStrings, PointFactory, BasicColorFactory, RectangleCollisionPointUtil;
-
-
-{AB:CODE}
-
-procedure TSelectionTool.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  
-  Self.active := True;
-  
-  Self.rectColor := TColor.Create(TBasicColorFactory.getInstance().RED.intValue());
-  Self.startPoint := TPointFactory.getInstance().ZERO_ZERO;
-  Self.endPoint := Self.startPoint;
-end;
-
-function TSelectionTool.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TSelectionTool.Create(canvasJPanel_: TCanvasJPanel);
-begin
-    inherited Create;
-    InitFields;
-        Self.canvasJPanel := canvasJPanel_;
-end;
-    
-
-procedure TSelectionTool.setColor(color_: TColor);
-begin
-end;
-    
-
-function TSelectionTool.getTreeNode: TMutableTreeNode;
-begin
-        Exit(nil);
-end;
-    
-
-function TSelectionTool.getPointsInterface: TPoints;
-begin
-        Exit(nil);
-end;
-    
-
-procedure TSelectionTool.setPointsInterface(points_: TPoints);
-begin
-end;
-    
-
-function TSelectionTool.isValid: Boolean;
-begin
-        Exit(True);
-end;
-    
-
-function TSelectionTool.isActive: Boolean;
-begin
-        Exit(Self.active);
-end;
-    
-
-procedure TSelectionTool.deactivate;
-begin
-end;
-    
-
-procedure TSelectionTool.activate;
-begin
-end;
-    
-
-procedure TSelectionTool.setFulcrumPoint(point: TGPoint);
-begin
-end;
-    
-
-// throws Exception
-procedure TSelectionTool.translate(x: Integer; y: Integer);
-begin
-end;
-    
-
-procedure TSelectionTool.setRotate(theta: Double);
-begin
-end;
-    
-
-procedure TSelectionTool.addRotate(theta: Double);
-begin
-end;
-    
-
-procedure TSelectionTool.setAngle(angle: Double);
-begin
-end;
-    
-
-procedure TSelectionTool.addAngle(angle: Double);
-begin
-end;
-    
-
-function TSelectionTool.getAngle: Double;
-begin
-        Exit(0.0);
-end;
-    
-
-procedure TSelectionTool.makeSelection;
-var
-  xRect: Integer;
-  xRect2: Integer;
-  yRect: Integer;
-  yRect2: Integer;
-  hashMap_: TJavaHashMap<TObject, TObject>;
-  graphicItemArray: TArray<TObject>;
-  size: Integer;
-  item: IGraphicItemInterface;
-  index: Integer;
-begin
-        xRect := Self.getXRect();
-        xRect2 := (Abs((Self.endPoint.getX()) - (Self.startPoint.getX()))) + (xRect);
-        yRect := Self.getYRect();
-        yRect2 := (Abs((Self.endPoint.getY()) - (Self.startPoint.getY()))) + (yRect);
-        hashMap_ := Self.canvasJPanel.getGraphicItemHashMap();
-        graphicItemArray := hashMap_.keySet().toArray();
-        size := System.Length(graphicItemArray);
-        for index := 0 to size - 1 do begin
-            item := (TJava.ToObject(hashMap_.get(TJava.Box(graphicItemArray[index]))) as IGraphicItemInterface);
-            if TJava.Equals(item.getName(), TLinesGraphicItem.getStaticName()) then begin
-                if TRectangleCollisionPointUtil.allPointsInsideCell(xRect, yRect, xRect2, yRect2, item.getPointsInterface().getPoints(), Self.canvasJPanel.getXPixelsPerWorkAreaPixel(), Self.canvasJPanel.getYPixelsPerWorkAreaPixel()) then begin
-                    item.setColor(TColor.YELLOW);
-                    item.activate();
-                end else if not (Self.controlIdDown) then begin
-                    item.setColor(TColor.WHITE);
-                    item.deactivate();
-                end;
-            end;
-        end;
-end;
-    
-
-function TSelectionTool.getXRect: Integer;
-var
-  xDiff: Integer;
-  xRect: Integer;
-begin
-        xDiff := (Self.endPoint.getX()) - (Self.startPoint.getX());
-        xRect := Self.startPoint.getX();
-        if (xDiff) < (0) then begin
-            xRect := Self.endPoint.getX();
-        end;
-        Exit(xRect);
-end;
-    
-
-function TSelectionTool.getYRect: Integer;
-var
-  yDiff: Integer;
-  yRect: Integer;
-begin
-        yDiff := (Self.endPoint.getY()) - (Self.startPoint.getY());
-        yRect := Self.startPoint.getY();
-        if (yDiff) < (0) then begin
-            yRect := Self.endPoint.getY();
-        end;
-        Exit(yRect);
-end;
-    
-
-procedure TSelectionTool.paint(g: TGraphics; canvasAngle: Double; dimension: TIntegerDimension; x: Integer; y: Integer);
-var
-  xRect: Integer;
-  width: Integer;
-  yRect: Integer;
-  height: Integer;
-begin
-        g.setColor(Self.rectColor);
-        xRect := Self.getXRect();
-        width := Abs((Self.endPoint.getX()) - (Self.startPoint.getX()));
-        yRect := Self.getYRect();
-        height := Abs((Self.endPoint.getY()) - (Self.startPoint.getY()));
-        g.drawRect(xRect, yRect, width, height);
-end;
-    
-
-// throws Exception
-function TSelectionTool.toDom(canvasDom_: TCanvasDom): TNode;
-begin
-        Exit(nil);
-end;
-    
-
-function TSelectionTool.removePoint: TGPoint;
-begin
-        Exit(nil);
-end;
-    
-
-procedure TSelectionTool.addPoint(point: TGPoint);
-begin
-end;
-    
-
-function TSelectionTool.getName: string;
-begin
-        Exit(TSelectionTool.NAME);
-end;
-    
-
-class function TSelectionTool.getStaticName: string;
-begin
-        Exit(TSelectionTool.NAME);
-end;
-    
-
-procedure TSelectionTool.mouseClicked(mouseEvent_: TMouseEvent; xPixelsPerCell: Integer; yPixelsPerCell: Integer);
-begin
-end;
-    
-
-procedure TSelectionTool.mouseMoved(mouseEvent_: TMouseEvent; xPixelsPerCell: Integer; yPixelsPerCell: Integer);
-begin
-end;
-    
-
-procedure TSelectionTool.mouseEntered(mouseEvent_: TMouseEvent);
-begin
-end;
-    
-
-procedure TSelectionTool.mouseExited(mouseEvent_: TMouseEvent);
-begin
-end;
-    
-
-procedure TSelectionTool.mousePressed(mouseEvent_: TMouseEvent; xPixelsPerCell: Integer; yPixelsPerCell: Integer);
-begin
-        Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), TMouseStrings.getInstance().MOUSE_PRESSED);
-        Self.startPoint := TPointFactory.getInstance().createXY(mouseEvent_.getX(), mouseEvent_.getY());
-        Self.endPoint := Self.startPoint;
-end;
-    
-
-procedure TSelectionTool.mouseReleased(mouseEvent_: TMouseEvent; xPixelsPerCell: Integer; yPixelsPerCell: Integer);
-begin
-        Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), TMouseStrings.getInstance().MOUSE_RELEASED);
-        Self.endPoint := TPointFactory.getInstance().createXY(mouseEvent_.getX(), mouseEvent_.getY());
-        Self.active := False;
-        Self.makeSelection();
-end;
-    
-
-procedure TSelectionTool.mouseDragged(mouseEvent_: TMouseEvent; xPixelsPerCell: Integer; yPixelsPerCell: Integer);
-begin
-        Self.endPoint := TPointFactory.getInstance().createXY(mouseEvent_.getX(), mouseEvent_.getY());
-end;
-    
-
-procedure TSelectionTool.keyPressed(keyEvent_: TKeyEvent);
-begin
-        if (keyEvent_.getKeyCode()) = (keyEvent_.VK_CONTROL) then begin
-            Self.controlIdDown := True;
-        end;
-end;
-    
-
-procedure TSelectionTool.keyReleased(keyEvent_: TKeyEvent);
-begin
-        if (keyEvent_.getKeyCode()) = (keyEvent_.VK_CONTROL) then begin
-            Self.controlIdDown := False;
-        end;
-end;
-    
-
-procedure TSelectionTool.keyTyped(keyEvent_: TKeyEvent);
-begin
-end;
-    
-
-// throws Exception
-function TSelectionTool.duplicate: IGraphicItemInterface;
-begin
-        Exit(nil);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TSelectionTool.NAME := 'Selection Tool';
-  {AB:END}
-
-end.
+(*jclass SelectionTool extends Object implements GraphicItemInterface*)
+TYPE
+  SelectionTool* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+    f_canvasJPanel*: Object
+    f_active*: BOOLEAN
+    f_controlIdDown*: BOOLEAN
+    f_rectColor*: Object
+    f_startPoint*: Object
+    f_endPoint*: Object
+  END
+VAR
+  SelectionTool__sinit: BOOLEAN
+  SelectionTool__sv_NAME*: Object
+PROCEDURE SelectionTool__sget_NAME*(): Object; BEGIN SelectionTool__clinit(); RETURN SelectionTool__sv_NAME END SelectionTool__sget_NAME;
+PROCEDURE SelectionTool__sset_NAME*(v: Object): Object; BEGIN SelectionTool__clinit(); SelectionTool__sv_NAME := v; RETURN v END SelectionTool__sset_NAME;
+PROCEDURE SelectionTool__clinit*();
+BEGIN
+    IF SelectionTool__sinit THEN RETURN END
+    SelectionTool__sinit := TRUE
+    Object__clinit()
+    SelectionTool__sv_NAME := jr_str("Selection Tool")
+END SelectionTool__clinit;
+PROCEDURE SelectionTool__initFields*(this: SelectionTool);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+    this.f_active := TRUE
+    this.f_rectColor := Color__new_1__hI(jm_intValue_0__h__cBasicColor(jgetf_RED__cBasicColorFactory(BasicColorFactory__s_getInstance_0__h())))
+    this.f_startPoint := jgetf_ZERO_ZERO__cPointFactory(PointFactory__s_getInstance_0__h())
+    this.f_endPoint := this.f_startPoint
+END SelectionTool__initFields;
+PROCEDURE SelectionTool__init_1__pO*(this: SelectionTool; l_canvasJPanel: Object);
+BEGIN
+    Object__init_0__h(this)
+    SelectionTool__initFields(this)
+        this.f_canvasJPanel := l_canvasJPanel
+END SelectionTool__init_1__pO;
+PROCEDURE SelectionTool__new_1__pO*(l_canvasJPanel: Object): Object;
+  VAR this: SelectionTool
+BEGIN
+    SelectionTool__clinit()
+    NEW(this)
+    SelectionTool__init_1__pO(this, l_canvasJPanel)
+    RETURN this
+END SelectionTool__new_1__pO;
+PROCEDURE (this: SelectionTool) m_setColor_1__pO_rV*(l_color: Object);
+BEGIN
+END m_setColor_1__pO_rV;
+PROCEDURE (this: SelectionTool) m_getTreeNode_0__p_rO*(): Object;
+BEGIN
+        RETURN NIL
+    RETURN NIL
+END m_getTreeNode_0__p_rO;
+PROCEDURE (this: SelectionTool) m_getPointsInterface_0__p_rO*(): Object;
+BEGIN
+        RETURN NIL
+    RETURN NIL
+END m_getPointsInterface_0__p_rO;
+PROCEDURE (this: SelectionTool) m_setPointsInterface_1__pO_rV*(l_points: Object);
+BEGIN
+END m_setPointsInterface_1__pO_rV;
+PROCEDURE (this: SelectionTool) m_isValid_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN TRUE
+    RETURN FALSE
+END m_isValid_0__p_rZ;
+PROCEDURE (this: SelectionTool) m_isActive_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN this.f_active
+    RETURN FALSE
+END m_isActive_0__p_rZ;
+PROCEDURE (this: SelectionTool) m_deactivate_0__p_rV*();
+BEGIN
+END m_deactivate_0__p_rV;
+PROCEDURE (this: SelectionTool) m_activate_0__p_rV*();
+BEGIN
+END m_activate_0__p_rV;
+PROCEDURE (this: SelectionTool) m_setFulcrumPoint_1__pO_rV*(l_point: Object);
+BEGIN
+END m_setFulcrumPoint_1__pO_rV;
+PROCEDURE (this: SelectionTool) m_translate_2__pII_rV*(l_x: INT32; l_y: INT32);
+BEGIN
+END m_translate_2__pII_rV;
+PROCEDURE (this: SelectionTool) m_setRotate_1__pD_rV*(l_theta: LONGREAL);
+BEGIN
+END m_setRotate_1__pD_rV;
+PROCEDURE (this: SelectionTool) m_addRotate_1__pD_rV*(l_theta: LONGREAL);
+BEGIN
+END m_addRotate_1__pD_rV;
+PROCEDURE (this: SelectionTool) m_setAngle_1__pD_rV*(l_angle: LONGREAL);
+BEGIN
+END m_setAngle_1__pD_rV;
+PROCEDURE (this: SelectionTool) m_addAngle_1__pD_rV*(l_angle: LONGREAL);
+BEGIN
+END m_addAngle_1__pD_rV;
+PROCEDURE (this: SelectionTool) m_getAngle_0__p_rD*(): LONGREAL;
+BEGIN
+        RETURN 0.0D0
+    RETURN 0.0D0
+END m_getAngle_0__p_rD;
+PROCEDURE (this: SelectionTool) m_makeSelection_0__p_rV*();
+  VAR
+    l_xRect: INT32
+    l_xRect2: INT32
+    l_yRect: INT32
+    l_yRect2: INT32
+    l_hashMap: Object
+    l_graphicItemArray: JObjArray
+    l_size: INT32
+    l_item: Object
+    l_index: INT32
+BEGIN
+        l_xRect := SelectionTool__u_getXRect_0__h(this)
+        l_xRect2 := (Math__s_abs_1__hI((jm_getX_0__h__cGPoint(this.f_endPoint) - jm_getX_0__h__cGPoint(this.f_startPoint))) + l_xRect)
+        l_yRect := SelectionTool__u_getYRect_0__h(this)
+        l_yRect2 := (Math__s_abs_1__hI((jm_getY_0__h__cGPoint(this.f_endPoint) - jm_getY_0__h__cGPoint(this.f_startPoint))) + l_yRect)
+        l_hashMap := jm_getGraphicItemHashMap_0__h__cCanvasJPanel(this.f_canvasJPanel)
+        l_graphicItemArray := jm_toArray_0__h__cSet(jm_keySet_0__h__cHashMap(l_hashMap))
+        l_size := jr_alen(l_graphicItemArray)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_item := jcast_GraphicItemInterface(jm_get_1__hO__cHashMap(l_hashMap, l_graphicItemArray.a[l_index]))
+            IF (jm_getName_0__h__cGraphicItemInterface(l_item) = LinesGraphicItem__s_getStaticName_0__h()) THEN
+                IF RectangleCollisionPointUtil__s_allPointsInsideCell_7__hIIIIUII(l_xRect, l_yRect, l_xRect2, l_yRect2, jm_getPoints_0__h__cPoints(jm_getPointsInterface_0__h__cGraphicItemInterface(l_item)), jm_getXPixelsPerWorkAreaPixel_0__h__cCanvasJPanel(this.f_canvasJPanel), jm_getYPixelsPerWorkAreaPixel_0__h__cCanvasJPanel(this.f_canvasJPanel)) THEN
+                    jm_setColor_1__hU__cGraphicItemInterface(l_item, Color__sget_YELLOW())
+                    jm_activate_0__h__cGraphicItemInterface(l_item)
+                ELSIF (~this.f_controlIdDown) THEN
+                    jm_setColor_1__hU__cGraphicItemInterface(l_item, Color__sget_WHITE())
+                    jm_deactivate_0__h__cGraphicItemInterface(l_item)
+                END
+            END
+            l_index := l_index + 1
+        END
+END m_makeSelection_0__p_rV;
+PROCEDURE (this: SelectionTool) m_getXRect_0__p_rI*(): INT32;
+  VAR
+    l_xDiff: INT32
+    l_xRect: INT32
+BEGIN
+        l_xDiff := (jm_getX_0__h__cGPoint(this.f_endPoint) - jm_getX_0__h__cGPoint(this.f_startPoint))
+        l_xRect := jm_getX_0__h__cGPoint(this.f_startPoint)
+        IF (l_xDiff < 0) THEN
+            l_xRect := jm_getX_0__h__cGPoint(this.f_endPoint)
+        END
+        RETURN l_xRect
+    RETURN 0
+END m_getXRect_0__p_rI;
+PROCEDURE (this: SelectionTool) m_getYRect_0__p_rI*(): INT32;
+  VAR
+    l_yDiff: INT32
+    l_yRect: INT32
+BEGIN
+        l_yDiff := (jm_getY_0__h__cGPoint(this.f_endPoint) - jm_getY_0__h__cGPoint(this.f_startPoint))
+        l_yRect := jm_getY_0__h__cGPoint(this.f_startPoint)
+        IF (l_yDiff < 0) THEN
+            l_yRect := jm_getY_0__h__cGPoint(this.f_endPoint)
+        END
+        RETURN l_yRect
+    RETURN 0
+END m_getYRect_0__p_rI;
+PROCEDURE (this: SelectionTool) m_paint_5__pOOOII_rV*(l_g: Object; l_canvasAngle: Object; l_dimension: Object; l_x: INT32; l_y: INT32);
+  VAR
+    l_xRect: INT32
+    l_width: INT32
+    l_yRect: INT32
+    l_height: INT32
+BEGIN
+        jm_setColor_1__hO__cGraphics(l_g, this.f_rectColor)
+        l_xRect := SelectionTool__u_getXRect_0__h(this)
+        l_width := Math__s_abs_1__hI((jm_getX_0__h__cGPoint(this.f_endPoint) - jm_getX_0__h__cGPoint(this.f_startPoint)))
+        l_yRect := SelectionTool__u_getYRect_0__h(this)
+        l_height := Math__s_abs_1__hI((jm_getY_0__h__cGPoint(this.f_endPoint) - jm_getY_0__h__cGPoint(this.f_startPoint)))
+        jm_drawRect_4__hIIII__cGraphics(l_g, l_xRect, l_yRect, l_width, l_height)
+END m_paint_5__pOOOII_rV;
+PROCEDURE (this: SelectionTool) m_toDom_1__pO_rO*(l_canvasDom: Object): Object;
+BEGIN
+        RETURN NIL
+    RETURN NIL
+END m_toDom_1__pO_rO;
+PROCEDURE (this: SelectionTool) m_removePoint_0__p_rO*(): Object;
+BEGIN
+        RETURN NIL
+    RETURN NIL
+END m_removePoint_0__p_rO;
+PROCEDURE (this: SelectionTool) m_addPoint_1__pO_rV*(l_point: Object);
+BEGIN
+END m_addPoint_1__pO_rV;
+PROCEDURE (this: SelectionTool) m_getName_0__p_rT*(): Object;
+BEGIN
+        RETURN SelectionTool__sget_NAME()
+    RETURN NIL
+END m_getName_0__p_rT;
+PROCEDURE SelectionTool__s_getStaticName_0__p*(): Object;
+BEGIN
+    SelectionTool__clinit()
+        RETURN SelectionTool__sget_NAME()
+    RETURN NIL
+END SelectionTool__s_getStaticName_0__p;
+PROCEDURE (this: SelectionTool) m_mouseClicked_3__pOII_rV*(l_mouseEvent: Object; l_xPixelsPerCell: INT32; l_yPixelsPerCell: INT32);
+BEGIN
+END m_mouseClicked_3__pOII_rV;
+PROCEDURE (this: SelectionTool) m_mouseMoved_3__pOII_rV*(l_mouseEvent: Object; l_xPixelsPerCell: INT32; l_yPixelsPerCell: INT32);
+BEGIN
+END m_mouseMoved_3__pOII_rV;
+PROCEDURE (this: SelectionTool) m_mouseEntered_1__pO_rV*(l_mouseEvent: Object);
+BEGIN
+END m_mouseEntered_1__pO_rV;
+PROCEDURE (this: SelectionTool) m_mouseExited_1__pO_rV*(l_mouseEvent: Object);
+BEGIN
+END m_mouseExited_1__pO_rV;
+PROCEDURE (this: SelectionTool) m_mousePressed_3__pOII_rV*(l_mouseEvent: Object; l_xPixelsPerCell: INT32; l_yPixelsPerCell: INT32);
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jgetf_MOUSE_PRESSED__cMouseStrings(MouseStrings__s_getInstance_0__h()))
+        this.f_startPoint := jm_createXY_2__hII__cPointFactory(PointFactory__s_getInstance_0__h(), jm_getX_0__h__cMouseEvent(l_mouseEvent), jm_getY_0__h__cMouseEvent(l_mouseEvent))
+        this.f_endPoint := this.f_startPoint
+END m_mousePressed_3__pOII_rV;
+PROCEDURE (this: SelectionTool) m_mouseReleased_3__pOII_rV*(l_mouseEvent: Object; l_xPixelsPerCell: INT32; l_yPixelsPerCell: INT32);
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jgetf_MOUSE_RELEASED__cMouseStrings(MouseStrings__s_getInstance_0__h()))
+        this.f_endPoint := jm_createXY_2__hII__cPointFactory(PointFactory__s_getInstance_0__h(), jm_getX_0__h__cMouseEvent(l_mouseEvent), jm_getY_0__h__cMouseEvent(l_mouseEvent))
+        this.f_active := FALSE
+        SelectionTool__u_makeSelection_0__h(this)
+END m_mouseReleased_3__pOII_rV;
+PROCEDURE (this: SelectionTool) m_mouseDragged_3__pOII_rV*(l_mouseEvent: Object; l_xPixelsPerCell: INT32; l_yPixelsPerCell: INT32);
+BEGIN
+        this.f_endPoint := jm_createXY_2__hII__cPointFactory(PointFactory__s_getInstance_0__h(), jm_getX_0__h__cMouseEvent(l_mouseEvent), jm_getY_0__h__cMouseEvent(l_mouseEvent))
+END m_mouseDragged_3__pOII_rV;
+PROCEDURE (this: SelectionTool) m_keyPressed_1__pO_rV*(l_keyEvent: Object);
+BEGIN
+        IF (jm_getKeyCode_0__h__cAwtKeyEvent(l_keyEvent) = jgetf_VK_CONTROL__cAwtKeyEvent(l_keyEvent)) THEN
+            this.f_controlIdDown := TRUE
+        END
+END m_keyPressed_1__pO_rV;
+PROCEDURE (this: SelectionTool) m_keyReleased_1__pO_rV*(l_keyEvent: Object);
+BEGIN
+        IF (jm_getKeyCode_0__h__cAwtKeyEvent(l_keyEvent) = jgetf_VK_CONTROL__cAwtKeyEvent(l_keyEvent)) THEN
+            this.f_controlIdDown := FALSE
+        END
+END m_keyReleased_1__pO_rV;
+PROCEDURE (this: SelectionTool) m_keyTyped_1__pO_rV*(l_keyEvent: Object);
+BEGIN
+END m_keyTyped_1__pO_rV;
+PROCEDURE (this: SelectionTool) m_duplicate_0__p_rO*(): Object;
+BEGIN
+        RETURN NIL
+    RETURN NIL
+END m_duplicate_0__p_rO;
 

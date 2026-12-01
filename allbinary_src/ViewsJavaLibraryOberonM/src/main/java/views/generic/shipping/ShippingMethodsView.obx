@@ -1,164 +1,155 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage views.generic.shipping*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package views.generic.shipping
-unit ShippingMethodsView;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, StoreFrontInterface, ShippingMethods, DomNodeInterface, LogUtil, TransformInfoInterface, Document, Node, HttpStoreComponentView;
-
-type
-  {AB:TYPES}
-  TShippingMethodsView = class(THttpStoreComponentView, IDomNodeInterface)
-  public
-    logUtil: TLogUtil;
-    shippingMethods: TShippingMethods;
-    storeFrontInterface: IStoreFrontInterface;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(transformInfoInterface_: ITransformInfoInterface);
-        function toXmlNode(document_: TDocument): TNode; virtual;
-        procedure addDomNodeInterfaces; virtual;
-        function view: string; virtual;
-  end;
-
-implementation
-uses
-  BasicArrayList, BasicArrayListD, StoreFrontFactory, EntryData, StreetAddress, BasketInterface, OrderInterface, Money, TaxFactory, ShippingMethodsData, ShippingInterface, StreetAddressesEntityInterface, ShippingAddressesEntityFactory, ModDomHelper;
-
-
-{AB:CODE}
-
-procedure TShippingMethodsView.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  
-  
-end;
-
-function TShippingMethodsView.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TShippingMethodsView.Create(transformInfoInterface_: ITransformInfoInterface);
-begin
-        inherited Create(transformInfoInterface_);
-        InitFields;
-        Self.storeFrontInterface := TStoreFrontFactory.getInstance(Self.getTransformInfoInterface().getStoreName());
-        Self.shippingMethods := TShippingMethods.Create(Self.abeClientInformation, Self.storeFrontInterface);
-end;
-    
-
-// throws Exception
-function TShippingMethodsView.toXmlNode(document_: TDocument): TNode;
-var
-  shippingMethodsNode: TNode;
-  order: IOrderInterface;
-  basket: IBasketInterface;
-  shippingAddressesEntityInterface: IStreetAddressesEntityInterface;
-  streetAddress_: TStreetAddress;
-  shippingVector: TBasicArrayList;
-  size: Integer;
-  shippingMethodNode: TNode;
-  shipping: IShippingInterface;
-  shippingView: IDomNodeInterface;
-  shippingCost: TMoney;
-  subTotal: TMoney;
-  taxRate: Single;
-  tax: TMoney;
-  total: TMoney;
-  index: Integer;
-begin
-        try
-            shippingMethodsNode := document_.createElement(TShippingMethodsData.SHIPPINGMETHODSORDERSUMMARIES);
-            order := Self.getWeblisketSession().getOrder();
-            basket := Self.getWeblisketSession().getOrder().getBasket();
-            shippingAddressesEntityInterface := TShippingAddressesEntityFactory.getInstance().getInstance(Self.getWeblisketSession().getUserName());
-            streetAddress_ := shippingAddressesEntityInterface.getDefault();
-            shippingVector := Self.shippingMethods.get();
-            size := shippingVector.size();
-            for index := 0 to size - 1 do begin
-                shippingMethodNode := document_.createElement(TShippingMethodsData.SHIPPINGMETHODORDERSUMMARY);
-                shipping := (TJava.ToObject(shippingVector.get(index)) as IShippingInterface);
-                shippingView := (TJava.ToObject(shipping) as IDomNodeInterface);
-                shippingMethodNode.appendChild(shippingView.toXmlNode(document_));
-                shippingCost := shipping.getCost(order);
-                subTotal := basket.getSubTotal();
-                taxRate := TTaxFactory.getInstance().getInstance(Self.abeClientInformation, Self.storeFrontInterface).getTaxRate(streetAddress_, Self.storeFrontInterface);
-                tax := TMoney.Create();
-                total := TMoney.Create();
-                total.add(shippingCost.toString());
-                total.add(subTotal.toString());
-                tax.add(total.toString());
-                tax.multiply(taxRate);
-                total.add(tax.toString());
-                shippingMethodNode.appendChild(TModDomHelper.createNameValueNodes(document_, TShippingMethodsData.SHIPPINGCOST, shippingCost.toString()));
-                shippingMethodNode.appendChild(TModDomHelper.createNameValueNodes(document_, TShippingMethodsData.TAXRATE, taxRate.toString()));
-                shippingMethodNode.appendChild(TModDomHelper.createNameValueNodes(document_, TShippingMethodsData.SUBTOTAL, subTotal.toString()));
-                shippingMethodNode.appendChild(TModDomHelper.createNameValueNodes(document_, TShippingMethodsData.TAX, tax.toString()));
-                shippingMethodNode.appendChild(TModDomHelper.createNameValueNodes(document_, TShippingMethodsData.TOTAL, total.toString()));
-                shippingMethodNode.appendChild(TModDomHelper.createNameValueNodes(document_, TEntryData.getInstance().DEFAULT, Self.shippingMethods.getDefault().getName()));
-                shippingMethodsNode.appendChild(shippingMethodNode);
-            end;
-            Exit(shippingMethodsNode);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().XSLLOGGINGERROR) then begin
-                Self.logUtil.put(Self.commonStrings.FAILURE, TJava.Box(Self), 'toXmlNode', TJava.Box(e));
-            end;
-            raise e;
-            end;
-        end;
-end;
-    
-
-procedure TShippingMethodsView.addDomNodeInterfaces;
-begin
-        Self.addDomNodeInterface((TJava.ToObject(Self) as IDomNodeInterface));
-end;
-    
-
-function TShippingMethodsView.view: string;
-var
-  error: string;
-begin
-        try
-            Self.addDomNodeInterfaces();
-            Exit(inherited view());
-        except
-            on e: SysUtils.Exception do begin
-            error := 'Failed to view ShippingMethods';
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().TAGHELPERERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'view()', TJava.Box(e));
-            end;
-            Exit(error);
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass ShippingMethodsView extends HttpStoreComponentView implements DomNodeInterface*)
+TYPE
+  ShippingMethodsView* = POINTER TO RECORD (HttpStoreComponentView)
+    f_logUtil*: Object
+    f_shippingMethods*: Object
+    f_storeFrontInterface*: Object
+  END
+VAR
+  ShippingMethodsView__sinit: BOOLEAN
+PROCEDURE ShippingMethodsView__clinit*();
+BEGIN
+    IF ShippingMethodsView__sinit THEN RETURN END
+    ShippingMethodsView__sinit := TRUE
+    HttpStoreComponentView__clinit()
+END ShippingMethodsView__clinit;
+PROCEDURE ShippingMethodsView__initFields*(this: ShippingMethodsView);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+END ShippingMethodsView__initFields;
+PROCEDURE ShippingMethodsView__init_1__pO*(this: ShippingMethodsView; l_transformInfoInterface: Object);
+BEGIN
+        HttpStoreComponentView__init_1__hO(this, l_transformInfoInterface)
+        ShippingMethodsView__initFields(this)
+        this.f_storeFrontInterface := StoreFrontFactory__s_getInstance_1__hT(jm_getStoreName_0__h__cTransformInfoInterface(ShippingMethodsView__u_getTransformInfoInterface_0__h(this)))
+        this.f_shippingMethods := ShippingMethods__new_2__hUO(this.f_abeClientInformation, this.f_storeFrontInterface)
+END ShippingMethodsView__init_1__pO;
+PROCEDURE ShippingMethodsView__new_1__pO*(l_transformInfoInterface: Object): Object;
+  VAR this: ShippingMethodsView
+BEGIN
+    ShippingMethodsView__clinit()
+    NEW(this)
+    ShippingMethodsView__init_1__pO(this, l_transformInfoInterface)
+    RETURN this
+END ShippingMethodsView__new_1__pO;
+PROCEDURE (this: ShippingMethodsView) m_toXmlNode_1__pO_rO*(l_document: Object): Object;
+  VAR
+    l_shippingMethodsNode: Object
+    l_order: Object
+    l_basket: Object
+    l_shippingAddressesEntityInterface: Object
+    l_streetAddress: Object
+    l_shippingVector: Object
+    l_size: INT32
+    l_shippingMethodNode: Object
+    l_shipping: Object
+    l_shippingView: Object
+    l_shippingCost: Object
+    l_subTotal: Object
+    l_taxRate: Object
+    l_tax: Object
+    l_total: Object
+    l_index: INT32
+    l_e: Object
+    jres_N75381: JAny
+    jexc_N75381: Object
+    jtbrk_N75381: BOOLEAN
+    jtcont_N75381: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N75381();
+  BEGIN
+            l_shippingMethodsNode := jm_createElement_1__hT__cDocument(l_document, ShippingMethodsData__sget_SHIPPINGMETHODSORDERSUMMARIES())
+            l_order := jm_getOrder_0__h__cWeblisketSession(ShippingMethodsView__u_getWeblisketSession_0__h(this))
+            l_basket := jm_getBasket_0__h__cOrderInterface(jm_getOrder_0__h__cWeblisketSession(ShippingMethodsView__u_getWeblisketSession_0__h(this)))
+            l_shippingAddressesEntityInterface := jm_getInstance_1__hT__cShippingAddressesEntityFactory(ShippingAddressesEntityFactory__s_getInstance_0__h(), jm_getUserName_0__h__cWeblisketSession(ShippingMethodsView__u_getWeblisketSession_0__h(this)))
+            l_streetAddress := jm_getDefault_0__h__cStreetAddressesEntityInterface(l_shippingAddressesEntityInterface)
+            l_shippingVector := jm_get_0__h__cShippingMethods(this.f_shippingMethods)
+            l_size := jm_size_0__h__cBasicArrayList(l_shippingVector)
+            l_index := 0
+            WHILE (l_index < l_size) DO
+                l_shippingMethodNode := jm_createElement_1__hT__cDocument(l_document, ShippingMethodsData__sget_SHIPPINGMETHODORDERSUMMARY())
+                l_shipping := jcast_ShippingInterface(jm_get_1__hI__cBasicArrayList(l_shippingVector, l_index))
+                l_shippingView := jcast_DomNodeInterface(l_shipping)
+                jm_appendChild_1__hO__cNode(l_shippingMethodNode, jm_toXmlNode_1__hO__cDomNodeInterface(l_shippingView, l_document))
+                l_shippingCost := jm_getCost_1__hO__cShippingInterface(l_shipping, l_order)
+                l_subTotal := jm_getSubTotal_0__h__cBasketInterface(l_basket)
+                l_taxRate := jm_getTaxRate_2__hOO__cTaxModuleInterface(jm_getInstance_2__hUO__cTaxFactory(TaxFactory__s_getInstance_0__h(), this.f_abeClientInformation, ShippingMethodsView__uget_storeFrontInterface(this)), l_streetAddress, ShippingMethodsView__uget_storeFrontInterface(this))
+                l_tax := Money__new_0__h()
+                l_total := Money__new_0__h()
+                jm_add_1__hT__cMoney(l_total, jm_toString_0__h__cMoney(l_shippingCost))
+                jm_add_1__hT__cMoney(l_total, jm_toString_0__h__cMoney(l_subTotal))
+                jm_add_1__hT__cMoney(l_tax, jm_toString_0__h__cMoney(l_total))
+                jm_multiply_1__hO__cMoney(l_tax, l_taxRate)
+                jm_add_1__hT__cMoney(l_total, jm_toString_0__h__cMoney(l_tax))
+                jm_appendChild_1__hO__cNode(l_shippingMethodNode, ModDomHelper__s_createNameValueNodes_3__hOTT(l_document, ShippingMethodsData__sget_SHIPPINGCOST(), jm_toString_0__h__cMoney(l_shippingCost)))
+                jm_appendChild_1__hO__cNode(l_shippingMethodNode, ModDomHelper__s_createNameValueNodes_3__hOTT(l_document, ShippingMethodsData__sget_TAXRATE(), jm_toString_0__h__cFloat(l_taxRate)))
+                jm_appendChild_1__hO__cNode(l_shippingMethodNode, ModDomHelper__s_createNameValueNodes_3__hOTT(l_document, ShippingMethodsData__sget_SUBTOTAL(), jm_toString_0__h__cMoney(l_subTotal)))
+                jm_appendChild_1__hO__cNode(l_shippingMethodNode, ModDomHelper__s_createNameValueNodes_3__hOTT(l_document, ShippingMethodsData__sget_TAX(), jm_toString_0__h__cMoney(l_tax)))
+                jm_appendChild_1__hO__cNode(l_shippingMethodNode, ModDomHelper__s_createNameValueNodes_3__hOTT(l_document, ShippingMethodsData__sget_TOTAL(), jm_toString_0__h__cMoney(l_total)))
+                jm_appendChild_1__hO__cNode(l_shippingMethodNode, ModDomHelper__s_createNameValueNodes_3__hOTT(l_document, jgetf_DEFAULT__cEntryData(EntryData__s_getInstance_0__h()), jm_getName_0__h__cShippingInterface(jm_getDefault_0__h__cShippingMethods(this.f_shippingMethods))))
+                jm_appendChild_1__hO__cNode(l_shippingMethodsNode, l_shippingMethodNode)
+                l_index := l_index + 1
+            END
+            jretv := l_shippingMethodsNode; jret := TRUE; RETURN
+  END jtry_N75381;
+BEGIN
+        jtbrk_N75381 := FALSE; jtcont_N75381 := FALSE
+        PCALL(jres_N75381, jtry_N75381)
+        IF jres_N75381 # NIL THEN
+            jexc_N75381 := jr_excObj(jres_N75381)
+            IF jisa_Exception(jexc_N75381) THEN
+                l_e := jexc_N75381
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_XSLLOGGINGERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_FAILURE__cCommonStrings(this.f_commonStrings), this, jr_str("toXmlNode"), l_e)
+            END
+            jr_throw(l_e)
+            ELSE
+                RAISE(jres_N75381)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_toXmlNode_1__pO_rO;
+PROCEDURE (this: ShippingMethodsView) m_addDomNodeInterfaces_0__p_rV*();
+BEGIN
+        ShippingMethodsView__u_addDomNodeInterface_1__hO(this, jcast_DomNodeInterface(this))
+END m_addDomNodeInterfaces_0__p_rV;
+PROCEDURE (this: ShippingMethodsView) m_view_0__p_rT*(): Object;
+  VAR
+    l_error: Object
+    l_e: Object
+    jres_N77361: JAny
+    jexc_N77361: Object
+    jtbrk_N77361: BOOLEAN
+    jtcont_N77361: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N77361();
+  BEGIN
+            ShippingMethodsView__u_addDomNodeInterfaces_0__h(this)
+            jretv := ShippingMethodsView__super_view_0__h(this); jret := TRUE; RETURN
+  END jtry_N77361;
+BEGIN
+        jtbrk_N77361 := FALSE; jtcont_N77361 := FALSE
+        PCALL(jres_N77361, jtry_N77361)
+        IF jres_N77361 # NIL THEN
+            jexc_N77361 := jr_excObj(jres_N77361)
+            IF jisa_Exception(jexc_N77361) THEN
+                l_e := jexc_N77361
+            l_error := jr_str("Failed to view ShippingMethods")
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_TAGHELPERERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("view()"), l_e)
+            END
+            RETURN l_error
+            ELSE
+                RAISE(jres_N77361)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_view_0__p_rT;
 

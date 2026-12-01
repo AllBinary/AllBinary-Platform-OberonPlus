@@ -1,673 +1,705 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.logic.io.file*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.logic.io.file
-unit FileUtil;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, LogConfigTypeFactory, AbDataOutputStream, AbFileInputStream, StreamUtil, Directory, AbPath, CommonStrings, BasicArrayList, AbFile;
-
-type
-  {AB:TYPES}
-  // data/init/views/TestStore/template/type/genericTemplateObjectConfig.xml
-  TFileUtil = class(TObject)
-  public
-    logUtil: TLogUtil;
-    directory: TDirectory;
-    logConfigTypeFactory: TLogConfigTypeFactory;
-    commonStrings: TCommonStrings;
-    streamUtil: TStreamUtil;
-    WRITE_LABEL: string;
-    DATA_LABEL: string;
-    WRITE_METHOD: string;
-    class var instance: TFileUtil;
-    procedure InitFields;
-        class function getInstance: TFileUtil; static;
-        constructor Create;
-        procedure write(inputStream_: TInputStream; file_: TAbFile); overload; virtual;
-        procedure write(inputStream_: TInputStream; dataOutputStream: TAbDataOutputStream); overload; virtual;
-        procedure write(inputStream_: TInputStream; dataOutputStream: TAbDataOutputStream; buffer: TArray<ShortInt>); overload; virtual;
-        procedure copy(dataInputStream: TAbFileInputStream; dataOutputStream: TAbDataOutputStream); overload;
-        function fixPath(file_: TAbFile; path: TAbPath; realPath: TAbPath; cloud: string): TAbPath;
-        procedure copyToCloud(file_: TAbFile; path: TAbPath; realPath: TAbPath; cloud: string); overload; virtual;
-        procedure copyToCloud(file_: TAbFile; path: TAbPath; realPath: TAbPath; cloud: string; overwriteNewer: Boolean; overwriteAll: Boolean); overload; virtual;
-        procedure copyToCloud(file_: TAbFile; outFile: TAbFile); overload; virtual;
-        procedure copyToCloud(file_: TAbFile; outFile: TAbFile; overwriteNewer: Boolean; overwriteAll: Boolean); overload; virtual;
-        function copyPrepare(fromFile: TAbFile; toFile: TAbFile; overwriteNewer: Boolean; overwriteAll: Boolean): Boolean;
-        procedure copyFile(fromFile: TAbFile; toFile: TAbFile); overload;
-        procedure copyFile(fromFile: TAbFile; toFile: TAbFile; overwriteNewer: Boolean; overwriteAll: Boolean); overload;
-        class function getNewDirectory(fromFile: TAbFile): string; static;
-        procedure copyDirectoryPortion(fromDirectoryAbPath: TAbPath; toDirectoryAbPath: TAbPath; overwriteNewer: Boolean; overwriteAll: Boolean; current: Integer; total: Integer); virtual;
-        procedure copyDirectory(fromFile: TAbFile; to_: TAbFile);
-        function copy(fromAbPath: TAbPath; to_: TAbPath): Boolean; overload; virtual;
-        function shouldSkip(file_: TAbFile; skipFiles: TArray<string>): Boolean; virtual;
-        procedure write(filePath: string; string_: string); overload; virtual;
-        function loadFileAsList(file_: TAbFile; max: Integer; byteArray1: TArray<ShortInt>): TBasicArrayList; virtual;
-  end;
-
-implementation
-uses
-  FilePathData, FileWrapperUtil, FileUtil2, URLGLOBALS, PreLogUtil, AbFileLocalInputStream, AbIOSystem, DataOutputStreamFactory, FileStreamFactory, AbPathData, StringMaker, StringUtil, CommonLabels;
-
-
-{AB:CODE}
-
-procedure TFileUtil.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.directory := TDirectory.getInstance();
-  Self.logConfigTypeFactory := TLogConfigTypeFactory.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  Self.streamUtil := TStreamUtil.getInstance();
-  Self.WRITE_LABEL := 'Write file: ';
-  Self.DATA_LABEL := ' data: ';
-  Self.WRITE_METHOD := 'write';
-end;
-    
-
-class function TFileUtil.getInstance: TFileUtil;
-begin
-        Exit(TFileUtil.instance);
-end;
-    
-
-constructor TFileUtil.Create;
-begin
-    inherited Create;
-    InitFields;
-end;
-    
-
-// throws Exception
-procedure TFileUtil.write(inputStream_: TInputStream; file_: TAbFile);
-var
-  dataOutputStream: TAbDataOutputStream;
-begin
-        dataOutputStream := TDataOutputStreamFactory.getInstance().getInstanceForAbFile(file_);
-        Self.write(inputStream_, dataOutputStream);
-end;
-    
-
-// throws Exception
-procedure TFileUtil.write(inputStream_: TInputStream; dataOutputStream: TAbDataOutputStream);
-begin
-        try
-        begin
-            dataOutputStream := TAbDataOutputStream(TJava.ToObject(TStreamUtil.getInstance().get(inputStream_, dataOutputStream, TJava.NewArray<ShortInt>(16384))));
-            dataOutputStream.flush();
-        end;
-        finally
-            TStreamUtil.getInstance().close(dataOutputStream);
-        end;
-end;
-    
-
-// throws Exception
-procedure TFileUtil.write(inputStream_: TInputStream; dataOutputStream: TAbDataOutputStream; buffer: TArray<ShortInt>);
-begin
-        try
-        begin
-            dataOutputStream := TAbDataOutputStream(TJava.ToObject(TStreamUtil.getInstance().get(inputStream_, dataOutputStream, buffer)));
-            dataOutputStream.flush();
-        end;
-        finally
-            TStreamUtil.getInstance().close(dataOutputStream);
-        end;
-end;
-    
-
-// throws Exception
-procedure TFileUtil.copy(dataInputStream: TAbFileInputStream; dataOutputStream: TAbDataOutputStream);
-begin
-        try
-        begin
-            dataOutputStream := TAbDataOutputStream(TJava.ToObject(TStreamUtil.getInstance().get(dataInputStream, dataOutputStream, TJava.NewArray<ShortInt>(16384))));
-            dataOutputStream.flush();
-        end;
-        finally
-            TStreamUtil.getInstance().close(dataOutputStream);
-            TStreamUtil.getInstance().close(dataInputStream);
-        end;
-end;
-    
-
-// throws Exception
-function TFileUtil.fixPath(file_: TAbFile; path: TAbPath; realPath: TAbPath; cloud: string): TAbPath;
-var
-  beginIndex: Integer;
-  endIndex: Integer;
-  fixedPathString: string;
-  fixedPath: TAbPath;
-  string_: string;
-  outPath: TAbPath;
-begin
-        beginIndex := (file_.getPath().indexOf(cloud)) + (System.Length(cloud));
-        endIndex := file_.getPath().indexOf(file_.getName());
-        fixedPathString := TJava.ToString(realPath.toFileSystemString()) + file_.getPath().substring(beginIndex, endIndex);
-        fixedPath := TAbPath.Create(fixedPathString, TStringUtil.getInstance().EMPTY_STRING);
-        Self.directory.create_(fixedPath);
-        string_ := fixedPath.toFileSystemString();
-        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Self.logConfigTypeFactory.FILE_) then begin
-            Self.logUtil.putF(string_, TJava.Box(Self), 'fixPath');
-        end;
-        outPath := TAbPath.Create(string_, file_.getName());
-        Exit(outPath);
-end;
-    
-
-// throws Exception
-procedure TFileUtil.copyToCloud(file_: TAbFile; path: TAbPath; realPath: TAbPath; cloud: string);
-begin
-        Self.copyToCloud(file_, path, realPath, cloud, False, False);
-end;
-    
-
-// throws Exception
-procedure TFileUtil.copyToCloud(file_: TAbFile; path: TAbPath; realPath: TAbPath; cloud: string; overwriteNewer: Boolean; overwriteAll: Boolean);
-var
-  outPath: TAbPath;
-  outFile: TAbFile;
-  stringBuffer: TStringMaker;
-  dataOutputStream: TAbDataOutputStream;
-  fileInputStream: TAbFileInputStream;
-begin
-        try
-            outPath := Self.fixPath(file_, path, realPath, cloud);
-            outFile := TAbFile.createAbFileFromAbPath(outPath);
-            if not (Self.copyPrepare(file_, outFile, overwriteNewer, overwriteAll)) then begin
-                Exit;
-            end else begin
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Self.logConfigTypeFactory.FILE_) then begin
-                    stringBuffer := TStringMaker.Create();
-                    stringBuffer.append('Out File: ');
-                    stringBuffer.append(outFile.getPath());
-                    stringBuffer.append(' In File: ');
-                    stringBuffer.append(file_.getPath());
-                    stringBuffer.append(' to cloud.');
-                    Self.logUtil.putF(stringBuffer.toString(), TJava.Box(TFileUtil.getInstance()), 'copyToCloud');
-                end;
-            end;
-            dataOutputStream := TDataOutputStreamFactory.getInstance().getInstanceForAbFile(outFile);
-            fileInputStream := TAbFileLocalInputStream.Create(file_);
-            Self.copy(fileInputStream, dataOutputStream);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Self.logConfigTypeFactory.FILEERROR) then begin
-                stringBuffer := TStringMaker.Create();
-                stringBuffer.append('Error Copying File File: ');
-                stringBuffer.append(file_.toString());
-                stringBuffer.append(' to cloud.');
-                Self.logUtil.put(stringBuffer.toString(), TJava.Box(TFileUtil.getInstance()), 'copyToCloud', TJava.Box(e));
-            end;
-            raise e;
-            end;
-        end;
-end;
-    
-
-// throws Exception
-procedure TFileUtil.copyToCloud(file_: TAbFile; outFile: TAbFile);
-begin
-        Self.copyToCloud(file_, outFile, False, False);
-end;
-    
-
-// throws Exception
-procedure TFileUtil.copyToCloud(file_: TAbFile; outFile: TAbFile; overwriteNewer: Boolean; overwriteAll: Boolean);
-var
-  stringBuffer: TStringMaker;
-  dataOutputStream: TAbDataOutputStream;
-  fileInputStream: TAbFileInputStream;
-begin
-        try
-            stringBuffer := TStringMaker.Create();
-            if not (Self.copyPrepare(file_, outFile, overwriteNewer, overwriteAll)) then begin
-                Exit;
-            end else begin
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Self.logConfigTypeFactory.FILE_) then begin
-                    stringBuffer.delete_(0, stringBuffer.length());
-                    stringBuffer.append('Out File: ');
-                    stringBuffer.append(outFile.getPath());
-                    stringBuffer.append(' In File: ');
-                    stringBuffer.append(file_.getPath());
-                    stringBuffer.append(' to cloud.');
-                    Self.logUtil.putF(stringBuffer.toString(), TJava.Box(TFileUtil.getInstance()), 'copyToCloud');
-                end;
-            end;
-            dataOutputStream := TDataOutputStreamFactory.getInstance().getInstanceForAbFile(outFile);
-            fileInputStream := TAbFileLocalInputStream.Create(file_);
-            Self.copy(fileInputStream, dataOutputStream);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Self.logConfigTypeFactory.FILEERROR) then begin
-                stringBuffer := TStringMaker.Create();
-                stringBuffer.append('Error Copying File File: ');
-                stringBuffer.append(file_.toString());
-                stringBuffer.append(' to cloud.');
-                Self.logUtil.put(stringBuffer.toString(), TJava.Box(TFileUtil.getInstance()), 'copyToCloud', TJava.Box(e));
-            end;
-            raise e;
-            end;
-        end;
-end;
-    
-
-// throws Exception
-function TFileUtil.copyPrepare(fromFile: TAbFile; toFile: TAbFile; overwriteNewer: Boolean; overwriteAll: Boolean): Boolean;
-var
-  stringBuffer: TStringMaker;
-begin
-        if toFile.exists() then begin
-            stringBuffer := TStringMaker.Create();
-            if overwriteAll then begin
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Self.logConfigTypeFactory.FILE_) then begin
-                    stringBuffer.delete_(0, stringBuffer.length());
-                    stringBuffer.append('Overwriting File: ');
-                    stringBuffer.append(toFile.getPath());
-                    Self.logUtil.putF(stringBuffer.toString(), TJava.Box(TFileUtil.getInstance()), 'copyFile');
-                end;
-                toFile.delete_();
-                toFile.createNewFile();
-            end else if ((toFile.lastModified()) < (fromFile.lastModified())) and (overwriteNewer) then begin
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Self.logConfigTypeFactory.FILE_) then begin
-                    stringBuffer.delete_(0, stringBuffer.length());
-                    stringBuffer.append('Newer by: ');
-                    stringBuffer.appendlong(Int64(Trunc((fromFile.lastModified()) - (toFile.lastModified()))));
-                    stringBuffer.append('ms ');
-                    stringBuffer.append('Copying File: ');
-                    stringBuffer.append(toFile.getPath());
-                    Self.logUtil.putF(stringBuffer.toString(), TJava.Box(TFileUtil.getInstance()), 'copyFile');
-                end;
-                toFile.delete_();
-                toFile.createNewFile();
-            end else begin
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Self.logConfigTypeFactory.FILE_) then begin
-                    stringBuffer.delete_(0, stringBuffer.length());
-                    stringBuffer.append('File Already Exists');
-                    if overwriteNewer then begin
-                        stringBuffer.append(' And Is Not Older');
-                    end else begin
-                        stringBuffer.append(' And Not A In Overwrite Mode');
-                    end;
-                    stringBuffer.append(TCommonLabels.getInstance().COLON_SEP);
-                    stringBuffer.append(toFile.getPath());
-                    Self.logUtil.putF(stringBuffer.toString(), TJava.Box(TFileUtil.getInstance()), 'copyFile');
-                end;
-                Exit(False);
-            end;
-        end else begin
-            toFile.createNewFile();
-        end;
-        Exit(True);
-end;
-    
-
-// throws Exception
-procedure TFileUtil.copyFile(fromFile: TAbFile; toFile: TAbFile);
-begin
-        Self.copyFile(fromFile, toFile, False, False);
-end;
-    
-
-// throws Exception
-procedure TFileUtil.copyFile(fromFile: TAbFile; toFile: TAbFile; overwriteNewer: Boolean; overwriteAll: Boolean);
-var
-  stringBuffer: TStringMaker;
-  dataOutputStream: TAbDataOutputStream;
-  fileInputStream: TAbFileInputStream;
-begin
-        try
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Self.logConfigTypeFactory.FILE_) then begin
-                stringBuffer := TStringMaker.Create();
-                stringBuffer.append('Copying ');
-                stringBuffer.appendlong(Int64(fromFile.length()));
-                stringBuffer.append(' bytes from File: ');
-                stringBuffer.append(fromFile.getPath());
-                stringBuffer.append(' to: ');
-                stringBuffer.append(toFile.getPath());
-                Self.logUtil.putF(stringBuffer.toString(), TJava.Box(TFileUtil.getInstance()), 'copyFile');
-            end;
-            if not (Self.copyPrepare(fromFile, toFile, overwriteNewer, overwriteAll)) then begin
-                Exit;
-            end;
-            dataOutputStream := TDataOutputStreamFactory.getInstance().getInstanceForAbFile(toFile);
-            fileInputStream := TAbFileInputStream.createFromAbFile(fromFile);
-            Self.copy(fileInputStream, dataOutputStream);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Self.logConfigTypeFactory.FILEERROR) then begin
-                stringBuffer := TStringMaker.Create();
-                stringBuffer.append('Error Copying File fromFile: ');
-                stringBuffer.append(fromFile.toString());
-                stringBuffer.append(' to: ');
-                stringBuffer.append(toFile.toString());
-                Self.logUtil.put(stringBuffer.toString(), TJava.Box(TFileUtil.getInstance()), 'copyFile', TJava.Box(e));
-            end;
-            raise e;
-            end;
-        end;
-end;
-    
-
-class function TFileUtil.getNewDirectory(fromFile: TAbFile): string;
-var
-  newDirectory: string;
-  separatorChar: string;
-  lastIndex: Integer;
-begin
-        newDirectory := fromFile.getPath();
-        separatorChar := TFilePathData.getInstance().PATH_START;
-        if TAbIOSystem.getInstance().isType('com.vobject.appengine.java.io') then begin
-            separatorChar := TAbPathData.getInstance().SEPARATOR;
-        end;
-        lastIndex := (RPos(TJava.ToString(separatorChar), newDirectory) - 1);
-        if (lastIndex) >= (System.Length(newDirectory)) then begin
-            newDirectory := Copy(newDirectory, (0) + 1, ((System.Length(newDirectory)) - (1)) - (0));
-            lastIndex := (RPos(TJava.ToString(separatorChar), newDirectory) - 1);
-        end;
-        Exit(Copy(newDirectory, (lastIndex) + 1, (System.Length(newDirectory)) - (lastIndex)));
-end;
-    
-
-// throws Exception
-procedure TFileUtil.copyDirectoryPortion(fromDirectoryAbPath: TAbPath; toDirectoryAbPath: TAbPath; overwriteNewer: Boolean; overwriteAll: Boolean; current: Integer; total: Integer);
-var
-  file_: TAbFile;
-  fileList: TBasicArrayList;
-  size: Integer;
-  stringBuffer: TStringMaker;
-  portion: Integer;
-  start: Integer;
-  end_: Integer;
-  nextFile: TAbFile;
-  path: string;
-  beginIndex: Integer;
-  newPath: string;
-  toFile: TAbFile;
-  index: Integer;
-begin
-        file_ := TAbFile.createAbFileFromAbPath(fromDirectoryAbPath);
-        if not (file_.isDirectory()) then begin
-            raise SysUtils.Exception.Create('Not a directory: ' + TJava.ToString(file_.getPath()));
-        end;
-        fileList := Self.directory.search(file_, True);
-        size := fileList.size();
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append('Searched: ');
-        stringBuffer.append(file_.getPath());
-        stringBuffer.append(' Total: ');
-        stringBuffer.appendint(size);
-        portion := ((size) div (total)) + (1);
-        start := (portion) * (current);
-        end_ := (start) + (portion);
-        if (end_) > (size) then begin
-            end_ := size;
-        end;
-        stringBuffer.append(' Section: ');
-        stringBuffer.appendint(start);
-        stringBuffer.append(' - ');
-        stringBuffer.appendint(end_);
-        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Self.logConfigTypeFactory.FILE_) then begin
-            Self.logUtil.putF(stringBuffer.toString(), TJava.Box(TFileUtil.getInstance()), 'copySomeFilesToDirectory()');
-        end;
+(*jclass FileUtil extends Object*)
+TYPE
+  FileUtil* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_directory*: Object
+    f_logConfigTypeFactory*: Object
+    f_commonStrings*: Object
+    f_streamUtil*: Object
+    f_WRITE_LABEL*: Object
+    f_DATA_LABEL*: Object
+    f_WRITE_METHOD*: Object
+  END
+VAR
+  FileUtil__sinit: BOOLEAN
+  FileUtil__sv_instance*: Object
+PROCEDURE FileUtil__sget_instance*(): Object; BEGIN FileUtil__clinit(); RETURN FileUtil__sv_instance END FileUtil__sget_instance;
+PROCEDURE FileUtil__sset_instance*(v: Object): Object; BEGIN FileUtil__clinit(); FileUtil__sv_instance := v; RETURN v END FileUtil__sset_instance;
+PROCEDURE FileUtil__clinit*();
+BEGIN
+    IF FileUtil__sinit THEN RETURN END
+    FileUtil__sinit := TRUE
+    Object__clinit()
+    FileUtil__sv_instance := FileUtil__new_0__h()
+END FileUtil__clinit;
+PROCEDURE FileUtil__initFields*(this: FileUtil);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_directory := Directory__s_getInstance_0__h()
+    this.f_logConfigTypeFactory := LogConfigTypeFactory__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+    this.f_streamUtil := StreamUtil__s_getInstance_0__h()
+    this.f_WRITE_LABEL := jr_str("Write file: ")
+    this.f_DATA_LABEL := jr_str(" data: ")
+    this.f_WRITE_METHOD := jr_str("write")
+END FileUtil__initFields;
+PROCEDURE FileUtil__s_getInstance_0__p*(): Object;
+BEGIN
+    FileUtil__clinit()
+        RETURN FileUtil__sget_instance()
+    RETURN NIL
+END FileUtil__s_getInstance_0__p;
+PROCEDURE FileUtil__init_0__p*(this: FileUtil);
+BEGIN
+    Object__init_0__h(this)
+    FileUtil__initFields(this)
+END FileUtil__init_0__p;
+PROCEDURE FileUtil__new_0__p*(): Object;
+  VAR this: FileUtil
+BEGIN
+    FileUtil__clinit()
+    NEW(this)
+    FileUtil__init_0__p(this)
+    RETURN this
+END FileUtil__new_0__p;
+PROCEDURE (this: FileUtil) m_write_2__pOO_rV*(l_inputStream: Object; l_file: Object);
+  VAR
+    l_dataOutputStream: Object
+BEGIN
+        l_dataOutputStream := jm_getInstanceForAbFile_1__hO__cDataOutputStreamFactory(DataOutputStreamFactory__s_getInstance_0__h(), l_file)
+        FileUtil__u_write_2__hOO(this, l_inputStream, l_dataOutputStream)
+END m_write_2__pOO_rV;
+PROCEDURE (this: FileUtil) m_write_2__pOO_rV*(l_inputStream: Object; l_dataOutputStream: Object);
+  VAR
+    jres_N75035: JAny
+    jexc_N75035: Object
+    jtbrk_N75035: BOOLEAN
+    jtcont_N75035: BOOLEAN
+  PROCEDURE jtry_N75035();
+  BEGIN
+            l_dataOutputStream := jcast_AbDataOutputStream(jm_get_3__hOOAI__cStreamUtil(StreamUtil__s_getInstance_0__h(), l_inputStream, l_dataOutputStream, jr_newIntArray(16384)))
+            jm_flush_0__h__cAbDataOutputStream(l_dataOutputStream)
+  END jtry_N75035;
+BEGIN
+        jtbrk_N75035 := FALSE; jtcont_N75035 := FALSE
+        PCALL(jres_N75035, jtry_N75035)
+        IF jres_N75035 # NIL THEN
+            jexc_N75035 := jr_excObj(jres_N75035)
+            IF TRUE THEN
+            jm_close_1__hO__cStreamUtil(StreamUtil__s_getInstance_0__h(), l_dataOutputStream)
+                RAISE(jres_N75035)
+            END
+        END
+            jm_close_1__hO__cStreamUtil(StreamUtil__s_getInstance_0__h(), l_dataOutputStream)
+END m_write_2__pOO_rV;
+PROCEDURE (this: FileUtil) m_write_3__pOOAB_rV*(l_inputStream: Object; l_dataOutputStream: Object; l_buffer: JIntArray);
+  VAR
+    jres_N75276: JAny
+    jexc_N75276: Object
+    jtbrk_N75276: BOOLEAN
+    jtcont_N75276: BOOLEAN
+  PROCEDURE jtry_N75276();
+  BEGIN
+            l_dataOutputStream := jcast_AbDataOutputStream(jm_get_3__hOOAB__cStreamUtil(StreamUtil__s_getInstance_0__h(), l_inputStream, l_dataOutputStream, l_buffer))
+            jm_flush_0__h__cAbDataOutputStream(l_dataOutputStream)
+  END jtry_N75276;
+BEGIN
+        jtbrk_N75276 := FALSE; jtcont_N75276 := FALSE
+        PCALL(jres_N75276, jtry_N75276)
+        IF jres_N75276 # NIL THEN
+            jexc_N75276 := jr_excObj(jres_N75276)
+            IF TRUE THEN
+            jm_close_1__hO__cStreamUtil(StreamUtil__s_getInstance_0__h(), l_dataOutputStream)
+                RAISE(jres_N75276)
+            END
+        END
+            jm_close_1__hO__cStreamUtil(StreamUtil__s_getInstance_0__h(), l_dataOutputStream)
+END m_write_3__pOOAB_rV;
+PROCEDURE (this: FileUtil) m_copy_2__pOO_rV*(l_dataInputStream: Object; l_dataOutputStream: Object);
+  VAR
+    jres_N75524: JAny
+    jexc_N75524: Object
+    jtbrk_N75524: BOOLEAN
+    jtcont_N75524: BOOLEAN
+  PROCEDURE jtry_N75524();
+  BEGIN
+            l_dataOutputStream := jcast_AbDataOutputStream(jm_get_3__hOOAI__cStreamUtil(StreamUtil__s_getInstance_0__h(), l_dataInputStream, l_dataOutputStream, jr_newIntArray(16384)))
+            jm_flush_0__h__cAbDataOutputStream(l_dataOutputStream)
+  END jtry_N75524;
+BEGIN
+        jtbrk_N75524 := FALSE; jtcont_N75524 := FALSE
+        PCALL(jres_N75524, jtry_N75524)
+        IF jres_N75524 # NIL THEN
+            jexc_N75524 := jr_excObj(jres_N75524)
+            IF TRUE THEN
+            jm_close_1__hO__cStreamUtil(StreamUtil__s_getInstance_0__h(), l_dataOutputStream)
+            jm_close_1__hO__cStreamUtil(StreamUtil__s_getInstance_0__h(), l_dataInputStream)
+                RAISE(jres_N75524)
+            END
+        END
+            jm_close_1__hO__cStreamUtil(StreamUtil__s_getInstance_0__h(), l_dataOutputStream)
+            jm_close_1__hO__cStreamUtil(StreamUtil__s_getInstance_0__h(), l_dataInputStream)
+END m_copy_2__pOO_rV;
+PROCEDURE (this: FileUtil) m_fixPath_4__pOOOT_rO*(l_file: Object; l_path: Object; l_realPath: Object; l_cloud: Object): Object;
+  VAR
+    l_beginIndex: INT32
+    l_endIndex: INT32
+    l_fixedPathString: Object
+    l_fixedPath: Object
+    l_string: Object
+    l_outPath: Object
+BEGIN
+        l_beginIndex := (jm_indexOf_1__hT__cString(jm_getPath_0__h__cAbFile(l_file), l_cloud) + jm_length_0__h__cString(l_cloud))
+        l_endIndex := jm_indexOf_1__hT__cString(jm_getPath_0__h__cAbFile(l_file), jm_getName_0__h__cAbFile(l_file))
+        l_fixedPathString := jr_concat(jm_toFileSystemString_0__h__cAbPath(l_realPath), jm_substring_2__hII__cString(jm_getPath_0__h__cAbFile(l_file), l_beginIndex, l_endIndex))
+        l_fixedPath := AbPath__new_2__hTT(l_fixedPathString, jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h()))
+        jm_create_1__hO__cDirectory(this.f_directory, l_fixedPath)
+        l_string := jm_toFileSystemString_0__h__cAbPath(l_fixedPath)
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_FILE__cLogConfigTypeFactory(this.f_logConfigTypeFactory)) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, l_string, this, jr_str("fixPath"))
+        END
+        l_outPath := AbPath__new_2__hTT(l_string, jm_getName_0__h__cAbFile(l_file))
+        RETURN l_outPath
+    RETURN NIL
+END m_fixPath_4__pOOOT_rO;
+PROCEDURE (this: FileUtil) m_copyToCloud_4__pOOOT_rV*(l_file: Object; l_path: Object; l_realPath: Object; l_cloud: Object);
+BEGIN
+        FileUtil__u_copyToCloud_6__hOOOTZZ(this, l_file, l_path, l_realPath, l_cloud, FALSE, FALSE)
+END m_copyToCloud_4__pOOOT_rV;
+PROCEDURE (this: FileUtil) m_copyToCloud_6__pOOOTZZ_rV*(l_file: Object; l_path: Object; l_realPath: Object; l_cloud: Object; l_overwriteNewer: BOOLEAN; l_overwriteAll: BOOLEAN);
+  VAR
+    l_outPath: Object
+    l_outFile: Object
+    l_stringBuffer: Object
+    l_dataOutputStream: Object
+    l_fileInputStream: Object
+    l_e: Object
+    jres_N76659: JAny
+    jexc_N76659: Object
+    jtbrk_N76659: BOOLEAN
+    jtcont_N76659: BOOLEAN
+    jret: BOOLEAN
+  PROCEDURE jtry_N76659();
+  BEGIN
+            l_outPath := FileUtil__u_fixPath_4__hOOOT(this, l_file, l_path, l_realPath, l_cloud)
+            l_outFile := AbFile__s_createAbFileFromAbPath_1__hO(l_outPath)
+            IF (~FileUtil__u_copyPrepare_4__hOOZZ(this, l_file, l_outFile, l_overwriteNewer, l_overwriteAll)) THEN
+                jret := TRUE; RETURN
+            ELSE
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_FILE__cLogConfigTypeFactory(this.f_logConfigTypeFactory)) THEN
+                    l_stringBuffer := StringMaker__new_0__h()
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Out File: "))
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getPath_0__h__cAbFile(l_outFile))
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" In File: "))
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getPath_0__h__cAbFile(l_file))
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" to cloud."))
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), FileUtil__u_getInstance_0__h(this), jr_str("copyToCloud"))
+                END
+            END
+            l_dataOutputStream := jm_getInstanceForAbFile_1__hO__cDataOutputStreamFactory(DataOutputStreamFactory__s_getInstance_0__h(), l_outFile)
+            l_fileInputStream := AbFileLocalInputStream__new_1__hO(l_file)
+            FileUtil__u_copy_2__hOO(this, l_fileInputStream, l_dataOutputStream)
+  END jtry_N76659;
+BEGIN
+        jtbrk_N76659 := FALSE; jtcont_N76659 := FALSE
+        PCALL(jres_N76659, jtry_N76659)
+        IF jres_N76659 # NIL THEN
+            jexc_N76659 := jr_excObj(jres_N76659)
+            IF jisa_Exception(jexc_N76659) THEN
+                l_e := jexc_N76659
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_FILEERROR__cLogConfigTypeFactory(this.f_logConfigTypeFactory)) THEN
+                l_stringBuffer := StringMaker__new_0__h()
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Error Copying File File: "))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cAbFile(l_file))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" to cloud."))
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), FileUtil__u_getInstance_0__h(this), jr_str("copyToCloud"), l_e)
+            END
+            jr_throw(l_e)
+            ELSE
+                RAISE(jres_N76659)
+            END
+        END
+        IF jret THEN RETURN END
+END m_copyToCloud_6__pOOOTZZ_rV;
+PROCEDURE (this: FileUtil) m_copyToCloud_2__pOO_rV*(l_file: Object; l_outFile: Object);
+BEGIN
+        FileUtil__u_copyToCloud_4__hOOZZ(this, l_file, l_outFile, FALSE, FALSE)
+END m_copyToCloud_2__pOO_rV;
+PROCEDURE (this: FileUtil) m_copyToCloud_4__pOOZZ_rV*(l_file: Object; l_outFile: Object; l_overwriteNewer: BOOLEAN; l_overwriteAll: BOOLEAN);
+  VAR
+    l_stringBuffer: Object
+    l_dataOutputStream: Object
+    l_fileInputStream: Object
+    l_e: Object
+    jres_N77874: JAny
+    jexc_N77874: Object
+    jtbrk_N77874: BOOLEAN
+    jtcont_N77874: BOOLEAN
+    jret: BOOLEAN
+  PROCEDURE jtry_N77874();
+  BEGIN
+            l_stringBuffer := StringMaker__new_0__h()
+            IF (~FileUtil__u_copyPrepare_4__hOOZZ(this, l_file, l_outFile, l_overwriteNewer, l_overwriteAll)) THEN
+                jret := TRUE; RETURN
+            ELSE
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_FILE__cLogConfigTypeFactory(this.f_logConfigTypeFactory)) THEN
+                    jm_delete_2__hII__cStringMaker(l_stringBuffer, 0, jm_length_0__h__cStringMaker(l_stringBuffer))
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Out File: "))
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getPath_0__h__cAbFile(l_outFile))
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" In File: "))
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getPath_0__h__cAbFile(l_file))
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" to cloud."))
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), FileUtil__u_getInstance_0__h(this), jr_str("copyToCloud"))
+                END
+            END
+            l_dataOutputStream := jm_getInstanceForAbFile_1__hO__cDataOutputStreamFactory(DataOutputStreamFactory__s_getInstance_0__h(), l_outFile)
+            l_fileInputStream := AbFileLocalInputStream__new_1__hO(l_file)
+            FileUtil__u_copy_2__hOO(this, l_fileInputStream, l_dataOutputStream)
+  END jtry_N77874;
+BEGIN
+        jtbrk_N77874 := FALSE; jtcont_N77874 := FALSE
+        PCALL(jres_N77874, jtry_N77874)
+        IF jres_N77874 # NIL THEN
+            jexc_N77874 := jr_excObj(jres_N77874)
+            IF jisa_Exception(jexc_N77874) THEN
+                l_e := jexc_N77874
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_FILEERROR__cLogConfigTypeFactory(this.f_logConfigTypeFactory)) THEN
+                l_stringBuffer := StringMaker__new_0__h()
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Error Copying File File: "))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cAbFile(l_file))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" to cloud."))
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), FileUtil__u_getInstance_0__h(this), jr_str("copyToCloud"), l_e)
+            END
+            jr_throw(l_e)
+            ELSE
+                RAISE(jres_N77874)
+            END
+        END
+        IF jret THEN RETURN END
+END m_copyToCloud_4__pOOZZ_rV;
+PROCEDURE (this: FileUtil) m_copyPrepare_4__pOOZZ_rZ*(l_fromFile: Object; l_toFile: Object; l_overwriteNewer: BOOLEAN; l_overwriteAll: BOOLEAN): BOOLEAN;
+  VAR
+    l_stringBuffer: Object
+BEGIN
+        IF jm_exists_0__h__cAbFile(l_toFile) THEN
+            l_stringBuffer := StringMaker__new_0__h()
+            IF l_overwriteAll THEN
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_FILE__cLogConfigTypeFactory(this.f_logConfigTypeFactory)) THEN
+                    jm_delete_2__hII__cStringMaker(l_stringBuffer, 0, jm_length_0__h__cStringMaker(l_stringBuffer))
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Overwriting File: "))
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getPath_0__h__cAbFile(l_toFile))
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), FileUtil__u_getInstance_0__h(this), jr_str("copyFile"))
+                END
+                jm_delete_0__h__cAbFile(l_toFile)
+                jm_createNewFile_0__h__cAbFile(l_toFile)
+            ELSIF ((jm_lastModified_0__h__cAbFile(l_toFile) < jm_lastModified_0__h__cAbFile(l_fromFile)) & l_overwriteNewer) THEN
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_FILE__cLogConfigTypeFactory(this.f_logConfigTypeFactory)) THEN
+                    jm_delete_2__hII__cStringMaker(l_stringBuffer, 0, jm_length_0__h__cStringMaker(l_stringBuffer))
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Newer by: "))
+                    jm_appendlong_1__hJ__cStringMaker(l_stringBuffer, (jm_lastModified_0__h__cAbFile(l_fromFile) - jm_lastModified_0__h__cAbFile(l_toFile)))
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("ms "))
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Copying File: "))
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getPath_0__h__cAbFile(l_toFile))
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), FileUtil__u_getInstance_0__h(this), jr_str("copyFile"))
+                END
+                jm_delete_0__h__cAbFile(l_toFile)
+                jm_createNewFile_0__h__cAbFile(l_toFile)
+            ELSE
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_FILE__cLogConfigTypeFactory(this.f_logConfigTypeFactory)) THEN
+                    jm_delete_2__hII__cStringMaker(l_stringBuffer, 0, jm_length_0__h__cStringMaker(l_stringBuffer))
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("File Already Exists"))
+                    IF l_overwriteNewer THEN
+                        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" And Is Not Older"))
+                    ELSE
+                        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" And Not A In Overwrite Mode"))
+                    END
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_COLON_SEP__cCommonLabels(CommonLabels__s_getInstance_0__h()))
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getPath_0__h__cAbFile(l_toFile))
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), FileUtil__u_getInstance_0__h(this), jr_str("copyFile"))
+                END
+                RETURN FALSE
+            END
+        ELSE
+            jm_createNewFile_0__h__cAbFile(l_toFile)
+        END
+        RETURN TRUE
+    RETURN FALSE
+END m_copyPrepare_4__pOOZZ_rZ;
+PROCEDURE (this: FileUtil) m_copyFile_2__pOO_rV*(l_fromFile: Object; l_toFile: Object);
+BEGIN
+        FileUtil__u_copyFile_4__hOOZZ(this, l_fromFile, l_toFile, FALSE, FALSE)
+END m_copyFile_2__pOO_rV;
+PROCEDURE (this: FileUtil) m_copyFile_4__pOOZZ_rV*(l_fromFile: Object; l_toFile: Object; l_overwriteNewer: BOOLEAN; l_overwriteAll: BOOLEAN);
+  VAR
+    l_stringBuffer: Object
+    l_dataOutputStream: Object
+    l_fileInputStream: Object
+    l_e: Object
+    jres_N80260: JAny
+    jexc_N80260: Object
+    jtbrk_N80260: BOOLEAN
+    jtcont_N80260: BOOLEAN
+    jret: BOOLEAN
+  PROCEDURE jtry_N80260();
+  BEGIN
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_FILE__cLogConfigTypeFactory(this.f_logConfigTypeFactory)) THEN
+                l_stringBuffer := StringMaker__new_0__h()
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Copying "))
+                jm_appendlong_1__hI__cStringMaker(l_stringBuffer, jm_length_0__h__cAbFile(l_fromFile))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" bytes from File: "))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getPath_0__h__cAbFile(l_fromFile))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" to: "))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getPath_0__h__cAbFile(l_toFile))
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), FileUtil__u_getInstance_0__h(this), jr_str("copyFile"))
+            END
+            IF (~FileUtil__u_copyPrepare_4__hOOZZ(this, l_fromFile, l_toFile, l_overwriteNewer, l_overwriteAll)) THEN
+                jret := TRUE; RETURN
+            END
+            l_dataOutputStream := jm_getInstanceForAbFile_1__hO__cDataOutputStreamFactory(DataOutputStreamFactory__s_getInstance_0__h(), l_toFile)
+            l_fileInputStream := AbFileInputStream__s_createFromAbFile_1__hO(l_fromFile)
+            FileUtil__u_copy_2__hOO(this, l_fileInputStream, l_dataOutputStream)
+  END jtry_N80260;
+BEGIN
+        jtbrk_N80260 := FALSE; jtcont_N80260 := FALSE
+        PCALL(jres_N80260, jtry_N80260)
+        IF jres_N80260 # NIL THEN
+            jexc_N80260 := jr_excObj(jres_N80260)
+            IF jisa_Exception(jexc_N80260) THEN
+                l_e := jexc_N80260
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_FILEERROR__cLogConfigTypeFactory(this.f_logConfigTypeFactory)) THEN
+                l_stringBuffer := StringMaker__new_0__h()
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Error Copying File fromFile: "))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cAbFile(l_fromFile))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" to: "))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cAbFile(l_toFile))
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), FileUtil__u_getInstance_0__h(this), jr_str("copyFile"), l_e)
+            END
+            jr_throw(l_e)
+            ELSE
+                RAISE(jres_N80260)
+            END
+        END
+        IF jret THEN RETURN END
+END m_copyFile_4__pOOZZ_rV;
+PROCEDURE FileUtil__s_getNewDirectory_1__pO*(l_fromFile: Object): Object;
+  VAR
+    l_newDirectory: Object
+    l_separatorChar: Object
+    l_lastIndex: INT32
+BEGIN
+    FileUtil__clinit()
+        l_newDirectory := jm_getPath_0__h__cAbFile(l_fromFile)
+        l_separatorChar := jgetf_PATH_START__cFilePathData(FilePathData__s_getInstance_0__h())
+        IF jm_isType_1__hT__cAbIOSystem(AbIOSystem__s_getInstance_0__h(), jr_str("com.vobject.appengine.java.io")) THEN
+            l_separatorChar := jgetf_SEPARATOR__cAbPathData(AbPathData__s_getInstance_0__h())
+        END
+        l_lastIndex := jm_lastIndexOf_1__hT__cString(l_newDirectory, l_separatorChar)
+        IF (l_lastIndex >= jm_length_0__h__cString(l_newDirectory)) THEN
+            l_newDirectory := jm_substring_2__hII__cString(l_newDirectory, 0, (jm_length_0__h__cString(l_newDirectory) - 1))
+            l_lastIndex := jm_lastIndexOf_1__hT__cString(l_newDirectory, l_separatorChar)
+        END
+        RETURN jm_substring_2__hII__cString(l_newDirectory, l_lastIndex, jm_length_0__h__cString(l_newDirectory))
+    RETURN NIL
+END FileUtil__s_getNewDirectory_1__pO;
+PROCEDURE (this: FileUtil) m_copyDirectoryPortion_6__pOOZZII_rV*(l_fromDirectoryAbPath: Object; l_toDirectoryAbPath: Object; l_overwriteNewer: BOOLEAN; l_overwriteAll: BOOLEAN; l_current: INT32; l_total: INT32);
+  VAR
+    l_file: Object
+    l_fileList: Object
+    l_size: INT32
+    l_stringBuffer: Object
+    l_portion: INT32
+    l_start: INT32
+    l_end: INT32
+    l_nextFile: Object
+    l_path: Object
+    l_beginIndex: INT32
+    l_newPath: Object
+    l_toFile: Object
+    l_index: INT32
+BEGIN
+        l_file := AbFile__s_createAbFileFromAbPath_1__hO(l_fromDirectoryAbPath)
+        IF (~jm_isDirectory_0__h__cAbFile(l_file)) THEN
+            jr_throw(Exception__new_1__hT(jr_concat(jr_str("Not a directory: "), jm_getPath_0__h__cAbFile(l_file))))
+        END
+        l_fileList := jm_search_2__hOZ__cDirectory(this.f_directory, l_file, TRUE)
+        l_size := jm_size_0__h__cBasicArrayList(l_fileList)
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Searched: "))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getPath_0__h__cAbFile(l_file))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" Total: "))
+        jm_appendint_1__hI__cStringMaker(l_stringBuffer, l_size)
+        l_portion := (jr_idiv(l_size, l_total) + 1)
+        l_start := (l_portion * l_current)
+        l_end := (l_start + l_portion)
+        IF (l_end > l_size) THEN
+            l_end := l_size
+        END
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" Section: "))
+        jm_appendint_1__hI__cStringMaker(l_stringBuffer, l_start)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" - "))
+        jm_appendint_1__hI__cStringMaker(l_stringBuffer, l_end)
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_FILE__cLogConfigTypeFactory(this.f_logConfigTypeFactory)) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), FileUtil__u_getInstance_0__h(this), jr_str("copySomeFilesToDirectory()"))
+        END
         
-        for index := start to end_ - 1 do begin
-            nextFile := TAbFile(TJava.ToObject(fileList.get(index)));
-            if nextFile.isDirectory() then begin
-            end else begin
-                path := TAbPath.Create(nextFile.getPath(), TStringUtil.getInstance().EMPTY_STRING).getPath();
-                beginIndex := fromDirectoryAbPath.getPath().length();
-                if (path.indexOf(TURLGLOBALS.getWebappPath())) < (0) then begin
-                    beginIndex := (beginIndex) - (TAbPath.Create(TURLGLOBALS.getWebappPath(), TStringUtil.getInstance().EMPTY_STRING).getPath().length());
-                end;
-                newPath := TJava.ToString(toDirectoryAbPath.toFileSystemString()) + path.substring(beginIndex);
-                toFile := TAbFile.createAbFileFromAbPath(TAbPath.Create(newPath, TStringUtil.getInstance().EMPTY_STRING));
-                Self.copyFile(nextFile, toFile, overwriteNewer, overwriteAll);
-            end;
-        end;
-end;
-    
-
-// throws Exception
-procedure TFileUtil.copyDirectory(fromFile: TAbFile; to_: TAbFile);
-var
-  stringBuffer: TStringMaker;
-  newDirectory: string;
-  newDirectoryAbPath: TAbPath;
-  fileArray: TArray<TAbFile>;
-  size: Integer;
-  file_: TAbFile;
-  index: Integer;
-begin
-        try
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Self.logConfigTypeFactory.FILE_) then begin
-                stringBuffer := TStringMaker.Create();
-                stringBuffer.append('Copying Directory from: ');
-                stringBuffer.append(fromFile.getPath());
-                stringBuffer.append(' to: ');
-                stringBuffer.append(to_.getPath());
-                Self.logUtil.putF(stringBuffer.toString(), TJava.Box(TFileUtil.getInstance()), 'copyDirectory');
-            end;
-            newDirectory := TFileUtil.getNewDirectory(fromFile);
-            newDirectoryAbPath := TAbPath.Create(TJava.ToString((to_.getPath()) + (TAbPathData.getInstance().SEPARATOR)) + newDirectory, TStringUtil.getInstance().EMPTY_STRING);
-            if not (Self.directory.create_(newDirectoryAbPath)) then begin
-                raise SysUtils.Exception.Create('Failed to create directory: ' + TJava.ToString(newDirectoryAbPath));
-            end;
-            fileArray := TFileWrapperUtil.wrapFiles(fromFile.listFiles());
-            size := System.Length(fileArray);
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Self.logConfigTypeFactory.FILE_) then begin
-                stringBuffer := TStringMaker.Create();
-                stringBuffer.append('Copying ');
-                stringBuffer.appendint(size);
-                stringBuffer.append(' files from: ');
-                stringBuffer.append(fromFile.getPath());
-                stringBuffer.append(' to: ');
-                stringBuffer.append(to_.getPath());
-                Self.logUtil.putF(stringBuffer.toString(), TJava.Box(TFileUtil.getInstance()), 'copyDirectory');
-            end;
+        l_index := l_start
+        WHILE (l_index < l_end) DO
+            l_nextFile := jcast_AbFile(jm_get_1__hI__cBasicArrayList(l_fileList, l_index))
+            IF jm_isDirectory_0__h__cAbFile(l_nextFile) THEN
+            ELSE
+                l_path := jm_getPath_0__h__cAbPath(AbPath__new_2__hTT(jm_getPath_0__h__cAbFile(l_nextFile), jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h())))
+                l_beginIndex := jm_length_0__h__cString(jm_getPath_0__h__cAbPath(l_fromDirectoryAbPath))
+                IF (jm_indexOf_1__hT__cString(l_path, URLGLOBALS__s_getWebappPath_0__h()) < 0) THEN
+                    l_beginIndex := (l_beginIndex - jm_length_0__h__cString(jm_getPath_0__h__cAbPath(AbPath__new_2__hTT(URLGLOBALS__s_getWebappPath_0__h(), jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h())))))
+                END
+                l_newPath := jr_concat(jm_toFileSystemString_0__h__cAbPath(l_toDirectoryAbPath), jm_substring_1__hI__cString(l_path, l_beginIndex))
+                l_toFile := AbFile__s_createAbFileFromAbPath_1__hO(AbPath__new_2__hTT(l_newPath, jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h())))
+                FileUtil__u_copyFile_4__hOOZZ(this, l_nextFile, l_toFile, l_overwriteNewer, l_overwriteAll)
+            END
+            l_index := l_index + 1
+        END
+END m_copyDirectoryPortion_6__pOOZZII_rV;
+PROCEDURE (this: FileUtil) m_copyDirectory_2__pOO_rV*(l_fromFile: Object; l_to: Object);
+  VAR
+    l_stringBuffer: Object
+    l_newDirectory: Object
+    l_newDirectoryAbPath: Object
+    l_fileArray: JObjArray
+    l_size: INT32
+    l_file: Object
+    l_index: INT32
+    l_e: Object
+    jres_N83494: JAny
+    jexc_N83494: Object
+    jtbrk_N83494: BOOLEAN
+    jtcont_N83494: BOOLEAN
+  PROCEDURE jtry_N83494();
+  BEGIN
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_FILE__cLogConfigTypeFactory(this.f_logConfigTypeFactory)) THEN
+                l_stringBuffer := StringMaker__new_0__h()
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Copying Directory from: "))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getPath_0__h__cAbFile(l_fromFile))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" to: "))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getPath_0__h__cAbFile(l_to))
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), FileUtil__u_getInstance_0__h(this), jr_str("copyDirectory"))
+            END
+            l_newDirectory := FileUtil__s_getNewDirectory_1__hO(l_fromFile)
+            l_newDirectoryAbPath := AbPath__new_2__hTT(jr_concat(jr_concat(jm_getPath_0__h__cAbFile(l_to), jgetf_SEPARATOR__cAbPathData(AbPathData__s_getInstance_0__h())), l_newDirectory), jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h()))
+            IF (~jm_create_1__hO__cDirectory(this.f_directory, l_newDirectoryAbPath)) THEN
+                jr_throw(Exception__new_1__hT(jr_concat(jr_str("Failed to create directory: "), jr_strO(l_newDirectoryAbPath))))
+            END
+            l_fileArray := FileWrapperUtil__s_wrapFiles_1__hAO(jm_listFiles_0__h__cAbFile(l_fromFile))
+            l_size := jr_alen(l_fileArray)
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_FILE__cLogConfigTypeFactory(this.f_logConfigTypeFactory)) THEN
+                l_stringBuffer := StringMaker__new_0__h()
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Copying "))
+                jm_appendint_1__hI__cStringMaker(l_stringBuffer, l_size)
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" files from: "))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getPath_0__h__cAbFile(l_fromFile))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" to: "))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getPath_0__h__cAbFile(l_to))
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), FileUtil__u_getInstance_0__h(this), jr_str("copyDirectory"))
+            END
             
-            for index := 0 to size - 1 do begin
-                file_ := fileArray[index];
-                if file_.isFile() then begin
-                    Self.copyFile(file_, TAbFile.createAbFilePathAndName(newDirectoryAbPath.toString(), file_.getName()));
-                end else if file_.isDirectory() then begin
-                    Self.copyDirectory(file_, TAbFile.createAbFileFromAbPath(newDirectoryAbPath));
-                end else begin
-                    raise SysUtils.Exception.Create('File Copy Error');
-                end;
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Self.logConfigTypeFactory.FILEERROR) then begin
-                stringBuffer := TStringMaker.Create();
-                stringBuffer.append('Error Copying Directory fromFile: ');
-                stringBuffer.append(fromFile.toString());
-                stringBuffer.append(' to: ');
-                stringBuffer.append(to_.toString());
-                Self.logUtil.put(stringBuffer.toString(), TJava.Box(TFileUtil.getInstance()), 'copyDirectory', TJava.Box(e));
-            end;
-            raise e;
-            end;
-        end;
-end;
-    
-
-// throws Exception
-function TFileUtil.copy(fromAbPath: TAbPath; to_: TAbPath): Boolean;
-var
-  COPY: string;
-  stringBuffer: TStringMaker;
-  fromLocationFile: TAbFile;
-  toLocationFile: TAbFile;
-  fileArray: TArray<TAbFile>;
-  file_: TAbFile;
-  aFile: TAbFile;
-  index: Integer;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        COPY := 'copy';
-        try
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Self.logConfigTypeFactory.FILE_) then begin
-                stringBuffer := TStringMaker.Create();
-                stringBuffer.append('Copying AbPaths from: ');
-                stringBuffer.append(fromAbPath.toString());
-                stringBuffer.append(' to: ');
-                stringBuffer.append(to_.toString());
-                Self.logUtil.putF(stringBuffer.toString(), TJava.Box(TFileUtil.getInstance()), COPY);
-            end;
-            if (fromAbPath) = (nil) then begin
-                raise SysUtils.Exception.Create('Cannot Copy From A Null Location');
-            end;
-            if (to_) = (nil) then begin
-                raise SysUtils.Exception.Create('Cannot Copy To A Null Location');
-            end;
-            fromLocationFile := TAbFile.createAbFileFromAbPath(fromAbPath);
-            toLocationFile := TAbFile.createAbFileFromAbPath(to_);
-            if fromLocationFile.isFile() then begin
-                if toLocationFile.isDirectory() then begin
-                    file_ := TAbFile.createAbFileWithChild(toLocationFile, fromLocationFile.getName());
-                    Self.copyFile(fromLocationFile, file_);
-                    if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Self.logConfigTypeFactory.FILE_) then begin
-                        stringBuffer := TStringMaker.Create();
-                        stringBuffer.append('Copied file=');
-                        stringBuffer.append(fromLocationFile.getName());
-                        stringBuffer.append(' from: ');
-                        stringBuffer.append(fromLocationFile.getPath());
-                        stringBuffer.append(' to: ');
-                        stringBuffer.append(toLocationFile.getPath());
-                        Self.logUtil.putF(stringBuffer.toString(), TJava.Box(TFileUtil.getInstance()), COPY);
-                    end;
-                end else begin
-                    Self.copyFile(fromLocationFile, toLocationFile);
-                    if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Self.logConfigTypeFactory.FILE_) then begin
-                        stringBuffer := TStringMaker.Create();
-                        stringBuffer.append('Copied file with new name ');
-                        stringBuffer.append(' from: ');
-                        stringBuffer.append(fromLocationFile.getPath());
-                        stringBuffer.append(' to: ');
-                        stringBuffer.append(toLocationFile.getPath());
-                        Self.logUtil.putF(stringBuffer.toString(), TJava.Box(TFileUtil.getInstance()), COPY);
-                    end;
-                end;
-            end else if (fromLocationFile.isDirectory()) and (toLocationFile.isDirectory()) then begin
-                if (fromAbPath.toFileSystemString().charAt((fromAbPath.toFileSystemString().length()) - (1))) = (PathDelim) then begin
-                    if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Self.logConfigTypeFactory.FILE_) then begin
-                        Self.logUtil.putF('Copying subdirectories', TJava.Box(TFileUtil.getInstance()), COPY);
-                    end;
-                    fileArray := TFileWrapperUtil.wrapFiles(fromLocationFile.listFiles());
-                    for index := 0 to System.Length(fileArray) - 1 do begin
-                        file_ := fileArray[index];
-                        if file_.isFile() then begin
-                            aFile := TAbFile.createAbFileWithChild(toLocationFile, file_.getName());
-                            Self.copyFile(file_, aFile);
-                        end else if file_.isDirectory() then begin
-                            Self.copyDirectory(file_, toLocationFile);
-                        end else begin
-                            raise SysUtils.Exception.Create('File Copy Error');
-                        end;
-                    end;
-                    if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Self.logConfigTypeFactory.FILE_) then begin
-                        Self.logUtil.putF('Copied subdirectories', TJava.Box(TFileUtil.getInstance()), COPY);
-                    end;
-                end else begin
-                    if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Self.logConfigTypeFactory.FILE_) then begin
-                        Self.logUtil.putF('Copyinhg directory', TJava.Box(TFileUtil.getInstance()), COPY);
-                    end;
-                    Self.copyDirectory(fromLocationFile, toLocationFile);
-                    if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Self.logConfigTypeFactory.FILE_) then begin
-                        Self.logUtil.putF('Copied directory', TJava.Box(TFileUtil.getInstance()), COPY);
-                    end;
-                end;
-            end;
-            Exit(True);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Self.logConfigTypeFactory.FILEERROR) then begin
-                stringBuffer := TStringMaker.Create();
-                stringBuffer.append('Error Copying fromAbPath: ');
-                stringBuffer.append(fromAbPath.toString());
-                stringBuffer.append(' to: ');
-                stringBuffer.append(to_.toString());
-                Self.logUtil.put(stringBuffer.toString(), TJava.Box(TFileUtil.getInstance()), COPY, TJava.Box(e));
-            end;
-            raise e;
-            end;
-        end;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-function TFileUtil.shouldSkip(file_: TAbFile; skipFiles: TArray<string>): Boolean;
-var
-  size: Integer;
-  skipFile: string;
-  index: Integer;
-begin
-        size := System.Length(skipFiles);
+            l_index := 0
+            WHILE (l_index < l_size) DO
+                l_file := l_fileArray.a[l_index]
+                IF jm_isFile_0__h__cAbFile(l_file) THEN
+                    FileUtil__u_copyFile_2__hOO(this, l_file, AbFile__s_createAbFilePathAndName_2__hTT(jm_toString_0__h__cAbPath(l_newDirectoryAbPath), jm_getName_0__h__cAbFile(l_file)))
+                ELSIF jm_isDirectory_0__h__cAbFile(l_file) THEN
+                    FileUtil__u_copyDirectory_2__hOO(this, l_file, AbFile__s_createAbFileFromAbPath_1__hO(l_newDirectoryAbPath))
+                ELSE
+                    jr_throw(Exception__new_1__hT(jr_str("File Copy Error")))
+                END
+                l_index := l_index + 1
+            END
+  END jtry_N83494;
+BEGIN
+        jtbrk_N83494 := FALSE; jtcont_N83494 := FALSE
+        PCALL(jres_N83494, jtry_N83494)
+        IF jres_N83494 # NIL THEN
+            jexc_N83494 := jr_excObj(jres_N83494)
+            IF jisa_Exception(jexc_N83494) THEN
+                l_e := jexc_N83494
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_FILEERROR__cLogConfigTypeFactory(this.f_logConfigTypeFactory)) THEN
+                l_stringBuffer := StringMaker__new_0__h()
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Error Copying Directory fromFile: "))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cAbFile(l_fromFile))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" to: "))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cAbFile(l_to))
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), FileUtil__u_getInstance_0__h(this), jr_str("copyDirectory"), l_e)
+            END
+            jr_throw(l_e)
+            ELSE
+                RAISE(jres_N83494)
+            END
+        END
+END m_copyDirectory_2__pOO_rV;
+PROCEDURE (this: FileUtil) m_copy_2__pOO_rZ*(l_fromAbPath: Object; l_to: Object): BOOLEAN;
+  VAR
+    l_COPY: Object
+    l_stringBuffer: Object
+    l_fromLocationFile: Object
+    l_toLocationFile: Object
+    l_fileArray: JObjArray
+    l_file: Object
+    l_aFile: Object
+    l_index: INT32
+    l_e: Object
+    jres_N85364: JAny
+    jexc_N85364: Object
+    jtbrk_N85364: BOOLEAN
+    jtcont_N85364: BOOLEAN
+    jret: BOOLEAN
+    jretv: BOOLEAN
+  PROCEDURE jtry_N85364();
+  BEGIN
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_FILE__cLogConfigTypeFactory(this.f_logConfigTypeFactory)) THEN
+                l_stringBuffer := StringMaker__new_0__h()
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Copying AbPaths from: "))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cAbPath(l_fromAbPath))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" to: "))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cAbPath(l_to))
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), FileUtil__u_getInstance_0__h(this), l_COPY)
+            END
+            IF (l_fromAbPath = NIL) THEN
+                jr_throw(Exception__new_1__hT(jr_str("Cannot Copy From A Null Location")))
+            END
+            IF (l_to = NIL) THEN
+                jr_throw(Exception__new_1__hT(jr_str("Cannot Copy To A Null Location")))
+            END
+            l_fromLocationFile := AbFile__s_createAbFileFromAbPath_1__hO(l_fromAbPath)
+            l_toLocationFile := AbFile__s_createAbFileFromAbPath_1__hO(l_to)
+            IF jm_isFile_0__h__cAbFile(l_fromLocationFile) THEN
+                IF jm_isDirectory_0__h__cAbFile(l_toLocationFile) THEN
+                    l_file := AbFile__s_createAbFileWithChild_2__hOT(l_toLocationFile, jm_getName_0__h__cAbFile(l_fromLocationFile))
+                    FileUtil__u_copyFile_2__hOO(this, l_fromLocationFile, l_file)
+                    IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_FILE__cLogConfigTypeFactory(this.f_logConfigTypeFactory)) THEN
+                        l_stringBuffer := StringMaker__new_0__h()
+                        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Copied file="))
+                        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getName_0__h__cAbFile(l_fromLocationFile))
+                        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" from: "))
+                        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getPath_0__h__cAbFile(l_fromLocationFile))
+                        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" to: "))
+                        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getPath_0__h__cAbFile(l_toLocationFile))
+                        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), FileUtil__u_getInstance_0__h(this), l_COPY)
+                    END
+                ELSE
+                    FileUtil__u_copyFile_2__hOO(this, l_fromLocationFile, l_toLocationFile)
+                    IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_FILE__cLogConfigTypeFactory(this.f_logConfigTypeFactory)) THEN
+                        l_stringBuffer := StringMaker__new_0__h()
+                        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Copied file with new name "))
+                        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" from: "))
+                        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getPath_0__h__cAbFile(l_fromLocationFile))
+                        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" to: "))
+                        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getPath_0__h__cAbFile(l_toLocationFile))
+                        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), FileUtil__u_getInstance_0__h(this), l_COPY)
+                    END
+                END
+            ELSIF (jm_isDirectory_0__h__cAbFile(l_fromLocationFile) & jm_isDirectory_0__h__cAbFile(l_toLocationFile)) THEN
+                IF (jm_charAt_1__hI__cString(jm_toFileSystemString_0__h__cAbPath(l_fromAbPath), (jm_length_0__h__cString(jm_toFileSystemString_0__h__cAbPath(l_fromAbPath)) - 1)) = File__sget_separatorChar()) THEN
+                    IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_FILE__cLogConfigTypeFactory(this.f_logConfigTypeFactory)) THEN
+                        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Copying subdirectories"), FileUtil__u_getInstance_0__h(this), l_COPY)
+                    END
+                    l_fileArray := FileWrapperUtil__s_wrapFiles_1__hAO(jm_listFiles_0__h__cAbFile(l_fromLocationFile))
+                    l_index := 0
+                    WHILE (l_index < jr_alen(l_fileArray)) DO
+                        l_file := l_fileArray.a[l_index]
+                        IF jm_isFile_0__h__cAbFile(l_file) THEN
+                            l_aFile := AbFile__s_createAbFileWithChild_2__hOT(l_toLocationFile, jm_getName_0__h__cAbFile(l_file))
+                            FileUtil__u_copyFile_2__hOO(this, l_file, l_aFile)
+                        ELSIF jm_isDirectory_0__h__cAbFile(l_file) THEN
+                            FileUtil__u_copyDirectory_2__hOO(this, l_file, l_toLocationFile)
+                        ELSE
+                            jr_throw(Exception__new_1__hT(jr_str("File Copy Error")))
+                        END
+                        l_index := l_index + 1
+                    END
+                    IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_FILE__cLogConfigTypeFactory(this.f_logConfigTypeFactory)) THEN
+                        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Copied subdirectories"), FileUtil__u_getInstance_0__h(this), l_COPY)
+                    END
+                ELSE
+                    IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_FILE__cLogConfigTypeFactory(this.f_logConfigTypeFactory)) THEN
+                        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Copyinhg directory"), FileUtil__u_getInstance_0__h(this), l_COPY)
+                    END
+                    FileUtil__u_copyDirectory_2__hOO(this, l_fromLocationFile, l_toLocationFile)
+                    IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_FILE__cLogConfigTypeFactory(this.f_logConfigTypeFactory)) THEN
+                        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Copied directory"), FileUtil__u_getInstance_0__h(this), l_COPY)
+                    END
+                END
+            END
+            jretv := TRUE; jret := TRUE; RETURN
+  END jtry_N85364;
+BEGIN
+        l_COPY := jr_str("copy")
+        jtbrk_N85364 := FALSE; jtcont_N85364 := FALSE
+        PCALL(jres_N85364, jtry_N85364)
+        IF jres_N85364 # NIL THEN
+            jexc_N85364 := jr_excObj(jres_N85364)
+            IF jisa_Exception(jexc_N85364) THEN
+                l_e := jexc_N85364
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_FILEERROR__cLogConfigTypeFactory(this.f_logConfigTypeFactory)) THEN
+                l_stringBuffer := StringMaker__new_0__h()
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Error Copying fromAbPath: "))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cAbPath(l_fromAbPath))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" to: "))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cAbPath(l_to))
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), FileUtil__u_getInstance_0__h(this), l_COPY, l_e)
+            END
+            jr_throw(l_e)
+            ELSE
+                RAISE(jres_N85364)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN FALSE
+END m_copy_2__pOO_rZ;
+PROCEDURE (this: FileUtil) m_shouldSkip_2__pOAT_rZ*(l_file: Object; l_skipFiles: JObjArray): BOOLEAN;
+  VAR
+    l_size: INT32
+    l_skipFile: Object
+    l_index: INT32
+BEGIN
+        l_size := jr_alen(l_skipFiles)
         
-        for index := 0 to size - 1 do begin
-            skipFile := skipFiles[index];
-            if (file_.getPath().compareTo(skipFile)) = (0) then begin
-                Exit(True);
-            end;
-        end;
-        Exit(False);
-end;
-    
-
-// throws Exception
-procedure TFileUtil.write(filePath: string; string_: string);
-var
-  dataOutputStream: TAbDataOutputStream;
-  fileInputStreamFactory: TFileStreamFactory;
-  fileOutputStream: TOutputStream;
-begin
-        dataOutputStream := nil;
-        try
-        begin
-            TPreLogUtil.put(TStringMaker.Create().append(Self.WRITE_LABEL).append(filePath).append(Self.DATA_LABEL).append(string_).toString(), TJava.Box(Self), Self.WRITE_METHOD);
-            fileInputStreamFactory := TFileStreamFactory.getInstance();
-            fileOutputStream := fileInputStreamFactory.getFileOutputStreamInstance(TStringUtil.getInstance().EMPTY_STRING, filePath);
-            dataOutputStream := TAbDataOutputStream.Create(fileOutputStream);
-            dataOutputStream.write(TJava.GetBytes(string_), 0, System.Length(string_));
-            dataOutputStream.flush();
-        end;
-        finally
-            TStreamUtil.getInstance().close(dataOutputStream);
-        end;
-end;
-    
-
-function TFileUtil.loadFileAsList(file_: TAbFile; max: Integer; byteArray1: TArray<ShortInt>): TBasicArrayList;
-begin
-        Exit(TFileUtil2.getInstance().loadFileAsList(file_, max, byteArray1));
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TFileUtil.instance := TFileUtil.Create();
-  {AB:END}
-
-end.
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_skipFile := l_skipFiles.a[l_index]
+            IF (jm_compareTo_1__hT__cString(jm_getPath_0__h__cAbFile(l_file), l_skipFile) = 0) THEN
+                RETURN TRUE
+            END
+            l_index := l_index + 1
+        END
+        RETURN FALSE
+    RETURN FALSE
+END m_shouldSkip_2__pOAT_rZ;
+PROCEDURE (this: FileUtil) m_write_2__pTT_rV*(l_filePath: Object; l_string: Object);
+  VAR
+    l_dataOutputStream: Object
+    l_fileInputStreamFactory: Object
+    l_fileOutputStream: Object
+    jres_N88718: JAny
+    jexc_N88718: Object
+    jtbrk_N88718: BOOLEAN
+    jtcont_N88718: BOOLEAN
+  PROCEDURE jtry_N88718();
+  BEGIN
+            PreLogUtil__s_put_3__hTOT(jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), this.f_WRITE_LABEL), l_filePath), this.f_DATA_LABEL), l_string)), this, this.f_WRITE_METHOD)
+            l_fileInputStreamFactory := FileStreamFactory__s_getInstance_0__h()
+            l_fileOutputStream := jm_getFileOutputStreamInstance_2__hTT__cFileStreamFactory(l_fileInputStreamFactory, jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h()), l_filePath)
+            l_dataOutputStream := AbDataOutputStream__new_1__hO(l_fileOutputStream)
+            jm_write_3__hABII__cAbDataOutputStream(l_dataOutputStream, jm_getBytes_0__h__cString(l_string), 0, jm_length_0__h__cString(l_string))
+            jm_flush_0__h__cAbDataOutputStream(l_dataOutputStream)
+  END jtry_N88718;
+BEGIN
+        l_dataOutputStream := NIL
+        jtbrk_N88718 := FALSE; jtcont_N88718 := FALSE
+        PCALL(jres_N88718, jtry_N88718)
+        IF jres_N88718 # NIL THEN
+            jexc_N88718 := jr_excObj(jres_N88718)
+            IF TRUE THEN
+            jm_close_1__hO__cStreamUtil(StreamUtil__s_getInstance_0__h(), l_dataOutputStream)
+                RAISE(jres_N88718)
+            END
+        END
+            jm_close_1__hO__cStreamUtil(StreamUtil__s_getInstance_0__h(), l_dataOutputStream)
+END m_write_2__pTT_rV;
+PROCEDURE (this: FileUtil) m_loadFileAsList_3__pOIAB_rO*(l_file: Object; l_max: INT32; l_byteArray1: JIntArray): Object;
+BEGIN
+        RETURN jm_loadFileAsList_3__hOIAB__cFileUtil2(FileUtil2__s_getInstance_0__h(), l_file, l_max, l_byteArray1)
+    RETURN NIL
+END m_loadFileAsList_3__pOIAB_rO;
 

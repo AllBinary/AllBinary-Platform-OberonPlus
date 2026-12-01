@@ -1,290 +1,304 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.logic.communication.smtp*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.logic.communication.smtp
-unit Email;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, CommonStrings, Document, Node, EmailInterface;
-
-type
-  {AB:TYPES}
-  TEmail = class(TInterfacedObject, IEmailInterface)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    msg: TMimeMessage;
-    properties: TProperties;
-    bs: TByteArrayOutputStream;
-    isDebug: Boolean;
-    class var DEBUG: string;
-    class var SMTP_HOST: string;
-    class var SMTP_PORT: string;
-    class var SMTP_USER: string;
-    class var SMTP_RETURN_ADDRESS: string;
-    class var SMTP_LOCAL_HOST: string;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(from: string; to_: string; subject: string; server: string; textBody: string; htmlAttachment: string; contentBase: string); overload;
-        constructor Create(from: string; to_: string; subject: string; server: string; textBody: string; htmlAttachment: string; contentBase: string; isDebug: Boolean); overload;
-        procedure init(from: string; to_: string; subject: string; server: string; textBody: string; htmlAttachment: string; contentBase: string); overload; virtual;
-        procedure init(server: string; authenticator_: TAuthenticator; addresses_from: TArray<TInternetAddress>; addresses_to: TArray<TInternetAddress>; addresses_cc: TArray<TInternetAddress>; addresses_bcc: TArray<TInternetAddress>; subject: string; mimeBodyParts: TArray<TMimeBodyPart>); overload; virtual;
-        function getMimeMessage: TMimeMessage; virtual;
-        function getDebugInfo: string; virtual;
-        function log: string; virtual;
-        function toHashMap: TJavaHashMap<TObject, TObject>; virtual;
-        function toXmlNode(document_: TDocument): TNode; virtual;
-        function toXmlDoc: TDocument; virtual;
-  end;
-
-implementation
-uses
-  EmailData, ModDomHelper, StdUtil, StringUtil;
-
-
-{AB:CODE}
-
-procedure TEmail.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  
-  
-  
-  
-end;
-
-function TEmail.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TEmail.Create(from: string; to_: string; subject: string; server: string; textBody: string; htmlAttachment: string; contentBase: string);
-begin
-    inherited Create;
-    InitFields;
-        Self.isDebug := False;
-        Self.init(from, to_, subject, server, textBody, htmlAttachment, contentBase);
-end;
-    
-
-constructor TEmail.Create(from: string; to_: string; subject: string; server: string; textBody: string; htmlAttachment: string; contentBase: string; isDebug: Boolean);
-begin
-    inherited Create;
-    InitFields;
-        Self.isDebug := isDebug;
-        Self.init(from, to_, subject, server, textBody, htmlAttachment, contentBase);
-end;
-    
-
-// throws Exception
-procedure TEmail.init(from: string; to_: string; subject: string; server: string; textBody: string; htmlAttachment: string; contentBase: string);
-var
-  stringValidationUtil_: TObject;
-  mimeBodyParts: TArray<TMimeBodyPart>;
-  internetHeaders_: TInternetHeaders;
-  commonStrings_: TCommonStrings;
-begin
-        try
-            stringValidationUtil_ := nil;
-            mimeBodyParts := TJava.NewArray<TMimeBodyPart>(TJava.IfThen<Variant>(not ((htmlAttachment = '')), 2, 1));
-            mimeBodyParts[0] := TMimeBodyPart.Create();
-            mimeBodyParts[0].setText(textBody);
-            if not ((htmlAttachment = '')) then begin
-                internetHeaders_ := TInternetHeaders.Create();
-                internetHeaders_.addHeader('Content-Type', 'text/html');
-                if not ((contentBase = '')) then begin
-                    internetHeaders_.addHeader('Content-Base', contentBase);
-                end;
-                mimeBodyParts[1] := TMimeBodyPart.Create(internetHeaders_, TJava.GetBytes(htmlAttachment));
-            end;
-            Self.init(server, TAuthenticator(TJava.ToObject(nil)), TArray<TInternetAddress>.Create(TInternetAddress.Create(from)), TArray<TInternetAddress>.Create(TInternetAddress.Create(to_)), TJava.UnboxArray<TInternetAddress>(TJava.ToObject(nil)), TJava.UnboxArray<TInternetAddress>(TJava.ToObject(nil)), subject, mimeBodyParts);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().EMAILLOGGINGERROR) then begin
-                commonStrings_ := TCommonStrings.getInstance();
-                Self.logUtil.put(commonStrings_.EXCEPTION, TJava.Box(Self), 'emailConstructor', TJava.Box(e));
-            end;
-            raise e;
-            end;
-        end;
-end;
-    
-
-// throws MessagingException
-procedure TEmail.init(server: string; authenticator_: TAuthenticator; addresses_from: TArray<TInternetAddress>; addresses_to: TArray<TInternetAddress>; addresses_cc: TArray<TInternetAddress>; addresses_bcc: TArray<TInternetAddress>; subject: string; mimeBodyParts: TArray<TMimeBodyPart>);
-var
-  hostName: string;
-  session_: TSession;
-  printStream_: TOutputStream;
-  mimeMultipart_: TMimeMultipart;
-  i: Integer;
-begin
-        Self.properties := TProperties.Create();
-        Self.properties.put(TEmail.SMTP_HOST, server);
-        try
-            hostName := TStringUtil.getInstance().EMPTY_STRING;
-            if (hostName = '') then begin
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().EMAILLOGGINGERROR) then begin
-                    Self.logUtil.putF('Unable to get HostName so using fake', TJava.Box(Self), 'init()');
-                end;
-                Self.properties.put(TEmail.SMTP_LOCAL_HOST, 'FakeHostName');
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().EMAILLOGGINGERROR) then begin
-                Self.logUtil.put('Continuing on Exception: Unable to get HostName', TJava.Box(Self), 'init()', TJava.Box(e));
-            end;
-            Self.properties.put(TEmail.SMTP_LOCAL_HOST, 'FakeHostName');
-            end;
-        end;
-        if Self.isDebug then begin
-            Self.properties.put(TEmail.DEBUG, 'true');
-        end;
-        session_ := TSession.getInstance(Self.properties, authenticator_);
-        if Self.isDebug then begin
-            session_.setDebug(True);
-            Self.bs := TByteArrayOutputStream.Create;
-            printStream_ := Self.bs;
-            session_.setDebugOut(printStream_);
-        end;
-        Self.msg := TMimeMessage.Create(session_);
-        Self.msg.addFrom(addresses_from);
-        Self.msg.setRecipients(TMessage.RecipientType.TO_, addresses_to);
-        Self.msg.setRecipients(TMessage.RecipientType.CC, addresses_cc);
-        Self.msg.setRecipients(TMessage.RecipientType.BCC, addresses_bcc);
-        Self.msg.setSubject(subject);
-        mimeMultipart_ := TMimeMultipart.Create();
-        for i := 0 to System.Length(mimeBodyParts) - 1 do begin
-            mimeMultipart_.addBodyPart(mimeBodyParts[i]);
-        end;
-        Self.msg.setContent(mimeMultipart_);
-end;
-    
-
-function TEmail.getMimeMessage: TMimeMessage;
-begin
-        Exit(Self.msg);
-end;
-    
-
-function TEmail.getDebugInfo: string;
-begin
-        if Self.isDebug then begin
-            Exit('More Logging Before This To Standard Out: ' + TJava.ToString(TJava.NewString(Self.bs.toString())));
-        end else begin
-            Exit('Debugging Is Off');
-        end;
-end;
-    
-
-// throws Exception
-function TEmail.log: string;
-begin
-        Exit(''#10'HashMap: ' + Self.toHashMap().toString());
-end;
-    
-
-// throws Exception
-function TEmail.toHashMap: TJavaHashMap<TObject, TObject>;
-var
-  hashMap_: TJavaHashMap<TObject, TObject>;
-  addresses: TArray<TAddress>;
-  index: Integer;
-  mimeMultipart_: TMimeMultipart;
-  content: string;
-begin
-        try
-            hashMap_ := TStdUtil.getInstance().createHashMap();
-            hashMap_.put(TJava.Box(TEmailData.SERVER), TJava.Box(TJava.UnboxString(TJava.ToObject(Self.properties.get(TEmail.SMTP_HOST)))));
-            addresses := Self.msg.getFrom();
-            if (addresses) <> (nil) then begin
-                for index := 0 to System.Length(addresses) - 1 do begin
-                    hashMap_.put(TJava.Box(TEmailData.FROM), TJava.Box(addresses[index].toString()));
-                end;
-            end;
-            addresses := Self.msg.getRecipients(TMessage.RecipientType.TO_);
-            if (addresses) <> (nil) then begin
-                for index := 0 to System.Length(addresses) - 1 do begin
-                    hashMap_.put(TJava.Box(TEmailData.TO_), TJava.Box(addresses[index].toString()));
-                end;
-            end;
-            addresses := Self.msg.getRecipients(TMessage.RecipientType.CC);
-            if (addresses) <> (nil) then begin
-                for index := 0 to System.Length(addresses) - 1 do begin
-                    hashMap_.put(TJava.Box(TEmailData.CC), TJava.Box(addresses[index].toString()));
-                end;
-            end;
-            addresses := Self.msg.getRecipients(TMessage.RecipientType.BCC);
-            if (addresses) <> (nil) then begin
-                for index := 0 to System.Length(addresses) - 1 do begin
-                    hashMap_.put(TJava.Box(TEmailData.BCC), TJava.Box(addresses[index].toString()));
-                end;
-            end;
-            hashMap_.put(TJava.Box(TEmailData.SUBJECT), TJava.Box(Self.msg.getSubject()));
-            mimeMultipart_ := TMimeMultipart(TJava.ToObject(Self.msg.getContent()));
-            if (mimeMultipart_) <> (nil) then begin
-                for index := 0 to mimeMultipart_.getCount() - 1 do begin
-                    content := TJava.UnboxString(TJava.ToObject(mimeMultipart_.getBodyPart(index).getContent()));
-                    hashMap_.put(TJava.Box(TEmailData.CONTENT), TJava.Box(content));
-                end;
-            end;
-            Exit(hashMap_);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().EMAILLOGGINGERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'toHashMap()', TJava.Box(e));
-            end;
-            raise e;
-            end;
-        end;
-end;
-    
-
-// throws Exception
-function TEmail.toXmlNode(document_: TDocument): TNode;
-var
-  node_: TNode;
-begin
-        node_ := TModDomHelper.createNameValueNodes(document_, TEmailData.NAME, Self.toHashMap());
-        Exit(node_);
-end;
-    
-
-// throws Exception
-function TEmail.toXmlDoc: TDocument;
-begin
-        raise SysUtils.Exception.Create(TCommonStrings.getInstance().NOT_IMPLEMENTED);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TEmail.DEBUG := 'mail.debug';
-  TEmail.SMTP_HOST := 'mail.smtp.host';
-  TEmail.SMTP_PORT := 'mail.smtp.port';
-  TEmail.SMTP_USER := 'mail.smtp.user';
-  TEmail.SMTP_RETURN_ADDRESS := 'mail.from';
-  TEmail.SMTP_LOCAL_HOST := 'mail.smtp.localhost';
-  {AB:END}
-
-end.
+(*jclass Email extends Object implements EmailInterface*)
+TYPE
+  Email* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+    f_msg*: Object
+    f_properties*: Object
+    f_bs*: Object
+    f_isDebug*: BOOLEAN
+  END
+VAR
+  Email__sinit: BOOLEAN
+  Email__sv_DEBUG*: Object
+  Email__sv_SMTP_HOST*: Object
+  Email__sv_SMTP_PORT*: Object
+  Email__sv_SMTP_USER*: Object
+  Email__sv_SMTP_RETURN_ADDRESS*: Object
+  Email__sv_SMTP_LOCAL_HOST*: Object
+PROCEDURE Email__sget_DEBUG*(): Object; BEGIN Email__clinit(); RETURN Email__sv_DEBUG END Email__sget_DEBUG;
+PROCEDURE Email__sset_DEBUG*(v: Object): Object; BEGIN Email__clinit(); Email__sv_DEBUG := v; RETURN v END Email__sset_DEBUG;
+PROCEDURE Email__sget_SMTP_HOST*(): Object; BEGIN Email__clinit(); RETURN Email__sv_SMTP_HOST END Email__sget_SMTP_HOST;
+PROCEDURE Email__sset_SMTP_HOST*(v: Object): Object; BEGIN Email__clinit(); Email__sv_SMTP_HOST := v; RETURN v END Email__sset_SMTP_HOST;
+PROCEDURE Email__sget_SMTP_PORT*(): Object; BEGIN Email__clinit(); RETURN Email__sv_SMTP_PORT END Email__sget_SMTP_PORT;
+PROCEDURE Email__sset_SMTP_PORT*(v: Object): Object; BEGIN Email__clinit(); Email__sv_SMTP_PORT := v; RETURN v END Email__sset_SMTP_PORT;
+PROCEDURE Email__sget_SMTP_USER*(): Object; BEGIN Email__clinit(); RETURN Email__sv_SMTP_USER END Email__sget_SMTP_USER;
+PROCEDURE Email__sset_SMTP_USER*(v: Object): Object; BEGIN Email__clinit(); Email__sv_SMTP_USER := v; RETURN v END Email__sset_SMTP_USER;
+PROCEDURE Email__sget_SMTP_RETURN_ADDRESS*(): Object; BEGIN Email__clinit(); RETURN Email__sv_SMTP_RETURN_ADDRESS END Email__sget_SMTP_RETURN_ADDRESS;
+PROCEDURE Email__sset_SMTP_RETURN_ADDRESS*(v: Object): Object; BEGIN Email__clinit(); Email__sv_SMTP_RETURN_ADDRESS := v; RETURN v END Email__sset_SMTP_RETURN_ADDRESS;
+PROCEDURE Email__sget_SMTP_LOCAL_HOST*(): Object; BEGIN Email__clinit(); RETURN Email__sv_SMTP_LOCAL_HOST END Email__sget_SMTP_LOCAL_HOST;
+PROCEDURE Email__sset_SMTP_LOCAL_HOST*(v: Object): Object; BEGIN Email__clinit(); Email__sv_SMTP_LOCAL_HOST := v; RETURN v END Email__sset_SMTP_LOCAL_HOST;
+PROCEDURE Email__clinit*();
+BEGIN
+    IF Email__sinit THEN RETURN END
+    Email__sinit := TRUE
+    Object__clinit()
+    Email__sv_DEBUG := jr_str("mail.debug")
+    Email__sv_SMTP_HOST := jr_str("mail.smtp.host")
+    Email__sv_SMTP_PORT := jr_str("mail.smtp.port")
+    Email__sv_SMTP_USER := jr_str("mail.smtp.user")
+    Email__sv_SMTP_RETURN_ADDRESS := jr_str("mail.from")
+    Email__sv_SMTP_LOCAL_HOST := jr_str("mail.smtp.localhost")
+END Email__clinit;
+PROCEDURE Email__initFields*(this: Email);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+END Email__initFields;
+PROCEDURE Email__init_7__pTTTTTTT*(this: Email; l_from: Object; l_to: Object; l_subject: Object; l_server: Object; l_textBody: Object; l_htmlAttachment: Object; l_contentBase: Object);
+BEGIN
+    Object__init_0__h(this)
+    Email__initFields(this)
+        this.f_isDebug := FALSE
+        Email__u_init_7__hTTTTTTT(this, l_from, l_to, l_subject, l_server, l_textBody, l_htmlAttachment, l_contentBase)
+END Email__init_7__pTTTTTTT;
+PROCEDURE Email__new_7__pTTTTTTT*(l_from: Object; l_to: Object; l_subject: Object; l_server: Object; l_textBody: Object; l_htmlAttachment: Object; l_contentBase: Object): Object;
+  VAR this: Email
+BEGIN
+    Email__clinit()
+    NEW(this)
+    Email__init_7__pTTTTTTT(this, l_from, l_to, l_subject, l_server, l_textBody, l_htmlAttachment, l_contentBase)
+    RETURN this
+END Email__new_7__pTTTTTTT;
+PROCEDURE Email__init_8__pTTTTTTTZ*(this: Email; l_from: Object; l_to: Object; l_subject: Object; l_server: Object; l_textBody: Object; l_htmlAttachment: Object; l_contentBase: Object; l_isDebug: BOOLEAN);
+BEGIN
+    Object__init_0__h(this)
+    Email__initFields(this)
+        this.f_isDebug := l_isDebug
+        Email__u_init_7__hTTTTTTT(this, l_from, l_to, l_subject, l_server, l_textBody, l_htmlAttachment, l_contentBase)
+END Email__init_8__pTTTTTTTZ;
+PROCEDURE Email__new_8__pTTTTTTTZ*(l_from: Object; l_to: Object; l_subject: Object; l_server: Object; l_textBody: Object; l_htmlAttachment: Object; l_contentBase: Object; l_isDebug: BOOLEAN): Object;
+  VAR this: Email
+BEGIN
+    Email__clinit()
+    NEW(this)
+    Email__init_8__pTTTTTTTZ(this, l_from, l_to, l_subject, l_server, l_textBody, l_htmlAttachment, l_contentBase, l_isDebug)
+    RETURN this
+END Email__new_8__pTTTTTTTZ;
+PROCEDURE (this: Email) m_init_7__pTTTTTTT_rV*(l_from: Object; l_to: Object; l_subject: Object; l_server: Object; l_textBody: Object; l_htmlAttachment: Object; l_contentBase: Object);
+  VAR
+    l_stringValidationUtil: Object
+    l_mimeBodyParts: JObjArray
+    l_internetHeaders: Object
+    l_commonStrings: Object
+    l_e: Object
+    jres_N74717: JAny
+    jexc_N74717: Object
+    jtbrk_N74717: BOOLEAN
+    jtcont_N74717: BOOLEAN
+  PROCEDURE jif_N74795(): INT32;
+  BEGIN
+    IF (~jm_isEmpty_1__hT__cStringValidationUtil(l_stringValidationUtil, l_htmlAttachment)) THEN RETURN 2 ELSE RETURN 1 END
+  END jif_N74795;
+  PROCEDURE jtry_N74717();
+  BEGIN
+            l_stringValidationUtil := StringValidationUtil__s_getInstance_0__h()
+            l_mimeBodyParts := jr_newObjArray(jif_N74795())
+            l_mimeBodyParts.a[0] := MimeBodyPart__new_0__h()
+            jm_setText_1__hT(l_mimeBodyParts.a[0], l_textBody)
+            IF (~jm_isEmpty_1__hT__cStringValidationUtil(l_stringValidationUtil, l_htmlAttachment)) THEN
+                l_internetHeaders := InternetHeaders__new_0__h()
+                jm_addHeader_2__hTT__cInternetHeaders(l_internetHeaders, jr_str("Content-Type"), jr_str("text/html"))
+                IF (~jm_isEmpty_1__hT__cStringValidationUtil(l_stringValidationUtil, l_contentBase)) THEN
+                    jm_addHeader_2__hTT__cInternetHeaders(l_internetHeaders, jr_str("Content-Base"), l_contentBase)
+                END
+                l_mimeBodyParts.a[1] := MimeBodyPart__new_2__hOAB(l_internetHeaders, jm_getBytes_0__h__cString(l_htmlAttachment))
+            END
+            Email__u_init_8__hTOAOAOAOAOTAO(this, l_server, jcast_Authenticator(NIL), jr_putObj(jr_newObjArray(1), 0, InternetAddress__new_1__hT(l_from)), jr_putObj(jr_newObjArray(1), 0, InternetAddress__new_1__hT(l_to)), jr_toObjArray(NIL), jr_toObjArray(NIL), l_subject, l_mimeBodyParts)
+  END jtry_N74717;
+BEGIN
+        jtbrk_N74717 := FALSE; jtcont_N74717 := FALSE
+        PCALL(jres_N74717, jtry_N74717)
+        IF jres_N74717 # NIL THEN
+            jexc_N74717 := jr_excObj(jres_N74717)
+            IF jisa_Exception(jexc_N74717) THEN
+                l_e := jexc_N74717
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_EMAILLOGGINGERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                l_commonStrings := CommonStrings__s_getInstance_0__h()
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(l_commonStrings), this, jr_str("emailConstructor"), l_e)
+            END
+            jr_throw(l_e)
+            ELSE
+                RAISE(jres_N74717)
+            END
+        END
+END m_init_7__pTTTTTTT_rV;
+PROCEDURE (this: Email) m_init_8__pTOAOAOAOAOTAO_rV*(l_server: Object; l_authenticator: Object; l_addresses_from: JObjArray; l_addresses_to: JObjArray; l_addresses_cc: JObjArray; l_addresses_bcc: JObjArray; l_subject: Object; l_mimeBodyParts: JObjArray);
+  VAR
+    l_hostName: Object
+    l_e: Object
+    l_session: Object
+    l_printStream: Object
+    l_mimeMultipart: Object
+    l_i: INT32
+    jres_N75842: JAny
+    jexc_N75842: Object
+    jtbrk_N75842: BOOLEAN
+    jtcont_N75842: BOOLEAN
+  PROCEDURE jtry_N75842();
+  BEGIN
+            l_hostName := jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h())
+            IF jm_isEmpty_1__hT__cStringValidationUtil(StringValidationUtil__s_getInstance_0__h(), l_hostName) THEN
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_EMAILLOGGINGERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Unable to get HostName so using fake"), this, jr_str("init()"))
+                END
+                jm_put_2__hTT__cProperties(this.f_properties, Email__sget_SMTP_LOCAL_HOST(), jr_str("FakeHostName"))
+            END
+  END jtry_N75842;
+BEGIN
+        this.f_properties := Properties__new_0__h()
+        jm_put_2__hTT__cProperties(this.f_properties, Email__sget_SMTP_HOST(), l_server)
+        jtbrk_N75842 := FALSE; jtcont_N75842 := FALSE
+        PCALL(jres_N75842, jtry_N75842)
+        IF jres_N75842 # NIL THEN
+            jexc_N75842 := jr_excObj(jres_N75842)
+            IF jisa_Exception(jexc_N75842) THEN
+                l_e := jexc_N75842
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_EMAILLOGGINGERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_str("Continuing on Exception: Unable to get HostName"), this, jr_str("init()"), l_e)
+            END
+            jm_put_2__hTT__cProperties(this.f_properties, Email__sget_SMTP_LOCAL_HOST(), jr_str("FakeHostName"))
+            ELSE
+                RAISE(jres_N75842)
+            END
+        END
+        IF this.f_isDebug THEN
+            jm_put_2__hTT__cProperties(this.f_properties, Email__sget_DEBUG(), jr_str("true"))
+        END
+        l_session := Session__s_getInstance_2__hOO(this.f_properties, l_authenticator)
+        IF this.f_isDebug THEN
+            jm_setDebug_1__hZ__cSession(l_session, TRUE)
+            this.f_bs := ByteArrayOutputStream__new_0__h()
+            l_printStream := PrintStream__new_1__hO(this.f_bs)
+            jm_setDebugOut_1__hO__cSession(l_session, l_printStream)
+        END
+        this.f_msg := MimeMessage__new_1__hO(l_session)
+        jm_addFrom_1__hAO__cMimeMessage(this.f_msg, l_addresses_from)
+        jm_setRecipients_2__hTAO__cMimeMessage(this.f_msg, jgetf_TO(Message__sget_RecipientType()), l_addresses_to)
+        jm_setRecipients_2__hTAO__cMimeMessage(this.f_msg, jgetf_CC(Message__sget_RecipientType()), l_addresses_cc)
+        jm_setRecipients_2__hTAO__cMimeMessage(this.f_msg, jgetf_BCC(Message__sget_RecipientType()), l_addresses_bcc)
+        jm_setSubject_1__hT__cMimeMessage(this.f_msg, l_subject)
+        l_mimeMultipart := MimeMultipart__new_0__h()
+        l_i := 0
+        WHILE (l_i < jr_alen(l_mimeBodyParts)) DO
+            jm_addBodyPart_1__hO__cMimeMultipart(l_mimeMultipart, l_mimeBodyParts.a[l_i])
+            l_i := l_i + 1
+        END
+        jm_setContent_1__hO__cMimeMessage(this.f_msg, l_mimeMultipart)
+END m_init_8__pTOAOAOAOAOTAO_rV;
+PROCEDURE (this: Email) m_getMimeMessage_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_msg
+    RETURN NIL
+END m_getMimeMessage_0__p_rO;
+PROCEDURE (this: Email) m_getDebugInfo_0__p_rT*(): Object;
+BEGIN
+        IF this.f_isDebug THEN
+            RETURN jr_concat(jr_str("More Logging Before This To Standard Out: "), jr_strO(String__new_1__hT(jm_toString_0__h__cByteArrayOutputStream(this.f_bs))))
+        ELSE
+            RETURN jr_str("Debugging Is Off")
+        END
+    RETURN NIL
+END m_getDebugInfo_0__p_rT;
+PROCEDURE (this: Email) m_log_0__p_rT*(): Object;
+BEGIN
+        RETURN jr_concat(jr_strx("\nHashMap: "), jm_toString_0__h__cHashMap(Email__u_toHashMap_0__h(this)))
+    RETURN NIL
+END m_log_0__p_rT;
+PROCEDURE (this: Email) m_toHashMap_0__p_rO*(): Object;
+  VAR
+    l_hashMap: Object
+    l_addresses: JObjArray
+    l_index: INT32
+    l_mimeMultipart: Object
+    l_content: Object
+    l_e: Object
+    jres_N77500: JAny
+    jexc_N77500: Object
+    jtbrk_N77500: BOOLEAN
+    jtcont_N77500: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N77500();
+  BEGIN
+            l_hashMap := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+            jm_put_2__hTT__cHashMap(l_hashMap, EmailData__sget_SERVER(), jcast_String(jm_get_1__hT__cProperties(this.f_properties, Email__sget_SMTP_HOST())))
+            l_addresses := jm_getFrom_0__h__cMimeMessage(this.f_msg)
+            IF (l_addresses # NIL) THEN
+                l_index := 0
+                WHILE (l_index < jr_alen(l_addresses)) DO
+                    jm_put_2__hTT__cHashMap(l_hashMap, EmailData__sget_FROM(), jm_toString_0__h(l_addresses.a[l_index]))
+                    l_index := l_index + 1
+                END
+            END
+            l_addresses := jm_getRecipients_1__hT__cMimeMessage(this.f_msg, jgetf_TO(Message__sget_RecipientType()))
+            IF (l_addresses # NIL) THEN
+                l_index := 0
+                WHILE (l_index < jr_alen(l_addresses)) DO
+                    jm_put_2__hTT__cHashMap(l_hashMap, EmailData__sget_TO(), jm_toString_0__h(l_addresses.a[l_index]))
+                    l_index := l_index + 1
+                END
+            END
+            l_addresses := jm_getRecipients_1__hT__cMimeMessage(this.f_msg, jgetf_CC(Message__sget_RecipientType()))
+            IF (l_addresses # NIL) THEN
+                l_index := 0
+                WHILE (l_index < jr_alen(l_addresses)) DO
+                    jm_put_2__hTT__cHashMap(l_hashMap, EmailData__sget_CC(), jm_toString_0__h(l_addresses.a[l_index]))
+                    l_index := l_index + 1
+                END
+            END
+            l_addresses := jm_getRecipients_1__hT__cMimeMessage(this.f_msg, jgetf_BCC(Message__sget_RecipientType()))
+            IF (l_addresses # NIL) THEN
+                l_index := 0
+                WHILE (l_index < jr_alen(l_addresses)) DO
+                    jm_put_2__hTT__cHashMap(l_hashMap, EmailData__sget_BCC(), jm_toString_0__h(l_addresses.a[l_index]))
+                    l_index := l_index + 1
+                END
+            END
+            jm_put_2__hTU__cHashMap(l_hashMap, EmailData__sget_SUBJECT(), jm_getSubject_0__h__cMimeMessage(this.f_msg))
+            l_mimeMultipart := jcast_MimeMultipart(jm_getContent_0__h__cMimeMessage(Email__uget_msg(this)))
+            IF (l_mimeMultipart # NIL) THEN
+                l_index := 0
+                WHILE (l_index < jm_getCount_0__h__cMimeMultipart(l_mimeMultipart)) DO
+                    l_content := jcast_String(jm_getContent_0__h(jm_getBodyPart_1__hI__cMimeMultipart(l_mimeMultipart, l_index)))
+                    jm_put_2__hTT__cHashMap(l_hashMap, EmailData__sget_CONTENT(), l_content)
+                    l_index := l_index + 1
+                END
+            END
+            jretv := l_hashMap; jret := TRUE; RETURN
+  END jtry_N77500;
+BEGIN
+        jtbrk_N77500 := FALSE; jtcont_N77500 := FALSE
+        PCALL(jres_N77500, jtry_N77500)
+        IF jres_N77500 # NIL THEN
+            jexc_N77500 := jr_excObj(jres_N77500)
+            IF jisa_Exception(jexc_N77500) THEN
+                l_e := jexc_N77500
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_EMAILLOGGINGERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("toHashMap()"), l_e)
+            END
+            jr_throw(l_e)
+            ELSE
+                RAISE(jres_N77500)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_toHashMap_0__p_rO;
+PROCEDURE (this: Email) m_toXmlNode_1__pO_rO*(l_document: Object): Object;
+  VAR
+    l_node: Object
+BEGIN
+        l_node := ModDomHelper__s_createNameValueNodes_3__hOTO(l_document, EmailData__sget_NAME(), Email__u_toHashMap_0__h(this))
+        RETURN l_node
+    RETURN NIL
+END m_toXmlNode_1__pO_rO;
+PROCEDURE (this: Email) m_toXmlDoc_0__p_rO*(): Object;
+BEGIN
+        jr_throw(Exception__new_1__hT(jgetf_NOT_IMPLEMENTED__cCommonStrings(CommonStrings__s_getInstance_0__h())))
+    RETURN NIL
+END m_toXmlDoc_0__p_rO;
 

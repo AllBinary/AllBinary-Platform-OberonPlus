@@ -1,244 +1,242 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.media.audio*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.media.audio
-unit AndroidMediaPlayerWrapper;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, PlayerListener, MediaPlayer, LogUtil, BasicPlayer;
-
-type
-  {AB:TYPES}
-  TAndroidMediaPlayerWrapper = class(TBasicPlayer)
-  public
-    logUtil: TLogUtil;
-    mediaPlayer: TMediaPlayer;
-    class var NULL_ANDROID_MEDIA_PLAYER_WRAPPER: TAndroidMediaPlayerWrapper;
-    procedure InitFields;
-        class function createPlayerWrapper: TAndroidMediaPlayerWrapper; static;
-        constructor Create(resource: string);
-        procedure setLoopCount(count: Integer); override;
-        procedure addPlayerListener(playerListener_: IPlayerListener); override;
-        procedure removePlayerListener(playerListener_: IPlayerListener); override;
-        function getState: Integer; override;
-        procedure close; override;
-        procedure start; override;
-        procedure stop; override;
-        procedure update(event: string); virtual;
-        procedure setVolume(leftVolume: Integer; rightVolume: Integer); override;
-        function getDuration: Int64; override;
-        procedure setMediaPlayer(mediaPlayer_: TMediaPlayer); virtual;
-        function getMediaPlayer: TMediaPlayer; virtual;
-  end;
-
-implementation
-uses
-  MediaException, Player, NullAndroidCanvas, ResourceUtil, NullUtil, StringMaker, StringUtil;
-
-
-{AB:CODE}
-
-procedure TAndroidMediaPlayerWrapper.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.mediaPlayer := TNullAndroidCanvas.NULL_MEDIA_PLAYER;
-end;
-    
-
-class function TAndroidMediaPlayerWrapper.createPlayerWrapper: TAndroidMediaPlayerWrapper;
-begin
-        try
-            Exit(TAndroidMediaPlayerWrapper.Create(TStringUtil.getInstance().EMPTY_STRING));
-        except
-            on e: SysUtils.Exception do begin
-            raise SysUtils.Exception.Create('');
-            end;
-        end;
-end;
-    
-
-constructor TAndroidMediaPlayerWrapper.Create(resource: string);
-var
-  resourceUtil_: TResourceUtil;
-  mediaPlayer_: TMediaPlayer;
-begin
-    inherited Create;
-    InitFields;
-        try
-            if TJava.Equals(resource, TStringUtil.getInstance().EMPTY_STRING) then begin
-            end else begin
-                resourceUtil_ := TResourceUtil.getInstance();
-                mediaPlayer_ := TMediaPlayer.create_(resourceUtil_.getContext(), resourceUtil_.getResourceId(resource).intValue());
-                if (mediaPlayer_) = (nil) then begin
-                    raise SysUtils.Exception.Create(TStringMaker.Create().append('Failed to create media player for: ').append(resource).append(' with id: ').append(resourceUtil_.getResourceId(resource).toString()).toString());
-                end;
-                Self.setMediaPlayer(mediaPlayer_);
-                Self.mediaPlayer.setLooping(False);
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(TJava.ToString(Self.commonStrings.EXCEPTION_LABEL) + resource, TJava.Box(Self), Self.commonStrings.CONSTRUCTOR_, TJava.Box(e));
-            raise e;
-            end;
-        end;
-end;
-    
-
-procedure TAndroidMediaPlayerWrapper.setLoopCount(count: Integer);
-begin
-        inherited setLoopCount(count);
-        if ((Self.mediaPlayer) <> (TNullAndroidCanvas.NULL_MEDIA_PLAYER)) and ((Self.mediaPlayer) <> (nil)) then begin
-            if (count) = (0) then begin
-                Self.mediaPlayer.setLooping(False);
-            end else begin
-            end;
-        end;
-end;
-    
-
-procedure TAndroidMediaPlayerWrapper.addPlayerListener(playerListener_: IPlayerListener);
-begin
-    TJava.MonitorEnter(Self);
-    try
-        inherited addPlayerListener(playerListener_);
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-procedure TAndroidMediaPlayerWrapper.removePlayerListener(playerListener_: IPlayerListener);
-begin
-        inherited removePlayerListener(playerListener_);
-end;
-    
-
-function TAndroidMediaPlayerWrapper.getState: Integer;
-begin
-        if Self.mediaPlayer.isPlaying() then begin
-            Exit(IPlayer.STARTED);
-        end else begin
-            Exit(IPlayer.PREFETCHED);
-        end;
-end;
-    
-
-procedure TAndroidMediaPlayerWrapper.close;
-begin
-        try
-            Self.mediaPlayer.release();
-            Self.mediaPlayer := TNullAndroidCanvas.NULL_MEDIA_PLAYER;
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.CLOSE, TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-// throws MediaException
-procedure TAndroidMediaPlayerWrapper.start;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        try
-            if Self.mediaPlayer.isPlaying() then begin
-                Self.mediaPlayer.pause();
-                Self.mediaPlayer.seekTo(0);
-            end;
-            Self.mediaPlayer.start();
-            inherited start();
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.START_METHOD_NAME, TJava.Box(e));
-            end;
-        end;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-// throws MediaException
-procedure TAndroidMediaPlayerWrapper.stop;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        try
-            Self.mediaPlayer.stop();
-            Self.mediaPlayer.prepare();
-            inherited stop();
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'stop', TJava.Box(e));
-            end;
-        end;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-procedure TAndroidMediaPlayerWrapper.update(event: string);
-var
-  size: Integer;
-  listener: IPlayerListener;
-  index: Integer;
-begin
-        Self.logUtil.putF('LineEvent: ' + event, TJava.Box(Self), Self.commonStrings.UPDATE);
-        size := Self.listenersList.size();
-        for index := 0 to size - 1 do begin
-            listener := (TJava.ToObject(Self.listenersList.objectArray[index]) as IPlayerListener);
-            listener.playerUpdate(Self, event, TJava.Box(TNullUtil.getInstance().NULL_OBJECT));
-        end;
-end;
-    
-
-procedure TAndroidMediaPlayerWrapper.setVolume(leftVolume: Integer; rightVolume: Integer);
-begin
-        Self.mediaPlayer.setVolume(((leftVolume)) / (100.0), ((rightVolume)) / (100.0));
-end;
-    
-
-function TAndroidMediaPlayerWrapper.getDuration: Int64;
-begin
-        Exit(Int64(Trunc(Self.mediaPlayer.getDuration())));
-end;
-    
-
-procedure TAndroidMediaPlayerWrapper.setMediaPlayer(mediaPlayer_: TMediaPlayer);
-begin
-        Self.mediaPlayer := mediaPlayer_;
-end;
-    
-
-function TAndroidMediaPlayerWrapper.getMediaPlayer: TMediaPlayer;
-begin
-        Exit(Self.mediaPlayer);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TAndroidMediaPlayerWrapper.NULL_ANDROID_MEDIA_PLAYER_WRAPPER := TAndroidMediaPlayerWrapper.createPlayerWrapper();
-  {AB:END}
-
-end.
+(*jclass AndroidMediaPlayerWrapper extends BasicPlayer*)
+TYPE
+  AndroidMediaPlayerWrapper* = POINTER TO RECORD (BasicPlayer)
+    f_logUtil*: Object
+    f_mediaPlayer*: Object
+  END
+VAR
+  AndroidMediaPlayerWrapper__sinit: BOOLEAN
+  AndroidMediaPlayerWrapper__sv_NULL_ANDROID_MEDIA_PLAYER_WRAPPER*: Object
+PROCEDURE AndroidMediaPlayerWrapper__sget_NULL_ANDROID_MEDIA_PLAYER_WRAPPER*(): Object; BEGIN AndroidMediaPlayerWrapper__clinit(); RETURN AndroidMediaPlayerWrapper__sv_NULL_ANDROID_MEDIA_PLAYER_WRAPPER END AndroidMediaPlayerWrapper__sget_NULL_ANDROID_MEDIA_PLAYER_WRAPPER;
+PROCEDURE AndroidMediaPlayerWrapper__sset_NULL_ANDROID_MEDIA_PLAYER_WRAPPER*(v: Object): Object; BEGIN AndroidMediaPlayerWrapper__clinit(); AndroidMediaPlayerWrapper__sv_NULL_ANDROID_MEDIA_PLAYER_WRAPPER := v; RETURN v END AndroidMediaPlayerWrapper__sset_NULL_ANDROID_MEDIA_PLAYER_WRAPPER;
+PROCEDURE AndroidMediaPlayerWrapper__clinit*();
+BEGIN
+    IF AndroidMediaPlayerWrapper__sinit THEN RETURN END
+    AndroidMediaPlayerWrapper__sinit := TRUE
+    BasicPlayer__clinit()
+    AndroidMediaPlayerWrapper__sv_NULL_ANDROID_MEDIA_PLAYER_WRAPPER := AndroidMediaPlayerWrapper__s_createPlayerWrapper_0__h()
+END AndroidMediaPlayerWrapper__clinit;
+PROCEDURE AndroidMediaPlayerWrapper__initFields*(this: AndroidMediaPlayerWrapper);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_mediaPlayer := NullAndroidCanvas__sget_NULL_MEDIA_PLAYER()
+END AndroidMediaPlayerWrapper__initFields;
+PROCEDURE AndroidMediaPlayerWrapper__s_createPlayerWrapper_0__p*(): Object;
+  VAR
+    l_e: Object
+    jres_N74658: JAny
+    jexc_N74658: Object
+    jtbrk_N74658: BOOLEAN
+    jtcont_N74658: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N74658();
+  BEGIN
+            jretv := AndroidMediaPlayerWrapper__new_1__hT(jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h())); jret := TRUE; RETURN
+  END jtry_N74658;
+BEGIN
+    AndroidMediaPlayerWrapper__clinit()
+        jtbrk_N74658 := FALSE; jtcont_N74658 := FALSE
+        PCALL(jres_N74658, jtry_N74658)
+        IF jres_N74658 # NIL THEN
+            jexc_N74658 := jr_excObj(jres_N74658)
+            IF jisa_Exception(jexc_N74658) THEN
+                l_e := jexc_N74658
+            jr_throw(RuntimeException__new_0__h())
+            ELSE
+                RAISE(jres_N74658)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END AndroidMediaPlayerWrapper__s_createPlayerWrapper_0__p;
+PROCEDURE AndroidMediaPlayerWrapper__init_1__pT*(this: AndroidMediaPlayerWrapper; l_resource: Object);
+  VAR
+    l_resourceUtil: Object
+    l_mediaPlayer: Object
+    l_e: Object
+    jres_N74947: JAny
+    jexc_N74947: Object
+    jtbrk_N74947: BOOLEAN
+    jtcont_N74947: BOOLEAN
+  PROCEDURE jtry_N74947();
+  BEGIN
+            IF (l_resource = jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h())) THEN
+            ELSE
+                l_resourceUtil := ResourceUtil__s_getInstance_0__h()
+                l_mediaPlayer := MediaPlayer__s_create_2__hOI(jm_getContext_0__h__cResourceUtil(l_resourceUtil), jm_intValue_0__h__cInteger(jm_getResourceId_1__hT__cResourceUtil(l_resourceUtil, l_resource)))
+                IF (l_mediaPlayer = NIL) THEN
+                    jr_throw(Exception__new_1__hT(jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jr_str("Failed to create media player for: ")), l_resource), jr_str(" with id: ")), jm_toString_0__h__cInteger(jm_getResourceId_1__hT__cResourceUtil(l_resourceUtil, l_resource))))))
+                END
+                AndroidMediaPlayerWrapper__u_setMediaPlayer_1__hO(this, l_mediaPlayer)
+                jm_setLooping_1__hZ__cMediaPlayer(this.f_mediaPlayer, FALSE)
+            END
+  END jtry_N74947;
+BEGIN
+    BasicPlayer__init_0__h(this)
+    AndroidMediaPlayerWrapper__initFields(this)
+        jtbrk_N74947 := FALSE; jtcont_N74947 := FALSE
+        PCALL(jres_N74947, jtry_N74947)
+        IF jres_N74947 # NIL THEN
+            jexc_N74947 := jr_excObj(jres_N74947)
+            IF jisa_Exception(jexc_N74947) THEN
+                l_e := jexc_N74947
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_concat(jgetf_EXCEPTION_LABEL__cCommonStrings(this.f_commonStrings), l_resource), this, jgetf_CONSTRUCTOR__cCommonStrings(this.f_commonStrings), l_e)
+            jr_throw(l_e)
+            ELSE
+                RAISE(jres_N74947)
+            END
+        END
+END AndroidMediaPlayerWrapper__init_1__pT;
+PROCEDURE AndroidMediaPlayerWrapper__new_1__pT*(l_resource: Object): Object;
+  VAR this: AndroidMediaPlayerWrapper
+BEGIN
+    AndroidMediaPlayerWrapper__clinit()
+    NEW(this)
+    AndroidMediaPlayerWrapper__init_1__pT(this, l_resource)
+    RETURN this
+END AndroidMediaPlayerWrapper__new_1__pT;
+PROCEDURE (this: AndroidMediaPlayerWrapper) m_setLoopCount_1__pI_rV*(l_count: INT32);
+BEGIN
+        AndroidMediaPlayerWrapper__super_setLoopCount_1__hI(this, l_count)
+        IF ((this.f_mediaPlayer # NullAndroidCanvas__sget_NULL_MEDIA_PLAYER()) & (this.f_mediaPlayer # NIL)) THEN
+            IF (l_count = 0) THEN
+                jm_setLooping_1__hZ__cMediaPlayer(this.f_mediaPlayer, FALSE)
+            ELSE
+            END
+        END
+END m_setLoopCount_1__pI_rV;
+PROCEDURE (this: AndroidMediaPlayerWrapper) m_addPlayerListener_1__pO_rV*(l_playerListener: Object);
+BEGIN
+        AndroidMediaPlayerWrapper__super_addPlayerListener_1__hO(this, l_playerListener)
+END m_addPlayerListener_1__pO_rV;
+PROCEDURE (this: AndroidMediaPlayerWrapper) m_removePlayerListener_1__pO_rV*(l_playerListener: Object);
+BEGIN
+        AndroidMediaPlayerWrapper__super_removePlayerListener_1__hO(this, l_playerListener)
+END m_removePlayerListener_1__pO_rV;
+PROCEDURE (this: AndroidMediaPlayerWrapper) m_getState_0__p_rI*(): INT32;
+BEGIN
+        IF jm_isPlaying_0__h__cMediaPlayer(this.f_mediaPlayer) THEN
+            RETURN Player__sget_STARTED()
+        ELSE
+            RETURN Player__sget_PREFETCHED()
+        END
+    RETURN 0
+END m_getState_0__p_rI;
+PROCEDURE (this: AndroidMediaPlayerWrapper) m_close_0__p_rV*();
+  VAR
+    l_e: Object
+    jres_N76064: JAny
+    jexc_N76064: Object
+    jtbrk_N76064: BOOLEAN
+    jtcont_N76064: BOOLEAN
+  PROCEDURE jtry_N76064();
+  BEGIN
+            jm_release_0__h__cMediaPlayer(this.f_mediaPlayer)
+            this.f_mediaPlayer := NullAndroidCanvas__sget_NULL_MEDIA_PLAYER()
+  END jtry_N76064;
+BEGIN
+        jtbrk_N76064 := FALSE; jtcont_N76064 := FALSE
+        PCALL(jres_N76064, jtry_N76064)
+        IF jres_N76064 # NIL THEN
+            jexc_N76064 := jr_excObj(jres_N76064)
+            IF jisa_Exception(jexc_N76064) THEN
+                l_e := jexc_N76064
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_CLOSE__cCommonStrings(this.f_commonStrings), l_e)
+            ELSE
+                RAISE(jres_N76064)
+            END
+        END
+END m_close_0__p_rV;
+PROCEDURE (this: AndroidMediaPlayerWrapper) m_start_0__p_rV*();
+  VAR
+    l_e: Object
+    jres_N76276: JAny
+    jexc_N76276: Object
+    jtbrk_N76276: BOOLEAN
+    jtcont_N76276: BOOLEAN
+  PROCEDURE jtry_N76276();
+  BEGIN
+            IF jm_isPlaying_0__h__cMediaPlayer(this.f_mediaPlayer) THEN
+                jm_pause_0__h__cMediaPlayer(this.f_mediaPlayer)
+                jm_seekTo_1__hI__cMediaPlayer(this.f_mediaPlayer, 0)
+            END
+            jm_start_0__h__cMediaPlayer(this.f_mediaPlayer)
+            AndroidMediaPlayerWrapper__super_start_0__h(this)
+  END jtry_N76276;
+BEGIN
+        jtbrk_N76276 := FALSE; jtcont_N76276 := FALSE
+        PCALL(jres_N76276, jtry_N76276)
+        IF jres_N76276 # NIL THEN
+            jexc_N76276 := jr_excObj(jres_N76276)
+            IF jisa_Exception(jexc_N76276) THEN
+                l_e := jexc_N76276
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_START_METHOD_NAME__cCommonStrings(this.f_commonStrings), l_e)
+            ELSE
+                RAISE(jres_N76276)
+            END
+        END
+END m_start_0__p_rV;
+PROCEDURE (this: AndroidMediaPlayerWrapper) m_stop_0__p_rV*();
+  VAR
+    l_e: Object
+    jres_N76573: JAny
+    jexc_N76573: Object
+    jtbrk_N76573: BOOLEAN
+    jtcont_N76573: BOOLEAN
+  PROCEDURE jtry_N76573();
+  BEGIN
+            jm_stop_0__h__cMediaPlayer(this.f_mediaPlayer)
+            jm_prepare_0__h__cMediaPlayer(this.f_mediaPlayer)
+            AndroidMediaPlayerWrapper__super_stop_0__h(this)
+  END jtry_N76573;
+BEGIN
+        jtbrk_N76573 := FALSE; jtcont_N76573 := FALSE
+        PCALL(jres_N76573, jtry_N76573)
+        IF jres_N76573 # NIL THEN
+            jexc_N76573 := jr_excObj(jres_N76573)
+            IF jisa_Exception(jexc_N76573) THEN
+                l_e := jexc_N76573
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("stop"), l_e)
+            ELSE
+                RAISE(jres_N76573)
+            END
+        END
+END m_stop_0__p_rV;
+PROCEDURE (this: AndroidMediaPlayerWrapper) m_update_1__pT_rV*(l_event: Object);
+  VAR
+    l_size: INT32
+    l_listener: Object
+    l_index: INT32
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("LineEvent: "), l_event), this, jgetf_UPDATE__cCommonStrings(this.f_commonStrings))
+        l_size := jm_size_0__h__cBasicArrayList(this.f_listenersList)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_listener := jcast_PlayerListener(jr_elemObjArray(jgetf_objectArray__cBasicArrayList(this.f_listenersList), l_index))
+            jm_playerUpdate_3__hOTO__cPlayerListener(l_listener, this, l_event, jgetf_NULL_OBJECT__cNullUtil(NullUtil__s_getInstance_0__h()))
+            l_index := l_index + 1
+        END
+END m_update_1__pT_rV;
+PROCEDURE (this: AndroidMediaPlayerWrapper) m_setVolume_2__pII_rV*(l_leftVolume: INT32; l_rightVolume: INT32);
+BEGIN
+        jm_setVolume_2__hFF__cMediaPlayer(this.f_mediaPlayer, ((jr_d2f(l_leftVolume)) / 100.0S0), ((jr_d2f(l_rightVolume)) / 100.0S0))
+END m_setVolume_2__pII_rV;
+PROCEDURE (this: AndroidMediaPlayerWrapper) m_getDuration_0__p_rJ*(): INT64;
+BEGIN
+        RETURN jr_d2l(jm_getDuration_0__h__cMediaPlayer(this.f_mediaPlayer))
+    RETURN 0
+END m_getDuration_0__p_rJ;
+PROCEDURE (this: AndroidMediaPlayerWrapper) m_setMediaPlayer_1__pO_rV*(l_mediaPlayer: Object);
+BEGIN
+        this.f_mediaPlayer := l_mediaPlayer
+END m_setMediaPlayer_1__pO_rV;
+PROCEDURE (this: AndroidMediaPlayerWrapper) m_getMediaPlayer_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_mediaPlayer
+    RETURN NIL
+END m_getMediaPlayer_0__p_rO;
 

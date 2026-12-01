@@ -1,190 +1,128 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.logic.communication.smtp.queue*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.logic.communication.smtp.queue
-unit BasicEmailQueue;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, EmailInterface, BasicQueue, EmailQueueInterface;
-
-type
-  {AB:TYPES}
-  TBasicEmailQueue = class(TBasicQueue, IEmailQueueInterface)
-  public
-    logUtil: TLogUtil;
-    class var instance: TBasicEmailQueue;
-    class var basicEmailQueue: TBasicEmailQueue;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create;
-        class function getInstance: TBasicEmailQueue; static;
-        function offer(emailInterface_: IEmailInterface): Boolean; virtual;
-        procedure remove(emailInterface_: IEmailInterface); overload;
-        function remove: IEmailInterface; overload; virtual;
-        procedure post(emailInterface_: IEmailInterface);
-        procedure processAllUnsent; virtual;
-        function send(emailInterface_: IEmailInterface): Boolean;
-  end;
-
-implementation
-
-{AB:CODE}
-
-procedure TBasicEmailQueue.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-end;
-
-function TBasicEmailQueue.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TBasicEmailQueue.Create;
-begin
-    inherited Create;
-    InitFields;
-end;
-    
-
-class function TBasicEmailQueue.getInstance: TBasicEmailQueue;
-begin
-    TJava.MonitorEnter(nil);
-    try
-        if (TBasicEmailQueue.basicEmailQueue) = (nil) then begin
-            TBasicEmailQueue.basicEmailQueue := TBasicEmailQueue.Create();
-        end;
-        Exit(TBasicEmailQueue.basicEmailQueue);
-    finally
-    TJava.MonitorExit(nil);
-    end;
-end;
-    
-
-// throws Exception
-function TBasicEmailQueue.offer(emailInterface_: IEmailInterface): Boolean;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        Self.offer(TJava.Box(emailInterface_));
-        Self.post(emailInterface_);
-        Exit(True);
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-procedure TBasicEmailQueue.remove(emailInterface_: IEmailInterface);
-begin
-    TJava.MonitorEnter(Self);
-    try
-        Self.remove(TJava.Box(emailInterface_));
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-function TBasicEmailQueue.remove: IEmailInterface;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        Exit(nil);
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-// throws Exception
-procedure TBasicEmailQueue.post(emailInterface_: IEmailInterface);
-begin
-    TJava.MonitorEnter(Self);
-    try
-        if Self.send(emailInterface_) then begin
-            Self.remove(emailInterface_);
-            Self.processAllUnsent();
-        end;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-// throws Exception
-procedure TBasicEmailQueue.processAllUnsent;
-var
-  size: Integer;
-  emailInterface_: IEmailInterface;
-  index: Integer;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        size := Self.queueVector.size();
-        for index := 0 to size - 1 do begin
-            emailInterface_ := (TJava.ToObject(Self.queueVector.get(index)) as IEmailInterface);
-            if Self.send(emailInterface_) then begin
-                Self.remove(emailInterface_);
-                Self.processAllUnsent();
-            end;
-        end;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-function TBasicEmailQueue.send(emailInterface_: IEmailInterface): Boolean;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        try
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().EMAILLOGGING) then begin
-                Self.logUtil.putF('Sending: ' + TJava.ToString(emailInterface_.log()), TJava.Box(Self), 'send');
-            end;
-            TTransport.send(emailInterface_.getMimeMessage());
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().EMAILLOGGING) then begin
-                Self.logUtil.putF('Email Send Debug: ' + TJava.ToString(emailInterface_.getDebugInfo()), TJava.Box(Self), 'send');
-            end;
-            Exit(True);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().EMAILLOGGING) then begin
-                Self.logUtil.put('Failed Email Send Debug: ' + TJava.ToString(emailInterface_.getDebugInfo()), TJava.Box(Self), 'send', TJava.Box(e));
-            end;
-            Exit(False);
-            end;
-        end;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TBasicEmailQueue.instance := TBasicEmailQueue.Create();
-  
-  {AB:END}
-
-end.
+(*jclass BasicEmailQueue extends BasicQueue implements EmailQueueInterface*)
+TYPE
+  BasicEmailQueue* = POINTER TO RECORD (BasicQueue)
+    f_logUtil*: Object
+  END
+VAR
+  BasicEmailQueue__sinit: BOOLEAN
+  BasicEmailQueue__sv_instance*: Object
+  BasicEmailQueue__sv_basicEmailQueue*: Object
+PROCEDURE BasicEmailQueue__sget_instance*(): Object; BEGIN BasicEmailQueue__clinit(); RETURN BasicEmailQueue__sv_instance END BasicEmailQueue__sget_instance;
+PROCEDURE BasicEmailQueue__sset_instance*(v: Object): Object; BEGIN BasicEmailQueue__clinit(); BasicEmailQueue__sv_instance := v; RETURN v END BasicEmailQueue__sset_instance;
+PROCEDURE BasicEmailQueue__sget_basicEmailQueue*(): Object; BEGIN BasicEmailQueue__clinit(); RETURN BasicEmailQueue__sv_basicEmailQueue END BasicEmailQueue__sget_basicEmailQueue;
+PROCEDURE BasicEmailQueue__sset_basicEmailQueue*(v: Object): Object; BEGIN BasicEmailQueue__clinit(); BasicEmailQueue__sv_basicEmailQueue := v; RETURN v END BasicEmailQueue__sset_basicEmailQueue;
+PROCEDURE BasicEmailQueue__clinit*();
+BEGIN
+    IF BasicEmailQueue__sinit THEN RETURN END
+    BasicEmailQueue__sinit := TRUE
+    BasicQueue__clinit()
+    BasicEmailQueue__sv_instance := BasicEmailQueue__new_0__h()
+END BasicEmailQueue__clinit;
+PROCEDURE BasicEmailQueue__initFields*(this: BasicEmailQueue);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+END BasicEmailQueue__initFields;
+PROCEDURE BasicEmailQueue__init_0__p*(this: BasicEmailQueue);
+BEGIN
+    BasicQueue__init_0__h(this)
+    BasicEmailQueue__initFields(this)
+END BasicEmailQueue__init_0__p;
+PROCEDURE BasicEmailQueue__new_0__p*(): Object;
+  VAR this: BasicEmailQueue
+BEGIN
+    BasicEmailQueue__clinit()
+    NEW(this)
+    BasicEmailQueue__init_0__p(this)
+    RETURN this
+END BasicEmailQueue__new_0__p;
+PROCEDURE BasicEmailQueue__s_getInstance_0__p*(): Object;
+BEGIN
+    BasicEmailQueue__clinit()
+        IF (BasicEmailQueue__sget_basicEmailQueue() = NIL) THEN
+            BasicEmailQueue__sget_basicEmailQueue() := BasicEmailQueue__new_0__h()
+        END
+        RETURN BasicEmailQueue__sget_basicEmailQueue()
+    RETURN NIL
+END BasicEmailQueue__s_getInstance_0__p;
+PROCEDURE (this: BasicEmailQueue) m_offer_1__pO_rZ*(l_emailInterface: Object): BOOLEAN;
+BEGIN
+        BasicEmailQueue__u_offer_1__hO(this, l_emailInterface)
+        BasicEmailQueue__u_post_1__hO(this, l_emailInterface)
+        RETURN TRUE
+    RETURN FALSE
+END m_offer_1__pO_rZ;
+PROCEDURE (this: BasicEmailQueue) m_remove_1__pO_rV*(l_emailInterface: Object);
+BEGIN
+        BasicEmailQueue__u_remove_1__hO(this, l_emailInterface)
+END m_remove_1__pO_rV;
+PROCEDURE (this: BasicEmailQueue) m_remove_0__p_rO*(): Object;
+BEGIN
+        RETURN NIL
+    RETURN NIL
+END m_remove_0__p_rO;
+PROCEDURE (this: BasicEmailQueue) m_post_1__pO_rV*(l_emailInterface: Object);
+BEGIN
+        IF BasicEmailQueue__u_send_1__hO(this, l_emailInterface) THEN
+            BasicEmailQueue__u_remove_1__hO(this, l_emailInterface)
+            BasicEmailQueue__u_processAllUnsent_0__h(this)
+        END
+END m_post_1__pO_rV;
+PROCEDURE (this: BasicEmailQueue) m_processAllUnsent_0__p_rV*();
+  VAR
+    l_size: INT32
+    l_emailInterface: Object
+    l_index: INT32
+BEGIN
+        l_size := jm_size_0__h__cBasicArrayList(BasicEmailQueue__uget_queueVector(this))
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_emailInterface := jcast_EmailInterface(jm_get_1__hI__cBasicArrayList(BasicEmailQueue__uget_queueVector(this), l_index))
+            IF BasicEmailQueue__u_send_1__hO(this, l_emailInterface) THEN
+                BasicEmailQueue__u_remove_1__hO(this, l_emailInterface)
+                BasicEmailQueue__u_processAllUnsent_0__h(this)
+            END
+            l_index := l_index + 1
+        END
+END m_processAllUnsent_0__p_rV;
+PROCEDURE (this: BasicEmailQueue) m_send_1__pO_rZ*(l_emailInterface: Object): BOOLEAN;
+  VAR
+    l_e: Object
+    jres_N69491: JAny
+    jexc_N69491: Object
+    jtbrk_N69491: BOOLEAN
+    jtcont_N69491: BOOLEAN
+    jret: BOOLEAN
+    jretv: BOOLEAN
+  PROCEDURE jtry_N69491();
+  BEGIN
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_EMAILLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Sending: "), jm_log_0__h__cEmailInterface(l_emailInterface)), this, jr_str("send"))
+            END
+            Transport__s_send_1__hO(jm_getMimeMessage_0__h__cEmailInterface(l_emailInterface))
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_EMAILLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Email Send Debug: "), jm_getDebugInfo_0__h__cEmailInterface(l_emailInterface)), this, jr_str("send"))
+            END
+            jretv := TRUE; jret := TRUE; RETURN
+  END jtry_N69491;
+BEGIN
+        jtbrk_N69491 := FALSE; jtcont_N69491 := FALSE
+        PCALL(jres_N69491, jtry_N69491)
+        IF jres_N69491 # NIL THEN
+            jexc_N69491 := jr_excObj(jres_N69491)
+            IF jisa_Exception(jexc_N69491) THEN
+                l_e := jexc_N69491
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_EMAILLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_concat(jr_str("Failed Email Send Debug: "), jm_getDebugInfo_0__h__cEmailInterface(l_emailInterface)), this, jr_str("send"), l_e)
+            END
+            RETURN FALSE
+            ELSE
+                RAISE(jres_N69491)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN FALSE
+END m_send_1__pO_rZ;
 

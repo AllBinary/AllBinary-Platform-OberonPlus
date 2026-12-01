@@ -1,192 +1,145 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.media.image.comparison.motion*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.media.image.comparison.motion
-unit TestInputForMotionRectanglesResultsWorker;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicArrayList, LogUtil, AllBinaryEventObject, CommonStrings, MotionRectanglesResultsEvent, MotionRectanglesResultsListener;
-
-type
-  {AB:TYPES}
-  TTestInputForMotionRectanglesResultsWorker = class(TInterfacedObject, IMotionRectanglesResultsListener)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    index: Int64;
-    running: Boolean;
-    motionRectanglesVector: TBasicArrayList;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create;
-        function getMotionRectanglesVector: TBasicArrayList; virtual;
-        procedure onMotionRectanglesImageComparisonResultsEvent(motionRectanglesImageComparisonResultsEvent: TMotionRectanglesResultsEvent); virtual;
-        procedure onEvent(allBinaryEventObject_: TAllBinaryEventObject); virtual;
-        function isRunning: Boolean; virtual;
-        procedure setRunning(running: Boolean); virtual;
-        procedure run; virtual;
-  end;
-
-implementation
-uses
-  MotionRectangles, BasicArrayListD, InputRobotFactory, InputRobotInterface, TempInputRobotNames, CommonLabels, TimeDelayHelper, ABHashtable;
-
-
-{AB:CODE}
-
-procedure TTestInputForMotionRectanglesResultsWorker.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  
-  
-  
-end;
-
-function TTestInputForMotionRectanglesResultsWorker.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TTestInputForMotionRectanglesResultsWorker.Create;
-begin
-    inherited Create;
-    InitFields;
-        Self.motionRectanglesVector := TBasicArrayListD.Create();
-end;
-    
-
-function TTestInputForMotionRectanglesResultsWorker.getMotionRectanglesVector: TBasicArrayList;
-begin
-        Exit(Self.motionRectanglesVector);
-end;
-    
-
-procedure TTestInputForMotionRectanglesResultsWorker.onMotionRectanglesImageComparisonResultsEvent(motionRectanglesImageComparisonResultsEvent: TMotionRectanglesResultsEvent);
-begin
-        Self.getMotionRectanglesVector().add(motionRectanglesImageComparisonResultsEvent.getMotionRectangles());
-        Self.run();
-end;
-    
-
-procedure TTestInputForMotionRectanglesResultsWorker.onEvent(allBinaryEventObject_: TAllBinaryEventObject);
-begin
-        Self.onMotionRectanglesImageComparisonResultsEvent(TMotionRectanglesResultsEvent(TJava.ToObject(allBinaryEventObject_)));
-end;
-    
-
-function TTestInputForMotionRectanglesResultsWorker.isRunning: Boolean;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        Exit(Self.running);
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-procedure TTestInputForMotionRectanglesResultsWorker.setRunning(running: Boolean);
-begin
-    TJava.MonitorEnter(Self);
-    try
-        Self.running := running;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-procedure TTestInputForMotionRectanglesResultsWorker.run;
-var
-  timeHelper: TTimeDelayHelper;
-  motionRectangles_: TMotionRectangles;
-  motionRectangleVector: TBasicArrayList;
-  rectangle_: TRectangle;
-  robotHashtable: TABHashtable<TObject, TObject>;
-  inputTypeNameArray: TArray<TObject>;
-  size: Integer;
-  inputTypeNameString: string;
-  inputRobotInterface_: IInputRobotInterface;
-  index: Integer;
-begin
-        try
-            Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), Self.commonStrings.RUN);
-            Self.setRunning(True);
-            timeHelper := TTimeDelayHelper.Create(1000);
-            timeHelper.setStartTimeTNT();
-            motionRectangles_ := TMotionRectangles(TJava.ToObject(Self.getMotionRectanglesVector().get(0)));
-            motionRectangleVector := motionRectangles_.getVector();
-            if (motionRectangleVector.size()) > (0) then begin
-                rectangle_ := TRectangle(TJava.ToObject(motionRectangleVector.get(0)));
-                robotHashtable := TInputRobotFactory.getInstance().get();
-                inputTypeNameArray := robotHashtable.keySet().toArray();
-                size := System.Length(inputTypeNameArray);
-                for index := 0 to size - 1 do begin
-                    inputTypeNameString := TJava.UnboxString(TJava.ToObject(inputTypeNameArray[index]));
-                    inputRobotInterface_ := (TJava.ToObject(robotHashtable.get(TJava.Box(inputTypeNameString))) as IInputRobotInterface);
-                    inputRobotInterface_.mouseMoveToTarget(rectangle_);
-                    if (inputRobotInterface_.getName().compareTo(TTempInputRobotNames.DX_NAME)) = (0) then begin
-                        inputRobotInterface_.mousePress(TInputEvent.BUTTON1_MASK);
-                        SysUtils.Sleep(300);
-                        inputRobotInterface_.mouseRelease(TInputEvent.BUTTON1_MASK);
-                        inputRobotInterface_.mousePress(TInputEvent.BUTTON2_MASK);
-                        SysUtils.Sleep(300);
-                        inputRobotInterface_.mouseRelease(TInputEvent.BUTTON2_MASK);
-                        inputRobotInterface_.mousePress(TInputEvent.BUTTON3_MASK);
-                        SysUtils.Sleep(300);
-                        inputRobotInterface_.mouseRelease(TInputEvent.BUTTON3_MASK);
-                        inputRobotInterface_.keyPress(TKeyEvent.VK_1);
-                        SysUtils.Sleep(300);
-                        inputRobotInterface_.keyRelease(TKeyEvent.VK_1);
-                        inputRobotInterface_.keyPress(TKeyEvent.VK_2);
-                        SysUtils.Sleep(300);
-                        inputRobotInterface_.keyRelease(TKeyEvent.VK_2);
-                        inputRobotInterface_.keyPress(TKeyEvent.VK_3);
-                        SysUtils.Sleep(300);
-                        inputRobotInterface_.keyRelease(TKeyEvent.VK_3);
-                        inputRobotInterface_.keyPress(TKeyEvent.VK_4);
-                        SysUtils.Sleep(300);
-                        inputRobotInterface_.keyRelease(TKeyEvent.VK_4);
-                        inputRobotInterface_.keyPress(TKeyEvent.VK_F1);
-                        SysUtils.Sleep(300);
-                        inputRobotInterface_.keyRelease(TKeyEvent.VK_F1);
-                    end;
-                end;
-            end;
-            Inc(Self.index);
-            Self.getMotionRectanglesVector().remove(motionRectangles_);
-            Self.logUtil.putF((TCommonLabels.getInstance().ELAPSED) + (timeHelper.getElapsedTNT()), TJava.Box(Self), Self.commonStrings.RUN);
-            Self.logUtil.putF(Self.commonStrings.END_, TJava.Box(Self), Self.commonStrings.RUN);
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.RUN, TJava.Box(e));
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass TestInputForMotionRectanglesResultsWorker extends Object implements MotionRectanglesResultsListener*)
+TYPE
+  TestInputForMotionRectanglesResultsWorker* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+    f_index*: INT64
+    f_running*: BOOLEAN
+    f_motionRectanglesVector*: Object
+  END
+VAR
+  TestInputForMotionRectanglesResultsWorker__sinit: BOOLEAN
+PROCEDURE TestInputForMotionRectanglesResultsWorker__clinit*();
+BEGIN
+    IF TestInputForMotionRectanglesResultsWorker__sinit THEN RETURN END
+    TestInputForMotionRectanglesResultsWorker__sinit := TRUE
+    Object__clinit()
+END TestInputForMotionRectanglesResultsWorker__clinit;
+PROCEDURE TestInputForMotionRectanglesResultsWorker__initFields*(this: TestInputForMotionRectanglesResultsWorker);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+END TestInputForMotionRectanglesResultsWorker__initFields;
+PROCEDURE TestInputForMotionRectanglesResultsWorker__init_0__p*(this: TestInputForMotionRectanglesResultsWorker);
+BEGIN
+    Object__init_0__h(this)
+    TestInputForMotionRectanglesResultsWorker__initFields(this)
+        this.f_motionRectanglesVector := BasicArrayListD__new_0__h()
+END TestInputForMotionRectanglesResultsWorker__init_0__p;
+PROCEDURE TestInputForMotionRectanglesResultsWorker__new_0__p*(): Object;
+  VAR this: TestInputForMotionRectanglesResultsWorker
+BEGIN
+    TestInputForMotionRectanglesResultsWorker__clinit()
+    NEW(this)
+    TestInputForMotionRectanglesResultsWorker__init_0__p(this)
+    RETURN this
+END TestInputForMotionRectanglesResultsWorker__new_0__p;
+PROCEDURE (this: TestInputForMotionRectanglesResultsWorker) m_getMotionRectanglesVector_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_motionRectanglesVector
+    RETURN NIL
+END m_getMotionRectanglesVector_0__p_rO;
+PROCEDURE (this: TestInputForMotionRectanglesResultsWorker) m_onMotionRectanglesImageComparisonResultsEvent_1__pO_rV*(l_motionRectanglesImageComparisonResultsEvent: Object);
+BEGIN
+        jm_add_1__hO__cBasicArrayList(TestInputForMotionRectanglesResultsWorker__u_getMotionRectanglesVector_0__h(this), jm_getMotionRectangles_0__h__cMotionRectanglesResultsEvent(l_motionRectanglesImageComparisonResultsEvent))
+        TestInputForMotionRectanglesResultsWorker__u_run_0__h(this)
+END m_onMotionRectanglesImageComparisonResultsEvent_1__pO_rV;
+PROCEDURE (this: TestInputForMotionRectanglesResultsWorker) m_onEvent_1__pO_rV*(l_allBinaryEventObject: Object);
+BEGIN
+        TestInputForMotionRectanglesResultsWorker__u_onMotionRectanglesImageComparisonResultsEvent_1__hO(this, jcast_MotionRectanglesResultsEvent(l_allBinaryEventObject))
+END m_onEvent_1__pO_rV;
+PROCEDURE (this: TestInputForMotionRectanglesResultsWorker) m_isRunning_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN this.f_running
+    RETURN FALSE
+END m_isRunning_0__p_rZ;
+PROCEDURE (this: TestInputForMotionRectanglesResultsWorker) m_setRunning_1__pZ_rV*(l_running: BOOLEAN);
+BEGIN
+        this.f_running := l_running
+END m_setRunning_1__pZ_rV;
+PROCEDURE (this: TestInputForMotionRectanglesResultsWorker) m_run_0__p_rV*();
+  VAR
+    l_timeHelper: Object
+    l_motionRectangles: Object
+    l_motionRectangleVector: Object
+    l_rectangle: Object
+    l_robotHashtable: Object
+    l_inputTypeNameArray: JObjArray
+    l_size: INT32
+    l_inputTypeNameString: Object
+    l_inputRobotInterface: Object
+    l_index: INT32
+    l_e: Object
+    jres_N72837: JAny
+    jexc_N72837: Object
+    jtbrk_N72837: BOOLEAN
+    jtcont_N72837: BOOLEAN
+  PROCEDURE jtry_N72837();
+  BEGIN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jgetf_RUN__cCommonStrings(this.f_commonStrings))
+            TestInputForMotionRectanglesResultsWorker__u_setRunning_1__hZ(this, TRUE)
+            l_timeHelper := TimeDelayHelper__new_1__hI(1000)
+            jm_setStartTimeTNT_0__h__cTimeDelayHelper(l_timeHelper)
+            l_motionRectangles := jcast_MotionRectangles(jm_get_1__hI__cBasicArrayList(TestInputForMotionRectanglesResultsWorker__u_getMotionRectanglesVector_0__h(this), 0))
+            l_motionRectangleVector := jm_getVector_0__h__cMotionRectangles(l_motionRectangles)
+            IF (jm_size_0__h__cBasicArrayList(l_motionRectangleVector) > 0) THEN
+                l_rectangle := jcast_Rectangle(jm_get_1__hI__cBasicArrayList(l_motionRectangleVector, 0))
+                l_robotHashtable := jm_get_0__h__cInputRobotFactory(InputRobotFactory__s_getInstance_0__h())
+                l_inputTypeNameArray := jm_toArray_0__h__cSet(jm_keySet_0__h__cABHashtable(l_robotHashtable))
+                l_size := jr_alen(l_inputTypeNameArray)
+                l_index := 0
+                WHILE (l_index < l_size) DO
+                    l_inputTypeNameString := jcast_String(l_inputTypeNameArray.a[l_index])
+                    l_inputRobotInterface := jcast_InputRobotInterface(jm_get_1__hT__cABHashtable(l_robotHashtable, l_inputTypeNameString))
+                    jm_mouseMoveToTarget_1__hO__cInputRobotInterface(l_inputRobotInterface, l_rectangle)
+                    IF (jm_compareTo_1__hT__cString(jm_getName_0__h__cInputRobotInterface(l_inputRobotInterface), TempInputRobotNames__sget_DX_NAME()) = 0) THEN
+                        jm_mousePress_1__hU__cInputRobotInterface(l_inputRobotInterface, InputEvent__sget_BUTTON1_MASK())
+                        Thread__s_sleep_1__hI(300)
+                        jm_mouseRelease_1__hU__cInputRobotInterface(l_inputRobotInterface, InputEvent__sget_BUTTON1_MASK())
+                        jm_mousePress_1__hU__cInputRobotInterface(l_inputRobotInterface, InputEvent__sget_BUTTON2_MASK())
+                        Thread__s_sleep_1__hI(300)
+                        jm_mouseRelease_1__hU__cInputRobotInterface(l_inputRobotInterface, InputEvent__sget_BUTTON2_MASK())
+                        jm_mousePress_1__hU__cInputRobotInterface(l_inputRobotInterface, InputEvent__sget_BUTTON3_MASK())
+                        Thread__s_sleep_1__hI(300)
+                        jm_mouseRelease_1__hU__cInputRobotInterface(l_inputRobotInterface, InputEvent__sget_BUTTON3_MASK())
+                        jm_keyPress_1__hU__cInputRobotInterface(l_inputRobotInterface, AwtKeyEvent__sget_VK_1())
+                        Thread__s_sleep_1__hI(300)
+                        jm_keyRelease_1__hU__cInputRobotInterface(l_inputRobotInterface, AwtKeyEvent__sget_VK_1())
+                        jm_keyPress_1__hU__cInputRobotInterface(l_inputRobotInterface, AwtKeyEvent__sget_VK_2())
+                        Thread__s_sleep_1__hI(300)
+                        jm_keyRelease_1__hU__cInputRobotInterface(l_inputRobotInterface, AwtKeyEvent__sget_VK_2())
+                        jm_keyPress_1__hU__cInputRobotInterface(l_inputRobotInterface, AwtKeyEvent__sget_VK_3())
+                        Thread__s_sleep_1__hI(300)
+                        jm_keyRelease_1__hU__cInputRobotInterface(l_inputRobotInterface, AwtKeyEvent__sget_VK_3())
+                        jm_keyPress_1__hU__cInputRobotInterface(l_inputRobotInterface, AwtKeyEvent__sget_VK_4())
+                        Thread__s_sleep_1__hI(300)
+                        jm_keyRelease_1__hU__cInputRobotInterface(l_inputRobotInterface, AwtKeyEvent__sget_VK_4())
+                        jm_keyPress_1__hU__cInputRobotInterface(l_inputRobotInterface, AwtKeyEvent__sget_VK_F1())
+                        Thread__s_sleep_1__hI(300)
+                        jm_keyRelease_1__hU__cInputRobotInterface(l_inputRobotInterface, AwtKeyEvent__sget_VK_F1())
+                    END
+                    l_index := l_index + 1
+                END
+            END
+            this.f_index := this.f_index + 1
+            jm_remove_1__hO__cBasicArrayList(TestInputForMotionRectanglesResultsWorker__u_getMotionRectanglesVector_0__h(this), l_motionRectangles)
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jgetf_ELAPSED__cCommonLabels(CommonLabels__s_getInstance_0__h()), jr_strJ(jm_getElapsedTNT_0__h__cTimeDelayHelper(l_timeHelper))), this, jgetf_RUN__cCommonStrings(this.f_commonStrings))
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_END__cCommonStrings(this.f_commonStrings), this, jgetf_RUN__cCommonStrings(this.f_commonStrings))
+  END jtry_N72837;
+BEGIN
+        jtbrk_N72837 := FALSE; jtcont_N72837 := FALSE
+        PCALL(jres_N72837, jtry_N72837)
+        IF jres_N72837 # NIL THEN
+            jexc_N72837 := jr_excObj(jres_N72837)
+            IF jisa_Exception(jexc_N72837) THEN
+                l_e := jexc_N72837
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_RUN__cCommonStrings(this.f_commonStrings), l_e)
+            ELSE
+                RAISE(jres_N72837)
+            END
+        END
+END m_run_0__p_rV;
 

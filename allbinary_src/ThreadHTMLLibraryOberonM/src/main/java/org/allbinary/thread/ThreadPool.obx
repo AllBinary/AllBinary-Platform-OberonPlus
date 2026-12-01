@@ -1,278 +1,185 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.thread*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.thread
-unit ThreadPool;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, CommonStrings, BasicArrayList, NullRunnable, ThreadPoolStrings, ThreadObjectUtil, PriorityRunnable;
-
-type
-  {AB:TYPES}
-  TThreadPool = class(TObject)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    NULL_RUNNABLE: TNullRunnable;
-    threadPoolStrings: TThreadPoolStrings;
-    threadObjectUtil: TThreadObjectUtil;
-    isAlive: Boolean;
-    taskQueue: TBasicArrayList;
-    numThreads: Integer;
-    runningTask: Boolean;
-    currentPriorityRunnable: IPriorityRunnable;
-    class var NORMAL_PRIORITY: Integer;
-    procedure InitFields;
-        constructor Create(poolName: string; numThreads: Integer; priority: Integer);
-        procedure runAPriorityTask; virtual;
-        procedure runATask; virtual;
-        procedure init; virtual;
-        procedure runTaskWithPriority(task: IPriorityRunnable); virtual;
-        procedure runTask(task: IRunnable); virtual;
-        function getTask: IRunnable; virtual;
-        procedure clear; virtual;
-        procedure close; virtual;
-        procedure join; virtual;
-        function isBusy: Boolean; virtual;
-        procedure threadStarted; virtual;
-        procedure threadStopped; virtual;
-        procedure startTask(task: IRunnable); virtual;
-        procedure completedTask(task: IRunnable); virtual;
-  end;
-
-implementation
-uses
-  BasicArrayListD;
-
-
-{AB:CODE}
-
-procedure TThreadPool.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  Self.NULL_RUNNABLE := TNullRunnable.getInstance();
-  Self.threadPoolStrings := TThreadPoolStrings.getInstance();
-  Self.threadObjectUtil := TThreadObjectUtil.getInstance();
-  
-  Self.taskQueue := TBasicArrayListD.Create();
-  
-  
-  Self.currentPriorityRunnable := Self.threadObjectUtil.NULL_PRIORITY_RUNNABLE;
-end;
-    
-
-constructor TThreadPool.Create(poolName: string; numThreads: Integer; priority: Integer);
-begin
-    inherited Create;
-    InitFields;
-end;
-    
-
-// throws Exception
-procedure TThreadPool.runAPriorityTask;
-var
-  runnable: IRunnable;
-begin
-        if not (Self.currentPriorityRunnable.isDone()) then begin
-            Self.currentPriorityRunnable.run();
-        end else begin
-            runnable := Self.getTask();
-            if TJava.ToObject(runnable) = TJava.ToObject(Self.NULL_RUNNABLE) then begin
-                Exit;
-            end;
-            Self.currentPriorityRunnable := (TJava.ToObject(runnable) as IPriorityRunnable);
-            if not ((TJava.ToObject(Self.currentPriorityRunnable) = TJava.ToObject(Self.threadObjectUtil.NULL_PRIORITY_RUNNABLE))) then begin
-                Self.currentPriorityRunnable.reset();
-                Self.currentPriorityRunnable.run();
-            end;
-        end;
-end;
-    
-
-// throws Exception
-procedure TThreadPool.runATask;
-var
-  runnable: IRunnable;
-begin
-        runnable := Self.getTask();
-        if (runnable) <> (nil) then begin
-            runnable.run();
-        end;
-end;
-    
-
-procedure TThreadPool.init;
-begin
-        if not (Self.isAlive) then begin
-            Self.isAlive := True;
-            Self.taskQueue := TBasicArrayListD.Create();
-        end;
-end;
-    
-
-procedure TThreadPool.runTaskWithPriority(task: IPriorityRunnable);
-var
-  size: Integer;
-  runnable: IPriorityRunnable;
-  lowerPriorityRunnable: IPriorityRunnable;
-  index: Integer;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        if not (Self.isAlive) then begin
-            Self.init();
-        end;
-        if (task) <> (nil) then begin
-            size := Self.taskQueue.size();
+(*jclass ThreadPool extends Object*)
+TYPE
+  ThreadPool* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+    f_NULL_RUNNABLE*: Object
+    f_threadPoolStrings*: Object
+    f_threadObjectUtil*: Object
+    f_isAlive*: BOOLEAN
+    f_taskQueue*: Object
+    f_numThreads*: INT32
+    f_runningTask*: BOOLEAN
+    f_currentPriorityRunnable*: Object
+  END
+VAR
+  ThreadPool__sinit: BOOLEAN
+  ThreadPool__sv_NORMAL_PRIORITY*: INT32
+PROCEDURE ThreadPool__sget_NORMAL_PRIORITY*(): INT32; BEGIN ThreadPool__clinit(); RETURN ThreadPool__sv_NORMAL_PRIORITY END ThreadPool__sget_NORMAL_PRIORITY;
+PROCEDURE ThreadPool__sset_NORMAL_PRIORITY*(v: INT32): INT32; BEGIN ThreadPool__clinit(); ThreadPool__sv_NORMAL_PRIORITY := v; RETURN v END ThreadPool__sset_NORMAL_PRIORITY;
+PROCEDURE ThreadPool__clinit*();
+BEGIN
+    IF ThreadPool__sinit THEN RETURN END
+    ThreadPool__sinit := TRUE
+    Object__clinit()
+    ThreadPool__sv_NORMAL_PRIORITY := 5
+END ThreadPool__clinit;
+PROCEDURE ThreadPool__initFields*(this: ThreadPool);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+    this.f_NULL_RUNNABLE := NullRunnable__s_getInstance_0__h()
+    this.f_threadPoolStrings := ThreadPoolStrings__s_getInstance_0__h()
+    this.f_threadObjectUtil := ThreadObjectUtil__s_getInstance_0__h()
+    this.f_taskQueue := BasicArrayListD__new_0__h()
+    this.f_currentPriorityRunnable := jgetf_NULL_PRIORITY_RUNNABLE__cThreadObjectUtil(this.f_threadObjectUtil)
+END ThreadPool__initFields;
+PROCEDURE ThreadPool__init_3__pTII*(this: ThreadPool; l_poolName: Object; l_numThreads: INT32; l_priority: INT32);
+BEGIN
+    Object__init_0__h(this)
+    ThreadPool__initFields(this)
+END ThreadPool__init_3__pTII;
+PROCEDURE ThreadPool__new_3__pTII*(l_poolName: Object; l_numThreads: INT32; l_priority: INT32): Object;
+  VAR this: ThreadPool
+BEGIN
+    ThreadPool__clinit()
+    NEW(this)
+    ThreadPool__init_3__pTII(this, l_poolName, l_numThreads, l_priority)
+    RETURN this
+END ThreadPool__new_3__pTII;
+PROCEDURE (this: ThreadPool) m_runAPriorityTask_0__p_rV*();
+  VAR
+    l_runnable: Object
+BEGIN
+        IF (~jm_isDone_0__h__cPriorityRunnable(this.f_currentPriorityRunnable)) THEN
+            jm_run_0__h__cPriorityRunnable(this.f_currentPriorityRunnable)
+        ELSE
+            l_runnable := ThreadPool__u_getTask_0__h(this)
+            IF (l_runnable = this.f_NULL_RUNNABLE) THEN
+                RETURN
+            END
+            this.f_currentPriorityRunnable := jcast_PriorityRunnable(l_runnable)
+            IF (~((this.f_currentPriorityRunnable = jgetf_NULL_PRIORITY_RUNNABLE__cThreadObjectUtil(this.f_threadObjectUtil)))) THEN
+                jm_reset_0__h__cPriorityRunnable(this.f_currentPriorityRunnable)
+                jm_run_0__h__cPriorityRunnable(this.f_currentPriorityRunnable)
+            END
+        END
+END m_runAPriorityTask_0__p_rV;
+PROCEDURE (this: ThreadPool) m_runATask_0__p_rV*();
+  VAR
+    l_runnable: Object
+BEGIN
+        l_runnable := ThreadPool__u_getTask_0__h(this)
+        IF (l_runnable # NIL) THEN
+            jm_run_0__h__cRunnable(l_runnable)
+        END
+END m_runATask_0__p_rV;
+PROCEDURE (this: ThreadPool) m_init_0__p_rV*();
+BEGIN
+        IF (~this.f_isAlive) THEN
+            this.f_isAlive := TRUE
+            this.f_taskQueue := BasicArrayListD__new_0__h()
+        END
+END m_init_0__p_rV;
+PROCEDURE (this: ThreadPool) m_runTaskWithPriority_1__pO_rV*(l_task: Object);
+  VAR
+    l_size: INT32
+    l_runnable: Object
+    l_lowerPriorityRunnable: Object
+    l_index: INT32
+BEGIN
+        IF (~this.f_isAlive) THEN
+            ThreadPool__u_init_0__h(this)
+        END
+        IF (l_task # NIL) THEN
+            l_size := jm_size_0__h__cBasicArrayList(this.f_taskQueue)
             
-            lowerPriorityRunnable := Self.threadObjectUtil.NULL_PRIORITY_RUNNABLE;
-            for index := 0 to size - 1 do begin
-                runnable := (TJava.ToObject(Self.taskQueue.get(index)) as IPriorityRunnable);
-                if (runnable.getPriority()) > (task.getPriority()) then begin
-                    lowerPriorityRunnable := runnable;
-                    Break;
-                end;
-            end;
-            if TJava.ToObject(lowerPriorityRunnable) = TJava.ToObject(Self.threadObjectUtil.NULL_PRIORITY_RUNNABLE) then begin
-                Self.taskQueue.add(TJava.Box(task));
-            end else begin
-                index := Self.taskQueue.indexOf(TJava.Box(lowerPriorityRunnable));
-                Self.taskQueue.addAt(index, TJava.Box(task));
-            end;
-        end;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-procedure TThreadPool.runTask(task: IRunnable);
-begin
-    TJava.MonitorEnter(Self);
-    try
-        if not (Self.isAlive) then begin
-            Self.init();
-        end;
-        if (task) <> (nil) then begin
-            Self.taskQueue.add(TJava.Box(task));
-        end;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-// throws InterruptedException
-function TThreadPool.getTask: IRunnable;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        if Self.taskQueue.isEmpty() then begin
-            Exit(Self.NULL_RUNNABLE);
-        end;
-        Exit((TJava.ToObject(Self.taskQueue.removeAt(0)) as IRunnable));
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-procedure TThreadPool.clear;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        Self.taskQueue.clear();
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-procedure TThreadPool.close;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        if Self.isAlive then begin
-            Self.isAlive := False;
-            Self.taskQueue.clear();
-            Self.currentPriorityRunnable := Self.threadObjectUtil.NULL_PRIORITY_RUNNABLE;
-        end;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-procedure TThreadPool.join;
-begin
-        Self.isAlive := False;
-        Self.taskQueue.clear();
-        Self.currentPriorityRunnable := Self.threadObjectUtil.NULL_PRIORITY_RUNNABLE;
-end;
-    
-
-function TThreadPool.isBusy: Boolean;
-begin
-        if not (Self.isAlive) then begin
-            Exit(False);
-        end;
-        if (Self.taskQueue.size()) > (0) then begin
-            Exit(True);
-        end;
-        if Self.runningTask then begin
-            Exit(True);
-        end;
-        Exit(False);
-end;
-    
-
-procedure TThreadPool.threadStarted;
-begin
-end;
-    
-
-procedure TThreadPool.threadStopped;
-begin
-        if (Self.numThreads) = (1) then begin
-            Self.isAlive := False;
-            Self.taskQueue.clear();
-            Self.currentPriorityRunnable := Self.threadObjectUtil.NULL_PRIORITY_RUNNABLE;
-        end;
-end;
-    
-
-procedure TThreadPool.startTask(task: IRunnable);
-begin
-end;
-    
-
-procedure TThreadPool.completedTask(task: IRunnable);
-begin
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TThreadPool.NORMAL_PRIORITY := 5;
-  {AB:END}
-
-end.
+            l_lowerPriorityRunnable := jgetf_NULL_PRIORITY_RUNNABLE__cThreadObjectUtil(this.f_threadObjectUtil)
+            l_index := 0
+            LOOP
+                IF ~((l_index < l_size)) THEN EXIT END
+                l_runnable := jcast_PriorityRunnable(jm_get_1__hI__cBasicArrayList(this.f_taskQueue, l_index))
+                IF (jm_getPriority_0__h__cPriorityRunnable(l_runnable) > jm_getPriority_0__h__cPriorityRunnable(l_task)) THEN
+                    l_lowerPriorityRunnable := l_runnable
+                    EXIT
+                END
+                l_index := l_index + 1
+            END
+            IF (l_lowerPriorityRunnable = jgetf_NULL_PRIORITY_RUNNABLE__cThreadObjectUtil(this.f_threadObjectUtil)) THEN
+                jm_add_1__hO__cBasicArrayList(this.f_taskQueue, l_task)
+            ELSE
+                l_index := jm_indexOf_1__hO__cBasicArrayList(this.f_taskQueue, l_lowerPriorityRunnable)
+                jm_addAt_2__hIO__cBasicArrayList(this.f_taskQueue, l_index, l_task)
+            END
+        END
+END m_runTaskWithPriority_1__pO_rV;
+PROCEDURE (this: ThreadPool) m_runTask_1__pO_rV*(l_task: Object);
+BEGIN
+        IF (~this.f_isAlive) THEN
+            ThreadPool__u_init_0__h(this)
+        END
+        IF (l_task # NIL) THEN
+            jm_add_1__hO__cBasicArrayList(this.f_taskQueue, l_task)
+        END
+END m_runTask_1__pO_rV;
+PROCEDURE (this: ThreadPool) m_getTask_0__p_rO*(): Object;
+BEGIN
+        IF jm_isEmpty_0__h__cBasicArrayList(this.f_taskQueue) THEN
+            RETURN this.f_NULL_RUNNABLE
+        END
+        RETURN jcast_Runnable(jm_removeAt_1__hI__cBasicArrayList(this.f_taskQueue, 0))
+    RETURN NIL
+END m_getTask_0__p_rO;
+PROCEDURE (this: ThreadPool) m_clear_0__p_rV*();
+BEGIN
+        jm_clear_0__h__cBasicArrayList(this.f_taskQueue)
+END m_clear_0__p_rV;
+PROCEDURE (this: ThreadPool) m_close_0__p_rV*();
+BEGIN
+        IF this.f_isAlive THEN
+            this.f_isAlive := FALSE
+            jm_clear_0__h__cBasicArrayList(this.f_taskQueue)
+            this.f_currentPriorityRunnable := jgetf_NULL_PRIORITY_RUNNABLE__cThreadObjectUtil(this.f_threadObjectUtil)
+        END
+END m_close_0__p_rV;
+PROCEDURE (this: ThreadPool) m_join_0__p_rV*();
+BEGIN
+        this.f_isAlive := FALSE
+        jm_clear_0__h__cBasicArrayList(this.f_taskQueue)
+        this.f_currentPriorityRunnable := jgetf_NULL_PRIORITY_RUNNABLE__cThreadObjectUtil(this.f_threadObjectUtil)
+END m_join_0__p_rV;
+PROCEDURE (this: ThreadPool) m_isBusy_0__p_rZ*(): BOOLEAN;
+BEGIN
+        IF (~this.f_isAlive) THEN
+            RETURN FALSE
+        END
+        IF (jm_size_0__h__cBasicArrayList(this.f_taskQueue) > 0) THEN
+            RETURN TRUE
+        END
+        IF this.f_runningTask THEN
+            RETURN TRUE
+        END
+        RETURN FALSE
+    RETURN FALSE
+END m_isBusy_0__p_rZ;
+PROCEDURE (this: ThreadPool) m_threadStarted_0__p_rV*();
+BEGIN
+END m_threadStarted_0__p_rV;
+PROCEDURE (this: ThreadPool) m_threadStopped_0__p_rV*();
+BEGIN
+        IF (this.f_numThreads = 1) THEN
+            this.f_isAlive := FALSE
+            jm_clear_0__h__cBasicArrayList(this.f_taskQueue)
+            this.f_currentPriorityRunnable := jgetf_NULL_PRIORITY_RUNNABLE__cThreadObjectUtil(this.f_threadObjectUtil)
+        END
+END m_threadStopped_0__p_rV;
+PROCEDURE (this: ThreadPool) m_startTask_1__pO_rV*(l_task: Object);
+BEGIN
+END m_startTask_1__pO_rV;
+PROCEDURE (this: ThreadPool) m_completedTask_1__pO_rV*(l_task: Object);
+BEGIN
+END m_completedTask_1__pO_rV;
 

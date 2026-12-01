@@ -1,167 +1,172 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.logic.string.tokens*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.logic.string.tokens
-unit UniqueTokens;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicArrayList;
-
-type
-  {AB:TYPES}
-  TUniqueTokens = class(TObject)
-  public
-    specialCharacters: TBasicArrayList;
-    procedure InitFields;
-        constructor Create;
-        function getWhithoutDashesAndSkipNumberOnlyTokens(stringVector: TBasicArrayList): THashSet; virtual;
-        function numberOnly(subCleaningString: string): Boolean;
-        function isSpecialCharacter(subCleaningString: string): Boolean;
-  end;
-
-implementation
-uses
-  Tokenizer, AbPathData, Replace, CommonPhoneStrings, CommonSeps, BasicArrayListD;
-
-
-{AB:CODE}
-
-procedure TUniqueTokens.InitFields;
-begin
-  Self.specialCharacters := TBasicArrayListD.Create();
-end;
-    
-
-constructor TUniqueTokens.Create;
-begin
-    inherited Create;
-    InitFields;
-        Self.specialCharacters.add(TJava.Box('!'));
-        Self.specialCharacters.add(TJava.Box('@'));
-        Self.specialCharacters.add(TJava.Box(TCommonPhoneStrings.getInstance().POUND));
-        Self.specialCharacters.add(TJava.Box('$'));
-        Self.specialCharacters.add(TJava.Box('%'));
-        Self.specialCharacters.add(TJava.Box('^'));
-        Self.specialCharacters.add(TJava.Box(TCommonSeps.getInstance().AMPERSAND));
-        Self.specialCharacters.add(TJava.Box(TCommonPhoneStrings.getInstance().STAR));
-        Self.specialCharacters.add(TJava.Box('('));
-        Self.specialCharacters.add(TJava.Box(')'));
-        Self.specialCharacters.add(TJava.Box('-'));
-        Self.specialCharacters.add(TJava.Box('_'));
-        Self.specialCharacters.add(TJava.Box('+'));
-        Self.specialCharacters.add(TJava.Box('='));
-        Self.specialCharacters.add(TJava.Box('\'));
-        Self.specialCharacters.add(TJava.Box('|'));
-        Self.specialCharacters.add(TJava.Box(TAbPathData.getInstance().EXTENSION_SEP));
-        Self.specialCharacters.add(TJava.Box(','));
-        Self.specialCharacters.add(TJava.Box('<'));
-        Self.specialCharacters.add(TJava.Box('>'));
-        Self.specialCharacters.add(TJava.Box('?'));
-        Self.specialCharacters.add(TJava.Box('/'));
-        Self.specialCharacters.add(TJava.Box('~'));
-        Self.specialCharacters.add(TJava.Box('`'));
-end;
-    
-
-// throws Exception
-function TUniqueTokens.getWhithoutDashesAndSkipNumberOnlyTokens(stringVector: TBasicArrayList): THashSet;
-var
-  hashSet_: THashSet;
-  index: Integer;
-  commonSeps_: TCommonSeps;
-  keywords: string;
-  tokenizer_: TTokenizer;
-  keywordVector: TBasicArrayList;
-  cleanString: string;
-  spaceTokenizer: TTokenizer;
-  subKeywordVector: TBasicArrayList;
-  subCleanString: string;
-  spaceIndex: Integer;
-  forIndex: Integer;
-begin
-        try
-            hashSet_ := THashSet.Create();
-            index := 0;
-            commonSeps_ := TCommonSeps.getInstance();
-            while (index) < (stringVector.size()) do begin
-                keywords := TJava.UnboxString(TJava.ToObject(stringVector.get(index)));
-                tokenizer_ := TTokenizer.Create(commonSeps_.COMMA);
-                keywordVector := tokenizer_.getTokensFromString(keywords, TBasicArrayListD.Create());
-                for forIndex := 0 to keywordVector.size() - 1 do begin
-                    cleanString := TJava.UnboxString(TJava.ToObject(keywordVector.get(forIndex)));
-                    cleanString := Trim(cleanString);
-                    if ((Pos(TJava.ToString('-'), cleanString) - 1)) <> (-1) then begin
-                        cleanString := TReplace.Create('-', commonSeps_.SPACE).all(cleanString);
-                    end;
-                    hashSet_.add(cleanString);
-                    if ((Pos(TJava.ToString(' '), cleanString) - 1)) <> (-1) then begin
-                        spaceTokenizer := TTokenizer.Create(commonSeps_.SPACE);
-                        subKeywordVector := spaceTokenizer.getTokensFromString(cleanString, TBasicArrayListD.Create());
-                        for spaceIndex := 0 to subKeywordVector.size() - 1 do begin
-                            subCleanString := TJava.UnboxString(TJava.ToObject(subKeywordVector.get(spaceIndex)));
-                            if (not (Self.isSpecialCharacter(subCleanString))) and (not (Self.numberOnly(subCleanString))) then begin
-                                hashSet_.add(subCleanString);
-                            end;
-                        end;
-                    end;
-                end;
-                Inc(index);
-            end;
-            Exit(hashSet_);
-        except
-            on e: SysUtils.Exception do begin
-            raise e;
-            end;
-        end;
-end;
-    
-
-function TUniqueTokens.numberOnly(subCleaningString: string): Boolean;
-begin
-        try
-            StrToInt(subCleaningString);
-            Exit(True);
-        except
-            on e: SysUtils.Exception do begin
-            Exit(False);
-            end;
-        end;
-end;
-    
-
-function TUniqueTokens.isSpecialCharacter(subCleaningString: string): Boolean;
-var
-  index: Integer;
-begin
-        for index := 0 to Self.specialCharacters.size() - 1 do begin
-            if (CompareStr(subCleaningString, TJava.UnboxString(TJava.ToObject(Self.specialCharacters.get(index))))) = (0) then begin
-                Exit(True);
-            end;
-        end;
-        Exit(False);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass UniqueTokens extends Object*)
+TYPE
+  UniqueTokens* = POINTER TO RECORD (Object)
+    f_specialCharacters*: Object
+  END
+VAR
+  UniqueTokens__sinit: BOOLEAN
+PROCEDURE UniqueTokens__clinit*();
+BEGIN
+    IF UniqueTokens__sinit THEN RETURN END
+    UniqueTokens__sinit := TRUE
+    Object__clinit()
+END UniqueTokens__clinit;
+PROCEDURE UniqueTokens__initFields*(this: UniqueTokens);
+BEGIN
+    this.f_specialCharacters := BasicArrayListD__new_0__h()
+END UniqueTokens__initFields;
+PROCEDURE UniqueTokens__init_0__p*(this: UniqueTokens);
+BEGIN
+    Object__init_0__h(this)
+    UniqueTokens__initFields(this)
+        jm_add_1__hT__cBasicArrayList(this.f_specialCharacters, jr_str("!"))
+        jm_add_1__hT__cBasicArrayList(this.f_specialCharacters, jr_str("@"))
+        jm_add_1__hT__cBasicArrayList(this.f_specialCharacters, jgetf_POUND__cCommonPhoneStrings(CommonPhoneStrings__s_getInstance_0__h()))
+        jm_add_1__hT__cBasicArrayList(this.f_specialCharacters, jr_str("$"))
+        jm_add_1__hT__cBasicArrayList(this.f_specialCharacters, jr_str("%"))
+        jm_add_1__hT__cBasicArrayList(this.f_specialCharacters, jr_str("^"))
+        jm_add_1__hT__cBasicArrayList(this.f_specialCharacters, jgetf_AMPERSAND__cCommonSeps(CommonSeps__s_getInstance_0__h()))
+        jm_add_1__hT__cBasicArrayList(this.f_specialCharacters, jgetf_STAR__cCommonPhoneStrings(CommonPhoneStrings__s_getInstance_0__h()))
+        jm_add_1__hT__cBasicArrayList(this.f_specialCharacters, jr_str("("))
+        jm_add_1__hT__cBasicArrayList(this.f_specialCharacters, jr_str(")"))
+        jm_add_1__hT__cBasicArrayList(this.f_specialCharacters, jr_str("-"))
+        jm_add_1__hT__cBasicArrayList(this.f_specialCharacters, jr_str("_"))
+        jm_add_1__hT__cBasicArrayList(this.f_specialCharacters, jr_str("+"))
+        jm_add_1__hT__cBasicArrayList(this.f_specialCharacters, jr_str("="))
+        jm_add_1__hT__cBasicArrayList(this.f_specialCharacters, jr_strx("\\"))
+        jm_add_1__hT__cBasicArrayList(this.f_specialCharacters, jr_str("|"))
+        jm_add_1__hT__cBasicArrayList(this.f_specialCharacters, jgetf_EXTENSION_SEP__cAbPathData(AbPathData__s_getInstance_0__h()))
+        jm_add_1__hT__cBasicArrayList(this.f_specialCharacters, jr_str(","))
+        jm_add_1__hT__cBasicArrayList(this.f_specialCharacters, jr_str("<"))
+        jm_add_1__hT__cBasicArrayList(this.f_specialCharacters, jr_str(">"))
+        jm_add_1__hT__cBasicArrayList(this.f_specialCharacters, jr_str("?"))
+        jm_add_1__hT__cBasicArrayList(this.f_specialCharacters, jr_str("/"))
+        jm_add_1__hT__cBasicArrayList(this.f_specialCharacters, jr_str("~"))
+        jm_add_1__hT__cBasicArrayList(this.f_specialCharacters, jr_str("`"))
+END UniqueTokens__init_0__p;
+PROCEDURE UniqueTokens__new_0__p*(): Object;
+  VAR this: UniqueTokens
+BEGIN
+    UniqueTokens__clinit()
+    NEW(this)
+    UniqueTokens__init_0__p(this)
+    RETURN this
+END UniqueTokens__new_0__p;
+PROCEDURE (this: UniqueTokens) m_getWhithoutDashesAndSkipNumberOnlyTokens_1__pO_rO*(l_stringVector: Object): Object;
+  VAR
+    l_hashSet: Object
+    l_index: INT32
+    l_commonSeps: Object
+    l_keywords: Object
+    l_tokenizer: Object
+    l_keywordVector: Object
+    l_cleanString: Object
+    l_spaceTokenizer: Object
+    l_subKeywordVector: Object
+    l_subCleanString: Object
+    l_spaceIndex: INT32
+    l_forIndex: INT32
+    l_e: Object
+    jres_N70731: JAny
+    jexc_N70731: Object
+    jtbrk_N70731: BOOLEAN
+    jtcont_N70731: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N70731();
+  BEGIN
+            l_hashSet := HashSet__new_0__h()
+            l_index := 0
+            l_commonSeps := CommonSeps__s_getInstance_0__h()
+            WHILE (l_index < jm_size_0__h__cBasicArrayList(l_stringVector)) DO
+                l_keywords := jcast_String(jm_get_1__hI__cBasicArrayList(l_stringVector, l_index))
+                l_tokenizer := Tokenizer__new_1__hT(jgetf_COMMA__cCommonSeps(l_commonSeps))
+                l_keywordVector := jm_getTokensFromString_2__hTO__cTokenizer(l_tokenizer, l_keywords, BasicArrayListD__new_0__h())
+                l_forIndex := 0
+                WHILE (l_forIndex < jm_size_0__h__cBasicArrayList(l_keywordVector)) DO
+                    l_cleanString := jcast_String(jm_get_1__hI__cBasicArrayList(l_keywordVector, l_forIndex))
+                    l_cleanString := jm_trim_0__h__cString(l_cleanString)
+                    IF (jm_indexOf_1__hC__cString(l_cleanString, 45) # (-1)) THEN
+                        l_cleanString := jm_all_1__hT__cReplace(Replace__new_2__hTT(jr_str("-"), jgetf_SPACE__cCommonSeps(l_commonSeps)), l_cleanString)
+                    END
+                    jm_add_1__hT__cHashSet(l_hashSet, l_cleanString)
+                    IF (jm_indexOf_1__hC__cString(l_cleanString, 32) # (-1)) THEN
+                        l_spaceTokenizer := Tokenizer__new_1__hT(jgetf_SPACE__cCommonSeps(l_commonSeps))
+                        l_subKeywordVector := jm_getTokensFromString_2__hTO__cTokenizer(l_spaceTokenizer, l_cleanString, BasicArrayListD__new_0__h())
+                        l_spaceIndex := 0
+                WHILE (l_spaceIndex < jm_size_0__h__cBasicArrayList(l_subKeywordVector)) DO
+                            l_subCleanString := jcast_String(jm_get_1__hI__cBasicArrayList(l_subKeywordVector, l_spaceIndex))
+                            IF ((~UniqueTokens__u_isSpecialCharacter_1__hT(this, l_subCleanString)) & (~UniqueTokens__u_numberOnly_1__hT(this, l_subCleanString))) THEN
+                                jm_add_1__hT__cHashSet(l_hashSet, l_subCleanString)
+                            END
+                    l_spaceIndex := l_spaceIndex + 1
+                        END
+                    END
+                    l_forIndex := l_forIndex + 1
+                END
+                l_index := l_index + 1
+            END
+            jretv := l_hashSet; jret := TRUE; RETURN
+  END jtry_N70731;
+BEGIN
+        jtbrk_N70731 := FALSE; jtcont_N70731 := FALSE
+        PCALL(jres_N70731, jtry_N70731)
+        IF jres_N70731 # NIL THEN
+            jexc_N70731 := jr_excObj(jres_N70731)
+            IF jisa_Exception(jexc_N70731) THEN
+                l_e := jexc_N70731
+            jr_throw(l_e)
+            ELSE
+                RAISE(jres_N70731)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_getWhithoutDashesAndSkipNumberOnlyTokens_1__pO_rO;
+PROCEDURE (this: UniqueTokens) m_numberOnly_1__pT_rZ*(l_subCleaningString: Object): BOOLEAN;
+  VAR
+    l_e: Object
+    jres_N71953: JAny
+    jexc_N71953: Object
+    jtbrk_N71953: BOOLEAN
+    jtcont_N71953: BOOLEAN
+    jret: BOOLEAN
+    jretv: BOOLEAN
+  PROCEDURE jtry_N71953();
+  BEGIN
+            Integer__s_parseInt_1__hT(l_subCleaningString)
+            jretv := TRUE; jret := TRUE; RETURN
+  END jtry_N71953;
+BEGIN
+        jtbrk_N71953 := FALSE; jtcont_N71953 := FALSE
+        PCALL(jres_N71953, jtry_N71953)
+        IF jres_N71953 # NIL THEN
+            jexc_N71953 := jr_excObj(jres_N71953)
+            IF jisa_NumberFormatException(jexc_N71953) THEN
+                l_e := jexc_N71953
+            RETURN FALSE
+            ELSE
+                RAISE(jres_N71953)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN FALSE
+END m_numberOnly_1__pT_rZ;
+PROCEDURE (this: UniqueTokens) m_isSpecialCharacter_1__pT_rZ*(l_subCleaningString: Object): BOOLEAN;
+  VAR
+    l_index: INT32
+BEGIN
+        l_index := 0
+        WHILE (l_index < jm_size_0__h__cBasicArrayList(this.f_specialCharacters)) DO
+            IF (jm_compareTo_1__hT__cString(l_subCleaningString, jcast_String(jm_get_1__hI__cBasicArrayList(this.f_specialCharacters, l_index))) = 0) THEN
+                RETURN TRUE
+            END
+            l_index := l_index + 1
+        END
+        RETURN FALSE
+    RETURN FALSE
+END m_isSpecialCharacter_1__pT_rZ;
 

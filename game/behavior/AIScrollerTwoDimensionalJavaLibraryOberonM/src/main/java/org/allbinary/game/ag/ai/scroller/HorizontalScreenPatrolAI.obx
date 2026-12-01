@@ -1,125 +1,92 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.ag.ai.scroller*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.ag.ai.scroller
-unit HorizontalScreenPatrolAI;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicAI, GameInput, DisplayInfoSingleton, AllBinaryLayer, AllBinaryLayerManager, PlayerQueue, Sound, TimeDelayHelper, ABHashtable;
-
-type
-  {AB:TYPES}
-  THorizontalScreenPatrolAI = class(TBasicAI)
-  public
-    keyDirection: Integer;
-    displayInfoSingleton: TDisplayInfoSingleton;
-    firingX: Integer;
-    firedIndex: Integer;
-    MAX_FIRE: Integer;
-    timeDelayHelper: TTimeDelayHelper;
-    secondaryPlayerQueue: TPlayerQueue;
-    sound: TSound;
-    class var SOUND_: Integer;
-    procedure InitFields;
-        constructor Create(hashtable: TABHashtable<TObject, TObject>; ownerLayerInterface: TAllBinaryLayer; gameInput_: TGameInput);
-        procedure processAI(allBinaryLayerManager_: TAllBinaryLayerManager); override;
-        procedure nextDirection; virtual;
-  end;
-
-implementation
-uses
-  Canvas, AllBinaryGameLayerManager, MyRandomFactory, SmallIntegerSingletonFactory, SecondaryPlayerQueueFactory;
-
-
-{AB:CODE}
-
-procedure THorizontalScreenPatrolAI.InitFields;
-begin
-  Self.keyDirection := TCanvas.LEFT;
-  Self.displayInfoSingleton := TDisplayInfoSingleton.getInstance();
-  Self.firingX := Self.displayInfoSingleton.getLastHalfWidth();
-  Self.firedIndex := 0;
-  Self.MAX_FIRE := 28;
-  Self.timeDelayHelper := TTimeDelayHelper.Create(240);
-  Self.secondaryPlayerQueue := TSecondaryPlayerQueueFactory.getInstance();
-  
-end;
-    
-
-constructor THorizontalScreenPatrolAI.Create(hashtable: TABHashtable<TObject, TObject>; ownerLayerInterface: TAllBinaryLayer; gameInput_: TGameInput);
-begin
-        inherited Create(ownerLayerInterface, gameInput_);
-        InitFields;
-        Self.sound := TSound(TJava.ToObject(hashtable.get(TJava.Box(THorizontalScreenPatrolAI.SOUND_))));
-        if (Self.sound) = (nil) then begin
-            raise SysUtils.Exception.Create('No Sound Provided!!');
-        end;
-end;
-    
-
-// throws Exception
-procedure THorizontalScreenPatrolAI.processAI(allBinaryLayerManager_: TAllBinaryLayerManager);
-var
-  layerInterface: TAllBinaryLayer;
-  currentOwnerLayerX: Integer;
-  y: Integer;
-  gameLayerManager: TAllBinaryGameLayerManager;
-  FIRE: Integer;
-begin
-        inherited processKeyAI(Self.keyDirection);
-        if Self.timeDelayHelper.isTimeTNT() then begin
-            layerInterface := Self.getOwnerLayerInterface();
-            currentOwnerLayerX := layerInterface.getXP();
-            if (currentOwnerLayerX) < (-layerInterface.getWidth()) then begin
-                y := TMyRandomFactory.getInstance().getAbsoluteNextIntAllowZero(50);
-                layerInterface.setPosition(((Self.displayInfoSingleton.getLastWidth()) + (layerInterface.getWidth())) + (50), y, layerInterface.getZP());
-                Self.firedIndex := 0;
-                Self.firingX := (Self.displayInfoSingleton.getLastHalfWidth()) + (TMyRandomFactory.getInstance().getNextInt(Self.displayInfoSingleton.getLastHalfWidth()));
-                Self.secondaryPlayerQueue.add(Self.sound);
-            end;
-            if ((currentOwnerLayerX) < (Self.firingX)) and ((currentOwnerLayerX) > (-layerInterface.getWidth())) then begin
-                inherited processKeyAI(TCanvas.KEY_NUM1);
-                gameLayerManager := TAllBinaryGameLayerManager(TJava.ToObject(allBinaryLayerManager_));
-                FIRE := TJava.SignedRightShift(((gameLayerManager.getGameInfo().getCurrentLevel()) + (12)), 2);
-                if (FIRE) > (Self.MAX_FIRE) then begin
-                    FIRE := Self.MAX_FIRE;
-                end;
-                if (Self.firedIndex) > (FIRE) then begin
-                    Self.firedIndex := 0;
-                    Self.firingX := Low(Integer);
-                end;
-                Inc(Self.firedIndex);
-            end;
-        end;
-end;
-    
-
-procedure THorizontalScreenPatrolAI.nextDirection;
-begin
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  THorizontalScreenPatrolAI.SOUND_ := TSmallIntegerSingletonFactory.getInstance().getAt(433);
-  {AB:END}
-
-end.
+(*jclass HorizontalScreenPatrolAI extends BasicAI*)
+TYPE
+  HorizontalScreenPatrolAI* = POINTER TO RECORD (BasicAI)
+    f_keyDirection*: INT32
+    f_displayInfoSingleton*: Object
+    f_firingX*: INT32
+    f_firedIndex*: INT32
+    f_MAX_FIRE*: INT32
+    f_timeDelayHelper*: Object
+    f_secondaryPlayerQueue*: Object
+    f_sound*: Object
+  END
+VAR
+  HorizontalScreenPatrolAI__sinit: BOOLEAN
+  HorizontalScreenPatrolAI__sv_SOUND*: Object
+PROCEDURE HorizontalScreenPatrolAI__sget_SOUND*(): Object; BEGIN HorizontalScreenPatrolAI__clinit(); RETURN HorizontalScreenPatrolAI__sv_SOUND END HorizontalScreenPatrolAI__sget_SOUND;
+PROCEDURE HorizontalScreenPatrolAI__sset_SOUND*(v: Object): Object; BEGIN HorizontalScreenPatrolAI__clinit(); HorizontalScreenPatrolAI__sv_SOUND := v; RETURN v END HorizontalScreenPatrolAI__sset_SOUND;
+PROCEDURE HorizontalScreenPatrolAI__clinit*();
+BEGIN
+    IF HorizontalScreenPatrolAI__sinit THEN RETURN END
+    HorizontalScreenPatrolAI__sinit := TRUE
+    BasicAI__clinit()
+    HorizontalScreenPatrolAI__sv_SOUND := jm_getAt_1__hI__cSmallIntegerSingletonFactory(SmallIntegerSingletonFactory__s_getInstance_0__h(), 433)
+END HorizontalScreenPatrolAI__clinit;
+PROCEDURE HorizontalScreenPatrolAI__initFields*(this: HorizontalScreenPatrolAI);
+BEGIN
+    this.f_keyDirection := Canvas__sget_LEFT()
+    this.f_displayInfoSingleton := DisplayInfoSingleton__s_getInstance_0__h()
+    this.f_firingX := jm_getLastHalfWidth_0__h__cDisplayInfoSingleton(this.f_displayInfoSingleton)
+    this.f_firedIndex := 0
+    this.f_MAX_FIRE := 28
+    this.f_timeDelayHelper := TimeDelayHelper__new_1__hI(240)
+    this.f_secondaryPlayerQueue := SecondaryPlayerQueueFactory__s_getInstance_0__h()
+END HorizontalScreenPatrolAI__initFields;
+PROCEDURE HorizontalScreenPatrolAI__init_3__pOOO*(this: HorizontalScreenPatrolAI; l_hashtable: Object; l_ownerLayerInterface: Object; l_gameInput: Object);
+BEGIN
+        BasicAI__init_2__hOO(this, l_ownerLayerInterface, l_gameInput)
+        HorizontalScreenPatrolAI__initFields(this)
+        this.f_sound := jcast_Sound(jm_get_1__hO__cABHashtable(l_hashtable, HorizontalScreenPatrolAI__sget_SOUND()))
+        IF (this.f_sound = NIL) THEN
+            jr_throw(Exception__new_1__hT(jr_str("No Sound Provided!!")))
+        END
+END HorizontalScreenPatrolAI__init_3__pOOO;
+PROCEDURE HorizontalScreenPatrolAI__new_3__pOOO*(l_hashtable: Object; l_ownerLayerInterface: Object; l_gameInput: Object): Object;
+  VAR this: HorizontalScreenPatrolAI
+BEGIN
+    HorizontalScreenPatrolAI__clinit()
+    NEW(this)
+    HorizontalScreenPatrolAI__init_3__pOOO(this, l_hashtable, l_ownerLayerInterface, l_gameInput)
+    RETURN this
+END HorizontalScreenPatrolAI__new_3__pOOO;
+PROCEDURE (this: HorizontalScreenPatrolAI) m_processAI_1__pO_rV*(l_allBinaryLayerManager: Object);
+  VAR
+    l_layerInterface: Object
+    l_currentOwnerLayerX: INT32
+    l_y: INT32
+    l_gameLayerManager: Object
+    l_FIRE: INT32
+BEGIN
+        HorizontalScreenPatrolAI__super_processKeyAI_1__hI(this, this.f_keyDirection)
+        IF jm_isTimeTNT_0__h__cTimeDelayHelper(this.f_timeDelayHelper) THEN
+            l_layerInterface := HorizontalScreenPatrolAI__u_getOwnerLayerInterface_0__h(this)
+            l_currentOwnerLayerX := jm_getXP_0__h__cAllBinaryLayer(l_layerInterface)
+            IF (l_currentOwnerLayerX < (-jm_getWidth_0__h__cAllBinaryLayer(l_layerInterface))) THEN
+                l_y := jm_getAbsoluteNextIntAllowZero_1__hI__cMyRandomFactory(MyRandomFactory__s_getInstance_0__h(), 50)
+                jm_setPosition_3__hIII__cAllBinaryLayer(l_layerInterface, ((jm_getLastWidth_0__h__cDisplayInfoSingleton(this.f_displayInfoSingleton) + jm_getWidth_0__h__cAllBinaryLayer(l_layerInterface)) + 50), l_y, jm_getZP_0__h__cAllBinaryLayer(l_layerInterface))
+                this.f_firedIndex := 0
+                this.f_firingX := (jm_getLastHalfWidth_0__h__cDisplayInfoSingleton(this.f_displayInfoSingleton) + jm_getNextInt_1__hI__cMyRandomFactory(MyRandomFactory__s_getInstance_0__h(), jm_getLastHalfWidth_0__h__cDisplayInfoSingleton(this.f_displayInfoSingleton)))
+                jm_add_1__hO__cPlayerQueue(this.f_secondaryPlayerQueue, this.f_sound)
+            END
+            IF ((l_currentOwnerLayerX < this.f_firingX) & (l_currentOwnerLayerX > (-jm_getWidth_0__h__cAllBinaryLayer(l_layerInterface)))) THEN
+                HorizontalScreenPatrolAI__super_processKeyAI_1__hI(this, Canvas__sget_KEY_NUM1())
+                l_gameLayerManager := jcast_AllBinaryGameLayerManager(l_allBinaryLayerManager)
+                l_FIRE := jr_ishr(((jm_getCurrentLevel_0__h__cGameInfo(jm_getGameInfo_0__h__cAllBinaryGameLayerManager(l_gameLayerManager)) + 12)), 2)
+                IF (l_FIRE > this.f_MAX_FIRE) THEN
+                    l_FIRE := this.f_MAX_FIRE
+                END
+                IF (this.f_firedIndex > l_FIRE) THEN
+                    this.f_firedIndex := 0
+                    this.f_firingX := Integer__sget_MIN_VALUE()
+                END
+                this.f_firedIndex := this.f_firedIndex + 1
+            END
+        END
+END m_processAI_1__pO_rV;
+PROCEDURE (this: HorizontalScreenPatrolAI) m_nextDirection_0__p_rV*();
+BEGIN
+END m_nextDirection_0__p_rV;
 

@@ -1,313 +1,267 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.layer.identification*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.layer.identification
-unit GroupLayerManagerListener;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Group, GroupInterfaceCompositeInterface, LayerManagerEvent, LayerManagerEventListener, LogUtil, AllBinaryEventObject, BasicArrayList;
-
-type
-  {AB:TYPES}
-  TGroupLayerManagerListener = class(TLayerManagerEventListener)
-  public
-    logUtil: TLogUtil;
-    list: TBasicArrayList;
-    class var SINGLETON: TGroupLayerManagerListener;
-    procedure InitFields;
-        class function getInstance: TGroupLayerManagerListener; static;
-        constructor Create;
-        procedure clear; virtual;
-        function getGroupSizeFromInterface(groupInterfaceCompositeInterface_: IGroupInterfaceCompositeInterface): Integer; virtual;
-        function getGroupSize(groupInterface: TGroup): Integer; virtual;
-        function getList(groupInterface: TGroup): TBasicArrayList; virtual;
-        function getListById(groupId: Integer): TBasicArrayList;
-        function getGroupSizeById(groupId: Integer): Integer;
-        function areAllOtherGroupsEmpty(groupInterface: TGroup): Boolean; virtual;
-        function isIdInList(id: Integer; excludeGroupList: TBasicArrayList): Boolean;
-        function areAllOtherGroupsLessThan(excludeGroupList: TBasicArrayList; maxSize: Integer): Boolean; virtual;
-        procedure init(total: Integer); virtual;
-        procedure onEvent(eventObject: TAllBinaryEventObject); override;
-        procedure onCreateLayerManagerEvent(layerManagerEvent_: TLayerManagerEvent); override;
-        procedure onDeleteLayerManagerEvent(layerManagerEvent_: TLayerManagerEvent); override;
-        procedure log; virtual;
-  end;
-
-implementation
-uses
-  AllBinaryLayer, LayerManagerEventHandler, ForcedLogUtil, StringMaker, EventStrings, CommonLabels, CommonSeps, BasicArrayListD;
-
-
-{AB:CODE}
-
-procedure TGroupLayerManagerListener.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.list := TBasicArrayListD.Create();
-end;
-    
-
-class function TGroupLayerManagerListener.getInstance: TGroupLayerManagerListener;
-begin
-        Exit(TGroupLayerManagerListener.SINGLETON);
-end;
-    
-
-constructor TGroupLayerManagerListener.Create;
-begin
-    inherited Create;
-    InitFields;
-        TLayerManagerEventHandler.getInstance().addListener(Self);
-end;
-    
-
-procedure TGroupLayerManagerListener.clear;
-var
-  groupList: TBasicArrayList;
-  size: Integer;
-  index: Integer;
-begin
+(*jclass GroupLayerManagerListener extends LayerManagerEventListener*)
+TYPE
+  GroupLayerManagerListener* = POINTER TO RECORD (LayerManagerEventListener)
+    f_logUtil*: Object
+    f_list*: Object
+  END
+VAR
+  GroupLayerManagerListener__sinit: BOOLEAN
+  GroupLayerManagerListener__sv_SINGLETON*: Object
+PROCEDURE GroupLayerManagerListener__sget_SINGLETON*(): Object; BEGIN GroupLayerManagerListener__clinit(); RETURN GroupLayerManagerListener__sv_SINGLETON END GroupLayerManagerListener__sget_SINGLETON;
+PROCEDURE GroupLayerManagerListener__sset_SINGLETON*(v: Object): Object; BEGIN GroupLayerManagerListener__clinit(); GroupLayerManagerListener__sv_SINGLETON := v; RETURN v END GroupLayerManagerListener__sset_SINGLETON;
+PROCEDURE GroupLayerManagerListener__clinit*();
+BEGIN
+    IF GroupLayerManagerListener__sinit THEN RETURN END
+    GroupLayerManagerListener__sinit := TRUE
+    LayerManagerEventListener__clinit()
+    GroupLayerManagerListener__sv_SINGLETON := GroupLayerManagerListener__new_0__h()
+END GroupLayerManagerListener__clinit;
+PROCEDURE GroupLayerManagerListener__initFields*(this: GroupLayerManagerListener);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_list := BasicArrayListD__new_0__h()
+END GroupLayerManagerListener__initFields;
+PROCEDURE GroupLayerManagerListener__s_getInstance_0__p*(): Object;
+BEGIN
+    GroupLayerManagerListener__clinit()
+        RETURN GroupLayerManagerListener__sget_SINGLETON()
+    RETURN NIL
+END GroupLayerManagerListener__s_getInstance_0__p;
+PROCEDURE GroupLayerManagerListener__init_0__p*(this: GroupLayerManagerListener);
+BEGIN
+    LayerManagerEventListener__init_0__h(this)
+    GroupLayerManagerListener__initFields(this)
+        jm_addListener_1__hO__cLayerManagerEventHandler(LayerManagerEventHandler__s_getInstance_0__h(), this)
+END GroupLayerManagerListener__init_0__p;
+PROCEDURE GroupLayerManagerListener__new_0__p*(): Object;
+  VAR this: GroupLayerManagerListener
+BEGIN
+    GroupLayerManagerListener__clinit()
+    NEW(this)
+    GroupLayerManagerListener__init_0__p(this)
+    RETURN this
+END GroupLayerManagerListener__new_0__p;
+PROCEDURE (this: GroupLayerManagerListener) m_clear_0__p_rV*();
+  VAR
+    l_groupList: Object
+    l_size: INT32
+    l_index: INT32
+BEGIN
         
-        size := Self.list.size();
-        for index := (size) - (1) downto 0 do begin
-            groupList := TBasicArrayList(TJava.ToObject(Self.list.objectArray[index]));
-            groupList.clear();
-        end;
-end;
-    
-
-function TGroupLayerManagerListener.getGroupSizeFromInterface(groupInterfaceCompositeInterface_: IGroupInterfaceCompositeInterface): Integer;
-var
-  groupInterfaceArray: TArray<TGroup>;
-begin
-        groupInterfaceArray := groupInterfaceCompositeInterface_.getGroupInterface();
-        Exit(Self.getGroupSize(groupInterfaceArray[0]));
-end;
-    
-
-function TGroupLayerManagerListener.getGroupSize(groupInterface: TGroup): Integer;
-var
-  id: Integer;
-begin
-        id := Integer(Trunc(groupInterface.getGroupId()));
-        Exit(Self.getGroupSizeById(id));
-end;
-    
-
-function TGroupLayerManagerListener.getList(groupInterface: TGroup): TBasicArrayList;
-var
-  id: Integer;
-begin
-        id := Integer(Trunc(groupInterface.getGroupId()));
-        Exit(Self.getListById(id));
-end;
-    
-
-function TGroupLayerManagerListener.getListById(groupId: Integer): TBasicArrayList;
-var
-  groupList: TBasicArrayList;
-begin
-        groupList := TBasicArrayList(TJava.ToObject(Self.list.objectArray[groupId]));
-        Exit(groupList);
-end;
-    
-
-function TGroupLayerManagerListener.getGroupSizeById(groupId: Integer): Integer;
-var
-  groupList: TBasicArrayList;
-  size: Integer;
-begin
-        groupList := TBasicArrayList(TJava.ToObject(Self.list.objectArray[groupId]));
-        size := groupList.size();
-        Exit(size);
-end;
-    
-
-function TGroupLayerManagerListener.areAllOtherGroupsEmpty(groupInterface: TGroup): Boolean;
-var
-  id: Integer;
-  size: Integer;
-  groupSize: Integer;
-  index: Integer;
-begin
-        id := Integer(Trunc(groupInterface.getGroupId()));
-        size := Self.list.size();
-        for index := (size) - (1) downto 0 do begin
-            if (id) <> (index) then begin
-                groupSize := Self.getGroupSizeById(index);
-                if (groupSize) <> (0) then begin
-                    Self.logUtil.putF(TStringMaker.Create().append('Group Size: ').appendint(groupSize).toString(), TJava.Box(Self), 'areAllOtherGroupsEmpty');
-                    Exit(False);
-                end;
-            end;
-        end;
-        Exit(True);
-end;
-    
-
-function TGroupLayerManagerListener.isIdInList(id: Integer; excludeGroupList: TBasicArrayList): Boolean;
-var
-  size: Integer;
-  groupInterfaceArray: TArray<TGroup>;
-  groupInterface: TGroup;
-  groupId: Integer;
-  size2: Integer;
-  index2: Integer;
-  index: Integer;
-begin
-        size := excludeGroupList.size();
+        l_size := jm_size_0__h__cBasicArrayList(this.f_list)
+        l_index := (l_size - 1)
+        WHILE (l_index >= 0) DO
+            l_groupList := jcast_BasicArrayList(jr_elemObjArray(jgetf_objectArray__cBasicArrayList(this.f_list), l_index))
+            jm_clear_0__h__cBasicArrayList(l_groupList)
+            l_index := l_index - 1
+        END
+END m_clear_0__p_rV;
+PROCEDURE (this: GroupLayerManagerListener) m_getGroupSizeFromInterface_1__pO_rI*(l_groupInterfaceCompositeInterface: Object): INT32;
+  VAR
+    l_groupInterfaceArray: JObjArray
+BEGIN
+        l_groupInterfaceArray := jm_getGroupInterface_0__h__cGroupInterfaceCompositeInterface(l_groupInterfaceCompositeInterface)
+        RETURN GroupLayerManagerListener__u_getGroupSize_1__hO(this, l_groupInterfaceArray.a[0])
+    RETURN 0
+END m_getGroupSizeFromInterface_1__pO_rI;
+PROCEDURE (this: GroupLayerManagerListener) m_getGroupSize_1__pO_rI*(l_groupInterface: Object): INT32;
+  VAR
+    l_id: INT32
+BEGIN
+        l_id := jm_getGroupId_0__h__cGroup(l_groupInterface)
+        RETURN GroupLayerManagerListener__u_getGroupSizeById_1__hI(this, l_id)
+    RETURN 0
+END m_getGroupSize_1__pO_rI;
+PROCEDURE (this: GroupLayerManagerListener) m_getList_1__pO_rO*(l_groupInterface: Object): Object;
+  VAR
+    l_id: INT32
+BEGIN
+        l_id := jm_getGroupId_0__h__cGroup(l_groupInterface)
+        RETURN GroupLayerManagerListener__u_getListById_1__hI(this, l_id)
+    RETURN NIL
+END m_getList_1__pO_rO;
+PROCEDURE (this: GroupLayerManagerListener) m_getListById_1__pI_rO*(l_groupId: INT32): Object;
+  VAR
+    l_groupList: Object
+BEGIN
+        l_groupList := jcast_BasicArrayList(jr_elemObjArray(jgetf_objectArray__cBasicArrayList(this.f_list), l_groupId))
+        RETURN l_groupList
+    RETURN NIL
+END m_getListById_1__pI_rO;
+PROCEDURE (this: GroupLayerManagerListener) m_getGroupSizeById_1__pI_rI*(l_groupId: INT32): INT32;
+  VAR
+    l_groupList: Object
+    l_size: INT32
+BEGIN
+        l_groupList := jcast_BasicArrayList(jr_elemObjArray(jgetf_objectArray__cBasicArrayList(this.f_list), l_groupId))
+        l_size := jm_size_0__h__cBasicArrayList(l_groupList)
+        RETURN l_size
+    RETURN 0
+END m_getGroupSizeById_1__pI_rI;
+PROCEDURE (this: GroupLayerManagerListener) m_areAllOtherGroupsEmpty_1__pO_rZ*(l_groupInterface: Object): BOOLEAN;
+  VAR
+    l_id: INT32
+    l_size: INT32
+    l_groupSize: INT32
+    l_index: INT32
+BEGIN
+        l_id := jm_getGroupId_0__h__cGroup(l_groupInterface)
+        l_size := jm_size_0__h__cBasicArrayList(this.f_list)
+        l_index := (l_size - 1)
+        WHILE (l_index >= 0) DO
+            IF (l_id # l_index) THEN
+                l_groupSize := GroupLayerManagerListener__u_getGroupSizeById_1__hI(this, l_index)
+                IF (l_groupSize # 0) THEN
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jr_str("Group Size: ")), l_groupSize)), this, jr_str("areAllOtherGroupsEmpty"))
+                    RETURN FALSE
+                END
+            END
+            l_index := l_index - 1
+        END
+        RETURN TRUE
+    RETURN FALSE
+END m_areAllOtherGroupsEmpty_1__pO_rZ;
+PROCEDURE (this: GroupLayerManagerListener) m_isIdInList_2__pIO_rZ*(l_id: INT32; l_excludeGroupList: Object): BOOLEAN;
+  VAR
+    l_size: INT32
+    l_groupInterfaceArray: JObjArray
+    l_groupInterface: Object
+    l_groupId: INT32
+    l_size2: INT32
+    l_index2: INT32
+    l_index: INT32
+BEGIN
+        l_size := jm_size_0__h__cBasicArrayList(l_excludeGroupList)
         
         
         
-        for index := (size) - (1) downto 0 do begin
-            groupInterfaceArray := TJava.UnboxArray<TGroup>(TJava.ToObject(excludeGroupList.objectArray[index]));
-            size2 := System.Length(groupInterfaceArray);
-            for index2 := 0 to size2 - 1 do begin
-                groupInterface := groupInterfaceArray[index2];
-                groupId := Integer(Trunc(groupInterface.getGroupId()));
-                if (groupId) = (id) then begin
-                    Exit(True);
-                end;
-            end;
-        end;
-        Exit(False);
-end;
-    
-
-function TGroupLayerManagerListener.areAllOtherGroupsLessThan(excludeGroupList: TBasicArrayList; maxSize: Integer): Boolean;
-var
-  size: Integer;
-  groupSize: Integer;
-  index: Integer;
-begin
-        size := Self.list.size();
-        for index := (size) - (1) downto 0 do begin
-            if not (Self.isIdInList(index, excludeGroupList)) then begin
-                groupSize := Self.getGroupSizeById(index);
-                if (groupSize) >= (maxSize) then begin
-                    Exit(False);
-                end;
-            end;
-        end;
-        Exit(True);
-end;
-    
-
-procedure TGroupLayerManagerListener.init(total: Integer);
-begin
-        while (Self.list.size()) <= ((total) + (1)) do begin
-            Self.list.add(TJava.Box(TBasicArrayListD.Create()));
-        end;
-end;
-    
-
-procedure TGroupLayerManagerListener.onEvent(eventObject: TAllBinaryEventObject);
-begin
-        TForcedLogUtil.log(TEventStrings.getInstance().PERFORMANCE_MESSAGE, TJava.Box(Self));
-end;
-    
-
-// throws Exception
-procedure TGroupLayerManagerListener.onCreateLayerManagerEvent(layerManagerEvent_: TLayerManagerEvent);
-var
-  layerInterface: TAllBinaryLayer;
-  groupInterfaceArray: TArray<TGroup>;
-  size: Integer;
-  id: Integer;
-  groupList: TBasicArrayList;
-  index: Integer;
-begin
-        layerInterface := layerManagerEvent_.getLayerInterface();
-        groupInterfaceArray := layerInterface.getGroupInterface();
-        size := System.Length(groupInterfaceArray);
+        l_index := (l_size - 1)
+        WHILE (l_index >= 0) DO
+            l_groupInterfaceArray := jr_toObjArray(jr_elemObjArray(jgetf_objectArray__cBasicArrayList(l_excludeGroupList), l_index))
+            l_size2 := jr_alen(l_groupInterfaceArray)
+            l_index2 := 0
+        WHILE (l_index2 < l_size2) DO
+                l_groupInterface := l_groupInterfaceArray.a[l_index2]
+                l_groupId := jm_getGroupId_0__h__cGroup(l_groupInterface)
+                IF (l_groupId = l_id) THEN
+                    RETURN TRUE
+                END
+            l_index2 := l_index2 + 1
+            END
+            l_index := l_index - 1
+        END
+        RETURN FALSE
+    RETURN FALSE
+END m_isIdInList_2__pIO_rZ;
+PROCEDURE (this: GroupLayerManagerListener) m_areAllOtherGroupsLessThan_2__pOI_rZ*(l_excludeGroupList: Object; l_maxSize: INT32): BOOLEAN;
+  VAR
+    l_size: INT32
+    l_groupSize: INT32
+    l_index: INT32
+BEGIN
+        l_size := jm_size_0__h__cBasicArrayList(this.f_list)
+        l_index := (l_size - 1)
+        WHILE (l_index >= 0) DO
+            IF (~GroupLayerManagerListener__u_isIdInList_2__hIO(this, l_index, l_excludeGroupList)) THEN
+                l_groupSize := GroupLayerManagerListener__u_getGroupSizeById_1__hI(this, l_index)
+                IF (l_groupSize >= l_maxSize) THEN
+                    RETURN FALSE
+                END
+            END
+            l_index := l_index - 1
+        END
+        RETURN TRUE
+    RETURN FALSE
+END m_areAllOtherGroupsLessThan_2__pOI_rZ;
+PROCEDURE (this: GroupLayerManagerListener) m_init_1__pI_rV*(l_total: INT32);
+BEGIN
+        WHILE (jm_size_0__h__cBasicArrayList(this.f_list) <= (l_total + 1)) DO
+            jm_add_1__hO__cBasicArrayList(this.f_list, BasicArrayListD__new_0__h())
+        END
+END m_init_1__pI_rV;
+PROCEDURE (this: GroupLayerManagerListener) m_onEvent_1__pO_rV*(l_eventObject: Object);
+BEGIN
+        ForcedLogUtil__s_log_2__hTO(jgetf_PERFORMANCE_MESSAGE__cEventStrings(EventStrings__s_getInstance_0__h()), this)
+END m_onEvent_1__pO_rV;
+PROCEDURE (this: GroupLayerManagerListener) m_onCreateLayerManagerEvent_1__pO_rV*(l_layerManagerEvent: Object);
+  VAR
+    l_layerInterface: Object
+    l_groupInterfaceArray: JObjArray
+    l_size: INT32
+    l_id: INT32
+    l_groupList: Object
+    l_index: INT32
+BEGIN
+        l_layerInterface := jm_getLayerInterface_0__h__cLayerManagerEvent(l_layerManagerEvent)
+        l_groupInterfaceArray := jm_getGroupInterface_0__h__cAllBinaryLayer(l_layerInterface)
+        l_size := jr_alen(l_groupInterfaceArray)
         
         
-        for index := 0 to size - 1 do begin
-            id := Integer(Trunc(groupInterfaceArray[index].getGroupId()));
-            groupList := TBasicArrayList(TJava.ToObject(Self.list.objectArray[id]));
-            if (groupList) = (nil) then begin
-                Self.logUtil.putF(TStringMaker.Create().append('id: ').appendint(id).toString(), TJava.Box(Self), 'onCreateLayerManagerEvent');
-            end;
-            if not (groupList.contains(TJava.Box(layerInterface))) then begin
-                groupList.add(TJava.Box(layerInterface));
-            end else begin
-            end;
-        end;
-end;
-    
-
-// throws Exception
-procedure TGroupLayerManagerListener.onDeleteLayerManagerEvent(layerManagerEvent_: TLayerManagerEvent);
-var
-  layerInterface: TAllBinaryLayer;
-  groupInterfaceArray: TArray<TGroup>;
-  size: Integer;
-  id: Integer;
-  groupList: TBasicArrayList;
-  index: Integer;
-begin
-        layerInterface := layerManagerEvent_.getLayerInterface();
-        groupInterfaceArray := layerInterface.getGroupInterface();
-        size := System.Length(groupInterfaceArray);
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_id := jm_getGroupId_0__h(l_groupInterfaceArray.a[l_index])
+            l_groupList := jcast_BasicArrayList(jr_elemObjArray(jgetf_objectArray__cBasicArrayList(this.f_list), l_id))
+            IF (l_groupList = NIL) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jr_str("id: ")), l_id)), this, jr_str("onCreateLayerManagerEvent"))
+            END
+            IF (~jm_contains_1__hO__cBasicArrayList(l_groupList, l_layerInterface)) THEN
+                jm_add_1__hO__cBasicArrayList(l_groupList, l_layerInterface)
+            ELSE
+            END
+            l_index := l_index + 1
+        END
+END m_onCreateLayerManagerEvent_1__pO_rV;
+PROCEDURE (this: GroupLayerManagerListener) m_onDeleteLayerManagerEvent_1__pO_rV*(l_layerManagerEvent: Object);
+  VAR
+    l_layerInterface: Object
+    l_groupInterfaceArray: JObjArray
+    l_size: INT32
+    l_id: INT32
+    l_groupList: Object
+    l_index: INT32
+BEGIN
+        l_layerInterface := jm_getLayerInterface_0__h__cLayerManagerEvent(l_layerManagerEvent)
+        l_groupInterfaceArray := jm_getGroupInterface_0__h__cAllBinaryLayer(l_layerInterface)
+        l_size := jr_alen(l_groupInterfaceArray)
         
         
-        for index := 0 to size - 1 do begin
-            id := Integer(Trunc(groupInterfaceArray[index].getGroupId()));
-            groupList := TBasicArrayList(TJava.ToObject(Self.list.objectArray[id]));
-            groupList.remove(layerInterface);
-        end;
-end;
-    
-
-procedure TGroupLayerManagerListener.log;
-var
-  stringBuffer: TStringMaker;
-  GROUP_: string;
-  SPACE: string;
-  TOTAL_LABEL: string;
-  size: Integer;
-  groupList: TBasicArrayList;
-  index: Integer;
-begin
-        stringBuffer := TStringMaker.Create();
-        GROUP_ := 'Group: ';
-        SPACE := TCommonSeps.getInstance().SPACE;
-        TOTAL_LABEL := TCommonLabels.getInstance().TOTAL_LABEL;
-        size := Self.list.size();
-        for index := (size) - (1) downto 0 do begin
-            groupList := TBasicArrayList(TJava.ToObject(Self.list.objectArray[index]));
-            stringBuffer.append(GROUP_);
-            stringBuffer.appendint(index);
-            stringBuffer.append(SPACE);
-            stringBuffer.append(TOTAL_LABEL);
-            stringBuffer.appendint(groupList.size());
-            stringBuffer.append(SPACE);
-        end;
-        Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'log');
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TGroupLayerManagerListener.SINGLETON := TGroupLayerManagerListener.Create();
-  {AB:END}
-
-end.
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_id := jm_getGroupId_0__h(l_groupInterfaceArray.a[l_index])
+            l_groupList := jcast_BasicArrayList(jr_elemObjArray(jgetf_objectArray__cBasicArrayList(this.f_list), l_id))
+            jm_remove_1__hO__cBasicArrayList(l_groupList, l_layerInterface)
+            l_index := l_index + 1
+        END
+END m_onDeleteLayerManagerEvent_1__pO_rV;
+PROCEDURE (this: GroupLayerManagerListener) m_log_0__p_rV*();
+  VAR
+    l_stringBuffer: Object
+    l_GROUP: Object
+    l_SPACE: Object
+    l_TOTAL_LABEL: Object
+    l_size: INT32
+    l_groupList: Object
+    l_index: INT32
+BEGIN
+        l_stringBuffer := StringMaker__new_0__h()
+        l_GROUP := jr_str("Group: ")
+        l_SPACE := jgetf_SPACE__cCommonSeps(CommonSeps__s_getInstance_0__h())
+        l_TOTAL_LABEL := jgetf_TOTAL_LABEL__cCommonLabels(CommonLabels__s_getInstance_0__h())
+        l_size := jm_size_0__h__cBasicArrayList(this.f_list)
+        l_index := (l_size - 1)
+        WHILE (l_index >= 0) DO
+            l_groupList := jcast_BasicArrayList(jr_elemObjArray(jgetf_objectArray__cBasicArrayList(this.f_list), l_index))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, l_GROUP)
+            jm_appendint_1__hI__cStringMaker(l_stringBuffer, l_index)
+            jm_append_1__hT__cStringMaker(l_stringBuffer, l_SPACE)
+            jm_append_1__hT__cStringMaker(l_stringBuffer, l_TOTAL_LABEL)
+            jm_appendint_1__hI__cStringMaker(l_stringBuffer, jm_size_0__h__cBasicArrayList(l_groupList))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, l_SPACE)
+            l_index := l_index - 1
+        END
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jr_str("log"))
+END m_log_0__p_rV;
 

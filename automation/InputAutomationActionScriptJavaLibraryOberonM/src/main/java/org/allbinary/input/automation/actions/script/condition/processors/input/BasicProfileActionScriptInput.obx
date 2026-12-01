@@ -1,178 +1,131 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.input.automation.actions.script.condition.processors.input*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.input.automation.actions.script.condition.processors.input
-unit BasicProfileActionScriptInput;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicProfileActionScriptProcessor, InputRobotInterface, LogUtil, Document, Node, ProfileActionScriptInputInterface;
-
-type
-  {AB:TYPES}
-  TBasicProfileActionScriptInput = class(TBasicProfileActionScriptProcessor, IProfileActionScriptInputInterface)
-  public
-    logUtil: TLogUtil;
-    inputRobotInterface: IInputRobotInterface;
-    time: Integer;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(label_: string; node_: TNode); overload;
-        constructor Create(label_: string); overload;
-        function getTime: Integer; virtual;
-        procedure setTime(time: Integer); virtual;
-        function BasicProfileActionScriptInput_toHashMap: TJavaHashMap<TObject, TObject>; virtual;
-        function toXmlNode(document_: TDocument): TNode; virtual;
-        procedure setInputRobotInterface(inputRobotInterface_: IInputRobotInterface); virtual;
-        function getInputRobotInterface: IInputRobotInterface; virtual;
-        function toString: string; override;
-  end;
-
-implementation
-uses
-  GenericProfileActionScriptInputData, DomNodeHelper, DomSearchHelper, ModDomHelper, InputRobotFactory, StdUtil, StringMaker, StringUtil, ABHashtable;
-
-
-{AB:CODE}
-
-procedure TBasicProfileActionScriptInput.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  
-  
-end;
-
-function TBasicProfileActionScriptInput.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TBasicProfileActionScriptInput.Create(label_: string; node_: TNode);
-var
-  actionNode: TNode;
-  inputTypeString: string;
-  timeNode: TNode;
-  delayString: string;
-begin
-        inherited Create(label_, node_);
-        InitFields;
-        Self.logUtil.putF(TJava.ToString(Self.commonStrings.START) + label_, TJava.Box(Self), Self.commonStrings.CONSTRUCTOR_);
-        actionNode := TDomSearchHelper.getNode(TGenericProfileActionScriptInputData.TYPE_, node_.getChildNodes());
-        inputTypeString := TDomNodeHelper.getTextNodeValue(actionNode);
-        timeNode := TDomSearchHelper.getNodeNoThrow(TGenericProfileActionScriptInputData.DELAY, node_.getChildNodes());
-        if (timeNode) <> (nil) then begin
-            delayString := TDomNodeHelper.getTextNodeValue(timeNode);
-            Self.setTime(StrToInt(delayString));
-        end else begin
-            Self.setTime(0);
-        end;
-        Self.setInputRobotInterface(TInputRobotFactory.getInstance().get(inputTypeString));
-end;
-    
-
-constructor TBasicProfileActionScriptInput.Create(label_: string);
-var
-  inputRobotFactory_: TInputRobotFactory;
-  hashtable: TABHashtable<TObject, TObject>;
-  set_: ISet;
-  iterator: IIterator;
-begin
-        inherited Create(label_);
-        InitFields;
-        Self.logUtil.putF(TJava.ToString(Self.commonStrings.START) + label_, TJava.Box(Self), Self.commonStrings.CONSTRUCTOR_);
-        inputRobotFactory_ := TInputRobotFactory.getInstance();
-        hashtable := TABHashtable<TObject, TObject>(TJava.ToObject(inputRobotFactory_.get()));
-        set_ := hashtable.keySet();
-        iterator := set_.iterator();
-        Self.setInputRobotInterface(inputRobotFactory_.get(TJava.UnboxString(TJava.ToObject(iterator.next()))));
-        Self.setTime(0);
-end;
-    
-
-function TBasicProfileActionScriptInput.getTime: Integer;
-begin
-        Exit(Self.time);
-end;
-    
-
-procedure TBasicProfileActionScriptInput.setTime(time: Integer);
-begin
-        Self.time := time;
-end;
-    
-
-function TBasicProfileActionScriptInput.BasicProfileActionScriptInput_toHashMap: TJavaHashMap<TObject, TObject>;
-var
-  hashMap_: TJavaHashMap<TObject, TObject>;
-begin
-        hashMap_ := TStdUtil.getInstance().createHashMap();
-        hashMap_.put(TJava.Box(TGenericProfileActionScriptInputData.TYPE_), TJava.Box(Self.getInputRobotInterface().getName()));
-        hashMap_.put(TJava.Box(TGenericProfileActionScriptInputData.DELAY), TJava.Box(IntToStr(Self.getTime())));
-        Self.logUtil.putF('HashMap: ' + hashMap_.toString(), TJava.Box(Self), 'toHashMap()');
-        Exit(hashMap_);
-end;
-    
-
-// throws Exception
-function TBasicProfileActionScriptInput.toXmlNode(document_: TDocument): TNode;
-var
-  node_: TNode;
-begin
-        node_ := TModDomHelper.createNodeWithValueNodes(document_, TGenericProfileActionScriptInputData.NAME, Self.BasicProfileActionScriptInput_toHashMap());
-        Exit(node_);
-end;
-    
-
-procedure TBasicProfileActionScriptInput.setInputRobotInterface(inputRobotInterface_: IInputRobotInterface);
-begin
-        Self.inputRobotInterface := inputRobotInterface_;
-end;
-    
-
-function TBasicProfileActionScriptInput.getInputRobotInterface: IInputRobotInterface;
-begin
-        Exit(Self.inputRobotInterface);
-end;
-    
-
-function TBasicProfileActionScriptInput.toString: string;
-var
-  stringBuffer: TStringMaker;
-begin
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append(inherited toString());
-        stringBuffer.append(' Input Type: ');
-        if (Self.getInputRobotInterface()) <> (nil) then begin
-            stringBuffer.append(Self.getInputRobotInterface().getName());
-        end else begin
-            stringBuffer.append(TStringUtil.getInstance().NULL_STRING);
-        end;
-        stringBuffer.append(' Time: ');
-        stringBuffer.appendlong(Int64(Self.getTime()));
-        Exit(stringBuffer.toString());
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass BasicProfileActionScriptInput extends BasicProfileActionScriptProcessor implements ProfileActionScriptInputInterface*)
+TYPE
+  BasicProfileActionScriptInput* = POINTER TO RECORD (BasicProfileActionScriptProcessor)
+    f_logUtil*: Object
+    f_inputRobotInterface*: Object
+    f_time*: INT32
+  END
+VAR
+  BasicProfileActionScriptInput__sinit: BOOLEAN
+PROCEDURE BasicProfileActionScriptInput__clinit*();
+BEGIN
+    IF BasicProfileActionScriptInput__sinit THEN RETURN END
+    BasicProfileActionScriptInput__sinit := TRUE
+    BasicProfileActionScriptProcessor__clinit()
+END BasicProfileActionScriptInput__clinit;
+PROCEDURE BasicProfileActionScriptInput__initFields*(this: BasicProfileActionScriptInput);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+END BasicProfileActionScriptInput__initFields;
+PROCEDURE BasicProfileActionScriptInput__init_2__pTO*(this: BasicProfileActionScriptInput; l_label: Object; l_node: Object);
+  VAR
+    l_actionNode: Object
+    l_inputTypeString: Object
+    l_timeNode: Object
+    l_delayString: Object
+BEGIN
+        BasicProfileActionScriptProcessor__init_2__hTO(this, l_label, l_node)
+        BasicProfileActionScriptInput__initFields(this)
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jgetf_START__cCommonStrings(this.f_commonStrings), l_label), this, jgetf_CONSTRUCTOR__cCommonStrings(this.f_commonStrings))
+        l_actionNode := DomSearchHelper__s_getNode_2__hTU(GenericProfileActionScriptInputData__sget_TYPE(), jm_getChildNodes_0__h__cNode(l_node))
+        l_inputTypeString := DomNodeHelper__s_getTextNodeValue_1__hO(l_actionNode)
+        l_timeNode := DomSearchHelper__s_getNodeNoThrow_2__hTU(GenericProfileActionScriptInputData__sget_DELAY(), jm_getChildNodes_0__h__cNode(l_node))
+        IF (l_timeNode # NIL) THEN
+            l_delayString := DomNodeHelper__s_getTextNodeValue_1__hO(l_timeNode)
+            BasicProfileActionScriptInput__u_setTime_1__hI(this, jm_intValue_0__h__cInteger(Integer__s_valueOf_1__hT(l_delayString)))
+        ELSE
+            BasicProfileActionScriptInput__u_setTime_1__hI(this, 0)
+        END
+        BasicProfileActionScriptInput__u_setInputRobotInterface_1__hO(this, jm_get_1__hT__cInputRobotFactory(InputRobotFactory__s_getInstance_0__h(), l_inputTypeString))
+END BasicProfileActionScriptInput__init_2__pTO;
+PROCEDURE BasicProfileActionScriptInput__new_2__pTO*(l_label: Object; l_node: Object): Object;
+  VAR this: BasicProfileActionScriptInput
+BEGIN
+    BasicProfileActionScriptInput__clinit()
+    NEW(this)
+    BasicProfileActionScriptInput__init_2__pTO(this, l_label, l_node)
+    RETURN this
+END BasicProfileActionScriptInput__new_2__pTO;
+PROCEDURE BasicProfileActionScriptInput__init_1__pT*(this: BasicProfileActionScriptInput; l_label: Object);
+  VAR
+    l_inputRobotFactory: Object
+    l_hashtable: Object
+    l_set: Object
+    l_iterator: Object
+BEGIN
+        BasicProfileActionScriptProcessor__init_1__hT(this, l_label)
+        BasicProfileActionScriptInput__initFields(this)
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jgetf_START__cCommonStrings(this.f_commonStrings), l_label), this, jgetf_CONSTRUCTOR__cCommonStrings(this.f_commonStrings))
+        l_inputRobotFactory := InputRobotFactory__s_getInstance_0__h()
+        l_hashtable := jcast_ABHashtable(jm_get_0__h__cInputRobotFactory(l_inputRobotFactory))
+        l_set := jm_keySet_0__h__cABHashtable(l_hashtable)
+        l_iterator := jm_iterator_0__h__cSet(l_set)
+        BasicProfileActionScriptInput__u_setInputRobotInterface_1__hO(this, jm_get_1__hT__cInputRobotFactory(l_inputRobotFactory, jcast_String(jm_next_0__h__cIterator(l_iterator))))
+        BasicProfileActionScriptInput__u_setTime_1__hI(this, 0)
+END BasicProfileActionScriptInput__init_1__pT;
+PROCEDURE BasicProfileActionScriptInput__new_1__pT*(l_label: Object): Object;
+  VAR this: BasicProfileActionScriptInput
+BEGIN
+    BasicProfileActionScriptInput__clinit()
+    NEW(this)
+    BasicProfileActionScriptInput__init_1__pT(this, l_label)
+    RETURN this
+END BasicProfileActionScriptInput__new_1__pT;
+PROCEDURE (this: BasicProfileActionScriptInput) m_getTime_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_time
+    RETURN 0
+END m_getTime_0__p_rI;
+PROCEDURE (this: BasicProfileActionScriptInput) m_setTime_1__pI_rV*(l_time: INT32);
+BEGIN
+        this.f_time := l_time
+END m_setTime_1__pI_rV;
+PROCEDURE (this: BasicProfileActionScriptInput) m_BasicProfileActionScriptInput_toHashMap_0__p_rO*(): Object;
+  VAR
+    l_hashMap: Object
+BEGIN
+        l_hashMap := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+        jm_put_2__hTT__cHashMap(l_hashMap, GenericProfileActionScriptInputData__sget_TYPE(), jm_getName_0__h__cInputRobotInterface(BasicProfileActionScriptInput__u_getInputRobotInterface_0__h(this)))
+        jm_put_2__hTT__cHashMap(l_hashMap, GenericProfileActionScriptInputData__sget_DELAY(), Integer__s_toString_1__hI(BasicProfileActionScriptInput__u_getTime_0__h(this)))
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("HashMap: "), jm_toString_0__h__cHashMap(l_hashMap)), this, jr_str("toHashMap()"))
+        RETURN l_hashMap
+    RETURN NIL
+END m_BasicProfileActionScriptInput_toHashMap_0__p_rO;
+PROCEDURE (this: BasicProfileActionScriptInput) m_toXmlNode_1__pO_rO*(l_document: Object): Object;
+  VAR
+    l_node: Object
+BEGIN
+        l_node := ModDomHelper__s_createNodeWithValueNodes_3__hOTO(l_document, GenericProfileActionScriptInputData__sget_NAME(), BasicProfileActionScriptInput__u_BasicProfileActionScriptInput_toHashMap_0__h(this))
+        RETURN l_node
+    RETURN NIL
+END m_toXmlNode_1__pO_rO;
+PROCEDURE (this: BasicProfileActionScriptInput) m_setInputRobotInterface_1__pO_rV*(l_inputRobotInterface: Object);
+BEGIN
+        this.f_inputRobotInterface := l_inputRobotInterface
+END m_setInputRobotInterface_1__pO_rV;
+PROCEDURE (this: BasicProfileActionScriptInput) m_getInputRobotInterface_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_inputRobotInterface
+    RETURN NIL
+END m_getInputRobotInterface_0__p_rO;
+PROCEDURE (this: BasicProfileActionScriptInput) m_toString_0__p_rT*(): Object;
+  VAR
+    l_stringBuffer: Object
+BEGIN
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, BasicProfileActionScriptInput__super_toString_0__h(this))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" Input Type: "))
+        IF (BasicProfileActionScriptInput__u_getInputRobotInterface_0__h(this) # NIL) THEN
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getName_0__h__cInputRobotInterface(BasicProfileActionScriptInput__u_getInputRobotInterface_0__h(this)))
+        ELSE
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_NULL_STRING__cStringUtil(StringUtil__s_getInstance_0__h()))
+        END
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" Time: "))
+        jm_appendlong_1__hI__cStringMaker(l_stringBuffer, BasicProfileActionScriptInput__u_getTime_0__h(this))
+        RETURN jm_toString_0__h__cStringMaker(l_stringBuffer)
+    RETURN NIL
+END m_toString_0__p_rT;
 

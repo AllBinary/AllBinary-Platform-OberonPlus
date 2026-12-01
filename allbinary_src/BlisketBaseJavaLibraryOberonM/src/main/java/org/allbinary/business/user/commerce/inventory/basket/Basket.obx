@@ -1,206 +1,155 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.business.user.commerce.inventory.basket*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.business.user.commerce.inventory.basket
-unit Basket;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Money, BasketInterface;
-
-type
-  {AB:TYPES}
-  TBasket = class(TInterfacedObject, IBasketInterface)
-  public
-    items: TJavaHashMap<TObject, TObject>;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create;
-        procedure addItem(id: string; num: string); virtual;
-        procedure removeItem(id: string); virtual;
-        procedure adjustItem(id: string; num: string); virtual;
-        function getTotalWeight: string; virtual;
-        function getNumberOfItems: Integer; virtual;
-        function getIds: ISet; virtual;
-        function getItems: TJavaHashMap<TObject, TObject>; virtual;
-        function getNumberOf(product: string): Integer; virtual;
-        function getSubTotal: TMoney; virtual;
-  end;
-
-implementation
-uses
-  ItemInterface, MoneyException, InventoryEntity, InventoryEntityFactory, StdUtil;
-
-
-{AB:CODE}
-
-procedure TBasket.InitFields;
-begin
-  Self.items := TStdUtil.getInstance().createHashMap();
-end;
-
-function TBasket.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TBasket.Create;
-begin
-    inherited Create;
-    InitFields;
-end;
-    
-
-procedure TBasket.addItem(id: string; num: string);
-var
-  oldNumStr: string;
-  oldNumInt: Integer;
-  numInt: Integer;
-  newNumInt: Integer;
-begin
-        if Self.items.containsKey(TJava.Box(id)) then begin
-            oldNumStr := TJava.NewString(TJava.UnboxString(TJava.ToObject(Self.items.get(TJava.Box(id)))));
-            oldNumInt := IntToStr(oldNumStr);
-            numInt := IntToStr(num);
-            newNumInt := ((oldNumInt)) + ((numInt));
-            Self.items.put(TJava.Box(id), TJava.Box(newNumInt.toString()));
-        end else begin
-            Self.items.put(TJava.Box(id), TJava.Box(num));
-        end;
-end;
-    
-
-procedure TBasket.removeItem(id: string);
-begin
-        Self.items.remove(TJava.Box(id));
-end;
-    
-
-procedure TBasket.adjustItem(id: string; num: string);
-begin
-        if (StrToInt(num)) > (0) then begin
-            Self.items.put(TJava.Box(id), TJava.Box(num));
-        end else begin
-            Self.items.remove(TJava.Box(id));
-        end;
-end;
-    
-
-function TBasket.getTotalWeight: string;
-var
-  itemsAndNumberInBasket: TJavaHashMap<TObject, TObject>;
-  totalWeight: TMoney;
-  items: ISet;
-  product: string;
-  weightFloat: Single;
-  itemArray: TArray<TObject>;
-  size: Integer;
-  index: Integer;
-begin
-        itemsAndNumberInBasket := Self.getItems();
-        totalWeight := TMoney.Create();
-        if (itemsAndNumberInBasket.size()) > (0) then begin
-            items := itemsAndNumberInBasket.keySet();
+(*jclass Basket extends Object implements BasketInterface Serializable*)
+TYPE
+  Basket* = POINTER TO RECORD (Object)
+    f_items*: Object
+  END
+VAR
+  Basket__sinit: BOOLEAN
+PROCEDURE Basket__clinit*();
+BEGIN
+    IF Basket__sinit THEN RETURN END
+    Basket__sinit := TRUE
+    Object__clinit()
+END Basket__clinit;
+PROCEDURE Basket__initFields*(this: Basket);
+BEGIN
+    this.f_items := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+END Basket__initFields;
+PROCEDURE Basket__init_0__p*(this: Basket);
+BEGIN
+    Object__init_0__h(this)
+    Basket__initFields(this)
+END Basket__init_0__p;
+PROCEDURE Basket__new_0__p*(): Object;
+  VAR this: Basket
+BEGIN
+    Basket__clinit()
+    NEW(this)
+    Basket__init_0__p(this)
+    RETURN this
+END Basket__new_0__p;
+PROCEDURE (this: Basket) m_addItem_2__pTT_rV*(l_id: Object; l_num: Object);
+  VAR
+    l_oldNumStr: Object
+    l_oldNumInt: Object
+    l_numInt: Object
+    l_newNumInt: Object
+BEGIN
+        IF jm_containsKey_1__hT__cHashMap(this.f_items, l_id) THEN
+            l_oldNumStr := String__new_1__hT(jcast_String(jm_get_1__hT__cHashMap(this.f_items, l_id)))
+            l_oldNumInt := Integer__s_valueOf_1__hT(l_oldNumStr)
+            l_numInt := Integer__s_valueOf_1__hT(l_num)
+            l_newNumInt := Integer__new_1__hI((jm_intValue_0__h__cInteger(l_oldNumInt) + jm_intValue_0__h__cInteger(l_numInt)))
+            jm_put_2__hTT__cHashMap(this.f_items, l_id, jm_toString_0__h__cInteger(l_newNumInt))
+        ELSE
+            jm_put_2__hTT__cHashMap(this.f_items, l_id, l_num)
+        END
+END m_addItem_2__pTT_rV;
+PROCEDURE (this: Basket) m_removeItem_1__pT_rV*(l_id: Object);
+BEGIN
+        jm_remove_1__hT__cHashMap(this.f_items, l_id)
+END m_removeItem_1__pT_rV;
+PROCEDURE (this: Basket) m_adjustItem_2__pTT_rV*(l_id: Object; l_num: Object);
+BEGIN
+        IF (jm_intValue_0__h__cInteger(Integer__s_valueOf_1__hT(l_num)) > 0) THEN
+            jm_put_2__hTT__cHashMap(this.f_items, l_id, l_num)
+        ELSE
+            jm_remove_1__hT__cHashMap(this.f_items, l_id)
+        END
+END m_adjustItem_2__pTT_rV;
+PROCEDURE (this: Basket) m_getTotalWeight_0__p_rT*(): Object;
+  VAR
+    l_itemsAndNumberInBasket: Object
+    l_totalWeight: Object
+    l_items: Object
+    l_product: Object
+    l_weightFloat: Object
+    l_itemArray: JObjArray
+    l_size: INT32
+    l_index: INT32
+BEGIN
+        l_itemsAndNumberInBasket := Basket__u_getItems_0__h(this)
+        l_totalWeight := Money__new_0__h()
+        IF (jm_size_0__h__cHashMap(l_itemsAndNumberInBasket) > 0) THEN
+            l_items := jm_keySet_0__h__cHashMap(l_itemsAndNumberInBasket)
             
             
-            itemArray := items.toArray();
-            size := System.Length(itemArray);
-            for index := 0 to size - 1 do begin
-                product := TJava.NewString(TJava.UnboxString(TJava.ToObject(itemArray[index])));
-                weightFloat := TInventoryEntity.Create().getWeight(product);
-                weightFloat := ((Self.getNumberOf(product))) * ((weightFloat));
-                totalWeight.add(weightFloat.toString());
-            end;
-        end;
-        Exit(totalWeight.toString());
-end;
-    
-
-function TBasket.getNumberOfItems: Integer;
-begin
-        Exit(Self.items.size());
-end;
-    
-
-function TBasket.getIds: ISet;
-var
-  set_: ISet;
-begin
-        set_ := Self.items.keySet();
-        Exit(set_);
-end;
-    
-
-function TBasket.getItems: TJavaHashMap<TObject, TObject>;
-begin
-        Exit(Self.items);
-end;
-    
-
-function TBasket.getNumberOf(product: string): Integer;
-var
-  numStr: string;
-begin
-        numStr := TJava.UnboxString(TJava.ToObject(Self.items.get(TJava.Box(product))));
-        Exit(IntToStr(numStr));
-end;
-    
-
-// throws MoneyException
-function TBasket.getSubTotal: TMoney;
-var
-  itemsAndNumberInBasket: TJavaHashMap<TObject, TObject>;
-  subTotal: TMoney;
-  items: ISet;
-  inventoryEntityFactory_: TInventoryEntityFactory;
-  inventoryEntity_: TInventoryEntity;
-  itemArray: TArray<TObject>;
-  size: Integer;
-  product: string;
-  itemInterface_: IItemInterface;
-  productTotal: TMoney;
-  index: Integer;
-begin
-        itemsAndNumberInBasket := Self.getItems();
-        subTotal := TMoney.Create();
-        if (itemsAndNumberInBasket.size()) > (0) then begin
-            items := itemsAndNumberInBasket.keySet();
-            inventoryEntityFactory_ := TInventoryEntityFactory.getInstance();
-            inventoryEntity_ := TInventoryEntity(TJava.ToObject(inventoryEntityFactory_.getInventoryEntityInstance()));
-            itemArray := items.toArray();
-            size := System.Length(itemArray);
-            for index := 0 to size - 1 do begin
-                product := TJava.NewString(TJava.UnboxString(TJava.ToObject(itemArray[index])));
-                itemInterface_ := inventoryEntity_.getItem(product);
-                productTotal := itemInterface_.getPrice();
-                productTotal.multiply((Self.getNumberOf(product)));
-                subTotal.add(productTotal.toString());
-            end;
-        end;
-        Exit(subTotal);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+            l_itemArray := jm_toArray_0__h__cSet(l_items)
+            l_size := jr_alen(l_itemArray)
+            l_index := 0
+            WHILE (l_index < l_size) DO
+                l_product := String__new_1__hT(jcast_String(l_itemArray.a[l_index]))
+                l_weightFloat := Float__new_1__hT(jm_getWeight_1__hT__cInventoryEntity(InventoryEntity__new_0__h(), l_product))
+                l_weightFloat := Float__new_1__hF((jm_floatValue_0__h__cInteger(Basket__u_getNumberOf_1__hT(this, l_product)) * jm_floatValue_0__h__cFloat(l_weightFloat)))
+                jm_add_1__hT__cMoney(l_totalWeight, jm_toString_0__h__cFloat(l_weightFloat))
+                l_index := l_index + 1
+            END
+        END
+        RETURN jm_toString_0__h__cMoney(l_totalWeight)
+    RETURN NIL
+END m_getTotalWeight_0__p_rT;
+PROCEDURE (this: Basket) m_getNumberOfItems_0__p_rO*(): Object;
+BEGIN
+        RETURN Integer__new_1__hI(jm_size_0__h__cHashMap(this.f_items))
+    RETURN NIL
+END m_getNumberOfItems_0__p_rO;
+PROCEDURE (this: Basket) m_getIds_0__p_rO*(): Object;
+  VAR
+    l_set: Object
+BEGIN
+        l_set := jm_keySet_0__h__cHashMap(this.f_items)
+        RETURN l_set
+    RETURN NIL
+END m_getIds_0__p_rO;
+PROCEDURE (this: Basket) m_getItems_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_items
+    RETURN NIL
+END m_getItems_0__p_rO;
+PROCEDURE (this: Basket) m_getNumberOf_1__pT_rO*(l_product: Object): Object;
+  VAR
+    l_numStr: Object
+BEGIN
+        l_numStr := jcast_String(jm_get_1__hT__cHashMap(this.f_items, l_product))
+        RETURN Integer__s_valueOf_1__hT(l_numStr)
+    RETURN NIL
+END m_getNumberOf_1__pT_rO;
+PROCEDURE (this: Basket) m_getSubTotal_0__p_rO*(): Object;
+  VAR
+    l_itemsAndNumberInBasket: Object
+    l_subTotal: Object
+    l_items: Object
+    l_inventoryEntityFactory: Object
+    l_inventoryEntity: Object
+    l_itemArray: JObjArray
+    l_size: INT32
+    l_product: Object
+    l_itemInterface: Object
+    l_productTotal: Object
+    l_index: INT32
+BEGIN
+        l_itemsAndNumberInBasket := Basket__u_getItems_0__h(this)
+        l_subTotal := Money__new_0__h()
+        IF (jm_size_0__h__cHashMap(l_itemsAndNumberInBasket) > 0) THEN
+            l_items := jm_keySet_0__h__cHashMap(l_itemsAndNumberInBasket)
+            l_inventoryEntityFactory := InventoryEntityFactory__s_getInstance_0__h()
+            l_inventoryEntity := jcast_InventoryEntity(jm_getInventoryEntityInstance_0__h__cInventoryEntityFactory(l_inventoryEntityFactory))
+            l_itemArray := jm_toArray_0__h__cSet(l_items)
+            l_size := jr_alen(l_itemArray)
+            l_index := 0
+            WHILE (l_index < l_size) DO
+                l_product := String__new_1__hT(jcast_String(l_itemArray.a[l_index]))
+                l_itemInterface := jm_getItem_1__hT__cInventoryEntity(l_inventoryEntity, l_product)
+                l_productTotal := jm_getPrice_0__h__cItemInterface(l_itemInterface)
+                jm_multiply_1__hI__cMoney(l_productTotal, jm_intValue_0__h__cInteger(Basket__u_getNumberOf_1__hT(this, l_product)))
+                jm_add_1__hT__cMoney(l_subTotal, jm_toString_0__h__cMoney(l_productTotal))
+                l_index := l_index + 1
+            END
+        END
+        RETURN l_subTotal
+    RETURN NIL
+END m_getSubTotal_0__p_rO;
 

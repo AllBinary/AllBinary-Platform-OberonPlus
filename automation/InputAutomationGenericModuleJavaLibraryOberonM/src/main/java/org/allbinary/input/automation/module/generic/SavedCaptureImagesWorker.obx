@@ -1,157 +1,113 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.input.automation.module.generic*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.input.automation.module.generic
-unit SavedCaptureImagesWorker;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, SavedCaptureGenericProfileDataWorkerType, CaptureWorkerInterface, ScreenScavangerRobot, LogUtil, BasicEventHandler, CommonStrings;
-
-type
-  {AB:TYPES}
-  TSavedCaptureImagesWorker = class(TBasicEventHandler, ICaptureWorkerInterface)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    running: Boolean;
-    screenScavangerRobot: TScreenScavangerRobot;
-    savedCaptureGenericProfileDataWorkerType: TSavedCaptureGenericProfileDataWorkerType;
-    class var index: Int64;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(savedCaptureGenericProfileDataWorkerType_: TSavedCaptureGenericProfileDataWorkerType);
-        procedure setThread(thread: TThread); virtual;
-        function isRunning: Boolean; virtual;
-        procedure setRunning(running: Boolean); virtual;
-        procedure run; virtual;
-  end;
-
-implementation
-uses
-  CapturedBufferedImagesCacheSingleton, CapturedImageWorkerResultsEvent, ProcessingFrameIndexFactory, LongUtil, StringMaker, MediaDataFactory, BufferedImageFrameCacheable, CommonLabels, TimeDelayHelper;
-
-
-{AB:CODE}
-
-procedure TSavedCaptureImagesWorker.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  
-  
-  
-end;
-
-function TSavedCaptureImagesWorker.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TSavedCaptureImagesWorker.Create(savedCaptureGenericProfileDataWorkerType_: TSavedCaptureGenericProfileDataWorkerType);
-begin
-    inherited Create;
-    InitFields;
-        Self.savedCaptureGenericProfileDataWorkerType := savedCaptureGenericProfileDataWorkerType_;
-        Self.screenScavangerRobot := TScreenScavangerRobot.Create();
-        TSavedCaptureImagesWorker.index := TProcessingFrameIndexFactory.next();
-end;
-    
-
-// throws Exception
-procedure TSavedCaptureImagesWorker.setThread(thread: TThread);
-begin
-end;
-    
-
-function TSavedCaptureImagesWorker.isRunning: Boolean;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        Exit(Self.running);
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-procedure TSavedCaptureImagesWorker.setRunning(running: Boolean);
-begin
-    TJava.MonitorEnter(Self);
-    try
-        Self.running := running;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-procedure TSavedCaptureImagesWorker.run;
-var
-  timeHelper: TTimeDelayHelper;
-  frame: Int64;
-  filePathStringBuffer: TStringMaker;
-  filePath: string;
-  file_: TFile;
-  bufferedImage_: TBufferedImage;
-  capturedImageEvent: TCapturedImageWorkerResultsEvent;
-begin
-        try
-            Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), Self.commonStrings.RUN);
-            Self.setRunning(True);
-            timeHelper := TTimeDelayHelper.Create(1000);
-            while Self.isRunning() do begin
-                timeHelper.setStartTimeTNT();
-                frame := TSavedCaptureImagesWorker.index;
-                filePathStringBuffer := TStringMaker.Create();
-                filePathStringBuffer.append(Self.savedCaptureGenericProfileDataWorkerType.getPath());
-                filePathStringBuffer.append(TLongUtil.fillIn(frame.toString()));
-                filePathStringBuffer.append(TMediaDataFactory.getInstance().JPG.getExtension());
-                filePath := filePathStringBuffer.toString();
-                Self.logUtil.putF('Loading Image File Path: ' + filePath, TJava.Box(Self), Self.commonStrings.RUN);
-                file_ := TFile.Create(filePath);
-                if file_.isFile() then begin
-                    bufferedImage_ := TImageIO.read(file_);
-                    Inc(TSavedCaptureImagesWorker.index);
-                    TCapturedBufferedImagesCacheSingleton.getInstance().add(TBufferedImageFrameCacheable.Create(bufferedImage_, frame));
-                    capturedImageEvent := TCapturedImageWorkerResultsEvent.Create(Self, frame, bufferedImage_);
-                    Self.fireEvent(capturedImageEvent);
-                end else begin
-                    Self.logUtil.putF('Could Not Load File: ' + filePath, TJava.Box(Self), Self.commonStrings.RUN);
-                end;
-                Self.logUtil.putF((TCommonLabels.getInstance().ELAPSED) + (timeHelper.getElapsedTNT()), TJava.Box(Self), Self.commonStrings.RUN);
-                Self.setRunning(False);
-            end;
-            Self.logUtil.putF(Self.commonStrings.END_, TJava.Box(Self), Self.commonStrings.RUN);
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.RUN, TJava.Box(e));
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  
-  {AB:END}
-
-end.
+(*jclass SavedCaptureImagesWorker extends BasicEventHandler implements CaptureWorkerInterface*)
+TYPE
+  SavedCaptureImagesWorker* = POINTER TO RECORD (BasicEventHandler)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+    f_running*: BOOLEAN
+    f_screenScavangerRobot*: Object
+    f_savedCaptureGenericProfileDataWorkerType*: Object
+  END
+VAR
+  SavedCaptureImagesWorker__sinit: BOOLEAN
+  SavedCaptureImagesWorker__sv_index*: INT64
+PROCEDURE SavedCaptureImagesWorker__sget_index*(): INT64; BEGIN SavedCaptureImagesWorker__clinit(); RETURN SavedCaptureImagesWorker__sv_index END SavedCaptureImagesWorker__sget_index;
+PROCEDURE SavedCaptureImagesWorker__sset_index*(v: INT64): INT64; BEGIN SavedCaptureImagesWorker__clinit(); SavedCaptureImagesWorker__sv_index := v; RETURN v END SavedCaptureImagesWorker__sset_index;
+PROCEDURE SavedCaptureImagesWorker__clinit*();
+BEGIN
+    IF SavedCaptureImagesWorker__sinit THEN RETURN END
+    SavedCaptureImagesWorker__sinit := TRUE
+    BasicEventHandler__clinit()
+END SavedCaptureImagesWorker__clinit;
+PROCEDURE SavedCaptureImagesWorker__initFields*(this: SavedCaptureImagesWorker);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+END SavedCaptureImagesWorker__initFields;
+PROCEDURE SavedCaptureImagesWorker__init_1__pO*(this: SavedCaptureImagesWorker; l_savedCaptureGenericProfileDataWorkerType: Object);
+BEGIN
+    BasicEventHandler__init_0__h(this)
+    SavedCaptureImagesWorker__initFields(this)
+        this.f_savedCaptureGenericProfileDataWorkerType := l_savedCaptureGenericProfileDataWorkerType
+        this.f_screenScavangerRobot := ScreenScavangerRobot__new_0__h()
+        SavedCaptureImagesWorker__sget_index() := ProcessingFrameIndexFactory__s_next_0__h()
+END SavedCaptureImagesWorker__init_1__pO;
+PROCEDURE SavedCaptureImagesWorker__new_1__pO*(l_savedCaptureGenericProfileDataWorkerType: Object): Object;
+  VAR this: SavedCaptureImagesWorker
+BEGIN
+    SavedCaptureImagesWorker__clinit()
+    NEW(this)
+    SavedCaptureImagesWorker__init_1__pO(this, l_savedCaptureGenericProfileDataWorkerType)
+    RETURN this
+END SavedCaptureImagesWorker__new_1__pO;
+PROCEDURE (this: SavedCaptureImagesWorker) m_setThread_1__pO_rV*(l_thread: Object);
+BEGIN
+END m_setThread_1__pO_rV;
+PROCEDURE (this: SavedCaptureImagesWorker) m_isRunning_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN this.f_running
+    RETURN FALSE
+END m_isRunning_0__p_rZ;
+PROCEDURE (this: SavedCaptureImagesWorker) m_setRunning_1__pZ_rV*(l_running: BOOLEAN);
+BEGIN
+        this.f_running := l_running
+END m_setRunning_1__pZ_rV;
+PROCEDURE (this: SavedCaptureImagesWorker) m_run_0__p_rV*();
+  VAR
+    l_timeHelper: Object
+    l_frame: Object
+    l_filePathStringBuffer: Object
+    l_filePath: Object
+    l_file: Object
+    l_bufferedImage: Object
+    l_capturedImageEvent: Object
+    l_e: Object
+    jres_N72914: JAny
+    jexc_N72914: Object
+    jtbrk_N72914: BOOLEAN
+    jtcont_N72914: BOOLEAN
+  PROCEDURE jtry_N72914();
+  BEGIN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jgetf_RUN__cCommonStrings(this.f_commonStrings))
+            SavedCaptureImagesWorker__u_setRunning_1__hZ(this, TRUE)
+            l_timeHelper := TimeDelayHelper__new_1__hI(1000)
+            WHILE SavedCaptureImagesWorker__u_isRunning_0__h(this) DO
+                jm_setStartTimeTNT_0__h__cTimeDelayHelper(l_timeHelper)
+                l_frame := Long__new_1__hJ(SavedCaptureImagesWorker__uget_index(this))
+                l_filePathStringBuffer := StringMaker__new_0__h()
+                jm_append_1__hT__cStringMaker(l_filePathStringBuffer, jm_getPath_0__h__cSavedCaptureGenericProfileDataWorkerType(this.f_savedCaptureGenericProfileDataWorkerType))
+                jm_append_1__hT__cStringMaker(l_filePathStringBuffer, LongUtil__s_fillIn_1__hT(jm_toString_0__h__cLong(l_frame)))
+                jm_append_1__hT__cStringMaker(l_filePathStringBuffer, jm_getExtension_0__h__cMediaData(jgetf_JPG__cMediaDataFactory(MediaDataFactory__s_getInstance_0__h())))
+                l_filePath := jm_toString_0__h__cStringMaker(l_filePathStringBuffer)
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Loading Image File Path: "), l_filePath), this, jgetf_RUN__cCommonStrings(this.f_commonStrings))
+                l_file := File__new_1__hT(l_filePath)
+                IF jm_isFile_0__h__cFile(l_file) THEN
+                    l_bufferedImage := ImageIO__s_read_1__hO(l_file)
+                    SavedCaptureImagesWorker__sget_index() := SavedCaptureImagesWorker__sget_index() + 1
+                    jm_add_1__hO__cCacheInterface(CapturedBufferedImagesCacheSingleton__s_getInstance_0__h(), BufferedImageFrameCacheable__new_2__hOO(l_bufferedImage, l_frame))
+                    l_capturedImageEvent := CapturedImageWorkerResultsEvent__new_3__hOOO(this, l_frame, l_bufferedImage)
+                    SavedCaptureImagesWorker__u_fireEvent_1__hO(this, l_capturedImageEvent)
+                ELSE
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Could Not Load File: "), l_filePath), this, jgetf_RUN__cCommonStrings(this.f_commonStrings))
+                END
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jgetf_ELAPSED__cCommonLabels(CommonLabels__s_getInstance_0__h()), jr_strJ(jm_getElapsedTNT_0__h__cTimeDelayHelper(l_timeHelper))), this, jgetf_RUN__cCommonStrings(this.f_commonStrings))
+                SavedCaptureImagesWorker__u_setRunning_1__hZ(this, FALSE)
+            END
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_END__cCommonStrings(this.f_commonStrings), this, jgetf_RUN__cCommonStrings(this.f_commonStrings))
+  END jtry_N72914;
+BEGIN
+        jtbrk_N72914 := FALSE; jtcont_N72914 := FALSE
+        PCALL(jres_N72914, jtry_N72914)
+        IF jres_N72914 # NIL THEN
+            jexc_N72914 := jr_excObj(jres_N72914)
+            IF jisa_Exception(jexc_N72914) THEN
+                l_e := jexc_N72914
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_RUN__cCommonStrings(this.f_commonStrings), l_e)
+            ELSE
+                RAISE(jres_N72914)
+            END
+        END
+END m_run_0__p_rV;
 

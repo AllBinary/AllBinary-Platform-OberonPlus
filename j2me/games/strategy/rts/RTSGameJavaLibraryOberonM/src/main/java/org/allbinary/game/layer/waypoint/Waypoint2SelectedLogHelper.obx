@@ -1,378 +1,290 @@
-{
- 
-  AllBinary Open License Version 1 
-  Copyright (c) 2022 AllBinary 
-  
-  By agreeing to this license you and any business entity you represent are 
-  legally bound to the AllBinary Open License Version 1 legal agreement. 
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from 
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository. 
-  
-  Created By: Travis Berthelot 
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.layer.waypoint
-unit Waypoint2SelectedLogHelper;
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.layer.waypoint*)
 
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, PathFindingLayerInterface, WaypointBehaviorBase, LogUtil, CommonSeps, StringUtil, PositionStrings, GeographicMapCellPosition, BasicArrayList, Waypoint2LogHelper;
-
-type
-  {AB:TYPES}
-  TWaypoint2SelectedLogHelper = class(TWaypoint2LogHelper)
-  public
-    logUtil: TLogUtil;
-    commonSeps: TCommonSeps;
-    positionStrings: TPositionStrings;
-    stringUtil: TStringUtil;
-    ENEMY_POSSIBLE_TARGET: string;
-    CLOSE_RANGE: string;
-    SENSOR_RANGE: string;
-    ONLY_TARGETS: string;
-    SHORTER_THAN_CURRENT_TARGET_DISTANCE: string;
-    CURRENT_TARGET_DESTROYED: string;
-    CURRENT_TARGET_NOT_AVAILABLE: string;
-    PROCESS_POSSIBLE_TARGET: string;
-    class var instanceC: TWaypoint2SelectedLogHelper;
-    procedure InitFields;
-    constructor Create;
-        class function getInstance: TWaypoint2LogHelper; static;
-        procedure initRange(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface; closeRange: Integer; sensorRange: Integer); override;
-        procedure processPossibleTarget(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface; waypointBehaviorBase_: TWaypointBehaviorBase; layerInterface: IPathFindingLayerInterface; anotherTargetDistance: Integer; isShorterThanCurrentTargetDistance: Boolean; isCurrentTargetDestroyed: Boolean); override;
-        procedure processSetTarget(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface; waypointBehaviorBase_: TWaypointBehaviorBase; layerInterface: IPathFindingLayerInterface; anotherTargetDistance: Integer); override;
-        procedure processPossibleTargetCloser(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface; waypointBehaviorBase_: TWaypointBehaviorBase; layerInterface: IPathFindingLayerInterface; anotherTargetDistance: Integer); override;
-        procedure setTarget(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface; waypointBehaviorBase_: TWaypointBehaviorBase; layerInterface: IPathFindingLayerInterface; anotherTargetDistance: Integer); override;
-        procedure setTargetPath(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface); override;
-        procedure setTargetPathIgnoreNewPath(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface; waypointBehaviorBase_: TWaypointBehaviorBase); override;
-        procedure processWaypoint(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface; waypointBehaviorBase_: TWaypointBehaviorBase; targetLayer: IPathFindingLayerInterface; size: Integer); override;
-        procedure processWaypointTracked(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface; waypointBehaviorBase_: TWaypointBehaviorBase); override;
-        procedure processWaypointTrackedVisit(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface; geographicMapCellPosition_: TGeographicMapCellPosition); override;
-        procedure processWaypointTrackedWithoutProgress(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface; reason: string); override;
-        procedure wander(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface); override;
-        procedure targetDestroyed(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface); override;
-        procedure processTargeting(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface; dx: Integer; dy: Integer); override;
-        procedure processTargetingNonWayPoint(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface; dx: Integer; dy: Integer); override;
-        procedure removeWaypoint(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface; unitWaypointBehavior2: TWaypointBehaviorBase; waypointLayer: IPathFindingLayerInterface; reason: string); override;
-        procedure removeWaypointList(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface; unitWaypointBehavior2: TWaypointBehaviorBase; list: TBasicArrayList); override;
-        procedure removeWaypointClear(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface); override;
-        procedure clearTarget(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface); override;
-        procedure addWaypointFromUser(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface; advancedRTSGameLayer: IPathFindingLayerInterface); override;
-        procedure targetMovedSoRetarget(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface); override;
-  end;
-
-implementation
-uses
-  CollidableDestroyableDamageableLayer, StringMaker;
-
-
-{AB:CODE}
-
-procedure TWaypoint2SelectedLogHelper.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonSeps := TCommonSeps.getInstance();
-  Self.positionStrings := TPositionStrings.getInstance();
-  Self.stringUtil := TStringUtil.getInstance();
-  Self.ENEMY_POSSIBLE_TARGET := ' Enemy Possible Target: ';
-  Self.CLOSE_RANGE := 'closeRange: ';
-  Self.SENSOR_RANGE := ' sensorRange: ';
-  Self.ONLY_TARGETS := ' Only Targets: ';
-  Self.SHORTER_THAN_CURRENT_TARGET_DISTANCE := ' isShorterThanCurrentTargetDistance: ';
-  Self.CURRENT_TARGET_DESTROYED := ' isCurrentTargetDestroyed: ';
-  Self.CURRENT_TARGET_NOT_AVAILABLE := ' isCurrentTargetNotAvailable: ';
-  Self.PROCESS_POSSIBLE_TARGET := 'selected: processPossibleTarget1';
-end;
-
-constructor TWaypoint2SelectedLogHelper.Create;
-begin
-  inherited Create;
-  InitFields;
-end;
-    
-
-class function TWaypoint2SelectedLogHelper.getInstance: TWaypoint2LogHelper;
-begin
-        Exit(TWaypoint2SelectedLogHelper.instanceC);
-end;
-    
-
-procedure TWaypoint2SelectedLogHelper.initRange(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface; closeRange: Integer; sensorRange: Integer);
-var
-  stringBuffer: TStringMaker;
-begin
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append(associatedAdvancedRTSGameLayer.getName());
-        stringBuffer.append(Self.CLOSE_RANGE);
-        stringBuffer.appendint(closeRange);
-        stringBuffer.append(Self.SENSOR_RANGE);
-        stringBuffer.appendint(sensorRange);
-        Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'selected: initRange');
-end;
-    
-
-procedure TWaypoint2SelectedLogHelper.processPossibleTarget(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface; waypointBehaviorBase_: TWaypointBehaviorBase; layerInterface: IPathFindingLayerInterface; anotherTargetDistance: Integer; isShorterThanCurrentTargetDistance: Boolean; isCurrentTargetDestroyed: Boolean);
-var
-  stringBuffer: TStringMaker;
-begin
-        if (waypointBehaviorBase_.isWaypointListEmptyOrOnlyTargets()) and (waypointBehaviorBase_.isInSensorRange(TCollidableDestroyableDamageableLayer(TJava.ToObject(layerInterface)), anotherTargetDistance)) then begin
-            stringBuffer := TStringMaker.Create();
-            stringBuffer.append(associatedAdvancedRTSGameLayer.getName());
-            stringBuffer.append(Self.ONLY_TARGETS);
-            stringBuffer.appendboolean(waypointBehaviorBase_.isWaypointListEmptyOrOnlyTargets());
-            stringBuffer.append(Self.SHORTER_THAN_CURRENT_TARGET_DISTANCE);
-            stringBuffer.appendboolean(isShorterThanCurrentTargetDistance);
-            stringBuffer.append(Self.CURRENT_TARGET_DESTROYED);
-            stringBuffer.appendboolean(isCurrentTargetDestroyed);
-            stringBuffer.append(Self.CURRENT_TARGET_NOT_AVAILABLE);
-            stringBuffer.appendboolean((TJava.IsNull(waypointBehaviorBase_.getCurrentTargetLayerInterface())));
-            Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), Self.PROCESS_POSSIBLE_TARGET);
-        end;
-end;
-    
-
-procedure TWaypoint2SelectedLogHelper.processSetTarget(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface; waypointBehaviorBase_: TWaypointBehaviorBase; layerInterface: IPathFindingLayerInterface; anotherTargetDistance: Integer);
-var
-  stringBuffer: TStringMaker;
-begin
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append(associatedAdvancedRTSGameLayer.getName());
-        stringBuffer.append(Self.commonSeps.SPACE);
-        stringBuffer.append(waypointBehaviorBase_.getCurrentTargetingStateString());
-        stringBuffer.append(Self.ENEMY_POSSIBLE_TARGET);
-        stringBuffer.append(layerInterface.getName());
-        stringBuffer.append(' anotherTargetDistance: ');
-        stringBuffer.appendint(anotherTargetDistance);
-        Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'selected: processPossibleTarget2');
-end;
-    
-
-procedure TWaypoint2SelectedLogHelper.processPossibleTargetCloser(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface; waypointBehaviorBase_: TWaypointBehaviorBase; layerInterface: IPathFindingLayerInterface; anotherTargetDistance: Integer);
-var
-  stringBuffer: TStringMaker;
-begin
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append(associatedAdvancedRTSGameLayer.getName());
-        stringBuffer.append(Self.commonSeps.SPACE);
-        stringBuffer.append(waypointBehaviorBase_.getCurrentTargetingStateString());
-        stringBuffer.append(Self.ENEMY_POSSIBLE_TARGET);
-        stringBuffer.append(layerInterface.getName());
-        stringBuffer.append(' anotherTargetDistance: ');
-        stringBuffer.appendint(anotherTargetDistance);
-        Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'selected: processPossibleTarget3');
-end;
-    
-
-procedure TWaypoint2SelectedLogHelper.setTarget(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface; waypointBehaviorBase_: TWaypointBehaviorBase; layerInterface: IPathFindingLayerInterface; anotherTargetDistance: Integer);
-var
-  stringBuffer: TStringMaker;
-begin
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append(associatedAdvancedRTSGameLayer.getName());
-        stringBuffer.append(Self.commonSeps.SPACE);
-        stringBuffer.append(waypointBehaviorBase_.getName());
-        stringBuffer.append(' targeting: ');
-        stringBuffer.append(layerInterface.getName());
-        stringBuffer.append(' at: ');
-        stringBuffer.appendint(anotherTargetDistance);
-        stringBuffer.append(' instead of: ');
-        stringBuffer.append(waypointBehaviorBase_.getCurrentTargetingStateString());
-        Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'selected: setTarget');
-end;
-    
-
-procedure TWaypoint2SelectedLogHelper.setTargetPath(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface);
-begin
-        Self.logUtil.putF('Target Destroyed', TJava.Box(Self), 'selected: setTargetPath');
-end;
-    
-
-procedure TWaypoint2SelectedLogHelper.setTargetPathIgnoreNewPath(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface; waypointBehaviorBase_: TWaypointBehaviorBase);
-var
-  stringBuffer: TStringMaker;
-begin
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append(associatedAdvancedRTSGameLayer.getName());
-        stringBuffer.append(' Set Path To Target: ');
-        stringBuffer.append(waypointBehaviorBase_.getCurrentTargetLayerInterface().getName());
-        stringBuffer.append(Self.commonSeps.SPACE);
-        stringBuffer.append(Self.stringUtil.toString(waypointBehaviorBase_.getCurrentTargetLayerInterface()));
-        Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'selected: setTargetPath');
-end;
-    
-
-procedure TWaypoint2SelectedLogHelper.processWaypoint(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface; waypointBehaviorBase_: TWaypointBehaviorBase; targetLayer: IPathFindingLayerInterface; size: Integer);
-var
-  stringBuffer: TStringMaker;
-begin
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append(associatedAdvancedRTSGameLayer.getName());
-        stringBuffer.append(' Size: ');
-        stringBuffer.appendint(size);
-        stringBuffer.append(' Waypoint: ');
-        stringBuffer.append(targetLayer.getName());
-        stringBuffer.append(' Target: ');
-        stringBuffer.append(Self.stringUtil.toString(waypointBehaviorBase_.getCurrentTargetLayerInterface()));
-        stringBuffer.append(' isTrackingWaypoint: ');
-        stringBuffer.appendboolean(waypointBehaviorBase_.isTrackingWaypoint());
-        stringBuffer.append(' WaypointOverridesAttacking: ');
-        stringBuffer.appendboolean(waypointBehaviorBase_.isWaypointOverridesAttacking());
-        Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'selected: processWaypoint');
-end;
-    
-
-procedure TWaypoint2SelectedLogHelper.processWaypointTracked(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface; waypointBehaviorBase_: TWaypointBehaviorBase);
-var
-  stringBuffer: TStringMaker;
-begin
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append(associatedAdvancedRTSGameLayer.getName());
-        stringBuffer.append(' currentPathGeographicMapCellPosition: ');
-        stringBuffer.append(Self.stringUtil.toString(waypointBehaviorBase_.getCurrentPathGeographicMapCellPosition()));
-        stringBuffer.append(' nextUnvisitedPathGeographicMapCellPosition: ');
-        stringBuffer.append(Self.stringUtil.toString(waypointBehaviorBase_.getNextUnvisitedPathGeographicMapCellPosition()));
-        stringBuffer.append(' Tracked: ');
-        stringBuffer.append(Self.stringUtil.toString(waypointBehaviorBase_.getCurrentGeographicMapCellHistory().getTracked()));
-        Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'selected: processWaypoint');
-end;
-    
-
-procedure TWaypoint2SelectedLogHelper.processWaypointTrackedVisit(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface; geographicMapCellPosition_: TGeographicMapCellPosition);
-var
-  stringBuffer: TStringMaker;
-begin
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append(associatedAdvancedRTSGameLayer.getName());
-        stringBuffer.append(' Visited: ');
-        stringBuffer.append(Self.stringUtil.toString(geographicMapCellPosition_));
-        Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'selected: processWaypoint');
-end;
-    
-
-procedure TWaypoint2SelectedLogHelper.processWaypointTrackedWithoutProgress(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface; reason: string);
-begin
-        Self.logUtil.putF(TStringMaker.Create().append(associatedAdvancedRTSGameLayer.getName()).append(reason).toString(), TJava.Box(Self), 'turnTo');
-end;
-    
-
-procedure TWaypoint2SelectedLogHelper.wander(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface);
-begin
-        Self.logUtil.putF(associatedAdvancedRTSGameLayer.getName(), TJava.Box(Self), 'wander');
-end;
-    
-
-procedure TWaypoint2SelectedLogHelper.targetDestroyed(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface);
-begin
-        Self.logUtil.putF(TStringMaker.Create().append(associatedAdvancedRTSGameLayer.getName()).append(' Target Destroyed').toString(), TJava.Box(Self), 'selected: processTargeting');
-end;
-    
-
-procedure TWaypoint2SelectedLogHelper.processTargeting(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface; dx: Integer; dy: Integer);
-var
-  stringBuffer: TStringMaker;
-begin
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append(associatedAdvancedRTSGameLayer.getName());
-        stringBuffer.append(Self.commonSeps.SPACE);
-        stringBuffer.append(Self.positionStrings.DX_LABEL);
-        stringBuffer.appendint(dx);
-        stringBuffer.append(Self.commonSeps.SPACE);
-        stringBuffer.append(Self.positionStrings.DY_LABEL);
-        stringBuffer.appendint(dy);
-        Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'selected: processTargeting');
-end;
-    
-
-procedure TWaypoint2SelectedLogHelper.processTargetingNonWayPoint(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface; dx: Integer; dy: Integer);
-var
-  stringBuffer: TStringMaker;
-begin
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append(associatedAdvancedRTSGameLayer.getName());
-        stringBuffer.append(' Targeting Non Waypoint ');
-        stringBuffer.append(Self.positionStrings.DX_LABEL);
-        stringBuffer.appendint(dx);
-        stringBuffer.append(Self.commonSeps.SPACE);
-        stringBuffer.append(Self.positionStrings.DY_LABEL);
-        stringBuffer.appendint(dy);
-        Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'selected: processTargeting');
-end;
-    
-
-procedure TWaypoint2SelectedLogHelper.removeWaypoint(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface; unitWaypointBehavior2: TWaypointBehaviorBase; waypointLayer: IPathFindingLayerInterface; reason: string);
-var
-  stringBuffer: TStringMaker;
-begin
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append(associatedAdvancedRTSGameLayer.getName());
-        stringBuffer.append(Self.commonSeps.SPACE);
-        stringBuffer.append(unitWaypointBehavior2.getName());
-        stringBuffer.append(' remove: ');
-        stringBuffer.append(waypointLayer.getName());
-        stringBuffer.append(' because: ');
-        stringBuffer.append(reason);
-        Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'selected: removeWaypoint');
-end;
-    
-
-procedure TWaypoint2SelectedLogHelper.removeWaypointList(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface; unitWaypointBehavior2: TWaypointBehaviorBase; list: TBasicArrayList);
-var
-  stringBuffer: TStringMaker;
-begin
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append(associatedAdvancedRTSGameLayer.getName());
-        stringBuffer.append(Self.commonSeps.SPACE);
-        stringBuffer.append(unitWaypointBehavior2.getName());
-        stringBuffer.append(' Waypoints: ');
-        stringBuffer.append(Self.stringUtil.toString(list));
-        Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'selected: removeWaypoint');
-end;
-    
-
-procedure TWaypoint2SelectedLogHelper.removeWaypointClear(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface);
-begin
-        Self.logUtil.putF(TStringMaker.Create().append(associatedAdvancedRTSGameLayer.getName()).append(' Clearing removed waypoint').toString(), TJava.Box(Self), 'selected: removeWaypoint');
-end;
-    
-
-procedure TWaypoint2SelectedLogHelper.clearTarget(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface);
-begin
-        Self.logUtil.putF(TStringMaker.Create().append(associatedAdvancedRTSGameLayer.getName()).append(' Cleared Target').toString(), TJava.Box(Self), 'selected: clearTarget');
-end;
-    
-
-procedure TWaypoint2SelectedLogHelper.addWaypointFromUser(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface; advancedRTSGameLayer: IPathFindingLayerInterface);
-var
-  stringBuffer: TStringMaker;
-begin
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append(associatedAdvancedRTSGameLayer.getName());
-        stringBuffer.append(' Adding Waypoint to Selected: ');
-        stringBuffer.append(advancedRTSGameLayer.getName());
-        if not TJava.IsNull(advancedRTSGameLayer.getParentLayer()) then begin
-            stringBuffer.append(' With Parent: ');
-            stringBuffer.append(advancedRTSGameLayer.getParentLayer().getName());
-        end;
-        Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'selected: onWaypointEvent');
-end;
-    
-
-procedure TWaypoint2SelectedLogHelper.targetMovedSoRetarget(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface);
-begin
-        Self.logUtil.putF(TStringMaker.Create().append(associatedAdvancedRTSGameLayer.getName()).append(' - target moved so retargeting').toString(), TJava.Box(Self), 'turnTo');
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TWaypoint2SelectedLogHelper.instanceC := TWaypoint2SelectedLogHelper.Create();
-  {AB:END}
-
-end.
+(*jclass Waypoint2SelectedLogHelper extends Waypoint2LogHelper*)
+TYPE
+  Waypoint2SelectedLogHelper* = POINTER TO RECORD (Waypoint2LogHelper)
+    f_logUtil*: Object
+    f_commonSeps*: Object
+    f_positionStrings*: Object
+    f_stringUtil*: Object
+    f_ENEMY_POSSIBLE_TARGET*: Object
+    f_CLOSE_RANGE*: Object
+    f_SENSOR_RANGE*: Object
+    f_ONLY_TARGETS*: Object
+    f_SHORTER_THAN_CURRENT_TARGET_DISTANCE*: Object
+    f_CURRENT_TARGET_DESTROYED*: Object
+    f_CURRENT_TARGET_NOT_AVAILABLE*: Object
+    f_PROCESS_POSSIBLE_TARGET*: Object
+  END
+VAR
+  Waypoint2SelectedLogHelper__sinit: BOOLEAN
+  Waypoint2SelectedLogHelper__sv_instanceC*: Object
+PROCEDURE Waypoint2SelectedLogHelper__sget_instanceC*(): Object; BEGIN Waypoint2SelectedLogHelper__clinit(); RETURN Waypoint2SelectedLogHelper__sv_instanceC END Waypoint2SelectedLogHelper__sget_instanceC;
+PROCEDURE Waypoint2SelectedLogHelper__sset_instanceC*(v: Object): Object; BEGIN Waypoint2SelectedLogHelper__clinit(); Waypoint2SelectedLogHelper__sv_instanceC := v; RETURN v END Waypoint2SelectedLogHelper__sset_instanceC;
+PROCEDURE Waypoint2SelectedLogHelper__clinit*();
+BEGIN
+    IF Waypoint2SelectedLogHelper__sinit THEN RETURN END
+    Waypoint2SelectedLogHelper__sinit := TRUE
+    Waypoint2LogHelper__clinit()
+    Waypoint2SelectedLogHelper__sv_instanceC := Waypoint2SelectedLogHelper__new_0__h()
+END Waypoint2SelectedLogHelper__clinit;
+PROCEDURE Waypoint2SelectedLogHelper__initFields*(this: Waypoint2SelectedLogHelper);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonSeps := CommonSeps__s_getInstance_0__h()
+    this.f_positionStrings := PositionStrings__s_getInstance_0__h()
+    this.f_stringUtil := StringUtil__s_getInstance_0__h()
+    this.f_ENEMY_POSSIBLE_TARGET := jr_str(" Enemy Possible Target: ")
+    this.f_CLOSE_RANGE := jr_str("closeRange: ")
+    this.f_SENSOR_RANGE := jr_str(" sensorRange: ")
+    this.f_ONLY_TARGETS := jr_str(" Only Targets: ")
+    this.f_SHORTER_THAN_CURRENT_TARGET_DISTANCE := jr_str(" isShorterThanCurrentTargetDistance: ")
+    this.f_CURRENT_TARGET_DESTROYED := jr_str(" isCurrentTargetDestroyed: ")
+    this.f_CURRENT_TARGET_NOT_AVAILABLE := jr_str(" isCurrentTargetNotAvailable: ")
+    this.f_PROCESS_POSSIBLE_TARGET := jr_str("selected: processPossibleTarget1")
+END Waypoint2SelectedLogHelper__initFields;
+PROCEDURE Waypoint2SelectedLogHelper__init_0__p*(this: Waypoint2SelectedLogHelper);
+BEGIN
+    Waypoint2LogHelper__init_0__h(this)
+    Waypoint2SelectedLogHelper__initFields(this)
+END Waypoint2SelectedLogHelper__init_0__p;
+PROCEDURE Waypoint2SelectedLogHelper__new_0__p*(): Object;
+  VAR this: Waypoint2SelectedLogHelper
+BEGIN
+    Waypoint2SelectedLogHelper__clinit()
+    NEW(this)
+    Waypoint2SelectedLogHelper__init_0__p(this)
+    RETURN this
+END Waypoint2SelectedLogHelper__new_0__p;
+PROCEDURE Waypoint2SelectedLogHelper__s_getInstance_0__p*(): Object;
+BEGIN
+    Waypoint2SelectedLogHelper__clinit()
+        RETURN Waypoint2SelectedLogHelper__sget_instanceC()
+    RETURN NIL
+END Waypoint2SelectedLogHelper__s_getInstance_0__p;
+PROCEDURE (this: Waypoint2SelectedLogHelper) m_initRange_3__pOII_rV*(l_associatedAdvancedRTSGameLayer: Object; l_closeRange: INT32; l_sensorRange: INT32);
+  VAR
+    l_stringBuffer: Object
+BEGIN
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getName_0__h__cPathFindingLayerInterface(l_associatedAdvancedRTSGameLayer))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_CLOSE_RANGE)
+        jm_appendint_1__hI__cStringMaker(l_stringBuffer, l_closeRange)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_SENSOR_RANGE)
+        jm_appendint_1__hI__cStringMaker(l_stringBuffer, l_sensorRange)
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jr_str("selected: initRange"))
+END m_initRange_3__pOII_rV;
+PROCEDURE (this: Waypoint2SelectedLogHelper) m_processPossibleTarget_6__pOOOIZZ_rV*(l_associatedAdvancedRTSGameLayer: Object; l_waypointBehaviorBase: Object; l_layerInterface: Object; l_anotherTargetDistance: INT32; l_isShorterThanCurrentTargetDistance: BOOLEAN; l_isCurrentTargetDestroyed: BOOLEAN);
+  VAR
+    l_stringBuffer: Object
+BEGIN
+        IF (jm_isWaypointListEmptyOrOnlyTargets_0__h__cWaypointBehaviorBase(l_waypointBehaviorBase) & jm_isInSensorRange_2__hOI__cWaypointBehaviorBase(l_waypointBehaviorBase, jcast_CollidableDestroyableDamageableLayer(l_layerInterface), l_anotherTargetDistance)) THEN
+            l_stringBuffer := StringMaker__new_0__h()
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getName_0__h__cPathFindingLayerInterface(l_associatedAdvancedRTSGameLayer))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_ONLY_TARGETS)
+            jm_appendboolean_1__hZ__cStringMaker(l_stringBuffer, jm_isWaypointListEmptyOrOnlyTargets_0__h__cWaypointBehaviorBase(l_waypointBehaviorBase))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_SHORTER_THAN_CURRENT_TARGET_DISTANCE)
+            jm_appendboolean_1__hZ__cStringMaker(l_stringBuffer, l_isShorterThanCurrentTargetDistance)
+            jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_CURRENT_TARGET_DESTROYED)
+            jm_appendboolean_1__hZ__cStringMaker(l_stringBuffer, l_isCurrentTargetDestroyed)
+            jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_CURRENT_TARGET_NOT_AVAILABLE)
+            jm_appendboolean_1__hZ__cStringMaker(l_stringBuffer, ((jm_getCurrentTargetLayerInterface_0__h__cWaypointBehaviorBase(l_waypointBehaviorBase) = NIL)))
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, this.f_PROCESS_POSSIBLE_TARGET)
+        END
+END m_processPossibleTarget_6__pOOOIZZ_rV;
+PROCEDURE (this: Waypoint2SelectedLogHelper) m_processSetTarget_4__pOOOI_rV*(l_associatedAdvancedRTSGameLayer: Object; l_waypointBehaviorBase: Object; l_layerInterface: Object; l_anotherTargetDistance: INT32);
+  VAR
+    l_stringBuffer: Object
+BEGIN
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getName_0__h__cPathFindingLayerInterface(l_associatedAdvancedRTSGameLayer))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_SPACE__cCommonSeps(this.f_commonSeps))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getCurrentTargetingStateString_0__h__cWaypointBehaviorBase(l_waypointBehaviorBase))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_ENEMY_POSSIBLE_TARGET)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getName_0__h__cPathFindingLayerInterface(l_layerInterface))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" anotherTargetDistance: "))
+        jm_appendint_1__hI__cStringMaker(l_stringBuffer, l_anotherTargetDistance)
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jr_str("selected: processPossibleTarget2"))
+END m_processSetTarget_4__pOOOI_rV;
+PROCEDURE (this: Waypoint2SelectedLogHelper) m_processPossibleTargetCloser_4__pOOOI_rV*(l_associatedAdvancedRTSGameLayer: Object; l_waypointBehaviorBase: Object; l_layerInterface: Object; l_anotherTargetDistance: INT32);
+  VAR
+    l_stringBuffer: Object
+BEGIN
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getName_0__h__cPathFindingLayerInterface(l_associatedAdvancedRTSGameLayer))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_SPACE__cCommonSeps(this.f_commonSeps))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getCurrentTargetingStateString_0__h__cWaypointBehaviorBase(l_waypointBehaviorBase))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_ENEMY_POSSIBLE_TARGET)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getName_0__h__cPathFindingLayerInterface(l_layerInterface))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" anotherTargetDistance: "))
+        jm_appendint_1__hI__cStringMaker(l_stringBuffer, l_anotherTargetDistance)
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jr_str("selected: processPossibleTarget3"))
+END m_processPossibleTargetCloser_4__pOOOI_rV;
+PROCEDURE (this: Waypoint2SelectedLogHelper) m_setTarget_4__pOOOI_rV*(l_associatedAdvancedRTSGameLayer: Object; l_waypointBehaviorBase: Object; l_layerInterface: Object; l_anotherTargetDistance: INT32);
+  VAR
+    l_stringBuffer: Object
+BEGIN
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getName_0__h__cPathFindingLayerInterface(l_associatedAdvancedRTSGameLayer))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_SPACE__cCommonSeps(this.f_commonSeps))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getName_0__h__cWaypointBehaviorBase(l_waypointBehaviorBase))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" targeting: "))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getName_0__h__cPathFindingLayerInterface(l_layerInterface))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" at: "))
+        jm_appendint_1__hI__cStringMaker(l_stringBuffer, l_anotherTargetDistance)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" instead of: "))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getCurrentTargetingStateString_0__h__cWaypointBehaviorBase(l_waypointBehaviorBase))
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jr_str("selected: setTarget"))
+END m_setTarget_4__pOOOI_rV;
+PROCEDURE (this: Waypoint2SelectedLogHelper) m_setTargetPath_1__pO_rV*(l_associatedAdvancedRTSGameLayer: Object);
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Target Destroyed"), this, jr_str("selected: setTargetPath"))
+END m_setTargetPath_1__pO_rV;
+PROCEDURE (this: Waypoint2SelectedLogHelper) m_setTargetPathIgnoreNewPath_2__pOO_rV*(l_associatedAdvancedRTSGameLayer: Object; l_waypointBehaviorBase: Object);
+  VAR
+    l_stringBuffer: Object
+BEGIN
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getName_0__h__cPathFindingLayerInterface(l_associatedAdvancedRTSGameLayer))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" Set Path To Target: "))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getName_0__h__cCollidableDestroyableDamageableLayer(jm_getCurrentTargetLayerInterface_0__h__cWaypointBehaviorBase(l_waypointBehaviorBase)))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_SPACE__cCommonSeps(this.f_commonSeps))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_1__hO__cStringUtil(this.f_stringUtil, jm_getCurrentTargetLayerInterface_0__h__cWaypointBehaviorBase(l_waypointBehaviorBase)))
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jr_str("selected: setTargetPath"))
+END m_setTargetPathIgnoreNewPath_2__pOO_rV;
+PROCEDURE (this: Waypoint2SelectedLogHelper) m_processWaypoint_4__pOOOI_rV*(l_associatedAdvancedRTSGameLayer: Object; l_waypointBehaviorBase: Object; l_targetLayer: Object; l_size: INT32);
+  VAR
+    l_stringBuffer: Object
+BEGIN
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getName_0__h__cPathFindingLayerInterface(l_associatedAdvancedRTSGameLayer))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" Size: "))
+        jm_appendint_1__hI__cStringMaker(l_stringBuffer, l_size)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" Waypoint: "))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getName_0__h__cPathFindingLayerInterface(l_targetLayer))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" Target: "))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_1__hO__cStringUtil(this.f_stringUtil, jm_getCurrentTargetLayerInterface_0__h__cWaypointBehaviorBase(l_waypointBehaviorBase)))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" isTrackingWaypoint: "))
+        jm_appendboolean_1__hZ__cStringMaker(l_stringBuffer, jm_isTrackingWaypoint_0__h__cWaypointBehaviorBase(l_waypointBehaviorBase))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" WaypointOverridesAttacking: "))
+        jm_appendboolean_1__hZ__cStringMaker(l_stringBuffer, jm_isWaypointOverridesAttacking_0__h__cWaypointBehaviorBase(l_waypointBehaviorBase))
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jr_str("selected: processWaypoint"))
+END m_processWaypoint_4__pOOOI_rV;
+PROCEDURE (this: Waypoint2SelectedLogHelper) m_processWaypointTracked_2__pOO_rV*(l_associatedAdvancedRTSGameLayer: Object; l_waypointBehaviorBase: Object);
+  VAR
+    l_stringBuffer: Object
+BEGIN
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getName_0__h__cPathFindingLayerInterface(l_associatedAdvancedRTSGameLayer))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" currentPathGeographicMapCellPosition: "))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_1__hO__cStringUtil(this.f_stringUtil, jm_getCurrentPathGeographicMapCellPosition_0__h__cWaypointBehaviorBase(l_waypointBehaviorBase)))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" nextUnvisitedPathGeographicMapCellPosition: "))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_1__hO__cStringUtil(this.f_stringUtil, jm_getNextUnvisitedPathGeographicMapCellPosition_0__h__cWaypointBehaviorBase(l_waypointBehaviorBase)))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" Tracked: "))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_1__hU__cStringUtil(this.f_stringUtil, jm_getTracked_0__h__cGeographicMapCellHistory(jm_getCurrentGeographicMapCellHistory_0__h__cWaypointBehaviorBase(l_waypointBehaviorBase))))
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jr_str("selected: processWaypoint"))
+END m_processWaypointTracked_2__pOO_rV;
+PROCEDURE (this: Waypoint2SelectedLogHelper) m_processWaypointTrackedVisit_2__pOO_rV*(l_associatedAdvancedRTSGameLayer: Object; l_geographicMapCellPosition: Object);
+  VAR
+    l_stringBuffer: Object
+BEGIN
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getName_0__h__cPathFindingLayerInterface(l_associatedAdvancedRTSGameLayer))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" Visited: "))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_1__hO__cStringUtil(this.f_stringUtil, l_geographicMapCellPosition))
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jr_str("selected: processWaypoint"))
+END m_processWaypointTrackedVisit_2__pOO_rV;
+PROCEDURE (this: Waypoint2SelectedLogHelper) m_processWaypointTrackedWithoutProgress_2__pOT_rV*(l_associatedAdvancedRTSGameLayer: Object; l_reason: Object);
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jm_getName_0__h__cPathFindingLayerInterface(l_associatedAdvancedRTSGameLayer)), l_reason)), this, jr_str("turnTo"))
+END m_processWaypointTrackedWithoutProgress_2__pOT_rV;
+PROCEDURE (this: Waypoint2SelectedLogHelper) m_wander_1__pO_rV*(l_associatedAdvancedRTSGameLayer: Object);
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_getName_0__h__cPathFindingLayerInterface(l_associatedAdvancedRTSGameLayer), this, jr_str("wander"))
+END m_wander_1__pO_rV;
+PROCEDURE (this: Waypoint2SelectedLogHelper) m_targetDestroyed_1__pO_rV*(l_associatedAdvancedRTSGameLayer: Object);
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jm_getName_0__h__cPathFindingLayerInterface(l_associatedAdvancedRTSGameLayer)), jr_str(" Target Destroyed"))), this, jr_str("selected: processTargeting"))
+END m_targetDestroyed_1__pO_rV;
+PROCEDURE (this: Waypoint2SelectedLogHelper) m_processTargeting_3__pOII_rV*(l_associatedAdvancedRTSGameLayer: Object; l_dx: INT32; l_dy: INT32);
+  VAR
+    l_stringBuffer: Object
+BEGIN
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getName_0__h__cPathFindingLayerInterface(l_associatedAdvancedRTSGameLayer))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_SPACE__cCommonSeps(this.f_commonSeps))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_DX_LABEL__cPositionStrings(this.f_positionStrings))
+        jm_appendint_1__hI__cStringMaker(l_stringBuffer, l_dx)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_SPACE__cCommonSeps(this.f_commonSeps))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_DY_LABEL__cPositionStrings(this.f_positionStrings))
+        jm_appendint_1__hI__cStringMaker(l_stringBuffer, l_dy)
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jr_str("selected: processTargeting"))
+END m_processTargeting_3__pOII_rV;
+PROCEDURE (this: Waypoint2SelectedLogHelper) m_processTargetingNonWayPoint_3__pOII_rV*(l_associatedAdvancedRTSGameLayer: Object; l_dx: INT32; l_dy: INT32);
+  VAR
+    l_stringBuffer: Object
+BEGIN
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getName_0__h__cPathFindingLayerInterface(l_associatedAdvancedRTSGameLayer))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" Targeting Non Waypoint "))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_DX_LABEL__cPositionStrings(this.f_positionStrings))
+        jm_appendint_1__hI__cStringMaker(l_stringBuffer, l_dx)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_SPACE__cCommonSeps(this.f_commonSeps))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_DY_LABEL__cPositionStrings(this.f_positionStrings))
+        jm_appendint_1__hI__cStringMaker(l_stringBuffer, l_dy)
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jr_str("selected: processTargeting"))
+END m_processTargetingNonWayPoint_3__pOII_rV;
+PROCEDURE (this: Waypoint2SelectedLogHelper) m_removeWaypoint_4__pOOOT_rV*(l_associatedAdvancedRTSGameLayer: Object; l_unitWaypointBehavior2: Object; l_waypointLayer: Object; l_reason: Object);
+  VAR
+    l_stringBuffer: Object
+BEGIN
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getName_0__h__cPathFindingLayerInterface(l_associatedAdvancedRTSGameLayer))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_SPACE__cCommonSeps(this.f_commonSeps))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getName_0__h__cWaypointBehaviorBase(l_unitWaypointBehavior2))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" remove: "))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getName_0__h__cPathFindingLayerInterface(l_waypointLayer))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" because: "))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, l_reason)
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jr_str("selected: removeWaypoint"))
+END m_removeWaypoint_4__pOOOT_rV;
+PROCEDURE (this: Waypoint2SelectedLogHelper) m_removeWaypointList_3__pOOO_rV*(l_associatedAdvancedRTSGameLayer: Object; l_unitWaypointBehavior2: Object; l_list: Object);
+  VAR
+    l_stringBuffer: Object
+BEGIN
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getName_0__h__cPathFindingLayerInterface(l_associatedAdvancedRTSGameLayer))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_SPACE__cCommonSeps(this.f_commonSeps))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getName_0__h__cWaypointBehaviorBase(l_unitWaypointBehavior2))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" Waypoints: "))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_1__hO__cStringUtil(this.f_stringUtil, l_list))
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jr_str("selected: removeWaypoint"))
+END m_removeWaypointList_3__pOOO_rV;
+PROCEDURE (this: Waypoint2SelectedLogHelper) m_removeWaypointClear_1__pO_rV*(l_associatedAdvancedRTSGameLayer: Object);
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jm_getName_0__h__cPathFindingLayerInterface(l_associatedAdvancedRTSGameLayer)), jr_str(" Clearing removed waypoint"))), this, jr_str("selected: removeWaypoint"))
+END m_removeWaypointClear_1__pO_rV;
+PROCEDURE (this: Waypoint2SelectedLogHelper) m_clearTarget_1__pO_rV*(l_associatedAdvancedRTSGameLayer: Object);
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jm_getName_0__h__cPathFindingLayerInterface(l_associatedAdvancedRTSGameLayer)), jr_str(" Cleared Target"))), this, jr_str("selected: clearTarget"))
+END m_clearTarget_1__pO_rV;
+PROCEDURE (this: Waypoint2SelectedLogHelper) m_addWaypointFromUser_2__pOO_rV*(l_associatedAdvancedRTSGameLayer: Object; l_advancedRTSGameLayer: Object);
+  VAR
+    l_stringBuffer: Object
+BEGIN
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getName_0__h__cPathFindingLayerInterface(l_associatedAdvancedRTSGameLayer))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" Adding Waypoint to Selected: "))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getName_0__h__cPathFindingLayerInterface(l_advancedRTSGameLayer))
+        IF (jm_getParentLayer_0__h__cPathFindingLayerInterface(l_advancedRTSGameLayer) # NIL) THEN
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" With Parent: "))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getName_0__h__cPathFindingLayerInterface(jm_getParentLayer_0__h__cPathFindingLayerInterface(l_advancedRTSGameLayer)))
+        END
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jr_str("selected: onWaypointEvent"))
+END m_addWaypointFromUser_2__pOO_rV;
+PROCEDURE (this: Waypoint2SelectedLogHelper) m_targetMovedSoRetarget_1__pO_rV*(l_associatedAdvancedRTSGameLayer: Object);
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jm_getName_0__h__cPathFindingLayerInterface(l_associatedAdvancedRTSGameLayer)), jr_str(" - target moved so retargeting"))), this, jr_str("turnTo"))
+END m_targetMovedSoRetarget_1__pO_rV;
 

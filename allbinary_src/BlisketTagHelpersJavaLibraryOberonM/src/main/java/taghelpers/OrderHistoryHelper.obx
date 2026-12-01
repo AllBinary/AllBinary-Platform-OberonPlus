@@ -1,145 +1,119 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage taghelpers*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package taghelpers
-unit OrderHistoryHelper;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, TagHelper, StoreFrontInterface, StreetAddress, WeblisketSession, LogUtil;
-
-type
-  {AB:TYPES}
-  TOrderHistoryHelper = class(TTagHelper)
-  public
-    logUtil: TLogUtil;
-    weblisketSession: TWeblisketSession;
-    storeFrontInterface: IStoreFrontInterface;
-    propertiesHashMap: TJavaHashMap<TObject, TObject>;
-    pageContext: TPageContext;
-    request: THttpServletRequest;
-    streetAddress: TStreetAddress;
-    id: string;
-    groupId: string;
-    status: string;
-    newStatus: string;
-    procedure InitFields;
-        constructor Create(propertiesHashMap: TJavaHashMap<TObject, TObject>; pageContext_: TPageContext);
-        procedure getFormData;
-        function setOrderStatus: string; virtual;
-  end;
-
-implementation
-uses
-  StoreFrontData, StoreFrontFactory, OrderData, OrderHistoryData, OrderHistoryFactory, OrderHistoryInterface, ShippingMethodData, OrderHistoryEntityFactory, OrderHistoryEntityInterface;
-
-
-{AB:CODE}
-
-procedure TOrderHistoryHelper.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-end;
-    
-
-constructor TOrderHistoryHelper.Create(propertiesHashMap: TJavaHashMap<TObject, TObject>; pageContext_: TPageContext);
-var
-  storeName: string;
-begin
-    inherited Create;
-    InitFields;
-        Self.propertiesHashMap := propertiesHashMap;
-        Self.pageContext := pageContext_;
-        Self.request := THttpServletRequest(TJava.ToObject(pageContext_.getRequest()));
-        storeName := TJava.UnboxString(TJava.ToObject(propertiesHashMap.get(TJava.Box(TStoreFrontData.getInstance().NAME))));
-        Self.newStatus := TJava.UnboxString(TJava.ToObject(propertiesHashMap.get(TJava.Box(TOrderHistoryData.STATUS))));
-        if (storeName) <> ('') then begin
-            Self.storeFrontInterface := TStoreFrontFactory.getInstance(storeName);
-        end;
-        Self.getFormData();
-end;
-    
-
-procedure TOrderHistoryHelper.getFormData;
-begin
-        Self.id := Self.request.getParameter(TOrderData.ID);
-        Self.groupId := Self.request.getParameter(TShippingMethodData.GROUP);
-        if (Self.newStatus) = ('') then begin
-            Self.newStatus := Self.request.getParameter(TOrderHistoryData.STATUS);
-        end;
-end;
-    
-
-function TOrderHistoryHelper.setOrderStatus: string;
-var
-  success: string;
-  orderReviewInterface: IOrderHistoryInterface;
-  status: string;
-  orderHistoryEntityInterface_: IOrderHistoryEntityInterface;
-  error: string;
-begin
-        try
-            success := 'Status successfully set to: ' + Self.status;
-            orderReviewInterface := TOrderHistoryFactory.getInstance(Self.id);
-            status := orderReviewInterface.getStatus();
-            if (CompareStr(status, TOrderHistoryData.CANCELLED)) = (0) then begin
-                Exit('Order ' + Self.id + ' Already Cancelled<br/>');
-            end else if (CompareStr(status, TOrderHistoryData.SHIPPED)) = (0) then begin
-                Exit('Order ' + Self.id + ' Already Shipped. You can''t cancel a shipped order.<br/>');
-            end else if (CompareStr(status, TOrderHistoryData.PREPROCESSING)) = (0) then begin
-                Exit('Order ' + Self.id + ' has been cancelled.<br/>');
-            end else if (CompareStr(status, TOrderHistoryData.PARTIALLYSHIPPED)) = (0) then begin
-                Exit('Order ' + Self.id + ' Partially Shipped. You can cancel unshipped items, but not the whole order.<br/>');
-            end else if (CompareStr(status, TOrderHistoryData.PROCESSING)) = (0) then begin
-                orderHistoryEntityInterface_ := TOrderHistoryEntityFactory.getInstance();
-                orderHistoryEntityInterface_.setStatus(Self.id, Self.newStatus);
-                Exit('Order ' + Self.id + ' has been cancelled.<br/>');
-            end;
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGS) then begin
-                Self.logUtil.putF(success, TJava.Box(Self), 'setOrderStatus()');
-            end;
-            Exit('Error Setting Order Status');
-        except
-            on e: SysUtils.Exception do begin
-            error := 'Failed to set order status';
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'setOrderStatus()', TJava.Box(e));
-            end;
-            Exit(error + '<br/>' + 'Exception: ' + TJava.ToString(e) + '<br/>');
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass OrderHistoryHelper extends TagHelper*)
+TYPE
+  OrderHistoryHelper* = POINTER TO RECORD (TagHelper)
+    f_logUtil*: Object
+    f_weblisketSession*: Object
+    f_storeFrontInterface*: Object
+    f_propertiesHashMap*: Object
+    f_pageContext*: Object
+    f_request*: Object
+    f_streetAddress*: Object
+    f_id*: Object
+    f_groupId*: Object
+    f_status*: Object
+    f_newStatus*: Object
+  END
+VAR
+  OrderHistoryHelper__sinit: BOOLEAN
+PROCEDURE OrderHistoryHelper__clinit*();
+BEGIN
+    IF OrderHistoryHelper__sinit THEN RETURN END
+    OrderHistoryHelper__sinit := TRUE
+    TagHelper__clinit()
+END OrderHistoryHelper__clinit;
+PROCEDURE OrderHistoryHelper__initFields*(this: OrderHistoryHelper);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+END OrderHistoryHelper__initFields;
+PROCEDURE OrderHistoryHelper__init_2__pOO*(this: OrderHistoryHelper; l_propertiesHashMap: Object; l_pageContext: Object);
+  VAR
+    l_storeName: Object
+BEGIN
+    TagHelper__init_0__h(this)
+    OrderHistoryHelper__initFields(this)
+        this.f_propertiesHashMap := l_propertiesHashMap
+        this.f_pageContext := l_pageContext
+        this.f_request := jcast_HttpServletRequest(jm_getRequest_0__h__cPageContext(l_pageContext))
+        l_storeName := jcast_String(jm_get_1__hT__cHashMap(l_propertiesHashMap, jgetf_NAME__cStoreFrontData(StoreFrontData__s_getInstance_0__h())))
+        this.f_newStatus := jcast_String(jm_get_1__hT__cHashMap(l_propertiesHashMap, OrderHistoryData__sget_STATUS()))
+        IF (l_storeName # NIL) THEN
+            this.f_storeFrontInterface := StoreFrontFactory__s_getInstance_1__hT(l_storeName)
+        END
+        OrderHistoryHelper__u_getFormData_0__h(this)
+END OrderHistoryHelper__init_2__pOO;
+PROCEDURE OrderHistoryHelper__new_2__pOO*(l_propertiesHashMap: Object; l_pageContext: Object): Object;
+  VAR this: OrderHistoryHelper
+BEGIN
+    OrderHistoryHelper__clinit()
+    NEW(this)
+    OrderHistoryHelper__init_2__pOO(this, l_propertiesHashMap, l_pageContext)
+    RETURN this
+END OrderHistoryHelper__new_2__pOO;
+PROCEDURE (this: OrderHistoryHelper) m_getFormData_0__p_rV*();
+BEGIN
+        this.f_id := jm_getParameter_1__hT__cHttpServletRequest(this.f_request, OrderData__sget_ID())
+        this.f_groupId := jm_getParameter_1__hT__cHttpServletRequest(this.f_request, ShippingMethodData__sget_GROUP())
+        IF (this.f_newStatus = NIL) THEN
+            this.f_newStatus := jm_getParameter_1__hT__cHttpServletRequest(this.f_request, OrderHistoryData__sget_STATUS())
+        END
+END m_getFormData_0__p_rV;
+PROCEDURE (this: OrderHistoryHelper) m_setOrderStatus_0__p_rT*(): Object;
+  VAR
+    l_success: Object
+    l_orderReviewInterface: Object
+    l_status: Object
+    l_orderHistoryEntityInterface: Object
+    l_error: Object
+    l_e: Object
+    jres_N75180: JAny
+    jexc_N75180: Object
+    jtbrk_N75180: BOOLEAN
+    jtcont_N75180: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N75180();
+  BEGIN
+            l_success := jr_concat(jr_str("Status successfully set to: "), this.f_status)
+            l_orderReviewInterface := OrderHistoryFactory__s_getInstance_1__hT(this.f_id)
+            l_status := jm_getStatus_0__h__cOrderHistoryInterface(l_orderReviewInterface)
+            IF (jm_compareTo_1__hT__cString(l_status, OrderHistoryData__sget_CANCELLED()) = 0) THEN
+                jretv := jr_concat(jr_concat(jr_str("Order "), this.f_id), jr_str(" Already Cancelled<br/>")); jret := TRUE; RETURN
+            ELSIF (jm_compareTo_1__hT__cString(l_status, OrderHistoryData__sget_SHIPPED()) = 0) THEN
+                jretv := jr_concat(jr_concat(jr_str("Order "), this.f_id), jr_str(" Already Shipped. You can't cancel a shipped order.<br/>")); jret := TRUE; RETURN
+            ELSIF (jm_compareTo_1__hT__cString(l_status, OrderHistoryData__sget_PREPROCESSING()) = 0) THEN
+                jretv := jr_concat(jr_concat(jr_str("Order "), this.f_id), jr_str(" has been cancelled.<br/>")); jret := TRUE; RETURN
+            ELSIF (jm_compareTo_1__hT__cString(l_status, OrderHistoryData__sget_PARTIALLYSHIPPED()) = 0) THEN
+                jretv := jr_concat(jr_concat(jr_str("Order "), this.f_id), jr_str(" Partially Shipped. You can cancel unshipped items, but not the whole order.<br/>")); jret := TRUE; RETURN
+            ELSIF (jm_compareTo_1__hT__cString(l_status, OrderHistoryData__sget_PROCESSING()) = 0) THEN
+                l_orderHistoryEntityInterface := OrderHistoryEntityFactory__s_getInstance_0__h()
+                jm_setStatus_2__hTT__cOrderHistoryEntityInterface(l_orderHistoryEntityInterface, this.f_id, this.f_newStatus)
+                jretv := jr_concat(jr_concat(jr_str("Order "), this.f_id), jr_str(" has been cancelled.<br/>")); jret := TRUE; RETURN
+            END
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGS__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, l_success, this, jr_str("setOrderStatus()"))
+            END
+            jretv := jr_str("Error Setting Order Status"); jret := TRUE; RETURN
+  END jtry_N75180;
+BEGIN
+        jtbrk_N75180 := FALSE; jtcont_N75180 := FALSE
+        PCALL(jres_N75180, jtry_N75180)
+        IF jres_N75180 # NIL THEN
+            jexc_N75180 := jr_excObj(jres_N75180)
+            IF jisa_Exception(jexc_N75180) THEN
+                l_e := jexc_N75180
+            l_error := jr_str("Failed to set order status")
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("setOrderStatus()"), l_e)
+            END
+            RETURN jr_concat(jr_concat(jr_concat(jr_concat(l_error, jr_str("<br/>")), jr_str("Exception: ")), jr_strO(l_e)), jr_str("<br/>"))
+            ELSE
+                RAISE(jres_N75180)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_setOrderStatus_0__p_rT;
 

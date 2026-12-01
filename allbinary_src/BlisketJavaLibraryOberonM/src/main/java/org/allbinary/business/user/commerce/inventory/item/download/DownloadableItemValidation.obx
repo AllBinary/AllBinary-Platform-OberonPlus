@@ -1,224 +1,220 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.business.user.commerce.inventory.item.download*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.business.user.commerce.inventory.item.download
-unit DownloadableItemValidation;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, Validation, Document, Node, DownloadableItem;
-
-type
-  {AB:TYPES}
-  TDownloadableItemValidation = class(TValidation)
-  public
-    logUtil: TLogUtil;
-    downloadableItem: TDownloadableItem;
-    procedure InitFields;
-        constructor Create(downloadableItem_: TDownloadableItem);
-        function isValid: Boolean; virtual;
-        function validationInfo: string; virtual;
-        function toValidationInfoDoc: TDocument; virtual;
-        function toValidationInfoNode(document_: TDocument): TNode; virtual;
-  end;
-
-implementation
-uses
-  AbSqlData, StringMaker;
-
-
-{AB:CODE}
-
-procedure TDownloadableItemValidation.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  
-end;
-    
-
-constructor TDownloadableItemValidation.Create(downloadableItem_: TDownloadableItem);
-begin
-    inherited Create;
-    InitFields;
-        Self.downloadableItem := downloadableItem_;
-end;
-    
-
-function TDownloadableItemValidation.isValid: Boolean;
-var
-  size: string;
-begin
-        try
-            if ((TJava.IsNull(Self.downloadableItem.getId())) or ((Self.downloadableItem.getId().length()) < (1))) or ((Self.downloadableItem.getId().length()) > (TAbSqlData.MAXNUM)) then begin
-                Exit(False);
-            end;
-            if (not TJava.IsNull(Self.downloadableItem.getId())) and (not (TJava.IsNumber(Self.downloadableItem.getId()))) then begin
-                Exit(False);
-            end;
-            if ((TJava.IsNull(Self.downloadableItem.getSystem())) or ((Self.downloadableItem.getSystem().length()) < (1))) or ((Self.downloadableItem.getSystem().length()) > (TAbSqlData.MAXSTRING)) then begin
-                Exit(False);
-            end;
-            if ((TJava.IsNull(Self.downloadableItem.getPlatform())) or ((Self.downloadableItem.getPlatform().length()) < (1))) or ((Self.downloadableItem.getPlatform().length()) > (TAbSqlData.MAXSTRING)) then begin
-                Exit(False);
-            end;
-            if ((TJava.IsNull(Self.downloadableItem.getSpecialName())) or ((Self.downloadableItem.getSpecialName().length()) < (0))) or ((Self.downloadableItem.getSpecialName().length()) > (TAbSqlData.MAXSTRING)) then begin
-                Exit(False);
-            end;
-            if ((TJava.IsNull(Self.downloadableItem.getVersion())) or ((Self.downloadableItem.getVersion().length()) < (1))) or ((Self.downloadableItem.getVersion().length()) > (TAbSqlData.MAXSTRING)) then begin
-                Exit(False);
-            end;
-            if ((TJava.IsNull(Self.downloadableItem.getChanges())) or ((Self.downloadableItem.getChanges().length()) < (1))) or ((Self.downloadableItem.getChanges().length()) > (TAbSqlData.MAXBLOB)) then begin
-                Exit(False);
-            end;
-            if TJava.IsNull(Self.downloadableItem.getSize()) then begin
-                Exit(False);
-            end else begin
-                size := Self.downloadableItem.getSize().toString();
-                if ((System.Length(size)) < (1)) or ((System.Length(size)) > (TAbSqlData.MAXNUM)) then begin
-                    Exit(False);
-                end;
-            end;
-            if TJava.IsNull(Self.downloadableItem.getValidTime()) then begin
-                Exit(False);
-            end else begin
-                size := Self.downloadableItem.getValidTime().toString();
-                if ((System.Length(size)) < (1)) or ((System.Length(size)) > (TAbSqlData.MAXNUM)) then begin
-                    Exit(False);
-                end;
-            end;
-            if TJava.IsNull(Self.downloadableItem.getRetries()) then begin
-                Exit(False);
-            end else begin
-                size := Self.downloadableItem.getRetries().toString();
-                if ((System.Length(size)) < (1)) or ((System.Length(size)) > (TAbSqlData.MAXNUM)) then begin
-                    Exit(False);
-                end;
-            end;
-            Exit(True);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                Self.logUtil.put('Failed to validate form', TJava.Box(Self), Self.commonStrings.IS_VALID, TJava.Box(e));
-            end;
-            Exit(False);
-            end;
-        end;
-end;
-    
-
-function TDownloadableItemValidation.validationInfo: string;
-var
-  stringBuffer: TStringMaker;
-  size: string;
-begin
-        try
-            stringBuffer := TStringMaker.Create();
-            if ((TJava.IsNull(Self.downloadableItem.getId())) or ((Self.downloadableItem.getId().length()) < (1))) or ((Self.downloadableItem.getId().length()) > (TAbSqlData.MAXNUM)) then begin
-                stringBuffer.append('Id is invalid. Must be number < ');
-                stringBuffer.appendint(Integer(Trunc(TAbSqlData.MAXNUM)));
-                stringBuffer.append(' and > 0 digits.<br/>');
-            end;
-            if (not TJava.IsNull(Self.downloadableItem.getId())) and (not (TJava.IsNumber(Self.downloadableItem.getId()))) then begin
-                stringBuffer.append('Id is invalid. Must be > 0.<br/>');
-            end;
-            if ((TJava.IsNull(Self.downloadableItem.getSystem())) or ((Self.downloadableItem.getSystem().length()) < (1))) or ((Self.downloadableItem.getSystem().length()) > (TAbSqlData.MAXSTRING)) then begin
-                stringBuffer.append('System value is invalid. Must be < ');
-                stringBuffer.appendint(Integer(Trunc(TAbSqlData.MAXSTRING)));
-                stringBuffer.append(' and > 0 characters long.<br/>');
-            end;
-            if ((TJava.IsNull(Self.downloadableItem.getPlatform())) or ((Self.downloadableItem.getPlatform().length()) < (1))) or ((Self.downloadableItem.getPlatform().length()) > (TAbSqlData.MAXSTRING)) then begin
-                stringBuffer.append('Platform value is invalid. Must be < ');
-                stringBuffer.appendint(Integer(Trunc(TAbSqlData.MAXSTRING)));
-                stringBuffer.append(' and > 0 characters long.<br/>');
-            end;
-            if ((TJava.IsNull(Self.downloadableItem.getSpecialName())) or ((Self.downloadableItem.getSpecialName().length()) < (0))) or ((Self.downloadableItem.getSpecialName().length()) > (TAbSqlData.MAXSTRING)) then begin
-                stringBuffer.append('Special Name value is invalid. Must be < ');
-                stringBuffer.appendint(Integer(Trunc(TAbSqlData.MAXSTRING)));
-                stringBuffer.append(' and > 0 characters long.<br/>');
-            end;
-            if ((TJava.IsNull(Self.downloadableItem.getVersion())) or ((Self.downloadableItem.getVersion().length()) < (1))) or ((Self.downloadableItem.getVersion().length()) > (TAbSqlData.MAXSTRING)) then begin
-                stringBuffer.append('Version value is invalid. Must be < ');
-                stringBuffer.appendint(Integer(Trunc(TAbSqlData.MAXSTRING)));
-                stringBuffer.append(' and > 0 characters long.<br/>');
-            end;
-            if ((TJava.IsNull(Self.downloadableItem.getChanges())) or ((Self.downloadableItem.getChanges().length()) < (0))) or ((Self.downloadableItem.getChanges().length()) > (TAbSqlData.MAXBLOB)) then begin
-                stringBuffer.append('Changes value is invalid. Must be < ');
-                stringBuffer.appendint(Integer(Trunc(TAbSqlData.MAXBLOB)));
-                stringBuffer.append(' and >= 0 characters long.<br/>');
-            end;
-            if TJava.IsNull(Self.downloadableItem.getSize()) then begin
-                stringBuffer.append('File Size is null');
-            end else begin
-                size := Self.downloadableItem.getSize().toString();
-                if ((System.Length(size)) < (1)) or ((System.Length(size)) > (TAbSqlData.MAXNUM)) then begin
-                    stringBuffer.append('File Size is invalid. Must be number < ');
-                    stringBuffer.appendint(Integer(Trunc(TAbSqlData.MAXNUM)));
-                    stringBuffer.append(' and > 0 digits.<br/>');
-                end;
-            end;
-            if TJava.IsNull(Self.downloadableItem.getValidTime()) then begin
-                stringBuffer.append('Valid Time is null');
-            end else begin
-                size := Self.downloadableItem.getValidTime().toString();
-                if ((System.Length(size)) < (1)) or ((System.Length(size)) > (TAbSqlData.MAXNUM)) then begin
-                    stringBuffer.append('Valid Time is invalid. Must be number < ');
-                    stringBuffer.appendint(Integer(Trunc(TAbSqlData.MAXNUM)));
-                    stringBuffer.append(' and > 0 digits.<br/>');
-                end;
-            end;
-            if TJava.IsNull(Self.downloadableItem.getRetries()) then begin
-                stringBuffer.append('Retries is null');
-            end else begin
-                size := Self.downloadableItem.getRetries().toString();
-                if ((System.Length(size)) < (1)) or ((System.Length(size)) > (TAbSqlData.MAXNUM)) then begin
-                    stringBuffer.append('Retries is invalid. Must be number < ');
-                    stringBuffer.appendint(Integer(Trunc(TAbSqlData.MAXNUM)));
-                    stringBuffer.append(' and > 0 digits.<br/>');
-                end;
-            end;
-            Exit(stringBuffer.toString());
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                Self.logUtil.put('Failed to generate validation error info', TJava.Box(Self), 'validationInfo()', TJava.Box(e));
-            end;
-            Exit('Error Validating Form');
-            end;
-        end;
-end;
-    
-
-function TDownloadableItemValidation.toValidationInfoDoc: TDocument;
-begin
-        Exit(nil);
-end;
-    
-
-function TDownloadableItemValidation.toValidationInfoNode(document_: TDocument): TNode;
-begin
-        Exit(nil);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass DownloadableItemValidation extends Validation*)
+TYPE
+  DownloadableItemValidation* = POINTER TO RECORD (Validation)
+    f_logUtil*: Object
+    f_downloadableItem*: Object
+  END
+VAR
+  DownloadableItemValidation__sinit: BOOLEAN
+PROCEDURE DownloadableItemValidation__clinit*();
+BEGIN
+    IF DownloadableItemValidation__sinit THEN RETURN END
+    DownloadableItemValidation__sinit := TRUE
+    Validation__clinit()
+END DownloadableItemValidation__clinit;
+PROCEDURE DownloadableItemValidation__initFields*(this: DownloadableItemValidation);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+END DownloadableItemValidation__initFields;
+PROCEDURE DownloadableItemValidation__init_1__pO*(this: DownloadableItemValidation; l_downloadableItem: Object);
+BEGIN
+    Validation__init_0__h(this)
+    DownloadableItemValidation__initFields(this)
+        this.f_downloadableItem := l_downloadableItem
+END DownloadableItemValidation__init_1__pO;
+PROCEDURE DownloadableItemValidation__new_1__pO*(l_downloadableItem: Object): Object;
+  VAR this: DownloadableItemValidation
+BEGIN
+    DownloadableItemValidation__clinit()
+    NEW(this)
+    DownloadableItemValidation__init_1__pO(this, l_downloadableItem)
+    RETURN this
+END DownloadableItemValidation__new_1__pO;
+PROCEDURE (this: DownloadableItemValidation) m_isValid_0__p_rO*(): Object;
+  VAR
+    l_size: Object
+    l_e: Object
+    jres_N71688: JAny
+    jexc_N71688: Object
+    jtbrk_N71688: BOOLEAN
+    jtcont_N71688: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N71688();
+  BEGIN
+            IF (((jm_getId_0__h__cDownloadableItem(this.f_downloadableItem) = NIL) OR (jm_length_0__h__cString(jm_getId_0__h__cDownloadableItem(this.f_downloadableItem)) < 1)) OR (jm_length_0__h__cString(jm_getId_0__h__cDownloadableItem(this.f_downloadableItem)) > AbSqlData__sget_MAXNUM())) THEN
+                jretv := FALSE; jret := TRUE; RETURN
+            END
+            IF ((jm_getId_0__h__cDownloadableItem(this.f_downloadableItem) # NIL) & (~jm_isNumber_1__hT__cStringValidationUtil(StringValidationUtil__s_getInstance_0__h(), jm_getId_0__h__cDownloadableItem(this.f_downloadableItem)))) THEN
+                jretv := FALSE; jret := TRUE; RETURN
+            END
+            IF (((jm_getSystem_0__h__cDownloadableItem(this.f_downloadableItem) = NIL) OR (jm_length_0__h__cString(jm_getSystem_0__h__cDownloadableItem(this.f_downloadableItem)) < 1)) OR (jm_length_0__h__cString(jm_getSystem_0__h__cDownloadableItem(this.f_downloadableItem)) > AbSqlData__sget_MAXSTRING())) THEN
+                jretv := FALSE; jret := TRUE; RETURN
+            END
+            IF (((jm_getPlatform_0__h__cDownloadableItem(this.f_downloadableItem) = NIL) OR (jm_length_0__h__cString(jm_getPlatform_0__h__cDownloadableItem(this.f_downloadableItem)) < 1)) OR (jm_length_0__h__cString(jm_getPlatform_0__h__cDownloadableItem(this.f_downloadableItem)) > AbSqlData__sget_MAXSTRING())) THEN
+                jretv := FALSE; jret := TRUE; RETURN
+            END
+            IF (((jm_getSpecialName_0__h__cDownloadableItem(this.f_downloadableItem) = NIL) OR (jm_length_0__h__cString(jm_getSpecialName_0__h__cDownloadableItem(this.f_downloadableItem)) < 0)) OR (jm_length_0__h__cString(jm_getSpecialName_0__h__cDownloadableItem(this.f_downloadableItem)) > AbSqlData__sget_MAXSTRING())) THEN
+                jretv := FALSE; jret := TRUE; RETURN
+            END
+            IF (((jm_getVersion_0__h__cDownloadableItem(this.f_downloadableItem) = NIL) OR (jm_length_0__h__cString(jm_getVersion_0__h__cDownloadableItem(this.f_downloadableItem)) < 1)) OR (jm_length_0__h__cString(jm_getVersion_0__h__cDownloadableItem(this.f_downloadableItem)) > AbSqlData__sget_MAXSTRING())) THEN
+                jretv := FALSE; jret := TRUE; RETURN
+            END
+            IF (((jm_getChanges_0__h__cDownloadableItem(this.f_downloadableItem) = NIL) OR (jm_length_0__h__cString(jm_getChanges_0__h__cDownloadableItem(this.f_downloadableItem)) < 1)) OR (jm_length_0__h__cString(jm_getChanges_0__h__cDownloadableItem(this.f_downloadableItem)) > AbSqlData__sget_MAXBLOB())) THEN
+                jretv := FALSE; jret := TRUE; RETURN
+            END
+            IF (jm_getSize_0__h__cDownloadableItem(this.f_downloadableItem) = NIL) THEN
+                jretv := FALSE; jret := TRUE; RETURN
+            ELSE
+                l_size := jm_toString_0__h__cLong(jm_getSize_0__h__cDownloadableItem(this.f_downloadableItem))
+                IF ((jm_length_0__h__cString(l_size) < 1) OR (jm_length_0__h__cString(l_size) > AbSqlData__sget_MAXNUM())) THEN
+                    jretv := FALSE; jret := TRUE; RETURN
+                END
+            END
+            IF (jm_getValidTime_0__h__cDownloadableItem(this.f_downloadableItem) = NIL) THEN
+                jretv := FALSE; jret := TRUE; RETURN
+            ELSE
+                l_size := jm_toString_0__h__cLong(jm_getValidTime_0__h__cDownloadableItem(this.f_downloadableItem))
+                IF ((jm_length_0__h__cString(l_size) < 1) OR (jm_length_0__h__cString(l_size) > AbSqlData__sget_MAXNUM())) THEN
+                    jretv := FALSE; jret := TRUE; RETURN
+                END
+            END
+            IF (jm_getRetries_0__h__cDownloadableItem(this.f_downloadableItem) = NIL) THEN
+                jretv := FALSE; jret := TRUE; RETURN
+            ELSE
+                l_size := jm_toString_0__h__cString(jm_getRetries_0__h__cDownloadableItem(this.f_downloadableItem))
+                IF ((jm_length_0__h__cString(l_size) < 1) OR (jm_length_0__h__cString(l_size) > AbSqlData__sget_MAXNUM())) THEN
+                    jretv := FALSE; jret := TRUE; RETURN
+                END
+            END
+            jretv := TRUE; jret := TRUE; RETURN
+  END jtry_N71688;
+BEGIN
+        jtbrk_N71688 := FALSE; jtcont_N71688 := FALSE
+        PCALL(jres_N71688, jtry_N71688)
+        IF jres_N71688 # NIL THEN
+            jexc_N71688 := jr_excObj(jres_N71688)
+            IF jisa_Exception(jexc_N71688) THEN
+                l_e := jexc_N71688
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_str("Failed to validate form"), this, jgetf_IS_VALID__cCommonStrings(this.f_commonStrings), l_e)
+            END
+            RETURN FALSE
+            ELSE
+                RAISE(jres_N71688)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_isValid_0__p_rO;
+PROCEDURE (this: DownloadableItemValidation) m_validationInfo_0__p_rT*(): Object;
+  VAR
+    l_stringBuffer: Object
+    l_size: Object
+    l_e: Object
+    jres_N73603: JAny
+    jexc_N73603: Object
+    jtbrk_N73603: BOOLEAN
+    jtcont_N73603: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N73603();
+  BEGIN
+            l_stringBuffer := StringMaker__new_0__h()
+            IF (((jm_getId_0__h__cDownloadableItem(this.f_downloadableItem) = NIL) OR (jm_length_0__h__cString(jm_getId_0__h__cDownloadableItem(this.f_downloadableItem)) < 1)) OR (jm_length_0__h__cString(jm_getId_0__h__cDownloadableItem(this.f_downloadableItem)) > AbSqlData__sget_MAXNUM())) THEN
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Id is invalid. Must be number < "))
+                jm_appendint_1__hI__cStringMaker(l_stringBuffer, AbSqlData__sget_MAXNUM())
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" and > 0 digits.<br/>"))
+            END
+            IF ((jm_getId_0__h__cDownloadableItem(this.f_downloadableItem) # NIL) & (~jm_isNumber_1__hT__cStringValidationUtil(StringValidationUtil__s_getInstance_0__h(), jm_getId_0__h__cDownloadableItem(this.f_downloadableItem)))) THEN
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Id is invalid. Must be > 0.<br/>"))
+            END
+            IF (((jm_getSystem_0__h__cDownloadableItem(this.f_downloadableItem) = NIL) OR (jm_length_0__h__cString(jm_getSystem_0__h__cDownloadableItem(this.f_downloadableItem)) < 1)) OR (jm_length_0__h__cString(jm_getSystem_0__h__cDownloadableItem(this.f_downloadableItem)) > AbSqlData__sget_MAXSTRING())) THEN
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("System value is invalid. Must be < "))
+                jm_appendint_1__hI__cStringMaker(l_stringBuffer, AbSqlData__sget_MAXSTRING())
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" and > 0 characters long.<br/>"))
+            END
+            IF (((jm_getPlatform_0__h__cDownloadableItem(this.f_downloadableItem) = NIL) OR (jm_length_0__h__cString(jm_getPlatform_0__h__cDownloadableItem(this.f_downloadableItem)) < 1)) OR (jm_length_0__h__cString(jm_getPlatform_0__h__cDownloadableItem(this.f_downloadableItem)) > AbSqlData__sget_MAXSTRING())) THEN
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Platform value is invalid. Must be < "))
+                jm_appendint_1__hI__cStringMaker(l_stringBuffer, AbSqlData__sget_MAXSTRING())
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" and > 0 characters long.<br/>"))
+            END
+            IF (((jm_getSpecialName_0__h__cDownloadableItem(this.f_downloadableItem) = NIL) OR (jm_length_0__h__cString(jm_getSpecialName_0__h__cDownloadableItem(this.f_downloadableItem)) < 0)) OR (jm_length_0__h__cString(jm_getSpecialName_0__h__cDownloadableItem(this.f_downloadableItem)) > AbSqlData__sget_MAXSTRING())) THEN
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Special Name value is invalid. Must be < "))
+                jm_appendint_1__hI__cStringMaker(l_stringBuffer, AbSqlData__sget_MAXSTRING())
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" and > 0 characters long.<br/>"))
+            END
+            IF (((jm_getVersion_0__h__cDownloadableItem(this.f_downloadableItem) = NIL) OR (jm_length_0__h__cString(jm_getVersion_0__h__cDownloadableItem(this.f_downloadableItem)) < 1)) OR (jm_length_0__h__cString(jm_getVersion_0__h__cDownloadableItem(this.f_downloadableItem)) > AbSqlData__sget_MAXSTRING())) THEN
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Version value is invalid. Must be < "))
+                jm_appendint_1__hI__cStringMaker(l_stringBuffer, AbSqlData__sget_MAXSTRING())
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" and > 0 characters long.<br/>"))
+            END
+            IF (((jm_getChanges_0__h__cDownloadableItem(this.f_downloadableItem) = NIL) OR (jm_length_0__h__cString(jm_getChanges_0__h__cDownloadableItem(this.f_downloadableItem)) < 0)) OR (jm_length_0__h__cString(jm_getChanges_0__h__cDownloadableItem(this.f_downloadableItem)) > AbSqlData__sget_MAXBLOB())) THEN
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Changes value is invalid. Must be < "))
+                jm_appendint_1__hI__cStringMaker(l_stringBuffer, AbSqlData__sget_MAXBLOB())
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" and >= 0 characters long.<br/>"))
+            END
+            IF (jm_getSize_0__h__cDownloadableItem(this.f_downloadableItem) = NIL) THEN
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("File Size is null"))
+            ELSE
+                l_size := jm_toString_0__h__cLong(jm_getSize_0__h__cDownloadableItem(this.f_downloadableItem))
+                IF ((jm_length_0__h__cString(l_size) < 1) OR (jm_length_0__h__cString(l_size) > AbSqlData__sget_MAXNUM())) THEN
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("File Size is invalid. Must be number < "))
+                    jm_appendint_1__hI__cStringMaker(l_stringBuffer, AbSqlData__sget_MAXNUM())
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" and > 0 digits.<br/>"))
+                END
+            END
+            IF (jm_getValidTime_0__h__cDownloadableItem(this.f_downloadableItem) = NIL) THEN
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Valid Time is null"))
+            ELSE
+                l_size := jm_toString_0__h__cLong(jm_getValidTime_0__h__cDownloadableItem(this.f_downloadableItem))
+                IF ((jm_length_0__h__cString(l_size) < 1) OR (jm_length_0__h__cString(l_size) > AbSqlData__sget_MAXNUM())) THEN
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Valid Time is invalid. Must be number < "))
+                    jm_appendint_1__hI__cStringMaker(l_stringBuffer, AbSqlData__sget_MAXNUM())
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" and > 0 digits.<br/>"))
+                END
+            END
+            IF (jm_getRetries_0__h__cDownloadableItem(this.f_downloadableItem) = NIL) THEN
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Retries is null"))
+            ELSE
+                l_size := jm_toString_0__h__cString(jm_getRetries_0__h__cDownloadableItem(this.f_downloadableItem))
+                IF ((jm_length_0__h__cString(l_size) < 1) OR (jm_length_0__h__cString(l_size) > AbSqlData__sget_MAXNUM())) THEN
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Retries is invalid. Must be number < "))
+                    jm_appendint_1__hI__cStringMaker(l_stringBuffer, AbSqlData__sget_MAXNUM())
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" and > 0 digits.<br/>"))
+                END
+            END
+            jretv := jm_toString_0__h__cStringMaker(l_stringBuffer); jret := TRUE; RETURN
+  END jtry_N73603;
+BEGIN
+        jtbrk_N73603 := FALSE; jtcont_N73603 := FALSE
+        PCALL(jres_N73603, jtry_N73603)
+        IF jres_N73603 # NIL THEN
+            jexc_N73603 := jr_excObj(jres_N73603)
+            IF jisa_Exception(jexc_N73603) THEN
+                l_e := jexc_N73603
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_str("Failed to generate validation error info"), this, jr_str("validationInfo()"), l_e)
+            END
+            RETURN jr_str("Error Validating Form")
+            ELSE
+                RAISE(jres_N73603)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_validationInfo_0__p_rT;
+PROCEDURE (this: DownloadableItemValidation) m_toValidationInfoDoc_0__p_rO*(): Object;
+BEGIN
+        RETURN NIL
+    RETURN NIL
+END m_toValidationInfoDoc_0__p_rO;
+PROCEDURE (this: DownloadableItemValidation) m_toValidationInfoNode_1__pO_rO*(l_document: Object): Object;
+BEGIN
+        RETURN NIL
+    RETURN NIL
+END m_toValidationInfoNode_1__pO_rO;
 

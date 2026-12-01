@@ -1,180 +1,145 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.logic.system.os.android*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.logic.system.os.android
-unit AndroidOS;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, StringMaker, GenericOperatingSystem;
-
-type
-  {AB:TYPES}
-  TAndroidOS = class(TGenericOperatingSystem)
-  public
-    stringBuffer: TStringMaker;
-    DEVICE_ID: string;
-    DEVICE_SOFTWARE_VERSION: string;
-    LINE_1_NUMBER: string;
-    OUYA: string;
-    procedure InitFields;
-        constructor Create;
-        function isOverScan: Boolean; override;
-        function getOverScanXPercent: Integer; override;
-        function getOverScanYPercent: Integer; override;
-        function toString: string; override;
-  end;
-
-implementation
-uses
-  AndroidSystemProperties, AndroidInfoFactory, CommonSeps;
-
-
-{AB:CODE}
-
-procedure TAndroidOS.InitFields;
-begin
-  Self.stringBuffer := TStringMaker.Create();
-  Self.DEVICE_ID := 'DeviceId';
-  Self.DEVICE_SOFTWARE_VERSION := 'DeviceSoftwareVersion';
-  Self.LINE_1_NUMBER := 'Line1Number';
-  Self.OUYA := 'ouya';
-end;
-    
-
-constructor TAndroidOS.Create;
-var
-  SDK_VERSION: Integer;
-  properties: TAndroidSystemProperties;
-  commonStrings: TCommonSeps;
-begin
-    inherited Create;
-    InitFields;
-        SDK_VERSION := TAndroidInfoFactory.getInstance().getVersion();
-        if (SDK_VERSION) > (10) then begin
-            Self.scalable := True;
-        end;
-        properties := TAndroidSystemProperties.getInstance();
-        commonStrings := TCommonSeps.getInstance();
-        Self.stringBuffer.append(Self.DEVICE_ID);
-        Self.stringBuffer.append(commonStrings.EQUALS);
-        Self.stringBuffer.append(properties.getDeviceId());
-        Self.stringBuffer.append(commonStrings.SPACE);
-        Self.stringBuffer.append(Self.DEVICE_SOFTWARE_VERSION);
-        Self.stringBuffer.append(commonStrings.EQUALS);
-        Self.stringBuffer.append(properties.getDeviceSoftwareVersion());
-        Self.stringBuffer.append(commonStrings.SPACE);
-        Self.stringBuffer.append(Self.LINE_1_NUMBER);
-        Self.stringBuffer.append(commonStrings.EQUALS);
-        Self.stringBuffer.append(properties.getLine1Number());
-        Self.stringBuffer.append(commonStrings.SPACE);
-        Self.stringBuffer.append('NetworkCountryIso');
-        Self.stringBuffer.append(commonStrings.EQUALS);
-        Self.stringBuffer.append(properties.getNetworkCountryIso());
-        Self.stringBuffer.append(commonStrings.SPACE);
-        Self.stringBuffer.append('NetworkOperator');
-        Self.stringBuffer.append(commonStrings.EQUALS);
-        Self.stringBuffer.append(properties.getNetworkOperator());
-        Self.stringBuffer.append(commonStrings.SPACE);
-        Self.stringBuffer.append('NetworkOperatorName');
-        Self.stringBuffer.append(commonStrings.EQUALS);
-        Self.stringBuffer.append(properties.getNetworkOperatorName());
-        Self.stringBuffer.append(commonStrings.SPACE);
-        Self.stringBuffer.append('NetworkType');
-        Self.stringBuffer.append(commonStrings.EQUALS);
-        Self.stringBuffer.appendint(Integer(Trunc(properties.getNetworkType())));
-        Self.stringBuffer.append(commonStrings.SPACE);
-        Self.stringBuffer.append('PhoneType');
-        Self.stringBuffer.append(commonStrings.EQUALS);
-        Self.stringBuffer.appendint(Integer(Trunc(properties.getPhoneType())));
-        Self.stringBuffer.append(commonStrings.SPACE);
-        Self.stringBuffer.append('SimCountryIso');
-        Self.stringBuffer.append(commonStrings.EQUALS);
-        Self.stringBuffer.append(properties.getSimCountryIso());
-        Self.stringBuffer.append(commonStrings.SPACE);
-        Self.stringBuffer.append('SimOperator');
-        Self.stringBuffer.append(commonStrings.EQUALS);
-        Self.stringBuffer.append(properties.getSimOperator());
-        Self.stringBuffer.append(commonStrings.SPACE);
-        Self.stringBuffer.append('SimOperatorName');
-        Self.stringBuffer.append(commonStrings.EQUALS);
-        Self.stringBuffer.append(properties.getSimOperatorName());
-        Self.stringBuffer.append(commonStrings.SPACE);
-        Self.stringBuffer.append('SimSerialNumber');
-        Self.stringBuffer.append(commonStrings.EQUALS);
-        Self.stringBuffer.append(properties.getSimSerialNumber());
-        Self.stringBuffer.append(commonStrings.SPACE);
-        Self.stringBuffer.append('SubscriberId');
-        Self.stringBuffer.append(commonStrings.EQUALS);
-        Self.stringBuffer.append(properties.getSubscriberId());
-        Self.stringBuffer.append(commonStrings.SPACE);
-        Self.stringBuffer.append('VoiceMailAlphaTag');
-        Self.stringBuffer.append(commonStrings.EQUALS);
-        Self.stringBuffer.append(properties.getVoiceMailAlphaTag());
-        Self.stringBuffer.append(commonStrings.SPACE);
-        Self.stringBuffer.append('VoiceMailNumber');
-        Self.stringBuffer.append(commonStrings.EQUALS);
-        Self.stringBuffer.append(properties.getVoiceMailNumber());
-        Self.stringBuffer.append(commonStrings.SPACE);
-end;
-    
-
-function TAndroidOS.isOverScan: Boolean;
-var
-  properties: TAndroidSystemProperties;
-begin
-        properties := TAndroidSystemProperties.getInstance();
-        if ((Pos(TJava.ToString(Self.OUYA), properties.getDevice().toLowerCase()) - 1)) >= (0) then begin
-            Exit(True);
-        end;
-        Exit(False);
-end;
-    
-
-function TAndroidOS.getOverScanXPercent: Integer;
-begin
-        Exit(90);
-end;
-    
-
-function TAndroidOS.getOverScanYPercent: Integer;
-begin
-        Exit(90);
-end;
-    
-
-function TAndroidOS.toString: string;
-var
-  osBuffer: TStringMaker;
-begin
-        osBuffer := TStringMaker.Create();
-        osBuffer.append(inherited toString());
-        osBuffer.append(TCommonSeps.getInstance().SPACE);
-        osBuffer.append('Other System Info: '#10'');
-        osBuffer.append(Self.stringBuffer.toString());
-        Exit(osBuffer.toString());
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass AndroidOS extends GenericOperatingSystem*)
+TYPE
+  AndroidOS* = POINTER TO RECORD (GenericOperatingSystem)
+    f_stringBuffer*: Object
+    f_DEVICE_ID*: Object
+    f_DEVICE_SOFTWARE_VERSION*: Object
+    f_LINE_1_NUMBER*: Object
+    f_OUYA*: Object
+  END
+VAR
+  AndroidOS__sinit: BOOLEAN
+PROCEDURE AndroidOS__clinit*();
+BEGIN
+    IF AndroidOS__sinit THEN RETURN END
+    AndroidOS__sinit := TRUE
+    GenericOperatingSystem__clinit()
+END AndroidOS__clinit;
+PROCEDURE AndroidOS__initFields*(this: AndroidOS);
+BEGIN
+    this.f_stringBuffer := StringMaker__new_0__h()
+    this.f_DEVICE_ID := jr_str("DeviceId")
+    this.f_DEVICE_SOFTWARE_VERSION := jr_str("DeviceSoftwareVersion")
+    this.f_LINE_1_NUMBER := jr_str("Line1Number")
+    this.f_OUYA := jr_str("ouya")
+END AndroidOS__initFields;
+PROCEDURE AndroidOS__init_0__p*(this: AndroidOS);
+  VAR
+    l_SDK_VERSION: INT32
+    l_properties: Object
+    l_commonStrings: Object
+BEGIN
+    GenericOperatingSystem__init_0__h(this)
+    AndroidOS__initFields(this)
+        l_SDK_VERSION := jm_getVersion_0__h__cAndroidInfoFactory(AndroidInfoFactory__s_getInstance_0__h())
+        IF (l_SDK_VERSION > 10) THEN
+            this.f_scalable := TRUE
+        END
+        l_properties := AndroidSystemProperties__s_getInstance_0__h()
+        l_commonStrings := CommonSeps__s_getInstance_0__h()
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, this.f_DEVICE_ID)
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jgetf_EQUALS__cCommonSeps(l_commonStrings))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jm_getDeviceId_0__h__cAndroidSystemProperties(l_properties))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jgetf_SPACE__cCommonSeps(l_commonStrings))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, this.f_DEVICE_SOFTWARE_VERSION)
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jgetf_EQUALS__cCommonSeps(l_commonStrings))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jm_getDeviceSoftwareVersion_0__h__cAndroidSystemProperties(l_properties))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jgetf_SPACE__cCommonSeps(l_commonStrings))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, this.f_LINE_1_NUMBER)
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jgetf_EQUALS__cCommonSeps(l_commonStrings))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jm_getLine1Number_0__h__cAndroidSystemProperties(l_properties))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jgetf_SPACE__cCommonSeps(l_commonStrings))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jr_str("NetworkCountryIso"))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jgetf_EQUALS__cCommonSeps(l_commonStrings))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jm_getNetworkCountryIso_0__h__cAndroidSystemProperties(l_properties))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jgetf_SPACE__cCommonSeps(l_commonStrings))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jr_str("NetworkOperator"))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jgetf_EQUALS__cCommonSeps(l_commonStrings))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jm_getNetworkOperator_0__h__cAndroidSystemProperties(l_properties))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jgetf_SPACE__cCommonSeps(l_commonStrings))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jr_str("NetworkOperatorName"))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jgetf_EQUALS__cCommonSeps(l_commonStrings))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jm_getNetworkOperatorName_0__h__cAndroidSystemProperties(l_properties))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jgetf_SPACE__cCommonSeps(l_commonStrings))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jr_str("NetworkType"))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jgetf_EQUALS__cCommonSeps(l_commonStrings))
+        jm_appendint_1__hI__cStringMaker(this.f_stringBuffer, jm_getNetworkType_0__h__cAndroidSystemProperties(l_properties))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jgetf_SPACE__cCommonSeps(l_commonStrings))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jr_str("PhoneType"))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jgetf_EQUALS__cCommonSeps(l_commonStrings))
+        jm_appendint_1__hI__cStringMaker(this.f_stringBuffer, jm_getPhoneType_0__h__cAndroidSystemProperties(l_properties))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jgetf_SPACE__cCommonSeps(l_commonStrings))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jr_str("SimCountryIso"))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jgetf_EQUALS__cCommonSeps(l_commonStrings))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jm_getSimCountryIso_0__h__cAndroidSystemProperties(l_properties))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jgetf_SPACE__cCommonSeps(l_commonStrings))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jr_str("SimOperator"))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jgetf_EQUALS__cCommonSeps(l_commonStrings))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jm_getSimOperator_0__h__cAndroidSystemProperties(l_properties))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jgetf_SPACE__cCommonSeps(l_commonStrings))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jr_str("SimOperatorName"))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jgetf_EQUALS__cCommonSeps(l_commonStrings))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jm_getSimOperatorName_0__h__cAndroidSystemProperties(l_properties))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jgetf_SPACE__cCommonSeps(l_commonStrings))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jr_str("SimSerialNumber"))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jgetf_EQUALS__cCommonSeps(l_commonStrings))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jm_getSimSerialNumber_0__h__cAndroidSystemProperties(l_properties))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jgetf_SPACE__cCommonSeps(l_commonStrings))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jr_str("SubscriberId"))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jgetf_EQUALS__cCommonSeps(l_commonStrings))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jm_getSubscriberId_0__h__cAndroidSystemProperties(l_properties))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jgetf_SPACE__cCommonSeps(l_commonStrings))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jr_str("VoiceMailAlphaTag"))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jgetf_EQUALS__cCommonSeps(l_commonStrings))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jm_getVoiceMailAlphaTag_0__h__cAndroidSystemProperties(l_properties))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jgetf_SPACE__cCommonSeps(l_commonStrings))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jr_str("VoiceMailNumber"))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jgetf_EQUALS__cCommonSeps(l_commonStrings))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jm_getVoiceMailNumber_0__h__cAndroidSystemProperties(l_properties))
+        jm_append_1__hT__cStringMaker(this.f_stringBuffer, jgetf_SPACE__cCommonSeps(l_commonStrings))
+END AndroidOS__init_0__p;
+PROCEDURE AndroidOS__new_0__p*(): Object;
+  VAR this: AndroidOS
+BEGIN
+    AndroidOS__clinit()
+    NEW(this)
+    AndroidOS__init_0__p(this)
+    RETURN this
+END AndroidOS__new_0__p;
+PROCEDURE (this: AndroidOS) m_isOverScan_0__p_rZ*(): BOOLEAN;
+  VAR
+    l_properties: Object
+BEGIN
+        l_properties := AndroidSystemProperties__s_getInstance_0__h()
+        IF (jm_indexOf_1__hT__cString(jm_toLowerCase_0__h__cString(jm_getDevice_0__h__cAndroidSystemProperties(l_properties)), this.f_OUYA) >= 0) THEN
+            RETURN TRUE
+        END
+        RETURN FALSE
+    RETURN FALSE
+END m_isOverScan_0__p_rZ;
+PROCEDURE (this: AndroidOS) m_getOverScanXPercent_0__p_rI*(): INT32;
+BEGIN
+        RETURN 90
+    RETURN 0
+END m_getOverScanXPercent_0__p_rI;
+PROCEDURE (this: AndroidOS) m_getOverScanYPercent_0__p_rI*(): INT32;
+BEGIN
+        RETURN 90
+    RETURN 0
+END m_getOverScanYPercent_0__p_rI;
+PROCEDURE (this: AndroidOS) m_toString_0__p_rT*(): Object;
+  VAR
+    l_osBuffer: Object
+BEGIN
+        l_osBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_osBuffer, AndroidOS__super_toString_0__h(this))
+        jm_append_1__hT__cStringMaker(l_osBuffer, jgetf_SPACE__cCommonSeps(CommonSeps__s_getInstance_0__h()))
+        jm_append_1__hT__cStringMaker(l_osBuffer, jr_strx("Other System Info: \n"))
+        jm_append_1__hT__cStringMaker(l_osBuffer, jm_toString_0__h__cStringMaker(this.f_stringBuffer))
+        RETURN jm_toString_0__h__cStringMaker(l_osBuffer)
+    RETURN NIL
+END m_toString_0__p_rT;
 

@@ -1,256 +1,154 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.animation.compound*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.animation.compound
-unit CompoundRotationAnimation;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, GL, Graphics, AnimationBehavior, IndexedAnimation, RotationAnimation, Direction, Angle, AngleInfo, CompoundAnimationInterface, AnimationInterface, LocationPaintableInterface;
-
-type
-  {AB:TYPES}
-  TCompoundRotationAnimation = class(TRotationAnimation, ICompoundAnimationInterface, IAnimationInterface, ILocationPaintableInterface)
-  public
-    animationInterfaceArray: TArray<TRotationAnimation>;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(animationInterfaceArray: TArray<TRotationAnimation>; animationBehavior_: TAnimationBehavior);
-        procedure setFrame(index: Integer); virtual;
-        function getFrame: Integer; virtual;
-        function getAnimationSize: Integer; virtual;
-        function getSize: Integer; virtual;
-        procedure previousFrame; virtual;
-        procedure nextFrame; virtual;
-        procedure previousRotation; virtual;
-        procedure nextRotation; virtual;
-        procedure setSequence(sequence: TArray<Integer>); virtual;
-        function getSequence: TArray<Integer>; virtual;
-        procedure paintXY(graphics_: TGraphics; x: Integer; y: Integer); virtual;
-        procedure paintThreedXYZ(graphics_: TGraphics; x: Integer; y: Integer; z: Integer); virtual;
-        function getCurrentAnimation: TIndexedAnimation; virtual;
-        procedure nextAnimation; virtual;
-        procedure previousAnimation; virtual;
-        procedure setAnimation(index: Integer); virtual;
-        procedure setFrameByDirection(direction_: TDirection); virtual;
-        procedure setFrameToAngle(angle_: TAngle); virtual;
-        procedure adjustFrameToAngle(newAngle: TAngle); virtual;
-        procedure adjustFrame(angle_: SmallInt); virtual;
-        function getAngleInfoP: TAngleInfo; virtual;
-        function getAnimationInterfaceArray: TArray<TRotationAnimation>; virtual;
-        procedure setAnimationInterfaceArray(animationInterfaceArray: TArray<TRotationAnimation>); virtual;
-        procedure set_(gl_: IGL); virtual;
-  end;
-
-implementation
-uses
-  PrimitiveIntUtil, AngleFactory, CircularIndexUtil;
-
-
-{AB:CODE}
-
-procedure TCompoundRotationAnimation.InitFields;
-begin
-  
-end;
-
-function TCompoundRotationAnimation.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TCompoundRotationAnimation.Create(animationInterfaceArray: TArray<TRotationAnimation>; animationBehavior_: TAnimationBehavior);
-begin
-        inherited Create(TAngleInfo.getInstance(TAngleFactory.getInstance().QUARTER_TOTAL_ANGLE), TCircularIndexUtil.createInstance(4), animationBehavior_);
-        InitFields;
-        Self.animationInterfaceArray := animationInterfaceArray;
-        Self.circularIndexUtil := TCircularIndexUtil.createInstance(System.Length(Self.animationInterfaceArray));
-end;
-    
-
-procedure TCompoundRotationAnimation.setFrame(index: Integer);
-begin
-        Self.animationInterfaceArray[Self.circularIndexUtil.getIndex()].setFrame(index);
-end;
-    
-
-function TCompoundRotationAnimation.getFrame: Integer;
-begin
-        Exit(Self.animationInterfaceArray[Self.circularIndexUtil.getIndex()].getFrame());
-end;
-    
-
-// throws Exception
-function TCompoundRotationAnimation.getAnimationSize: Integer;
-begin
-        Exit(Self.animationInterfaceArray[Self.circularIndexUtil.getIndex()].getAnimationSize());
-end;
-    
-
-function TCompoundRotationAnimation.getSize: Integer;
-begin
-        Exit(Self.animationInterfaceArray[Self.circularIndexUtil.getIndex()].getSize());
-end;
-    
-
-procedure TCompoundRotationAnimation.previousFrame;
-begin
-        Self.animationInterfaceArray[Self.circularIndexUtil.getIndex()].previousFrame();
-end;
-    
-
-// throws Exception
-procedure TCompoundRotationAnimation.nextFrame;
-begin
-        Self.animationInterfaceArray[Self.circularIndexUtil.getIndex()].nextFrame();
-end;
-    
-
-procedure TCompoundRotationAnimation.previousRotation;
-begin
-        Self.animationInterfaceArray[Self.circularIndexUtil.getIndex()].previousRotation();
-end;
-    
-
-procedure TCompoundRotationAnimation.nextRotation;
-begin
-        Self.animationInterfaceArray[Self.circularIndexUtil.getIndex()].nextRotation();
-end;
-    
-
-procedure TCompoundRotationAnimation.setSequence(sequence: TArray<Integer>);
-begin
-end;
-    
-
-function TCompoundRotationAnimation.getSequence: TArray<Integer>;
-begin
-        Exit(TPrimitiveIntUtil.getArrayInstance());
-end;
-    
-
-procedure TCompoundRotationAnimation.paintXY(graphics_: TGraphics; x: Integer; y: Integer);
-begin
-        Self.animationInterfaceArray[Self.circularIndexUtil.getIndex()].paintXY(graphics_, x, y);
-end;
-    
-
-procedure TCompoundRotationAnimation.paintThreedXYZ(graphics_: TGraphics; x: Integer; y: Integer; z: Integer);
-begin
-        Self.animationInterfaceArray[Self.circularIndexUtil.getIndex()].paintThreedXYZ(graphics_, x, y, z);
-end;
-    
-
-function TCompoundRotationAnimation.getCurrentAnimation: TIndexedAnimation;
-begin
-        Exit(Self.animationInterfaceArray[Self.circularIndexUtil.getIndex()]);
-end;
-    
-
-procedure TCompoundRotationAnimation.nextAnimation;
-var
-  frame: Integer;
-begin
-        frame := Self.getFrame();
-        Self.circularIndexUtil.next();
-        Self.setFrame(frame);
-end;
-    
-
-procedure TCompoundRotationAnimation.previousAnimation;
-var
-  frame: Integer;
-begin
-        frame := Self.getFrame();
-        Self.circularIndexUtil.previous();
-        Self.setFrame(frame);
-end;
-    
-
-procedure TCompoundRotationAnimation.setAnimation(index: Integer);
-var
-  frame: Integer;
-begin
-        frame := Self.getFrame();
-        Self.circularIndexUtil.setIndex(index);
-        Self.setFrame(frame);
-end;
-    
-
-procedure TCompoundRotationAnimation.setFrameByDirection(direction_: TDirection);
-begin
-        Self.animationInterfaceArray[Self.circularIndexUtil.getIndex()].setFrameByDirection(direction_);
-end;
-    
-
-procedure TCompoundRotationAnimation.setFrameToAngle(angle_: TAngle);
-begin
-        Self.animationInterfaceArray[Self.circularIndexUtil.getIndex()].setFrameToAngle(angle_);
-end;
-    
-
-procedure TCompoundRotationAnimation.adjustFrameToAngle(newAngle: TAngle);
-begin
-        Self.adjustFrame(newAngle.getValue());
-end;
-    
-
-procedure TCompoundRotationAnimation.adjustFrame(angle_: SmallInt);
-begin
-        Self.animationInterfaceArray[Self.circularIndexUtil.getIndex()].adjustFrame(angle_);
-end;
-    
-
-function TCompoundRotationAnimation.getAngleInfoP: TAngleInfo;
-begin
-        Exit(Self.animationInterfaceArray[Self.circularIndexUtil.getIndex()].getAngleInfoP());
-end;
-    
-
-function TCompoundRotationAnimation.getAnimationInterfaceArray: TArray<TRotationAnimation>;
-begin
-        Exit(Self.animationInterfaceArray);
-end;
-    
-
-procedure TCompoundRotationAnimation.setAnimationInterfaceArray(animationInterfaceArray: TArray<TRotationAnimation>);
-begin
-        Self.animationInterfaceArray := animationInterfaceArray;
-end;
-    
-
-// throws Exception
-procedure TCompoundRotationAnimation.set_(gl_: IGL);
-var
-  index: Integer;
-begin
-        index := System.Length(Self.animationInterfaceArray);
-        while (TJava.PreDec(index)) >= (0) do begin
-            Self.animationInterfaceArray[index].set_(gl_);
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass CompoundRotationAnimation extends RotationAnimation implements CompoundAnimationInterface*)
+TYPE
+  CompoundRotationAnimation* = POINTER TO RECORD (RotationAnimation)
+    f_animationInterfaceArray*: JObjArray
+  END
+VAR
+  CompoundRotationAnimation__sinit: BOOLEAN
+PROCEDURE CompoundRotationAnimation__clinit*();
+BEGIN
+    IF CompoundRotationAnimation__sinit THEN RETURN END
+    CompoundRotationAnimation__sinit := TRUE
+    RotationAnimation__clinit()
+END CompoundRotationAnimation__clinit;
+PROCEDURE CompoundRotationAnimation__initFields*(this: CompoundRotationAnimation);
+BEGIN
+END CompoundRotationAnimation__initFields;
+PROCEDURE CompoundRotationAnimation__init_2__pAOO*(this: CompoundRotationAnimation; l_animationInterfaceArray: JObjArray; l_animationBehavior: Object);
+BEGIN
+        RotationAnimation__init_3__hOOO(this, AngleInfo__s_getInstance_1__hI(jgetf_QUARTER_TOTAL_ANGLE__cAngleFactory(AngleFactory__s_getInstance_0__h())), CircularIndexUtil__s_createInstance_1__hI(4), l_animationBehavior)
+        CompoundRotationAnimation__initFields(this)
+        this.f_animationInterfaceArray := l_animationInterfaceArray
+        this.f_circularIndexUtil := CircularIndexUtil__s_createInstance_1__hI(jr_alen(this.f_animationInterfaceArray))
+END CompoundRotationAnimation__init_2__pAOO;
+PROCEDURE CompoundRotationAnimation__new_2__pAOO*(l_animationInterfaceArray: JObjArray; l_animationBehavior: Object): Object;
+  VAR this: CompoundRotationAnimation
+BEGIN
+    CompoundRotationAnimation__clinit()
+    NEW(this)
+    CompoundRotationAnimation__init_2__pAOO(this, l_animationInterfaceArray, l_animationBehavior)
+    RETURN this
+END CompoundRotationAnimation__new_2__pAOO;
+PROCEDURE (this: CompoundRotationAnimation) m_setFrame_1__pI_rV*(l_index: INT32);
+BEGIN
+        jm_setFrame_1__hI(this.f_animationInterfaceArray.a[jm_getIndex_0__h__cCircularIndexUtil(this.f_circularIndexUtil)], l_index)
+END m_setFrame_1__pI_rV;
+PROCEDURE (this: CompoundRotationAnimation) m_getFrame_0__p_rI*(): INT32;
+BEGIN
+        RETURN jm_getFrame_0__h(this.f_animationInterfaceArray.a[jm_getIndex_0__h__cCircularIndexUtil(this.f_circularIndexUtil)])
+    RETURN 0
+END m_getFrame_0__p_rI;
+PROCEDURE (this: CompoundRotationAnimation) m_getAnimationSize_0__p_rI*(): INT32;
+BEGIN
+        RETURN jm_getAnimationSize_0__h(this.f_animationInterfaceArray.a[jm_getIndex_0__h__cCircularIndexUtil(this.f_circularIndexUtil)])
+    RETURN 0
+END m_getAnimationSize_0__p_rI;
+PROCEDURE (this: CompoundRotationAnimation) m_getSize_0__p_rI*(): INT32;
+BEGIN
+        RETURN jm_getSize_0__h(this.f_animationInterfaceArray.a[jm_getIndex_0__h__cCircularIndexUtil(this.f_circularIndexUtil)])
+    RETURN 0
+END m_getSize_0__p_rI;
+PROCEDURE (this: CompoundRotationAnimation) m_previousFrame_0__p_rV*();
+BEGIN
+        jm_previousFrame_0__h(this.f_animationInterfaceArray.a[jm_getIndex_0__h__cCircularIndexUtil(this.f_circularIndexUtil)])
+END m_previousFrame_0__p_rV;
+PROCEDURE (this: CompoundRotationAnimation) m_nextFrame_0__p_rV*();
+BEGIN
+        jm_nextFrame_0__h(this.f_animationInterfaceArray.a[jm_getIndex_0__h__cCircularIndexUtil(this.f_circularIndexUtil)])
+END m_nextFrame_0__p_rV;
+PROCEDURE (this: CompoundRotationAnimation) m_previousRotation_0__p_rV*();
+BEGIN
+        jm_previousRotation_0__h(this.f_animationInterfaceArray.a[jm_getIndex_0__h__cCircularIndexUtil(this.f_circularIndexUtil)])
+END m_previousRotation_0__p_rV;
+PROCEDURE (this: CompoundRotationAnimation) m_nextRotation_0__p_rV*();
+BEGIN
+        jm_nextRotation_0__h(this.f_animationInterfaceArray.a[jm_getIndex_0__h__cCircularIndexUtil(this.f_circularIndexUtil)])
+END m_nextRotation_0__p_rV;
+PROCEDURE (this: CompoundRotationAnimation) m_setSequence_1__pAI_rV*(l_sequence: JIntArray);
+BEGIN
+END m_setSequence_1__pAI_rV;
+PROCEDURE (this: CompoundRotationAnimation) m_getSequence_0__p_rAI*(): JIntArray;
+BEGIN
+        RETURN PrimitiveIntUtil__s_getArrayInstance_0__h()
+    RETURN NIL
+END m_getSequence_0__p_rAI;
+PROCEDURE (this: CompoundRotationAnimation) m_paintXY_3__pOII_rV*(l_graphics: Object; l_x: INT32; l_y: INT32);
+BEGIN
+        jm_paintXY_3__hOII(this.f_animationInterfaceArray.a[jm_getIndex_0__h__cCircularIndexUtil(this.f_circularIndexUtil)], l_graphics, l_x, l_y)
+END m_paintXY_3__pOII_rV;
+PROCEDURE (this: CompoundRotationAnimation) m_paintThreedXYZ_4__pOIII_rV*(l_graphics: Object; l_x: INT32; l_y: INT32; l_z: INT32);
+BEGIN
+        jm_paintThreedXYZ_4__hOIII(this.f_animationInterfaceArray.a[jm_getIndex_0__h__cCircularIndexUtil(this.f_circularIndexUtil)], l_graphics, l_x, l_y, l_z)
+END m_paintThreedXYZ_4__pOIII_rV;
+PROCEDURE (this: CompoundRotationAnimation) m_getCurrentAnimation_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_animationInterfaceArray.a[jm_getIndex_0__h__cCircularIndexUtil(this.f_circularIndexUtil)]
+    RETURN NIL
+END m_getCurrentAnimation_0__p_rO;
+PROCEDURE (this: CompoundRotationAnimation) m_nextAnimation_0__p_rV*();
+  VAR
+    l_frame: INT32
+BEGIN
+        l_frame := CompoundRotationAnimation__u_getFrame_0__h(this)
+        jm_next_0__h__cCircularIndexUtil(this.f_circularIndexUtil)
+        CompoundRotationAnimation__u_setFrame_1__hI(this, l_frame)
+END m_nextAnimation_0__p_rV;
+PROCEDURE (this: CompoundRotationAnimation) m_previousAnimation_0__p_rV*();
+  VAR
+    l_frame: INT32
+BEGIN
+        l_frame := CompoundRotationAnimation__u_getFrame_0__h(this)
+        jm_previous_0__h__cCircularIndexUtil(this.f_circularIndexUtil)
+        CompoundRotationAnimation__u_setFrame_1__hI(this, l_frame)
+END m_previousAnimation_0__p_rV;
+PROCEDURE (this: CompoundRotationAnimation) m_setAnimation_1__pI_rV*(l_index: INT32);
+  VAR
+    l_frame: INT32
+BEGIN
+        l_frame := CompoundRotationAnimation__u_getFrame_0__h(this)
+        jm_setIndex_1__hI__cCircularIndexUtil(this.f_circularIndexUtil, l_index)
+        CompoundRotationAnimation__u_setFrame_1__hI(this, l_frame)
+END m_setAnimation_1__pI_rV;
+PROCEDURE (this: CompoundRotationAnimation) m_setFrameByDirection_1__pO_rV*(l_direction: Object);
+BEGIN
+        jm_setFrameByDirection_1__hO(this.f_animationInterfaceArray.a[jm_getIndex_0__h__cCircularIndexUtil(this.f_circularIndexUtil)], l_direction)
+END m_setFrameByDirection_1__pO_rV;
+PROCEDURE (this: CompoundRotationAnimation) m_setFrameToAngle_1__pO_rV*(l_angle: Object);
+BEGIN
+        jm_setFrameToAngle_1__hO(this.f_animationInterfaceArray.a[jm_getIndex_0__h__cCircularIndexUtil(this.f_circularIndexUtil)], l_angle)
+END m_setFrameToAngle_1__pO_rV;
+PROCEDURE (this: CompoundRotationAnimation) m_adjustFrameToAngle_1__pO_rV*(l_newAngle: Object);
+BEGIN
+        CompoundRotationAnimation__u_adjustFrame_1__hI(this, jm_getValue_0__h__cAngle(l_newAngle))
+END m_adjustFrameToAngle_1__pO_rV;
+PROCEDURE (this: CompoundRotationAnimation) m_adjustFrame_1__pI_rV*(l_angle: INT32);
+BEGIN
+        jm_adjustFrame_1__hI(this.f_animationInterfaceArray.a[jm_getIndex_0__h__cCircularIndexUtil(this.f_circularIndexUtil)], l_angle)
+END m_adjustFrame_1__pI_rV;
+PROCEDURE (this: CompoundRotationAnimation) m_getAngleInfoP_0__p_rO*(): Object;
+BEGIN
+        RETURN jm_getAngleInfoP_0__h(this.f_animationInterfaceArray.a[jm_getIndex_0__h__cCircularIndexUtil(this.f_circularIndexUtil)])
+    RETURN NIL
+END m_getAngleInfoP_0__p_rO;
+PROCEDURE (this: CompoundRotationAnimation) m_getAnimationInterfaceArray_0__p_rAO*(): JObjArray;
+BEGIN
+        RETURN this.f_animationInterfaceArray
+    RETURN NIL
+END m_getAnimationInterfaceArray_0__p_rAO;
+PROCEDURE (this: CompoundRotationAnimation) m_setAnimationInterfaceArray_1__pAO_rV*(l_animationInterfaceArray: JObjArray);
+BEGIN
+        this.f_animationInterfaceArray := l_animationInterfaceArray
+END m_setAnimationInterfaceArray_1__pAO_rV;
+PROCEDURE (this: CompoundRotationAnimation) m_set_1__pO_rV*(l_gl: Object);
+  VAR
+    l_index: INT32
+BEGIN
+        l_index := jr_alen(this.f_animationInterfaceArray)
+        WHILE (jr_predecI(l_index) >= 0) DO
+            jm_set_1__hO(this.f_animationInterfaceArray.a[l_index], l_gl)
+        END
+END m_set_1__pO_rV;
 

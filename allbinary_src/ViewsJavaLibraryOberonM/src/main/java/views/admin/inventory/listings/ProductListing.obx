@@ -1,324 +1,310 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage views.admin.inventory.listings*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package views.admin.inventory.listings
-unit ProductListing;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicArrayList, StoreFrontInterface, BasicItemData, StoreFrontsEntity, StaticPagesEntity, InventoryEntity, LogUtil, SearchRequest, Directory, AbPath, ProductListingInterface;
-
-type
-  {AB:TYPES}
-  TProductListing = class(TInterfacedObject, IProductListingInterface)
-  public
-    logUtil: TLogUtil;
-    directory: TDirectory;
-    basicItemData: TBasicItemData;
-    storeFronts: TStoreFrontsEntity;
-    staticPages: TStaticPagesEntity;
-    inventory: TInventoryEntity;
-    searchRequest: TSearchRequest;
-    INVENTORY_: string;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(searchRequest_: TSearchRequest);
-        function getHashSet(storeFront: IStoreFrontInterface): THashSet;
-        procedure savePage(file_: string; data: string);
-        procedure create_(keywordData: string; keywordFilenameHashMap: TJavaHashMap<TObject, TObject>; vector: TBasicArrayList; staticPath: TAbPath);
-        procedure addStaticPageInfoToDatabase(storeFront: IStoreFrontInterface; keywordFilenameHashMap: TJavaHashMap<TObject, TObject>);
-        function generateAll: string; overload; virtual;
-        function generateAll(storeName: string): string; overload; virtual;
-  end;
-
-implementation
-uses
-  BasicArrayListD, GLOBALS2, URLGLOBALS, StdUtil, SearchParams, AbDataOutputStream, DataOutputStreamFactory, InputOutputTypeData, StreamUtil, AbFile, AbPathData, SpecialCharacterUtil, StringMaker, StringUtil, Replace, UniqueTokens, AbeClientInformationInterface, ServiceClientInformationInterfaceFactory, CommonPhoneStrings, CommonSeps, InventoryColumnUtil, InventorySearchUtil;
-
-
-{AB:CODE}
-
-procedure TProductListing.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.directory := TDirectory.getInstance();
-  Self.basicItemData := TBasicItemData.getInstance();
-  
-  
-  
-  
-  Self.INVENTORY_ := '.InventoryView';
-end;
-
-function TProductListing.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TProductListing.Create(searchRequest_: TSearchRequest);
-begin
-    inherited Create;
-    InitFields;
-        Self.searchRequest := searchRequest_;
-        Self.storeFronts := TStoreFrontsEntity.Create();
-        Self.staticPages := TStaticPagesEntity.Create();
-        Self.inventory := TInventoryEntity.Create();
-end;
-    
-
-// throws Exception
-function TProductListing.getHashSet(storeFront: IStoreFrontInterface): THashSet;
-var
-  inventoryColumnUtil_: TInventoryColumnUtil;
-  keywords: TBasicArrayList;
-  subStoreVector: TBasicArrayList;
-  size: Integer;
-  subStore: string;
-  substoreKeywords: TBasicArrayList;
-  index: Integer;
-  uniqueTokens_: TUniqueTokens;
-  keywordHashSet: THashSet;
-begin
-        inventoryColumnUtil_ := TInventoryColumnUtil.getInstance();
-        keywords := inventoryColumnUtil_.getColumnWhereLike(Self.inventory, storeFront.getCategoryPath(), Self.basicItemData.KEYWORDS);
-        subStoreVector := storeFront.getSubStores();
-        size := subStoreVector.size();
-        for index := 0 to size - 1 do begin
-            subStore := TJava.UnboxString(TJava.ToObject(subStoreVector.get(index)));
-            substoreKeywords := inventoryColumnUtil_.getColumnWhereLike(Self.inventory, TJava.ToString(TAbPathData.getInstance().SEPARATOR) + subStore, Self.basicItemData.CATEGORY);
-            keywords.addAllList(substoreKeywords);
-        end;
-        uniqueTokens_ := TUniqueTokens.Create();
-        keywordHashSet := uniqueTokens_.getWhithoutDashesAndSkipNumberOnlyTokens(keywords);
-        Exit(keywordHashSet);
-end;
-    
-
-// throws Exception
-procedure TProductListing.savePage(file_: string; data: string);
-var
-  newFile: TAbFile;
-  idOutData: TAbDataOutputStream;
-begin
-        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().STATICPAGEGENERATIONLOGGING) then begin
-            Self.logUtil.putF('Creating File: ' + file_, TJava.Box(Self), 'generateAll()');
-        end;
-        newFile := TAbFile.createAbFile(file_);
-        if newFile.exists() then begin
-            newFile.delete_();
-        end;
-        newFile.createNewFile();
-        if newFile.exists() then begin
-            idOutData := TDataOutputStreamFactory.getInstance().getInstanceForAbFile(newFile);
-            idOutData.writeBytes(data);
-            idOutData.flush();
-            TStreamUtil.getInstance().close(idOutData);
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().STATICPAGEGENERATIONLOGGING) then begin
-                Self.logUtil.putF('Wrote Total Bytes: ' + IntToStr(newFile.length()), TJava.Box(Self), 'generateAll()');
-            end;
-        end else begin
-            raise SysUtils.Exception.Create('Could Not Create: ' + file_);
-        end;
-end;
-    
-
-// throws Exception
-procedure TProductListing.create_(keywordData: string; keywordFilenameHashMap: TJavaHashMap<TObject, TObject>; vector: TBasicArrayList; staticPath: TAbPath);
-var
-  stringBuffer: TStringMaker;
-  hashMap_: TJavaHashMap<TObject, TObject>;
-  pageName: string;
-  searchParams_: TSearchParams;
-  abeClientInformation: IAbeClientInformationInterface;
-  inventorySearchUtil_: TInventorySearchUtil;
-  productListingPages: TArray<string>;
-  indexStr: string;
-  file_: string;
-  index: Integer;
-begin
-        stringBuffer := TStringMaker.Create();
-        hashMap_ := TSpecialCharacterUtil.getHashMap();
-        hashMap_.put(TJava.Box(TCommonSeps.getInstance().SPACE), TJava.Box(TStringUtil.getInstance().EMPTY_STRING));
-        pageName := TReplace.Create(hashMap_).all(keywordData);
-        searchParams_ := Self.searchRequest.getParams();
-        searchParams_.add(Self.basicItemData.KEYWORDS, keywordData);
-        searchParams_.setStartPage(TCommonPhoneStrings.getInstance().ZERO);
-        Self.searchRequest.setParams(searchParams_);
-        Self.searchRequest.setFileBaseName(pageName);
-        abeClientInformation := TServiceClientInformationInterfaceFactory.getInstance();
-        inventorySearchUtil_ := TInventorySearchUtil.getInstance();
-        productListingPages := inventorySearchUtil_.search(abeClientInformation, Self.searchRequest, vector);
-        for index := 0 to System.Length(productListingPages) - 1 do begin
-            if (productListingPages[index]) = ('') then begin
-                Break;
-            end;
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().STATICPAGEGENERATIONLOGGING) then begin
-                Self.logUtil.putF('Saving Listing: ' + IntToStr(index), TJava.Box(Self), 'generateAll()');
-            end;
-            indexStr := TStringUtil.getInstance().EMPTY_STRING;
-            if (index) > (0) then begin
-                indexStr := index.toString();
-            end;
-            keywordFilenameHashMap.put(TJava.Box(keywordData), TJava.Box(pageName + indexStr));
-            stringBuffer.delete_(0, stringBuffer.length());
-            stringBuffer.append(staticPath.toString());
-            stringBuffer.append(pageName);
-            stringBuffer.append(indexStr);
-            stringBuffer.append(TAbPathData.getInstance().EXTENSION_SEP);
-            stringBuffer.append(TInputOutputTypeData.getInstance().DEFAULT);
-            file_ := stringBuffer.toString();
-            if not (Self.directory.create_(staticPath)) then begin
-                raise SysUtils.Exception.Create('Could Not Create Directory: ' + TJava.ToString(staticPath));
-            end;
-            Self.savePage(file_, productListingPages[index]);
-        end;
-end;
-    
-
-procedure TProductListing.addStaticPageInfoToDatabase(storeFront: IStoreFrontInterface; keywordFilenameHashMap: TJavaHashMap<TObject, TObject>);
-var
-  keywordHashSet: ISet;
-  keywordArray: TArray<TObject>;
-  size: Integer;
-  insertVector: TBasicArrayList;
-  keywordData: string;
-  fileName: string;
-  index: Integer;
-begin
-        keywordHashSet := keywordFilenameHashMap.keySet();
-        keywordArray := keywordHashSet.toArray();
-        size := System.Length(keywordArray);
-        for index := 0 to size - 1 do begin
-            insertVector := TBasicArrayListD.Create();
-            keywordData := TJava.UnboxString(TJava.ToObject(keywordArray[index]));
-            fileName := TJava.UnboxString(TJava.ToObject(keywordFilenameHashMap.get(TJava.Box(keywordData))));
-            insertVector.add(TJava.Box(storeFront.getName()));
-            insertVector.add(TJava.Box(keywordData));
-            insertVector.add(TJava.Box(fileName));
-            Self.staticPages.insert(insertVector);
-        end;
-end;
-    
-
-// throws Exception
-function TProductListing.generateAll: string;
-var
-  storeFront: IStoreFrontInterface;
-  stringBuffer: TStringMaker;
-  staticPath: TAbPath;
-  keywordHashSet: THashSet;
-  keywordArray: TArray<TObject>;
-  size: Integer;
-  keywordFilenameHashMap: TJavaHashMap<TObject, TObject>;
-  inventorySearchUtil_: TInventorySearchUtil;
-  vector: TBasicArrayList;
-  keywordData: string;
-  index: Integer;
-begin
-        try
-            storeFront := Self.searchRequest.getStoreFront();
-            stringBuffer := TStringMaker.Create();
-            stringBuffer.append(TURLGLOBALS.getWebappPath());
-            stringBuffer.append(storeFront.getName());
-            stringBuffer.append(TAbPathData.getInstance().SEPARATOR);
-            stringBuffer.append(storeFront.getStaticPath());
-            staticPath := TAbPath.Create(stringBuffer.toString(), TStringUtil.getInstance().EMPTY_STRING);
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().STATICPAGEGENERATIONLOGGING) then begin
-                Self.logUtil.putF('Store Static Pages Path: ' + TJava.ToString(staticPath), TJava.Box(Self), 'generateAll()');
-            end;
-            keywordHashSet := Self.getHashSet(storeFront);
-            keywordArray := keywordHashSet.toArray();
-            size := System.Length(keywordArray);
-            keywordFilenameHashMap := TStdUtil.getInstance().createHashMap();
-            if (size) = (0) then begin
-                stringBuffer.delete_(0, stringBuffer.length());
-                stringBuffer.append('Products For ');
-                stringBuffer.append(storeFront.getName());
-                stringBuffer.append(' Store Not Found');
-                Exit(stringBuffer.toString());
-            end;
-            inventorySearchUtil_ := TInventorySearchUtil.getInstance();
-            vector := inventorySearchUtil_.getBasicItemIdColumn(Self.searchRequest);
-            for index := 0 to size - 1 do begin
-                keywordData := TJava.UnboxString(TJava.ToObject(keywordArray[index]));
-                if (System.Length(keywordData)) > (1) then begin
-                    Self.create_(keywordData, keywordFilenameHashMap, vector, staticPath);
-                end;
-            end;
-            Self.addStaticPageInfoToDatabase(storeFront, keywordFilenameHashMap);
-            stringBuffer.delete_(0, stringBuffer.length());
-            stringBuffer.append('Static Files Generated Successfully For ');
-            stringBuffer.append(storeFront.getName());
-            stringBuffer.append(' it used packages ');
-            stringBuffer.append(storeFront.getPackageLocation());
-            stringBuffer.append(Self.INVENTORY_);
-            Exit(stringBuffer.toString());
-        except
-            on e: SysUtils.Exception do begin
-            raise e;
-            end;
-        end;
-end;
-    
-
-// throws Exception
-function TProductListing.generateAll(storeName: string): string;
-var
-  stringBuffer: TStringMaker;
-  storeFrontVector: TBasicArrayList;
-  size: Integer;
-  index: Integer;
-begin
-        try
-            stringBuffer := TStringMaker.Create();
-            if (storeName) <> ('') then begin
-                if (CompareStr(storeName, GLOBALS2.GENERATEALLSTORES)) <> (0) then begin
-                    Self.searchRequest.setStoreFront(Self.storeFronts.getStoreFrontInterface(storeName));
-                    stringBuffer.append(Self.generateAll());
-                    stringBuffer.append('<br />');
-                end else begin
-                    storeFrontVector := Self.storeFronts.getStoreFrontNames();
-                    size := storeFrontVector.size();
-                    for index := 0 to size - 1 do begin
-                        storeName := TJava.UnboxString(TJava.ToObject(storeFrontVector.get(index)));
-                        Self.searchRequest.setStoreFront(Self.storeFronts.getStoreFrontInterface(storeName));
-                        stringBuffer.append(Self.generateAll());
-                        stringBuffer.append('<br />');
-                    end;
-                end;
-            end else begin
-                Exit('Generation Failed No Store Specified<br/>');
-            end;
-            stringBuffer.append('All Static Pages Generated<br/>');
-            Exit(stringBuffer.toString());
-        except
-            on e: SysUtils.Exception do begin
-            raise e;
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass ProductListing extends Object implements ProductListingInterface*)
+TYPE
+  ProductListing* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_directory*: Object
+    f_basicItemData*: Object
+    f_storeFronts*: Object
+    f_staticPages*: Object
+    f_inventory*: Object
+    f_searchRequest*: Object
+    f_INVENTORY*: Object
+  END
+VAR
+  ProductListing__sinit: BOOLEAN
+PROCEDURE ProductListing__clinit*();
+BEGIN
+    IF ProductListing__sinit THEN RETURN END
+    ProductListing__sinit := TRUE
+    Object__clinit()
+END ProductListing__clinit;
+PROCEDURE ProductListing__initFields*(this: ProductListing);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_directory := Directory__s_getInstance_0__h()
+    this.f_basicItemData := BasicItemData__s_getInstance_0__h()
+    this.f_INVENTORY := jr_str(".InventoryView")
+END ProductListing__initFields;
+PROCEDURE ProductListing__init_1__pO*(this: ProductListing; l_searchRequest: Object);
+BEGIN
+    Object__init_0__h(this)
+    ProductListing__initFields(this)
+        this.f_searchRequest := l_searchRequest
+        this.f_storeFronts := StoreFrontsEntity__new_0__h()
+        this.f_staticPages := StaticPagesEntity__new_0__h()
+        this.f_inventory := InventoryEntity__new_0__h()
+END ProductListing__init_1__pO;
+PROCEDURE ProductListing__new_1__pO*(l_searchRequest: Object): Object;
+  VAR this: ProductListing
+BEGIN
+    ProductListing__clinit()
+    NEW(this)
+    ProductListing__init_1__pO(this, l_searchRequest)
+    RETURN this
+END ProductListing__new_1__pO;
+PROCEDURE (this: ProductListing) m_getHashSet_1__pO_rO*(l_storeFront: Object): Object;
+  VAR
+    l_inventoryColumnUtil: Object
+    l_keywords: Object
+    l_subStoreVector: Object
+    l_size: INT32
+    l_subStore: Object
+    l_substoreKeywords: Object
+    l_index: INT32
+    l_uniqueTokens: Object
+    l_keywordHashSet: Object
+BEGIN
+        l_inventoryColumnUtil := InventoryColumnUtil__s_getInstance_0__h()
+        l_keywords := jm_getColumnWhereLike_3__hOTT__cInventoryColumnUtil(l_inventoryColumnUtil, this.f_inventory, jm_getCategoryPath_0__h__cStoreFrontInterface(l_storeFront), jgetf_KEYWORDS__cBasicItemData(ProductListing__uget_basicItemData(this)))
+        l_subStoreVector := jm_getSubStores_0__h__cStoreFrontInterface(l_storeFront)
+        l_size := jm_size_0__h__cBasicArrayList(l_subStoreVector)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_subStore := jcast_String(jm_get_1__hI__cBasicArrayList(l_subStoreVector, l_index))
+            l_substoreKeywords := jm_getColumnWhereLike_3__hOTT__cInventoryColumnUtil(l_inventoryColumnUtil, this.f_inventory, jr_concat(jgetf_SEPARATOR__cAbPathData(AbPathData__s_getInstance_0__h()), l_subStore), jgetf_CATEGORY__cBasicItemData(ProductListing__uget_basicItemData(this)))
+            jm_addAllList_1__hO__cBasicArrayList(l_keywords, l_substoreKeywords)
+            l_index := l_index + 1
+        END
+        l_uniqueTokens := UniqueTokens__new_0__h()
+        l_keywordHashSet := jm_getWhithoutDashesAndSkipNumberOnlyTokens_1__hO__cUniqueTokens(l_uniqueTokens, l_keywords)
+        RETURN l_keywordHashSet
+    RETURN NIL
+END m_getHashSet_1__pO_rO;
+PROCEDURE (this: ProductListing) m_savePage_2__pTT_rV*(l_file: Object; l_data: Object);
+  VAR
+    l_newFile: Object
+    l_idOutData: Object
+BEGIN
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_STATICPAGEGENERATIONLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Creating File: "), l_file), this, jr_str("generateAll()"))
+        END
+        l_newFile := AbFile__s_createAbFile_1__hT(l_file)
+        IF jm_exists_0__h__cAbFile(l_newFile) THEN
+            jm_delete_0__h__cAbFile(l_newFile)
+        END
+        jm_createNewFile_0__h__cAbFile(l_newFile)
+        IF jm_exists_0__h__cAbFile(l_newFile) THEN
+            l_idOutData := jm_getInstanceForAbFile_1__hO__cDataOutputStreamFactory(DataOutputStreamFactory__s_getInstance_0__h(), l_newFile)
+            jm_writeBytes_1__hT__cAbDataOutputStream(l_idOutData, l_data)
+            jm_flush_0__h__cAbDataOutputStream(l_idOutData)
+            jm_close_1__hO__cStreamUtil(StreamUtil__s_getInstance_0__h(), l_idOutData)
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_STATICPAGEGENERATIONLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Wrote Total Bytes: "), jr_strI(jm_length_0__h__cAbFile(l_newFile))), this, jr_str("generateAll()"))
+            END
+        ELSE
+            jr_throw(Exception__new_1__hT(jr_concat(jr_str("Could Not Create: "), l_file)))
+        END
+END m_savePage_2__pTT_rV;
+PROCEDURE (this: ProductListing) m_create_4__pTOOO_rV*(l_keywordData: Object; l_keywordFilenameHashMap: Object; l_vector: Object; l_staticPath: Object);
+  VAR
+    l_stringBuffer: Object
+    l_hashMap: Object
+    l_pageName: Object
+    l_searchParams: Object
+    l_abeClientInformation: Object
+    l_inventorySearchUtil: Object
+    l_productListingPages: JObjArray
+    l_indexStr: Object
+    l_file: Object
+    l_index: INT32
+BEGIN
+        l_stringBuffer := StringMaker__new_0__h()
+        l_hashMap := SpecialCharacterUtil__s_getHashMap_0__h()
+        jm_put_2__hTT__cHashMap(l_hashMap, jgetf_SPACE__cCommonSeps(CommonSeps__s_getInstance_0__h()), jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h()))
+        l_pageName := jm_all_1__hT__cReplace(Replace__new_1__hO(l_hashMap), l_keywordData)
+        l_searchParams := jm_getParams_0__h__cSearchRequest(this.f_searchRequest)
+        jm_add_2__hTT__cSearchParams(l_searchParams, jgetf_KEYWORDS__cBasicItemData(ProductListing__uget_basicItemData(this)), l_keywordData)
+        jm_setStartPage_1__hT__cSearchParams(l_searchParams, jgetf_ZERO__cCommonPhoneStrings(CommonPhoneStrings__s_getInstance_0__h()))
+        jm_setParams_1__hO__cSearchRequest(this.f_searchRequest, l_searchParams)
+        jm_setFileBaseName_1__hT__cSearchRequest(this.f_searchRequest, l_pageName)
+        l_abeClientInformation := ServiceClientInformationInterfaceFactory__s_getInstance_0__h()
+        l_inventorySearchUtil := InventorySearchUtil__s_getInstance_0__h()
+        l_productListingPages := jm_search_3__hOOO__cInventorySearchUtil(l_inventorySearchUtil, l_abeClientInformation, ProductListing__uget_searchRequest(this), l_vector)
+        l_index := 0
+        LOOP
+            IF ~((l_index < jr_alen(l_productListingPages))) THEN EXIT END
+            IF (l_productListingPages.a[l_index] = NIL) THEN
+                EXIT
+            END
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_STATICPAGEGENERATIONLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Saving Listing: "), jr_strI(l_index)), this, jr_str("generateAll()"))
+            END
+            l_indexStr := jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h())
+            IF (l_index > 0) THEN
+                l_indexStr := jm_toString_0__h__cInteger(Integer__new_1__hI(l_index))
+            END
+            jm_put_2__hTT__cHashMap(l_keywordFilenameHashMap, l_keywordData, jr_concat(l_pageName, l_indexStr))
+            jm_delete_2__hII__cStringMaker(l_stringBuffer, 0, jm_length_0__h__cStringMaker(l_stringBuffer))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cAbPath(l_staticPath))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, l_pageName)
+            jm_append_1__hT__cStringMaker(l_stringBuffer, l_indexStr)
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_EXTENSION_SEP__cAbPathData(AbPathData__s_getInstance_0__h()))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_DEFAULT__cInputOutputTypeData(InputOutputTypeData__s_getInstance_0__h()))
+            l_file := jm_toString_0__h__cStringMaker(l_stringBuffer)
+            IF (~jm_create_1__hO__cDirectory(this.f_directory, l_staticPath)) THEN
+                jr_throw(Exception__new_1__hT(jr_concat(jr_str("Could Not Create Directory: "), jr_strO(l_staticPath))))
+            END
+            ProductListing__u_savePage_2__hTT(this, l_file, l_productListingPages.a[l_index])
+            l_index := l_index + 1
+        END
+END m_create_4__pTOOO_rV;
+PROCEDURE (this: ProductListing) m_addStaticPageInfoToDatabase_2__pOO_rV*(l_storeFront: Object; l_keywordFilenameHashMap: Object);
+  VAR
+    l_keywordHashSet: Object
+    l_keywordArray: JObjArray
+    l_size: INT32
+    l_insertVector: Object
+    l_keywordData: Object
+    l_fileName: Object
+    l_index: INT32
+BEGIN
+        l_keywordHashSet := jm_keySet_0__h__cHashMap(l_keywordFilenameHashMap)
+        l_keywordArray := jm_toArray_0__h__cSet(l_keywordHashSet)
+        l_size := jr_alen(l_keywordArray)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_insertVector := BasicArrayListD__new_0__h()
+            l_keywordData := jcast_String(l_keywordArray.a[l_index])
+            l_fileName := jcast_String(jm_get_1__hT__cHashMap(l_keywordFilenameHashMap, l_keywordData))
+            jm_add_1__hT__cBasicArrayList(l_insertVector, jm_getName_0__h__cStoreFrontInterface(l_storeFront))
+            jm_add_1__hT__cBasicArrayList(l_insertVector, l_keywordData)
+            jm_add_1__hT__cBasicArrayList(l_insertVector, l_fileName)
+            jm_insert_1__hO__cStaticPagesEntity(this.f_staticPages, l_insertVector)
+            l_index := l_index + 1
+        END
+END m_addStaticPageInfoToDatabase_2__pOO_rV;
+PROCEDURE (this: ProductListing) m_generateAll_0__p_rT*(): Object;
+  VAR
+    l_storeFront: Object
+    l_stringBuffer: Object
+    l_staticPath: Object
+    l_keywordHashSet: Object
+    l_keywordArray: JObjArray
+    l_size: INT32
+    l_keywordFilenameHashMap: Object
+    l_inventorySearchUtil: Object
+    l_vector: Object
+    l_keywordData: Object
+    l_index: INT32
+    l_e: Object
+    jres_N84951: JAny
+    jexc_N84951: Object
+    jtbrk_N84951: BOOLEAN
+    jtcont_N84951: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N84951();
+  BEGIN
+            l_storeFront := jm_getStoreFront_0__h__cSearchRequest(this.f_searchRequest)
+            l_stringBuffer := StringMaker__new_0__h()
+            jm_append_1__hT__cStringMaker(l_stringBuffer, URLGLOBALS__s_getWebappPath_0__h())
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getName_0__h__cStoreFrontInterface(l_storeFront))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_SEPARATOR__cAbPathData(AbPathData__s_getInstance_0__h()))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getStaticPath_0__h__cStoreFrontInterface(l_storeFront))
+            l_staticPath := AbPath__new_2__hTT(jm_toString_0__h__cStringMaker(l_stringBuffer), jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h()))
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_STATICPAGEGENERATIONLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Store Static Pages Path: "), jr_strO(l_staticPath)), this, jr_str("generateAll()"))
+            END
+            l_keywordHashSet := ProductListing__u_getHashSet_1__hO(this, l_storeFront)
+            l_keywordArray := jm_toArray_0__h__cHashSet(l_keywordHashSet)
+            l_size := jr_alen(l_keywordArray)
+            l_keywordFilenameHashMap := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+            IF (l_size = 0) THEN
+                jm_delete_2__hII__cStringMaker(l_stringBuffer, 0, jm_length_0__h__cStringMaker(l_stringBuffer))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Products For "))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getName_0__h__cStoreFrontInterface(l_storeFront))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" Store Not Found"))
+                jretv := jm_toString_0__h__cStringMaker(l_stringBuffer); jret := TRUE; RETURN
+            END
+            l_inventorySearchUtil := InventorySearchUtil__s_getInstance_0__h()
+            l_vector := jm_getBasicItemIdColumn_1__hO__cInventorySearchUtil(l_inventorySearchUtil, this.f_searchRequest)
+            l_index := 0
+            WHILE (l_index < l_size) DO
+                l_keywordData := jcast_String(l_keywordArray.a[l_index])
+                IF (jm_length_0__h__cString(l_keywordData) > 1) THEN
+                    ProductListing__u_create_4__hTOOO(this, l_keywordData, l_keywordFilenameHashMap, l_vector, l_staticPath)
+                END
+                l_index := l_index + 1
+            END
+            ProductListing__u_addStaticPageInfoToDatabase_2__hOO(this, l_storeFront, l_keywordFilenameHashMap)
+            jm_delete_2__hII__cStringMaker(l_stringBuffer, 0, jm_length_0__h__cStringMaker(l_stringBuffer))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Static Files Generated Successfully For "))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getName_0__h__cStoreFrontInterface(l_storeFront))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" it used packages "))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getPackageLocation_0__h__cStoreFrontInterface(l_storeFront))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_INVENTORY)
+            jretv := jm_toString_0__h__cStringMaker(l_stringBuffer); jret := TRUE; RETURN
+  END jtry_N84951;
+BEGIN
+        jtbrk_N84951 := FALSE; jtcont_N84951 := FALSE
+        PCALL(jres_N84951, jtry_N84951)
+        IF jres_N84951 # NIL THEN
+            jexc_N84951 := jr_excObj(jres_N84951)
+            IF jisa_Exception(jexc_N84951) THEN
+                l_e := jexc_N84951
+            jr_throw(l_e)
+            ELSE
+                RAISE(jres_N84951)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_generateAll_0__p_rT;
+PROCEDURE (this: ProductListing) m_generateAll_1__pT_rT*(l_storeName: Object): Object;
+  VAR
+    l_stringBuffer: Object
+    l_storeFrontVector: Object
+    l_size: INT32
+    l_index: INT32
+    l_e: Object
+    jres_N86510: JAny
+    jexc_N86510: Object
+    jtbrk_N86510: BOOLEAN
+    jtcont_N86510: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N86510();
+  BEGIN
+            l_stringBuffer := StringMaker__new_0__h()
+            IF (l_storeName # NIL) THEN
+                IF (jm_compareTo_1__hT__cString(l_storeName, GLOBALS2__sget_GENERATEALLSTORES()) # 0) THEN
+                    jm_setStoreFront_1__hO__cSearchRequest(this.f_searchRequest, jm_getStoreFrontInterface_1__hT__cStoreFrontsEntity(this.f_storeFronts, l_storeName))
+                    jm_append_1__hO__cStringMaker(l_stringBuffer, ProductListing__u_generateAll_0__h(this))
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("<br />"))
+                ELSE
+                    l_storeFrontVector := jm_getStoreFrontNames_0__h__cStoreFrontsEntity(this.f_storeFronts)
+                    l_size := jm_size_0__h__cBasicArrayList(l_storeFrontVector)
+                    l_index := 0
+                    WHILE (l_index < l_size) DO
+                        l_storeName := jcast_String(jm_get_1__hI__cBasicArrayList(l_storeFrontVector, l_index))
+                        jm_setStoreFront_1__hO__cSearchRequest(this.f_searchRequest, jm_getStoreFrontInterface_1__hT__cStoreFrontsEntity(this.f_storeFronts, l_storeName))
+                        jm_append_1__hO__cStringMaker(l_stringBuffer, ProductListing__u_generateAll_0__h(this))
+                        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("<br />"))
+                        l_index := l_index + 1
+                    END
+                END
+            ELSE
+                jretv := jr_str("Generation Failed No Store Specified<br/>"); jret := TRUE; RETURN
+            END
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("All Static Pages Generated<br/>"))
+            jretv := jm_toString_0__h__cStringMaker(l_stringBuffer); jret := TRUE; RETURN
+  END jtry_N86510;
+BEGIN
+        jtbrk_N86510 := FALSE; jtcont_N86510 := FALSE
+        PCALL(jres_N86510, jtry_N86510)
+        IF jres_N86510 # NIL THEN
+            jexc_N86510 := jr_excObj(jres_N86510)
+            IF jisa_Exception(jexc_N86510) THEN
+                l_e := jexc_N86510
+            jr_throw(l_e)
+            ELSE
+                RAISE(jres_N86510)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_generateAll_1__pT_rT;
 

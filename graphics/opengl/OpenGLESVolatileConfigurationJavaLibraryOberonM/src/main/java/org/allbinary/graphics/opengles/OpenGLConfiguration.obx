@@ -1,282 +1,218 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.graphics.opengles*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.graphics.opengles
-unit OpenGLConfiguration;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, CommonStrings, LogUtil, Feature, OpenGLFeature;
-
-type
-  {AB:TYPES}
-  TOpenGLConfiguration = class(TObject)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    opengl: Boolean;
-    type_: TOpenGLFeature;
-    imageColor: TOpenGLFeature;
-    color: TOpenGLFeature;
-    versionSelector: TOpenGLFeature;
-    class var instance: TObject;
-    procedure InitFields;
-        class function getInstance: TOpenGLConfiguration; static;
-        constructor Create;
-        procedure write; virtual;
-        procedure init; virtual;
-        procedure update(gameFeature: TFeature; colorLocked: Boolean); virtual;
-        procedure setOpenGL(opengl: Boolean); virtual;
-        function isOpenGL: Boolean; virtual;
-        procedure setImageColor(imageColor: TOpenGLFeature); virtual;
-        function getImageColor: TOpenGLFeature; virtual;
-        procedure setColor(color: TOpenGLFeature); virtual;
-        function getColor: TOpenGLFeature; virtual;
-        procedure setVersionSelector(versionSelector: TOpenGLFeature); virtual;
-        function getVersionSelector: TOpenGLFeature; virtual;
-        procedure setType(type_: TOpenGLFeature); virtual;
-        function getType: TOpenGLFeature; virtual;
-        function toString: string; virtual;
-  end;
-
-implementation
-uses
-  OpenGLFeatureFactory, StringMaker, PreLogUtil, ChangedGameFeatureListener, Features, MainFeatureFactory, NullUtil, StringUtil;
-
-
-{AB:CODE}
-
-procedure TOpenGLConfiguration.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  Self.opengl := False;
-  Self.type_ := TOpenGLFeatureFactory.getInstance().OPENGL_AS_GAME_THREAD;
-  Self.imageColor := TOpenGLFeatureFactory.getInstance().IMAGE_COLOR_DEPTH_4444;
-  Self.color := TOpenGLFeatureFactory.getInstance().IMAGE_COLOR_DEPTH_4444;
-  Self.versionSelector := TOpenGLFeatureFactory.getInstance().OPENGL_AUTO_SELECT;
-end;
-    
-
-class function TOpenGLConfiguration.getInstance: TOpenGLConfiguration;
-begin
-        if (TOpenGLConfiguration.instance) = (TNullUtil.getInstance().NULL_OBJECT) then begin
-            TOpenGLConfiguration.instance := TOpenGLConfiguration.Create();
-        end;
-        Exit(TOpenGLConfiguration(TJava.ToObject(TOpenGLConfiguration.instance)));
-end;
-    
-
-constructor TOpenGLConfiguration.Create;
-begin
-    inherited Create;
-    InitFields;
-end;
-    
-
-procedure TOpenGLConfiguration.write;
-begin
-end;
-    
-
-// throws Exception
-procedure TOpenGLConfiguration.init;
-var
-  features_: TFeatures;
-begin
-        features_ := TFeatures.getInstance();
-        if TChangedGameFeatureListener.getInstance().isChangedFeature(TMainFeatureFactory.getInstance().STATIC_) then begin
-            if Self.isOpenGL() then begin
-                if not (features_.isDefault(TOpenGLFeatureFactory.getInstance().OPENGL)) then begin
-                    Self.logUtil.putF('Turning on OpenGL', TJava.Box(Self), Self.commonStrings.INIT);
-                    features_.addDefault(TOpenGLFeatureFactory.getInstance().OPENGL);
-                    Self.logUtil.putF('Using OpenGL Type Feature: ' + TJava.ToString(Self.getType()), TJava.Box(Self), Self.commonStrings.INIT);
-                    features_.addDefault(Self.getType());
-                    Self.logUtil.putF('Using OpenGL ImageColor Feature: ' + TJava.ToString(Self.getImageColor()), TJava.Box(Self), Self.commonStrings.INIT);
-                    features_.addDefault(Self.getImageColor());
-                    Self.logUtil.putF('Using OpenGL Color Feature: ' + TJava.ToString(Self.getColor()), TJava.Box(Self), Self.commonStrings.INIT);
-                    features_.addDefault(Self.getColor());
-                    Self.logUtil.putF('Using OpenGL Version Selector Feature: ' + TJava.ToString(Self.getVersionSelector()), TJava.Box(Self), Self.commonStrings.INIT);
-                    features_.addDefault(Self.getVersionSelector());
-                end;
-            end else begin
-                Self.logUtil.putF('OpenGL is Off', TJava.Box(Self), Self.commonStrings.INIT);
-            end;
-        end else begin
-            if (Self.isOpenGL()) and (not (features_.isDefault(TOpenGLFeatureFactory.getInstance().OPENGL))) then begin
-                TPreLogUtil.put('OpenGL is set but not Enabled since Statics where not cleared (Reboot or Complete exit is Required)', TJava.Box(Self), Self.commonStrings.INIT);
-            end;
-        end;
-        TPreLogUtil.put(Self.toString(), TJava.Box(Self), Self.commonStrings.INIT);
-end;
-    
-
-// throws Exception
-procedure TOpenGLConfiguration.update(gameFeature: TFeature; colorLocked: Boolean);
-var
-  features_: TFeatures;
-  openGLFeatureFactory_: TOpenGLFeatureFactory;
-  modified: Boolean;
-begin
-        features_ := TFeatures.getInstance();
-        openGLFeatureFactory_ := TOpenGLFeatureFactory.getInstance();
-        modified := False;
-        if (gameFeature) = (openGLFeatureFactory_.OPENGL) then begin
-            if features_.isFeature(gameFeature) then begin
-                if not (Self.isOpenGL()) then begin
-                    Self.setOpenGL(True);
-                    modified := True;
-                end;
-            end else begin
-                if Self.isOpenGL() then begin
-                    Self.setOpenGL(False);
-                    modified := True;
-                end;
-            end;
-        end;
-        if ((gameFeature) = (openGLFeatureFactory_.OPENGL_AND_GAME_HAVE_DIFFERENT_THREADS)) or ((gameFeature) = (openGLFeatureFactory_.OPENGL_AS_GAME_THREAD)) then begin
-            if features_.isFeature(gameFeature) then begin
-                if (gameFeature) <> (Self.getType()) then begin
-                    Self.setType(TOpenGLFeature(TJava.ToObject(gameFeature)));
-                    modified := True;
-                end;
-            end;
-        end;
-        if (((gameFeature) = (openGLFeatureFactory_.IMAGE_COLOR_DEPTH_4444)) or ((gameFeature) = (openGLFeatureFactory_.IMAGE_COLOR_DEPTH_565))) or ((gameFeature) = (openGLFeatureFactory_.IMAGE_COLOR_DEPTH_8888)) then begin
-            if features_.isFeature(gameFeature) then begin
-                if (Self.getImageColor()) <> (gameFeature) then begin
-                    Self.setImageColor(TOpenGLFeature(TJava.ToObject(gameFeature)));
-                    if colorLocked then begin
-                        if (gameFeature) = (openGLFeatureFactory_.IMAGE_COLOR_DEPTH_4444) then begin
-                            Self.setColor(openGLFeatureFactory_.OPENGL_COLOR_DEPTH_4444);
-                        end else if (gameFeature) = (openGLFeatureFactory_.IMAGE_COLOR_DEPTH_565) then begin
-                            Self.setColor(openGLFeatureFactory_.OPENGL_COLOR_DEPTH_565);
-                        end else if (gameFeature) = (openGLFeatureFactory_.IMAGE_COLOR_DEPTH_8888) then begin
-                            Self.setColor(openGLFeatureFactory_.OPENGL_COLOR_DEPTH_8888);
-                        end;
-                    end;
-                    modified := True;
-                end;
-            end;
-        end;
-        if (((gameFeature) = (openGLFeatureFactory_.OPENGL_COLOR_DEPTH_4444)) or ((gameFeature) = (openGLFeatureFactory_.OPENGL_COLOR_DEPTH_565))) or ((gameFeature) = (openGLFeatureFactory_.OPENGL_COLOR_DEPTH_8888)) then begin
-            if features_.isFeature(gameFeature) then begin
-                if (Self.getColor()) <> (gameFeature) then begin
-                    Self.setColor(TOpenGLFeature(TJava.ToObject(gameFeature)));
-                    modified := True;
-                end;
-            end;
-        end;
-        if ((gameFeature) = (openGLFeatureFactory_.OPENGL_AUTO_SELECT)) or ((gameFeature) = (openGLFeatureFactory_.OPENGL_MINIMUM)) then begin
-            if features_.isFeature(gameFeature) then begin
-                Self.setVersionSelector(TOpenGLFeature(TJava.ToObject(gameFeature)));
-            end;
-            modified := True;
-        end;
-end;
-    
-
-procedure TOpenGLConfiguration.setOpenGL(opengl: Boolean);
-begin
-        Self.opengl := opengl;
-end;
-    
-
-function TOpenGLConfiguration.isOpenGL: Boolean;
-begin
-        Exit(Self.opengl);
-end;
-    
-
-procedure TOpenGLConfiguration.setImageColor(imageColor: TOpenGLFeature);
-begin
-        Self.imageColor := imageColor;
-end;
-    
-
-function TOpenGLConfiguration.getImageColor: TOpenGLFeature;
-begin
-        Exit(Self.imageColor);
-end;
-    
-
-procedure TOpenGLConfiguration.setColor(color: TOpenGLFeature);
-begin
-        Self.color := color;
-end;
-    
-
-function TOpenGLConfiguration.getColor: TOpenGLFeature;
-begin
-        Exit(Self.color);
-end;
-    
-
-procedure TOpenGLConfiguration.setVersionSelector(versionSelector: TOpenGLFeature);
-begin
-        Self.versionSelector := versionSelector;
-end;
-    
-
-function TOpenGLConfiguration.getVersionSelector: TOpenGLFeature;
-begin
-        Exit(Self.versionSelector);
-end;
-    
-
-procedure TOpenGLConfiguration.setType(type_: TOpenGLFeature);
-begin
-        Self.type_ := type_;
-end;
-    
-
-function TOpenGLConfiguration.getType: TOpenGLFeature;
-begin
-        Exit(Self.type_);
-end;
-    
-
-function TOpenGLConfiguration.toString: string;
-var
-  stringBuffer: TStringMaker;
-  stringUtil_: TStringUtil;
-begin
-        stringBuffer := TStringMaker.Create();
-        stringUtil_ := TStringUtil.getInstance();
-        stringBuffer.append(' isOpenGL: ');
-        stringBuffer.appendboolean(Self.isOpenGL());
-        stringBuffer.append(' VersionSelector: ');
-        stringBuffer.append(stringUtil_.toString(Self.getVersionSelector()));
-        stringBuffer.append(' Type: ');
-        stringBuffer.append(stringUtil_.toString(Self.getType()));
-        stringBuffer.append(' Image Color: ');
-        stringBuffer.append(stringUtil_.toString(Self.getImageColor()));
-        stringBuffer.append(' Color: ');
-        stringBuffer.append(stringUtil_.toString(Self.getColor()));
-        Exit(stringBuffer.toString());
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TOpenGLConfiguration.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
-  {AB:END}
-
-end.
+(*jclass OpenGLConfiguration extends Object*)
+TYPE
+  OpenGLConfiguration* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+    f_opengl*: BOOLEAN
+    f_type*: Object
+    f_imageColor*: Object
+    f_color*: Object
+    f_versionSelector*: Object
+  END
+VAR
+  OpenGLConfiguration__sinit: BOOLEAN
+  OpenGLConfiguration__sv_instance*: Object
+PROCEDURE OpenGLConfiguration__sget_instance*(): Object; BEGIN OpenGLConfiguration__clinit(); RETURN OpenGLConfiguration__sv_instance END OpenGLConfiguration__sget_instance;
+PROCEDURE OpenGLConfiguration__sset_instance*(v: Object): Object; BEGIN OpenGLConfiguration__clinit(); OpenGLConfiguration__sv_instance := v; RETURN v END OpenGLConfiguration__sset_instance;
+PROCEDURE OpenGLConfiguration__clinit*();
+BEGIN
+    IF OpenGLConfiguration__sinit THEN RETURN END
+    OpenGLConfiguration__sinit := TRUE
+    Object__clinit()
+    OpenGLConfiguration__sv_instance := jgetf_NULL_OBJECT__cNullUtil(NullUtil__s_getInstance_0__h())
+END OpenGLConfiguration__clinit;
+PROCEDURE OpenGLConfiguration__initFields*(this: OpenGLConfiguration);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+    this.f_opengl := FALSE
+    this.f_type := jgetf_OPENGL_AS_GAME_THREAD__cOpenGLFeatureFactory(OpenGLFeatureFactory__s_getInstance_0__h())
+    this.f_imageColor := jgetf_IMAGE_COLOR_DEPTH_4444__cOpenGLFeatureFactory(OpenGLFeatureFactory__s_getInstance_0__h())
+    this.f_color := jgetf_IMAGE_COLOR_DEPTH_4444__cOpenGLFeatureFactory(OpenGLFeatureFactory__s_getInstance_0__h())
+    this.f_versionSelector := jgetf_OPENGL_AUTO_SELECT__cOpenGLFeatureFactory(OpenGLFeatureFactory__s_getInstance_0__h())
+END OpenGLConfiguration__initFields;
+PROCEDURE OpenGLConfiguration__s_getInstance_0__p*(): Object;
+BEGIN
+    OpenGLConfiguration__clinit()
+        IF (OpenGLConfiguration__sget_instance() = jgetf_NULL_OBJECT__cNullUtil(NullUtil__s_getInstance_0__h())) THEN
+            OpenGLConfiguration__sget_instance() := OpenGLConfiguration__new_0__h()
+        END
+        RETURN jcast_OpenGLConfiguration(OpenGLConfiguration__sget_instance())
+    RETURN NIL
+END OpenGLConfiguration__s_getInstance_0__p;
+PROCEDURE OpenGLConfiguration__init_0__p*(this: OpenGLConfiguration);
+BEGIN
+    Object__init_0__h(this)
+    OpenGLConfiguration__initFields(this)
+END OpenGLConfiguration__init_0__p;
+PROCEDURE OpenGLConfiguration__new_0__p*(): Object;
+  VAR this: OpenGLConfiguration
+BEGIN
+    OpenGLConfiguration__clinit()
+    NEW(this)
+    OpenGLConfiguration__init_0__p(this)
+    RETURN this
+END OpenGLConfiguration__new_0__p;
+PROCEDURE (this: OpenGLConfiguration) m_write_0__p_rV*();
+BEGIN
+END m_write_0__p_rV;
+PROCEDURE (this: OpenGLConfiguration) m_init_0__p_rV*();
+  VAR
+    l_features: Object
+BEGIN
+        l_features := Features__s_getInstance_0__h()
+        IF jm_isChangedFeature_1__hO__cChangedGameFeatureListener(ChangedGameFeatureListener__s_getInstance_0__h(), jgetf_STATIC__cMainFeatureFactory(MainFeatureFactory__s_getInstance_0__h())) THEN
+            IF OpenGLConfiguration__u_isOpenGL_0__h(this) THEN
+                IF (~jm_isDefault_1__hO__cFeatures(l_features, jgetf_OPENGL__cOpenGLFeatureFactory(OpenGLFeatureFactory__s_getInstance_0__h()))) THEN
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Turning on OpenGL"), this, jgetf_INIT__cCommonStrings(this.f_commonStrings))
+                    jm_addDefault_1__hO__cFeatures(l_features, jgetf_OPENGL__cOpenGLFeatureFactory(OpenGLFeatureFactory__s_getInstance_0__h()))
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Using OpenGL Type Feature: "), jr_strO(OpenGLConfiguration__u_getType_0__h(this))), this, jgetf_INIT__cCommonStrings(this.f_commonStrings))
+                    jm_addDefault_1__hO__cFeatures(l_features, OpenGLConfiguration__u_getType_0__h(this))
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Using OpenGL ImageColor Feature: "), jr_strO(OpenGLConfiguration__u_getImageColor_0__h(this))), this, jgetf_INIT__cCommonStrings(this.f_commonStrings))
+                    jm_addDefault_1__hO__cFeatures(l_features, OpenGLConfiguration__u_getImageColor_0__h(this))
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Using OpenGL Color Feature: "), jr_strO(OpenGLConfiguration__u_getColor_0__h(this))), this, jgetf_INIT__cCommonStrings(this.f_commonStrings))
+                    jm_addDefault_1__hO__cFeatures(l_features, OpenGLConfiguration__u_getColor_0__h(this))
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Using OpenGL Version Selector Feature: "), jr_strO(OpenGLConfiguration__u_getVersionSelector_0__h(this))), this, jgetf_INIT__cCommonStrings(this.f_commonStrings))
+                    jm_addDefault_1__hO__cFeatures(l_features, OpenGLConfiguration__u_getVersionSelector_0__h(this))
+                END
+            ELSE
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("OpenGL is Off"), this, jgetf_INIT__cCommonStrings(this.f_commonStrings))
+            END
+        ELSE
+            IF (OpenGLConfiguration__u_isOpenGL_0__h(this) & (~jm_isDefault_1__hO__cFeatures(l_features, jgetf_OPENGL__cOpenGLFeatureFactory(OpenGLFeatureFactory__s_getInstance_0__h())))) THEN
+                PreLogUtil__s_put_3__hTOT(jr_str("OpenGL is set but not Enabled since Statics where not cleared (Reboot or Complete exit is Required)"), this, jgetf_INIT__cCommonStrings(this.f_commonStrings))
+            END
+        END
+        PreLogUtil__s_put_3__hTOT(OpenGLConfiguration__u_toString_0__h(this), this, jgetf_INIT__cCommonStrings(this.f_commonStrings))
+END m_init_0__p_rV;
+PROCEDURE (this: OpenGLConfiguration) m_update_2__pOZ_rV*(l_gameFeature: Object; l_colorLocked: BOOLEAN);
+  VAR
+    l_features: Object
+    l_openGLFeatureFactory: Object
+    l_modified: BOOLEAN
+BEGIN
+        l_features := Features__s_getInstance_0__h()
+        l_openGLFeatureFactory := OpenGLFeatureFactory__s_getInstance_0__h()
+        l_modified := FALSE
+        IF (l_gameFeature = jgetf_OPENGL__cOpenGLFeatureFactory(l_openGLFeatureFactory)) THEN
+            IF jm_isFeature_1__hO__cFeatures(l_features, l_gameFeature) THEN
+                IF (~OpenGLConfiguration__u_isOpenGL_0__h(this)) THEN
+                    OpenGLConfiguration__u_setOpenGL_1__hZ(this, TRUE)
+                    l_modified := TRUE
+                END
+            ELSE
+                IF OpenGLConfiguration__u_isOpenGL_0__h(this) THEN
+                    OpenGLConfiguration__u_setOpenGL_1__hZ(this, FALSE)
+                    l_modified := TRUE
+                END
+            END
+        END
+        IF ((l_gameFeature = jgetf_OPENGL_AND_GAME_HAVE_DIFFERENT_THREADS__cOpenGLFeatureFactory(l_openGLFeatureFactory)) OR (l_gameFeature = jgetf_OPENGL_AS_GAME_THREAD__cOpenGLFeatureFactory(l_openGLFeatureFactory))) THEN
+            IF jm_isFeature_1__hO__cFeatures(l_features, l_gameFeature) THEN
+                IF (l_gameFeature # OpenGLConfiguration__u_getType_0__h(this)) THEN
+                    OpenGLConfiguration__u_setType_1__hO(this, jcast_OpenGLFeature(l_gameFeature))
+                    l_modified := TRUE
+                END
+            END
+        END
+        IF (((l_gameFeature = jgetf_IMAGE_COLOR_DEPTH_4444__cOpenGLFeatureFactory(l_openGLFeatureFactory)) OR (l_gameFeature = jgetf_IMAGE_COLOR_DEPTH_565__cOpenGLFeatureFactory(l_openGLFeatureFactory))) OR (l_gameFeature = jgetf_IMAGE_COLOR_DEPTH_8888__cOpenGLFeatureFactory(l_openGLFeatureFactory))) THEN
+            IF jm_isFeature_1__hO__cFeatures(l_features, l_gameFeature) THEN
+                IF (OpenGLConfiguration__u_getImageColor_0__h(this) # l_gameFeature) THEN
+                    OpenGLConfiguration__u_setImageColor_1__hO(this, jcast_OpenGLFeature(l_gameFeature))
+                    IF l_colorLocked THEN
+                        IF (l_gameFeature = jgetf_IMAGE_COLOR_DEPTH_4444__cOpenGLFeatureFactory(l_openGLFeatureFactory)) THEN
+                            OpenGLConfiguration__u_setColor_1__hO(this, jgetf_OPENGL_COLOR_DEPTH_4444__cOpenGLFeatureFactory(l_openGLFeatureFactory))
+                        ELSIF (l_gameFeature = jgetf_IMAGE_COLOR_DEPTH_565__cOpenGLFeatureFactory(l_openGLFeatureFactory)) THEN
+                            OpenGLConfiguration__u_setColor_1__hO(this, jgetf_OPENGL_COLOR_DEPTH_565__cOpenGLFeatureFactory(l_openGLFeatureFactory))
+                        ELSIF (l_gameFeature = jgetf_IMAGE_COLOR_DEPTH_8888__cOpenGLFeatureFactory(l_openGLFeatureFactory)) THEN
+                            OpenGLConfiguration__u_setColor_1__hO(this, jgetf_OPENGL_COLOR_DEPTH_8888__cOpenGLFeatureFactory(l_openGLFeatureFactory))
+                        END
+                    END
+                    l_modified := TRUE
+                END
+            END
+        END
+        IF (((l_gameFeature = jgetf_OPENGL_COLOR_DEPTH_4444__cOpenGLFeatureFactory(l_openGLFeatureFactory)) OR (l_gameFeature = jgetf_OPENGL_COLOR_DEPTH_565__cOpenGLFeatureFactory(l_openGLFeatureFactory))) OR (l_gameFeature = jgetf_OPENGL_COLOR_DEPTH_8888__cOpenGLFeatureFactory(l_openGLFeatureFactory))) THEN
+            IF jm_isFeature_1__hO__cFeatures(l_features, l_gameFeature) THEN
+                IF (OpenGLConfiguration__u_getColor_0__h(this) # l_gameFeature) THEN
+                    OpenGLConfiguration__u_setColor_1__hO(this, jcast_OpenGLFeature(l_gameFeature))
+                    l_modified := TRUE
+                END
+            END
+        END
+        IF ((l_gameFeature = jgetf_OPENGL_AUTO_SELECT__cOpenGLFeatureFactory(l_openGLFeatureFactory)) OR (l_gameFeature = jgetf_OPENGL_MINIMUM__cOpenGLFeatureFactory(l_openGLFeatureFactory))) THEN
+            IF jm_isFeature_1__hO__cFeatures(l_features, l_gameFeature) THEN
+                OpenGLConfiguration__u_setVersionSelector_1__hO(this, jcast_OpenGLFeature(l_gameFeature))
+            END
+            l_modified := TRUE
+        END
+END m_update_2__pOZ_rV;
+PROCEDURE (this: OpenGLConfiguration) m_setOpenGL_1__pZ_rV*(l_opengl: BOOLEAN);
+BEGIN
+        this.f_opengl := l_opengl
+END m_setOpenGL_1__pZ_rV;
+PROCEDURE (this: OpenGLConfiguration) m_isOpenGL_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN this.f_opengl
+    RETURN FALSE
+END m_isOpenGL_0__p_rZ;
+PROCEDURE (this: OpenGLConfiguration) m_setImageColor_1__pO_rV*(l_imageColor: Object);
+BEGIN
+        this.f_imageColor := l_imageColor
+END m_setImageColor_1__pO_rV;
+PROCEDURE (this: OpenGLConfiguration) m_getImageColor_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_imageColor
+    RETURN NIL
+END m_getImageColor_0__p_rO;
+PROCEDURE (this: OpenGLConfiguration) m_setColor_1__pO_rV*(l_color: Object);
+BEGIN
+        this.f_color := l_color
+END m_setColor_1__pO_rV;
+PROCEDURE (this: OpenGLConfiguration) m_getColor_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_color
+    RETURN NIL
+END m_getColor_0__p_rO;
+PROCEDURE (this: OpenGLConfiguration) m_setVersionSelector_1__pO_rV*(l_versionSelector: Object);
+BEGIN
+        this.f_versionSelector := l_versionSelector
+END m_setVersionSelector_1__pO_rV;
+PROCEDURE (this: OpenGLConfiguration) m_getVersionSelector_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_versionSelector
+    RETURN NIL
+END m_getVersionSelector_0__p_rO;
+PROCEDURE (this: OpenGLConfiguration) m_setType_1__pO_rV*(l_type: Object);
+BEGIN
+        this.f_type := l_type
+END m_setType_1__pO_rV;
+PROCEDURE (this: OpenGLConfiguration) m_getType_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_type
+    RETURN NIL
+END m_getType_0__p_rO;
+PROCEDURE (this: OpenGLConfiguration) m_toString_0__p_rT*(): Object;
+  VAR
+    l_stringBuffer: Object
+    l_stringUtil: Object
+BEGIN
+        l_stringBuffer := StringMaker__new_0__h()
+        l_stringUtil := StringUtil__s_getInstance_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" isOpenGL: "))
+        jm_appendboolean_1__hZ__cStringMaker(l_stringBuffer, OpenGLConfiguration__u_isOpenGL_0__h(this))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" VersionSelector: "))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_1__hO__cStringUtil(l_stringUtil, OpenGLConfiguration__u_getVersionSelector_0__h(this)))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" Type: "))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_1__hO__cStringUtil(l_stringUtil, OpenGLConfiguration__u_getType_0__h(this)))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" Image Color: "))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_1__hO__cStringUtil(l_stringUtil, OpenGLConfiguration__u_getImageColor_0__h(this)))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" Color: "))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_1__hO__cStringUtil(l_stringUtil, OpenGLConfiguration__u_getColor_0__h(this)))
+        RETURN jm_toString_0__h__cStringMaker(l_stringBuffer)
+    RETURN NIL
+END m_toString_0__p_rT;
 

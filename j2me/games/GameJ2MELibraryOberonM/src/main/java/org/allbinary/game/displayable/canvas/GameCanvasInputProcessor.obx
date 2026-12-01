@@ -1,138 +1,127 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.displayable.canvas*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.displayable.canvas
-unit GameCanvasInputProcessor;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Canvas, GameKey, InputProcessor, DownGameKeyEventHandler, DownKeyEventHandler, GameKeyEventFactory, UpGameKeyEventHandler, InputToGameKeyMapping, LogUtil, SmallIntegerSingletonFactory, AllBinaryGameCanvas;
-
-type
-  {AB:TYPES}
-  TGameCanvasInputProcessor = class(TInputProcessor)
-  public
-    logUtil: TLogUtil;
-    allBinaryGameCanvas: TAllBinaryGameCanvas;
-    downGameKeyEventHandler: TDownGameKeyEventHandler;
-    upGameKeyEventHandler: TUpGameKeyEventHandler;
-    downKeyEventHandler: TDownKeyEventHandler;
-    smallIntegerSingletonFactory: TSmallIntegerSingletonFactory;
-    inputToGameKeyMapping: TInputToGameKeyMapping;
-    NONE: TGameKey;
-    gameKeyEventFactory: TGameKeyEventFactory;
-    procedure InitFields;
-        constructor Create(allBinaryGameCanvas_: TAllBinaryGameCanvas);
-        procedure keyPressedByDevice(keyCode: Integer; deviceId: Integer); override;
-        procedure keyReleasedByDevice(canvas_: TCanvas; keyCode: Integer; deviceId: Integer); override;
-        procedure removeGameKeyEvent(canvas_: TCanvas; keyCode: Integer; deviceId: Integer; repeated: Boolean);
-  end;
-
-implementation
-uses
-  GameKeyEventSourceInterface, GameKeyFactory, PlatformInputMappingFactory, GameKeyEvent, StringMaker;
-
-
-{AB:CODE}
-
-procedure TGameCanvasInputProcessor.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  
-  Self.downGameKeyEventHandler := TDownGameKeyEventHandler.getInstance();
-  Self.upGameKeyEventHandler := TUpGameKeyEventHandler.getInstance();
-  Self.downKeyEventHandler := TDownKeyEventHandler.getInstance();
-  Self.smallIntegerSingletonFactory := TSmallIntegerSingletonFactory.getInstance();
-  Self.inputToGameKeyMapping := TPlatformInputMappingFactory.getInstance().getPersistentInputMappingInstance().getInputMapping();
-  Self.NONE := TGameKeyFactory.getInstance().NONE;
-  Self.gameKeyEventFactory := TGameKeyEventFactory.getInstance();
-end;
-    
-
-constructor TGameCanvasInputProcessor.Create(allBinaryGameCanvas_: TAllBinaryGameCanvas);
-begin
-    inherited Create;
-    InitFields;
-        Self.allBinaryGameCanvas := allBinaryGameCanvas_;
-        Self.inputToGameKeyMapping.init(Self.allBinaryGameCanvas);
-end;
-    
-
-procedure TGameCanvasInputProcessor.keyPressedByDevice(keyCode: Integer; deviceId: Integer);
-var
-  gameKey_: TGameKey;
-  gameKeyEvent_: TGameKeyEvent;
-  keyCodeAsInteger: Integer;
-begin
-        try
-            gameKey_ := Self.inputToGameKeyMapping.getInstanceForCanvas(Self.allBinaryGameCanvas, keyCode);
-            if (gameKey_) <> (Self.NONE) then begin
-                gameKeyEvent_ := Self.gameKeyEventFactory.getInstanceForInput(Self.allBinaryGameCanvas, gameKey_);
-                Self.downGameKeyEventHandler.fireEvent(gameKeyEvent_);
-                Self.downGameKeyEventHandler.getInstanceForDevice(deviceId).fireEvent(gameKeyEvent_);
-            end else begin
-                Self.logUtil.putF(TStringMaker.Create().append(Self.gameInputStrings.NO_KEY).appendint(keyCode).toString(), TJava.Box(Self), Self.gameInputStrings.ADD_KEY_EVENT);
-            end;
-            keyCodeAsInteger := Self.smallIntegerSingletonFactory.getAtNoThrow(keyCode);
-            Self.downKeyEventHandler.fireEventI(keyCodeAsInteger);
-            Self.downKeyEventHandler.getInstanceForDevice(deviceId).fireEventI(keyCodeAsInteger);
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put('Key Event Error', TJava.Box(Self), Self.gameInputStrings.ADD_KEY_EVENT, TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-procedure TGameCanvasInputProcessor.keyReleasedByDevice(canvas_: TCanvas; keyCode: Integer; deviceId: Integer);
-begin
-        Self.removeGameKeyEvent(canvas_, keyCode, deviceId, False);
-end;
-    
-
-procedure TGameCanvasInputProcessor.removeGameKeyEvent(canvas_: TCanvas; keyCode: Integer; deviceId: Integer; repeated: Boolean);
-var
-  gameKey_: TGameKey;
-  gameKeyEventSourceInterface_: IGameKeyEventSourceInterface;
-  gameKeyEvent_: TGameKeyEvent;
-begin
-        try
-            gameKey_ := Self.inputToGameKeyMapping.getInstanceForCanvas(canvas_, keyCode);
-            if (gameKey_) <> (Self.NONE) then begin
-                gameKeyEventSourceInterface_ := (TJava.ToObject(canvas_) as IGameKeyEventSourceInterface);
-                gameKeyEvent_ := Self.gameKeyEventFactory.getInstanceForInput(gameKeyEventSourceInterface_, gameKey_);
-                Self.upGameKeyEventHandler.fireEvent(gameKeyEvent_);
-                Self.upGameKeyEventHandler.getInstanceForDevice(deviceId).fireEvent(gameKeyEvent_);
-            end else begin
-                Self.logUtil.putF(TStringMaker.Create().append(Self.gameInputStrings.NO_KEY).appendint(keyCode).toString(), TJava.Box(Self), Self.gameInputStrings.REMOVE_KEY_EVENT);
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put('Key Event Error', TJava.Box(Self), Self.gameInputStrings.REMOVE_KEY_EVENT, TJava.Box(e));
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass GameCanvasInputProcessor extends InputProcessor*)
+TYPE
+  GameCanvasInputProcessor* = POINTER TO RECORD (InputProcessor)
+    f_logUtil*: Object
+    f_allBinaryGameCanvas*: Object
+    f_downGameKeyEventHandler*: Object
+    f_upGameKeyEventHandler*: Object
+    f_downKeyEventHandler*: Object
+    f_smallIntegerSingletonFactory*: Object
+    f_inputToGameKeyMapping*: Object
+    f_NONE*: Object
+    f_gameKeyEventFactory*: Object
+  END
+VAR
+  GameCanvasInputProcessor__sinit: BOOLEAN
+PROCEDURE GameCanvasInputProcessor__clinit*();
+BEGIN
+    IF GameCanvasInputProcessor__sinit THEN RETURN END
+    GameCanvasInputProcessor__sinit := TRUE
+    InputProcessor__clinit()
+END GameCanvasInputProcessor__clinit;
+PROCEDURE GameCanvasInputProcessor__initFields*(this: GameCanvasInputProcessor);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_downGameKeyEventHandler := DownGameKeyEventHandler__s_getInstance_0__h()
+    this.f_upGameKeyEventHandler := UpGameKeyEventHandler__s_getInstance_0__h()
+    this.f_downKeyEventHandler := DownKeyEventHandler__s_getInstance_0__h()
+    this.f_smallIntegerSingletonFactory := SmallIntegerSingletonFactory__s_getInstance_0__h()
+    this.f_inputToGameKeyMapping := jm_getInputMapping_0__h__cPersistentInputMapping(jm_getPersistentInputMappingInstance_0__h__cPlatformInputMappingFactory(PlatformInputMappingFactory__s_getInstance_0__h()))
+    this.f_NONE := jgetf_NONE__cGameKeyFactory(GameKeyFactory__s_getInstance_0__h())
+    this.f_gameKeyEventFactory := GameKeyEventFactory__s_getInstance_0__h()
+END GameCanvasInputProcessor__initFields;
+PROCEDURE GameCanvasInputProcessor__init_1__pO*(this: GameCanvasInputProcessor; l_allBinaryGameCanvas: Object);
+BEGIN
+    InputProcessor__init_0__h(this)
+    GameCanvasInputProcessor__initFields(this)
+        this.f_allBinaryGameCanvas := l_allBinaryGameCanvas
+        jm_init_1__hO__cInputToGameKeyMapping(this.f_inputToGameKeyMapping, this.f_allBinaryGameCanvas)
+END GameCanvasInputProcessor__init_1__pO;
+PROCEDURE GameCanvasInputProcessor__new_1__pO*(l_allBinaryGameCanvas: Object): Object;
+  VAR this: GameCanvasInputProcessor
+BEGIN
+    GameCanvasInputProcessor__clinit()
+    NEW(this)
+    GameCanvasInputProcessor__init_1__pO(this, l_allBinaryGameCanvas)
+    RETURN this
+END GameCanvasInputProcessor__new_1__pO;
+PROCEDURE (this: GameCanvasInputProcessor) m_keyPressedByDevice_2__pII_rV*(l_keyCode: INT32; l_deviceId: INT32);
+  VAR
+    l_gameKey: Object
+    l_gameKeyEvent: Object
+    l_keyCodeAsInteger: Object
+    l_e: Object
+    jres_N85333: JAny
+    jexc_N85333: Object
+    jtbrk_N85333: BOOLEAN
+    jtcont_N85333: BOOLEAN
+  PROCEDURE jtry_N85333();
+  BEGIN
+            l_gameKey := jm_getInstanceForCanvas_2__hOI__cInputToGameKeyMapping(this.f_inputToGameKeyMapping, this.f_allBinaryGameCanvas, l_keyCode)
+            IF (l_gameKey # this.f_NONE) THEN
+                l_gameKeyEvent := jm_getInstanceForInput_2__hOO__cGameKeyEventFactory(this.f_gameKeyEventFactory, this.f_allBinaryGameCanvas, l_gameKey)
+                jm_fireEvent_1__hO__cDownGameKeyEventHandler(this.f_downGameKeyEventHandler, l_gameKeyEvent)
+                jm_fireEvent_1__hO__cDownGameKeyEventHandlerBase(jm_getInstanceForDevice_1__hI__cDownGameKeyEventHandler(this.f_downGameKeyEventHandler, l_deviceId), l_gameKeyEvent)
+            ELSE
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jgetf_NO_KEY__cGameInputStrings(this.f_gameInputStrings)), l_keyCode)), this, jgetf_ADD_KEY_EVENT__cGameInputStrings(this.f_gameInputStrings))
+            END
+            l_keyCodeAsInteger := jm_getAtNoThrow_1__hI__cSmallIntegerSingletonFactory(this.f_smallIntegerSingletonFactory, l_keyCode)
+            jm_fireEventI_1__hO__cDownKeyEventHandler(this.f_downKeyEventHandler, l_keyCodeAsInteger)
+            jm_fireEventI_1__hO__cDownKeyEventHandlerBase(jm_getInstanceForDevice_1__hI__cDownKeyEventHandler(this.f_downKeyEventHandler, l_deviceId), l_keyCodeAsInteger)
+  END jtry_N85333;
+BEGIN
+        jtbrk_N85333 := FALSE; jtcont_N85333 := FALSE
+        PCALL(jres_N85333, jtry_N85333)
+        IF jres_N85333 # NIL THEN
+            jexc_N85333 := jr_excObj(jres_N85333)
+            IF jisa_Exception(jexc_N85333) THEN
+                l_e := jexc_N85333
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_str("Key Event Error"), this, jgetf_ADD_KEY_EVENT__cGameInputStrings(this.f_gameInputStrings), l_e)
+            ELSE
+                RAISE(jres_N85333)
+            END
+        END
+END m_keyPressedByDevice_2__pII_rV;
+PROCEDURE (this: GameCanvasInputProcessor) m_keyReleasedByDevice_3__pOII_rV*(l_canvas: Object; l_keyCode: INT32; l_deviceId: INT32);
+BEGIN
+        GameCanvasInputProcessor__u_removeGameKeyEvent_4__hOIIZ(this, l_canvas, l_keyCode, l_deviceId, FALSE)
+END m_keyReleasedByDevice_3__pOII_rV;
+PROCEDURE (this: GameCanvasInputProcessor) m_removeGameKeyEvent_4__pOIIZ_rV*(l_canvas: Object; l_keyCode: INT32; l_deviceId: INT32; l_repeated: BOOLEAN);
+  VAR
+    l_gameKey: Object
+    l_gameKeyEventSourceInterface: Object
+    l_gameKeyEvent: Object
+    l_e: Object
+    jres_N86222: JAny
+    jexc_N86222: Object
+    jtbrk_N86222: BOOLEAN
+    jtcont_N86222: BOOLEAN
+  PROCEDURE jtry_N86222();
+  BEGIN
+            l_gameKey := jm_getInstanceForCanvas_2__hOI__cInputToGameKeyMapping(this.f_inputToGameKeyMapping, l_canvas, l_keyCode)
+            IF (l_gameKey # this.f_NONE) THEN
+                l_gameKeyEventSourceInterface := jcast_GameKeyEventSourceInterface(l_canvas)
+                l_gameKeyEvent := jm_getInstanceForInput_2__hOO__cGameKeyEventFactory(this.f_gameKeyEventFactory, l_gameKeyEventSourceInterface, l_gameKey)
+                jm_fireEvent_1__hO__cUpGameKeyEventHandler(this.f_upGameKeyEventHandler, l_gameKeyEvent)
+                jm_fireEvent_1__hO__cUpGameKeyEventHandlerBase(jm_getInstanceForDevice_1__hI__cUpGameKeyEventHandler(this.f_upGameKeyEventHandler, l_deviceId), l_gameKeyEvent)
+            ELSE
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jgetf_NO_KEY__cGameInputStrings(this.f_gameInputStrings)), l_keyCode)), this, jgetf_REMOVE_KEY_EVENT__cGameInputStrings(this.f_gameInputStrings))
+            END
+  END jtry_N86222;
+BEGIN
+        jtbrk_N86222 := FALSE; jtcont_N86222 := FALSE
+        PCALL(jres_N86222, jtry_N86222)
+        IF jres_N86222 # NIL THEN
+            jexc_N86222 := jr_excObj(jres_N86222)
+            IF jisa_Exception(jexc_N86222) THEN
+                l_e := jexc_N86222
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_str("Key Event Error"), this, jgetf_REMOVE_KEY_EVENT__cGameInputStrings(this.f_gameInputStrings), l_e)
+            ELSE
+                RAISE(jres_N86222)
+            END
+        END
+END m_removeGameKeyEvent_4__pOIIZ_rV;
 

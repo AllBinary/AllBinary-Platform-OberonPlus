@@ -1,135 +1,93 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.layer*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.layer
-unit CollidableVehicleBehavior;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, CollidableInterfaceCompositeInterface, CollidableDestroyableDamageableBehavior, CollidableCompositeLayer, VehiclePropertiesCompositeInterface;
-
-type
-  {AB:TYPES}
-  TCollidableVehicleBehavior = class(TCollidableDestroyableDamageableBehavior)
-  public
-    totalImpactVelocity: Int64;
-    halfImpactVelocityX: Int64;
-    halfImpactVelocityY: Int64;
-    procedure InitFields;
-        constructor Create(collidable: Boolean);
-        procedure collide(ownerLayer: TCollidableCompositeLayer; collidableInterfaceCompositeInterface_: TCollidableCompositeLayer); override;
-        procedure collideInterface(ownerLayer: TCollidableCompositeLayer; collidableInterfaceCompositeInterface_: ICollidableInterfaceCompositeInterface); override;
-        procedure collideVehicle(ownerLayer: TCollidableCompositeLayer; vehiclePropertiesCompositeInterface_: IVehiclePropertiesCompositeInterface); virtual;
-        procedure collideFriction(vehiclePropertiesCompositeInterface_: IVehiclePropertiesCompositeInterface);
-  end;
-
-implementation
-uses
-  VehicleProperties, VehicleFrictionProperties, PickedUpLayerInterface, ForcedLogUtil, CollisionType, CollisionTypeFactory, CollidableDestroyableDamageableLayer;
-
-
-{AB:CODE}
-
-procedure TCollidableVehicleBehavior.InitFields;
-begin
-  Self.totalImpactVelocity := 0;
-  
-  
-end;
-    
-
-constructor TCollidableVehicleBehavior.Create(collidable: Boolean);
-begin
-        inherited Create(collidable);
-        InitFields;
-end;
-    
-
-// throws Exception
-procedure TCollidableVehicleBehavior.collide(ownerLayer: TCollidableCompositeLayer; collidableInterfaceCompositeInterface_: TCollidableCompositeLayer);
-var
-  collisionTypeFactory_: TCollisionTypeFactory;
-  collisionType_: TCollisionType;
-  collidableDestroyableDamageableLayer_: TCollidableDestroyableDamageableLayer;
-begin
-        collisionTypeFactory_ := TCollisionTypeFactory.getInstance();
-        collisionType_ := collidableInterfaceCompositeInterface_.getCollidableInferface().getCollisionTypeWith(ownerLayer);
-        if (collisionType_) = (collisionTypeFactory_.PICKUP) then begin
-            collidableDestroyableDamageableLayer_ := (TCollidableDestroyableDamageableLayer(TJava.ToObject(ownerLayer)));
-            collidableDestroyableDamageableLayer_.getPickupBehavior().doPickupLayer((TJava.ToObject(collidableInterfaceCompositeInterface_) as IPickedUpLayerInterface));
-        end else if (collisionType_) = (collisionTypeFactory_.COLLISION) then begin
-            inherited collide(ownerLayer, collidableInterfaceCompositeInterface_);
-        end else begin
-            Self.collideVehicle(ownerLayer, (TJava.ToObject(collidableInterfaceCompositeInterface_) as IVehiclePropertiesCompositeInterface));
-        end;
-end;
-    
-
-procedure TCollidableVehicleBehavior.collideInterface(ownerLayer: TCollidableCompositeLayer; collidableInterfaceCompositeInterface_: ICollidableInterfaceCompositeInterface);
-begin
-        TForcedLogUtil.log('Don''t Use Interface Version It Is Slower', TJava.Box(Self));
-end;
-    
-
-procedure TCollidableVehicleBehavior.collideVehicle(ownerLayer: TCollidableCompositeLayer; vehiclePropertiesCompositeInterface_: IVehiclePropertiesCompositeInterface);
-var
-  ownerVehicleLayerInterface: IVehiclePropertiesCompositeInterface;
-  ownerVehicleProperties: TVehicleProperties;
-  vehicleProperties_: TVehicleProperties;
-  impactVelocityX: Int64;
-  impactVelocityY: Int64;
-begin
-        ownerVehicleLayerInterface := ((TJava.ToObject(ownerLayer) as IVehiclePropertiesCompositeInterface));
-        ownerVehicleProperties := ownerVehicleLayerInterface.getVehicleProperties();
-        vehicleProperties_ := vehiclePropertiesCompositeInterface_.getVehicleProperties();
-        impactVelocityX := (ownerVehicleProperties.getVelocityProperties().getVelocityXBasicDecimalP().getUnscaled()) - (vehicleProperties_.getVelocityProperties().getVelocityXBasicDecimalP().getUnscaled());
-        impactVelocityY := (ownerVehicleProperties.getVelocityProperties().getVelocityYBasicDecimalP().getUnscaled()) - (vehicleProperties_.getVelocityProperties().getVelocityYBasicDecimalP().getUnscaled());
-        if (impactVelocityX) <> (0) then begin
-            Self.halfImpactVelocityX := (TJava.SignedRightShift(impactVelocityX, 1));
-            ownerVehicleProperties.getVelocityProperties().getVelocityXBasicDecimalP().addlong(Self.halfImpactVelocityX);
-            vehicleProperties_.getVelocityProperties().getVelocityXBasicDecimalP().addlong(Self.halfImpactVelocityX);
-        end else begin
-        end;
-        if (impactVelocityY) <> (0) then begin
-            Self.halfImpactVelocityY := (TJava.SignedRightShift(impactVelocityY, 1));
-            ownerVehicleProperties.getVelocityProperties().getVelocityYBasicDecimalP().addlong(Self.halfImpactVelocityY);
-            vehicleProperties_.getVelocityProperties().getVelocityXBasicDecimalP().addlong(Self.halfImpactVelocityY);
-        end else begin
-        end;
-        Self.collideFriction(ownerVehicleLayerInterface);
-        Self.collideFriction(vehiclePropertiesCompositeInterface_);
-        Self.totalImpactVelocity := (impactVelocityX) + (impactVelocityY);
-end;
-    
-
-procedure TCollidableVehicleBehavior.collideFriction(vehiclePropertiesCompositeInterface_: IVehiclePropertiesCompositeInterface);
-var
-  vehicleFrictionProperties_: TVehicleFrictionProperties;
-begin
-        vehicleFrictionProperties_ := vehiclePropertiesCompositeInterface_.getVehicleProperties().getVehicleFrictionProperties();
-        vehiclePropertiesCompositeInterface_.getVehicleProperties().getVehicleFrictionProperties().friction(vehiclePropertiesCompositeInterface_.getVehicleProperties().getVelocityProperties(), vehicleFrictionProperties_.getCrashFrictionNominator());
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass CollidableVehicleBehavior extends CollidableDestroyableDamageableBehavior*)
+TYPE
+  CollidableVehicleBehavior* = POINTER TO RECORD (CollidableDestroyableDamageableBehavior)
+    f_totalImpactVelocity*: INT64
+    f_halfImpactVelocityX*: INT64
+    f_halfImpactVelocityY*: INT64
+  END
+VAR
+  CollidableVehicleBehavior__sinit: BOOLEAN
+PROCEDURE CollidableVehicleBehavior__clinit*();
+BEGIN
+    IF CollidableVehicleBehavior__sinit THEN RETURN END
+    CollidableVehicleBehavior__sinit := TRUE
+    CollidableDestroyableDamageableBehavior__clinit()
+END CollidableVehicleBehavior__clinit;
+PROCEDURE CollidableVehicleBehavior__initFields*(this: CollidableVehicleBehavior);
+BEGIN
+    this.f_totalImpactVelocity := 0
+END CollidableVehicleBehavior__initFields;
+PROCEDURE CollidableVehicleBehavior__init_1__pZ*(this: CollidableVehicleBehavior; l_collidable: BOOLEAN);
+BEGIN
+        CollidableDestroyableDamageableBehavior__init_1__hZ(this, l_collidable)
+        CollidableVehicleBehavior__initFields(this)
+END CollidableVehicleBehavior__init_1__pZ;
+PROCEDURE CollidableVehicleBehavior__new_1__pZ*(l_collidable: BOOLEAN): Object;
+  VAR this: CollidableVehicleBehavior
+BEGIN
+    CollidableVehicleBehavior__clinit()
+    NEW(this)
+    CollidableVehicleBehavior__init_1__pZ(this, l_collidable)
+    RETURN this
+END CollidableVehicleBehavior__new_1__pZ;
+PROCEDURE (this: CollidableVehicleBehavior) m_collide_2__pOO_rV*(l_ownerLayer: Object; l_collidableInterfaceCompositeInterface: Object);
+  VAR
+    l_collisionTypeFactory: Object
+    l_collisionType: Object
+    l_collidableDestroyableDamageableLayer: Object
+BEGIN
+        l_collisionTypeFactory := CollisionTypeFactory__s_getInstance_0__h()
+        l_collisionType := jm_getCollisionTypeWith_1__hO__cCollidableBaseBehavior(jm_getCollidableInferface_0__h__cCollidableCompositeLayer(l_collidableInterfaceCompositeInterface), l_ownerLayer)
+        IF (l_collisionType = jgetf_PICKUP__cCollisionTypeFactory(l_collisionTypeFactory)) THEN
+            l_collidableDestroyableDamageableLayer := (jcast_CollidableDestroyableDamageableLayer(l_ownerLayer))
+            jm_doPickupLayer_1__hO__cPickupBehavior(jm_getPickupBehavior_0__h__cCollidableDestroyableDamageableLayer(l_collidableDestroyableDamageableLayer), jcast_PickedUpLayerInterface(l_collidableInterfaceCompositeInterface))
+        ELSIF (l_collisionType = jgetf_COLLISION__cCollisionTypeFactory(l_collisionTypeFactory)) THEN
+            CollidableVehicleBehavior__super_collide_2__hOO(this, l_ownerLayer, l_collidableInterfaceCompositeInterface)
+        ELSE
+            CollidableVehicleBehavior__u_collideVehicle_2__hOO(this, l_ownerLayer, jcast_VehiclePropertiesCompositeInterface(l_collidableInterfaceCompositeInterface))
+        END
+END m_collide_2__pOO_rV;
+PROCEDURE (this: CollidableVehicleBehavior) m_collideInterface_2__pOO_rV*(l_ownerLayer: Object; l_collidableInterfaceCompositeInterface: Object);
+BEGIN
+        ForcedLogUtil__s_log_2__hTO(jr_str("Don't Use Interface Version It Is Slower"), this)
+END m_collideInterface_2__pOO_rV;
+PROCEDURE (this: CollidableVehicleBehavior) m_collideVehicle_2__pOO_rV*(l_ownerLayer: Object; l_vehiclePropertiesCompositeInterface: Object);
+  VAR
+    l_ownerVehicleLayerInterface: Object
+    l_ownerVehicleProperties: Object
+    l_vehicleProperties: Object
+    l_impactVelocityX: INT64
+    l_impactVelocityY: INT64
+BEGIN
+        l_ownerVehicleLayerInterface := (jcast_VehiclePropertiesCompositeInterface(l_ownerLayer))
+        l_ownerVehicleProperties := jm_getVehicleProperties_0__h__cVehiclePropertiesCompositeInterface(l_ownerVehicleLayerInterface)
+        l_vehicleProperties := jm_getVehicleProperties_0__h__cVehiclePropertiesCompositeInterface(l_vehiclePropertiesCompositeInterface)
+        l_impactVelocityX := (jm_getUnscaled_0__h__cBasicDecimal(jm_getVelocityXBasicDecimalP_0__h__cVelocityProperties(jm_getVelocityProperties_0__h__cVehicleProperties(l_ownerVehicleProperties))) - jm_getUnscaled_0__h__cBasicDecimal(jm_getVelocityXBasicDecimalP_0__h__cVelocityProperties(jm_getVelocityProperties_0__h__cVehicleProperties(l_vehicleProperties))))
+        l_impactVelocityY := (jm_getUnscaled_0__h__cBasicDecimal(jm_getVelocityYBasicDecimalP_0__h__cVelocityProperties(jm_getVelocityProperties_0__h__cVehicleProperties(l_ownerVehicleProperties))) - jm_getUnscaled_0__h__cBasicDecimal(jm_getVelocityYBasicDecimalP_0__h__cVelocityProperties(jm_getVelocityProperties_0__h__cVehicleProperties(l_vehicleProperties))))
+        IF (l_impactVelocityX # 0L) THEN
+            this.f_halfImpactVelocityX := (jr_lshr(l_impactVelocityX, 1))
+            jm_addlong_1__hJ__cBasicDecimal(jm_getVelocityXBasicDecimalP_0__h__cVelocityProperties(jm_getVelocityProperties_0__h__cVehicleProperties(l_ownerVehicleProperties)), this.f_halfImpactVelocityX)
+            jm_addlong_1__hJ__cBasicDecimal(jm_getVelocityXBasicDecimalP_0__h__cVelocityProperties(jm_getVelocityProperties_0__h__cVehicleProperties(l_vehicleProperties)), this.f_halfImpactVelocityX)
+        ELSE
+        END
+        IF (l_impactVelocityY # 0L) THEN
+            this.f_halfImpactVelocityY := (jr_lshr(l_impactVelocityY, 1))
+            jm_addlong_1__hJ__cBasicDecimal(jm_getVelocityYBasicDecimalP_0__h__cVelocityProperties(jm_getVelocityProperties_0__h__cVehicleProperties(l_ownerVehicleProperties)), this.f_halfImpactVelocityY)
+            jm_addlong_1__hJ__cBasicDecimal(jm_getVelocityXBasicDecimalP_0__h__cVelocityProperties(jm_getVelocityProperties_0__h__cVehicleProperties(l_vehicleProperties)), this.f_halfImpactVelocityY)
+        ELSE
+        END
+        CollidableVehicleBehavior__u_collideFriction_1__hO(this, l_ownerVehicleLayerInterface)
+        CollidableVehicleBehavior__u_collideFriction_1__hO(this, l_vehiclePropertiesCompositeInterface)
+        this.f_totalImpactVelocity := (l_impactVelocityX + l_impactVelocityY)
+END m_collideVehicle_2__pOO_rV;
+PROCEDURE (this: CollidableVehicleBehavior) m_collideFriction_1__pO_rV*(l_vehiclePropertiesCompositeInterface: Object);
+  VAR
+    l_vehicleFrictionProperties: Object
+BEGIN
+        l_vehicleFrictionProperties := jm_getVehicleFrictionProperties_0__h__cVehicleProperties(jm_getVehicleProperties_0__h__cVehiclePropertiesCompositeInterface(l_vehiclePropertiesCompositeInterface))
+        jm_friction_2__hUI__cVehicleFrictionProperties(jm_getVehicleFrictionProperties_0__h__cVehicleProperties(jm_getVehicleProperties_0__h__cVehiclePropertiesCompositeInterface(l_vehiclePropertiesCompositeInterface)), jm_getVelocityProperties_0__h__cVehicleProperties(jm_getVehicleProperties_0__h__cVehiclePropertiesCompositeInterface(l_vehiclePropertiesCompositeInterface)), jm_getCrashFrictionNominator_0__h__cVehicleFrictionProperties(l_vehicleFrictionProperties))
+END m_collideFriction_1__pO_rV;
 

@@ -1,206 +1,167 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.logic.communication.http.request*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.logic.communication.http.request
-unit NameSpaceRequestParam;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, BasicArrayList;
-
-type
-  {AB:TYPES}
-  TNameSpaceRequestParam = class(TObject)
-  public
-    logUtil: TLogUtil;
-    nameSpaceVector: TBasicArrayList;
-    nameSpacePropertiesHashMap: TJavaHashMap<TObject, TObject>;
-    value: string;
-    procedure InitFields;
-        constructor Create(nameSpace: string; value: string);
-        function getPackages: TBasicArrayList; virtual;
-        function getPackageProperties(packageIndex: Integer): TJavaHashMap<TObject, TObject>; virtual;
-        function getValue: string; virtual;
-        function generatePackagePropertiesHashMap(properties: string): TJavaHashMap<TObject, TObject>;
-  end;
-
-implementation
-uses
-  NameSpaceRequestParamData, StdUtil, StringUtil, Tokenizer, HtmlNameMathData, BasicArrayListD;
-
-
-{AB:CODE}
-
-procedure TNameSpaceRequestParam.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  
-  
-  
-end;
-    
-
-constructor TNameSpaceRequestParam.Create(nameSpace: string; value: string);
-var
-  beginIndex: Integer;
-  packages: string;
-  sepTokenizer: TTokenizer;
-  nameSpaceWithPropertiesVector: TBasicArrayList;
-  nameSpaceAndPropertiesTokenizer: TTokenizer;
-  packageIndex: Integer;
-  list: TBasicArrayList;
-  index: Integer;
-  size: Integer;
-  nameSpaceWithProperties: string;
-  nameSpaceAndPropertiesVector: TBasicArrayList;
-  packageName: string;
-  properties: string;
-  packagePropertiesHashMap: TJavaHashMap<TObject, TObject>;
-begin
-    inherited Create;
-    InitFields;
-        Self.nameSpaceVector := TBasicArrayListD.Create();
-        Self.nameSpacePropertiesHashMap := TStdUtil.getInstance().createHashMap();
-        Self.value := value;
-        beginIndex := (Pos(TJava.ToString(TNameSpaceRequestParamData.NAME), nameSpace) - 1);
-        if (beginIndex) < (0) then begin
-            raise SysUtils.Exception.Create('Not a NameSpaceRequest');
-        end;
-        packages := Copy(nameSpace, (((beginIndex) + (TNameSpaceRequestParamData.NAME.length())) + (TNameSpaceRequestParamData.SEP.length())) + 1, MaxInt);
-        sepTokenizer := TTokenizer.Create(TNameSpaceRequestParamData.SEP);
-        nameSpaceWithPropertiesVector := sepTokenizer.getTokensFromString(packages, TBasicArrayListD.Create());
-        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().HTTPREQUEST) then begin
-            Self.logUtil.putF(''#10'Sep Tokens: ' + nameSpaceWithPropertiesVector.toString(), TJava.Box(Self), 'NameSpaceRequestParam()');
-        end;
-        nameSpaceAndPropertiesTokenizer := TTokenizer.Create(TNameSpaceRequestParamData.PROPERTIES);
-        packageIndex := 0;
-        list := TBasicArrayListD.Create();
-        index := 0;
-        size := nameSpaceWithPropertiesVector.size();
-        while (index) < (size) do begin
-            nameSpaceWithProperties := TJava.UnboxString(TJava.ToObject(nameSpaceWithPropertiesVector.get(TJava.PostInc(index))));
-            list.clear();
-            nameSpaceAndPropertiesVector := nameSpaceAndPropertiesTokenizer.getTokensFromString(nameSpaceWithProperties, list);
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().HTTPREQUEST) then begin
-                Self.logUtil.putF(''#10'PackageName and PackageName Properties Tokens: ' + nameSpaceAndPropertiesVector.toString(), TJava.Box(Self), 'NameSpaceRequestParam()');
-            end;
-            if (nameSpaceAndPropertiesVector.size()) > (0) then begin
-                packageName := TJava.UnboxString(TJava.ToObject(nameSpaceAndPropertiesVector.get(0)));
-                if (packageName) = ('') then begin
-                    raise SysUtils.Exception.Create('Package Name Is Null');
-                end;
-                Self.nameSpaceVector.add(TJava.Box(packageName));
-                if (nameSpaceAndPropertiesVector.size()) > (1) then begin
-                    properties := TJava.UnboxString(TJava.ToObject(nameSpaceAndPropertiesVector.get(1)));
-                    packagePropertiesHashMap := Self.generatePackagePropertiesHashMap(properties);
-                    Self.nameSpacePropertiesHashMap.put(TJava.Box(IntToStr(packageIndex)), TJava.Box(packagePropertiesHashMap));
-                end;
-                Inc(packageIndex);
-            end;
-        end;
-        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().HTTPREQUEST) then begin
-            Self.logUtil.putF('NameSpace: ' + Self.nameSpaceVector.toString(), TJava.Box(Self), 'NameSpaceRequestParam()');
-        end;
-end;
-    
-
-function TNameSpaceRequestParam.getPackages: TBasicArrayList;
-begin
-        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().HTTPREQUEST) then begin
-            Self.logUtil.putF('NameSpace: ' + Self.nameSpaceVector.toString(), TJava.Box(Self), 'getPackages()');
-        end;
-        Exit(Self.nameSpaceVector);
-end;
-    
-
-function TNameSpaceRequestParam.getPackageProperties(packageIndex: Integer): TJavaHashMap<TObject, TObject>;
-var
-  packagePropertiesHashMap: TJavaHashMap<TObject, TObject>;
-begin
-        packagePropertiesHashMap := TJavaHashMap<TObject, TObject>(TJava.ToObject(Self.nameSpacePropertiesHashMap.get(TJava.Box(IntToStr(packageIndex)))));
-        if (packagePropertiesHashMap) = (nil) then begin
-            packagePropertiesHashMap := TStdUtil.getInstance().createHashMap();
-        end;
-        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().HTTPREQUEST) then begin
-            Self.logUtil.putF('Package Properties: ' + packagePropertiesHashMap.toString(), TJava.Box(Self), 'getPackagesProperties()');
-        end;
-        Exit(packagePropertiesHashMap);
-end;
-    
-
-function TNameSpaceRequestParam.getValue: string;
-begin
-        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().HTTPREQUEST) then begin
-            Self.logUtil.putF(''#10'Value: ' + Self.value, TJava.Box(Self), 'getValue()');
-        end;
-        Exit(Self.value);
-end;
-    
-
-// throws Exception
-function TNameSpaceRequestParam.generatePackagePropertiesHashMap(properties: string): TJavaHashMap<TObject, TObject>;
-var
-  propertiesTokenizer: TTokenizer;
-  packagePropertiesHashMap: TJavaHashMap<TObject, TObject>;
-  propertyVector: TBasicArrayList;
-  list: TBasicArrayList;
-  propertyTokenizer: TTokenizer;
-  index: Integer;
-  size: Integer;
-  property_: string;
-  propertyNameValueVector: TBasicArrayList;
-  index2: Integer;
-  propertyName: string;
-  propertyValue: string;
-begin
-        propertiesTokenizer := TTokenizer.Create(TNameSpaceRequestParamData.PROPERTIESSEPARATOR);
-        packagePropertiesHashMap := TStdUtil.getInstance().createHashMap();
-        propertyVector := propertiesTokenizer.getTokensFromString(properties, TBasicArrayListD.Create());
-        list := TBasicArrayListD.Create();
-        propertyTokenizer := TTokenizer.Create(THtmlNameMathData.getInstance().EQUALS);
-        index := 0;
-        size := propertyVector.size();
-        while (index) < (size) do begin
-            property_ := TJava.UnboxString(TJava.ToObject(propertyVector.get(index)));
-            list.clear();
-            propertyNameValueVector := propertyTokenizer.getTokensFromString(property_, list);
-            index2 := 0;
-            while (index2) < (propertyNameValueVector.size()) do begin
-                propertyName := TJava.UnboxString(TJava.ToObject(propertyNameValueVector.get(TJava.PostInc(index2))));
-                if (propertyNameValueVector.size()) > (1) then begin
-                    propertyValue := TJava.UnboxString(TJava.ToObject(propertyNameValueVector.get(TJava.PostInc(index2))));
-                    if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().HTTPREQUEST) then begin
-                        Self.logUtil.putF(''#10'Property Name: ' + propertyName + ''#10'Property Value: ' + propertyValue, TJava.Box(Self), 'generatePackagePropertiesHashMap()');
-                    end;
-                    packagePropertiesHashMap.put(TJava.Box(propertyName), TJava.Box(propertyValue));
-                end else begin
-                    packagePropertiesHashMap.put(TJava.Box(propertyName), TJava.Box(TStringUtil.getInstance().EMPTY_STRING));
-                end;
-            end;
-        end;
-        Exit(packagePropertiesHashMap);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass NameSpaceRequestParam extends Object*)
+TYPE
+  NameSpaceRequestParam* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_nameSpaceVector*: Object
+    f_nameSpacePropertiesHashMap*: Object
+    f_value*: Object
+  END
+VAR
+  NameSpaceRequestParam__sinit: BOOLEAN
+PROCEDURE NameSpaceRequestParam__clinit*();
+BEGIN
+    IF NameSpaceRequestParam__sinit THEN RETURN END
+    NameSpaceRequestParam__sinit := TRUE
+    Object__clinit()
+END NameSpaceRequestParam__clinit;
+PROCEDURE NameSpaceRequestParam__initFields*(this: NameSpaceRequestParam);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+END NameSpaceRequestParam__initFields;
+PROCEDURE NameSpaceRequestParam__init_2__pTT*(this: NameSpaceRequestParam; l_nameSpace: Object; l_value: Object);
+  VAR
+    l_beginIndex: INT32
+    l_packages: Object
+    l_sepTokenizer: Object
+    l_nameSpaceWithPropertiesVector: Object
+    l_nameSpaceAndPropertiesTokenizer: Object
+    l_packageIndex: INT32
+    l_list: Object
+    l_index: INT32
+    l_size: INT32
+    l_nameSpaceWithProperties: Object
+    l_nameSpaceAndPropertiesVector: Object
+    l_packageName: Object
+    l_properties: Object
+    l_packagePropertiesHashMap: Object
+BEGIN
+    Object__init_0__h(this)
+    NameSpaceRequestParam__initFields(this)
+        this.f_nameSpaceVector := BasicArrayListD__new_0__h()
+        this.f_nameSpacePropertiesHashMap := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+        this.f_value := l_value
+        l_beginIndex := jm_indexOf_1__hT__cString(l_nameSpace, NameSpaceRequestParamData__sget_NAME())
+        IF (l_beginIndex < 0) THEN
+            jr_throw(Exception__new_1__hT(jr_str("Not a NameSpaceRequest")))
+        END
+        l_packages := jm_substring_1__hI__cString(l_nameSpace, ((l_beginIndex + jm_length_0__h__cString(NameSpaceRequestParamData__sget_NAME())) + jm_length_0__h__cString(NameSpaceRequestParamData__sget_SEP())))
+        l_sepTokenizer := Tokenizer__new_1__hT(NameSpaceRequestParamData__sget_SEP())
+        l_nameSpaceWithPropertiesVector := jm_getTokensFromString_2__hTO__cTokenizer(l_sepTokenizer, l_packages, BasicArrayListD__new_0__h())
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_HTTPREQUEST__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_strx("\nSep Tokens: "), jm_toString_0__h__cBasicArrayList(l_nameSpaceWithPropertiesVector)), this, jr_str("NameSpaceRequestParam()"))
+        END
+        l_nameSpaceAndPropertiesTokenizer := Tokenizer__new_1__hT(NameSpaceRequestParamData__sget_PROPERTIES())
+        l_packageIndex := 0
+        l_list := BasicArrayListD__new_0__h()
+        l_index := 0
+        l_size := jm_size_0__h__cBasicArrayList(l_nameSpaceWithPropertiesVector)
+        WHILE (l_index < l_size) DO
+            l_nameSpaceWithProperties := jcast_String(jm_get_1__hI__cBasicArrayList(l_nameSpaceWithPropertiesVector, jr_postincI(l_index)))
+            jm_clear_0__h__cBasicArrayList(l_list)
+            l_nameSpaceAndPropertiesVector := jm_getTokensFromString_2__hTO__cTokenizer(l_nameSpaceAndPropertiesTokenizer, l_nameSpaceWithProperties, l_list)
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_HTTPREQUEST__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_strx("\nPackageName and PackageName Properties Tokens: "), jm_toString_0__h__cBasicArrayList(l_nameSpaceAndPropertiesVector)), this, jr_str("NameSpaceRequestParam()"))
+            END
+            IF (jm_size_0__h__cBasicArrayList(l_nameSpaceAndPropertiesVector) > 0) THEN
+                l_packageName := jcast_String(jm_get_1__hI__cBasicArrayList(l_nameSpaceAndPropertiesVector, 0))
+                IF (l_packageName = NIL) THEN
+                    jr_throw(Exception__new_1__hT(jr_str("Package Name Is Null")))
+                END
+                jm_add_1__hT__cBasicArrayList(this.f_nameSpaceVector, l_packageName)
+                IF (jm_size_0__h__cBasicArrayList(l_nameSpaceAndPropertiesVector) > 1) THEN
+                    l_properties := jcast_String(jm_get_1__hI__cBasicArrayList(l_nameSpaceAndPropertiesVector, 1))
+                    l_packagePropertiesHashMap := NameSpaceRequestParam__u_generatePackagePropertiesHashMap_1__hT(this, l_properties)
+                    jm_put_2__hTO__cHashMap(this.f_nameSpacePropertiesHashMap, Integer__s_toString_1__hI(l_packageIndex), l_packagePropertiesHashMap)
+                END
+                l_packageIndex := l_packageIndex + 1
+            END
+        END
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_HTTPREQUEST__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("NameSpace: "), jm_toString_0__h__cBasicArrayList(this.f_nameSpaceVector)), this, jr_str("NameSpaceRequestParam()"))
+        END
+END NameSpaceRequestParam__init_2__pTT;
+PROCEDURE NameSpaceRequestParam__new_2__pTT*(l_nameSpace: Object; l_value: Object): Object;
+  VAR this: NameSpaceRequestParam
+BEGIN
+    NameSpaceRequestParam__clinit()
+    NEW(this)
+    NameSpaceRequestParam__init_2__pTT(this, l_nameSpace, l_value)
+    RETURN this
+END NameSpaceRequestParam__new_2__pTT;
+PROCEDURE (this: NameSpaceRequestParam) m_getPackages_0__p_rO*(): Object;
+BEGIN
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_HTTPREQUEST__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("NameSpace: "), jm_toString_0__h__cBasicArrayList(this.f_nameSpaceVector)), this, jr_str("getPackages()"))
+        END
+        RETURN this.f_nameSpaceVector
+    RETURN NIL
+END m_getPackages_0__p_rO;
+PROCEDURE (this: NameSpaceRequestParam) m_getPackageProperties_1__pI_rO*(l_packageIndex: INT32): Object;
+  VAR
+    l_packagePropertiesHashMap: Object
+BEGIN
+        l_packagePropertiesHashMap := jcast_HashMap(jm_get_1__hT__cHashMap(this.f_nameSpacePropertiesHashMap, Integer__s_toString_1__hI(l_packageIndex)))
+        IF (l_packagePropertiesHashMap = NIL) THEN
+            l_packagePropertiesHashMap := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+        END
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_HTTPREQUEST__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Package Properties: "), jm_toString_0__h__cHashMap(l_packagePropertiesHashMap)), this, jr_str("getPackagesProperties()"))
+        END
+        RETURN l_packagePropertiesHashMap
+    RETURN NIL
+END m_getPackageProperties_1__pI_rO;
+PROCEDURE (this: NameSpaceRequestParam) m_getValue_0__p_rT*(): Object;
+BEGIN
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_HTTPREQUEST__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_strx("\nValue: "), this.f_value), this, jr_str("getValue()"))
+        END
+        RETURN this.f_value
+    RETURN NIL
+END m_getValue_0__p_rT;
+PROCEDURE (this: NameSpaceRequestParam) m_generatePackagePropertiesHashMap_1__pT_rO*(l_properties: Object): Object;
+  VAR
+    l_propertiesTokenizer: Object
+    l_packagePropertiesHashMap: Object
+    l_propertyVector: Object
+    l_list: Object
+    l_propertyTokenizer: Object
+    l_index: INT32
+    l_size: INT32
+    l_property: Object
+    l_propertyNameValueVector: Object
+    l_index2: INT32
+    l_propertyName: Object
+    l_propertyValue: Object
+BEGIN
+        l_propertiesTokenizer := Tokenizer__new_1__hT(NameSpaceRequestParamData__sget_PROPERTIESSEPARATOR())
+        l_packagePropertiesHashMap := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+        l_propertyVector := jm_getTokensFromString_2__hTO__cTokenizer(l_propertiesTokenizer, l_properties, BasicArrayListD__new_0__h())
+        l_list := BasicArrayListD__new_0__h()
+        l_propertyTokenizer := Tokenizer__new_1__hT(jgetf_EQUALS__cHtmlNameMathData(HtmlNameMathData__s_getInstance_0__h()))
+        l_index := 0
+        l_size := jm_size_0__h__cBasicArrayList(l_propertyVector)
+        WHILE (l_index < l_size) DO
+            l_property := jcast_String(jm_get_1__hI__cBasicArrayList(l_propertyVector, l_index))
+            jm_clear_0__h__cBasicArrayList(l_list)
+            l_propertyNameValueVector := jm_getTokensFromString_2__hTO__cTokenizer(l_propertyTokenizer, l_property, l_list)
+            l_index2 := 0
+            WHILE (l_index2 < jm_size_0__h__cBasicArrayList(l_propertyNameValueVector)) DO
+                l_propertyName := jcast_String(jm_get_1__hI__cBasicArrayList(l_propertyNameValueVector, jr_postincI(l_index2)))
+                IF (jm_size_0__h__cBasicArrayList(l_propertyNameValueVector) > 1) THEN
+                    l_propertyValue := jcast_String(jm_get_1__hI__cBasicArrayList(l_propertyNameValueVector, jr_postincI(l_index2)))
+                    IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_HTTPREQUEST__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_concat(jr_concat(jr_strx("\nProperty Name: "), l_propertyName), jr_strx("\nProperty Value: ")), l_propertyValue), this, jr_str("generatePackagePropertiesHashMap()"))
+                    END
+                    jm_put_2__hTT__cHashMap(l_packagePropertiesHashMap, l_propertyName, l_propertyValue)
+                ELSE
+                    jm_put_2__hTT__cHashMap(l_packagePropertiesHashMap, l_propertyName, jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h()))
+                END
+            END
+        END
+        RETURN l_packagePropertiesHashMap
+    RETURN NIL
+END m_generatePackagePropertiesHashMap_1__pT_rO;
 

@@ -1,173 +1,123 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.input.motion*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.input.motion
-unit AllMotionRecognizer;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, GPointCircularPool, TouchButtonRecognizer, MotionGestureRecognizer, LogUtil, MotionRecognizer;
-
-type
-  {AB:TYPES}
-  TAllMotionRecognizer = class(TMotionRecognizer)
-  public
-    logUtil: TLogUtil;
-    motionGestureRecognizer: TMotionGestureRecognizer;
-    touchButtonProcessing: Boolean;
-    touchButtonRecognizer: TTouchButtonRecognizer;
-    id: Integer;
-    lastX: Integer;
-    lastY: Integer;
-    class var index: Integer;
-    class var pointCircularPool: TGPointCircularPool;
-    procedure InitFields;
-        constructor Create;
-        procedure processStartMotionEvent(x: Integer; y: Integer; deviceId: Integer; modifiers: Integer); override;
-        procedure processEndMotionEvent(x: Integer; y: Integer; deviceId: Integer; modifiers: Integer); override;
-        procedure processDraggedMotionEvent(x: Integer; y: Integer; deviceId: Integer; modifiers: Integer); override;
-        procedure processMovedMotionEvent(x: Integer; y: Integer; deviceId: Integer; modifiers: Integer); virtual;
-        procedure processScrolledMotionEvent(x: Integer; y: Integer; deviceId: Integer; modifiers: Integer); virtual;
-        function getMotionGestureRecognizer: TMotionGestureRecognizer;
-  end;
-
-implementation
-uses
-  CustomGPoint;
-
-
-{AB:CODE}
-
-procedure TAllMotionRecognizer.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  
-  Self.touchButtonProcessing := False;
-  
-  
-  
-  
-end;
-    
-
-constructor TAllMotionRecognizer.Create;
-begin
-    inherited Create;
-    InitFields;
-        Self.id := TJava.PostInc(TAllMotionRecognizer.index);
-        Self.motionGestureRecognizer := TMotionGestureRecognizer.Create(Self.id);
-        Self.touchButtonRecognizer := TTouchButtonRecognizer.Create();
-end;
-    
-
-// throws Exception
-procedure TAllMotionRecognizer.processStartMotionEvent(x: Integer; y: Integer; deviceId: Integer; modifiers: Integer);
-var
-  point: TCustomGPoint;
-begin
-        if Self.touchButtonRecognizer.pressTouchButtonInput(x, y, deviceId) then begin
-            Self.touchButtonProcessing := True;
-        end;
-        if not (Self.touchButtonProcessing) then begin
-            point := TCustomGPoint(TJava.ToObject(TAllMotionRecognizer.pointCircularPool.getNextInstance()));
-            point.setX(x);
-            point.setY(y);
-            Self.motionGestureRecognizer.processPressedMotionEvent(point, deviceId, modifiers);
-        end;
-end;
-    
-
-// throws Exception
-procedure TAllMotionRecognizer.processEndMotionEvent(x: Integer; y: Integer; deviceId: Integer; modifiers: Integer);
-var
-  point: TCustomGPoint;
-begin
-        if Self.touchButtonRecognizer.releaseTouchButtonInput(x, y, deviceId) then begin
-        end;
-        if not (Self.touchButtonProcessing) then begin
-            point := TCustomGPoint(TJava.ToObject(TAllMotionRecognizer.pointCircularPool.getNextInstance()));
-            point.setX(x);
-            point.setY(y);
-            Self.motionGestureRecognizer.processReleasedMotionEvent(point, deviceId, modifiers);
-        end;
-        if Self.touchButtonProcessing then begin
-            Self.touchButtonProcessing := False;
-        end;
-end;
-    
-
-// throws Exception
-procedure TAllMotionRecognizer.processDraggedMotionEvent(x: Integer; y: Integer; deviceId: Integer; modifiers: Integer);
-var
-  point: TCustomGPoint;
-begin
-        if Self.touchButtonProcessing then begin
-            Self.touchButtonRecognizer.pressTouchButtonInput(x, y, deviceId);
-        end;
-        if not (Self.touchButtonProcessing) then begin
-            point := TCustomGPoint(TJava.ToObject(TAllMotionRecognizer.pointCircularPool.getNextInstance()));
-            point.setX(x);
-            point.setY(y);
-            Self.motionGestureRecognizer.processDraggedMotionEvent(point, deviceId, modifiers);
-        end;
-end;
-    
-
-// throws Exception
-procedure TAllMotionRecognizer.processMovedMotionEvent(x: Integer; y: Integer; deviceId: Integer; modifiers: Integer);
-var
-  point: TCustomGPoint;
-begin
-        if ((x) <> (Self.lastX)) or ((y) <> (Self.lastY)) then begin
-            Self.lastX := x;
-            Self.lastY := y;
-            point := TCustomGPoint(TJava.ToObject(TAllMotionRecognizer.pointCircularPool.getNextInstance()));
-            point.setX(x);
-            point.setY(y);
-            Self.motionGestureRecognizer.processMovedMotionEvent(point, deviceId, modifiers);
-        end;
-end;
-    
-
-// throws Exception
-procedure TAllMotionRecognizer.processScrolledMotionEvent(x: Integer; y: Integer; deviceId: Integer; modifiers: Integer);
-var
-  point: TCustomGPoint;
-begin
-        point := TCustomGPoint(TJava.ToObject(TAllMotionRecognizer.pointCircularPool.getNextInstance()));
-        point.setX(x);
-        point.setY(y);
-        Self.motionGestureRecognizer.processScrolledMotionEvent(point, deviceId, modifiers);
-end;
-    
-
-function TAllMotionRecognizer.getMotionGestureRecognizer: TMotionGestureRecognizer;
-begin
-        Exit(Self.motionGestureRecognizer);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TAllMotionRecognizer.index := 0;
-  TAllMotionRecognizer.pointCircularPool := TGPointCircularPool.Create(40);
-  {AB:END}
-
-end.
+(*jclass AllMotionRecognizer extends MotionRecognizer*)
+TYPE
+  AllMotionRecognizer* = POINTER TO RECORD (MotionRecognizer)
+    f_logUtil*: Object
+    f_motionGestureRecognizer*: Object
+    f_touchButtonProcessing*: BOOLEAN
+    f_touchButtonRecognizer*: Object
+    f_id*: INT32
+    f_lastX*: INT32
+    f_lastY*: INT32
+  END
+VAR
+  AllMotionRecognizer__sinit: BOOLEAN
+  AllMotionRecognizer__sv_index*: INT32
+  AllMotionRecognizer__sv_pointCircularPool*: Object
+PROCEDURE AllMotionRecognizer__sget_index*(): INT32; BEGIN AllMotionRecognizer__clinit(); RETURN AllMotionRecognizer__sv_index END AllMotionRecognizer__sget_index;
+PROCEDURE AllMotionRecognizer__sset_index*(v: INT32): INT32; BEGIN AllMotionRecognizer__clinit(); AllMotionRecognizer__sv_index := v; RETURN v END AllMotionRecognizer__sset_index;
+PROCEDURE AllMotionRecognizer__sget_pointCircularPool*(): Object; BEGIN AllMotionRecognizer__clinit(); RETURN AllMotionRecognizer__sv_pointCircularPool END AllMotionRecognizer__sget_pointCircularPool;
+PROCEDURE AllMotionRecognizer__sset_pointCircularPool*(v: Object): Object; BEGIN AllMotionRecognizer__clinit(); AllMotionRecognizer__sv_pointCircularPool := v; RETURN v END AllMotionRecognizer__sset_pointCircularPool;
+PROCEDURE AllMotionRecognizer__clinit*();
+BEGIN
+    IF AllMotionRecognizer__sinit THEN RETURN END
+    AllMotionRecognizer__sinit := TRUE
+    MotionRecognizer__clinit()
+    AllMotionRecognizer__sv_index := 0
+    AllMotionRecognizer__sv_pointCircularPool := GPointCircularPool__new_1__hI(40)
+END AllMotionRecognizer__clinit;
+PROCEDURE AllMotionRecognizer__initFields*(this: AllMotionRecognizer);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_touchButtonProcessing := FALSE
+END AllMotionRecognizer__initFields;
+PROCEDURE AllMotionRecognizer__init_0__p*(this: AllMotionRecognizer);
+BEGIN
+    MotionRecognizer__init_0__h(this)
+    AllMotionRecognizer__initFields(this)
+        this.f_id := jr_postincI(AllMotionRecognizer__sget_index())
+        this.f_motionGestureRecognizer := MotionGestureRecognizer__new_1__hI(this.f_id)
+        this.f_touchButtonRecognizer := TouchButtonRecognizer__new_0__h()
+END AllMotionRecognizer__init_0__p;
+PROCEDURE AllMotionRecognizer__new_0__p*(): Object;
+  VAR this: AllMotionRecognizer
+BEGIN
+    AllMotionRecognizer__clinit()
+    NEW(this)
+    AllMotionRecognizer__init_0__p(this)
+    RETURN this
+END AllMotionRecognizer__new_0__p;
+PROCEDURE (this: AllMotionRecognizer) m_processStartMotionEvent_4__pIIII_rV*(l_x: INT32; l_y: INT32; l_deviceId: INT32; l_modifiers: INT32);
+  VAR
+    l_point: Object
+BEGIN
+        IF jm_pressTouchButtonInput_3__hIII__cTouchButtonRecognizer(this.f_touchButtonRecognizer, l_x, l_y, l_deviceId) THEN
+            this.f_touchButtonProcessing := TRUE
+        END
+        IF (~this.f_touchButtonProcessing) THEN
+            l_point := jcast_CustomGPoint(jm_getNextInstance_0__h__cGPointCircularPool(AllMotionRecognizer__sget_pointCircularPool()))
+            jm_setX_1__hI__cCustomGPoint(l_point, l_x)
+            jm_setY_1__hI__cCustomGPoint(l_point, l_y)
+            jm_processPressedMotionEvent_3__hOII__cMotionGestureRecognizer(this.f_motionGestureRecognizer, l_point, l_deviceId, l_modifiers)
+        END
+END m_processStartMotionEvent_4__pIIII_rV;
+PROCEDURE (this: AllMotionRecognizer) m_processEndMotionEvent_4__pIIII_rV*(l_x: INT32; l_y: INT32; l_deviceId: INT32; l_modifiers: INT32);
+  VAR
+    l_point: Object
+BEGIN
+        IF jm_releaseTouchButtonInput_3__hIII__cTouchButtonRecognizer(this.f_touchButtonRecognizer, l_x, l_y, l_deviceId) THEN
+        END
+        IF (~this.f_touchButtonProcessing) THEN
+            l_point := jcast_CustomGPoint(jm_getNextInstance_0__h__cGPointCircularPool(AllMotionRecognizer__sget_pointCircularPool()))
+            jm_setX_1__hI__cCustomGPoint(l_point, l_x)
+            jm_setY_1__hI__cCustomGPoint(l_point, l_y)
+            jm_processReleasedMotionEvent_3__hOII__cMotionGestureRecognizer(this.f_motionGestureRecognizer, l_point, l_deviceId, l_modifiers)
+        END
+        IF this.f_touchButtonProcessing THEN
+            this.f_touchButtonProcessing := FALSE
+        END
+END m_processEndMotionEvent_4__pIIII_rV;
+PROCEDURE (this: AllMotionRecognizer) m_processDraggedMotionEvent_4__pIIII_rV*(l_x: INT32; l_y: INT32; l_deviceId: INT32; l_modifiers: INT32);
+  VAR
+    l_point: Object
+BEGIN
+        IF this.f_touchButtonProcessing THEN
+            jm_pressTouchButtonInput_3__hIII__cTouchButtonRecognizer(this.f_touchButtonRecognizer, l_x, l_y, l_deviceId)
+        END
+        IF (~this.f_touchButtonProcessing) THEN
+            l_point := jcast_CustomGPoint(jm_getNextInstance_0__h__cGPointCircularPool(AllMotionRecognizer__sget_pointCircularPool()))
+            jm_setX_1__hI__cCustomGPoint(l_point, l_x)
+            jm_setY_1__hI__cCustomGPoint(l_point, l_y)
+            jm_processDraggedMotionEvent_3__hOII__cMotionGestureRecognizer(this.f_motionGestureRecognizer, l_point, l_deviceId, l_modifiers)
+        END
+END m_processDraggedMotionEvent_4__pIIII_rV;
+PROCEDURE (this: AllMotionRecognizer) m_processMovedMotionEvent_4__pIIII_rV*(l_x: INT32; l_y: INT32; l_deviceId: INT32; l_modifiers: INT32);
+  VAR
+    l_point: Object
+BEGIN
+        IF ((l_x # this.f_lastX) OR (l_y # this.f_lastY)) THEN
+            this.f_lastX := l_x
+            this.f_lastY := l_y
+            l_point := jcast_CustomGPoint(jm_getNextInstance_0__h__cGPointCircularPool(AllMotionRecognizer__sget_pointCircularPool()))
+            jm_setX_1__hI__cCustomGPoint(l_point, l_x)
+            jm_setY_1__hI__cCustomGPoint(l_point, l_y)
+            jm_processMovedMotionEvent_3__hOII__cMotionGestureRecognizer(this.f_motionGestureRecognizer, l_point, l_deviceId, l_modifiers)
+        END
+END m_processMovedMotionEvent_4__pIIII_rV;
+PROCEDURE (this: AllMotionRecognizer) m_processScrolledMotionEvent_4__pIIII_rV*(l_x: INT32; l_y: INT32; l_deviceId: INT32; l_modifiers: INT32);
+  VAR
+    l_point: Object
+BEGIN
+        l_point := jcast_CustomGPoint(jm_getNextInstance_0__h__cGPointCircularPool(AllMotionRecognizer__sget_pointCircularPool()))
+        jm_setX_1__hI__cCustomGPoint(l_point, l_x)
+        jm_setY_1__hI__cCustomGPoint(l_point, l_y)
+        jm_processScrolledMotionEvent_3__hOII__cMotionGestureRecognizer(this.f_motionGestureRecognizer, l_point, l_deviceId, l_modifiers)
+END m_processScrolledMotionEvent_4__pIIII_rV;
+PROCEDURE (this: AllMotionRecognizer) m_getMotionGestureRecognizer_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_motionGestureRecognizer
+    RETURN NIL
+END m_getMotionGestureRecognizer_0__p_rO;
 

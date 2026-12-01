@@ -1,177 +1,133 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.input.motion.button*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.input.motion.button
-unit TouchButtonRecognizer;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, DownGameKeyEventHandler, UpGameKeyEventHandler, LogUtil, RectangleCollisionUtil, TouchButtonInput, CurrentlyPressedTouchButtonSingleton, ReleaseHelper;
-
-type
-  {AB:TYPES}
-  TTouchButtonRecognizer = class(TObject)
-  public
-    logUtil: TLogUtil;
-    rectangleCollisionUtil: TRectangleCollisionUtil;
-    upGameKeyEventHandler: TUpGameKeyEventHandler;
-    downGameKeyEventHandler: TDownGameKeyEventHandler;
-    lastPressedTouchButtonInput: TTouchButtonInput;
-    currentlyPressedTouchButtonSingleton: TCurrentlyPressedTouchButtonSingleton;
-    releaseHelper: TReleaseHelper;
-    procedure InitFields;
-        constructor Create;
-        procedure processRelease(touchButtonInput_: TTouchButtonInput; deviceId: Integer);
-        function releaseTouchButtonInput(x: Integer; y: Integer; deviceId: Integer): Boolean; virtual;
-        function pressTouchButtonInput(x: Integer; y: Integer; deviceId: Integer): Boolean; virtual;
-  end;
-
-implementation
-uses
-  BasicTouchInputFactory, TouchScreenFactory, MultitouchReleaseHelper, TouchButtonFactory, TouchButton, GameKeyEvent, GPoint, Rectangle, BasicArrayList;
-
-
-{AB:CODE}
-
-procedure TTouchButtonRecognizer.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.rectangleCollisionUtil := TRectangleCollisionUtil.getInstance();
-  Self.upGameKeyEventHandler := TUpGameKeyEventHandler.getInstance();
-  Self.downGameKeyEventHandler := TDownGameKeyEventHandler.getInstance();
-  Self.lastPressedTouchButtonInput := TBasicTouchInputFactory.getInstance().NONE;
-  Self.currentlyPressedTouchButtonSingleton := TCurrentlyPressedTouchButtonSingleton.getInstance();
-  
-end;
-    
-
-constructor TTouchButtonRecognizer.Create;
-begin
-    inherited Create;
-    InitFields;
-        if TTouchScreenFactory.getInstance().isMultiTouch() then begin
-            Self.releaseHelper := TMultitouchReleaseHelper.Create(Self);
-        end else begin
-            Self.releaseHelper := TReleaseHelper.Create(Self);
-        end;
-end;
-    
-
-// throws Exception
-procedure TTouchButtonRecognizer.processRelease(touchButtonInput_: TTouchButtonInput; deviceId: Integer);
-var
-  gameKeyEvent_: TGameKeyEvent;
-begin
-        Self.releaseHelper.release(touchButtonInput_, deviceId);
-        gameKeyEvent_ := touchButtonInput_.getGameKeyEvent();
-        Self.upGameKeyEventHandler.fireEvent(gameKeyEvent_);
-        Self.upGameKeyEventHandler.getInstanceForDevice(deviceId).fireEvent(gameKeyEvent_);
-        Self.currentlyPressedTouchButtonSingleton.remove(touchButtonInput_);
-end;
-    
-
-// throws Exception
-function TTouchButtonRecognizer.releaseTouchButtonInput(x: Integer; y: Integer; deviceId: Integer): Boolean;
-var
-  touchButtonInput_: TTouchButtonInput;
-  list: TBasicArrayList;
-  rectangle_: TRectangle;
-  point: TGPoint;
-  touchButton_: TTouchButton;
-  index: Integer;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        touchButtonInput_ := Self.lastPressedTouchButtonInput;
-        if Self.currentlyPressedTouchButtonSingleton.contains(touchButtonInput_) then begin
-            Self.lastPressedTouchButtonInput := TBasicTouchInputFactory.getInstance().NONE;
-            Self.processRelease(touchButtonInput_, deviceId);
-            Exit(True);
-        end else begin
-            list := TTouchButtonFactory.getInstance().getList();
+(*jclass TouchButtonRecognizer extends Object*)
+TYPE
+  TouchButtonRecognizer* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_rectangleCollisionUtil*: Object
+    f_upGameKeyEventHandler*: Object
+    f_downGameKeyEventHandler*: Object
+    f_lastPressedTouchButtonInput*: Object
+    f_currentlyPressedTouchButtonSingleton*: Object
+    f_releaseHelper*: Object
+  END
+VAR
+  TouchButtonRecognizer__sinit: BOOLEAN
+PROCEDURE TouchButtonRecognizer__clinit*();
+BEGIN
+    IF TouchButtonRecognizer__sinit THEN RETURN END
+    TouchButtonRecognizer__sinit := TRUE
+    Object__clinit()
+END TouchButtonRecognizer__clinit;
+PROCEDURE TouchButtonRecognizer__initFields*(this: TouchButtonRecognizer);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_rectangleCollisionUtil := RectangleCollisionUtil__s_getInstance_0__h()
+    this.f_upGameKeyEventHandler := UpGameKeyEventHandler__s_getInstance_0__h()
+    this.f_downGameKeyEventHandler := DownGameKeyEventHandler__s_getInstance_0__h()
+    this.f_lastPressedTouchButtonInput := jgetf_NONE__cBasicTouchInputFactory(BasicTouchInputFactory__s_getInstance_0__h())
+    this.f_currentlyPressedTouchButtonSingleton := CurrentlyPressedTouchButtonSingleton__s_getInstance_0__h()
+END TouchButtonRecognizer__initFields;
+PROCEDURE TouchButtonRecognizer__init_0__p*(this: TouchButtonRecognizer);
+BEGIN
+    Object__init_0__h(this)
+    TouchButtonRecognizer__initFields(this)
+        IF jm_isMultiTouch_0__h__cTouchScreenFactory(TouchScreenFactory__s_getInstance_0__h()) THEN
+            this.f_releaseHelper := MultitouchReleaseHelper__new_1__hO(this)
+        ELSE
+            this.f_releaseHelper := ReleaseHelper__new_1__hO(this)
+        END
+END TouchButtonRecognizer__init_0__p;
+PROCEDURE TouchButtonRecognizer__new_0__p*(): Object;
+  VAR this: TouchButtonRecognizer
+BEGIN
+    TouchButtonRecognizer__clinit()
+    NEW(this)
+    TouchButtonRecognizer__init_0__p(this)
+    RETURN this
+END TouchButtonRecognizer__new_0__p;
+PROCEDURE (this: TouchButtonRecognizer) m_processRelease_2__pOI_rV*(l_touchButtonInput: Object; l_deviceId: INT32);
+  VAR
+    l_gameKeyEvent: Object
+BEGIN
+        jm_release_2__hOI__cReleaseHelper(this.f_releaseHelper, l_touchButtonInput, l_deviceId)
+        l_gameKeyEvent := jm_getGameKeyEvent_0__h__cTouchButtonInput(l_touchButtonInput)
+        jm_fireEvent_1__hO__cUpGameKeyEventHandler(this.f_upGameKeyEventHandler, l_gameKeyEvent)
+        jm_fireEvent_1__hO__cUpGameKeyEventHandlerBase(jm_getInstanceForDevice_1__hI__cUpGameKeyEventHandler(this.f_upGameKeyEventHandler, l_deviceId), l_gameKeyEvent)
+        jm_remove_1__hO__cCurrentlyPressedTouchButtonSingleton(this.f_currentlyPressedTouchButtonSingleton, l_touchButtonInput)
+END m_processRelease_2__pOI_rV;
+PROCEDURE (this: TouchButtonRecognizer) m_releaseTouchButtonInput_3__pIII_rZ*(l_x: INT32; l_y: INT32; l_deviceId: INT32): BOOLEAN;
+  VAR
+    l_touchButtonInput: Object
+    l_list: Object
+    l_rectangle: Object
+    l_point: Object
+    l_touchButton: Object
+    l_index: INT32
+BEGIN
+        l_touchButtonInput := this.f_lastPressedTouchButtonInput
+        IF jm_contains_1__hO__cCurrentlyPressedTouchButtonSingleton(this.f_currentlyPressedTouchButtonSingleton, l_touchButtonInput) THEN
+            this.f_lastPressedTouchButtonInput := jgetf_NONE__cBasicTouchInputFactory(BasicTouchInputFactory__s_getInstance_0__h())
+            TouchButtonRecognizer__u_processRelease_2__hOI(this, l_touchButtonInput, l_deviceId)
+            RETURN TRUE
+        ELSE
+            l_list := jm_getList_0__h__cTouchButtonFactory(TouchButtonFactory__s_getInstance_0__h())
             
             
             
-            for index := (list.size()) - (1) downto 0 do begin
-                touchButton_ := TTouchButton(TJava.ToObject(list.objectArray[index]));
-                rectangle_ := touchButton_.getRectangle();
-                point := rectangle_.getPoint();
-                if Self.rectangleCollisionUtil.isInside(point.getX(), point.getY(), rectangle_.getMaxX(), rectangle_.getMaxY(), x, y) then begin
-                    touchButtonInput_ := touchButton_.getTouchButtonInput();
-                    Self.processRelease(touchButtonInput_, deviceId);
-                    Exit(True);
-                end;
-            end;
-        end;
-        Exit(False);
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-// throws Exception
-function TTouchButtonRecognizer.pressTouchButtonInput(x: Integer; y: Integer; deviceId: Integer): Boolean;
-var
-  list: TBasicArrayList;
-  rectangle_: TRectangle;
-  point: TGPoint;
-  touchButton_: TTouchButton;
-  touchButtonInput_: TTouchButtonInput;
-  gameKeyEvent_: TGameKeyEvent;
-  index: Integer;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        list := TTouchButtonFactory.getInstance().getList();
+            l_index := (jm_size_0__h__cBasicArrayList(l_list) - 1)
+            WHILE (l_index >= 0) DO
+                l_touchButton := jcast_TouchButton(jr_elemObjArray(jgetf_objectArray__cBasicArrayList(l_list), l_index))
+                l_rectangle := jm_getRectangle_0__h__cTouchButton(l_touchButton)
+                l_point := jm_getPoint_0__h__cRectangle(l_rectangle)
+                IF jm_isInside_6__hIIIIII__cRectangleCollisionUtil(this.f_rectangleCollisionUtil, jm_getX_0__h__cGPoint(l_point), jm_getY_0__h__cGPoint(l_point), jm_getMaxX_0__h__cRectangle(l_rectangle), jm_getMaxY_0__h__cRectangle(l_rectangle), l_x, l_y) THEN
+                    l_touchButtonInput := jm_getTouchButtonInput_0__h__cTouchButton(l_touchButton)
+                    TouchButtonRecognizer__u_processRelease_2__hOI(this, l_touchButtonInput, l_deviceId)
+                    RETURN TRUE
+                END
+                l_index := l_index - 1
+            END
+        END
+        RETURN FALSE
+    RETURN FALSE
+END m_releaseTouchButtonInput_3__pIII_rZ;
+PROCEDURE (this: TouchButtonRecognizer) m_pressTouchButtonInput_3__pIII_rZ*(l_x: INT32; l_y: INT32; l_deviceId: INT32): BOOLEAN;
+  VAR
+    l_list: Object
+    l_rectangle: Object
+    l_point: Object
+    l_touchButton: Object
+    l_touchButtonInput: Object
+    l_gameKeyEvent: Object
+    l_index: INT32
+BEGIN
+        l_list := jm_getList_0__h__cTouchButtonFactory(TouchButtonFactory__s_getInstance_0__h())
         
         
         
         
         
-        for index := (list.size()) - (1) downto 0 do begin
-            touchButton_ := TTouchButton(TJava.ToObject(list.objectArray[index]));
-            rectangle_ := touchButton_.getRectangle();
-            point := rectangle_.getPoint();
-            if Self.rectangleCollisionUtil.isInside(point.getX(), point.getY(), rectangle_.getMaxX(), rectangle_.getMaxY(), x, y) then begin
-                touchButtonInput_ := touchButton_.getTouchButtonInput();
-                if not (Self.currentlyPressedTouchButtonSingleton.contains(touchButtonInput_)) then begin
-                    Self.releaseHelper.release(touchButtonInput_, deviceId);
-                    Self.lastPressedTouchButtonInput := touchButtonInput_;
-                    Self.currentlyPressedTouchButtonSingleton.add(touchButtonInput_);
-                    gameKeyEvent_ := touchButtonInput_.getGameKeyEvent();
-                    Self.downGameKeyEventHandler.fireEvent(gameKeyEvent_);
-                    Self.downGameKeyEventHandler.getInstanceForDevice(deviceId).fireEvent(gameKeyEvent_);
-                end;
-                Exit(True);
-            end;
-        end;
-        Exit(False);
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+        l_index := (jm_size_0__h__cBasicArrayList(l_list) - 1)
+        WHILE (l_index >= 0) DO
+            l_touchButton := jcast_TouchButton(jr_elemObjArray(jgetf_objectArray__cBasicArrayList(l_list), l_index))
+            l_rectangle := jm_getRectangle_0__h__cTouchButton(l_touchButton)
+            l_point := jm_getPoint_0__h__cRectangle(l_rectangle)
+            IF jm_isInside_6__hIIIIII__cRectangleCollisionUtil(this.f_rectangleCollisionUtil, jm_getX_0__h__cGPoint(l_point), jm_getY_0__h__cGPoint(l_point), jm_getMaxX_0__h__cRectangle(l_rectangle), jm_getMaxY_0__h__cRectangle(l_rectangle), l_x, l_y) THEN
+                l_touchButtonInput := jm_getTouchButtonInput_0__h__cTouchButton(l_touchButton)
+                IF (~jm_contains_1__hO__cCurrentlyPressedTouchButtonSingleton(this.f_currentlyPressedTouchButtonSingleton, l_touchButtonInput)) THEN
+                    jm_release_2__hOI__cReleaseHelper(this.f_releaseHelper, l_touchButtonInput, l_deviceId)
+                    this.f_lastPressedTouchButtonInput := l_touchButtonInput
+                    jm_add_1__hO__cCurrentlyPressedTouchButtonSingleton(this.f_currentlyPressedTouchButtonSingleton, l_touchButtonInput)
+                    l_gameKeyEvent := jm_getGameKeyEvent_0__h__cTouchButtonInput(l_touchButtonInput)
+                    jm_fireEvent_1__hO__cDownGameKeyEventHandler(this.f_downGameKeyEventHandler, l_gameKeyEvent)
+                    jm_fireEvent_1__hO__cDownGameKeyEventHandlerBase(jm_getInstanceForDevice_1__hI__cDownGameKeyEventHandler(this.f_downGameKeyEventHandler, l_deviceId), l_gameKeyEvent)
+                END
+                RETURN TRUE
+            END
+            l_index := l_index - 1
+        END
+        RETURN FALSE
+    RETURN FALSE
+END m_pressTouchButtonInput_3__pIII_rZ;
 

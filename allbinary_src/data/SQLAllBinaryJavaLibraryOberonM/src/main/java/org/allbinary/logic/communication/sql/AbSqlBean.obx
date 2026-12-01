@@ -1,240 +1,261 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.logic.communication.sql*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.logic.communication.sql
-unit AbSqlBean;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, DbConnectionInfo, LogUtil, AbSqlRow;
-
-type
-  {AB:TYPES}
-  TAbSqlBean = class(TAbSqlRow)
-  public
-    logUtil: TLogUtil;
-    METHOD_GET_FIELD: string;
-    METHOD_IS_SUBSET_OF_ENTRY: string;
-    procedure InitFields;
-        constructor Create(databaseConnectionInfoInterface: TDbConnectionInfo);
-        function getField(key: string; value: string; requestedField: string): string; overload; virtual;
-        function getField(keysAndValues: TJavaHashMap<TObject, TObject>; requestedField: string): string; overload; virtual;
-        function isSubsetOfEntry(key: string; value: string; columnsAndValues: TJavaHashMap<TObject, TObject>): string; virtual;
-  end;
-
-implementation
-uses
-  StringMaker;
-
-
-{AB:CODE}
-
-procedure TAbSqlBean.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.METHOD_GET_FIELD := 'getField';
-  Self.METHOD_IS_SUBSET_OF_ENTRY := 'isSubsetOfEntry';
-end;
-    
-
-constructor TAbSqlBean.Create(databaseConnectionInfoInterface: TDbConnectionInfo);
-begin
-        inherited Create(databaseConnectionInfoInterface);
-        InitFields;
-end;
-    
-
-function TAbSqlBean.getField(key: string; value: string; requestedField: string): string;
-var
-  stringBuffer: TStringMaker;
-  sqlStatement: string;
-  field: string;
-  rset: TResultSet;
-begin
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append(Self.sqlStrings.SELECT);
-        stringBuffer.append(requestedField);
-        stringBuffer.append(Self.sqlStrings.FROM);
-        stringBuffer.append(Self.getTableName());
-        stringBuffer.append(Self.sqlStrings.WHERE);
-        stringBuffer.append(key);
-        stringBuffer.append(Self.sqlStrings.EQUAL_QUOTE);
-        stringBuffer.append(value);
-        stringBuffer.append(Self.sqlStrings.CLOSE_QUOTE);
-        sqlStatement := stringBuffer.toString();
-        try
-            field := Self.stringUtil.EMPTY_STRING;
-            rset := Self.executeSQLStatement(sqlStatement);
-            while rset.next() do begin
-                field := rset.getString(requestedField);
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                    stringBuffer.delete_(0, stringBuffer.length());
-                    stringBuffer.append(Self.sqlStrings.SQL_STATEMENT_LABEL);
-                    stringBuffer.append(sqlStatement);
-                    stringBuffer.append(Self.sqlStrings.FIELD_VALUE);
-                    stringBuffer.append(field);
-                    Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), Self.METHOD_GET_FIELD);
-                end;
-                Exit(field);
-            end;
-            Exit(nil);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGINGERROR) then begin
-                Self.logUtil.put(TJava.ToString(Self.FAILED_SQL_STATEMENT) + sqlStatement, TJava.Box(Self), Self.METHOD_GET_FIELD, TJava.Box(e));
-            end;
-            Exit(TJava.ToString(Self.FAILED_SQL_STATEMENT) + sqlStatement);
-            end;
-        end;
-end;
-    
-
-function TAbSqlBean.getField(keysAndValues: TJavaHashMap<TObject, TObject>; requestedField: string): string;
-var
-  stringBuffer: TStringMaker;
-  field: string;
-  set_: ISet;
-  keyArray: TArray<TObject>;
-  size: Integer;
-  key: string;
-  value: string;
-  i: Integer;
-  sqlStatement: string;
-  rset: TResultSet;
-begin
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append(Self.sqlStrings.SELECT);
-        stringBuffer.append(requestedField);
-        stringBuffer.append(Self.sqlStrings.FROM);
-        stringBuffer.append(Self.getTableName());
-        stringBuffer.append(Self.sqlStrings.WHERE);
-        try
-            field := Self.stringUtil.EMPTY_STRING;
-            set_ := keysAndValues.keySet();
-            keyArray := set_.toArray();
-            size := System.Length(keyArray);
+(*jclass AbSqlBean extends AbSqlRow*)
+TYPE
+  AbSqlBean* = POINTER TO RECORD (AbSqlRow)
+    f_logUtil*: Object
+    f_METHOD_GET_FIELD*: Object
+    f_METHOD_IS_SUBSET_OF_ENTRY*: Object
+  END
+VAR
+  AbSqlBean__sinit: BOOLEAN
+PROCEDURE AbSqlBean__clinit*();
+BEGIN
+    IF AbSqlBean__sinit THEN RETURN END
+    AbSqlBean__sinit := TRUE
+    AbSqlRow__clinit()
+END AbSqlBean__clinit;
+PROCEDURE AbSqlBean__initFields*(this: AbSqlBean);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_METHOD_GET_FIELD := jr_str("getField")
+    this.f_METHOD_IS_SUBSET_OF_ENTRY := jr_str("isSubsetOfEntry")
+END AbSqlBean__initFields;
+PROCEDURE AbSqlBean__init_1__pO*(this: AbSqlBean; l_databaseConnectionInfoInterface: Object);
+BEGIN
+        AbSqlRow__init_1__hO(this, l_databaseConnectionInfoInterface)
+        AbSqlBean__initFields(this)
+END AbSqlBean__init_1__pO;
+PROCEDURE AbSqlBean__new_1__pO*(l_databaseConnectionInfoInterface: Object): Object;
+  VAR this: AbSqlBean
+BEGIN
+    AbSqlBean__clinit()
+    NEW(this)
+    AbSqlBean__init_1__pO(this, l_databaseConnectionInfoInterface)
+    RETURN this
+END AbSqlBean__new_1__pO;
+PROCEDURE (this: AbSqlBean) m_getField_3__pTTT_rT*(l_key: Object; l_value: Object; l_requestedField: Object): Object;
+  VAR
+    l_stringBuffer: Object
+    l_sqlStatement: Object
+    l_field: Object
+    l_rset: Object
+    l_e: Object
+    jres_N72601: JAny
+    jexc_N72601: Object
+    jtbrk_N72601: BOOLEAN
+    jtcont_N72601: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N72601();
+  BEGIN
+            l_field := jgetf_EMPTY_STRING__cStringUtil(this.f_stringUtil)
+            l_rset := AbSqlBean__u_executeSQLStatement_1__hT(this, l_sqlStatement)
+            WHILE jm_next_0__h__cResultSet(l_rset) DO
+                l_field := jm_getString_1__hT__cResultSet(l_rset, l_requestedField)
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    jm_delete_2__hII__cStringMaker(l_stringBuffer, 0, jm_length_0__h__cStringMaker(l_stringBuffer))
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_SQL_STATEMENT_LABEL__cSqlStrings(this.f_sqlStrings))
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, l_sqlStatement)
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_FIELD_VALUE__cSqlStrings(this.f_sqlStrings))
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, l_field)
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, this.f_METHOD_GET_FIELD)
+                END
+                jretv := l_field; jret := TRUE; RETURN
+            END
+            jretv := NIL; jret := TRUE; RETURN
+  END jtry_N72601;
+BEGIN
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_SELECT__cSqlStrings(this.f_sqlStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, l_requestedField)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_FROM__cSqlStrings(this.f_sqlStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, AbSqlBean__u_getTableName_0__h(this))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_WHERE__cSqlStrings(this.f_sqlStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, l_key)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_EQUAL_QUOTE__cSqlStrings(this.f_sqlStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, l_value)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_CLOSE_QUOTE__cSqlStrings(this.f_sqlStrings))
+        l_sqlStatement := jm_toString_0__h__cStringMaker(l_stringBuffer)
+        jtbrk_N72601 := FALSE; jtcont_N72601 := FALSE
+        PCALL(jres_N72601, jtry_N72601)
+        IF jres_N72601 # NIL THEN
+            jexc_N72601 := jr_excObj(jres_N72601)
+            IF jisa_Exception(jexc_N72601) THEN
+                l_e := jexc_N72601
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGINGERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_concat(jr_strO(this.f_FAILED_SQL_STATEMENT), l_sqlStatement), this, AbSqlBean__uget_METHOD_GET_FIELD(this), l_e)
+            END
+            RETURN jr_concat(jr_strO(this.f_FAILED_SQL_STATEMENT), l_sqlStatement)
+            ELSE
+                RAISE(jres_N72601)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_getField_3__pTTT_rT;
+PROCEDURE (this: AbSqlBean) m_getField_2__pOT_rT*(l_keysAndValues: Object; l_requestedField: Object): Object;
+  VAR
+    l_stringBuffer: Object
+    l_field: Object
+    l_set: Object
+    l_keyArray: JObjArray
+    l_size: INT32
+    l_key: Object
+    l_value: Object
+    l_i: INT32
+    l_sqlStatement: Object
+    l_rset: Object
+    l_e: Object
+    jres_N73640: JAny
+    jexc_N73640: Object
+    jtbrk_N73640: BOOLEAN
+    jtcont_N73640: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N73640();
+  BEGIN
+            l_field := jgetf_EMPTY_STRING__cStringUtil(this.f_stringUtil)
+            l_set := jm_keySet_0__h__cHashMap(l_keysAndValues)
+            l_keyArray := jm_toArray_0__h__cSet(l_set)
+            l_size := jr_alen(l_keyArray)
             
             
-            for i := 0 to size - 1 do begin
-                key := TJava.UnboxString(TJava.ToObject(keyArray[i]));
-                value := TJava.NewString(TJava.UnboxString(TJava.ToObject(keysAndValues.get(TJava.Box(key)))));
-                stringBuffer.append(key);
-                stringBuffer.append(Self.sqlStrings.EQUAL_QUOTE);
-                stringBuffer.append(value);
-                stringBuffer.append(Self.sqlStrings.CLOSE_QUOTE);
-                if (i) < ((size) - (1)) then begin
-                    stringBuffer.append(Self.sqlStrings.AND_);
-                end;
-            end;
-            sqlStatement := stringBuffer.toString();
-            rset := Self.executeSQLStatement(sqlStatement);
-            while rset.next() do begin
-                field := rset.getString(requestedField);
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                    stringBuffer.delete_(0, stringBuffer.length());
-                    stringBuffer.append(Self.sqlStrings.SQL_STATEMENT_LABEL);
-                    stringBuffer.append(sqlStatement);
-                    stringBuffer.append(Self.sqlStrings.FIELD_VALUE);
-                    stringBuffer.append(field);
-                    Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), Self.METHOD_GET_FIELD);
-                end;
-                Exit(field);
-            end;
-            Exit(nil);
-        except
-            on e: SysUtils.Exception do begin
-            sqlStatement := stringBuffer.toString();
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGINGERROR) then begin
-                Self.logUtil.put(TJava.ToString(Self.FAILED_SQL_STATEMENT) + sqlStatement, TJava.Box(Self), Self.METHOD_GET_FIELD, TJava.Box(e));
-            end;
-            Exit(TJava.ToString(Self.FAILED_SQL_STATEMENT) + sqlStatement);
-            end;
-        end;
-end;
-    
-
-function TAbSqlBean.isSubsetOfEntry(key: string; value: string; columnsAndValues: TJavaHashMap<TObject, TObject>): string;
-var
-  stringBuffer: TStringMaker;
-  keyArray: TArray<TObject>;
-  size: Integer;
-  i: Integer;
-  sqlStatement: string;
-  rset: TResultSet;
-  columnName: string;
-  field: string;
-  keyArray2: TArray<TObject>;
-  size2: Integer;
-begin
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append(Self.sqlStrings.SELECT);
-        try
-            keyArray := columnsAndValues.keySet().toArray();
-            size := System.Length(keyArray);
-            stringBuffer.append(Self.commonSeps.SPACE);
-            stringBuffer.append(key);
-            for i := 0 to size - 1 do begin
-                stringBuffer.append(Self.commonSeps.SPACE);
-                stringBuffer.append(keyArray[i].toString());
-            end;
-            stringBuffer.append(Self.sqlStrings.FROM);
-            stringBuffer.append(Self.getTableName());
-            stringBuffer.append(Self.sqlStrings.WHERE);
-            stringBuffer.append(key);
-            stringBuffer.append(Self.sqlStrings.EQUAL_QUOTE);
-            stringBuffer.append(value);
-            stringBuffer.append(Self.sqlStrings.CLOSE_QUOTE);
-            sqlStatement := stringBuffer.toString();
-            rset := Self.executeSQLStatement(sqlStatement);
+            l_i := 0
+            WHILE (l_i < l_size) DO
+                l_key := jcast_String(l_keyArray.a[l_i])
+                l_value := String__new_1__hT(jcast_String(jm_get_1__hT__cHashMap(l_keysAndValues, l_key)))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, l_key)
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_EQUAL_QUOTE__cSqlStrings(this.f_sqlStrings))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, l_value)
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_CLOSE_QUOTE__cSqlStrings(this.f_sqlStrings))
+                IF (l_i < (l_size - 1)) THEN
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_AND__cSqlStrings(this.f_sqlStrings))
+                END
+                l_i := l_i + 1
+            END
+            l_sqlStatement := jm_toString_0__h__cStringMaker(l_stringBuffer)
+            l_rset := AbSqlBean__u_executeSQLStatement_1__hT(this, l_sqlStatement)
+            WHILE jm_next_0__h__cResultSet(l_rset) DO
+                l_field := jm_getString_1__hT__cResultSet(l_rset, l_requestedField)
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    jm_delete_2__hII__cStringMaker(l_stringBuffer, 0, jm_length_0__h__cStringMaker(l_stringBuffer))
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_SQL_STATEMENT_LABEL__cSqlStrings(this.f_sqlStrings))
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, l_sqlStatement)
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_FIELD_VALUE__cSqlStrings(this.f_sqlStrings))
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, l_field)
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, this.f_METHOD_GET_FIELD)
+                END
+                jretv := l_field; jret := TRUE; RETURN
+            END
+            jretv := NIL; jret := TRUE; RETURN
+  END jtry_N73640;
+BEGIN
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_SELECT__cSqlStrings(this.f_sqlStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, l_requestedField)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_FROM__cSqlStrings(this.f_sqlStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, AbSqlBean__u_getTableName_0__h(this))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_WHERE__cSqlStrings(this.f_sqlStrings))
+        jtbrk_N73640 := FALSE; jtcont_N73640 := FALSE
+        PCALL(jres_N73640, jtry_N73640)
+        IF jres_N73640 # NIL THEN
+            jexc_N73640 := jr_excObj(jres_N73640)
+            IF jisa_Exception(jexc_N73640) THEN
+                l_e := jexc_N73640
+            l_sqlStatement := jm_toString_0__h__cStringMaker(l_stringBuffer)
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGINGERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_concat(jr_strO(this.f_FAILED_SQL_STATEMENT), l_sqlStatement), this, AbSqlBean__uget_METHOD_GET_FIELD(this), l_e)
+            END
+            RETURN jr_concat(jr_strO(this.f_FAILED_SQL_STATEMENT), l_sqlStatement)
+            ELSE
+                RAISE(jres_N73640)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_getField_2__pOT_rT;
+PROCEDURE (this: AbSqlBean) m_isSubsetOfEntry_3__pTTO_rT*(l_key: Object; l_value: Object; l_columnsAndValues: Object): Object;
+  VAR
+    l_stringBuffer: Object
+    l_keyArray: JObjArray
+    l_size: INT32
+    l_i: INT32
+    l_sqlStatement: Object
+    l_rset: Object
+    l_columnName: Object
+    l_field: Object
+    l_keyArray2: JObjArray
+    l_size2: INT32
+    l_e: Object
+    jres_N75234: JAny
+    jexc_N75234: Object
+    jtbrk_N75234: BOOLEAN
+    jtcont_N75234: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N75234();
+  BEGIN
+            l_keyArray := jm_toArray_0__h__cSet(jm_keySet_0__h__cHashMap(l_columnsAndValues))
+            l_size := jr_alen(l_keyArray)
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_SPACE__cCommonSeps(this.f_commonSeps))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, l_key)
+            l_i := 0
+            WHILE (l_i < l_size) DO
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_SPACE__cCommonSeps(this.f_commonSeps))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h(l_keyArray.a[l_i]))
+                l_i := l_i + 1
+            END
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_FROM__cSqlStrings(this.f_sqlStrings))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, AbSqlBean__u_getTableName_0__h(this))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_WHERE__cSqlStrings(this.f_sqlStrings))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, l_key)
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_EQUAL_QUOTE__cSqlStrings(this.f_sqlStrings))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, l_value)
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_CLOSE_QUOTE__cSqlStrings(this.f_sqlStrings))
+            l_sqlStatement := jm_toString_0__h__cStringMaker(l_stringBuffer)
+            l_rset := AbSqlBean__u_executeSQLStatement_1__hT(this, l_sqlStatement)
             
             
-            while rset.next() do begin
-                keyArray2 := columnsAndValues.keySet().toArray();
-                size2 := System.Length(keyArray2);
-                for i := 0 to size2 - 1 do begin
-                    columnName := keyArray2[i].toString();
-                    field := rset.getObject(columnName).toString();
-                    if (CompareStr(field, TJava.UnboxString(TJava.ToObject(columnsAndValues.get(TJava.Box(columnName)))))) <> (0) then begin
-                        Exit(Torg.allbinary.globals.GLOBALS2.NOTASUBSET);
-                    end;
-                end;
-            end;
-            if (rset.getRow()) <> (1) then begin
-                Exit(Torg.allbinary.globals.GLOBALS2.NOTASUBSET);
-            end else begin
-                Exit(Torg.allbinary.globals.GLOBALS2.ISASUBSET);
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            sqlStatement := stringBuffer.toString();
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGINGERROR) then begin
-                Self.logUtil.put(TJava.ToString(Self.FAILED_SQL_STATEMENT) + sqlStatement, TJava.Box(Self), Self.METHOD_IS_SUBSET_OF_ENTRY, TJava.Box(e));
-            end;
-            Exit(TJava.ToString(Self.FAILED_SQL_STATEMENT) + sqlStatement);
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+            WHILE jm_next_0__h__cResultSet(l_rset) DO
+                l_keyArray2 := jm_toArray_0__h__cSet(jm_keySet_0__h__cHashMap(l_columnsAndValues))
+                l_size2 := jr_alen(l_keyArray2)
+                l_i := 0
+                WHILE (l_i < l_size2) DO
+                    l_columnName := jm_toString_0__h(l_keyArray2.a[l_i])
+                    l_field := jm_toString_0__h(jm_getObject_1__hT__cResultSet(l_rset, l_columnName))
+                    IF (jm_compareTo_1__hT__cString(l_field, jcast_String(jm_get_1__hT__cHashMap(l_columnsAndValues, l_columnName))) # 0) THEN
+                        jretv := GLOBALS2__sget_NOTASUBSET(); jret := TRUE; RETURN
+                    END
+                    l_i := l_i + 1
+                END
+            END
+            IF (jm_getRow_0__h__cResultSet(l_rset) # 1) THEN
+                jretv := GLOBALS2__sget_NOTASUBSET(); jret := TRUE; RETURN
+            ELSE
+                jretv := GLOBALS2__sget_ISASUBSET(); jret := TRUE; RETURN
+            END
+  END jtry_N75234;
+BEGIN
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_SELECT__cSqlStrings(this.f_sqlStrings))
+        jtbrk_N75234 := FALSE; jtcont_N75234 := FALSE
+        PCALL(jres_N75234, jtry_N75234)
+        IF jres_N75234 # NIL THEN
+            jexc_N75234 := jr_excObj(jres_N75234)
+            IF jisa_Exception(jexc_N75234) THEN
+                l_e := jexc_N75234
+            l_sqlStatement := jm_toString_0__h__cStringMaker(l_stringBuffer)
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGINGERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_concat(jr_strO(this.f_FAILED_SQL_STATEMENT), l_sqlStatement), this, AbSqlBean__uget_METHOD_IS_SUBSET_OF_ENTRY(this), l_e)
+            END
+            RETURN jr_concat(jr_strO(this.f_FAILED_SQL_STATEMENT), l_sqlStatement)
+            ELSE
+                RAISE(jres_N75234)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_isSubsetOfEntry_3__pTTO_rT;
 

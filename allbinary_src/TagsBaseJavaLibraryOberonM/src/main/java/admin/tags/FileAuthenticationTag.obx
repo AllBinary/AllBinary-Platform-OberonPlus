@@ -1,581 +1,652 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage admin.tags*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package admin.tags
-unit FileAuthenticationTag;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicArrayList, BasicUserRole, BasicWeblisketSession, LogUtil, CustomTagSupport;
-
-type
-  {AB:TYPES}
-  TFileAuthenticationTag = class(TCustomTagSupport)
-  public
-    logUtil: TLogUtil;
-    attemptsInteger: Integer;
-    weblisketSession: TBasicWeblisketSession;
-    request: THttpServletRequest;
-    command: string;
-    userName: string;
-    password: string;
-    newPassword: string;
-    authenticated: string;
-    sessionUserName: string;
-    role: TBasicUserRole;
-    timeout: string;
-    roles: TBasicArrayList;
-    procedure InitFields;
-        constructor Create;
-        procedure setCommand(command: string); virtual;
-        procedure setUserName(userName: string); virtual;
-        procedure setPassword(value: string); virtual;
-        procedure setNewPassword(value: string); virtual;
-        procedure setRoles(values: TBasicArrayList); virtual;
-        procedure makeSessionValid(storedRole: TBasicUserRole; userName: string);
-        procedure getFormData;
-        procedure nextAttempt; virtual;
-        function changePassword: Boolean;
-        function invalidateSession: Integer;
-        function isSessionOld: Boolean;
-        function isRarelyUsedSession: Boolean;
-        function isRoleValid: Boolean;
-        function validRole: string;
-        function invalidRole: string;
-        function isAuthenticationSessionValid: Boolean;
-        function processIfNewLogin: Boolean;
-        function processInvalidation: Boolean;
-        function doStartTag: Integer; virtual;
-  end;
-
-implementation
-uses
-  BasicArrayListD, InstallerInfo, BasicUserRoleFactory, AbResponseHandler, WeblisketSessionData, BooleanFactory, BooleanUtil, StringMaker, StringUtil, LicensingException;
-
-
-{AB:CODE}
-
-procedure TFileAuthenticationTag.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-end;
-    
-
-constructor TFileAuthenticationTag.Create;
-begin
-    inherited Create;
-    InitFields;
-end;
-    
-
-procedure TFileAuthenticationTag.setCommand(command: string);
-begin
-        Self.command := command;
-end;
-    
-
-procedure TFileAuthenticationTag.setUserName(userName: string);
-begin
-        Self.userName := userName;
-end;
-    
-
-procedure TFileAuthenticationTag.setPassword(value: string);
-begin
-        Self.password := value;
-end;
-    
-
-procedure TFileAuthenticationTag.setNewPassword(value: string);
-begin
-        Self.newPassword := value;
-end;
-    
-
-procedure TFileAuthenticationTag.setRoles(values: TBasicArrayList);
-begin
-        Self.roles := values;
-end;
-    
-
-procedure TFileAuthenticationTag.makeSessionValid(storedRole: TBasicUserRole; userName: string);
-begin
-        Self.weblisketSession.setAuthenticated();
-        Self.weblisketSession.setRole(storedRole);
-        Self.weblisketSession.setUserName(userName);
-        Self.request.removeAttribute(TWeblisketSessionData.REMOVABLEUSERNAME);
-        Self.request.removeAttribute(TWeblisketSessionData.REMOVABLEPASSWORD);
-end;
-    
-
-procedure TFileAuthenticationTag.getFormData;
-begin
-        Self.authenticated := Self.weblisketSession.getAuthentication();
-        Self.sessionUserName := Self.weblisketSession.getUserName();
-        Self.role := Self.weblisketSession.getRole();
-        Self.attemptsInteger := Self.weblisketSession.getAttempts();
-        Self.timeout := Self.weblisketSession.getTimeout();
-end;
-    
-
-procedure TFileAuthenticationTag.nextAttempt;
-begin
-        if ((Self.attemptsInteger) <> (0)) and (((Self.attemptsInteger)) > (0)) then begin
-            Self.weblisketSession.setAttempts(((Self.attemptsInteger)) + (1));
-        end else begin
-            Self.weblisketSession.setAttempts(1);
-        end;
-end;
-    
-
-// throws LicensingException
-function TFileAuthenticationTag.changePassword: Boolean;
-var
-  userName: string;
-  password: string;
-  newPassword: string;
-  newReenteredPassword: string;
-  installerInfo_: TInstallerInfo;
-begin
-        try
-            userName := Self.request.getParameter(TWeblisketSessionData.REMOVABLEUSERNAME);
-            password := Self.request.getParameter(TWeblisketSessionData.REMOVABLEPASSWORD);
-            newPassword := Self.request.getParameter(TWeblisketSessionData.REMOVABLENEWPASSWORD);
-            newReenteredPassword := Self.request.getParameter(TWeblisketSessionData.REMOVABLEREENTERNEWPASSWORD);
-            if (CompareStr(newPassword, newReenteredPassword)) <> (0) then begin
-                Exit(False);
-            end;
-            installerInfo_ := TInstallerInfo.Create();
-            if installerInfo_.isValid(userName, password) then begin
-                installerInfo_.setPassword(newPassword);
-                installerInfo_.write();
-                Self.weblisketSession.setUserName(userName);
-                Self.weblisketSession.setPassword(newPassword);
-                Exit(True);
-            end;
-            Exit(False);
-        except
-            on e: TLicensingException do begin
-            raise e;
-            end;
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().JSPTAGERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'invalidateSession()', TJava.Box(e));
-            end;
-            Exit(False);
-            end;
-        end;
-end;
-    
-
-function TFileAuthenticationTag.invalidateSession: Integer;
-begin
-        try
-            Self.weblisketSession.clear();
-            Exit((TTagSupport.EVAL_BODY_INCLUDE));
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().JSPTAGERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'invalidateSession()', TJava.Box(e));
-            end;
-            Exit(TTagSupport.SKIP_BODY);
-            end;
-        end;
-end;
-    
-
-// throws LicensingException
-function TFileAuthenticationTag.isSessionOld: Boolean;
-var
-  timeCreated: Int64;
-  sessionTimout: Int64;
-  calendar: TCalendar;
-  timeFirst: Int64;
-  stringBuffer: TStringMaker;
-begin
-        try
-            if (Self.role) <> (nil) then begin
-                timeCreated := Self.weblisketSession.getCreationTime();
-                sessionTimout := Self.role.getSessionTimeout();
-                calendar := TCalendar.getInstance();
-                timeFirst := (calendar.getTimeInMillis()) - (sessionTimout);
-                if (timeFirst) > (timeCreated) then begin
-                    if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().AUTHENTICATION) then begin
-                        stringBuffer := TStringMaker.Create();
-                        stringBuffer.append('Session Is Old - Timeout: ');
-                        stringBuffer.appendlong(sessionTimout);
-                        stringBuffer.append(' Eval: ');
-                        stringBuffer.appendlong(timeFirst);
-                        stringBuffer.append(' > ');
-                        stringBuffer.appendlong(timeCreated);
-                        Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'isSessionOld()');
-                    end;
-                    Exit(True.booleanValue());
-                end;
-            end else begin
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().AUTHENTICATION) then begin
-                    Self.logUtil.putF('Role Is Not In Session', TJava.Box(Self), 'isSessionOld()');
-                end;
-            end;
-            Exit((Self.isRarelyUsedSession()));
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().JSPTAGERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'isSessionOld()', TJava.Box(e));
-            end;
-            Exit(False);
-            end;
-        end;
-end;
-    
-
-function TFileAuthenticationTag.isRarelyUsedSession: Boolean;
-var
-  timeCreated: Int64;
-  lastAccess: Int64;
-  timePassed: Int64;
-  calendar: TCalendar;
-  timeFirst: Int64;
-  stringBuffer: TStringMaker;
-begin
-        if (Self.role) <> (nil) then begin
-            timeCreated := Self.weblisketSession.getCreationTime();
-            lastAccess := Self.weblisketSession.getLastAccessedTime();
-            timePassed := Self.role.getSessionInactivityTimeout();
-            calendar := TCalendar.getInstance();
-            timeFirst := (calendar.getTimeInMillis()) - (lastAccess);
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().AUTHENTICATION) then begin
-                stringBuffer := TStringMaker.Create();
-                stringBuffer.append('Session Is Rarely Used - Timeout: ');
-                stringBuffer.appendlong(lastAccess);
-                stringBuffer.append(' Eval: ');
-                stringBuffer.appendlong(timeFirst);
-                stringBuffer.append(' > ');
-                stringBuffer.appendlong(timePassed);
-                Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'isRarelyUsedSession()');
-            end;
-        end else begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().AUTHENTICATION) then begin
-                Self.logUtil.putF('Role Is Not In Session', TJava.Box(Self), 'isRarelyUsedSession()');
-            end;
-        end;
-        Exit(False);
-end;
-    
-
-// throws LicensingException
-function TFileAuthenticationTag.isRoleValid: Boolean;
-begin
-        try
-            Self.makeSessionValid(TBasicUserRoleFactory.getInstance().INSTALLER, Self.userName);
-            Exit(True.booleanValue());
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().JSPTAGERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'isRoleValid()', TJava.Box(e));
-            end;
-            Exit(False);
-            end;
-        end;
-end;
-    
-
-// throws LicensingException
-function TFileAuthenticationTag.validRole: string;
-var
-  stringBuffer: TStringMaker;
-  error: string;
-begin
-        try
-            stringBuffer := TStringMaker.Create();
-            stringBuffer.append('Trying New login<p>');
-            Exit(stringBuffer.toString());
-        except
-            on e: SysUtils.Exception do begin
-            error := 'Failed to set valid role';
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().JSPTAGERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'validRole()', TJava.Box(e));
-            end;
-            Exit(error);
-            end;
-        end;
-end;
-    
-
-// throws LicensingException
-function TFileAuthenticationTag.invalidRole: string;
-var
-  stringBuffer: TStringMaker;
-  error: string;
-begin
-        try
-            Self.weblisketSession.setAuthenticated(False);
-            stringBuffer := TStringMaker.Create();
-            stringBuffer.append('Sorry your username and password is invalid on this page.');
-            stringBuffer.append('Trying New login<p>');
-            Exit(stringBuffer.toString());
-        except
-            on e: SysUtils.Exception do begin
-            error := 'Failed to set role invalid';
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().JSPTAGERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'invalidRole()', TJava.Box(e));
-            end;
-            Exit(error);
-            end;
-        end;
-end;
-    
-
-// throws LicensingException
-function TFileAuthenticationTag.isAuthenticationSessionValid: Boolean;
-var
-  size: Integer;
-  mustBeOfRole: TBasicUserRole;
-  index: Integer;
-begin
-        try
-            if TBooleanUtil.getInstance().getFromString(Self.authenticated) then begin
-                size := Self.roles.size();
-                for index := 0 to size - 1 do begin
-                    mustBeOfRole := TBasicUserRole(TJava.ToObject(Self.roles.get(index)));
-                    if ((Self.sessionUserName) <> ('')) and (Self.role.equals(mustBeOfRole)) then begin
-                        Exit(True.booleanValue());
-                    end;
-                end;
-                Exit(False.booleanValue());
-            end;
-            Exit(False.booleanValue());
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().JSPTAGERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'isAuthenticationSessionValid()', TJava.Box(e));
-            end;
-            Exit(False);
-            end;
-        end;
-end;
-    
-
-// throws LicensingException
-function TFileAuthenticationTag.processIfNewLogin: Boolean;
-var
-  login: string;
-  installerInfo_: TInstallerInfo;
-begin
-        try
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().TAGHELPERERROR) then begin
-                Self.logUtil.putF('Starting for User: ' + Self.userName + ' Attempt: ' + TJava.ToString(Self.weblisketSession.getAttempts()), TJava.Box(Self), 'processIfNewLogin()');
-            end;
-            if ((((Self.userName) <> ('')) and ((CompareStr(Self.userName, TStringUtil.getInstance().EMPTY_STRING)) <> (0))) and ((Self.password) <> (''))) and ((CompareStr(Self.password, TStringUtil.getInstance().EMPTY_STRING)) <> (0)) then begin
+(*jclass FileAuthenticationTag extends CustomTagSupport*)
+TYPE
+  FileAuthenticationTag* = POINTER TO RECORD (CustomTagSupport)
+    f_logUtil*: Object
+    f_attemptsInteger*: Object
+    f_weblisketSession*: Object
+    f_request*: Object
+    f_command*: Object
+    f_userName*: Object
+    f_password*: Object
+    f_newPassword*: Object
+    f_authenticated*: Object
+    f_sessionUserName*: Object
+    f_role*: Object
+    f_timeout*: Object
+    f_roles*: Object
+  END
+VAR
+  FileAuthenticationTag__sinit: BOOLEAN
+PROCEDURE FileAuthenticationTag__clinit*();
+BEGIN
+    IF FileAuthenticationTag__sinit THEN RETURN END
+    FileAuthenticationTag__sinit := TRUE
+    CustomTagSupport__clinit()
+END FileAuthenticationTag__clinit;
+PROCEDURE FileAuthenticationTag__initFields*(this: FileAuthenticationTag);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+END FileAuthenticationTag__initFields;
+PROCEDURE FileAuthenticationTag__init_0__p*(this: FileAuthenticationTag);
+BEGIN
+    CustomTagSupport__init_0__h(this)
+    FileAuthenticationTag__initFields(this)
+END FileAuthenticationTag__init_0__p;
+PROCEDURE FileAuthenticationTag__new_0__p*(): Object;
+  VAR this: FileAuthenticationTag
+BEGIN
+    FileAuthenticationTag__clinit()
+    NEW(this)
+    FileAuthenticationTag__init_0__p(this)
+    RETURN this
+END FileAuthenticationTag__new_0__p;
+PROCEDURE (this: FileAuthenticationTag) m_setCommand_1__pT_rV*(l_command: Object);
+BEGIN
+        this.f_command := l_command
+END m_setCommand_1__pT_rV;
+PROCEDURE (this: FileAuthenticationTag) m_setUserName_1__pT_rV*(l_userName: Object);
+BEGIN
+        this.f_userName := l_userName
+END m_setUserName_1__pT_rV;
+PROCEDURE (this: FileAuthenticationTag) m_setPassword_1__pT_rV*(l_value: Object);
+BEGIN
+        this.f_password := l_value
+END m_setPassword_1__pT_rV;
+PROCEDURE (this: FileAuthenticationTag) m_setNewPassword_1__pT_rV*(l_value: Object);
+BEGIN
+        this.f_newPassword := l_value
+END m_setNewPassword_1__pT_rV;
+PROCEDURE (this: FileAuthenticationTag) m_setRoles_1__pO_rV*(l_values: Object);
+BEGIN
+        this.f_roles := l_values
+END m_setRoles_1__pO_rV;
+PROCEDURE (this: FileAuthenticationTag) m_makeSessionValid_2__pOT_rV*(l_storedRole: Object; l_userName: Object);
+BEGIN
+        jm_setAuthenticated_0__h__cBasicWeblisketSession(this.f_weblisketSession)
+        jm_setRole_1__hO__cBasicWeblisketSession(this.f_weblisketSession, l_storedRole)
+        jm_setUserName_1__hT__cBasicWeblisketSession(this.f_weblisketSession, l_userName)
+        jm_removeAttribute_1__hT__cHttpServletRequest(this.f_request, WeblisketSessionData__sget_REMOVABLEUSERNAME())
+        jm_removeAttribute_1__hT__cHttpServletRequest(this.f_request, WeblisketSessionData__sget_REMOVABLEPASSWORD())
+END m_makeSessionValid_2__pOT_rV;
+PROCEDURE (this: FileAuthenticationTag) m_getFormData_0__p_rV*();
+BEGIN
+        this.f_authenticated := jm_getAuthentication_0__h__cBasicWeblisketSession(this.f_weblisketSession)
+        this.f_sessionUserName := jm_getUserName_0__h__cBasicWeblisketSession(this.f_weblisketSession)
+        this.f_role := jm_getRole_0__h__cBasicWeblisketSession(this.f_weblisketSession)
+        this.f_attemptsInteger := jm_getAttempts_0__h__cBasicWeblisketSession(this.f_weblisketSession)
+        this.f_timeout := jm_getTimeout_0__h__cBasicWeblisketSession(this.f_weblisketSession)
+END m_getFormData_0__p_rV;
+PROCEDURE (this: FileAuthenticationTag) m_nextAttempt_0__p_rV*();
+BEGIN
+        IF ((this.f_attemptsInteger # NIL) & (jm_intValue_0__h__cInteger(this.f_attemptsInteger) > 0)) THEN
+            jm_setAttempts_1__hO__cBasicWeblisketSession(this.f_weblisketSession, Integer__new_1__hI((jm_intValue_0__h__cInteger(this.f_attemptsInteger) + 1)))
+        ELSE
+            jm_setAttempts_1__hO__cBasicWeblisketSession(this.f_weblisketSession, Integer__new_1__hI(1))
+        END
+END m_nextAttempt_0__p_rV;
+PROCEDURE (this: FileAuthenticationTag) m_changePassword_0__p_rZ*(): BOOLEAN;
+  VAR
+    l_userName: Object
+    l_password: Object
+    l_newPassword: Object
+    l_newReenteredPassword: Object
+    l_installerInfo: Object
+    l_e: Object
+    jres_N72614: JAny
+    jexc_N72614: Object
+    jtbrk_N72614: BOOLEAN
+    jtcont_N72614: BOOLEAN
+    jret: BOOLEAN
+    jretv: BOOLEAN
+  PROCEDURE jtry_N72614();
+  BEGIN
+            l_userName := jm_getParameter_1__hT__cHttpServletRequest(this.f_request, WeblisketSessionData__sget_REMOVABLEUSERNAME())
+            l_password := jm_getParameter_1__hT__cHttpServletRequest(this.f_request, WeblisketSessionData__sget_REMOVABLEPASSWORD())
+            l_newPassword := jm_getParameter_1__hT__cHttpServletRequest(this.f_request, WeblisketSessionData__sget_REMOVABLENEWPASSWORD())
+            l_newReenteredPassword := jm_getParameter_1__hT__cHttpServletRequest(this.f_request, WeblisketSessionData__sget_REMOVABLEREENTERNEWPASSWORD())
+            IF (jm_compareTo_1__hT__cString(l_newPassword, l_newReenteredPassword) # 0) THEN
+                jretv := FALSE; jret := TRUE; RETURN
+            END
+            l_installerInfo := InstallerInfo__new_0__h()
+            IF jm_isValid_2__hTT__cInstallerInfo(l_installerInfo, l_userName, l_password) THEN
+                jm_setPassword_1__hT__cInstallerInfo(l_installerInfo, l_newPassword)
+                jm_write_0__h__cInstallerInfo(l_installerInfo)
+                jm_setUserName_1__hT__cBasicWeblisketSession(this.f_weblisketSession, l_userName)
+                jm_setPassword_1__hT__cBasicWeblisketSession(this.f_weblisketSession, l_newPassword)
+                jretv := TRUE; jret := TRUE; RETURN
+            END
+            jretv := FALSE; jret := TRUE; RETURN
+  END jtry_N72614;
+BEGIN
+        jtbrk_N72614 := FALSE; jtcont_N72614 := FALSE
+        PCALL(jres_N72614, jtry_N72614)
+        IF jres_N72614 # NIL THEN
+            jexc_N72614 := jr_excObj(jres_N72614)
+            IF jisa_LicensingException(jexc_N72614) THEN
+                l_e := jexc_N72614
+            jr_throw(l_e)
+            ELSIF jisa_Exception(jexc_N72614) THEN
+                l_e := jexc_N72614
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_JSPTAGERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("invalidateSession()"), l_e)
+            END
+            RETURN FALSE
+            ELSE
+                RAISE(jres_N72614)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN FALSE
+END m_changePassword_0__p_rZ;
+PROCEDURE (this: FileAuthenticationTag) m_invalidateSession_0__p_rI*(): INT32;
+  VAR
+    l_e: Object
+    jres_N73406: JAny
+    jexc_N73406: Object
+    jtbrk_N73406: BOOLEAN
+    jtcont_N73406: BOOLEAN
+    jret: BOOLEAN
+    jretv: INT32
+  PROCEDURE jtry_N73406();
+  BEGIN
+            jm_clear_0__h__cBasicWeblisketSession(this.f_weblisketSession)
+            jretv := jm_intValue_0__h__cInteger(Integer__new_1__hU(TagSupport__sget_EVAL_BODY_INCLUDE())); jret := TRUE; RETURN
+  END jtry_N73406;
+BEGIN
+        jtbrk_N73406 := FALSE; jtcont_N73406 := FALSE
+        PCALL(jres_N73406, jtry_N73406)
+        IF jres_N73406 # NIL THEN
+            jexc_N73406 := jr_excObj(jres_N73406)
+            IF jisa_Exception(jexc_N73406) THEN
+                l_e := jexc_N73406
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_JSPTAGERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("invalidateSession()"), l_e)
+            END
+            RETURN TagSupport__sget_SKIP_BODY()
+            ELSE
+                RAISE(jres_N73406)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN 0
+END m_invalidateSession_0__p_rI;
+PROCEDURE (this: FileAuthenticationTag) m_isSessionOld_0__p_rZ*(): BOOLEAN;
+  VAR
+    l_timeCreated: INT64
+    l_sessionTimout: INT64
+    l_calendar: Object
+    l_timeFirst: INT64
+    l_stringBuffer: Object
+    l_e: Object
+    jres_N73682: JAny
+    jexc_N73682: Object
+    jtbrk_N73682: BOOLEAN
+    jtcont_N73682: BOOLEAN
+    jret: BOOLEAN
+    jretv: BOOLEAN
+  PROCEDURE jtry_N73682();
+  BEGIN
+            IF (this.f_role # NIL) THEN
+                l_timeCreated := jm_getCreationTime_0__h__cBasicWeblisketSession(this.f_weblisketSession)
+                l_sessionTimout := jm_getSessionTimeout_0__h__cBasicUserRole(this.f_role)
+                l_calendar := Calendar__s_getInstance_0__h()
+                l_timeFirst := (jm_getTimeInMillis_0__h__cCalendar(l_calendar) - l_sessionTimout)
+                IF (l_timeFirst > l_timeCreated) THEN
+                    IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_AUTHENTICATION__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                        l_stringBuffer := StringMaker__new_0__h()
+                        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Session Is Old - Timeout: "))
+                        jm_appendlong_1__hJ__cStringMaker(l_stringBuffer, l_sessionTimout)
+                        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" Eval: "))
+                        jm_appendlong_1__hJ__cStringMaker(l_stringBuffer, l_timeFirst)
+                        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" > "))
+                        jm_appendlong_1__hJ__cStringMaker(l_stringBuffer, l_timeCreated)
+                        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jr_str("isSessionOld()"))
+                    END
+                    jretv := jm_booleanValue_0__h__cBoolean(TRUE); jret := TRUE; RETURN
+                END
+            ELSE
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_AUTHENTICATION__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Role Is Not In Session"), this, jr_str("isSessionOld()"))
+                END
+            END
+            jretv := jm_booleanValue_0__h__cBoolean(FileAuthenticationTag__u_isRarelyUsedSession_0__h(this)); jret := TRUE; RETURN
+  END jtry_N73682;
+BEGIN
+        jtbrk_N73682 := FALSE; jtcont_N73682 := FALSE
+        PCALL(jres_N73682, jtry_N73682)
+        IF jres_N73682 # NIL THEN
+            jexc_N73682 := jr_excObj(jres_N73682)
+            IF jisa_Exception(jexc_N73682) THEN
+                l_e := jexc_N73682
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_JSPTAGERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("isSessionOld()"), l_e)
+            END
+            RETURN FALSE
+            ELSE
+                RAISE(jres_N73682)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN FALSE
+END m_isSessionOld_0__p_rZ;
+PROCEDURE (this: FileAuthenticationTag) m_isRarelyUsedSession_0__p_rO*(): Object;
+  VAR
+    l_timeCreated: INT64
+    l_lastAccess: INT64
+    l_timePassed: INT64
+    l_calendar: Object
+    l_timeFirst: INT64
+    l_stringBuffer: Object
+BEGIN
+        IF (this.f_role # NIL) THEN
+            l_timeCreated := jm_getCreationTime_0__h__cBasicWeblisketSession(this.f_weblisketSession)
+            l_lastAccess := jm_getLastAccessedTime_0__h__cBasicWeblisketSession(this.f_weblisketSession)
+            l_timePassed := jm_getSessionInactivityTimeout_0__h__cBasicUserRole(this.f_role)
+            l_calendar := Calendar__s_getInstance_0__h()
+            l_timeFirst := (jm_getTimeInMillis_0__h__cCalendar(l_calendar) - l_lastAccess)
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_AUTHENTICATION__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                l_stringBuffer := StringMaker__new_0__h()
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Session Is Rarely Used - Timeout: "))
+                jm_appendlong_1__hJ__cStringMaker(l_stringBuffer, l_lastAccess)
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" Eval: "))
+                jm_appendlong_1__hJ__cStringMaker(l_stringBuffer, l_timeFirst)
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" > "))
+                jm_appendlong_1__hJ__cStringMaker(l_stringBuffer, l_timePassed)
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jr_str("isRarelyUsedSession()"))
+            END
+        ELSE
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_AUTHENTICATION__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Role Is Not In Session"), this, jr_str("isRarelyUsedSession()"))
+            END
+        END
+        RETURN FALSE
+    RETURN NIL
+END m_isRarelyUsedSession_0__p_rO;
+PROCEDURE (this: FileAuthenticationTag) m_isRoleValid_0__p_rZ*(): BOOLEAN;
+  VAR
+    l_e: Object
+    jres_N75348: JAny
+    jexc_N75348: Object
+    jtbrk_N75348: BOOLEAN
+    jtcont_N75348: BOOLEAN
+    jret: BOOLEAN
+    jretv: BOOLEAN
+  PROCEDURE jtry_N75348();
+  BEGIN
+            FileAuthenticationTag__u_makeSessionValid_2__hOT(this, jgetf_INSTALLER__cBasicUserRoleFactory(BasicUserRoleFactory__s_getInstance_0__h()), FileAuthenticationTag__uget_userName(this))
+            jretv := jm_booleanValue_0__h__cBoolean(TRUE); jret := TRUE; RETURN
+  END jtry_N75348;
+BEGIN
+        jtbrk_N75348 := FALSE; jtcont_N75348 := FALSE
+        PCALL(jres_N75348, jtry_N75348)
+        IF jres_N75348 # NIL THEN
+            jexc_N75348 := jr_excObj(jres_N75348)
+            IF jisa_Exception(jexc_N75348) THEN
+                l_e := jexc_N75348
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_JSPTAGERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("isRoleValid()"), l_e)
+            END
+            RETURN FALSE
+            ELSE
+                RAISE(jres_N75348)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN FALSE
+END m_isRoleValid_0__p_rZ;
+PROCEDURE (this: FileAuthenticationTag) m_validRole_0__p_rT*(): Object;
+  VAR
+    l_stringBuffer: Object
+    l_error: Object
+    l_e: Object
+    jres_N75635: JAny
+    jexc_N75635: Object
+    jtbrk_N75635: BOOLEAN
+    jtcont_N75635: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N75635();
+  BEGIN
+            l_stringBuffer := StringMaker__new_0__h()
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Trying New login<p>"))
+            jretv := jm_toString_0__h__cStringMaker(l_stringBuffer); jret := TRUE; RETURN
+  END jtry_N75635;
+BEGIN
+        jtbrk_N75635 := FALSE; jtcont_N75635 := FALSE
+        PCALL(jres_N75635, jtry_N75635)
+        IF jres_N75635 # NIL THEN
+            jexc_N75635 := jr_excObj(jres_N75635)
+            IF jisa_Exception(jexc_N75635) THEN
+                l_e := jexc_N75635
+            l_error := jr_str("Failed to set valid role")
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_JSPTAGERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("validRole()"), l_e)
+            END
+            RETURN l_error
+            ELSE
+                RAISE(jres_N75635)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_validRole_0__p_rT;
+PROCEDURE (this: FileAuthenticationTag) m_invalidRole_0__p_rT*(): Object;
+  VAR
+    l_stringBuffer: Object
+    l_error: Object
+    l_e: Object
+    jres_N75973: JAny
+    jexc_N75973: Object
+    jtbrk_N75973: BOOLEAN
+    jtcont_N75973: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N75973();
+  BEGIN
+            jm_setAuthenticated_1__hZ__cBasicWeblisketSession(this.f_weblisketSession, FALSE)
+            l_stringBuffer := StringMaker__new_0__h()
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Sorry your username and password is invalid on this page."))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Trying New login<p>"))
+            jretv := jm_toString_0__h__cStringMaker(l_stringBuffer); jret := TRUE; RETURN
+  END jtry_N75973;
+BEGIN
+        jtbrk_N75973 := FALSE; jtcont_N75973 := FALSE
+        PCALL(jres_N75973, jtry_N75973)
+        IF jres_N75973 # NIL THEN
+            jexc_N75973 := jr_excObj(jres_N75973)
+            IF jisa_Exception(jexc_N75973) THEN
+                l_e := jexc_N75973
+            l_error := jr_str("Failed to set role invalid")
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_JSPTAGERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("invalidRole()"), l_e)
+            END
+            RETURN l_error
+            ELSE
+                RAISE(jres_N75973)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_invalidRole_0__p_rT;
+PROCEDURE (this: FileAuthenticationTag) m_isAuthenticationSessionValid_0__p_rZ*(): BOOLEAN;
+  VAR
+    l_size: INT32
+    l_mustBeOfRole: Object
+    l_index: INT32
+    l_e: Object
+    jres_N76364: JAny
+    jexc_N76364: Object
+    jtbrk_N76364: BOOLEAN
+    jtcont_N76364: BOOLEAN
+    jret: BOOLEAN
+    jretv: BOOLEAN
+  PROCEDURE jtry_N76364();
+  BEGIN
+            IF jm_getFromString_1__hT__cBooleanUtil(BooleanUtil__s_getInstance_0__h(), this.f_authenticated) THEN
+                l_size := jm_size_0__h__cBasicArrayList(this.f_roles)
+                l_index := 0
+                WHILE (l_index < l_size) DO
+                    l_mustBeOfRole := jcast_BasicUserRole(jm_get_1__hI__cBasicArrayList(this.f_roles, l_index))
+                    IF ((this.f_sessionUserName # NIL) & jm_equals_1__hO__cBasicUserRole(this.f_role, l_mustBeOfRole)) THEN
+                        jretv := jm_booleanValue_0__h__cBoolean(TRUE); jret := TRUE; RETURN
+                    END
+                    l_index := l_index + 1
+                END
+                jretv := jm_booleanValue_0__h__cBoolean(FALSE); jret := TRUE; RETURN
+            END
+            jretv := jm_booleanValue_0__h__cBoolean(FALSE); jret := TRUE; RETURN
+  END jtry_N76364;
+BEGIN
+        jtbrk_N76364 := FALSE; jtcont_N76364 := FALSE
+        PCALL(jres_N76364, jtry_N76364)
+        IF jres_N76364 # NIL THEN
+            jexc_N76364 := jr_excObj(jres_N76364)
+            IF jisa_Exception(jexc_N76364) THEN
+                l_e := jexc_N76364
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_JSPTAGERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("isAuthenticationSessionValid()"), l_e)
+            END
+            RETURN FALSE
+            ELSE
+                RAISE(jres_N76364)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN FALSE
+END m_isAuthenticationSessionValid_0__p_rZ;
+PROCEDURE (this: FileAuthenticationTag) m_processIfNewLogin_0__p_rZ*(): BOOLEAN;
+  VAR
+    l_login: Object
+    l_installerInfo: Object
+    l_e: Object
+    jres_N76971: JAny
+    jexc_N76971: Object
+    jtbrk_N76971: BOOLEAN
+    jtcont_N76971: BOOLEAN
+    jret: BOOLEAN
+    jretv: BOOLEAN
+  PROCEDURE jtry_N76971();
+  BEGIN
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_TAGHELPERERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_concat(jr_concat(jr_str("Starting for User: "), this.f_userName), jr_str(" Attempt: ")), jr_strO(jm_getAttempts_0__h__cBasicWeblisketSession(this.f_weblisketSession))), this, jr_str("processIfNewLogin()"))
+            END
+            IF ((((this.f_userName # NIL) & (jm_compareTo_1__hT__cString(this.f_userName, jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h())) # 0)) & (this.f_password # NIL)) & (jm_compareTo_1__hT__cString(this.f_password, jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h())) # 0)) THEN
                 
-                installerInfo_ := TInstallerInfo.Create();
-                if installerInfo_.isValid(Self.userName, Self.password) then begin
-                    login := Torg.allbinary.globals.GLOBALS2.LOGINSUCCESS;
-                end else begin
-                    login := Torg.allbinary.globals.GLOBALS2.LOGINFAILED;
-                end;
-                if (CompareStr(login, Torg.allbinary.globals.GLOBALS2.LOGINSUCCESS)) = (0) then begin
-                    Self.weblisketSession.setAttempts(0);
-                    Exit(True.booleanValue());
-                end;
-                Self.nextAttempt();
-                Exit(False.booleanValue());
-            end;
-            Self.nextAttempt();
-            Exit(False.booleanValue());
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().JSPTAGERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'processIfNewLogin()', TJava.Box(e));
-            end;
-            Exit(False);
-            end;
-        end;
-end;
-    
-
-// throws LicensingException
-function TFileAuthenticationTag.processInvalidation: Boolean;
-begin
-        try
-            if TBooleanUtil.getInstance().getFromString(Self.timeout) then begin
-                Self.invalidateSession();
-                Exit(True.booleanValue());
-            end;
-            begin
-                Self.weblisketSession.setTimeout(TBooleanFactory.getInstance().TRUE_STRING);
-                Exit(False.booleanValue());
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().JSPTAGERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'isSetToInvalidate()', TJava.Box(e));
-            end;
-            Exit(False);
-            end;
-        end;
-end;
-    
-
-// throws JspTagException
-function TFileAuthenticationTag.doStartTag: Integer;
-var
-  stringUtil_: TStringUtil;
-  stringBuffer: TStringMaker;
-begin
-        try
-            stringUtil_ := TStringUtil.getInstance();
-            Self.request := THttpServletRequest(TJava.ToObject(Self.pageContext.getRequest()));
-            Self.weblisketSession := TBasicWeblisketSession.Create(Self.pageContext);
-            Self.getFormData();
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().JSPTAG) then begin
-                Self.logUtil.putF('Started', TJava.Box(Self), Self.tagStrings.DO_START_TAG);
-            end;
-            if (Self.command) <> ('') then begin
-                if (CompareStr(Self.command, Torg.allbinary.globals.GLOBALS2.CHANGEPASSWORD)) = (0) then begin
-                    if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().JSPTAG) then begin
-                        Self.logUtil.putF('Change Password', TJava.Box(Self), Self.tagStrings.DO_START_TAG);
-                    end;
-                    if not (Self.changePassword()) then begin
-                        Self.pageContext.getOut().print('Password Change Attempt Failed.<p>');
-                        Exit(EVAL_BODY_INCLUDE);
-                    end else begin
-                        Self.pageContext.getOut().print('Password Changed Successfully.<p>');
-                        Exit(SKIP_BODY);
-                    end;
-                end else if (CompareStr(Self.command, TWeblisketSessionData.INVALIDATESESSION)) = (0) then begin
-                    if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().JSPTAG) then begin
-                        Self.logUtil.putF('INVALIDATESESSION', TJava.Box(Self), Self.tagStrings.DO_START_TAG);
-                    end;
-                    Exit(Self.invalidateSession());
-                end else begin
-                    if Self.isSessionOld() then begin
-                        if Self.processInvalidation() then begin
-                            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().JSPTAG) then begin
-                                Self.logUtil.putF('Processing Invalidation', TJava.Box(Self), Self.tagStrings.DO_START_TAG);
-                            end;
-                            Self.pageContext.getOut().print('Please login again.<p>');
-                            if (CompareStr(Self.command, Torg.allbinary.globals.GLOBALS2.PROCESSBODYIFAUTHENTICATED)) = (0) then begin
-                                Exit(TTagSupport.SKIP_BODY);
-                            end else begin
-                                Exit(TTagSupport.EVAL_BODY_INCLUDE);
-                            end;
-                        end else begin
-                            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().JSPTAG) then begin
-                                Self.logUtil.putF('Preparing session for invalidation', TJava.Box(Self), Self.tagStrings.DO_START_TAG);
-                            end;
-                            if (CompareStr(Self.command, Torg.allbinary.globals.GLOBALS2.PROCESSBODYIFAUTHENTICATED)) = (0) then begin
-                                Exit(TTagSupport.SKIP_BODY);
-                            end else begin
-                                Exit(TTagSupport.EVAL_BODY_INCLUDE);
-                            end;
-                        end;
-                    end;
-                    if ((((((Self.userName) = ('')) or ((CompareStr(Self.userName, stringUtil_.EMPTY_STRING)) = (0)))) and ((((Self.password) = ('')) or ((CompareStr(Self.password, stringUtil_.EMPTY_STRING)) = (0))))) and ((Self.roles) <> (nil))) and (Self.isAuthenticationSessionValid()) then begin
-                        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().JSPTAG) then begin
-                            Self.logUtil.putF('Authenticated session is valid', TJava.Box(Self), Self.tagStrings.DO_START_TAG);
-                        end;
-                        if (CompareStr(Self.command, Torg.allbinary.globals.GLOBALS2.PROCESSBODYIFAUTHENTICATED)) = (0) then begin
-                            Exit(TTagSupport.EVAL_BODY_INCLUDE);
-                        end else begin
-                            Exit(TTagSupport.SKIP_BODY);
-                        end;
-                    end;
-                    if (((Self.userName) <> ('')) and ((Self.password) <> (''))) and (Self.processIfNewLogin()) then begin
-                        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().JSPTAG) then begin
-                            Self.logUtil.putF('Processing new login.', TJava.Box(Self), Self.tagStrings.DO_START_TAG);
-                        end;
-                        if Self.isRoleValid() then begin
-                            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().JSPTAG) then begin
-                                Self.logUtil.putF('Role is valid - Processing new login', TJava.Box(Self), Self.tagStrings.DO_START_TAG);
-                            end;
-                            Self.pageContext.getOut().print(Self.validRole());
-                            if (CompareStr(Self.command, Torg.allbinary.globals.GLOBALS2.PROCESSBODYIFAUTHENTICATED)) = (0) then begin
-                                Exit(EVAL_BODY_INCLUDE);
-                            end else begin
-                                Exit(SKIP_BODY);
-                            end;
-                        end else begin
-                            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().JSPTAG) then begin
-                                Self.logUtil.putF('Role is not valid - Processing new login', TJava.Box(Self), Self.tagStrings.DO_START_TAG);
-                            end;
-                            Self.pageContext.getOut().print(Self.invalidRole());
-                            if (CompareStr(Self.command, Torg.allbinary.globals.GLOBALS2.PROCESSBODYIFAUTHENTICATED)) = (0) then begin
-                                Exit(SKIP_BODY);
-                            end else begin
-                                Exit(EVAL_BODY_INCLUDE);
-                            end;
-                        end;
-                    end else begin
-                        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().JSPTAG) then begin
-                            Self.logUtil.putF('Invalid Login', TJava.Box(Self), Self.tagStrings.DO_START_TAG);
-                        end;
-                        if ((((Self.userName) <> ('')) and ((CompareStr(Self.userName, TStringUtil.getInstance().EMPTY_STRING)) <> (0))) and ((Self.password) <> (''))) and ((CompareStr(Self.password, TStringUtil.getInstance().EMPTY_STRING)) <> (0)) then begin
-                            Self.pageContext.getOut().print('Sorry your username and/or password is invalid.<p>');
-                        end;
-                    end;
-                    if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().JSPTAG) then begin
-                        stringBuffer := TStringMaker.Create();
-                        stringBuffer.append('Major authentication error - userName: ');
-                        stringBuffer.append(Self.userName);
-                        stringBuffer.append(' Password: ');
-                        stringBuffer.append(Self.password);
-                        stringBuffer.append(' Command: ');
-                        stringBuffer.append(Self.command);
-                        Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), Self.tagStrings.DO_START_TAG);
-                    end;
-                    if (CompareStr(Self.command, Torg.allbinary.globals.GLOBALS2.PROCESSBODYIFAUTHENTICATED)) = (0) then begin
-                        Exit(TTagSupport.SKIP_BODY);
-                    end else begin
-                        Exit(TTagSupport.EVAL_BODY_INCLUDE);
-                    end;
-                end;
-            end;
-            Exit(SKIP_BODY);
-        except
-            on e: TLicensingException do begin
-            TAbResponseHandler.sendJspTagLicensingRedirect(Self.pageContext, e);
-            Exit(SKIP_BODY);
-            end;
-            on e: SysUtils.Exception do begin
-            TAbResponseHandler.sendJspTagRedirect(Self.pageContext, e);
-            Exit(SKIP_BODY);
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+                l_installerInfo := InstallerInfo__new_0__h()
+                IF jm_isValid_2__hTT__cInstallerInfo(l_installerInfo, this.f_userName, this.f_password) THEN
+                    l_login := GLOBALS2__sget_LOGINSUCCESS()
+                ELSE
+                    l_login := GLOBALS2__sget_LOGINFAILED()
+                END
+                IF (jm_compareTo_1__hT__cString(l_login, GLOBALS2__sget_LOGINSUCCESS()) = 0) THEN
+                    jm_setAttempts_1__hO__cBasicWeblisketSession(this.f_weblisketSession, Integer__new_1__hI(0))
+                    jretv := jm_booleanValue_0__h__cBoolean(TRUE); jret := TRUE; RETURN
+                END
+                FileAuthenticationTag__u_nextAttempt_0__h(this)
+                jretv := jm_booleanValue_0__h__cBoolean(FALSE); jret := TRUE; RETURN
+            END
+            FileAuthenticationTag__u_nextAttempt_0__h(this)
+            jretv := jm_booleanValue_0__h__cBoolean(FALSE); jret := TRUE; RETURN
+  END jtry_N76971;
+BEGIN
+        jtbrk_N76971 := FALSE; jtcont_N76971 := FALSE
+        PCALL(jres_N76971, jtry_N76971)
+        IF jres_N76971 # NIL THEN
+            jexc_N76971 := jr_excObj(jres_N76971)
+            IF jisa_Exception(jexc_N76971) THEN
+                l_e := jexc_N76971
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_JSPTAGERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("processIfNewLogin()"), l_e)
+            END
+            RETURN FALSE
+            ELSE
+                RAISE(jres_N76971)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN FALSE
+END m_processIfNewLogin_0__p_rZ;
+PROCEDURE (this: FileAuthenticationTag) m_processInvalidation_0__p_rZ*(): BOOLEAN;
+  VAR
+    l_e: Object
+    jres_N77915: JAny
+    jexc_N77915: Object
+    jtbrk_N77915: BOOLEAN
+    jtcont_N77915: BOOLEAN
+    jret: BOOLEAN
+    jretv: BOOLEAN
+  PROCEDURE jtry_N77915();
+  BEGIN
+            IF jm_getFromString_1__hT__cBooleanUtil(BooleanUtil__s_getInstance_0__h(), this.f_timeout) THEN
+                FileAuthenticationTag__u_invalidateSession_0__h(this)
+                jretv := jm_booleanValue_0__h__cBoolean(TRUE); jret := TRUE; RETURN
+            END
+            IF TRUE THEN
+                jm_setTimeout_1__hT__cBasicWeblisketSession(this.f_weblisketSession, jgetf_TRUE_STRING__cBooleanFactory(BooleanFactory__s_getInstance_0__h()))
+                jretv := jm_booleanValue_0__h__cBoolean(FALSE); jret := TRUE; RETURN
+            END
+  END jtry_N77915;
+BEGIN
+        jtbrk_N77915 := FALSE; jtcont_N77915 := FALSE
+        PCALL(jres_N77915, jtry_N77915)
+        IF jres_N77915 # NIL THEN
+            jexc_N77915 := jr_excObj(jres_N77915)
+            IF jisa_Exception(jexc_N77915) THEN
+                l_e := jexc_N77915
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_JSPTAGERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("isSetToInvalidate()"), l_e)
+            END
+            RETURN FALSE
+            ELSE
+                RAISE(jres_N77915)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN FALSE
+END m_processInvalidation_0__p_rZ;
+PROCEDURE (this: FileAuthenticationTag) m_doStartTag_0__p_rI*(): INT32;
+  VAR
+    l_stringUtil: Object
+    l_stringBuffer: Object
+    l_e: Object
+    jres_N78305: JAny
+    jexc_N78305: Object
+    jtbrk_N78305: BOOLEAN
+    jtcont_N78305: BOOLEAN
+    jret: BOOLEAN
+    jretv: INT32
+  PROCEDURE jtry_N78305();
+  BEGIN
+            l_stringUtil := StringUtil__s_getInstance_0__h()
+            this.f_request := jcast_HttpServletRequest(jm_getRequest_0__h(FileAuthenticationTag__uget_pageContext(this)))
+            this.f_weblisketSession := BasicWeblisketSession__new_1__hU(FileAuthenticationTag__uget_pageContext(this))
+            FileAuthenticationTag__u_getFormData_0__h(this)
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_JSPTAG__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Started"), this, jgetf_DO_START_TAG__cTagStrings(this.f_tagStrings))
+            END
+            IF (this.f_command # NIL) THEN
+                IF (jm_compareTo_1__hT__cString(this.f_command, GLOBALS2__sget_CHANGEPASSWORD()) = 0) THEN
+                    IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_JSPTAG__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Change Password"), this, jgetf_DO_START_TAG__cTagStrings(this.f_tagStrings))
+                    END
+                    IF (~FileAuthenticationTag__u_changePassword_0__h(this)) THEN
+                        jm_print_1__hT(jm_getOut_0__h(FileAuthenticationTag__uget_pageContext(this)), jr_str("Password Change Attempt Failed.<p>"))
+                        jretv := FileAuthenticationTag__uget_EVAL_BODY_INCLUDE(this); jret := TRUE; RETURN
+                    ELSE
+                        jm_print_1__hT(jm_getOut_0__h(FileAuthenticationTag__uget_pageContext(this)), jr_str("Password Changed Successfully.<p>"))
+                        jretv := FileAuthenticationTag__uget_SKIP_BODY(this); jret := TRUE; RETURN
+                    END
+                ELSIF (jm_compareTo_1__hT__cString(this.f_command, WeblisketSessionData__sget_INVALIDATESESSION()) = 0) THEN
+                    IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_JSPTAG__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("INVALIDATESESSION"), this, jgetf_DO_START_TAG__cTagStrings(this.f_tagStrings))
+                    END
+                    jretv := FileAuthenticationTag__u_invalidateSession_0__h(this); jret := TRUE; RETURN
+                ELSE
+                    IF FileAuthenticationTag__u_isSessionOld_0__h(this) THEN
+                        IF FileAuthenticationTag__u_processInvalidation_0__h(this) THEN
+                            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_JSPTAG__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Processing Invalidation"), this, jgetf_DO_START_TAG__cTagStrings(this.f_tagStrings))
+                            END
+                            jm_print_1__hT(jm_getOut_0__h(FileAuthenticationTag__uget_pageContext(this)), jr_str("Please login again.<p>"))
+                            IF (jm_compareTo_1__hT__cString(this.f_command, GLOBALS2__sget_PROCESSBODYIFAUTHENTICATED()) = 0) THEN
+                                jretv := TagSupport__sget_SKIP_BODY(); jret := TRUE; RETURN
+                            ELSE
+                                jretv := TagSupport__sget_EVAL_BODY_INCLUDE(); jret := TRUE; RETURN
+                            END
+                        ELSE
+                            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_JSPTAG__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Preparing session for invalidation"), this, jgetf_DO_START_TAG__cTagStrings(this.f_tagStrings))
+                            END
+                            IF (jm_compareTo_1__hT__cString(this.f_command, GLOBALS2__sget_PROCESSBODYIFAUTHENTICATED()) = 0) THEN
+                                jretv := TagSupport__sget_SKIP_BODY(); jret := TRUE; RETURN
+                            ELSE
+                                jretv := TagSupport__sget_EVAL_BODY_INCLUDE(); jret := TRUE; RETURN
+                            END
+                        END
+                    END
+                    IF ((((((this.f_userName = NIL) OR (jm_compareTo_1__hT__cString(this.f_userName, jgetf_EMPTY_STRING__cStringUtil(l_stringUtil)) = 0))) & (((this.f_password = NIL) OR (jm_compareTo_1__hT__cString(this.f_password, jgetf_EMPTY_STRING__cStringUtil(l_stringUtil)) = 0)))) & (this.f_roles # NIL)) & FileAuthenticationTag__u_isAuthenticationSessionValid_0__h(this)) THEN
+                        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_JSPTAG__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Authenticated session is valid"), this, jgetf_DO_START_TAG__cTagStrings(this.f_tagStrings))
+                        END
+                        IF (jm_compareTo_1__hT__cString(this.f_command, GLOBALS2__sget_PROCESSBODYIFAUTHENTICATED()) = 0) THEN
+                            jretv := TagSupport__sget_EVAL_BODY_INCLUDE(); jret := TRUE; RETURN
+                        ELSE
+                            jretv := TagSupport__sget_SKIP_BODY(); jret := TRUE; RETURN
+                        END
+                    END
+                    IF (((this.f_userName # NIL) & (this.f_password # NIL)) & FileAuthenticationTag__u_processIfNewLogin_0__h(this)) THEN
+                        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_JSPTAG__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Processing new login."), this, jgetf_DO_START_TAG__cTagStrings(this.f_tagStrings))
+                        END
+                        IF FileAuthenticationTag__u_isRoleValid_0__h(this) THEN
+                            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_JSPTAG__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Role is valid - Processing new login"), this, jgetf_DO_START_TAG__cTagStrings(this.f_tagStrings))
+                            END
+                            jm_print_1__hO(jm_getOut_0__h(FileAuthenticationTag__uget_pageContext(this)), FileAuthenticationTag__u_validRole_0__h(this))
+                            IF (jm_compareTo_1__hT__cString(this.f_command, GLOBALS2__sget_PROCESSBODYIFAUTHENTICATED()) = 0) THEN
+                                jretv := FileAuthenticationTag__uget_EVAL_BODY_INCLUDE(this); jret := TRUE; RETURN
+                            ELSE
+                                jretv := FileAuthenticationTag__uget_SKIP_BODY(this); jret := TRUE; RETURN
+                            END
+                        ELSE
+                            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_JSPTAG__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Role is not valid - Processing new login"), this, jgetf_DO_START_TAG__cTagStrings(this.f_tagStrings))
+                            END
+                            jm_print_1__hO(jm_getOut_0__h(FileAuthenticationTag__uget_pageContext(this)), FileAuthenticationTag__u_invalidRole_0__h(this))
+                            IF (jm_compareTo_1__hT__cString(this.f_command, GLOBALS2__sget_PROCESSBODYIFAUTHENTICATED()) = 0) THEN
+                                jretv := FileAuthenticationTag__uget_SKIP_BODY(this); jret := TRUE; RETURN
+                            ELSE
+                                jretv := FileAuthenticationTag__uget_EVAL_BODY_INCLUDE(this); jret := TRUE; RETURN
+                            END
+                        END
+                    ELSE
+                        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_JSPTAG__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Invalid Login"), this, jgetf_DO_START_TAG__cTagStrings(this.f_tagStrings))
+                        END
+                        IF ((((this.f_userName # NIL) & (jm_compareTo_1__hT__cString(this.f_userName, jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h())) # 0)) & (this.f_password # NIL)) & (jm_compareTo_1__hT__cString(this.f_password, jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h())) # 0)) THEN
+                            jm_print_1__hT(jm_getOut_0__h(FileAuthenticationTag__uget_pageContext(this)), jr_str("Sorry your username and/or password is invalid.<p>"))
+                        END
+                    END
+                    IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_JSPTAG__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                        l_stringBuffer := StringMaker__new_0__h()
+                        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Major authentication error - userName: "))
+                        jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_userName)
+                        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" Password: "))
+                        jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_password)
+                        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" Command: "))
+                        jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_command)
+                        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jgetf_DO_START_TAG__cTagStrings(this.f_tagStrings))
+                    END
+                    IF (jm_compareTo_1__hT__cString(this.f_command, GLOBALS2__sget_PROCESSBODYIFAUTHENTICATED()) = 0) THEN
+                        jretv := TagSupport__sget_SKIP_BODY(); jret := TRUE; RETURN
+                    ELSE
+                        jretv := TagSupport__sget_EVAL_BODY_INCLUDE(); jret := TRUE; RETURN
+                    END
+                END
+            END
+            jretv := FileAuthenticationTag__uget_SKIP_BODY(this); jret := TRUE; RETURN
+  END jtry_N78305;
+BEGIN
+        jtbrk_N78305 := FALSE; jtcont_N78305 := FALSE
+        PCALL(jres_N78305, jtry_N78305)
+        IF jres_N78305 # NIL THEN
+            jexc_N78305 := jr_excObj(jres_N78305)
+            IF jisa_LicensingException(jexc_N78305) THEN
+                l_e := jexc_N78305
+            AbResponseHandler__s_sendJspTagLicensingRedirect_2__hUU(this.f_pageContext, l_e)
+            RETURN FileAuthenticationTag__uget_SKIP_BODY(this)
+            ELSIF jisa_Exception(jexc_N78305) THEN
+                l_e := jexc_N78305
+            AbResponseHandler__s_sendJspTagRedirect_2__hUU(this.f_pageContext, l_e)
+            RETURN FileAuthenticationTag__uget_SKIP_BODY(this)
+            ELSE
+                RAISE(jres_N78305)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN 0
+END m_doStartTag_0__p_rI;
 

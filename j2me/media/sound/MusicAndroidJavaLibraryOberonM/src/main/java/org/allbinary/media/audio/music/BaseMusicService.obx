@@ -1,180 +1,212 @@
-// Generated Code Do Not Modify
-// package org.allbinary.media.audio.music
-unit BaseMusicService;
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.media.audio.music*)
 
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
+(*jclass BaseMusicService extends Service*)
+TYPE
+  BaseMusicService* = POINTER TO RECORD (Service)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+    f_commonStateStrings*: Object
+    f_ALREADY_PLAYING*: Object
+    f_WAITING_FOR_MUSIC_TO_END*: Object
+    f_player*: Object
+    f_songId*: INT32
+    f_leftVolume*: INT32
+    f_rightVolume*: INT32
+  END
+VAR
+  BaseMusicService__sinit: BOOLEAN
+PROCEDURE BaseMusicService__clinit*();
+BEGIN
+    IF BaseMusicService__sinit THEN RETURN END
+    BaseMusicService__sinit := TRUE
+    Service__clinit()
+END BaseMusicService__clinit;
+PROCEDURE BaseMusicService__initFields*(this: BaseMusicService);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+    this.f_commonStateStrings := CommonStateStrings__s_getInstance_0__h()
+    this.f_ALREADY_PLAYING := jr_str("This is one song per music service")
+    this.f_WAITING_FOR_MUSIC_TO_END := jr_str("Waiting for music to end")
+    this.f_player := NullAndroidCanvas__sget_NULL_MEDIA_PLAYER()
+    this.f_songId := (-1)
+    this.f_leftVolume := (-1)
+    this.f_rightVolume := (-1)
+END BaseMusicService__initFields;
+PROCEDURE BaseMusicService__init_0__p*(this: BaseMusicService);
+BEGIN
+    Service__init_0__h(this)
+    BaseMusicService__initFields(this)
+END BaseMusicService__init_0__p;
+PROCEDURE BaseMusicService__new_0__p*(): Object;
+  VAR this: BaseMusicService
+BEGIN
+    BaseMusicService__clinit()
+    NEW(this)
+    BaseMusicService__init_0__p(this)
+    RETURN this
+END BaseMusicService__new_0__p;
+PROCEDURE (this: BaseMusicService) m_onBind_1__pO_rO*(l_intent: Object): Object;
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jgetf_BIND__cCommonStateStrings(this.f_commonStateStrings))
+        RETURN NIL
+    RETURN NIL
+END m_onBind_1__pO_rO;
+PROCEDURE (this: BaseMusicService) m_onCreate_0__p_rV*();
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jgetf_CREATE__cCommonStateStrings(this.f_commonStateStrings))
+END m_onCreate_0__p_rV;
+PROCEDURE (this: BaseMusicService) m_onDestroy_0__p_rV*();
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jgetf_DESTROY__cCommonStateStrings(this.f_commonStateStrings))
+        IF (this.f_player # NullAndroidCanvas__sget_NULL_MEDIA_PLAYER()) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jgetf_PAUSE__cCommonStateStrings(this.f_commonStateStrings))
+            jm_stop_0__h__cMediaPlayer(this.f_player)
+            jm_reset_0__h__cMediaPlayer(this.f_player)
+            jm_release_0__h__cMediaPlayer(this.f_player)
+        END
+END m_onDestroy_0__p_rV;
+PROCEDURE (this: BaseMusicService) m_pause_0__p_rV*();
+BEGIN
+        IF (this.f_player # NullAndroidCanvas__sget_NULL_MEDIA_PLAYER()) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jgetf_PAUSE__cCommonStateStrings(this.f_commonStateStrings))
+            jm_pause_0__h__cMediaPlayer(this.f_player)
+        END
+END m_pause_0__p_rV;
+PROCEDURE (this: BaseMusicService) m_resume_0__p_rV*();
+BEGIN
+        IF ((this.f_player # NullAndroidCanvas__sget_NULL_MEDIA_PLAYER()) & (~jm_isPlaying_0__h__cMediaPlayer(this.f_player))) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jgetf_RESUME__cCommonStateStrings(this.f_commonStateStrings))
+            jm_start_0__h__cMediaPlayer(this.f_player)
+        END
+END m_resume_0__p_rV;
+PROCEDURE (this: BaseMusicService) m_start_0__p_rV*();
+BEGIN
+        this.f_player := MediaPlayer__s_create_2__hOI(this, this.f_songId)
+        jm_setVolume_2__hFF__cMediaPlayer(this.f_player, ((jr_d2f(this.f_leftVolume)) / 100.0S0), ((jr_d2f(this.f_rightVolume)) / 100.0S0))
+        jm_setLooping_1__hZ__cMediaPlayer(this.f_player, FALSE)
+        jm_start_0__h__cMediaPlayer(this.f_player)
+END m_start_0__p_rV;
+PROCEDURE (this: BaseMusicService) m_onStart_2__pOI_rV*(l_intent: Object; l_startid: INT32);
+BEGIN
+        BaseMusicService__u_onStartCommandIntent_1__hO(this, l_intent)
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jgetf_START__cCommonStateStrings(this.f_commonStateStrings))
+END m_onStart_2__pOI_rV;
+PROCEDURE (this: BaseMusicService) m_onStartCommand_3__pOII_rI*(l_intent: Object; l_flags: INT32; l_startId: INT32): INT32;
+BEGIN
+        BaseMusicService__u_onStartCommandIntent_1__hO(this, l_intent)
+        RETURN Service__sget_START_STICKY()
+    RETURN 0
+END m_onStartCommand_3__pOII_rI;
+PROCEDURE (this: BaseMusicService) m_onStartCommandIntent_1__pO_rV*(l_intent: Object);
+  VAR
+    l_musicStrings: Object
+    l_command: INT32
+    l_player: Object
+    l_runnable: Object
+    l_thread: Object
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jgetf_ON_START_COMMAND__cCommonStateStrings(this.f_commonStateStrings))
+        l_musicStrings := MusicStrings__s_getInstance_0__h()
+        IF (l_intent # NIL) THEN
+            l_command := jm_getIntExtra_2__hTI__cIntent(l_intent, jgetf_ON_START_COMMAND__cCommonStateStrings(this.f_commonStateStrings), (-1))
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jgetf_COMMAND_LABEL__cCommonLabels(CommonLabels__s_getInstance_0__h()), jr_strI(l_command)), this, jgetf_ON_START_COMMAND__cCommonStateStrings(this.f_commonStateStrings))
+            IF (l_command = 1) THEN
+                BaseMusicService__u_pause_0__h(this)
+                RETURN
+            ELSIF (l_command = 2) THEN
+                BaseMusicService__u_resume_0__h(this)
+                RETURN
+            ELSE
+                this.f_songId := jm_getIntExtra_2__hTI__cIntent(l_intent, jgetf_SONG_EXTRA__cMusicStrings(l_musicStrings), (-1))
+                this.f_leftVolume := jm_getIntExtra_2__hTI__cIntent(l_intent, jgetf_LEFT_VOLUME__cMusicStrings(l_musicStrings), (-1))
+                this.f_rightVolume := jm_getIntExtra_2__hTI__cIntent(l_intent, jgetf_RIGHT_VOLUME__cMusicStrings(l_musicStrings), (-1))
+            END
+        ELSE
+            jr_throw(RuntimeException__new_1__hT(jr_str("Started service without intent")))
+        END
+        IF (this.f_songId # (-1)) THEN
+            System__s_gc_0__h()
+            IF ((this.f_player # NullAndroidCanvas__sget_NULL_MEDIA_PLAYER()) & jm_isPlaying_0__h__cMediaPlayer(this.f_player)) THEN
+                l_player := this.f_player
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, this.f_ALREADY_PLAYING, this, jgetf_ON_START_COMMAND__cCommonStateStrings(this.f_commonStateStrings))
+                l_runnable := MusicRunnable__new_3__hOOO(this, l_player, l_intent)
+                l_thread := Thread__new_1__hO(l_runnable)
+                jm_start_0__h__cThread(l_thread)
+                RETURN
+            END
+            BaseMusicService__u_start_0__h(this)
+        END
+END m_onStartCommandIntent_1__pO_rV;
 
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Service, Intent, MediaPlayer, IBinder, LogUtil, CommonStateStrings, CommonStrings;
-
-type
-  {AB:TYPES}
-  TBaseMusicService = class(TService)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    commonStateStrings: TCommonStateStrings;
-    ALREADY_PLAYING: string;
-    WAITING_FOR_MUSIC_TO_END: string;
-    player: TMediaPlayer;
-    songId: Integer;
-    leftVolume: Integer;
-    rightVolume: Integer;
-    procedure InitFields;
-    constructor Create;
-        function onBind(intent_: TIntent): TIBinder; override;
-        procedure onCreate; override;
-        procedure onDestroy; override;
-        procedure pause; virtual;
-        procedure resume; virtual;
-        procedure start; virtual;
-        procedure onStart(intent_: TIntent; startid: Integer); override;
-        function onStartCommand(intent_: TIntent; flags: Integer; startId: Integer): Integer; override;
-        procedure onStartCommandIntent(intent_: TIntent); virtual;
-  end;
-
-implementation
-uses
-  MusicStrings, NullAndroidCanvas, CommonLabels, ARunnable;
-
-
-{AB:CODE}
-
-procedure TBaseMusicService.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  Self.commonStateStrings := TCommonStateStrings.getInstance();
-  Self.ALREADY_PLAYING := 'This is one song per music service';
-  Self.WAITING_FOR_MUSIC_TO_END := 'Waiting for music to end';
-  Self.player := TNullAndroidCanvas.NULL_MEDIA_PLAYER;
-  Self.songId := -1;
-  Self.leftVolume := -1;
-  Self.rightVolume := -1;
-end;
-
-constructor TBaseMusicService.Create;
-begin
-  inherited Create;
-  InitFields;
-end;
-    
-
-function TBaseMusicService.onBind(intent_: TIntent): TIBinder;
-begin
-        Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), Self.commonStateStrings.BIND);
-        Exit(nil);
-end;
-    
-
-procedure TBaseMusicService.onCreate;
-begin
-        Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), Self.commonStateStrings.CREATE_);
-end;
-    
-
-procedure TBaseMusicService.onDestroy;
-begin
-        Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), Self.commonStateStrings.DESTROY);
-        if (Self.player) <> (TNullAndroidCanvas.NULL_MEDIA_PLAYER) then begin
-            Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), Self.commonStateStrings.PAUSE);
-            Self.player.stop();
-            Self.player.reset();
-            Self.player.release();
-        end;
-end;
-    
-
-procedure TBaseMusicService.pause;
-begin
-        if (Self.player) <> (TNullAndroidCanvas.NULL_MEDIA_PLAYER) then begin
-            Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), Self.commonStateStrings.PAUSE);
-            Self.player.pause();
-        end;
-end;
-    
-
-procedure TBaseMusicService.resume;
-begin
-        if ((Self.player) <> (TNullAndroidCanvas.NULL_MEDIA_PLAYER)) and (not (Self.player.isPlaying())) then begin
-            Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), Self.commonStateStrings.RESUME);
-            Self.player.start();
-        end;
-end;
-    
-
-procedure TBaseMusicService.start;
-begin
-        Self.player := TMediaPlayer.create_(Self, Self.songId);
-        Self.player.setVolume(((Self.leftVolume)) / (100.0), ((Self.rightVolume)) / (100.0));
-        Self.player.setLooping(False);
-        Self.player.start();
-end;
-    
-
-procedure TBaseMusicService.onStart(intent_: TIntent; startid: Integer);
-begin
-        Self.onStartCommandIntent(intent_);
-        Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), Self.commonStateStrings.START);
-end;
-    
-
-function TBaseMusicService.onStartCommand(intent_: TIntent; flags: Integer; startId: Integer): Integer;
-begin
-        Self.onStartCommandIntent(intent_);
-        Exit(TService.START_STICKY);
-end;
-    
-
-procedure TBaseMusicService.onStartCommandIntent(intent_: TIntent);
-var
-  musicStrings_: TMusicStrings;
-  command: Integer;
-  player: TMediaPlayer;
-  runnable: IRunnable;
-  thread: TThread;
-begin
-        Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), Self.commonStateStrings.ON_START_COMMAND);
-        musicStrings_ := TMusicStrings.getInstance();
-        if (intent_) <> (nil) then begin
-            command := intent_.getIntExtra(Self.commonStateStrings.ON_START_COMMAND, -1);
-            Self.logUtil.putF((TCommonLabels.getInstance().COMMAND_LABEL) + (command), TJava.Box(Self), Self.commonStateStrings.ON_START_COMMAND);
-            if (command) = (1) then begin
-                Self.pause();
-                Exit;
-            end else if (command) = (2) then begin
-                Self.resume();
-                Exit;
-            end else begin
-                Self.songId := intent_.getIntExtra(musicStrings_.SONG_EXTRA, -1);
-                Self.leftVolume := intent_.getIntExtra(musicStrings_.LEFT_VOLUME, -1);
-                Self.rightVolume := intent_.getIntExtra(musicStrings_.RIGHT_VOLUME, -1);
-            end;
-        end else begin
-            raise SysUtils.Exception.Create('Started service without intent');
-        end;
-        if (Self.songId) <> (-1) then begin
-            TJava.Nothing;
-            if ((Self.player) <> (TNullAndroidCanvas.NULL_MEDIA_PLAYER)) and (Self.player.isPlaying()) then begin
-                player := Self.player;
-                Self.logUtil.putF(Self.ALREADY_PLAYING, TJava.Box(Self), Self.commonStateStrings.ON_START_COMMAND);
-                { Java local class MusicRunnable: move it to the unit }
-                runnable := TMusicRunnable.Create(Self);
-                thread := TThread.Create(True);
-                thread.start();
-                Exit;
-            end;
-            Self.start();
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass MusicRunnable extends ARunnable*)
+(*jouter MusicRunnable BaseMusicService static*)
+TYPE
+  MusicRunnable* = POINTER TO RECORD (ARunnable)
+    f_baseMusicService*: Object
+    f_player*: Object
+    f_intent*: Object
+  END
+VAR
+  MusicRunnable__sinit: BOOLEAN
+PROCEDURE MusicRunnable__clinit*();
+BEGIN
+    IF MusicRunnable__sinit THEN RETURN END
+    MusicRunnable__sinit := TRUE
+    ARunnable__clinit()
+END MusicRunnable__clinit;
+PROCEDURE MusicRunnable__initFields*(this: MusicRunnable);
+BEGIN
+END MusicRunnable__initFields;
+PROCEDURE MusicRunnable__init_3__pOOO*(this: MusicRunnable; l_baseMusicService: Object; l_player: Object; l_intent: Object);
+BEGIN
+    ARunnable__init_0__h(this)
+    MusicRunnable__initFields(this)
+            this.f_baseMusicService := l_baseMusicService
+            this.f_player := l_player
+            this.f_intent := l_intent
+END MusicRunnable__init_3__pOOO;
+PROCEDURE MusicRunnable__new_3__pOOO*(l_baseMusicService: Object; l_player: Object; l_intent: Object): Object;
+  VAR this: MusicRunnable
+BEGIN
+    MusicRunnable__clinit()
+    NEW(this)
+    MusicRunnable__init_3__pOOO(this, l_baseMusicService, l_player, l_intent)
+    RETURN this
+END MusicRunnable__new_3__pOOO;
+PROCEDURE (this: MusicRunnable) m_run_0__p_rV*();
+  VAR
+    l_logUtil: Object
+    l_commonStrings: Object
+    l_commonStateStrings: Object
+    l_e: Object
+    jres_N74112: JAny
+    jexc_N74112: Object
+    jtbrk_N74112: BOOLEAN
+    jtcont_N74112: BOOLEAN
+  PROCEDURE jtry_N74112();
+  BEGIN
+                WHILE jm_isPlaying_0__h__cMediaPlayer(this.f_player) DO
+                    jm_putF_3__hTOT__cLogUtil(l_logUtil, jgetf_WAITING_FOR_MUSIC_TO_END__cBaseMusicService(this.f_baseMusicService), this, jgetf_ON_START_COMMAND__cCommonStateStrings(l_commonStateStrings))
+                    Thread__s_sleep_1__hI(1200)
+                END
+                jm_onStartCommandIntent_1__hO__cBaseMusicService(this.f_baseMusicService, this.f_intent)
+  END jtry_N74112;
+BEGIN
+            l_logUtil := LogUtil__s_getInstance_0__h()
+            l_commonStrings := CommonStrings__s_getInstance_0__h()
+            l_commonStateStrings := CommonStateStrings__s_getInstance_0__h()
+            jtbrk_N74112 := FALSE; jtcont_N74112 := FALSE
+            PCALL(jres_N74112, jtry_N74112)
+            IF jres_N74112 # NIL THEN
+                jexc_N74112 := jr_excObj(jres_N74112)
+                IF jisa_Exception(jexc_N74112) THEN
+                    l_e := jexc_N74112
+                jm_put_4__hTOTU__cLogUtil(l_logUtil, jgetf_EXCEPTION__cCommonStrings(l_commonStrings), this, jgetf_ON_START_COMMAND__cCommonStateStrings(l_commonStateStrings), l_e)
+                ELSE
+                    RAISE(jres_N74112)
+                END
+            END
+END m_run_0__p_rV;
 

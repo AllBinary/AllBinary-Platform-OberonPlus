@@ -1,187 +1,161 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.media.image*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.media.image
-unit ImagesRatioUtil;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, ImageUtil;
-
-type
-  {AB:TYPES}
-  TImagesRatioUtil = class(TObject)
-  public
-    logUtil: TLogUtil;
-    imageUtil: TImageUtil;
-    class var instance: TImagesRatioUtil;
-    procedure InitFields;
-        class function getInstance: TImagesRatioUtil; static;
-        constructor Create;
-        function isEqual(bufferedImageArray: TArray<TBufferedImage>; totalImages: Integer): Boolean; virtual;
-        function getAverage(bufferedImageArray: TArray<TBufferedImage>; totalImages: Integer): Double; virtual;
-        function fudge(bufferedImage_: TBufferedImage; ratio: Double): TBufferedImage; overload; virtual;
-        function fudge(bufferedImageArray: TArray<TBufferedImage>; totalImages: Integer; ratio: Double): TArray<TBufferedImage>; overload; virtual;
-  end;
-
-implementation
-uses
-  Point, Graphics2D, CommonLabels;
-
-
-{AB:CODE}
-
-procedure TImagesRatioUtil.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.imageUtil := TImageUtil.getInstance();
-end;
-    
-
-class function TImagesRatioUtil.getInstance: TImagesRatioUtil;
-begin
-        Exit(TImagesRatioUtil.instance);
-end;
-    
-
-constructor TImagesRatioUtil.Create;
-begin
-    inherited Create;
-    InitFields;
-end;
-    
-
-function TImagesRatioUtil.isEqual(bufferedImageArray: TArray<TBufferedImage>; totalImages: Integer): Boolean;
-var
-  end_: Integer;
-  ratio: Double;
-  index: Integer;
-begin
-        end_ := totalImages;
-        if (System.Length(bufferedImageArray)) < (totalImages) then begin
-            end_ := System.Length(bufferedImageArray);
-        end;
-        ratio := (((1.0 * (bufferedImageArray[0].getWidth()))) / (bufferedImageArray[0].getHeight()));
-        for index := 1 to end_ - 1 do begin
-            if (ratio) <> ((((1.0 * (bufferedImageArray[index].getWidth()))) / (bufferedImageArray[index].getHeight()))) then begin
-                Exit(False);
-            end;
-        end;
-        Exit(True);
-end;
-    
-
-function TImagesRatioUtil.getAverage(bufferedImageArray: TArray<TBufferedImage>; totalImages: Integer): Double;
-var
-  ratio: Double;
-  end_: Integer;
-  index: Integer;
-begin
-        ratio := 0.0;
-        end_ := totalImages;
-        if (System.Length(bufferedImageArray)) < (totalImages) then begin
-            end_ := System.Length(bufferedImageArray);
-        end;
-        for index := 0 to end_ - 1 do begin
-            ratio := (ratio) + ((((1.0 * (bufferedImageArray[index].getWidth()))) / (bufferedImageArray[index].getHeight())));
-        end;
-        Exit(((ratio) / (end_)));
-end;
-    
-
-// throws Exception
-function TImagesRatioUtil.fudge(bufferedImage_: TBufferedImage; ratio: Double): TBufferedImage;
-var
-  imageRatio: Double;
-  point_: TPoint;
-  newHeight: Integer;
-  newWidth: Integer;
-  commonLabels_: TCommonLabels;
-  newBufferedImage: TBufferedImage;
-  g: TGraphics2D;
-  firstColumnBufferedImage: TBufferedImage;
-  lastColumnBufferedImage: TBufferedImage;
-  index: Integer;
-  firstRowBufferedImage: TBufferedImage;
-  lastRowBufferedImage: TBufferedImage;
-begin
-        imageRatio := (((1.0 * (bufferedImage_.getWidth()))) / (bufferedImage_.getHeight()));
-        point_ := TPoint.Create();
-        newHeight := bufferedImage_.getHeight();
-        newWidth := bufferedImage_.getWidth();
-        if (ratio) > (imageRatio) then begin
-            newWidth := Integer(Trunc((((1.0 * (bufferedImage_.getHeight()))) * (ratio))));
-            point_.x := TJava.Divide(((newWidth) - (bufferedImage_.getWidth())), 2);
-        end else begin
-            newHeight := Integer(Trunc((((1.0 * (bufferedImage_.getWidth()))) / (ratio))));
-            point_.y := TJava.Divide(((newHeight) - (bufferedImage_.getHeight())), 2);
-        end;
-        commonLabels_ := TCommonLabels.getInstance();
-        Self.logUtil.putF(commonLabels_.WIDTH_LABEL + TJava.ToString(bufferedImage_.getWidth()) + ' newWidth: ' + IntToStr(newWidth) + commonLabels_.HEIGHT_LABEL + TJava.ToString(bufferedImage_.getHeight()) + ' newHeight: ' + IntToStr(newHeight) + ' needed ratio: ' + FloatToStr(((newWidth) / (newHeight))), TJava.Box(Self), 'fudge');
-        newBufferedImage := Self.imageUtil.create_(newWidth, newHeight);
-        g := newBufferedImage.createGraphics();
-        if (point_.x) > (0) then begin
-            firstColumnBufferedImage := bufferedImage_.getSubimage(0, 0, 1, bufferedImage_.getHeight());
-            lastColumnBufferedImage := bufferedImage_.getSubimage((bufferedImage_.getWidth()) - (1), 0, 1, bufferedImage_.getHeight());
-            Self.logUtil.putF('Draw some columns to fill in gap', TJava.Box(Self), 'fudge');
-            for index := 0 to point_.x - 1 do begin
-                g.drawImage(firstColumnBufferedImage, index, 0, nil);
-                g.drawImage(lastColumnBufferedImage, (newWidth) - (index), 0, nil);
-            end;
-        end;
-        if (point_.y) > (0) then begin
-            firstRowBufferedImage := bufferedImage_.getSubimage(0, 0, bufferedImage_.getWidth(), 1);
-            lastRowBufferedImage := bufferedImage_.getSubimage(0, (bufferedImage_.getHeight()) - (1), bufferedImage_.getWidth(), 1);
-            Self.logUtil.putF('Draw some rows to fill in gap', TJava.Box(Self), 'fudge');
-            for index := 0 to point_.y - 1 do begin
-                g.drawImage(firstRowBufferedImage, 0, index, nil);
-                g.drawImage(lastRowBufferedImage, 0, (newHeight) - (index), nil);
-            end;
-        end;
-        g.drawImage(bufferedImage_, point_.x, point_.y, bufferedImage_.getWidth(), bufferedImage_.getHeight(), nil);
-        Exit(newBufferedImage);
-end;
-    
-
-// throws Exception
-function TImagesRatioUtil.fudge(bufferedImageArray: TArray<TBufferedImage>; totalImages: Integer; ratio: Double): TArray<TBufferedImage>;
-var
-  end_: Integer;
-  fudgedBufferedImageArray: TArray<TBufferedImage>;
-  index: Integer;
-begin
-        end_ := totalImages;
-        if (System.Length(bufferedImageArray)) < (totalImages) then begin
-            end_ := System.Length(bufferedImageArray);
-        end;
-        fudgedBufferedImageArray := TJava.NewArray<TBufferedImage>(end_);
-        for index := 0 to end_ - 1 do begin
-            fudgedBufferedImageArray[index] := Self.fudge(bufferedImageArray[index], ratio);
-        end;
-        Exit(fudgedBufferedImageArray);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TImagesRatioUtil.instance := TImagesRatioUtil.Create();
-  {AB:END}
-
-end.
+(*jclass ImagesRatioUtil extends Object*)
+TYPE
+  ImagesRatioUtil* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_imageUtil*: Object
+  END
+VAR
+  ImagesRatioUtil__sinit: BOOLEAN
+  ImagesRatioUtil__sv_instance*: Object
+PROCEDURE ImagesRatioUtil__sget_instance*(): Object; BEGIN ImagesRatioUtil__clinit(); RETURN ImagesRatioUtil__sv_instance END ImagesRatioUtil__sget_instance;
+PROCEDURE ImagesRatioUtil__sset_instance*(v: Object): Object; BEGIN ImagesRatioUtil__clinit(); ImagesRatioUtil__sv_instance := v; RETURN v END ImagesRatioUtil__sset_instance;
+PROCEDURE ImagesRatioUtil__clinit*();
+BEGIN
+    IF ImagesRatioUtil__sinit THEN RETURN END
+    ImagesRatioUtil__sinit := TRUE
+    Object__clinit()
+    ImagesRatioUtil__sv_instance := ImagesRatioUtil__new_0__h()
+END ImagesRatioUtil__clinit;
+PROCEDURE ImagesRatioUtil__initFields*(this: ImagesRatioUtil);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_imageUtil := ImageUtil__s_getInstance_0__h()
+END ImagesRatioUtil__initFields;
+PROCEDURE ImagesRatioUtil__s_getInstance_0__p*(): Object;
+BEGIN
+    ImagesRatioUtil__clinit()
+        RETURN ImagesRatioUtil__sget_instance()
+    RETURN NIL
+END ImagesRatioUtil__s_getInstance_0__p;
+PROCEDURE ImagesRatioUtil__init_0__p*(this: ImagesRatioUtil);
+BEGIN
+    Object__init_0__h(this)
+    ImagesRatioUtil__initFields(this)
+END ImagesRatioUtil__init_0__p;
+PROCEDURE ImagesRatioUtil__new_0__p*(): Object;
+  VAR this: ImagesRatioUtil
+BEGIN
+    ImagesRatioUtil__clinit()
+    NEW(this)
+    ImagesRatioUtil__init_0__p(this)
+    RETURN this
+END ImagesRatioUtil__new_0__p;
+PROCEDURE (this: ImagesRatioUtil) m_isEqual_2__pAOI_rZ*(l_bufferedImageArray: JObjArray; l_totalImages: INT32): BOOLEAN;
+  VAR
+    l_end: INT32
+    l_ratio: LONGREAL
+    l_index: INT32
+BEGIN
+        l_end := l_totalImages
+        IF (jr_alen(l_bufferedImageArray) < l_totalImages) THEN
+            l_end := jr_alen(l_bufferedImageArray)
+        END
+        l_ratio := ((jr_d(jm_getWidth_0__h(l_bufferedImageArray.a[0])) / jr_d(jm_getHeight_0__h(l_bufferedImageArray.a[0]))))
+        l_index := 1
+        WHILE (l_index < l_end) DO
+            IF (l_ratio # ((jr_d(jm_getWidth_0__h(l_bufferedImageArray.a[l_index])) / jr_d(jm_getHeight_0__h(l_bufferedImageArray.a[l_index]))))) THEN
+                RETURN FALSE
+            END
+            l_index := l_index + 1
+        END
+        RETURN TRUE
+    RETURN FALSE
+END m_isEqual_2__pAOI_rZ;
+PROCEDURE (this: ImagesRatioUtil) m_getAverage_2__pAOI_rD*(l_bufferedImageArray: JObjArray; l_totalImages: INT32): LONGREAL;
+  VAR
+    l_ratio: LONGREAL
+    l_end: INT32
+    l_index: INT32
+BEGIN
+        l_ratio := 0.0D0
+        l_end := l_totalImages
+        IF (jr_alen(l_bufferedImageArray) < l_totalImages) THEN
+            l_end := jr_alen(l_bufferedImageArray)
+        END
+        l_index := 0
+        WHILE (l_index < l_end) DO
+            l_ratio := (l_ratio + ((jr_d(jm_getWidth_0__h(l_bufferedImageArray.a[l_index])) / jr_d(jm_getHeight_0__h(l_bufferedImageArray.a[l_index])))))
+            l_index := l_index + 1
+        END
+        RETURN ((l_ratio / jr_d(l_end)))
+    RETURN 0.0D0
+END m_getAverage_2__pAOI_rD;
+PROCEDURE (this: ImagesRatioUtil) m_fudge_2__pOD_rO*(l_bufferedImage: Object; l_ratio: LONGREAL): Object;
+  VAR
+    l_imageRatio: LONGREAL
+    l_point: Object
+    l_newHeight: INT32
+    l_newWidth: INT32
+    l_commonLabels: Object
+    l_newBufferedImage: Object
+    l_g: Object
+    l_firstColumnBufferedImage: Object
+    l_lastColumnBufferedImage: Object
+    l_index: INT32
+    l_firstRowBufferedImage: Object
+    l_lastRowBufferedImage: Object
+BEGIN
+        l_imageRatio := ((jr_d(jm_getWidth_0__h__cBufferedImage(l_bufferedImage)) / jr_d(jm_getHeight_0__h__cBufferedImage(l_bufferedImage))))
+        l_point := Point__new_0__h()
+        l_newHeight := jm_getHeight_0__h__cBufferedImage(l_bufferedImage)
+        l_newWidth := jm_getWidth_0__h__cBufferedImage(l_bufferedImage)
+        IF (l_ratio > l_imageRatio) THEN
+            l_newWidth := jr_d2i(((jr_d(jm_getHeight_0__h__cBufferedImage(l_bufferedImage)) * l_ratio)))
+            jgetf_x__cPoint(l_point) := jr_idiv(((l_newWidth - jm_getWidth_0__h__cBufferedImage(l_bufferedImage))), 2)
+        ELSE
+            l_newHeight := jr_d2i(((jr_d(jm_getWidth_0__h__cBufferedImage(l_bufferedImage)) / l_ratio)))
+            jgetf_y__cPoint(l_point) := jr_idiv(((l_newHeight - jm_getHeight_0__h__cBufferedImage(l_bufferedImage))), 2)
+        END
+        l_commonLabels := CommonLabels__s_getInstance_0__h()
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_concat(jr_concat(jr_concat(jr_concat(jr_concat(jr_concat(jr_concat(jr_concat(jgetf_WIDTH_LABEL__cCommonLabels(l_commonLabels), jr_strI(jm_getWidth_0__h__cBufferedImage(l_bufferedImage))), jr_str(" newWidth: ")), jr_strI(l_newWidth)), jgetf_HEIGHT_LABEL__cCommonLabels(l_commonLabels)), jr_strI(jm_getHeight_0__h__cBufferedImage(l_bufferedImage))), jr_str(" newHeight: ")), jr_strI(l_newHeight)), jr_str(" needed ratio: ")), jr_strD(((jr_d(l_newWidth) / jr_d(l_newHeight))))), this, jr_str("fudge"))
+        l_newBufferedImage := jm_create_2__hII__cImageUtil(this.f_imageUtil, l_newWidth, l_newHeight)
+        l_g := jm_createGraphics_0__h__cBufferedImage(l_newBufferedImage)
+        IF (jgetf_x__cPoint(l_point) > 0) THEN
+            l_firstColumnBufferedImage := jm_getSubimage_4__hIIII__cBufferedImage(l_bufferedImage, 0, 0, 1, jm_getHeight_0__h__cBufferedImage(l_bufferedImage))
+            l_lastColumnBufferedImage := jm_getSubimage_4__hIIII__cBufferedImage(l_bufferedImage, (jm_getWidth_0__h__cBufferedImage(l_bufferedImage) - 1), 0, 1, jm_getHeight_0__h__cBufferedImage(l_bufferedImage))
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Draw some columns to fill in gap"), this, jr_str("fudge"))
+            l_index := 0
+            WHILE (l_index < jgetf_x__cPoint(l_point)) DO
+                jm_drawImage_4__hOIIN__cGraphics2D(l_g, l_firstColumnBufferedImage, l_index, 0, NIL)
+                jm_drawImage_4__hOIIN__cGraphics2D(l_g, l_lastColumnBufferedImage, (l_newWidth - l_index), 0, NIL)
+                l_index := l_index + 1
+            END
+        END
+        IF (jgetf_y__cPoint(l_point) > 0) THEN
+            l_firstRowBufferedImage := jm_getSubimage_4__hIIII__cBufferedImage(l_bufferedImage, 0, 0, jm_getWidth_0__h__cBufferedImage(l_bufferedImage), 1)
+            l_lastRowBufferedImage := jm_getSubimage_4__hIIII__cBufferedImage(l_bufferedImage, 0, (jm_getHeight_0__h__cBufferedImage(l_bufferedImage) - 1), jm_getWidth_0__h__cBufferedImage(l_bufferedImage), 1)
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Draw some rows to fill in gap"), this, jr_str("fudge"))
+            l_index := 0
+            WHILE (l_index < jgetf_y__cPoint(l_point)) DO
+                jm_drawImage_4__hOIIN__cGraphics2D(l_g, l_firstRowBufferedImage, 0, l_index, NIL)
+                jm_drawImage_4__hOIIN__cGraphics2D(l_g, l_lastRowBufferedImage, 0, (l_newHeight - l_index), NIL)
+                l_index := l_index + 1
+            END
+        END
+        jm_drawImage_6__hOIIIIN__cGraphics2D(l_g, l_bufferedImage, jgetf_x__cPoint(l_point), jgetf_y__cPoint(l_point), jm_getWidth_0__h__cBufferedImage(l_bufferedImage), jm_getHeight_0__h__cBufferedImage(l_bufferedImage), NIL)
+        RETURN l_newBufferedImage
+    RETURN NIL
+END m_fudge_2__pOD_rO;
+PROCEDURE (this: ImagesRatioUtil) m_fudge_3__pAOID_rAO*(l_bufferedImageArray: JObjArray; l_totalImages: INT32; l_ratio: LONGREAL): JObjArray;
+  VAR
+    l_end: INT32
+    l_fudgedBufferedImageArray: JObjArray
+    l_index: INT32
+BEGIN
+        l_end := l_totalImages
+        IF (jr_alen(l_bufferedImageArray) < l_totalImages) THEN
+            l_end := jr_alen(l_bufferedImageArray)
+        END
+        l_fudgedBufferedImageArray := jr_newObjArray(l_end)
+        l_index := 0
+        WHILE (l_index < l_end) DO
+            l_fudgedBufferedImageArray.a[l_index] := ImagesRatioUtil__u_fudge_2__hOD(this, l_bufferedImageArray.a[l_index], l_ratio)
+            l_index := l_index + 1
+        END
+        RETURN l_fudgedBufferedImageArray
+    RETURN NIL
+END m_fudge_3__pAOID_rAO;
 

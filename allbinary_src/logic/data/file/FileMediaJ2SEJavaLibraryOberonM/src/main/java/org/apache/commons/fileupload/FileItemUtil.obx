@@ -1,117 +1,108 @@
-// Generated Code Do Not Modify
-// package org.apache.commons.fileupload
-unit FileItemUtil;
+(* Generated Code Do Not Modify *)
+(*jpackage org.apache.commons.fileupload*)
 
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, AbFile, FileItemStream, FileItem;
-
-type
-  {AB:TYPES}
-  TFileItemUtil = class(TObject)
-  public
-    logUtil: TLogUtil;
-    DEFAULT_CHARSET: string;
-    class var instance: TFileItemUtil;
-    procedure InitFields;
-    constructor Create;
-        class function getInstance: TFileItemUtil; static;
-        function getString(byteArray: TArray<ShortInt>): string; overload; virtual;
-        function getString(fileItem_: TFileItemStream): string; overload; virtual;
-        function getBytes(fileItem_: TFileItemStream): TArray<ShortInt>; virtual;
-        procedure write(fileItem_: TFileItem; file_: TAbFile); virtual;
-  end;
-
-implementation
-uses
-  StreamUtil, AbFileNativeUtil, StringMaker;
-
-
-{AB:CODE}
-
-procedure TFileItemUtil.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.DEFAULT_CHARSET := 'ISO-8859-1';
-end;
-
-constructor TFileItemUtil.Create;
-begin
-  inherited Create;
-  InitFields;
-end;
-    
-
-class function TFileItemUtil.getInstance: TFileItemUtil;
-begin
-        Exit(TFileItemUtil.instance);
-end;
-    
-
-// throws Exception
-function TFileItemUtil.getString(byteArray: TArray<ShortInt>): string;
-begin
-        Exit(TJava.NewString(byteArray, Self.DEFAULT_CHARSET));
-end;
-    
-
-// throws Exception
-function TFileItemUtil.getString(fileItem_: TFileItemStream): string;
-begin
-        Exit(TJava.NewString(Self.getBytes(fileItem_), Self.DEFAULT_CHARSET));
-end;
-    
-
-// throws Exception
-function TFileItemUtil.getBytes(fileItem_: TFileItemStream): TArray<ShortInt>;
-var
-  streamUtil_: TStreamUtil;
-  inputStream_: TInputStream;
-  outputStream: TByteArrayOutputStream;
-  stringBuffer: TStringMaker;
-begin
-        streamUtil_ := TStreamUtil.getInstance();
-        inputStream_ := nil;
-        outputStream := nil;
-        try
-        begin
-            inputStream_ := fileItem_.openStream();
-            outputStream := TByteArrayOutputStream.Create;
-            if fileItem_.isFormField() then begin
-                Self.logUtil.putF('FileItemStream FieldName: ' + TJava.ToString(fileItem_.getFieldName()), TJava.Box(Self), 'write()');
-            end else begin
-                stringBuffer := TStringMaker.Create();
-                stringBuffer.append('Uploaded File FieldName: ');
-                stringBuffer.append(fileItem_.getFieldName());
-                stringBuffer.append(' name = ');
-                stringBuffer.append(fileItem_.getName());
-                Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'write()');
-            end;
-            outputStream := TByteArrayOutputStream(TJava.ToObject(streamUtil_.get(inputStream_, outputStream, TJava.NewArray<ShortInt>(16384))));
-            Exit(outputStream.toByteArray());
-        end;
-        finally
-            streamUtil_.close(outputStream);
-            streamUtil_.close(inputStream_);
-        end;
-end;
-    
-
-// throws Exception
-procedure TFileItemUtil.write(fileItem_: TFileItem; file_: TAbFile);
-begin
-        fileItem_.write(TAbFileNativeUtil.get(file_));
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TFileItemUtil.instance := TFileItemUtil.Create();
-  {AB:END}
-
-end.
+(*jclass FileItemUtil extends Object*)
+TYPE
+  FileItemUtil* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_DEFAULT_CHARSET*: Object
+  END
+VAR
+  FileItemUtil__sinit: BOOLEAN
+  FileItemUtil__sv_instance*: Object
+PROCEDURE FileItemUtil__sget_instance*(): Object; BEGIN FileItemUtil__clinit(); RETURN FileItemUtil__sv_instance END FileItemUtil__sget_instance;
+PROCEDURE FileItemUtil__sset_instance*(v: Object): Object; BEGIN FileItemUtil__clinit(); FileItemUtil__sv_instance := v; RETURN v END FileItemUtil__sset_instance;
+PROCEDURE FileItemUtil__clinit*();
+BEGIN
+    IF FileItemUtil__sinit THEN RETURN END
+    FileItemUtil__sinit := TRUE
+    Object__clinit()
+    FileItemUtil__sv_instance := FileItemUtil__new_0__h()
+END FileItemUtil__clinit;
+PROCEDURE FileItemUtil__initFields*(this: FileItemUtil);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_DEFAULT_CHARSET := jr_str("ISO-8859-1")
+END FileItemUtil__initFields;
+PROCEDURE FileItemUtil__init_0__p*(this: FileItemUtil);
+BEGIN
+    Object__init_0__h(this)
+    FileItemUtil__initFields(this)
+END FileItemUtil__init_0__p;
+PROCEDURE FileItemUtil__new_0__p*(): Object;
+  VAR this: FileItemUtil
+BEGIN
+    FileItemUtil__clinit()
+    NEW(this)
+    FileItemUtil__init_0__p(this)
+    RETURN this
+END FileItemUtil__new_0__p;
+PROCEDURE FileItemUtil__s_getInstance_0__p*(): Object;
+BEGIN
+    FileItemUtil__clinit()
+        RETURN FileItemUtil__sget_instance()
+    RETURN NIL
+END FileItemUtil__s_getInstance_0__p;
+PROCEDURE (this: FileItemUtil) m_getString_1__pAB_rT*(l_byteArray: JIntArray): Object;
+BEGIN
+        RETURN String__new_2__hABT(l_byteArray, this.f_DEFAULT_CHARSET)
+    RETURN NIL
+END m_getString_1__pAB_rT;
+PROCEDURE (this: FileItemUtil) m_getString_1__pO_rT*(l_fileItem: Object): Object;
+BEGIN
+        RETURN String__new_2__hABT(FileItemUtil__u_getBytes_1__hO(this, l_fileItem), FileItemUtil__uget_DEFAULT_CHARSET(this))
+    RETURN NIL
+END m_getString_1__pO_rT;
+PROCEDURE (this: FileItemUtil) m_getBytes_1__pO_rAB*(l_fileItem: Object): JIntArray;
+  VAR
+    l_streamUtil: Object
+    l_inputStream: Object
+    l_outputStream: Object
+    l_stringBuffer: Object
+    jres_N72082: JAny
+    jexc_N72082: Object
+    jtbrk_N72082: BOOLEAN
+    jtcont_N72082: BOOLEAN
+    jret: BOOLEAN
+    jretv: JIntArray
+  PROCEDURE jtry_N72082();
+  BEGIN
+            l_inputStream := jm_openStream_0__h__cFileItemStream(l_fileItem)
+            l_outputStream := ByteArrayOutputStream__new_0__h()
+            IF jm_isFormField_0__h__cFileItemStream(l_fileItem) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("FileItemStream FieldName: "), jr_strO(jm_getFieldName_0__h__cFileItemStream(l_fileItem))), this, jr_str("write()"))
+            ELSE
+                l_stringBuffer := StringMaker__new_0__h()
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Uploaded File FieldName: "))
+                jm_append_1__hU__cStringMaker(l_stringBuffer, jm_getFieldName_0__h__cFileItemStream(l_fileItem))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" name = "))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getName_0__h__cFileItemStream(l_fileItem))
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jr_str("write()"))
+            END
+            l_outputStream := jcast_ByteArrayOutputStream(jm_get_3__hOOAI__cStreamUtil(l_streamUtil, l_inputStream, l_outputStream, jr_newIntArray(16384)))
+            jretv := jm_toByteArray_0__h__cByteArrayOutputStream(l_outputStream); jret := TRUE; RETURN
+  END jtry_N72082;
+BEGIN
+        l_streamUtil := StreamUtil__s_getInstance_0__h()
+        l_inputStream := NIL
+        l_outputStream := NIL
+        jtbrk_N72082 := FALSE; jtcont_N72082 := FALSE
+        PCALL(jres_N72082, jtry_N72082)
+        IF jres_N72082 # NIL THEN
+            jexc_N72082 := jr_excObj(jres_N72082)
+            IF TRUE THEN
+            jm_close_1__hO__cStreamUtil(l_streamUtil, l_outputStream)
+            jm_close_1__hO__cStreamUtil(l_streamUtil, l_inputStream)
+                RAISE(jres_N72082)
+            END
+        END
+            jm_close_1__hO__cStreamUtil(l_streamUtil, l_outputStream)
+            jm_close_1__hO__cStreamUtil(l_streamUtil, l_inputStream)
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_getBytes_1__pO_rAB;
+PROCEDURE (this: FileItemUtil) m_write_2__pOO_rV*(l_fileItem: Object; l_file: Object);
+BEGIN
+        jm_write_1__hO__cFileItem(l_fileItem, AbFileNativeUtil__s_get_1__hO(l_file))
+END m_write_2__pOO_rV;
 

@@ -1,794 +1,690 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.midlet*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.midlet
-unit GameMidlet;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Command, CommandListener, Displayable, TsUtil, GameAdStateFactory, FullScreenUtil, DebugInterface, GameStrings, LoadGameForm, Features, GameCanvasRunnableInterface, AllBinaryGameLayerManager, HelpPaintable, HighScoresCanvas, GameStateFactory, BasicColorFactory, MyCanvas, MyCommandsFactory, AboutCommandProcessor, CommandForm, WebCommandProcessor, ClientInformationFactory, AllBinaryEventObject, MidletStrings, ProgressMidlet, TimeDelayHelper, EnumerationUtil, ABHashtable, GameMidletStateFactory;
-
-type
-  {AB:TYPES}
-  TGameMidlet = class(TProgressMidlet, ICommandListener)
-  public
-    enumerationUtil: TEnumerationUtil;
-    basicColorFactory: TBasicColorFactory;
-    features: TFeatures;
-    midletStrings: TMidletStrings;
-    myCommandsFactory: TMyCommandsFactory;
-    gameStrings: TGameStrings;
-    gameAdStateFactory: TGameAdStateFactory;
-    gameStateFactory: TGameStateFactory;
-    tsUtil: TTsUtil;
-    DISPLAYABLE: string;
-    COMMAND_NAME: string;
-    NO_COMMAND: string;
-    NO_DISPLAYABLE: string;
-    COMMAND_ACTION: string;
-    PAUSE_APP_BACKGROUND: string;
-    UN_PAUSE_APP_BACKGROUND: string;
-    aboutCommandProcessor: TAboutCommandProcessor;
-    webCommandProcessor: TWebCommandProcessor;
-    gameMidletStateFactory: TGameMidletStateFactory;
-    gameStartTimeHelper: TTimeDelayHelper;
-    fullScreenUtil: TFullScreenUtil;
-    debugInterface: IDebugInterface;
-    allbinaryGameCanvasRunnableInterface: IGameCanvasRunnableInterface;
-    thread: TThread;
-    loadGameForm: TCommandForm;
-    isFullScreen: Boolean;
-    resized: Boolean;
-    startedBefore: Boolean;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(clientInformationFactory_: TClientInformationFactory);
-        procedure init; virtual;
-        procedure setDemo; virtual;
-        procedure createGame; virtual;
-        procedure mediaShutdown; virtual;
-        procedure stopAll; virtual;
-        procedure pauseApp; virtual;
-        procedure pauseAppBackground(background: Boolean); virtual;
-        procedure unPauseApp; virtual;
-        procedure unPauseAppBackground(background: Boolean); virtual;
-        procedure destroyAppInRunnable(unconditional: Boolean; isProgress: Boolean); virtual;
-        procedure destroyApp(unconditional: Boolean); virtual;
-        procedure startApp; virtual;
-        procedure commandAction(command_: TCommand; displayable_: TDisplayable); virtual;
-        procedure updateFullScreen;
-        procedure onEvent(eventObject: TAllBinaryEventObject); virtual;
-        function getInputMappingInstructionsCanvas: TMyCanvas; virtual;
-        function getInputMappingCanvas: TMyCanvas; virtual;
-        function getAboutCanvas: TMyCanvas; virtual;
-        function getHelpPaintable: THelpPaintable; virtual;
-        function createHighScoresCanvas: THighScoresCanvas; virtual;
-        procedure startGameCanvasRunnableInterface; virtual;
-        procedure stopGameCanvasRunnableInterface; virtual;
-        function getGameCanvasRunnableInterface: IGameCanvasRunnableInterface; virtual;
-        procedure setGameCanvasRunnableInterface(gameCanvasRunnableInterface_: IGameCanvasRunnableInterface); virtual;
-        function createGameLayerManager: TAllBinaryGameLayerManager; virtual;
-        function getGameOptionsForm: TCommandForm; virtual;
-        procedure save; virtual;
-        function getCurrentStateHashtable: TABHashtable<TObject, TObject>; virtual;
-        procedure setLoadGameForm(loadGameForm_: TLoadGameForm); virtual;
-        function getLoadGameForm: TCommandForm; virtual;
-        procedure setResized(resized: Boolean); virtual;
-        function isResized: Boolean; virtual;
-        function isDemoLoading: Boolean; virtual;
-  end;
-
-implementation
-uses
-  GameMidletEventHandler, DemoGameMidletEvent, DemoGameMidletStateFactory, Canvas, NullCanvas, MIDletStateChangeException, J2MEUtil, GameStatisticsFactory, DebugFactory, GameAdState, GameInfo, GameMode, GameTypeFactory, PlayerTypesFactory, GameCommandsFactory, GameOptionsForm, GameOptionsFormFactory, InGameFeatures, InGameOptionsForm, InGameOptionsFormFactory, ChangedGameFeatureListener, GameFeatureEventHandler, GameFeatureFormUtil, MainFeatureFactory, GamePersistanceSingleton, KeyValuePersistance, AllBinaryGameCanvas, BasicPaintablesCanvas, DemoCanvas, GameEventHandlerUtil, GameInputMappingCanvas, GameInputMappingInstructionsCanvas, MenuListener, NullGameCanvasRunnable, TextNotificationUtil, GameNotificationEventHandler, HighScoreCommands, HighScoreCommandsFactory, HighScoreTextBox, HighScoreUtil, ResizableListenerHandler, ProgressCanvas, ProgressCanvasFactory, ColorChangeEventHandler, CanvasStrings, AboutPaintableFactory, AllBinarySensorManager, VirtualKeyboardEventHandler, BasicMotionGesturesHandler, ForcedLogUtil, PreLogUtil, SmallIntegerSingletonFactory, StringMaker, InApplicationPurchaseFactory, LockableFeature, LockableFeatureFactory, EventStrings, AllBinaryMediaManager, NullThread, ThreadFactoryUtil, ThreadUtil, BasicArrayList, StdUtil, ItemStateListener;
-
-
-{AB:CODE}
-
-procedure TGameMidlet.InitFields;
-begin
-  Self.enumerationUtil := TEnumerationUtil.getInstance();
-  Self.basicColorFactory := TBasicColorFactory.getInstance();
-  Self.features := TFeatures.getInstance();
-  Self.midletStrings := TMidletStrings.getInstance();
-  Self.myCommandsFactory := TMyCommandsFactory.getInstance();
-  Self.gameStrings := TGameStrings.getInstance();
-  Self.gameAdStateFactory := TGameAdStateFactory.getInstance();
-  Self.gameStateFactory := TGameStateFactory.getInstance();
-  Self.tsUtil := TTsUtil.getInstance();
-  Self.DISPLAYABLE := ' Displayable: ';
-  Self.COMMAND_NAME := 'command Name/Label: ';
-  Self.NO_COMMAND := 'No Command';
-  Self.NO_DISPLAYABLE := 'No Displayable';
-  Self.COMMAND_ACTION := TStringMaker.Create().append('GameMidlet::').append(Self.midletStrings.COMMAND_ACTION).toString();
-  Self.PAUSE_APP_BACKGROUND := 'pauseAppBackground';
-  Self.UN_PAUSE_APP_BACKGROUND := 'unPauseAppBackground';
-  Self.aboutCommandProcessor := TAboutCommandProcessor.getInstance();
-  Self.webCommandProcessor := TWebCommandProcessor.getInstance();
-  Self.gameMidletStateFactory := TGameMidletStateFactory.getInstance();
-  Self.gameStartTimeHelper := TTimeDelayHelper.Create(240);
-  Self.fullScreenUtil := TFullScreenUtil.getInstance();
-  
-  Self.allbinaryGameCanvasRunnableInterface := TNullGameCanvasRunnable.NULL_GAME_CANVAS_RUNNABLE;
-  Self.thread := TNullThread.NULL_THREAD;
-  
-  
-  
-  Self.startedBefore := False;
-end;
-
-function TGameMidlet.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TGameMidlet.Create(clientInformationFactory_: TClientInformationFactory);
-var
-  progressCanvas_: TProgressCanvas;
-begin
-        inherited Create(clientInformationFactory_);
-        InitFields;
-        TSmallIntegerSingletonFactory.getInstance().initWithRange($291, 6);
-        Self.loadGameForm := TCommandForm.getNullCommandForm();
-        progressCanvas_ := TProgressCanvasFactory.getInstance();
-        progressCanvas_.init(Self);
-        TGameFeatureEventHandler.getInstance().addListenerInterface(TChangedGameFeatureListener.getInstance());
-        TGamePersistanceSingleton.getInstance().clear();
-        Self.debugInterface := TDebugFactory.getInstance();
-        Self.init();
-end;
-    
-
-procedure TGameMidlet.init;
-begin
-end;
-    
-
-// throws Exception
-procedure TGameMidlet.setDemo;
-begin
-        raise SysUtils.Exception.Create(Self.commonStrings.NOT_IMPLEMENTED);
-end;
-    
-
-// throws Exception
-procedure TGameMidlet.createGame;
-begin
-        raise SysUtils.Exception.Create(Self.commonStrings.NOT_IMPLEMENTED);
-end;
-    
-
-// throws Exception
-procedure TGameMidlet.mediaShutdown;
-begin
-        raise SysUtils.Exception.Create(Self.commonStrings.NOT_IMPLEMENTED);
-end;
-    
-
-procedure TGameMidlet.stopAll;
-begin
-end;
-    
-
-procedure TGameMidlet.pauseApp;
-var
-  gameAdState_: TGameAdState;
-begin
-        Self.pauseAppBackground(True);
-        gameAdState_ := Self.gameAdStateFactory.getCurrentInstance();
-        gameAdState_.getAdvertisements().stopAll();
-end;
-    
-
-procedure TGameMidlet.pauseAppBackground(background: Boolean);
-begin
-        Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), Self.PAUSE_APP_BACKGROUND);
-        if TJava.ToObject(Self.allbinaryGameCanvasRunnableInterface) <> TJava.ToObject(TNullGameCanvasRunnable.NULL_GAME_CANVAS_RUNNABLE) then begin
-            Self.allbinaryGameCanvasRunnableInterface.pause();
-        end else begin
-            Self.logUtil.putF('<<<<<< Null', TJava.Box(Self), Self.PAUSE_APP_BACKGROUND);
-        end;
-        TAllBinarySensorManager.getInstance().shutdown();
-end;
-    
-
-procedure TGameMidlet.unPauseApp;
-var
-  gameAdState_: TGameAdState;
-begin
-        Self.unPauseAppBackground(True);
-        gameAdState_ := Self.gameAdStateFactory.getCurrentInstance();
-        gameAdState_.getAdvertisements().startAll();
-end;
-    
-
-procedure TGameMidlet.unPauseAppBackground(background: Boolean);
-var
-  gameCanvasRunnableInterface_: IGameCanvasRunnableInterface;
-begin
-        Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), Self.UN_PAUSE_APP_BACKGROUND);
-        TAllBinarySensorManager.getInstance().init();
-        gameCanvasRunnableInterface_ := Self.allbinaryGameCanvasRunnableInterface;
-        if TJava.ToObject(gameCanvasRunnableInterface_) <> TJava.ToObject(TNullGameCanvasRunnable.NULL_GAME_CANVAS_RUNNABLE) then begin
-            gameCanvasRunnableInterface_.unPause();
-        end else begin
-            Self.logUtil.putF('<<<<<< Null', TJava.Box(Self), Self.UN_PAUSE_APP_BACKGROUND);
-        end;
-end;
-    
-
-procedure TGameMidlet.destroyAppInRunnable(unconditional: Boolean; isProgress: Boolean);
-var
-  progressCanvas_: TProgressCanvas;
-begin
-        progressCanvas_ := TProgressCanvasFactory.getInstance();
-        if isProgress then begin
-            progressCanvas_.start();
-            Self.commandAction(Self.myCommandsFactory.SET_DISPLAYABLE, progressCanvas_);
-        end;
-        Self.destroyApp(unconditional);
-        if isProgress then begin
-            progressCanvas_.end_();
-        end;
-end;
-    
-
-procedure TGameMidlet.destroyApp(unconditional: Boolean);
-var
-  METHOD_NAME: string;
-  gameAdState_: TGameAdState;
-begin
-        METHOD_NAME := 'GameMidlet::destroyApp';
-        try
-            TPreLogUtil.put(TGameStatisticsFactory.getInstance().toString(), TJava.Box(Self), METHOD_NAME);
-            gameAdState_ := Self.gameAdStateFactory.getCurrentInstance();
-            gameAdState_.getAdvertisements().stopAll();
-            if not (Self.isDestroyed()) then begin
-                Self.stopGameCanvasRunnableInterface();
-                Self.setGameCanvasRunnableInterface(TNullGameCanvasRunnable.NULL_GAME_CANVAS_RUNNABLE);
-                Self.mediaShutdown();
-            end else begin
-                Self.logUtil.putF('Midlet Managment Error: Midlet Should Only Be Destroyed Once', TJava.Box(Self), METHOD_NAME);
-            end;
-            inherited destroyApp(True);
-            TPreLogUtil.put(Self.commonStrings.END_, TJava.Box(Self), METHOD_NAME);
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), METHOD_NAME, TJava.Box(e));
-            end;
-        end;
-        Self.logUtil.putF(Self.commonStrings.END_, TJava.Box(Self), METHOD_NAME);
-end;
-    
-
-// throws MIDletStateChangeException
-procedure TGameMidlet.startApp;
-var
-  gameAdState_: TGameAdState;
-  START_APP: string;
-  gameCanvasRunnableInterface_: TObject;
-begin
-        try
-            gameAdState_ := Self.gameAdStateFactory.getCurrentInstance();
-            gameAdState_.getAdvertisements().startAll();
-            START_APP := 'startApp';
-            Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), START_APP);
-            gameCanvasRunnableInterface_ := TJava.Box(Self.allbinaryGameCanvasRunnableInterface);
-            if TJava.ToObject(gameCanvasRunnableInterface_) = TJava.ToObject(TNullGameCanvasRunnable.NULL_GAME_CANVAS_RUNNABLE) then begin
-                Self.gameMidletStateFactory.setCurrentGameState(Self.gameStateFactory.NO_GAME_STATE);
-                Self.setDemo();
-            end else begin
-                Self.logUtil.putF('GameCanvasRunnableInterface is available', TJava.Box(Self), START_APP);
-                if TJava.ToObject(gameCanvasRunnableInterface_) = TJava.ToObject(Self.getCurrentDisplayable()) then begin
-                    Self.unPauseAppBackground(False);
-                end else begin
-                    Self.logUtil.putF('GameCanvasRunnableInterface is not current displayable', TJava.Box(Self), START_APP);
-                end;
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'startApp', TJava.Box(e));
-            Self.destroyApp(False);
-            Self.notifyDestroyed();
-            end;
-        end;
-end;
-    
-
-procedure TGameMidlet.commandAction(command_: TCommand; displayable_: TDisplayable);
-var
-  displayableAsString: string;
-  label_: string;
-  gameCommandsFactory_: TGameCommandsFactory;
-  allbinaryGameCanvasRunnableInterface: IGameCanvasRunnableInterface;
-  gameCanvasRunnableInterface_: TObject;
-  mainFeatureFactory_: TMainFeatureFactory;
-  isFullScreen: Boolean;
-  virtualKeyboardEventHandler_: TVirtualKeyboardEventHandler;
-  highScoreTextBox_: THighScoreTextBox;
-  keyValuePersistance_: TKeyValuePersistance;
-  loadGameForm_: TLoadGameForm;
-  index: Integer;
-  menuListener_: IMenuListener;
-  layerManager: TAllBinaryGameLayerManager;
-  stringBuffer: TStringMaker;
-  inGameOptionsForm_: TInGameOptionsForm;
-  progressCanvas_: TProgressCanvas;
-  inGameOptionsFormFactory_: TInGameOptionsFormFactory;
-  inGameOptionsForm__2: TCommandForm;
-  tempDisplayable: TDisplayable;
-  gameInputMappingCanvas_: TGameInputMappingCanvas;
-  highScoresCanvas_: THighScoresCanvas;
-  gameCanvas: TAllBinaryGameCanvas;
-  inApplicationPurchaseFactory_: TInApplicationPurchaseFactory;
-  list: TBasicArrayList;
-  lockableFeature_: TLockableFeature;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        try
-            displayableAsString := Self.NO_DISPLAYABLE;
-            if (displayable_) <> (nil) then begin
-                displayableAsString := displayable_.toString();
-            end;
-            label_ := Self.NO_COMMAND;
-            if (command_) <> (nil) then begin
-                label_ := command_.getLabel();
-            end;
-            TPreLogUtil.put(TStringMaker.Create().append(Self.COMMAND_NAME).append(label_).append(Self.DISPLAYABLE).append(displayableAsString).toString(), TJava.Box(Self), Self.COMMAND_ACTION);
-            gameCommandsFactory_ := TGameCommandsFactory.getInstance();
-            allbinaryGameCanvasRunnableInterface := Self.allbinaryGameCanvasRunnableInterface;
-            gameCanvasRunnableInterface_ := TJava.Box(allbinaryGameCanvasRunnableInterface);
-            if (command_) = (gameCommandsFactory_.SHOW_GAME_CANVAS) then begin
-                if (TJava.ToObject(Self.getDisplay().getCurrent()) <> TJava.ToObject(gameCanvasRunnableInterface_)) and ((allbinaryGameCanvasRunnableInterface.getType()) <> (TNullGameCanvasRunnable.NULL_GAME_CANVAS_RUNNABLE.getType())) then begin
-                    Self.setDisplay(TDisplayable(TJava.ToObject(gameCanvasRunnableInterface_)));
-                end;
-                Self.unPauseAppBackground(False);
-            end else if (command_) = (gameCommandsFactory_.CLOSE_AND_SHOW_GAME_CANVAS) then begin
-                menuListener_ := (TJava.ToObject(displayable_) as IMenuListener);
-                menuListener_.close();
-                Self.setDisplay(TDisplayable(TJava.ToObject(gameCanvasRunnableInterface_)));
-                Self.unPauseAppBackground(False);
-            end else if (command_) = (gameCommandsFactory_.EXIT_COMMAND) then begin
-                if (TGameMidletEventHandler.getInstance().getEventListenerInterfaceListP().size()) = (0) then begin
-                    Self.exitProgress(True);
-                end;
-                TGameMidletEventHandler.getInstance().fireEvent(TDemoGameMidletEvent.Create(TJava.Box(Self), TDemoGameMidletStateFactory.getInstance().NONE));
-            end else if (command_) = (gameCommandsFactory_.EXIT_WITHOUT_PROGRESS_COMMAND) then begin
-                Self.exitProgress(False);
-            end else if (((command_) = (gameCommandsFactory_.START_COMMAND)) or ((command_) = (gameCommandsFactory_.RESTART_COMMAND))) or ((command_) = (gameCommandsFactory_.CONTINUE_COMMAND)) then begin
-                if ((Self.gameMidletStateFactory.getCurrentGameState()) <> (Self.gameStateFactory.PLAYING_GAME_STATE)) or ((command_) = (gameCommandsFactory_.RESTART_COMMAND)) then begin
-                    if Self.gameStartTimeHelper.isTimeTNT() then begin
-                        if ((command_) = (gameCommandsFactory_.START_COMMAND)) and (Self.isDemoLoading()) then begin
-                            Self.logUtil.putF('Trying to Start Game Before Loading Complete', TJava.Box(Self), Self.midletStrings.COMMAND_ACTION);
-                        end else begin
-                            Self.startedBefore := True;
-                            Self.createGame();
-                            Self.gameMidletStateFactory.setCurrentGameState(Self.gameStateFactory.PLAYING_GAME_STATE);
-                        end;
-                    end else begin
-                        Self.logUtil.putF('Starting Game Too Often', TJava.Box(Self), Self.midletStrings.COMMAND_ACTION);
-                    end;
-                end else begin
-                    Self.logUtil.putF('Already in playing state', TJava.Box(Self), Self.COMMAND_ACTION);
-                end;
-            end else if (command_) = (gameCommandsFactory_.BUY_COMMAND) then begin
-                inApplicationPurchaseFactory_ := TInApplicationPurchaseFactory.getInstance();
-                list := TLockableFeatureFactory.getInstance().getList();
-                lockableFeature_ := TLockableFeature(TJava.ToObject(list.get(0)));
-                if ((list.size()) > (0)) and (not (inApplicationPurchaseFactory_.isPurchased(lockableFeature_))) then begin
-                    inApplicationPurchaseFactory_.purchase(lockableFeature_);
-                end else begin
-                    TTextNotificationUtil.getInstance().fireSuccess('Already Purchased');
-                end;
-            end else if (command_) = (gameCommandsFactory_.QUIT_COMMAND) then begin
-                if Self.gameStartTimeHelper.isTimeTNT() then begin
-                    if (TJava.ToObject(displayable_) is THighScoreTextBox) then begin
-                        menuListener_ := (TJava.ToObject(displayable_) as IMenuListener);
-                        menuListener_.close();
-                    end;
-                    Self.stopGameCanvasRunnableInterface();
-                    Self.gameMidletStateFactory.setCurrentGameState(Self.gameStateFactory.NO_GAME_STATE);
-                    Self.setDemo();
-                end;
-            end else if (command_) = (Self.myCommandsFactory.RESUME_COMMAND) then begin
-                Self.unPauseAppBackground(False);
-            end else if (command_) = (Self.myCommandsFactory.PAUSE_COMMAND) then begin
-                Self.pauseAppBackground(False);
-            end else if (command_) = (Self.myCommandsFactory.SET_DISPLAYABLE) then begin
-                Self.pauseAppBackground(False);
-                Self.setDisplay(displayable_);
-            end else if (command_) = (gameCommandsFactory_.SET_MENU_DISPLAYABLE) then begin
-                Self.pauseAppBackground(False);
-                menuListener_ := (TJava.ToObject(displayable_) as IMenuListener);
-                menuListener_.open();
-                Self.setDisplay(displayable_);
-            end else if (command_) = (gameCommandsFactory_.START_TRACE) then begin
-                Self.debugInterface.start();
-                gameCanvas := TAllBinaryGameCanvas(TJava.ToObject(allbinaryGameCanvasRunnableInterface));
-                gameCanvas.addCommand(gameCommandsFactory_.STOP_TRACE);
-                gameCanvas.removeCommand(gameCommandsFactory_.START_TRACE);
-            end else if (command_) = (gameCommandsFactory_.STOP_TRACE) then begin
-                Self.pauseAppBackground(False);
-                Self.debugInterface.stop();
-                Self.unPauseAppBackground(False);
-                gameCanvas := TAllBinaryGameCanvas(TJava.ToObject(allbinaryGameCanvasRunnableInterface));
-                gameCanvas.addCommand(gameCommandsFactory_.START_TRACE);
-                gameCanvas.removeCommand(gameCommandsFactory_.STOP_TRACE);
-            end else if (command_) = (gameCommandsFactory_.DEFAULT_OPTIONS) then begin
-                tempDisplayable := displayable_;
-                if (TJava.ToObject(tempDisplayable) is TGameOptionsForm) then begin
-                    TGameFeatureFormUtil.getInstance().setDefault(TCommandForm(TJava.ToObject(tempDisplayable)));
-                end;
-            end else if (command_) = (TGameInputMappingInstructionsCanvas.DISPLAY) then begin
-                tempDisplayable := displayable_;
-                if (TJava.ToObject(tempDisplayable) is TGameInputMappingCanvas) then begin
-                    gameInputMappingCanvas_ := TGameInputMappingCanvas(TJava.ToObject(tempDisplayable));
-                    gameInputMappingCanvas_.update();
-                end;
-                Self.commandAction(gameCommandsFactory_.SET_MENU_DISPLAYABLE, Self.getInputMappingInstructionsCanvas());
-            end else if THighScoreCommandsFactory.getInstance().isHighScoreCommand(command_) then begin
-                tempDisplayable := displayable_;
-                if (TJava.ToObject(tempDisplayable) is THighScoresCanvas) then begin
-                    highScoresCanvas_ := THighScoresCanvas(TJava.ToObject(tempDisplayable));
-                    highScoresCanvas_.updateCommand(command_);
-                end;
-            end else if (command_) = (THighScoreCommands.getInstance().DISPLAY) then begin
-                Self.commandAction(gameCommandsFactory_.SET_MENU_DISPLAYABLE, Self.createHighScoresCanvas());
-            end else if (command_) = (TGameInputMappingInstructionsCanvas.CLOSE) then begin
-                menuListener_ := (TJava.ToObject(displayable_) as IMenuListener);
-                menuListener_.close();
-                Self.commandAction(TGameInputMappingCanvas.DISPLAY, TNullCanvas.NULL_CANVAS);
-            end else if (command_) = (TGameInputMappingCanvas.DISPLAY) then begin
-                if TJ2MEUtil.isHTML() then begin
-                    Self.pauseAppBackground(False);
-                end;
-                Self.commandAction(gameCommandsFactory_.SET_MENU_DISPLAYABLE, Self.getInputMappingCanvas());
-            end else if (command_) = (TGameInputMappingCanvas.DEFAULT) then begin
-                tempDisplayable := displayable_;
-                if (TJava.ToObject(tempDisplayable) is TGameInputMappingCanvas) then begin
-                    gameInputMappingCanvas_ := TGameInputMappingCanvas(TJava.ToObject(tempDisplayable));
-                    gameInputMappingCanvas_.setDefault();
-                end;
-            end else if (command_) = (TInGameOptionsForm.DISPLAY) then begin
-                Self.pauseAppBackground(False);
-                progressCanvas_ := TProgressCanvasFactory.getInstance();
-                progressCanvas_.addNormalPortion(50, 'In Game Options');
-                layerManager := Self.createGameLayerManager();
-                inGameOptionsFormFactory_ := TInGameOptionsFormFactory.getInstance();
-                inGameOptionsFormFactory_.init(Self, TInGameFeatures.Create(), 'Options In Game', layerManager.getBackgroundBasicColor(), layerManager.getForegroundBasicColor());
-                inGameOptionsForm__2 := inGameOptionsFormFactory_.get();
-                inGameOptionsForm__2.setItemStateListener((TJava.ToObject(allbinaryGameCanvasRunnableInterface) as IItemStateListener));
-                Self.commandAction(gameCommandsFactory_.SET_MENU_DISPLAYABLE, inGameOptionsForm__2);
-            end else if (command_) = (TInGameOptionsForm.DEFAULT) then begin
-                inGameOptionsForm_ := TInGameOptionsForm(TJava.ToObject(TInGameOptionsFormFactory.getInstance().get()));
-                TGameFeatureFormUtil.getInstance().setDefault(inGameOptionsForm_);
-            end else if (command_) = (gameCommandsFactory_.DISPLAY_OPTIONS) then begin
-                TAllBinaryMediaManager.setMuted(True);
-                Self.stopAll();
-                mainFeatureFactory_ := TMainFeatureFactory.getInstance();
-                Self.isFullScreen := Self.features.isFeature(mainFeatureFactory_.FULL_SCREEN);
-                TResizableListenerHandler.getInstance().fireEvent(True);
-                Self.setResized(False);
-                Self.commandAction(gameCommandsFactory_.SET_MENU_DISPLAYABLE, Self.getGameOptionsForm());
-            end else if (command_) = (gameCommandsFactory_.CLOSE_OPTIONS) then begin
-                TResizableListenerHandler.getInstance().fireEvent(False);
-                Self.commandAction(gameCommandsFactory_.CLOSE_AND_SHOW_GAME_CANVAS, displayable_);
-                stringBuffer := TStringMaker.Create();
-                stringBuffer.append('Close isFullScreen/change: ');
-                stringBuffer.appendboolean(Self.isFullScreen);
-                stringBuffer.appendboolean(Self.fullScreenUtil.isScreenChange(Self.isFullScreen));
-                stringBuffer.append(' isResized: ');
-                stringBuffer.appendboolean(Self.isResized());
-                TPreLogUtil.put(stringBuffer.toString(), TJava.Box(Self), Self.COMMAND_ACTION);
-                if (Self.isResized()) or (Self.fullScreenUtil.isScreenChange(Self.isFullScreen)) then begin
-                    Self.updateFullScreen();
-                end;
-                TAllBinaryMediaManager.setMuted(False);
-            end else if (command_) = (gameCommandsFactory_.DISPLAY_LOAD_FORM) then begin
-                Self.pauseAppBackground(False);
-                keyValuePersistance_ := TGamePersistanceSingleton.getInstance();
-                keyValuePersistance_.clear();
-                keyValuePersistance_.loadAll(Self.abeClientInformation);
-                if (Self.getLoadGameForm()) = (TCommandForm.getNullCommandForm()) then begin
-                    layerManager := Self.createGameLayerManager();
-                    Self.setLoadGameForm(TLoadGameForm.Create(Self, 'Load Game', layerManager.getBackgroundBasicColor(), layerManager.getForegroundBasicColor()));
-                end else begin
-                    Self.getLoadGameForm().update();
-                end;
-                Self.commandAction(gameCommandsFactory_.SET_MENU_DISPLAYABLE, Self.getLoadGameForm());
-            end else if (command_) = (gameCommandsFactory_.LOAD_FILE) then begin
-                loadGameForm_ := TLoadGameForm(TJava.ToObject(Self.getLoadGameForm()));
-                index := loadGameForm_.getSelectedId();
-                if (index) <> (-1) then begin
-                    keyValuePersistance_ := TGamePersistanceSingleton.getInstance();
-                    Self.setStartStateHashtable(keyValuePersistance_.get(index));
-                    menuListener_ := Self.getLoadGameForm();
-                    menuListener_.close();
-                    TPreLogUtil.put(TBasicMotionGesturesHandler.getInstance().toString(), TJava.Box(Self), Self.COMMAND_ACTION);
-                    Self.commandAction(gameCommandsFactory_.START_COMMAND, TNullCanvas.NULL_CANVAS);
-                    TPreLogUtil.put(TBasicMotionGesturesHandler.getInstance().toString(), TJava.Box(Self), Self.COMMAND_ACTION);
-                end;
-            end else if (command_) = (gameCommandsFactory_.DELETE_FILE) then begin
-                loadGameForm_ := TLoadGameForm(TJava.ToObject(Self.getLoadGameForm()));
-                index := loadGameForm_.getSelectedText();
-                if (index) <> (-1) then begin
-                    keyValuePersistance_ := TGamePersistanceSingleton.getInstance();
-                    keyValuePersistance_.delete_(Self.abeClientInformation, index);
-                    keyValuePersistance_.clear();
-                    keyValuePersistance_.loadAllSize(Self.abeClientInformation, 1);
-                    Self.getLoadGameForm().update();
-                end;
-            end else if (command_) = (gameCommandsFactory_.SAVE) then begin
-                keyValuePersistance_ := TGamePersistanceSingleton.getInstance();
-                Self.pauseAppBackground(False);
-                keyValuePersistance_.save(Self.abeClientInformation, Self.getCurrentStateHashtable());
-                Self.unPauseAppBackground(False);
-            end else if (command_) = (THighScoreUtil.SUBMIT_TEXTBOX_COMMAND) then begin
-                Self.logUtil.putF('Submitted Score', TJava.Box(Self), Self.COMMAND_ACTION);
-                if (TJava.ToObject(displayable_) is THighScoreTextBox) then begin
-                    highScoreTextBox_ := THighScoreTextBox(TJava.ToObject(displayable_));
-                    highScoreTextBox_.submitted := True;
-                end;
-                allbinaryGameCanvasRunnableInterface.setHighScoreSubmitted(True);
-                Self.commandAction(gameCommandsFactory_.CLOSE_AND_SHOW_GAME_CANVAS, displayable_);
-            end else if (command_) = (gameCommandsFactory_.DISPLAY_ABOUT) then begin
-                Self.aboutCommandProcessor.process(Self, gameCommandsFactory_.SET_MENU_DISPLAYABLE, Self.getAboutCanvas());
-            end else if (command_) = (gameCommandsFactory_.OPEN_WEB_URL) then begin
-                Self.webCommandProcessor.process(Self, gameCommandsFactory_.OPEN_WEB_URL, TNullCanvas.NULL_CANVAS);
-            end else if (command_) = (gameCommandsFactory_.TOGGLE_KEYBOARD) then begin
-                virtualKeyboardEventHandler_ := TVirtualKeyboardEventHandler.getInstance();
-                virtualKeyboardEventHandler_.fireEvent(virtualKeyboardEventHandler_.SHOW_EVENT);
-            end else if (Self.tsUtil.compareTo(command_.getLabel(), gameCommandsFactory_.TOGGLE_FULLSCREEN.getLabel())) = (0) then begin
-                mainFeatureFactory_ := TMainFeatureFactory.getInstance();
-                isFullScreen := Self.features.isFeature(mainFeatureFactory_.FULL_SCREEN);
-                if isFullScreen then begin
-                    Self.features.removeDefault(mainFeatureFactory_.FULL_SCREEN);
-                end else begin
-                    Self.features.addDefault(mainFeatureFactory_.FULL_SCREEN);
-                end;
-                Self.updateFullScreen();
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(TStringMaker.Create().append(Self.commonStrings.EXCEPTION_LABEL).append(command_.getLabel()).toString(), TJava.Box(Self), Self.midletStrings.COMMAND_ACTION, TJava.Box(e));
-            if (command_) <> (TGameCommandsFactory.getInstance().EXIT_COMMAND) then begin
-                Self.exitProgress(False);
-            end;
-            end;
-        end;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-procedure TGameMidlet.updateFullScreen;
-var
-  mainFeatureFactory_: TMainFeatureFactory;
-  isFullScreen: Boolean;
-  displayable_: TDisplayable;
-  canvas_: TCanvas;
-begin
-        mainFeatureFactory_ := TMainFeatureFactory.getInstance();
-        isFullScreen := Self.features.isFeature(mainFeatureFactory_.FULL_SCREEN);
-        displayable_ := Self.getDisplay().getCurrent();
-        if (TJava.ToObject(displayable_) is TCanvas) then begin
-            canvas_ := TCanvas(TJava.ToObject(displayable_));
-            canvas_.setFullScreenMode(isFullScreen);
-        end;
-end;
-    
-
-procedure TGameMidlet.onEvent(eventObject: TAllBinaryEventObject);
-begin
-        TForcedLogUtil.log(TEventStrings.getInstance().PERFORMANCE_MESSAGE, TJava.Box(Self));
-end;
-    
-
-// throws Exception
-function TGameMidlet.getInputMappingInstructionsCanvas: TMyCanvas;
-begin
-        Exit(TGameInputMappingInstructionsCanvas.Create(Self, Self.createGameLayerManager()));
-end;
-    
-
-// throws Exception
-function TGameMidlet.getInputMappingCanvas: TMyCanvas;
-begin
-        Exit(TGameInputMappingCanvas.Create(Self.abeClientInformation, Self, Self.createGameLayerManager(), Self.getHelpPaintable()));
-end;
-    
-
-// throws Exception
-function TGameMidlet.getAboutCanvas: TMyCanvas;
-begin
-        Exit(TBasicPaintablesCanvas.Create(Self, TCanvasStrings.getInstance().ABOUT, Self.createGameLayerManager(), TAboutPaintableFactory.getInstance().paintableArray));
-end;
-    
-
-// throws Exception
-function TGameMidlet.getHelpPaintable: THelpPaintable;
-begin
-        raise SysUtils.Exception.Create(Self.commonStrings.NOT_IMPLEMENTED);
-end;
-    
-
-// throws Exception
-function TGameMidlet.createHighScoresCanvas: THighScoresCanvas;
-begin
-        raise SysUtils.Exception.Create(Self.commonStrings.NOT_IMPLEMENTED);
-end;
-    
-
-// throws Exception
-procedure TGameMidlet.startGameCanvasRunnableInterface;
-var
-  threadFactoryUtil_: TThreadFactoryUtil;
-begin
-        threadFactoryUtil_ := TThreadFactoryUtil.getInstance();
-        Self.thread := threadFactoryUtil_.getInstanceGameCanvasRunnable(Self.allbinaryGameCanvasRunnableInterface);
-        Self.logUtil.putF(TStringMaker.Create().append('Thread Priority: ').appendint(Integer(Trunc(5))).toString(), TJava.Box(Self), 'startGameCanvasRunnableInterface');
-        Self.allbinaryGameCanvasRunnableInterface.setThread(Self.thread);
-        threadFactoryUtil_.start(Self.thread);
-end;
-    
-
-// throws Exception
-procedure TGameMidlet.stopGameCanvasRunnableInterface;
-var
-  gameCanvasRunnableInterface_: IGameCanvasRunnableInterface;
-  progressCanvas_: TProgressCanvas;
-begin
-        Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), Self.gameStrings.STOP_GAME_CANVAS_RUNNABLE_INTERFACE);
-        TGameNotificationEventHandler.getInstance().removeAllListeners();
-        TColorChangeEventHandler.getInstance().removeAllListeners();
-        TGameEventHandlerUtil.removeAllListeners();
-        gameCanvasRunnableInterface_ := Self.allbinaryGameCanvasRunnableInterface;
-        if TJava.ToObject(gameCanvasRunnableInterface_) <> TJava.ToObject(TNullGameCanvasRunnable.NULL_GAME_CANVAS_RUNNABLE) then begin
-            Self.logUtil.putF(TStringMaker.Create().append('Set Running False: ').append(TJava.ToString(TJava.ToObject(gameCanvasRunnableInterface_))).toString(), TJava.Box(Self), Self.gameStrings.STOP_GAME_CANVAS_RUNNABLE_INTERFACE);
-            gameCanvasRunnableInterface_.setRunning(False);
-        end else begin
-            Self.logUtil.putF('StopGame - Could Not Stop', TJava.Box(Self), Self.gameStrings.STOP_GAME_CANVAS_RUNNABLE_INTERFACE);
-        end;
-        TThreadUtil.getInstance().join(Self.thread);
-        progressCanvas_ := TProgressCanvasFactory.getInstance();
-        if Self.features.isFeature(TMainFeatureFactory.getInstance().LOAD_ALL) then begin
-            progressCanvas_.addNormalPortion(50, 'Stopped Game Runnable');
-        end else begin
-            progressCanvas_.addNormalPortion(50, 'Stopped Main Runnable');
-        end;
-        Self.logUtil.putF(Self.commonStrings.END_, TJava.Box(Self), Self.gameStrings.STOP_GAME_CANVAS_RUNNABLE_INTERFACE);
-end;
-    
-
-function TGameMidlet.getGameCanvasRunnableInterface: IGameCanvasRunnableInterface;
-begin
-        Exit(Self.allbinaryGameCanvasRunnableInterface);
-end;
-    
-
-procedure TGameMidlet.setGameCanvasRunnableInterface(gameCanvasRunnableInterface_: IGameCanvasRunnableInterface);
-begin
-        Self.allbinaryGameCanvasRunnableInterface := gameCanvasRunnableInterface_;
-end;
-    
-
-function TGameMidlet.createGameLayerManager: TAllBinaryGameLayerManager;
-var
-  gameInfo_: TGameInfo;
-begin
-        gameInfo_ := TGameInfo.Create(TGameTypeFactory.getInstance().SINGLE_PLAYER, TGameMode.SERVER, TPlayerTypesFactory.getInstance().PLAYER_TYPE_ONE, 1, 1);
-        Exit(TAllBinaryGameLayerManager.Create(Self.basicColorFactory.BLACK, Self.basicColorFactory.WHITE, gameInfo_));
-end;
-    
-
-function TGameMidlet.getGameOptionsForm: TCommandForm;
-var
-  layerManager: TAllBinaryGameLayerManager;
-begin
-        layerManager := Self.createGameLayerManager();
-        Exit(TGameOptionsFormFactory.getInstance().init(Self, 'Game Options', layerManager.getBackgroundBasicColor(), layerManager.getForegroundBasicColor()));
-end;
-    
-
-// throws Exception
-procedure TGameMidlet.save;
-var
-  hashtable: TABHashtable<TObject, TObject>;
-begin
-        Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), Self.commonStrings.SAVE);
-        hashtable := Self.getCurrentStateHashtable();
-        TGamePersistanceSingleton.getInstance().save(Self.abeClientInformation, hashtable);
-end;
-    
-
-// throws Exception
-function TGameMidlet.getCurrentStateHashtable: TABHashtable<TObject, TObject>;
-var
-  hashtable: TABHashtable<TObject, TObject>;
-  currentHashtable: TABHashtable<TObject, TObject>;
-  enumeration: TObject;
-  key: TObject;
-begin
-        Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), 'getCurrentStateHashtable');
-        hashtable := TStdUtil.getInstance().createHashtable();
-        if TJava.ToObject(Self.allbinaryGameCanvasRunnableInterface) <> TJava.ToObject(TNullGameCanvasRunnable.NULL_GAME_CANVAS_RUNNABLE) then begin
-            currentHashtable := Self.allbinaryGameCanvasRunnableInterface.getCurrentStateHashtable();
-            enumeration := currentHashtable.keys();
+(*jclass GameMidlet extends ProgressMidlet implements CommandListener*)
+TYPE
+  GameMidlet* = POINTER TO RECORD (ProgressMidlet)
+    f_enumerationUtil*: Object
+    f_basicColorFactory*: Object
+    f_features*: Object
+    f_midletStrings*: Object
+    f_myCommandsFactory*: Object
+    f_gameStrings*: Object
+    f_gameAdStateFactory*: Object
+    f_gameStateFactory*: Object
+    f_tsUtil*: Object
+    f_DISPLAYABLE*: Object
+    f_COMMAND_NAME*: Object
+    f_NO_COMMAND*: Object
+    f_NO_DISPLAYABLE*: Object
+    f_COMMAND_ACTION*: Object
+    f_PAUSE_APP_BACKGROUND*: Object
+    f_UN_PAUSE_APP_BACKGROUND*: Object
+    f_aboutCommandProcessor*: Object
+    f_webCommandProcessor*: Object
+    f_gameMidletStateFactory*: Object
+    f_gameStartTimeHelper*: Object
+    f_fullScreenUtil*: Object
+    f_debugInterface*: Object
+    f_allbinaryGameCanvasRunnableInterface*: Object
+    f_thread*: Object
+    f_loadGameForm*: Object
+    f_isFullScreen*: BOOLEAN
+    f_resized*: BOOLEAN
+    f_startedBefore*: BOOLEAN
+  END
+VAR
+  GameMidlet__sinit: BOOLEAN
+PROCEDURE GameMidlet__clinit*();
+BEGIN
+    IF GameMidlet__sinit THEN RETURN END
+    GameMidlet__sinit := TRUE
+    ProgressMidlet__clinit()
+END GameMidlet__clinit;
+PROCEDURE GameMidlet__initFields*(this: GameMidlet);
+BEGIN
+    this.f_enumerationUtil := EnumerationUtil__s_getInstance_0__h()
+    this.f_basicColorFactory := BasicColorFactory__s_getInstance_0__h()
+    this.f_features := Features__s_getInstance_0__h()
+    this.f_midletStrings := MidletStrings__s_getInstance_0__h()
+    this.f_myCommandsFactory := MyCommandsFactory__s_getInstance_0__h()
+    this.f_gameStrings := GameStrings__s_getInstance_0__h()
+    this.f_gameAdStateFactory := GameAdStateFactory__s_getInstance_0__h()
+    this.f_gameStateFactory := GameStateFactory__s_getInstance_0__h()
+    this.f_tsUtil := TsUtil__s_getInstance_0__h()
+    this.f_DISPLAYABLE := jr_str(" Displayable: ")
+    this.f_COMMAND_NAME := jr_str("command Name/Label: ")
+    this.f_NO_COMMAND := jr_str("No Command")
+    this.f_NO_DISPLAYABLE := jr_str("No Displayable")
+    this.f_COMMAND_ACTION := jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jr_str("GameMidlet::")), jgetf_COMMAND_ACTION__cMidletStrings(this.f_midletStrings)))
+    this.f_PAUSE_APP_BACKGROUND := jr_str("pauseAppBackground")
+    this.f_UN_PAUSE_APP_BACKGROUND := jr_str("unPauseAppBackground")
+    this.f_aboutCommandProcessor := AboutCommandProcessor__s_getInstance_0__h()
+    this.f_webCommandProcessor := WebCommandProcessor__s_getInstance_0__h()
+    this.f_gameMidletStateFactory := GameMidletStateFactory__s_getInstance_0__h()
+    this.f_gameStartTimeHelper := TimeDelayHelper__new_1__hI(240)
+    this.f_fullScreenUtil := FullScreenUtil__s_getInstance_0__h()
+    this.f_allbinaryGameCanvasRunnableInterface := NullGameCanvasRunnable__sget_NULL_GAME_CANVAS_RUNNABLE()
+    this.f_thread := NullThread__sget_NULL_THREAD()
+    this.f_startedBefore := FALSE
+END GameMidlet__initFields;
+PROCEDURE GameMidlet__init_1__pO*(this: GameMidlet; l_clientInformationFactory: Object);
+  VAR
+    l_progressCanvas: Object
+BEGIN
+        ProgressMidlet__init_1__hO(this, l_clientInformationFactory)
+        GameMidlet__initFields(this)
+        jm_initWithRange_2__hII__cSmallIntegerSingletonFactory(SmallIntegerSingletonFactory__s_getInstance_0__h(), 657, 6)
+        this.f_loadGameForm := CommandForm__s_getNullCommandForm_0__h()
+        l_progressCanvas := ProgressCanvasFactory__s_getInstance_0__h()
+        jm_init_1__hO__cProgressCanvas(l_progressCanvas, this)
+        jm_addListenerInterface_1__hO__cGameFeatureEventHandler(GameFeatureEventHandler__s_getInstance_0__h(), ChangedGameFeatureListener__s_getInstance_0__h())
+        jm_clear_0__h__cGamePersistanceSingleton(GamePersistanceSingleton__s_getInstance_0__h())
+        this.f_debugInterface := DebugFactory__s_getInstance_0__h()
+        GameMidlet__u_init_0__h(this)
+END GameMidlet__init_1__pO;
+PROCEDURE GameMidlet__new_1__pO*(l_clientInformationFactory: Object): Object;
+  VAR this: GameMidlet
+BEGIN
+    GameMidlet__clinit()
+    NEW(this)
+    GameMidlet__init_1__pO(this, l_clientInformationFactory)
+    RETURN this
+END GameMidlet__new_1__pO;
+PROCEDURE (this: GameMidlet) m_init_0__p_rV*();
+BEGIN
+END m_init_0__p_rV;
+PROCEDURE (this: GameMidlet) m_setDemo_0__p_rV*();
+BEGIN
+        jr_throw(Exception__new_1__hT(jgetf_NOT_IMPLEMENTED__cCommonStrings(this.f_commonStrings)))
+END m_setDemo_0__p_rV;
+PROCEDURE (this: GameMidlet) m_createGame_0__p_rV*();
+BEGIN
+        jr_throw(Exception__new_1__hT(jgetf_NOT_IMPLEMENTED__cCommonStrings(this.f_commonStrings)))
+END m_createGame_0__p_rV;
+PROCEDURE (this: GameMidlet) m_mediaShutdown_0__p_rV*();
+BEGIN
+        jr_throw(Exception__new_1__hT(jgetf_NOT_IMPLEMENTED__cCommonStrings(this.f_commonStrings)))
+END m_mediaShutdown_0__p_rV;
+PROCEDURE (this: GameMidlet) m_stopAll_0__p_rV*();
+BEGIN
+END m_stopAll_0__p_rV;
+PROCEDURE (this: GameMidlet) m_pauseApp_0__p_rV*();
+  VAR
+    l_gameAdState: Object
+BEGIN
+        GameMidlet__u_pauseAppBackground_1__hZ(this, TRUE)
+        l_gameAdState := jm_getCurrentInstance_0__h__cGameAdStateFactory(this.f_gameAdStateFactory)
+        jm_stopAll_0__h__cAdvertisements(jm_getAdvertisements_0__h__cGameAdState(l_gameAdState))
+END m_pauseApp_0__p_rV;
+PROCEDURE (this: GameMidlet) m_pauseAppBackground_1__pZ_rV*(l_background: BOOLEAN);
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, this.f_PAUSE_APP_BACKGROUND)
+        IF (this.f_allbinaryGameCanvasRunnableInterface # NullGameCanvasRunnable__sget_NULL_GAME_CANVAS_RUNNABLE()) THEN
+            jm_pause_0__h__cGameCanvasRunnableInterface(this.f_allbinaryGameCanvasRunnableInterface)
+        ELSE
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("<<<<<< Null"), this, this.f_PAUSE_APP_BACKGROUND)
+        END
+        jm_shutdown_0__h__cAllBinarySensorManager(AllBinarySensorManager__s_getInstance_0__h())
+END m_pauseAppBackground_1__pZ_rV;
+PROCEDURE (this: GameMidlet) m_unPauseApp_0__p_rV*();
+  VAR
+    l_gameAdState: Object
+BEGIN
+        GameMidlet__u_unPauseAppBackground_1__hZ(this, TRUE)
+        l_gameAdState := jm_getCurrentInstance_0__h__cGameAdStateFactory(this.f_gameAdStateFactory)
+        jm_startAll_0__h__cAdvertisements(jm_getAdvertisements_0__h__cGameAdState(l_gameAdState))
+END m_unPauseApp_0__p_rV;
+PROCEDURE (this: GameMidlet) m_unPauseAppBackground_1__pZ_rV*(l_background: BOOLEAN);
+  VAR
+    l_gameCanvasRunnableInterface: Object
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, this.f_UN_PAUSE_APP_BACKGROUND)
+        jm_init_0__h__cAllBinarySensorManager(AllBinarySensorManager__s_getInstance_0__h())
+        l_gameCanvasRunnableInterface := this.f_allbinaryGameCanvasRunnableInterface
+        IF (l_gameCanvasRunnableInterface # NullGameCanvasRunnable__sget_NULL_GAME_CANVAS_RUNNABLE()) THEN
+            jm_unPause_0__h__cGameCanvasRunnableInterface(l_gameCanvasRunnableInterface)
+        ELSE
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("<<<<<< Null"), this, this.f_UN_PAUSE_APP_BACKGROUND)
+        END
+END m_unPauseAppBackground_1__pZ_rV;
+PROCEDURE (this: GameMidlet) m_destroyAppInRunnable_2__pZZ_rV*(l_unconditional: BOOLEAN; l_isProgress: BOOLEAN);
+  VAR
+    l_progressCanvas: Object
+BEGIN
+        l_progressCanvas := ProgressCanvasFactory__s_getInstance_0__h()
+        IF l_isProgress THEN
+            jm_start_0__h__cProgressCanvas(l_progressCanvas)
+            GameMidlet__u_commandAction_2__hOO(this, jgetf_SET_DISPLAYABLE__cMyCommandsFactory(this.f_myCommandsFactory), l_progressCanvas)
+        END
+        GameMidlet__u_destroyApp_1__hZ(this, l_unconditional)
+        IF l_isProgress THEN
+            jm_end_0__h__cProgressCanvas(l_progressCanvas)
+        END
+END m_destroyAppInRunnable_2__pZZ_rV;
+PROCEDURE (this: GameMidlet) m_destroyApp_1__pZ_rV*(l_unconditional: BOOLEAN);
+  VAR
+    l_METHOD_NAME: Object
+    l_gameAdState: Object
+    l_e: Object
+    jres_N104214: JAny
+    jexc_N104214: Object
+    jtbrk_N104214: BOOLEAN
+    jtcont_N104214: BOOLEAN
+  PROCEDURE jtry_N104214();
+  BEGIN
+            PreLogUtil__s_put_3__hTOT(jm_toString_0__h__cAndroidGameStatistics(GameStatisticsFactory__s_getInstance_0__h()), this, l_METHOD_NAME)
+            l_gameAdState := jm_getCurrentInstance_0__h__cGameAdStateFactory(this.f_gameAdStateFactory)
+            jm_stopAll_0__h__cAdvertisements(jm_getAdvertisements_0__h__cGameAdState(l_gameAdState))
+            IF (~GameMidlet__u_isDestroyed_0__h(this)) THEN
+                GameMidlet__u_stopGameCanvasRunnableInterface_0__h(this)
+                GameMidlet__u_setGameCanvasRunnableInterface_1__hO(this, NullGameCanvasRunnable__sget_NULL_GAME_CANVAS_RUNNABLE())
+                GameMidlet__u_mediaShutdown_0__h(this)
+            ELSE
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Midlet Managment Error: Midlet Should Only Be Destroyed Once"), this, l_METHOD_NAME)
+            END
+            GameMidlet__super_destroyApp_1__hZ(this, TRUE)
+            PreLogUtil__s_put_3__hTOT(jgetf_END__cCommonStrings(this.f_commonStrings), this, l_METHOD_NAME)
+  END jtry_N104214;
+BEGIN
+        l_METHOD_NAME := jr_str("GameMidlet::destroyApp")
+        jtbrk_N104214 := FALSE; jtcont_N104214 := FALSE
+        PCALL(jres_N104214, jtry_N104214)
+        IF jres_N104214 # NIL THEN
+            jexc_N104214 := jr_excObj(jres_N104214)
+            IF jisa_Exception(jexc_N104214) THEN
+                l_e := jexc_N104214
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, l_METHOD_NAME, l_e)
+            ELSE
+                RAISE(jres_N104214)
+            END
+        END
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_END__cCommonStrings(this.f_commonStrings), this, l_METHOD_NAME)
+END m_destroyApp_1__pZ_rV;
+PROCEDURE (this: GameMidlet) m_startApp_0__p_rV*();
+  VAR
+    l_gameAdState: Object
+    l_START_APP: Object
+    l_gameCanvasRunnableInterface: Object
+    l_e: Object
+    jres_N104793: JAny
+    jexc_N104793: Object
+    jtbrk_N104793: BOOLEAN
+    jtcont_N104793: BOOLEAN
+  PROCEDURE jtry_N104793();
+  BEGIN
+            l_gameAdState := jm_getCurrentInstance_0__h__cGameAdStateFactory(this.f_gameAdStateFactory)
+            jm_startAll_0__h__cAdvertisements(jm_getAdvertisements_0__h__cGameAdState(l_gameAdState))
+            l_START_APP := jr_str("startApp")
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, l_START_APP)
+            l_gameCanvasRunnableInterface := this.f_allbinaryGameCanvasRunnableInterface
+            IF (l_gameCanvasRunnableInterface = NullGameCanvasRunnable__sget_NULL_GAME_CANVAS_RUNNABLE()) THEN
+                jm_setCurrentGameState_1__hO__cGameMidletStateFactory(this.f_gameMidletStateFactory, jgetf_NO_GAME_STATE__cGameStateFactory(this.f_gameStateFactory))
+                GameMidlet__u_setDemo_0__h(this)
+            ELSE
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("GameCanvasRunnableInterface is available"), this, l_START_APP)
+                IF (l_gameCanvasRunnableInterface = GameMidlet__u_getCurrentDisplayable_0__h(this)) THEN
+                    GameMidlet__u_unPauseAppBackground_1__hZ(this, FALSE)
+                ELSE
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("GameCanvasRunnableInterface is not current displayable"), this, l_START_APP)
+                END
+            END
+  END jtry_N104793;
+BEGIN
+        jtbrk_N104793 := FALSE; jtcont_N104793 := FALSE
+        PCALL(jres_N104793, jtry_N104793)
+        IF jres_N104793 # NIL THEN
+            jexc_N104793 := jr_excObj(jres_N104793)
+            IF jisa_Exception(jexc_N104793) THEN
+                l_e := jexc_N104793
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("startApp"), l_e)
+            GameMidlet__u_destroyApp_1__hZ(this, FALSE)
+            GameMidlet__u_notifyDestroyed_0__h(this)
+            ELSE
+                RAISE(jres_N104793)
+            END
+        END
+END m_startApp_0__p_rV;
+PROCEDURE (this: GameMidlet) m_commandAction_2__pOO_rV*(l_command: Object; l_displayable: Object);
+  VAR
+    l_displayableAsString: Object
+    l_label: Object
+    l_gameCommandsFactory: Object
+    l_allbinaryGameCanvasRunnableInterface: Object
+    l_gameCanvasRunnableInterface: Object
+    l_mainFeatureFactory: Object
+    l_isFullScreen: BOOLEAN
+    l_virtualKeyboardEventHandler: Object
+    l_highScoreTextBox: Object
+    l_keyValuePersistance: Object
+    l_loadGameForm: Object
+    l_index: INT32
+    l_menuListener: Object
+    l_layerManager: Object
+    l_stringBuffer: Object
+    l_inGameOptionsForm: Object
+    l_progressCanvas: Object
+    l_inGameOptionsFormFactory: Object
+    l_tempDisplayable: Object
+    l_gameInputMappingCanvas: Object
+    l_highScoresCanvas: Object
+    l_gameCanvas: Object
+    l_inApplicationPurchaseFactory: Object
+    l_list: Object
+    l_lockableFeature: Object
+    l_e: Object
+    jres_N105468: JAny
+    jexc_N105468: Object
+    jtbrk_N105468: BOOLEAN
+    jtcont_N105468: BOOLEAN
+  PROCEDURE jtry_N105468();
+  BEGIN
+            l_displayableAsString := this.f_NO_DISPLAYABLE
+            IF (l_displayable # NIL) THEN
+                l_displayableAsString := jm_toString_0__h__cDisplayable(l_displayable)
+            END
+            l_label := this.f_NO_COMMAND
+            IF (l_command # NIL) THEN
+                l_label := jm_getLabel_0__h__cCommand(l_command)
+            END
+            PreLogUtil__s_put_3__hTOT(jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), this.f_COMMAND_NAME), l_label), this.f_DISPLAYABLE), l_displayableAsString)), this, this.f_COMMAND_ACTION)
+            l_gameCommandsFactory := GameCommandsFactory__s_getInstance_0__h()
+            l_allbinaryGameCanvasRunnableInterface := this.f_allbinaryGameCanvasRunnableInterface
+            l_gameCanvasRunnableInterface := l_allbinaryGameCanvasRunnableInterface
+            IF (l_command = jgetf_SHOW_GAME_CANVAS__cGameCommandsFactory(l_gameCommandsFactory)) THEN
+                IF ((jm_getCurrent_0__h__cDisplay(GameMidlet__u_getDisplay_0__h(this)) # l_gameCanvasRunnableInterface) & (jm_getType_0__h__cGameCanvasRunnableInterface(l_allbinaryGameCanvasRunnableInterface) # jm_getType_0__h__cNullGameCanvasRunnable(NullGameCanvasRunnable__sget_NULL_GAME_CANVAS_RUNNABLE()))) THEN
+                    GameMidlet__u_setDisplay_1__hO(this, jcast_Displayable(l_gameCanvasRunnableInterface))
+                END
+                GameMidlet__u_unPauseAppBackground_1__hZ(this, FALSE)
+            ELSIF (l_command = jgetf_CLOSE_AND_SHOW_GAME_CANVAS__cGameCommandsFactory(l_gameCommandsFactory)) THEN
+                l_menuListener := jcast_MenuListener(l_displayable)
+                jm_close_0__h__cMenuListener(l_menuListener)
+                GameMidlet__u_setDisplay_1__hO(this, jcast_Displayable(l_gameCanvasRunnableInterface))
+                GameMidlet__u_unPauseAppBackground_1__hZ(this, FALSE)
+            ELSIF (l_command = jgetf_EXIT_COMMAND__cGameCommandsFactory(l_gameCommandsFactory)) THEN
+                IF (jm_size_0__h__cBasicArrayList(jm_getEventListenerInterfaceListP_0__h__cGameMidletEventHandler(GameMidletEventHandler__s_getInstance_0__h())) = 0) THEN
+                    GameMidlet__u_exitProgress_1__hZ(this, TRUE)
+                END
+                jm_fireEvent_1__hO__cGameMidletEventHandler(GameMidletEventHandler__s_getInstance_0__h(), DemoGameMidletEvent__new_2__hOO(this, jgetf_NONE__cDemoGameMidletStateFactory(DemoGameMidletStateFactory__s_getInstance_0__h())))
+            ELSIF (l_command = jgetf_EXIT_WITHOUT_PROGRESS_COMMAND__cGameCommandsFactory(l_gameCommandsFactory)) THEN
+                GameMidlet__u_exitProgress_1__hZ(this, FALSE)
+            ELSIF (((l_command = jgetf_START_COMMAND__cGameCommandsFactory(l_gameCommandsFactory)) OR (l_command = jgetf_RESTART_COMMAND__cGameCommandsFactory(l_gameCommandsFactory))) OR (l_command = jgetf_CONTINUE_COMMAND__cGameCommandsFactory(l_gameCommandsFactory))) THEN
+                IF ((jm_getCurrentGameState_0__h__cGameMidletStateFactory(this.f_gameMidletStateFactory) # jgetf_PLAYING_GAME_STATE__cGameStateFactory(this.f_gameStateFactory)) OR (l_command = jgetf_RESTART_COMMAND__cGameCommandsFactory(l_gameCommandsFactory))) THEN
+                    IF jm_isTimeTNT_0__h__cTimeDelayHelper(this.f_gameStartTimeHelper) THEN
+                        IF ((l_command = jgetf_START_COMMAND__cGameCommandsFactory(l_gameCommandsFactory)) & GameMidlet__u_isDemoLoading_0__h(this)) THEN
+                            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Trying to Start Game Before Loading Complete"), this, jgetf_COMMAND_ACTION__cMidletStrings(this.f_midletStrings))
+                        ELSE
+                            this.f_startedBefore := TRUE
+                            GameMidlet__u_createGame_0__h(this)
+                            jm_setCurrentGameState_1__hO__cGameMidletStateFactory(this.f_gameMidletStateFactory, jgetf_PLAYING_GAME_STATE__cGameStateFactory(this.f_gameStateFactory))
+                        END
+                    ELSE
+                        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Starting Game Too Often"), this, jgetf_COMMAND_ACTION__cMidletStrings(this.f_midletStrings))
+                    END
+                ELSE
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Already in playing state"), this, this.f_COMMAND_ACTION)
+                END
+            ELSIF (l_command = jgetf_BUY_COMMAND__cGameCommandsFactory(l_gameCommandsFactory)) THEN
+                l_inApplicationPurchaseFactory := InApplicationPurchaseFactory__s_getInstance_0__h()
+                l_list := jm_getList_0__h__cLockableFeatureFactory(LockableFeatureFactory__s_getInstance_0__h())
+                l_lockableFeature := jcast_LockableFeature(jm_get_1__hI__cBasicArrayList(l_list, 0))
+                IF ((jm_size_0__h__cBasicArrayList(l_list) > 0) & (~jm_isPurchased_1__hO__cInApplicationPurchaseFactory(l_inApplicationPurchaseFactory, l_lockableFeature))) THEN
+                    jm_purchase_1__hO__cInApplicationPurchaseFactory(l_inApplicationPurchaseFactory, l_lockableFeature)
+                ELSE
+                    jm_fireSuccess_1__hT__cTextNotificationUtil(TextNotificationUtil__s_getInstance_0__h(), jr_str("Already Purchased"))
+                END
+            ELSIF (l_command = jgetf_QUIT_COMMAND__cGameCommandsFactory(l_gameCommandsFactory)) THEN
+                IF jm_isTimeTNT_0__h__cTimeDelayHelper(this.f_gameStartTimeHelper) THEN
+                    IF jisa_HighScoreTextBox(l_displayable) THEN
+                        l_menuListener := jcast_MenuListener(l_displayable)
+                        jm_close_0__h__cMenuListener(l_menuListener)
+                    END
+                    GameMidlet__u_stopGameCanvasRunnableInterface_0__h(this)
+                    jm_setCurrentGameState_1__hO__cGameMidletStateFactory(this.f_gameMidletStateFactory, jgetf_NO_GAME_STATE__cGameStateFactory(this.f_gameStateFactory))
+                    GameMidlet__u_setDemo_0__h(this)
+                END
+            ELSIF (l_command = jgetf_RESUME_COMMAND__cMyCommandsFactory(this.f_myCommandsFactory)) THEN
+                GameMidlet__u_unPauseAppBackground_1__hZ(this, FALSE)
+            ELSIF (l_command = jgetf_PAUSE_COMMAND__cMyCommandsFactory(this.f_myCommandsFactory)) THEN
+                GameMidlet__u_pauseAppBackground_1__hZ(this, FALSE)
+            ELSIF (l_command = jgetf_SET_DISPLAYABLE__cMyCommandsFactory(this.f_myCommandsFactory)) THEN
+                GameMidlet__u_pauseAppBackground_1__hZ(this, FALSE)
+                GameMidlet__u_setDisplay_1__hO(this, l_displayable)
+            ELSIF (l_command = jgetf_SET_MENU_DISPLAYABLE__cGameCommandsFactory(l_gameCommandsFactory)) THEN
+                GameMidlet__u_pauseAppBackground_1__hZ(this, FALSE)
+                l_menuListener := jcast_MenuListener(l_displayable)
+                jm_open_0__h__cMenuListener(l_menuListener)
+                GameMidlet__u_setDisplay_1__hO(this, l_displayable)
+            ELSIF (l_command = jgetf_START_TRACE__cGameCommandsFactory(l_gameCommandsFactory)) THEN
+                jm_start_0__h__cDebugInterface(this.f_debugInterface)
+                l_gameCanvas := jcast_AllBinaryGameCanvas(l_allbinaryGameCanvasRunnableInterface)
+                jm_addCommand_1__hO__cAllBinaryGameCanvas(l_gameCanvas, jgetf_STOP_TRACE__cGameCommandsFactory(l_gameCommandsFactory))
+                jm_removeCommand_1__hO__cAllBinaryGameCanvas(l_gameCanvas, jgetf_START_TRACE__cGameCommandsFactory(l_gameCommandsFactory))
+            ELSIF (l_command = jgetf_STOP_TRACE__cGameCommandsFactory(l_gameCommandsFactory)) THEN
+                GameMidlet__u_pauseAppBackground_1__hZ(this, FALSE)
+                jm_stop_0__h__cDebugInterface(this.f_debugInterface)
+                GameMidlet__u_unPauseAppBackground_1__hZ(this, FALSE)
+                l_gameCanvas := jcast_AllBinaryGameCanvas(l_allbinaryGameCanvasRunnableInterface)
+                jm_addCommand_1__hO__cAllBinaryGameCanvas(l_gameCanvas, jgetf_START_TRACE__cGameCommandsFactory(l_gameCommandsFactory))
+                jm_removeCommand_1__hO__cAllBinaryGameCanvas(l_gameCanvas, jgetf_STOP_TRACE__cGameCommandsFactory(l_gameCommandsFactory))
+            ELSIF (l_command = jgetf_DEFAULT_OPTIONS__cGameCommandsFactory(l_gameCommandsFactory)) THEN
+                l_tempDisplayable := l_displayable
+                IF jisa_GameOptionsForm(l_tempDisplayable) THEN
+                    jm_setDefault_1__hO__cGameFeatureFormUtil(GameFeatureFormUtil__s_getInstance_0__h(), jcast_CommandForm(l_tempDisplayable))
+                END
+            ELSIF (l_command = GameInputMappingInstructionsCanvas__sget_DISPLAY()) THEN
+                l_tempDisplayable := l_displayable
+                IF jisa_GameInputMappingCanvas(l_tempDisplayable) THEN
+                    l_gameInputMappingCanvas := jcast_GameInputMappingCanvas(l_tempDisplayable)
+                    jm_update_0__h__cGameInputMappingCanvas(l_gameInputMappingCanvas)
+                END
+                GameMidlet__u_commandAction_2__hOO(this, jgetf_SET_MENU_DISPLAYABLE__cGameCommandsFactory(l_gameCommandsFactory), GameMidlet__u_getInputMappingInstructionsCanvas_0__h(this))
+            ELSIF jm_isHighScoreCommand_1__hO__cHighScoreCommandsFactory(HighScoreCommandsFactory__s_getInstance_0__h(), l_command) THEN
+                l_tempDisplayable := l_displayable
+                IF jisa_HighScoresCanvas(l_tempDisplayable) THEN
+                    l_highScoresCanvas := jcast_HighScoresCanvas(l_tempDisplayable)
+                    jm_updateCommand_1__hO__cHighScoresCanvas(l_highScoresCanvas, l_command)
+                END
+            ELSIF (l_command = jgetf_DISPLAY__cHighScoreCommands(HighScoreCommands__s_getInstance_0__h())) THEN
+                GameMidlet__u_commandAction_2__hOO(this, jgetf_SET_MENU_DISPLAYABLE__cGameCommandsFactory(l_gameCommandsFactory), GameMidlet__u_createHighScoresCanvas_0__h(this))
+            ELSIF (l_command = GameInputMappingInstructionsCanvas__sget_CLOSE()) THEN
+                l_menuListener := jcast_MenuListener(l_displayable)
+                jm_close_0__h__cMenuListener(l_menuListener)
+                GameMidlet__u_commandAction_2__hOO(this, GameInputMappingCanvas__sget_DISPLAY(), NullCanvas__sget_NULL_CANVAS())
+            ELSIF (l_command = GameInputMappingCanvas__sget_DISPLAY()) THEN
+                IF J2MEUtil__s_isHTML_0__h() THEN
+                    GameMidlet__u_pauseAppBackground_1__hZ(this, FALSE)
+                END
+                GameMidlet__u_commandAction_2__hOO(this, jgetf_SET_MENU_DISPLAYABLE__cGameCommandsFactory(l_gameCommandsFactory), GameMidlet__u_getInputMappingCanvas_0__h(this))
+            ELSIF (l_command = GameInputMappingCanvas__sget_DEFAULT()) THEN
+                l_tempDisplayable := l_displayable
+                IF jisa_GameInputMappingCanvas(l_tempDisplayable) THEN
+                    l_gameInputMappingCanvas := jcast_GameInputMappingCanvas(l_tempDisplayable)
+                    jm_setDefault_0__h__cGameInputMappingCanvas(l_gameInputMappingCanvas)
+                END
+            ELSIF (l_command = InGameOptionsForm__sget_DISPLAY()) THEN
+                GameMidlet__u_pauseAppBackground_1__hZ(this, FALSE)
+                l_progressCanvas := ProgressCanvasFactory__s_getInstance_0__h()
+                jm_addNormalPortion_2__hIT__cProgressCanvas(l_progressCanvas, 50, jr_str("In Game Options"))
+                l_layerManager := GameMidlet__u_createGameLayerManager_0__h(this)
+                l_inGameOptionsFormFactory := InGameOptionsFormFactory__s_getInstance_0__h()
+                jm_init_5__hOOTOO__cInGameOptionsFormFactory(l_inGameOptionsFormFactory, this, InGameFeatures__new_0__h(), jr_str("Options In Game"), jm_getBackgroundBasicColor_0__h__cAllBinaryGameLayerManager(l_layerManager), jm_getForegroundBasicColor_0__h__cAllBinaryGameLayerManager(l_layerManager))
+                l_inGameOptionsForm := jm_get_0__h__cInGameOptionsFormFactory(l_inGameOptionsFormFactory)
+                jm_setItemStateListener_1__hO__cCommandForm(l_inGameOptionsForm, l_allbinaryGameCanvasRunnableInterface)
+                GameMidlet__u_commandAction_2__hOO(this, jgetf_SET_MENU_DISPLAYABLE__cGameCommandsFactory(l_gameCommandsFactory), l_inGameOptionsForm)
+            ELSIF (l_command = InGameOptionsForm__sget_DEFAULT()) THEN
+                l_inGameOptionsForm := jcast_InGameOptionsForm(jm_get_0__h__cInGameOptionsFormFactory(InGameOptionsFormFactory__s_getInstance_0__h()))
+                jm_setDefault_1__hO__cGameFeatureFormUtil(GameFeatureFormUtil__s_getInstance_0__h(), l_inGameOptionsForm)
+            ELSIF (l_command = jgetf_DISPLAY_OPTIONS__cGameCommandsFactory(l_gameCommandsFactory)) THEN
+                AllBinaryMediaManager__s_setMuted_1__hZ(TRUE)
+                GameMidlet__u_stopAll_0__h(this)
+                l_mainFeatureFactory := MainFeatureFactory__s_getInstance_0__h()
+                this.f_isFullScreen := jm_isFeature_1__hO__cFeatures(this.f_features, jgetf_FULL_SCREEN__cMainFeatureFactory(l_mainFeatureFactory))
+                jm_fireEvent_1__hZ__cResizableListenerHandler(ResizableListenerHandler__s_getInstance_0__h(), TRUE)
+                GameMidlet__u_setResized_1__hZ(this, FALSE)
+                GameMidlet__u_commandAction_2__hOO(this, jgetf_SET_MENU_DISPLAYABLE__cGameCommandsFactory(l_gameCommandsFactory), GameMidlet__u_getGameOptionsForm_0__h(this))
+            ELSIF (l_command = jgetf_CLOSE_OPTIONS__cGameCommandsFactory(l_gameCommandsFactory)) THEN
+                jm_fireEvent_1__hZ__cResizableListenerHandler(ResizableListenerHandler__s_getInstance_0__h(), FALSE)
+                GameMidlet__u_commandAction_2__hOO(this, jgetf_CLOSE_AND_SHOW_GAME_CANVAS__cGameCommandsFactory(l_gameCommandsFactory), l_displayable)
+                l_stringBuffer := StringMaker__new_0__h()
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Close isFullScreen/change: "))
+                jm_appendboolean_1__hZ__cStringMaker(l_stringBuffer, this.f_isFullScreen)
+                jm_appendboolean_1__hZ__cStringMaker(l_stringBuffer, jm_isScreenChange_1__hZ__cFullScreenUtil(this.f_fullScreenUtil, this.f_isFullScreen))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" isResized: "))
+                jm_appendboolean_1__hZ__cStringMaker(l_stringBuffer, GameMidlet__u_isResized_0__h(this))
+                PreLogUtil__s_put_3__hTOT(jm_toString_0__h__cStringMaker(l_stringBuffer), this, this.f_COMMAND_ACTION)
+                IF (GameMidlet__u_isResized_0__h(this) OR jm_isScreenChange_1__hZ__cFullScreenUtil(this.f_fullScreenUtil, this.f_isFullScreen)) THEN
+                    GameMidlet__u_updateFullScreen_0__h(this)
+                END
+                AllBinaryMediaManager__s_setMuted_1__hZ(FALSE)
+            ELSIF (l_command = jgetf_DISPLAY_LOAD_FORM__cGameCommandsFactory(l_gameCommandsFactory)) THEN
+                GameMidlet__u_pauseAppBackground_1__hZ(this, FALSE)
+                l_keyValuePersistance := GamePersistanceSingleton__s_getInstance_0__h()
+                jm_clear_0__h__cKeyValuePersistance(l_keyValuePersistance)
+                jm_loadAll_1__hU__cKeyValuePersistance(l_keyValuePersistance, this.f_abeClientInformation)
+                IF (GameMidlet__u_getLoadGameForm_0__h(this) = CommandForm__s_getNullCommandForm_0__h()) THEN
+                    l_layerManager := GameMidlet__u_createGameLayerManager_0__h(this)
+                    GameMidlet__u_setLoadGameForm_1__hO(this, LoadGameForm__new_4__hOTOO(this, jr_str("Load Game"), jm_getBackgroundBasicColor_0__h__cAllBinaryGameLayerManager(l_layerManager), jm_getForegroundBasicColor_0__h__cAllBinaryGameLayerManager(l_layerManager)))
+                ELSE
+                    jm_update_0__h__cCommandForm(GameMidlet__u_getLoadGameForm_0__h(this))
+                END
+                GameMidlet__u_commandAction_2__hOO(this, jgetf_SET_MENU_DISPLAYABLE__cGameCommandsFactory(l_gameCommandsFactory), GameMidlet__u_getLoadGameForm_0__h(this))
+            ELSIF (l_command = jgetf_LOAD_FILE__cGameCommandsFactory(l_gameCommandsFactory)) THEN
+                l_loadGameForm := jcast_LoadGameForm(GameMidlet__u_getLoadGameForm_0__h(this))
+                l_index := jm_getSelectedId_0__h__cLoadGameForm(l_loadGameForm)
+                IF (l_index # (-1)) THEN
+                    l_keyValuePersistance := GamePersistanceSingleton__s_getInstance_0__h()
+                    GameMidlet__u_setStartStateHashtable_1__hO(this, jm_get_1__hI__cKeyValuePersistance(l_keyValuePersistance, l_index))
+                    l_menuListener := GameMidlet__u_getLoadGameForm_0__h(this)
+                    jm_close_0__h__cMenuListener(l_menuListener)
+                    PreLogUtil__s_put_3__hTOT(jm_toString_0__h__cBasicMotionGesturesHandler(BasicMotionGesturesHandler__s_getInstance_0__h()), this, this.f_COMMAND_ACTION)
+                    GameMidlet__u_commandAction_2__hOO(this, jgetf_START_COMMAND__cGameCommandsFactory(l_gameCommandsFactory), NullCanvas__sget_NULL_CANVAS())
+                    PreLogUtil__s_put_3__hTOT(jm_toString_0__h__cBasicMotionGesturesHandler(BasicMotionGesturesHandler__s_getInstance_0__h()), this, this.f_COMMAND_ACTION)
+                END
+            ELSIF (l_command = jgetf_DELETE_FILE__cGameCommandsFactory(l_gameCommandsFactory)) THEN
+                l_loadGameForm := jcast_LoadGameForm(GameMidlet__u_getLoadGameForm_0__h(this))
+                l_index := jm_getSelectedText_0__h__cLoadGameForm(l_loadGameForm)
+                IF (l_index # (-1)) THEN
+                    l_keyValuePersistance := GamePersistanceSingleton__s_getInstance_0__h()
+                    jm_delete_2__hUI__cKeyValuePersistance(l_keyValuePersistance, this.f_abeClientInformation, l_index)
+                    jm_clear_0__h__cKeyValuePersistance(l_keyValuePersistance)
+                    jm_loadAllSize_2__hUI__cKeyValuePersistance(l_keyValuePersistance, this.f_abeClientInformation, 1)
+                    jm_update_0__h__cCommandForm(GameMidlet__u_getLoadGameForm_0__h(this))
+                END
+            ELSIF (l_command = jgetf_SAVE__cGameCommandsFactory(l_gameCommandsFactory)) THEN
+                l_keyValuePersistance := GamePersistanceSingleton__s_getInstance_0__h()
+                GameMidlet__u_pauseAppBackground_1__hZ(this, FALSE)
+                jm_save_2__hUO__cKeyValuePersistance(l_keyValuePersistance, this.f_abeClientInformation, GameMidlet__u_getCurrentStateHashtable_0__h(this))
+                GameMidlet__u_unPauseAppBackground_1__hZ(this, FALSE)
+            ELSIF (l_command = HighScoreUtil__sget_SUBMIT_TEXTBOX_COMMAND()) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Submitted Score"), this, this.f_COMMAND_ACTION)
+                IF jisa_HighScoreTextBox(l_displayable) THEN
+                    l_highScoreTextBox := jcast_HighScoreTextBox(l_displayable)
+                    jgetf_submitted__cHighScoreTextBox(l_highScoreTextBox) := TRUE
+                END
+                jm_setHighScoreSubmitted_1__hZ__cGameCanvasRunnableInterface(l_allbinaryGameCanvasRunnableInterface, TRUE)
+                GameMidlet__u_commandAction_2__hOO(this, jgetf_CLOSE_AND_SHOW_GAME_CANVAS__cGameCommandsFactory(l_gameCommandsFactory), l_displayable)
+            ELSIF (l_command = jgetf_DISPLAY_ABOUT__cGameCommandsFactory(l_gameCommandsFactory)) THEN
+                jm_process_3__hOOO__cAboutCommandProcessor(this.f_aboutCommandProcessor, this, jgetf_SET_MENU_DISPLAYABLE__cGameCommandsFactory(l_gameCommandsFactory), GameMidlet__u_getAboutCanvas_0__h(this))
+            ELSIF (l_command = jgetf_OPEN_WEB_URL__cGameCommandsFactory(l_gameCommandsFactory)) THEN
+                jm_process_3__hOOO__cWebCommandProcessor(this.f_webCommandProcessor, this, jgetf_OPEN_WEB_URL__cGameCommandsFactory(l_gameCommandsFactory), NullCanvas__sget_NULL_CANVAS())
+            ELSIF (l_command = jgetf_TOGGLE_KEYBOARD__cGameCommandsFactory(l_gameCommandsFactory)) THEN
+                l_virtualKeyboardEventHandler := VirtualKeyboardEventHandler__s_getInstance_0__h()
+                jm_fireEvent_1__hO__cVirtualKeyboardEventHandler(l_virtualKeyboardEventHandler, jgetf_SHOW_EVENT__cVirtualKeyboardEventHandler(l_virtualKeyboardEventHandler))
+            ELSIF (jm_compareTo_2__hTT__cTsUtil(this.f_tsUtil, jm_getLabel_0__h__cCommand(l_command), jm_getLabel_0__h__cCommand(jgetf_TOGGLE_FULLSCREEN__cGameCommandsFactory(l_gameCommandsFactory))) = 0) THEN
+                l_mainFeatureFactory := MainFeatureFactory__s_getInstance_0__h()
+                l_isFullScreen := jm_isFeature_1__hO__cFeatures(this.f_features, jgetf_FULL_SCREEN__cMainFeatureFactory(l_mainFeatureFactory))
+                IF l_isFullScreen THEN
+                    jm_removeDefault_1__hO__cFeatures(this.f_features, jgetf_FULL_SCREEN__cMainFeatureFactory(l_mainFeatureFactory))
+                ELSE
+                    jm_addDefault_1__hO__cFeatures(this.f_features, jgetf_FULL_SCREEN__cMainFeatureFactory(l_mainFeatureFactory))
+                END
+                GameMidlet__u_updateFullScreen_0__h(this)
+            END
+  END jtry_N105468;
+BEGIN
+        jtbrk_N105468 := FALSE; jtcont_N105468 := FALSE
+        PCALL(jres_N105468, jtry_N105468)
+        IF jres_N105468 # NIL THEN
+            jexc_N105468 := jr_excObj(jres_N105468)
+            IF jisa_Exception(jexc_N105468) THEN
+                l_e := jexc_N105468
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jgetf_EXCEPTION_LABEL__cCommonStrings(this.f_commonStrings)), jm_getLabel_0__h__cCommand(l_command))), this, jgetf_COMMAND_ACTION__cMidletStrings(this.f_midletStrings), l_e)
+            IF (l_command # jgetf_EXIT_COMMAND__cGameCommandsFactory(GameCommandsFactory__s_getInstance_0__h())) THEN
+                GameMidlet__u_exitProgress_1__hZ(this, FALSE)
+            END
+            ELSE
+                RAISE(jres_N105468)
+            END
+        END
+END m_commandAction_2__pOO_rV;
+PROCEDURE (this: GameMidlet) m_updateFullScreen_0__p_rV*();
+  VAR
+    l_mainFeatureFactory: Object
+    l_isFullScreen: BOOLEAN
+    l_displayable: Object
+    l_canvas: Object
+BEGIN
+        l_mainFeatureFactory := MainFeatureFactory__s_getInstance_0__h()
+        l_isFullScreen := jm_isFeature_1__hO__cFeatures(this.f_features, jgetf_FULL_SCREEN__cMainFeatureFactory(l_mainFeatureFactory))
+        l_displayable := jm_getCurrent_0__h__cDisplay(GameMidlet__u_getDisplay_0__h(this))
+        IF jisa_Canvas(l_displayable) THEN
+            l_canvas := jcast_Canvas(l_displayable)
+            jm_setFullScreenMode_1__hZ__cCanvas(l_canvas, l_isFullScreen)
+        END
+END m_updateFullScreen_0__p_rV;
+PROCEDURE (this: GameMidlet) m_onEvent_1__pO_rV*(l_eventObject: Object);
+BEGIN
+        ForcedLogUtil__s_log_2__hTO(jgetf_PERFORMANCE_MESSAGE__cEventStrings(EventStrings__s_getInstance_0__h()), this)
+END m_onEvent_1__pO_rV;
+PROCEDURE (this: GameMidlet) m_getInputMappingInstructionsCanvas_0__p_rO*(): Object;
+BEGIN
+        RETURN GameInputMappingInstructionsCanvas__new_2__hOO(this, GameMidlet__u_createGameLayerManager_0__h(this))
+    RETURN NIL
+END m_getInputMappingInstructionsCanvas_0__p_rO;
+PROCEDURE (this: GameMidlet) m_getInputMappingCanvas_0__p_rO*(): Object;
+BEGIN
+        RETURN GameInputMappingCanvas__new_4__hUOOO(this.f_abeClientInformation, this, GameMidlet__u_createGameLayerManager_0__h(this), GameMidlet__u_getHelpPaintable_0__h(this))
+    RETURN NIL
+END m_getInputMappingCanvas_0__p_rO;
+PROCEDURE (this: GameMidlet) m_getAboutCanvas_0__p_rO*(): Object;
+BEGIN
+        RETURN BasicPaintablesCanvas__new_4__hOTOAO(this, jgetf_ABOUT__cCanvasStrings(CanvasStrings__s_getInstance_0__h()), GameMidlet__u_createGameLayerManager_0__h(this), jgetf_paintableArray__cAboutPaintableFactory(AboutPaintableFactory__s_getInstance_0__h()))
+    RETURN NIL
+END m_getAboutCanvas_0__p_rO;
+PROCEDURE (this: GameMidlet) m_getHelpPaintable_0__p_rO*(): Object;
+BEGIN
+        jr_throw(Exception__new_1__hT(jgetf_NOT_IMPLEMENTED__cCommonStrings(this.f_commonStrings)))
+    RETURN NIL
+END m_getHelpPaintable_0__p_rO;
+PROCEDURE (this: GameMidlet) m_createHighScoresCanvas_0__p_rO*(): Object;
+BEGIN
+        jr_throw(Exception__new_1__hT(jgetf_NOT_IMPLEMENTED__cCommonStrings(this.f_commonStrings)))
+    RETURN NIL
+END m_createHighScoresCanvas_0__p_rO;
+PROCEDURE (this: GameMidlet) m_startGameCanvasRunnableInterface_0__p_rV*();
+  VAR
+    l_threadFactoryUtil: Object
+BEGIN
+        l_threadFactoryUtil := ThreadFactoryUtil__s_getInstance_0__h()
+        this.f_thread := jm_getInstanceGameCanvasRunnable_1__hO__cThreadFactoryUtil(l_threadFactoryUtil, this.f_allbinaryGameCanvasRunnableInterface)
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jr_str("Thread Priority: ")), jm_getPriority_0__h__cThread(this.f_thread))), this, jr_str("startGameCanvasRunnableInterface"))
+        jm_setThread_1__hO__cGameCanvasRunnableInterface(this.f_allbinaryGameCanvasRunnableInterface, this.f_thread)
+        jm_start_1__hO__cThreadFactoryUtil(l_threadFactoryUtil, this.f_thread)
+END m_startGameCanvasRunnableInterface_0__p_rV;
+PROCEDURE (this: GameMidlet) m_stopGameCanvasRunnableInterface_0__p_rV*();
+  VAR
+    l_gameCanvasRunnableInterface: Object
+    l_progressCanvas: Object
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jgetf_STOP_GAME_CANVAS_RUNNABLE_INTERFACE__cGameStrings(this.f_gameStrings))
+        jm_removeAllListeners_0__h__cGameNotificationEventHandler(GameNotificationEventHandler__s_getInstance_0__h())
+        jm_removeAllListeners_0__h__cColorChangeEventHandler(ColorChangeEventHandler__s_getInstance_0__h())
+        GameEventHandlerUtil__s_removeAllListeners_0__h()
+        l_gameCanvasRunnableInterface := this.f_allbinaryGameCanvasRunnableInterface
+        IF (l_gameCanvasRunnableInterface # NullGameCanvasRunnable__sget_NULL_GAME_CANVAS_RUNNABLE()) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jr_str("Set Running False: ")), jm_toString_0__h__cGameCanvasRunnableInterface(l_gameCanvasRunnableInterface))), this, jgetf_STOP_GAME_CANVAS_RUNNABLE_INTERFACE__cGameStrings(this.f_gameStrings))
+            jm_setRunning_1__hZ__cGameCanvasRunnableInterface(l_gameCanvasRunnableInterface, FALSE)
+        ELSE
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("StopGame - Could Not Stop"), this, jgetf_STOP_GAME_CANVAS_RUNNABLE_INTERFACE__cGameStrings(this.f_gameStrings))
+        END
+        jm_join_1__hO__cThreadUtil(ThreadUtil__s_getInstance_0__h(), this.f_thread)
+        l_progressCanvas := ProgressCanvasFactory__s_getInstance_0__h()
+        IF jm_isFeature_1__hO__cFeatures(this.f_features, jgetf_LOAD_ALL__cMainFeatureFactory(MainFeatureFactory__s_getInstance_0__h())) THEN
+            jm_addNormalPortion_2__hIT__cProgressCanvas(l_progressCanvas, 50, jr_str("Stopped Game Runnable"))
+        ELSE
+            jm_addNormalPortion_2__hIT__cProgressCanvas(l_progressCanvas, 50, jr_str("Stopped Main Runnable"))
+        END
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_END__cCommonStrings(this.f_commonStrings), this, jgetf_STOP_GAME_CANVAS_RUNNABLE_INTERFACE__cGameStrings(this.f_gameStrings))
+END m_stopGameCanvasRunnableInterface_0__p_rV;
+PROCEDURE (this: GameMidlet) m_getGameCanvasRunnableInterface_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_allbinaryGameCanvasRunnableInterface
+    RETURN NIL
+END m_getGameCanvasRunnableInterface_0__p_rO;
+PROCEDURE (this: GameMidlet) m_setGameCanvasRunnableInterface_1__pO_rV*(l_gameCanvasRunnableInterface: Object);
+BEGIN
+        this.f_allbinaryGameCanvasRunnableInterface := l_gameCanvasRunnableInterface
+END m_setGameCanvasRunnableInterface_1__pO_rV;
+PROCEDURE (this: GameMidlet) m_createGameLayerManager_0__p_rO*(): Object;
+  VAR
+    l_gameInfo: Object
+BEGIN
+        l_gameInfo := GameInfo__new_5__hOOOII(jgetf_SINGLE_PLAYER__cGameTypeFactory(GameTypeFactory__s_getInstance_0__h()), GameMode__sget_SERVER(), jgetf_PLAYER_TYPE_ONE__cPlayerTypesFactory(PlayerTypesFactory__s_getInstance_0__h()), 1, 1)
+        RETURN AllBinaryGameLayerManager__new_3__hOOO(jgetf_BLACK__cBasicColorFactory(this.f_basicColorFactory), jgetf_WHITE__cBasicColorFactory(this.f_basicColorFactory), l_gameInfo)
+    RETURN NIL
+END m_createGameLayerManager_0__p_rO;
+PROCEDURE (this: GameMidlet) m_getGameOptionsForm_0__p_rO*(): Object;
+  VAR
+    l_layerManager: Object
+BEGIN
+        l_layerManager := GameMidlet__u_createGameLayerManager_0__h(this)
+        RETURN jm_init_4__hOTOO__cGameOptionsFormFactory(GameOptionsFormFactory__s_getInstance_0__h(), this, jr_str("Game Options"), jm_getBackgroundBasicColor_0__h__cAllBinaryGameLayerManager(l_layerManager), jm_getForegroundBasicColor_0__h__cAllBinaryGameLayerManager(l_layerManager))
+    RETURN NIL
+END m_getGameOptionsForm_0__p_rO;
+PROCEDURE (this: GameMidlet) m_save_0__p_rV*();
+  VAR
+    l_hashtable: Object
+BEGIN
+        jm_putF_3__hTOU__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jgetf_SAVE__cCommonStrings(this.f_commonStrings))
+        l_hashtable := GameMidlet__u_getCurrentStateHashtable_0__h(this)
+        jm_save_2__hUO__cGamePersistanceSingleton(GamePersistanceSingleton__s_getInstance_0__h(), this.f_abeClientInformation, l_hashtable)
+END m_save_0__p_rV;
+PROCEDURE (this: GameMidlet) m_getCurrentStateHashtable_0__p_rO*(): Object;
+  VAR
+    l_hashtable: Object
+    l_currentHashtable: Object
+    l_enumeration: Object
+    l_key: Object
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jr_str("getCurrentStateHashtable"))
+        l_hashtable := jm_createHashtable_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+        IF (this.f_allbinaryGameCanvasRunnableInterface # NullGameCanvasRunnable__sget_NULL_GAME_CANVAS_RUNNABLE()) THEN
+            l_currentHashtable := jm_getCurrentStateHashtable_0__h__cGameCanvasRunnableInterface(this.f_allbinaryGameCanvasRunnableInterface)
+            l_enumeration := jm_keys_0__h__cABHashtable(l_currentHashtable)
             
-            while Self.enumerationUtil.hasMoreElements(enumeration) do begin
-                key := TJava.Box(Self.enumerationUtil.nextElement(enumeration));
-                hashtable.put(TJava.Box(key), TJava.Box(currentHashtable.get(TJava.Box(key))));
-            end;
-        end;
-        Exit(hashtable);
-end;
-    
-
-procedure TGameMidlet.setLoadGameForm(loadGameForm_: TLoadGameForm);
-begin
-        Self.loadGameForm := loadGameForm_;
-end;
-    
-
-function TGameMidlet.getLoadGameForm: TCommandForm;
-begin
-        Exit(Self.loadGameForm);
-end;
-    
-
-procedure TGameMidlet.setResized(resized: Boolean);
-begin
-        Self.resized := resized;
-end;
-    
-
-function TGameMidlet.isResized: Boolean;
-begin
-        Exit(Self.resized);
-end;
-    
-
-function TGameMidlet.isDemoLoading: Boolean;
-var
-  displayable_: TDisplayable;
-  demoCanvas_: TDemoCanvas;
-begin
-        if Self.startedBefore then begin
-            Exit(False);
-        end;
-        displayable_ := Self.getDisplay().getCurrent();
-        if (TJava.ToObject(displayable_) is TDemoCanvas) then begin
-            demoCanvas_ := TDemoCanvas(TJava.ToObject(displayable_));
-            if demoCanvas_.isDemoLoading() then begin
-                Exit(True);
-            end;
-        end;
-        Exit(False);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+            WHILE jm_hasMoreElements_1__hO__cEnumerationUtil(this.f_enumerationUtil, l_enumeration) DO
+                l_key := jm_nextElement_1__hO__cEnumerationUtil(this.f_enumerationUtil, l_enumeration)
+                jm_put_2__hOO__cABHashtable(l_hashtable, l_key, jm_get_1__hO__cABHashtable(l_currentHashtable, l_key))
+            END
+        END
+        RETURN l_hashtable
+    RETURN NIL
+END m_getCurrentStateHashtable_0__p_rO;
+PROCEDURE (this: GameMidlet) m_setLoadGameForm_1__pO_rV*(l_loadGameForm: Object);
+BEGIN
+        this.f_loadGameForm := l_loadGameForm
+END m_setLoadGameForm_1__pO_rV;
+PROCEDURE (this: GameMidlet) m_getLoadGameForm_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_loadGameForm
+    RETURN NIL
+END m_getLoadGameForm_0__p_rO;
+PROCEDURE (this: GameMidlet) m_setResized_1__pZ_rV*(l_resized: BOOLEAN);
+BEGIN
+        this.f_resized := l_resized
+END m_setResized_1__pZ_rV;
+PROCEDURE (this: GameMidlet) m_isResized_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN this.f_resized
+    RETURN FALSE
+END m_isResized_0__p_rZ;
+PROCEDURE (this: GameMidlet) m_isDemoLoading_0__p_rZ*(): BOOLEAN;
+  VAR
+    l_displayable: Object
+    l_demoCanvas: Object
+BEGIN
+        IF this.f_startedBefore THEN
+            RETURN FALSE
+        END
+        l_displayable := jm_getCurrent_0__h__cDisplay(GameMidlet__u_getDisplay_0__h(this))
+        IF jisa_DemoCanvas(l_displayable) THEN
+            l_demoCanvas := jcast_DemoCanvas(l_displayable)
+            IF jm_isDemoLoading_0__h__cDemoCanvas(l_demoCanvas) THEN
+                RETURN TRUE
+            END
+        END
+        RETURN FALSE
+    RETURN FALSE
+END m_isDemoLoading_0__p_rZ;
 

@@ -1,322 +1,250 @@
-{
- 
-  AllBinary Open License Version 1 
-  Copyright (c) 2022 AllBinary 
-   
-  By agreeing to this license you and any business entity you represent are 
-  legally bound to the AllBinary Open License Version 1 legal agreement. 
-   
-  You may obtain the AllBinary Open License Version 1 legal agreement from 
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository. 
-   
-  Created By: Travis Berthelot 
-    
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.behavior.topview
-unit GeographicMapTopViewGameLayerBehavior2;
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.behavior.topview*)
 
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, MultiGeographicMapBehavior, GravityUtil, VelocityProperties, AllBinaryLayer, BasicGeographicMap, GeographicMapCellPosition, GeographicMapCellType, GeographicMapTopViewLayerBehavior;
-
-type
-  {AB:TYPES}
-  TGeographicMapTopViewGameLayerBehavior2 = class(TGeographicMapTopViewLayerBehavior)
-  public
-    gravityUtil: TGravityUtil;
-    geographicMapBehavior: TMultiGeographicMapBehavior;
-    autoStepBlocks: Boolean;
-    offsetY: Integer;
-    previousGeographicMapCellPosition: TGeographicMapCellPosition;
-    procedure InitFields;
-        constructor Create(maxGravityActionIndex: Integer; autoStepBlocks: Boolean; offsetY: Integer);
-        procedure gravity(velocityProperties_: TVelocityProperties; geographicMapInterfaceArray: TArray<TBasicGeographicMap>; geographicMapCellTypeArray: TArray<TGeographicMapCellType>; geographicMapCellPosition_: TGeographicMapCellPosition); override;
-        function getPositionTopLeft(geographicMapInterfaceArray: TArray<TBasicGeographicMap>; layer: TAllBinaryLayer; x: Integer; y: Integer): TGeographicMapCellPosition;
-        function getPositionTopRight(geographicMapInterfaceArray: TArray<TBasicGeographicMap>; layer: TAllBinaryLayer; x: Integer; y: Integer): TGeographicMapCellPosition;
-        function getPositionBottomLeft(geographicMapInterfaceArray: TArray<TBasicGeographicMap>; layer: TAllBinaryLayer; x: Integer; y: Integer): TGeographicMapCellPosition;
-        function getPositionBottomRight(geographicMapInterfaceArray: TArray<TBasicGeographicMap>; layer: TAllBinaryLayer; x: Integer; y: Integer): TGeographicMapCellPosition;
-        function getLeftPosition(geographicMapInterfaceArray: TArray<TBasicGeographicMap>; layer: TAllBinaryLayer): TGeographicMapCellPosition;
-        function getRightPosition(geographicMapInterfaceArray: TArray<TBasicGeographicMap>; layer: TAllBinaryLayer): TGeographicMapCellPosition;
-        function getGeographicMapCellPositionIfNotSolidBlockOrOffMapLocation(geographicMapInterfaceArray: TArray<TBasicGeographicMap>; geographicMapCellTypeArray: TArray<TGeographicMapCellType>; velocityProperties_: TVelocityProperties; layer: TAllBinaryLayer; x: Integer; y: Integer): TGeographicMapCellPosition; override;
-        function getGeographicMapCellPositionIfNotSolidBlockOrOffMap(geographicMapInterfaceArray: TArray<TBasicGeographicMap>; geographicMapCellTypeArray: TArray<TGeographicMapCellType>; geographicMapCellPosition_: TGeographicMapCellPosition; velocityProperties_: TVelocityProperties; layer: TAllBinaryLayer): TGeographicMapCellPosition; override;
-        procedure moveAndLand(geographicMapInterfaceArray: TArray<TBasicGeographicMap>; geographicMapCellTypeArray: TArray<TGeographicMapCellType>; geographicMapCellPosition_: TGeographicMapCellPosition; velocityProperties_: TVelocityProperties; layer: TAllBinaryLayer; x: Integer; y: Integer); override;
-        function move(geographicMapInterfaceArray: TArray<TBasicGeographicMap>; geographicMapCellTypeArray: TArray<TGeographicMapCellType>; velocityProperties_: TVelocityProperties; layer: TAllBinaryLayer; x: Integer; y: Integer): Boolean; override;
-        procedure left(geographicMapInterfaceArray: TArray<TBasicGeographicMap>; geographicMapCellTypeArray: TArray<TGeographicMapCellType>; velocityProperties_: TVelocityProperties; layer: TAllBinaryLayer); override;
-        procedure right(geographicMapInterfaceArray: TArray<TBasicGeographicMap>; geographicMapCellTypeArray: TArray<TGeographicMapCellType>; velocityProperties_: TVelocityProperties; layer: TAllBinaryLayer); override;
-  end;
-
-implementation
-uses
-  TopViewCharacterInterface, AllBinaryTiledLayer, SimpleGeographicMapCellPositionFactory;
-
-
-{AB:CODE}
-
-procedure TGeographicMapTopViewGameLayerBehavior2.InitFields;
-begin
-  Self.gravityUtil := TGravityUtil.getInstance();
-  Self.geographicMapBehavior := TMultiGeographicMapBehavior.Create();
-  
-  
-  Self.previousGeographicMapCellPosition := TSimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION;
-end;
-    
-
-constructor TGeographicMapTopViewGameLayerBehavior2.Create(maxGravityActionIndex: Integer; autoStepBlocks: Boolean; offsetY: Integer);
-begin
-        inherited Create(maxGravityActionIndex);
-        InitFields;
-        Self.autoStepBlocks := autoStepBlocks;
-        Self.offsetY := offsetY;
-end;
-    
-
-// throws Exception
-procedure TGeographicMapTopViewGameLayerBehavior2.gravity(velocityProperties_: TVelocityProperties; geographicMapInterfaceArray: TArray<TBasicGeographicMap>; geographicMapCellTypeArray: TArray<TGeographicMapCellType>; geographicMapCellPosition_: TGeographicMapCellPosition);
-var
-  hasSolidBlock: Boolean;
-begin
-        if (geographicMapCellPosition_) <> (TSimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION) then begin
-            Self.geographicMapBehavior.getCellTypeAt(geographicMapInterfaceArray, geographicMapCellTypeArray, geographicMapCellPosition_);
-            hasSolidBlock := Self.hasSolidBlock(geographicMapInterfaceArray, geographicMapCellTypeArray);
-            if not (hasSolidBlock) then begin
-                Self.gravityUtil.process(velocityProperties_, Self.gravityUtil.GAME_GRAVITY_VELOCITY);
-                velocityProperties_.limitXYToForwardAndReverseMaxVelocity();
-                Self.gravity();
-            end else begin
-            end;
-        end;
-end;
-    
-
-// throws Exception
-function TGeographicMapTopViewGameLayerBehavior2.getPositionTopLeft(geographicMapInterfaceArray: TArray<TBasicGeographicMap>; layer: TAllBinaryLayer; x: Integer; y: Integer): TGeographicMapCellPosition;
-var
-  xCellPosition: Integer;
-  yCellPosition: Integer;
-begin
-        xCellPosition := (layer.getXP()) + (-x);
-        yCellPosition := (layer.getYP()) + (-y);
-        Exit(geographicMapInterfaceArray[0].getCellPositionAtXYNoThrow(xCellPosition, yCellPosition));
-end;
-    
-
-// throws Exception
-function TGeographicMapTopViewGameLayerBehavior2.getPositionTopRight(geographicMapInterfaceArray: TArray<TBasicGeographicMap>; layer: TAllBinaryLayer; x: Integer; y: Integer): TGeographicMapCellPosition;
-var
-  xCellPosition: Integer;
-  yCellPosition: Integer;
-begin
-        xCellPosition := ((layer.getXP()) + (-x)) + (layer.getWidth());
-        yCellPosition := (layer.getYP()) + (-y);
-        Exit(geographicMapInterfaceArray[0].getCellPositionAtXYNoThrow(xCellPosition, yCellPosition));
-end;
-    
-
-// throws Exception
-function TGeographicMapTopViewGameLayerBehavior2.getPositionBottomLeft(geographicMapInterfaceArray: TArray<TBasicGeographicMap>; layer: TAllBinaryLayer; x: Integer; y: Integer): TGeographicMapCellPosition;
-var
-  xCellPosition: Integer;
-  yCellPosition: Integer;
-begin
-        xCellPosition := (layer.getXP()) + (-x);
-        yCellPosition := ((layer.getYP()) + (-y)) + (layer.getHeight());
-        Exit(geographicMapInterfaceArray[0].getCellPositionAtXYNoThrow(xCellPosition, yCellPosition));
-end;
-    
-
-// throws Exception
-function TGeographicMapTopViewGameLayerBehavior2.getPositionBottomRight(geographicMapInterfaceArray: TArray<TBasicGeographicMap>; layer: TAllBinaryLayer; x: Integer; y: Integer): TGeographicMapCellPosition;
-var
-  xCellPosition: Integer;
-  yCellPosition: Integer;
-begin
-        xCellPosition := ((layer.getXP()) + (-x)) + (layer.getWidth());
-        yCellPosition := ((layer.getYP()) + (-y)) + (layer.getHeight());
-        Exit(geographicMapInterfaceArray[0].getCellPositionAtXYNoThrow(xCellPosition, yCellPosition));
-end;
-    
-
-// throws Exception
-function TGeographicMapTopViewGameLayerBehavior2.getLeftPosition(geographicMapInterfaceArray: TArray<TBasicGeographicMap>; layer: TAllBinaryLayer): TGeographicMapCellPosition;
-var
-  xCellPosition: Integer;
-  yCellPosition: Integer;
-begin
-        xCellPosition := layer.getXP();
-        yCellPosition := (layer.getYP()) + (layer.getHeight());
-        Exit(geographicMapInterfaceArray[0].getCellPositionAtXYNoThrow(xCellPosition, yCellPosition));
-end;
-    
-
-// throws Exception
-function TGeographicMapTopViewGameLayerBehavior2.getRightPosition(geographicMapInterfaceArray: TArray<TBasicGeographicMap>; layer: TAllBinaryLayer): TGeographicMapCellPosition;
-var
-  xCellPosition: Integer;
-  yCellPosition: Integer;
-begin
-        xCellPosition := (layer.getXP()) + (layer.getWidth());
-        yCellPosition := (layer.getYP()) + (layer.getHeight());
-        Exit(geographicMapInterfaceArray[0].getCellPositionAtXYNoThrow(xCellPosition, yCellPosition));
-end;
-    
-
-// throws Exception
-function TGeographicMapTopViewGameLayerBehavior2.getGeographicMapCellPositionIfNotSolidBlockOrOffMapLocation(geographicMapInterfaceArray: TArray<TBasicGeographicMap>; geographicMapCellTypeArray: TArray<TGeographicMapCellType>; velocityProperties_: TVelocityProperties; layer: TAllBinaryLayer; x: Integer; y: Integer): TGeographicMapCellPosition;
-var
-  geographicMapCellPosition_: TGeographicMapCellPosition;
-  topLeftGeographicMapCellPosition: TGeographicMapCellPosition;
-  topRightGeographicMapCellPosition: TGeographicMapCellPosition;
-  bottomLeftGeographicMapCellPosition: TGeographicMapCellPosition;
-  bottomRightGeographicMapCellPosition: TGeographicMapCellPosition;
-begin
-        geographicMapCellPosition_ := TSimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION;
-        topLeftGeographicMapCellPosition := Self.getPositionTopLeft(geographicMapInterfaceArray, layer, x, y);
-        geographicMapCellPosition_ := Self.getGeographicMapCellPositionIfNotSolidBlockOrOffMap(geographicMapInterfaceArray, geographicMapCellTypeArray, topLeftGeographicMapCellPosition, velocityProperties_, layer);
-        if (geographicMapCellPosition_) = (TSimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION) then begin
-            Exit(TSimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION);
-        end;
-        topRightGeographicMapCellPosition := Self.getPositionTopRight(geographicMapInterfaceArray, layer, x, y);
-        geographicMapCellPosition_ := Self.getGeographicMapCellPositionIfNotSolidBlockOrOffMap(geographicMapInterfaceArray, geographicMapCellTypeArray, topRightGeographicMapCellPosition, velocityProperties_, layer);
-        if (geographicMapCellPosition_) = (TSimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION) then begin
-            Exit(TSimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION);
-        end;
-        bottomLeftGeographicMapCellPosition := Self.getPositionBottomLeft(geographicMapInterfaceArray, layer, x, y);
-        geographicMapCellPosition_ := Self.getGeographicMapCellPositionIfNotSolidBlockOrOffMap(geographicMapInterfaceArray, geographicMapCellTypeArray, bottomLeftGeographicMapCellPosition, velocityProperties_, layer);
-        if (geographicMapCellPosition_) = (TSimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION) then begin
-            Exit(TSimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION);
-        end;
-        bottomRightGeographicMapCellPosition := Self.getPositionBottomRight(geographicMapInterfaceArray, layer, x, y);
-        geographicMapCellPosition_ := Self.getGeographicMapCellPositionIfNotSolidBlockOrOffMap(geographicMapInterfaceArray, geographicMapCellTypeArray, bottomRightGeographicMapCellPosition, velocityProperties_, layer);
-        if (geographicMapCellPosition_) = (TSimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION) then begin
-        end else begin
-        end;
-        Exit(geographicMapCellPosition_);
-end;
-    
-
-// throws Exception
-function TGeographicMapTopViewGameLayerBehavior2.getGeographicMapCellPositionIfNotSolidBlockOrOffMap(geographicMapInterfaceArray: TArray<TBasicGeographicMap>; geographicMapCellTypeArray: TArray<TGeographicMapCellType>; geographicMapCellPosition_: TGeographicMapCellPosition; velocityProperties_: TVelocityProperties; layer: TAllBinaryLayer): TGeographicMapCellPosition;
-var
-  possibleStepGeographicMapCellPosition: TGeographicMapCellPosition;
-  tiledLayer: TAllBinaryTiledLayer;
-  hasSolidBlock: Boolean;
-  hasOffMap: Boolean;
-begin
-        if (geographicMapCellPosition_) <> (TSimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION) then begin
-            possibleStepGeographicMapCellPosition := geographicMapCellPosition_;
-            tiledLayer := geographicMapInterfaceArray[0].getAllBinaryTiledLayer();
-            if ((((possibleStepGeographicMapCellPosition.getColumn()) > (0)) and ((possibleStepGeographicMapCellPosition.getRow()) > (0))) and ((possibleStepGeographicMapCellPosition.getColumn()) < (tiledLayer.getColumns()))) and ((possibleStepGeographicMapCellPosition.getRow()) < (tiledLayer.getRows())) then begin
-                Self.geographicMapBehavior.getCellTypeAt(geographicMapInterfaceArray, geographicMapCellTypeArray, possibleStepGeographicMapCellPosition);
-                hasSolidBlock := Self.hasSolidBlock(geographicMapInterfaceArray, geographicMapCellTypeArray);
-                hasOffMap := Self.isOffMap(geographicMapInterfaceArray, geographicMapCellTypeArray);
-                if (hasSolidBlock) or (hasOffMap) then begin
-                    Self.previousGeographicMapCellPosition := TSimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION;
-                    Exit(TSimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION);
-                end else begin
-                    Self.previousGeographicMapCellPosition := possibleStepGeographicMapCellPosition;
-                    Exit(possibleStepGeographicMapCellPosition);
-                end;
-            end;
-        end else begin
-        end;
-        Self.previousGeographicMapCellPosition := TSimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION;
-        Exit(TSimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION);
-end;
-    
-
-// throws Exception
-procedure TGeographicMapTopViewGameLayerBehavior2.moveAndLand(geographicMapInterfaceArray: TArray<TBasicGeographicMap>; geographicMapCellTypeArray: TArray<TGeographicMapCellType>; geographicMapCellPosition_: TGeographicMapCellPosition; velocityProperties_: TVelocityProperties; layer: TAllBinaryLayer; x: Integer; y: Integer);
-var
-  topViewCharacterInterface_: ITopViewCharacterInterface;
-begin
-        if (geographicMapCellPosition_) <> (TSimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION) then begin
-            topViewCharacterInterface_ := ((TJava.ToObject(layer) as ITopViewCharacterInterface));
-            topViewCharacterInterface_.terrainMove(geographicMapInterfaceArray, geographicMapCellTypeArray, x, y);
-        end else begin
-        end;
-end;
-    
-
-// throws Exception
-function TGeographicMapTopViewGameLayerBehavior2.move(geographicMapInterfaceArray: TArray<TBasicGeographicMap>; geographicMapCellTypeArray: TArray<TGeographicMapCellType>; velocityProperties_: TVelocityProperties; layer: TAllBinaryLayer; x: Integer; y: Integer): Boolean;
-var
-  geographicMapCellPosition_: TGeographicMapCellPosition;
-begin
-        geographicMapCellPosition_ := Self.getGeographicMapCellPositionIfNotSolidBlockOrOffMapLocation(geographicMapInterfaceArray, geographicMapCellTypeArray, velocityProperties_, layer, x, y);
-        Self.moveAndLand(geographicMapInterfaceArray, geographicMapCellTypeArray, geographicMapCellPosition_, velocityProperties_, layer, x, y);
-        if (geographicMapCellPosition_) = (TSimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION) then begin
-            Exit(False);
-        end else begin
-            Exit(True);
-        end;
-end;
-    
-
-// throws Exception
-procedure TGeographicMapTopViewGameLayerBehavior2.left(geographicMapInterfaceArray: TArray<TBasicGeographicMap>; geographicMapCellTypeArray: TArray<TGeographicMapCellType>; velocityProperties_: TVelocityProperties; layer: TAllBinaryLayer);
-var
-  geographicMapCellPosition_: TGeographicMapCellPosition;
-  possibleStepGeographicMapCellPosition: TGeographicMapCellPosition;
-  hasSolidBlock: Boolean;
-  topViewCharacterInterface_: ITopViewCharacterInterface;
-begin
-        geographicMapCellPosition_ := Self.getLeftPosition(geographicMapInterfaceArray, layer);
-        if (geographicMapCellPosition_) <> (TSimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION) then begin
-            possibleStepGeographicMapCellPosition := geographicMapInterfaceArray[0].getGeographicMapCellPositionFactory().getAt(geographicMapCellPosition_.getColumn(), (geographicMapCellPosition_.getRow()) - (1));
-            Self.geographicMapBehavior.getCellTypeAt(geographicMapInterfaceArray, geographicMapCellTypeArray, possibleStepGeographicMapCellPosition);
-            hasSolidBlock := Self.hasSolidBlock(geographicMapInterfaceArray, geographicMapCellTypeArray);
-            if hasSolidBlock then begin
-                if Self.autoStepBlocks then begin
-                    topViewCharacterInterface_ := ((TJava.ToObject(layer) as ITopViewCharacterInterface));
-                    topViewCharacterInterface_.leftp();
-                end else begin
-                    velocityProperties_.getVelocityXBasicDecimalP().setint(0);
-                end;
-            end else begin
-                topViewCharacterInterface_ := ((TJava.ToObject(layer) as ITopViewCharacterInterface));
-                topViewCharacterInterface_.leftp();
-            end;
-        end;
-end;
-    
-
-// throws Exception
-procedure TGeographicMapTopViewGameLayerBehavior2.right(geographicMapInterfaceArray: TArray<TBasicGeographicMap>; geographicMapCellTypeArray: TArray<TGeographicMapCellType>; velocityProperties_: TVelocityProperties; layer: TAllBinaryLayer);
-var
-  geographicMapCellPosition_: TGeographicMapCellPosition;
-  possibleStepGeographicMapCellPosition: TGeographicMapCellPosition;
-  hasSolidBlock: Boolean;
-  topViewCharacterInterface_: ITopViewCharacterInterface;
-begin
-        geographicMapCellPosition_ := Self.getRightPosition(geographicMapInterfaceArray, layer);
-        if (geographicMapCellPosition_) <> (TSimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION) then begin
-            possibleStepGeographicMapCellPosition := geographicMapInterfaceArray[0].getGeographicMapCellPositionFactory().getAt(geographicMapCellPosition_.getColumn(), (geographicMapCellPosition_.getRow()) - (1));
-            Self.geographicMapBehavior.getCellTypeAt(geographicMapInterfaceArray, geographicMapCellTypeArray, possibleStepGeographicMapCellPosition);
-            hasSolidBlock := Self.hasSolidBlock(geographicMapInterfaceArray, geographicMapCellTypeArray);
-            if hasSolidBlock then begin
-                if Self.autoStepBlocks then begin
-                    topViewCharacterInterface_ := ((TJava.ToObject(layer) as ITopViewCharacterInterface));
-                    topViewCharacterInterface_.rightp();
-                end else begin
-                    velocityProperties_.getVelocityXBasicDecimalP().setint(0);
-                end;
-            end else begin
-                topViewCharacterInterface_ := ((TJava.ToObject(layer) as ITopViewCharacterInterface));
-                topViewCharacterInterface_.rightp();
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass GeographicMapTopViewGameLayerBehavior2 extends GeographicMapTopViewLayerBehavior*)
+TYPE
+  GeographicMapTopViewGameLayerBehavior2* = POINTER TO RECORD (GeographicMapTopViewLayerBehavior)
+    f_gravityUtil*: Object
+    f_geographicMapBehavior*: Object
+    f_autoStepBlocks*: BOOLEAN
+    f_offsetY*: INT32
+    f_previousGeographicMapCellPosition*: Object
+  END
+VAR
+  GeographicMapTopViewGameLayerBehavior2__sinit: BOOLEAN
+PROCEDURE GeographicMapTopViewGameLayerBehavior2__clinit*();
+BEGIN
+    IF GeographicMapTopViewGameLayerBehavior2__sinit THEN RETURN END
+    GeographicMapTopViewGameLayerBehavior2__sinit := TRUE
+    GeographicMapTopViewLayerBehavior__clinit()
+END GeographicMapTopViewGameLayerBehavior2__clinit;
+PROCEDURE GeographicMapTopViewGameLayerBehavior2__initFields*(this: GeographicMapTopViewGameLayerBehavior2);
+BEGIN
+    this.f_gravityUtil := GravityUtil__s_getInstance_0__h()
+    this.f_geographicMapBehavior := MultiGeographicMapBehavior__new_0__h()
+    this.f_previousGeographicMapCellPosition := SimpleGeographicMapCellPositionFactory__sget_NULL_GEOGRAPHIC_MAP_CELL_POSITION()
+END GeographicMapTopViewGameLayerBehavior2__initFields;
+PROCEDURE GeographicMapTopViewGameLayerBehavior2__init_3__pIZI*(this: GeographicMapTopViewGameLayerBehavior2; l_maxGravityActionIndex: INT32; l_autoStepBlocks: BOOLEAN; l_offsetY: INT32);
+BEGIN
+        GeographicMapTopViewLayerBehavior__init_1__hI(this, l_maxGravityActionIndex)
+        GeographicMapTopViewGameLayerBehavior2__initFields(this)
+        this.f_autoStepBlocks := l_autoStepBlocks
+        this.f_offsetY := l_offsetY
+END GeographicMapTopViewGameLayerBehavior2__init_3__pIZI;
+PROCEDURE GeographicMapTopViewGameLayerBehavior2__new_3__pIZI*(l_maxGravityActionIndex: INT32; l_autoStepBlocks: BOOLEAN; l_offsetY: INT32): Object;
+  VAR this: GeographicMapTopViewGameLayerBehavior2
+BEGIN
+    GeographicMapTopViewGameLayerBehavior2__clinit()
+    NEW(this)
+    GeographicMapTopViewGameLayerBehavior2__init_3__pIZI(this, l_maxGravityActionIndex, l_autoStepBlocks, l_offsetY)
+    RETURN this
+END GeographicMapTopViewGameLayerBehavior2__new_3__pIZI;
+PROCEDURE (this: GeographicMapTopViewGameLayerBehavior2) m_gravity_4__pOAOAOO_rV*(l_velocityProperties: Object; l_geographicMapInterfaceArray: JObjArray; l_geographicMapCellTypeArray: JObjArray; l_geographicMapCellPosition: Object);
+  VAR
+    l_hasSolidBlock: BOOLEAN
+BEGIN
+        IF (l_geographicMapCellPosition # SimpleGeographicMapCellPositionFactory__sget_NULL_GEOGRAPHIC_MAP_CELL_POSITION()) THEN
+            jm_getCellTypeAt_3__hAOAOO__cMultiGeographicMapBehavior(this.f_geographicMapBehavior, l_geographicMapInterfaceArray, l_geographicMapCellTypeArray, l_geographicMapCellPosition)
+            l_hasSolidBlock := GeographicMapTopViewGameLayerBehavior2__u_hasSolidBlock_2__hAOAO(this, l_geographicMapInterfaceArray, l_geographicMapCellTypeArray)
+            IF (~l_hasSolidBlock) THEN
+                jm_process_2__hOI__cGravityUtil(this.f_gravityUtil, l_velocityProperties, jgetf_GAME_GRAVITY_VELOCITY__cGravityUtil(this.f_gravityUtil))
+                jm_limitXYToForwardAndReverseMaxVelocity_0__h__cVelocityProperties(l_velocityProperties)
+                GeographicMapTopViewGameLayerBehavior2__u_gravity_0__h(this)
+            ELSE
+            END
+        END
+END m_gravity_4__pOAOAOO_rV;
+PROCEDURE (this: GeographicMapTopViewGameLayerBehavior2) m_getPositionTopLeft_4__pAOOII_rO*(l_geographicMapInterfaceArray: JObjArray; l_layer: Object; l_x: INT32; l_y: INT32): Object;
+  VAR
+    l_xCellPosition: INT32
+    l_yCellPosition: INT32
+BEGIN
+        l_xCellPosition := (jm_getXP_0__h__cAllBinaryLayer(l_layer) + (-l_x))
+        l_yCellPosition := (jm_getYP_0__h__cAllBinaryLayer(l_layer) + (-l_y))
+        RETURN jm_getCellPositionAtXYNoThrow_2__hII(l_geographicMapInterfaceArray.a[0], l_xCellPosition, l_yCellPosition)
+    RETURN NIL
+END m_getPositionTopLeft_4__pAOOII_rO;
+PROCEDURE (this: GeographicMapTopViewGameLayerBehavior2) m_getPositionTopRight_4__pAOOII_rO*(l_geographicMapInterfaceArray: JObjArray; l_layer: Object; l_x: INT32; l_y: INT32): Object;
+  VAR
+    l_xCellPosition: INT32
+    l_yCellPosition: INT32
+BEGIN
+        l_xCellPosition := ((jm_getXP_0__h__cAllBinaryLayer(l_layer) + (-l_x)) + jm_getWidth_0__h__cAllBinaryLayer(l_layer))
+        l_yCellPosition := (jm_getYP_0__h__cAllBinaryLayer(l_layer) + (-l_y))
+        RETURN jm_getCellPositionAtXYNoThrow_2__hII(l_geographicMapInterfaceArray.a[0], l_xCellPosition, l_yCellPosition)
+    RETURN NIL
+END m_getPositionTopRight_4__pAOOII_rO;
+PROCEDURE (this: GeographicMapTopViewGameLayerBehavior2) m_getPositionBottomLeft_4__pAOOII_rO*(l_geographicMapInterfaceArray: JObjArray; l_layer: Object; l_x: INT32; l_y: INT32): Object;
+  VAR
+    l_xCellPosition: INT32
+    l_yCellPosition: INT32
+BEGIN
+        l_xCellPosition := (jm_getXP_0__h__cAllBinaryLayer(l_layer) + (-l_x))
+        l_yCellPosition := ((jm_getYP_0__h__cAllBinaryLayer(l_layer) + (-l_y)) + jm_getHeight_0__h__cAllBinaryLayer(l_layer))
+        RETURN jm_getCellPositionAtXYNoThrow_2__hII(l_geographicMapInterfaceArray.a[0], l_xCellPosition, l_yCellPosition)
+    RETURN NIL
+END m_getPositionBottomLeft_4__pAOOII_rO;
+PROCEDURE (this: GeographicMapTopViewGameLayerBehavior2) m_getPositionBottomRight_4__pAOOII_rO*(l_geographicMapInterfaceArray: JObjArray; l_layer: Object; l_x: INT32; l_y: INT32): Object;
+  VAR
+    l_xCellPosition: INT32
+    l_yCellPosition: INT32
+BEGIN
+        l_xCellPosition := ((jm_getXP_0__h__cAllBinaryLayer(l_layer) + (-l_x)) + jm_getWidth_0__h__cAllBinaryLayer(l_layer))
+        l_yCellPosition := ((jm_getYP_0__h__cAllBinaryLayer(l_layer) + (-l_y)) + jm_getHeight_0__h__cAllBinaryLayer(l_layer))
+        RETURN jm_getCellPositionAtXYNoThrow_2__hII(l_geographicMapInterfaceArray.a[0], l_xCellPosition, l_yCellPosition)
+    RETURN NIL
+END m_getPositionBottomRight_4__pAOOII_rO;
+PROCEDURE (this: GeographicMapTopViewGameLayerBehavior2) m_getLeftPosition_2__pAOO_rO*(l_geographicMapInterfaceArray: JObjArray; l_layer: Object): Object;
+  VAR
+    l_xCellPosition: INT32
+    l_yCellPosition: INT32
+BEGIN
+        l_xCellPosition := jm_getXP_0__h__cAllBinaryLayer(l_layer)
+        l_yCellPosition := (jm_getYP_0__h__cAllBinaryLayer(l_layer) + jm_getHeight_0__h__cAllBinaryLayer(l_layer))
+        RETURN jm_getCellPositionAtXYNoThrow_2__hII(l_geographicMapInterfaceArray.a[0], l_xCellPosition, l_yCellPosition)
+    RETURN NIL
+END m_getLeftPosition_2__pAOO_rO;
+PROCEDURE (this: GeographicMapTopViewGameLayerBehavior2) m_getRightPosition_2__pAOO_rO*(l_geographicMapInterfaceArray: JObjArray; l_layer: Object): Object;
+  VAR
+    l_xCellPosition: INT32
+    l_yCellPosition: INT32
+BEGIN
+        l_xCellPosition := (jm_getXP_0__h__cAllBinaryLayer(l_layer) + jm_getWidth_0__h__cAllBinaryLayer(l_layer))
+        l_yCellPosition := (jm_getYP_0__h__cAllBinaryLayer(l_layer) + jm_getHeight_0__h__cAllBinaryLayer(l_layer))
+        RETURN jm_getCellPositionAtXYNoThrow_2__hII(l_geographicMapInterfaceArray.a[0], l_xCellPosition, l_yCellPosition)
+    RETURN NIL
+END m_getRightPosition_2__pAOO_rO;
+PROCEDURE (this: GeographicMapTopViewGameLayerBehavior2) m_getGeographicMapCellPositionIfNotSolidBlockOrOffMapLocation_6__pAOAOOOII_rO*(l_geographicMapInterfaceArray: JObjArray; l_geographicMapCellTypeArray: JObjArray; l_velocityProperties: Object; l_layer: Object; l_x: INT32; l_y: INT32): Object;
+  VAR
+    l_geographicMapCellPosition: Object
+    l_topLeftGeographicMapCellPosition: Object
+    l_topRightGeographicMapCellPosition: Object
+    l_bottomLeftGeographicMapCellPosition: Object
+    l_bottomRightGeographicMapCellPosition: Object
+BEGIN
+        l_geographicMapCellPosition := SimpleGeographicMapCellPositionFactory__sget_NULL_GEOGRAPHIC_MAP_CELL_POSITION()
+        l_topLeftGeographicMapCellPosition := GeographicMapTopViewGameLayerBehavior2__u_getPositionTopLeft_4__hAOOII(this, l_geographicMapInterfaceArray, l_layer, l_x, l_y)
+        l_geographicMapCellPosition := GeographicMapTopViewGameLayerBehavior2__u_getGeographicMapCellPositionIfNotSolidBlockOrOffMap_5__hAOAOOOO(this, l_geographicMapInterfaceArray, l_geographicMapCellTypeArray, l_topLeftGeographicMapCellPosition, l_velocityProperties, l_layer)
+        IF (l_geographicMapCellPosition = SimpleGeographicMapCellPositionFactory__sget_NULL_GEOGRAPHIC_MAP_CELL_POSITION()) THEN
+            RETURN SimpleGeographicMapCellPositionFactory__sget_NULL_GEOGRAPHIC_MAP_CELL_POSITION()
+        END
+        l_topRightGeographicMapCellPosition := GeographicMapTopViewGameLayerBehavior2__u_getPositionTopRight_4__hAOOII(this, l_geographicMapInterfaceArray, l_layer, l_x, l_y)
+        l_geographicMapCellPosition := GeographicMapTopViewGameLayerBehavior2__u_getGeographicMapCellPositionIfNotSolidBlockOrOffMap_5__hAOAOOOO(this, l_geographicMapInterfaceArray, l_geographicMapCellTypeArray, l_topRightGeographicMapCellPosition, l_velocityProperties, l_layer)
+        IF (l_geographicMapCellPosition = SimpleGeographicMapCellPositionFactory__sget_NULL_GEOGRAPHIC_MAP_CELL_POSITION()) THEN
+            RETURN SimpleGeographicMapCellPositionFactory__sget_NULL_GEOGRAPHIC_MAP_CELL_POSITION()
+        END
+        l_bottomLeftGeographicMapCellPosition := GeographicMapTopViewGameLayerBehavior2__u_getPositionBottomLeft_4__hAOOII(this, l_geographicMapInterfaceArray, l_layer, l_x, l_y)
+        l_geographicMapCellPosition := GeographicMapTopViewGameLayerBehavior2__u_getGeographicMapCellPositionIfNotSolidBlockOrOffMap_5__hAOAOOOO(this, l_geographicMapInterfaceArray, l_geographicMapCellTypeArray, l_bottomLeftGeographicMapCellPosition, l_velocityProperties, l_layer)
+        IF (l_geographicMapCellPosition = SimpleGeographicMapCellPositionFactory__sget_NULL_GEOGRAPHIC_MAP_CELL_POSITION()) THEN
+            RETURN SimpleGeographicMapCellPositionFactory__sget_NULL_GEOGRAPHIC_MAP_CELL_POSITION()
+        END
+        l_bottomRightGeographicMapCellPosition := GeographicMapTopViewGameLayerBehavior2__u_getPositionBottomRight_4__hAOOII(this, l_geographicMapInterfaceArray, l_layer, l_x, l_y)
+        l_geographicMapCellPosition := GeographicMapTopViewGameLayerBehavior2__u_getGeographicMapCellPositionIfNotSolidBlockOrOffMap_5__hAOAOOOO(this, l_geographicMapInterfaceArray, l_geographicMapCellTypeArray, l_bottomRightGeographicMapCellPosition, l_velocityProperties, l_layer)
+        IF (l_geographicMapCellPosition = SimpleGeographicMapCellPositionFactory__sget_NULL_GEOGRAPHIC_MAP_CELL_POSITION()) THEN
+        ELSE
+        END
+        RETURN l_geographicMapCellPosition
+    RETURN NIL
+END m_getGeographicMapCellPositionIfNotSolidBlockOrOffMapLocation_6__pAOAOOOII_rO;
+PROCEDURE (this: GeographicMapTopViewGameLayerBehavior2) m_getGeographicMapCellPositionIfNotSolidBlockOrOffMap_5__pAOAOOOO_rO*(l_geographicMapInterfaceArray: JObjArray; l_geographicMapCellTypeArray: JObjArray; l_geographicMapCellPosition: Object; l_velocityProperties: Object; l_layer: Object): Object;
+  VAR
+    l_possibleStepGeographicMapCellPosition: Object
+    l_tiledLayer: Object
+    l_hasSolidBlock: BOOLEAN
+    l_hasOffMap: BOOLEAN
+BEGIN
+        IF (l_geographicMapCellPosition # SimpleGeographicMapCellPositionFactory__sget_NULL_GEOGRAPHIC_MAP_CELL_POSITION()) THEN
+            l_possibleStepGeographicMapCellPosition := l_geographicMapCellPosition
+            l_tiledLayer := jm_getAllBinaryTiledLayer_0__h(l_geographicMapInterfaceArray.a[0])
+            IF ((((jm_getColumn_0__h__cGeographicMapCellPosition(l_possibleStepGeographicMapCellPosition) > 0) & (jm_getRow_0__h__cGeographicMapCellPosition(l_possibleStepGeographicMapCellPosition) > 0)) & (jm_getColumn_0__h__cGeographicMapCellPosition(l_possibleStepGeographicMapCellPosition) < jm_getColumns_0__h__cAllBinaryTiledLayer(l_tiledLayer))) & (jm_getRow_0__h__cGeographicMapCellPosition(l_possibleStepGeographicMapCellPosition) < jm_getRows_0__h__cAllBinaryTiledLayer(l_tiledLayer))) THEN
+                jm_getCellTypeAt_3__hAOAOO__cMultiGeographicMapBehavior(this.f_geographicMapBehavior, l_geographicMapInterfaceArray, l_geographicMapCellTypeArray, l_possibleStepGeographicMapCellPosition)
+                l_hasSolidBlock := GeographicMapTopViewGameLayerBehavior2__u_hasSolidBlock_2__hAOAO(this, l_geographicMapInterfaceArray, l_geographicMapCellTypeArray)
+                l_hasOffMap := GeographicMapTopViewGameLayerBehavior2__u_isOffMap_2__hAOAO(this, l_geographicMapInterfaceArray, l_geographicMapCellTypeArray)
+                IF (l_hasSolidBlock OR l_hasOffMap) THEN
+                    this.f_previousGeographicMapCellPosition := SimpleGeographicMapCellPositionFactory__sget_NULL_GEOGRAPHIC_MAP_CELL_POSITION()
+                    RETURN SimpleGeographicMapCellPositionFactory__sget_NULL_GEOGRAPHIC_MAP_CELL_POSITION()
+                ELSE
+                    this.f_previousGeographicMapCellPosition := l_possibleStepGeographicMapCellPosition
+                    RETURN l_possibleStepGeographicMapCellPosition
+                END
+            END
+        ELSE
+        END
+        this.f_previousGeographicMapCellPosition := SimpleGeographicMapCellPositionFactory__sget_NULL_GEOGRAPHIC_MAP_CELL_POSITION()
+        RETURN SimpleGeographicMapCellPositionFactory__sget_NULL_GEOGRAPHIC_MAP_CELL_POSITION()
+    RETURN NIL
+END m_getGeographicMapCellPositionIfNotSolidBlockOrOffMap_5__pAOAOOOO_rO;
+PROCEDURE (this: GeographicMapTopViewGameLayerBehavior2) m_moveAndLand_7__pAOAOOOOII_rV*(l_geographicMapInterfaceArray: JObjArray; l_geographicMapCellTypeArray: JObjArray; l_geographicMapCellPosition: Object; l_velocityProperties: Object; l_layer: Object; l_x: INT32; l_y: INT32);
+  VAR
+    l_topViewCharacterInterface: Object
+BEGIN
+        IF (l_geographicMapCellPosition # SimpleGeographicMapCellPositionFactory__sget_NULL_GEOGRAPHIC_MAP_CELL_POSITION()) THEN
+            l_topViewCharacterInterface := (jcast_TopViewCharacterInterface(l_layer))
+            jm_terrainMove_4__hAOAOII__cTopViewCharacterInterface(l_topViewCharacterInterface, l_geographicMapInterfaceArray, l_geographicMapCellTypeArray, l_x, l_y)
+        ELSE
+        END
+END m_moveAndLand_7__pAOAOOOOII_rV;
+PROCEDURE (this: GeographicMapTopViewGameLayerBehavior2) m_move_6__pAOAOOOII_rZ*(l_geographicMapInterfaceArray: JObjArray; l_geographicMapCellTypeArray: JObjArray; l_velocityProperties: Object; l_layer: Object; l_x: INT32; l_y: INT32): BOOLEAN;
+  VAR
+    l_geographicMapCellPosition: Object
+BEGIN
+        l_geographicMapCellPosition := GeographicMapTopViewGameLayerBehavior2__u_getGeographicMapCellPositionIfNotSolidBlockOrOffMapLocation_6__hAOAOOOII(this, l_geographicMapInterfaceArray, l_geographicMapCellTypeArray, l_velocityProperties, l_layer, l_x, l_y)
+        GeographicMapTopViewGameLayerBehavior2__u_moveAndLand_7__hAOAOOOOII(this, l_geographicMapInterfaceArray, l_geographicMapCellTypeArray, l_geographicMapCellPosition, l_velocityProperties, l_layer, l_x, l_y)
+        IF (l_geographicMapCellPosition = SimpleGeographicMapCellPositionFactory__sget_NULL_GEOGRAPHIC_MAP_CELL_POSITION()) THEN
+            RETURN FALSE
+        ELSE
+            RETURN TRUE
+        END
+    RETURN FALSE
+END m_move_6__pAOAOOOII_rZ;
+PROCEDURE (this: GeographicMapTopViewGameLayerBehavior2) m_left_4__pAOAOOO_rV*(l_geographicMapInterfaceArray: JObjArray; l_geographicMapCellTypeArray: JObjArray; l_velocityProperties: Object; l_layer: Object);
+  VAR
+    l_geographicMapCellPosition: Object
+    l_possibleStepGeographicMapCellPosition: Object
+    l_hasSolidBlock: BOOLEAN
+    l_topViewCharacterInterface: Object
+BEGIN
+        l_geographicMapCellPosition := GeographicMapTopViewGameLayerBehavior2__u_getLeftPosition_2__hAOO(this, l_geographicMapInterfaceArray, l_layer)
+        IF (l_geographicMapCellPosition # SimpleGeographicMapCellPositionFactory__sget_NULL_GEOGRAPHIC_MAP_CELL_POSITION()) THEN
+            l_possibleStepGeographicMapCellPosition := jm_getAt_2__hII(jm_getGeographicMapCellPositionFactory_0__h(l_geographicMapInterfaceArray.a[0]), jm_getColumn_0__h__cGeographicMapCellPosition(l_geographicMapCellPosition), (jm_getRow_0__h__cGeographicMapCellPosition(l_geographicMapCellPosition) - 1))
+            jm_getCellTypeAt_3__hAOAOO__cMultiGeographicMapBehavior(this.f_geographicMapBehavior, l_geographicMapInterfaceArray, l_geographicMapCellTypeArray, l_possibleStepGeographicMapCellPosition)
+            l_hasSolidBlock := GeographicMapTopViewGameLayerBehavior2__u_hasSolidBlock_2__hAOAO(this, l_geographicMapInterfaceArray, l_geographicMapCellTypeArray)
+            IF l_hasSolidBlock THEN
+                IF this.f_autoStepBlocks THEN
+                    l_topViewCharacterInterface := (jcast_TopViewCharacterInterface(l_layer))
+                    jm_leftp_0__h__cTopViewCharacterInterface(l_topViewCharacterInterface)
+                ELSE
+                    jm_setint_1__hI__cBasicDecimal(jm_getVelocityXBasicDecimalP_0__h__cVelocityProperties(l_velocityProperties), 0)
+                END
+            ELSE
+                l_topViewCharacterInterface := (jcast_TopViewCharacterInterface(l_layer))
+                jm_leftp_0__h__cTopViewCharacterInterface(l_topViewCharacterInterface)
+            END
+        END
+END m_left_4__pAOAOOO_rV;
+PROCEDURE (this: GeographicMapTopViewGameLayerBehavior2) m_right_4__pAOAOOO_rV*(l_geographicMapInterfaceArray: JObjArray; l_geographicMapCellTypeArray: JObjArray; l_velocityProperties: Object; l_layer: Object);
+  VAR
+    l_geographicMapCellPosition: Object
+    l_possibleStepGeographicMapCellPosition: Object
+    l_hasSolidBlock: BOOLEAN
+    l_topViewCharacterInterface: Object
+BEGIN
+        l_geographicMapCellPosition := GeographicMapTopViewGameLayerBehavior2__u_getRightPosition_2__hAOO(this, l_geographicMapInterfaceArray, l_layer)
+        IF (l_geographicMapCellPosition # SimpleGeographicMapCellPositionFactory__sget_NULL_GEOGRAPHIC_MAP_CELL_POSITION()) THEN
+            l_possibleStepGeographicMapCellPosition := jm_getAt_2__hII(jm_getGeographicMapCellPositionFactory_0__h(l_geographicMapInterfaceArray.a[0]), jm_getColumn_0__h__cGeographicMapCellPosition(l_geographicMapCellPosition), (jm_getRow_0__h__cGeographicMapCellPosition(l_geographicMapCellPosition) - 1))
+            jm_getCellTypeAt_3__hAOAOO__cMultiGeographicMapBehavior(this.f_geographicMapBehavior, l_geographicMapInterfaceArray, l_geographicMapCellTypeArray, l_possibleStepGeographicMapCellPosition)
+            l_hasSolidBlock := GeographicMapTopViewGameLayerBehavior2__u_hasSolidBlock_2__hAOAO(this, l_geographicMapInterfaceArray, l_geographicMapCellTypeArray)
+            IF l_hasSolidBlock THEN
+                IF this.f_autoStepBlocks THEN
+                    l_topViewCharacterInterface := (jcast_TopViewCharacterInterface(l_layer))
+                    jm_rightp_0__h__cTopViewCharacterInterface(l_topViewCharacterInterface)
+                ELSE
+                    jm_setint_1__hI__cBasicDecimal(jm_getVelocityXBasicDecimalP_0__h__cVelocityProperties(l_velocityProperties), 0)
+                END
+            ELSE
+                l_topViewCharacterInterface := (jcast_TopViewCharacterInterface(l_layer))
+                jm_rightp_0__h__cTopViewCharacterInterface(l_topViewCharacterInterface)
+            END
+        END
+END m_right_4__pAOAOOO_rV;
 

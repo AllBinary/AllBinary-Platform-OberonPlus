@@ -1,173 +1,165 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage views.generic.basket*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package views.generic.basket
-unit BasketView;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, DomNodeInterface, LogUtil, TransformInfoInterface, Document, Node, HttpStoreComponentView;
-
-type
-  {AB:TYPES}
-  TBasketView = class(THttpStoreComponentView, IDomNodeInterface)
-  public
-    logUtil: TLogUtil;
-    request: THttpServletRequest;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(transformInfoInterface_: ITransformInfoInterface);
-        function toXmlNode(document_: TDocument): TNode; virtual;
-        procedure addDomNodeInterfaces; virtual;
-        function view: string; virtual;
-  end;
-
-implementation
-uses
-  BasicArrayList, BasicArrayListD, BasketData, BasketInterface, BasicItemView, ItemInterface, Money, InventoryEntity, InventoryEntityFactory, ModDomHelper, SearchData;
-
-
-{AB:CODE}
-
-procedure TBasketView.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  
-end;
-
-function TBasketView.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TBasketView.Create(transformInfoInterface_: ITransformInfoInterface);
-begin
-        inherited Create(transformInfoInterface_);
-        InitFields;
-        Self.request := THttpServletRequest(TJava.ToObject(Self.getPageContext().getRequest()));
-end;
-    
-
-// throws Exception
-function TBasketView.toXmlNode(document_: TDocument): TNode;
-var
-  inventoryEntity_: TInventoryEntity;
-  basketInterface_: IBasketInterface;
-  basketNode: TNode;
-  itemsAndNumberInBasket: TJavaHashMap<TObject, TObject>;
-  numberOfResults: Integer;
-  items: ISet;
-  productArray: TArray<TObject>;
-  size: Integer;
-  product: string;
-  itemInterface_: IItemInterface;
-  basicItemView_: TBasicItemView;
-  node_: TNode;
-  numberInBasket: string;
-  itemPrice: TMoney;
-  itemTotal: TMoney;
-  index: Integer;
-  totalNumberNode: TNode;
-  totalNumberTextNode: TNode;
-  totalWeightNode: TNode;
-  totalWeightTextNode: TNode;
-  subTotalNode: TNode;
-  subTotalTextNode: TNode;
-begin
-        try
-            inventoryEntity_ := TInventoryEntityFactory.getInstance().getInventoryEntityInstance();
-            basketInterface_ := Self.getWeblisketSession().getOrder().getBasket();
-            basketNode := document_.createElement(TBasketData.BASKET);
-            itemsAndNumberInBasket := basketInterface_.getItems();
-            numberOfResults := 1;
-            items := itemsAndNumberInBasket.keySet();
-            productArray := items.toArray();
-            size := System.Length(productArray);
-            for index := 0 to size - 1 do begin
-                product := TJava.NewString(TJava.UnboxString(TJava.ToObject(productArray[index])));
-                itemInterface_ := inventoryEntity_.getItem(product);
-                if (itemInterface_) <> (nil) then begin
-                    basicItemView_ := TBasicItemView.Create(itemInterface_, TBasicArrayListD.Create());
-                    node_ := basicItemView_.toXmlNode(document_);
-                    numberInBasket := basketInterface_.getNumberOf(product).toString();
-                    node_.appendChild(TModDomHelper.createNameValueNodes(document_, TBasketData.ITEMTOTALINBASKET, numberInBasket));
-                    itemPrice := itemInterface_.getPrice();
-                    itemTotal := TMoney.Create(itemPrice);
-                    itemTotal.multiply(basketInterface_.getNumberOf(product).intValue());
-                    node_.appendChild(TModDomHelper.createNameValueNodes(document_, TBasketData.ITEMTOTAL, itemTotal.toString()));
-                    basketNode.appendChild(node_);
-                end else begin
-                    Self.logUtil.putF('Product Failed: ' + product, TJava.Box(Self), 'toXmlNode');
-                end;
-                Inc(numberOfResults);
-            end;
-            totalNumberNode := document_.createElement(TSearchData.TOTAL_NUMBER_ITEMS);
-            totalNumberTextNode := document_.createTextNode(basketInterface_.getNumberOfItems().toString());
-            totalNumberNode.appendChild(totalNumberTextNode);
-            totalWeightNode := document_.createElement(TBasketData.TOTALWEIGHT);
-            totalWeightTextNode := document_.createTextNode(basketInterface_.getTotalWeight().toString());
-            totalWeightNode.appendChild(totalWeightTextNode);
-            subTotalNode := document_.createElement(TBasketData.SUBTOTAL);
-            subTotalTextNode := document_.createTextNode(basketInterface_.getSubTotal().toString());
-            subTotalNode.appendChild(subTotalTextNode);
-            basketNode.appendChild(totalNumberNode);
-            basketNode.appendChild(totalWeightNode);
-            basketNode.appendChild(subTotalNode);
-            Exit(basketNode);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().XSLLOGGINGERROR) then begin
-                Self.logUtil.put(Self.commonStrings.FAILURE, TJava.Box(Self), 'toXmlNode', TJava.Box(e));
-            end;
-            raise e;
-            end;
-        end;
-end;
-    
-
-procedure TBasketView.addDomNodeInterfaces;
-begin
-        Self.addDomNodeInterface((TJava.ToObject(Self) as IDomNodeInterface));
-end;
-    
-
-// throws Exception
-function TBasketView.view: string;
-begin
-        try
-            Self.addDomNodeInterfaces();
-            Exit(inherited view());
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().TAGHELPERERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'view()', TJava.Box(e));
-            end;
-            raise e;
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass BasketView extends HttpStoreComponentView implements DomNodeInterface*)
+TYPE
+  BasketView* = POINTER TO RECORD (HttpStoreComponentView)
+    f_logUtil*: Object
+    f_request*: Object
+  END
+VAR
+  BasketView__sinit: BOOLEAN
+PROCEDURE BasketView__clinit*();
+BEGIN
+    IF BasketView__sinit THEN RETURN END
+    BasketView__sinit := TRUE
+    HttpStoreComponentView__clinit()
+END BasketView__clinit;
+PROCEDURE BasketView__initFields*(this: BasketView);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+END BasketView__initFields;
+PROCEDURE BasketView__init_1__pO*(this: BasketView; l_transformInfoInterface: Object);
+BEGIN
+        HttpStoreComponentView__init_1__hO(this, l_transformInfoInterface)
+        BasketView__initFields(this)
+        this.f_request := jcast_HttpServletRequest(jm_getRequest_0__h__cPageContext(BasketView__u_getPageContext_0__h(this)))
+END BasketView__init_1__pO;
+PROCEDURE BasketView__new_1__pO*(l_transformInfoInterface: Object): Object;
+  VAR this: BasketView
+BEGIN
+    BasketView__clinit()
+    NEW(this)
+    BasketView__init_1__pO(this, l_transformInfoInterface)
+    RETURN this
+END BasketView__new_1__pO;
+PROCEDURE (this: BasketView) m_toXmlNode_1__pO_rO*(l_document: Object): Object;
+  VAR
+    l_inventoryEntity: Object
+    l_basketInterface: Object
+    l_basketNode: Object
+    l_itemsAndNumberInBasket: Object
+    l_numberOfResults: INT32
+    l_items: Object
+    l_productArray: JObjArray
+    l_size: INT32
+    l_product: Object
+    l_itemInterface: Object
+    l_basicItemView: Object
+    l_node: Object
+    l_numberInBasket: Object
+    l_itemPrice: Object
+    l_itemTotal: Object
+    l_index: INT32
+    l_totalNumberNode: Object
+    l_totalNumberTextNode: Object
+    l_totalWeightNode: Object
+    l_totalWeightTextNode: Object
+    l_subTotalNode: Object
+    l_subTotalTextNode: Object
+    l_e: Object
+    jres_N76973: JAny
+    jexc_N76973: Object
+    jtbrk_N76973: BOOLEAN
+    jtcont_N76973: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N76973();
+  BEGIN
+            l_inventoryEntity := jm_getInventoryEntityInstance_0__h__cInventoryEntityFactory(InventoryEntityFactory__s_getInstance_0__h())
+            l_basketInterface := jm_getBasket_0__h__cOrderInterface(jm_getOrder_0__h__cWeblisketSession(BasketView__u_getWeblisketSession_0__h(this)))
+            l_basketNode := jm_createElement_1__hT__cDocument(l_document, BasketData__sget_BASKET())
+            l_itemsAndNumberInBasket := jm_getItems_0__h__cBasketInterface(l_basketInterface)
+            l_numberOfResults := 1
+            l_items := jm_keySet_0__h__cHashMap(l_itemsAndNumberInBasket)
+            l_productArray := jm_toArray_0__h__cSet(l_items)
+            l_size := jr_alen(l_productArray)
+            l_index := 0
+            WHILE (l_index < l_size) DO
+                l_product := String__new_1__hT(jcast_String(l_productArray.a[l_index]))
+                l_itemInterface := jm_getItem_1__hT__cInventoryEntity(l_inventoryEntity, l_product)
+                IF (l_itemInterface # NIL) THEN
+                    l_basicItemView := BasicItemView__new_2__hOO(l_itemInterface, BasicArrayListD__new_0__h())
+                    l_node := jm_toXmlNode_1__hO__cBasicItemView(l_basicItemView, l_document)
+                    l_numberInBasket := jm_toString_0__h__cInteger(jm_getNumberOf_1__hT__cBasketInterface(l_basketInterface, l_product))
+                    jm_appendChild_1__hO__cNode(l_node, ModDomHelper__s_createNameValueNodes_3__hOTT(l_document, BasketData__sget_ITEMTOTALINBASKET(), l_numberInBasket))
+                    l_itemPrice := jm_getPrice_0__h__cItemInterface(l_itemInterface)
+                    l_itemTotal := Money__new_1__hO(l_itemPrice)
+                    jm_multiply_1__hI__cMoney(l_itemTotal, jm_intValue_0__h__cInteger(jm_getNumberOf_1__hT__cBasketInterface(l_basketInterface, l_product)))
+                    jm_appendChild_1__hO__cNode(l_node, ModDomHelper__s_createNameValueNodes_3__hOTT(l_document, BasketData__sget_ITEMTOTAL(), jm_toString_0__h__cMoney(l_itemTotal)))
+                    jm_appendChild_1__hO__cNode(l_basketNode, l_node)
+                ELSE
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Product Failed: "), l_product), this, jr_str("toXmlNode"))
+                END
+                l_numberOfResults := l_numberOfResults + 1
+                l_index := l_index + 1
+            END
+            l_totalNumberNode := jm_createElement_1__hT__cDocument(l_document, SearchData__sget_TOTAL_NUMBER_ITEMS())
+            l_totalNumberTextNode := jm_createTextNode_1__hT__cDocument(l_document, jm_toString_0__h__cInteger(jm_getNumberOfItems_0__h__cBasketInterface(l_basketInterface)))
+            jm_appendChild_1__hO__cNode(l_totalNumberNode, l_totalNumberTextNode)
+            l_totalWeightNode := jm_createElement_1__hT__cDocument(l_document, BasketData__sget_TOTALWEIGHT())
+            l_totalWeightTextNode := jm_createTextNode_1__hT__cDocument(l_document, jm_toString_0__h__cString(jm_getTotalWeight_0__h__cBasketInterface(l_basketInterface)))
+            jm_appendChild_1__hO__cNode(l_totalWeightNode, l_totalWeightTextNode)
+            l_subTotalNode := jm_createElement_1__hT__cDocument(l_document, BasketData__sget_SUBTOTAL())
+            l_subTotalTextNode := jm_createTextNode_1__hT__cDocument(l_document, jm_toString_0__h__cMoney(jm_getSubTotal_0__h__cBasketInterface(l_basketInterface)))
+            jm_appendChild_1__hO__cNode(l_subTotalNode, l_subTotalTextNode)
+            jm_appendChild_1__hO__cNode(l_basketNode, l_totalNumberNode)
+            jm_appendChild_1__hO__cNode(l_basketNode, l_totalWeightNode)
+            jm_appendChild_1__hO__cNode(l_basketNode, l_subTotalNode)
+            jretv := l_basketNode; jret := TRUE; RETURN
+  END jtry_N76973;
+BEGIN
+        jtbrk_N76973 := FALSE; jtcont_N76973 := FALSE
+        PCALL(jres_N76973, jtry_N76973)
+        IF jres_N76973 # NIL THEN
+            jexc_N76973 := jr_excObj(jres_N76973)
+            IF jisa_Exception(jexc_N76973) THEN
+                l_e := jexc_N76973
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_XSLLOGGINGERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_FAILURE__cCommonStrings(this.f_commonStrings), this, jr_str("toXmlNode"), l_e)
+            END
+            jr_throw(l_e)
+            ELSE
+                RAISE(jres_N76973)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_toXmlNode_1__pO_rO;
+PROCEDURE (this: BasketView) m_addDomNodeInterfaces_0__p_rV*();
+BEGIN
+        BasketView__u_addDomNodeInterface_1__hO(this, jcast_DomNodeInterface(this))
+END m_addDomNodeInterfaces_0__p_rV;
+PROCEDURE (this: BasketView) m_view_0__p_rT*(): Object;
+  VAR
+    l_e: Object
+    jres_N79066: JAny
+    jexc_N79066: Object
+    jtbrk_N79066: BOOLEAN
+    jtcont_N79066: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N79066();
+  BEGIN
+            BasketView__u_addDomNodeInterfaces_0__h(this)
+            jretv := BasketView__super_view_0__h(this); jret := TRUE; RETURN
+  END jtry_N79066;
+BEGIN
+        jtbrk_N79066 := FALSE; jtcont_N79066 := FALSE
+        PCALL(jres_N79066, jtry_N79066)
+        IF jres_N79066 # NIL THEN
+            jexc_N79066 := jr_excObj(jres_N79066)
+            IF jisa_Exception(jexc_N79066) THEN
+                l_e := jexc_N79066
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_TAGHELPERERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("view()"), l_e)
+            END
+            jr_throw(l_e)
+            ELSE
+                RAISE(jres_N79066)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_view_0__p_rT;
 

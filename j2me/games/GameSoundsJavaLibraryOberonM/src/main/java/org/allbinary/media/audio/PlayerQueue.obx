@@ -1,131 +1,125 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.media.audio*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.media.audio
-unit PlayerQueue;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, CommonStrings, BasicArrayList, Sound;
-
-type
-  {AB:TYPES}
-  TPlayerQueue = class(TObject)
-  public
-    commonStrings: TCommonStrings;
-    list: TBasicArrayList;
-    max: Integer;
-    class var TOTAL: string;
-    procedure InitFields;
-        constructor Create(max: Integer);
-        procedure add(sound_: TSound); virtual;
-        function process: Boolean; virtual;
-        procedure clear; virtual;
-        function toString: string; virtual;
-  end;
-
-implementation
-uses
-  NoSound, PreLogUtil, StringMaker, StringUtil, BasicArrayListD;
-
-
-{AB:CODE}
-
-procedure TPlayerQueue.InitFields;
-begin
-  Self.commonStrings := TCommonStrings.getInstance();
-  Self.list := TBasicArrayListD.Create();
-  
-end;
-    
-
-constructor TPlayerQueue.Create(max: Integer);
-begin
-    inherited Create;
-    InitFields;
-        Self.max := max;
-end;
-    
-
-procedure TPlayerQueue.add(sound_: TSound);
-begin
-        try
-            if not (Self.list.contains(TJava.Box(sound_))) then begin
-                Self.list.add(TJava.Box(sound_));
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            TPreLogUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.ADD);
-            end;
-        end;
-end;
-    
-
-function TPlayerQueue.process: Boolean;
-var
-  sound_: TSound;
-  played: Boolean;
-  resource: string;
-begin
-        sound_ := TNoSound.getInstance();
-        try
-            played := False;
-            if (Self.list.size()) > (0) then begin
-                sound_ := TSound(TJava.ToObject(Self.list.removeAt(0)));
-                if (sound_) <> (nil) then begin
-                    sound_.getPlayerP().start();
-                end;
-                while (Self.list.size()) > (Self.max) do begin
-                    Self.list.removeAt(0);
-                end;
-                played := True;
-            end;
-            Exit(played);
-        except
-            on e: SysUtils.Exception do begin
-            resource := TStringUtil.getInstance().EMPTY_STRING;
-            if (sound_) <> (nil) then begin
-                resource := sound_.getResource();
-            end;
-            TPreLogUtil.put(TStringMaker.Create().append(Self.commonStrings.EXCEPTION_LABEL).append(resource).toString(), TJava.Box(Self), Self.commonStrings.PROCESS);
-            Exit(False);
-            end;
-        end;
-end;
-    
-
-procedure TPlayerQueue.clear;
-begin
-        Self.list.clear();
-end;
-    
-
-function TPlayerQueue.toString: string;
-begin
-        Exit(TStringMaker.Create().append(TPlayerQueue.TOTAL).appendint(Self.list.size()).toString());
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TPlayerQueue.TOTAL := 'Sounds In Queue: ';
-  {AB:END}
-
-end.
+(*jclass PlayerQueue extends Object*)
+TYPE
+  PlayerQueue* = POINTER TO RECORD (Object)
+    f_commonStrings*: Object
+    f_list*: Object
+    f_max*: INT32
+  END
+VAR
+  PlayerQueue__sinit: BOOLEAN
+  PlayerQueue__sv_TOTAL*: Object
+PROCEDURE PlayerQueue__sget_TOTAL*(): Object; BEGIN PlayerQueue__clinit(); RETURN PlayerQueue__sv_TOTAL END PlayerQueue__sget_TOTAL;
+PROCEDURE PlayerQueue__sset_TOTAL*(v: Object): Object; BEGIN PlayerQueue__clinit(); PlayerQueue__sv_TOTAL := v; RETURN v END PlayerQueue__sset_TOTAL;
+PROCEDURE PlayerQueue__clinit*();
+BEGIN
+    IF PlayerQueue__sinit THEN RETURN END
+    PlayerQueue__sinit := TRUE
+    Object__clinit()
+    PlayerQueue__sv_TOTAL := jr_str("Sounds In Queue: ")
+END PlayerQueue__clinit;
+PROCEDURE PlayerQueue__initFields*(this: PlayerQueue);
+BEGIN
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+    this.f_list := BasicArrayListD__new_0__h()
+END PlayerQueue__initFields;
+PROCEDURE PlayerQueue__init_1__pI*(this: PlayerQueue; l_max: INT32);
+BEGIN
+    Object__init_0__h(this)
+    PlayerQueue__initFields(this)
+        this.f_max := l_max
+END PlayerQueue__init_1__pI;
+PROCEDURE PlayerQueue__new_1__pI*(l_max: INT32): Object;
+  VAR this: PlayerQueue
+BEGIN
+    PlayerQueue__clinit()
+    NEW(this)
+    PlayerQueue__init_1__pI(this, l_max)
+    RETURN this
+END PlayerQueue__new_1__pI;
+PROCEDURE (this: PlayerQueue) m_add_1__pO_rV*(l_sound: Object);
+  VAR
+    l_e: Object
+    jres_N67863: JAny
+    jexc_N67863: Object
+    jtbrk_N67863: BOOLEAN
+    jtcont_N67863: BOOLEAN
+  PROCEDURE jtry_N67863();
+  BEGIN
+            IF (~jm_contains_1__hO__cBasicArrayList(this.f_list, l_sound)) THEN
+                jm_add_1__hO__cBasicArrayList(this.f_list, l_sound)
+            END
+  END jtry_N67863;
+BEGIN
+        jtbrk_N67863 := FALSE; jtcont_N67863 := FALSE
+        PCALL(jres_N67863, jtry_N67863)
+        IF jres_N67863 # NIL THEN
+            jexc_N67863 := jr_excObj(jres_N67863)
+            IF jisa_Exception(jexc_N67863) THEN
+                l_e := jexc_N67863
+            PreLogUtil__s_put_3__hTOT(jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_ADD__cCommonStrings(this.f_commonStrings))
+            ELSE
+                RAISE(jres_N67863)
+            END
+        END
+END m_add_1__pO_rV;
+PROCEDURE (this: PlayerQueue) m_process_0__p_rZ*(): BOOLEAN;
+  VAR
+    l_sound: Object
+    l_played: BOOLEAN
+    l_resource: Object
+    l_e: Object
+    jres_N68141: JAny
+    jexc_N68141: Object
+    jtbrk_N68141: BOOLEAN
+    jtcont_N68141: BOOLEAN
+    jret: BOOLEAN
+    jretv: BOOLEAN
+  PROCEDURE jtry_N68141();
+  BEGIN
+            l_played := FALSE
+            IF (jm_size_0__h__cBasicArrayList(this.f_list) > 0) THEN
+                l_sound := jcast_Sound(jm_removeAt_1__hI__cBasicArrayList(this.f_list, 0))
+                IF (l_sound # NIL) THEN
+                    jm_start_0__h__cPlayer(jm_getPlayerP_0__h__cSound(l_sound))
+                END
+                WHILE (jm_size_0__h__cBasicArrayList(this.f_list) > this.f_max) DO
+                    jm_removeAt_1__hI__cBasicArrayList(this.f_list, 0)
+                END
+                l_played := TRUE
+            END
+            jretv := l_played; jret := TRUE; RETURN
+  END jtry_N68141;
+BEGIN
+        l_sound := NoSound__s_getInstance_0__h()
+        jtbrk_N68141 := FALSE; jtcont_N68141 := FALSE
+        PCALL(jres_N68141, jtry_N68141)
+        IF jres_N68141 # NIL THEN
+            jexc_N68141 := jr_excObj(jres_N68141)
+            IF jisa_Exception(jexc_N68141) THEN
+                l_e := jexc_N68141
+            l_resource := jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h())
+            IF (l_sound # NIL) THEN
+                l_resource := jm_getResource_0__h__cSound(l_sound)
+            END
+            PreLogUtil__s_put_3__hTOT(jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jgetf_EXCEPTION_LABEL__cCommonStrings(this.f_commonStrings)), l_resource)), this, jgetf_PROCESS__cCommonStrings(this.f_commonStrings))
+            RETURN FALSE
+            ELSE
+                RAISE(jres_N68141)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN FALSE
+END m_process_0__p_rZ;
+PROCEDURE (this: PlayerQueue) m_clear_0__p_rV*();
+BEGIN
+        jm_clear_0__h__cBasicArrayList(this.f_list)
+END m_clear_0__p_rV;
+PROCEDURE (this: PlayerQueue) m_toString_0__p_rT*(): Object;
+BEGIN
+        RETURN jm_toString_0__h__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), PlayerQueue__sget_TOTAL()), jm_size_0__h__cBasicArrayList(this.f_list)))
+    RETURN NIL
+END m_toString_0__p_rT;
 

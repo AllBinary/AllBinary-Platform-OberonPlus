@@ -1,117 +1,95 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage admin.taghelpers*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package admin.taghelpers
-unit ShippingHelper;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, StoreFrontInterface, WeblisketSession, LogUtil, TagHelper;
-
-type
-  {AB:TYPES}
-  TShippingHelper = class(TTagHelper)
-  public
-    logUtil: TLogUtil;
-    weblisketSession: TWeblisketSession;
-    storeFrontInterface: IStoreFrontInterface;
-    propertiesHashMap: TJavaHashMap<TObject, TObject>;
-    pageContext: TPageContext;
-    request: THttpServletRequest;
-    shippingType: string;
-    procedure InitFields;
-        constructor Create(hashMap_: TJavaHashMap<TObject, TObject>; pageContext_: TPageContext);
-        procedure getFormData;
-        function setShippingType: string; virtual;
-  end;
-
-implementation
-uses
-  StoreFrontData, StoreFrontFactory, OrderInterface, ShippingMethodData;
-
-
-{AB:CODE}
-
-procedure TShippingHelper.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  
-  
-  
-  
-  
-  
-end;
-    
-
-constructor TShippingHelper.Create(hashMap_: TJavaHashMap<TObject, TObject>; pageContext_: TPageContext);
-var
-  storeName: string;
-begin
-    inherited Create;
-    InitFields;
-        Self.pageContext := pageContext_;
-        Self.request := THttpServletRequest(TJava.ToObject(pageContext_.getRequest()));
-        storeName := TJava.UnboxString(TJava.ToObject(hashMap_.get(TJava.Box(TStoreFrontData.getInstance().NAME))));
-        if (storeName) <> ('') then begin
-            Self.storeFrontInterface := TStoreFrontFactory.getInstance(storeName);
-        end;
-        Self.weblisketSession := TWeblisketSession.Create(hashMap_, pageContext_);
-        Self.getFormData();
-end;
-    
-
-procedure TShippingHelper.getFormData;
-begin
-        Self.shippingType := Self.request.getParameter(TShippingMethodData.NAME);
-end;
-    
-
-function TShippingHelper.setShippingType: string;
-var
-  success: string;
-  order: IOrderInterface;
-  error: string;
-begin
-        try
-            success := 'Successfully Set Shipping Type';
-            order := Self.weblisketSession.getOrder();
-            order.setShippingMethod(Self.shippingType);
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGS) then begin
-                Self.logUtil.putF(success, TJava.Box(Self), 'setShippingType()');
-            end;
-            Exit(success);
-        except
-            on e: SysUtils.Exception do begin
-            error := 'Failed to view Shipping Type';
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'setShippingType()', TJava.Box(e));
-            end;
-            Exit(error);
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass ShippingHelper extends TagHelper*)
+TYPE
+  ShippingHelper* = POINTER TO RECORD (TagHelper)
+    f_logUtil*: Object
+    f_weblisketSession*: Object
+    f_storeFrontInterface*: Object
+    f_propertiesHashMap*: Object
+    f_pageContext*: Object
+    f_request*: Object
+    f_shippingType*: Object
+  END
+VAR
+  ShippingHelper__sinit: BOOLEAN
+PROCEDURE ShippingHelper__clinit*();
+BEGIN
+    IF ShippingHelper__sinit THEN RETURN END
+    ShippingHelper__sinit := TRUE
+    TagHelper__clinit()
+END ShippingHelper__clinit;
+PROCEDURE ShippingHelper__initFields*(this: ShippingHelper);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+END ShippingHelper__initFields;
+PROCEDURE ShippingHelper__init_2__pOO*(this: ShippingHelper; l_hashMap: Object; l_pageContext: Object);
+  VAR
+    l_storeName: Object
+BEGIN
+    TagHelper__init_0__h(this)
+    ShippingHelper__initFields(this)
+        this.f_pageContext := l_pageContext
+        this.f_request := jcast_HttpServletRequest(jm_getRequest_0__h__cPageContext(l_pageContext))
+        l_storeName := jcast_String(jm_get_1__hT__cHashMap(l_hashMap, jgetf_NAME__cStoreFrontData(StoreFrontData__s_getInstance_0__h())))
+        IF (l_storeName # NIL) THEN
+            this.f_storeFrontInterface := StoreFrontFactory__s_getInstance_1__hT(l_storeName)
+        END
+        this.f_weblisketSession := WeblisketSession__new_2__hOO(l_hashMap, l_pageContext)
+        ShippingHelper__u_getFormData_0__h(this)
+END ShippingHelper__init_2__pOO;
+PROCEDURE ShippingHelper__new_2__pOO*(l_hashMap: Object; l_pageContext: Object): Object;
+  VAR this: ShippingHelper
+BEGIN
+    ShippingHelper__clinit()
+    NEW(this)
+    ShippingHelper__init_2__pOO(this, l_hashMap, l_pageContext)
+    RETURN this
+END ShippingHelper__new_2__pOO;
+PROCEDURE (this: ShippingHelper) m_getFormData_0__p_rV*();
+BEGIN
+        this.f_shippingType := jm_getParameter_1__hT__cHttpServletRequest(this.f_request, ShippingMethodData__sget_NAME())
+END m_getFormData_0__p_rV;
+PROCEDURE (this: ShippingHelper) m_setShippingType_0__p_rT*(): Object;
+  VAR
+    l_success: Object
+    l_order: Object
+    l_error: Object
+    l_e: Object
+    jres_N71907: JAny
+    jexc_N71907: Object
+    jtbrk_N71907: BOOLEAN
+    jtcont_N71907: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N71907();
+  BEGIN
+            l_success := jr_str("Successfully Set Shipping Type")
+            l_order := jm_getOrder_0__h__cWeblisketSession(this.f_weblisketSession)
+            jm_setShippingMethod_1__hT__cOrderInterface(l_order, this.f_shippingType)
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGS__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, l_success, this, jr_str("setShippingType()"))
+            END
+            jretv := l_success; jret := TRUE; RETURN
+  END jtry_N71907;
+BEGIN
+        jtbrk_N71907 := FALSE; jtcont_N71907 := FALSE
+        PCALL(jres_N71907, jtry_N71907)
+        IF jres_N71907 # NIL THEN
+            jexc_N71907 := jr_excObj(jres_N71907)
+            IF jisa_Exception(jexc_N71907) THEN
+                l_e := jexc_N71907
+            l_error := jr_str("Failed to view Shipping Type")
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("setShippingType()"), l_e)
+            END
+            RETURN l_error
+            ELSE
+                RAISE(jres_N71907)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_setShippingType_0__p_rT;
 

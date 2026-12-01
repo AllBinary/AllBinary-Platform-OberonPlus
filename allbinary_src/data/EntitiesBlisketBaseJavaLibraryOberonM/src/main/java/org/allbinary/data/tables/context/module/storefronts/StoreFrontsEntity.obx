@@ -1,227 +1,202 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.data.tables.context.module.storefronts*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.data.tables.context.module.storefronts
-unit StoreFrontsEntity;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicArrayList, StoreFront, LogUtil, AbSqlBean, StoreFrontsEntityInterface;
-
-type
-  {AB:TYPES}
-  TStoreFrontsEntity = class(TAbSqlBean, IStoreFrontsEntityInterface)
-  public
-    logUtil: TLogUtil;
-    tableName: string;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create;
-        procedure insert(values: TBasicArrayList); virtual;
-        procedure delete_(value: string); virtual;
-        function getStoreFrontInterface(name: string): TStoreFront; virtual;
-        function getStoreFrontNames: TBasicArrayList; virtual;
-        procedure update(updatedValues: TJavaHashMap<TObject, TObject>); virtual;
-        function createTableStatement: string;
-        function createTable: string; virtual;
-        function dropTable: string; virtual;
-  end;
-
-implementation
-uses
-  BasicArrayListD, StoreFrontData, EntryData, UserDbInitInfo, StdUtil, StringMaker;
-
-
-{AB:CODE}
-
-procedure TStoreFrontsEntity.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.tableName := 'storefronts';
-end;
-
-function TStoreFrontsEntity.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TStoreFrontsEntity.Create;
-begin
-        inherited Create(TUserDbInitInfo.Create());
-        InitFields;
-        Self.setTableName(Self.tableName);
-end;
-    
-
-procedure TStoreFrontsEntity.insert(values: TBasicArrayList);
-begin
-        try
-            inherited insert(values);
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.putF(Self.commonStrings.SUCCESS, TJava.Box(Self), INSERT);
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.put(Self.commonStrings.FAILURE, TJava.Box(Self), INSERT, TJava.Box(e));
-            end;
-            end;
-        end;
-end;
-    
-
-procedure TStoreFrontsEntity.delete_(value: string);
-begin
-        try
-            inherited deleteWhere(TStoreFrontData.getInstance().NAME, value);
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.putF(Self.commonStrings.SUCCESS, TJava.Box(Self), Self.commonStrings.delete_);
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.put(Self.commonStrings.FAILURE, TJava.Box(Self), Self.commonStrings.delete_, TJava.Box(e));
-            end;
-            end;
-        end;
-end;
-    
-
-// throws Exception
-function TStoreFrontsEntity.getStoreFrontInterface(name: string): TStoreFront;
-var
-  keysAndValues: TJavaHashMap<TObject, TObject>;
-  storeHashMap: TJavaHashMap<TObject, TObject>;
-begin
-        keysAndValues := TStdUtil.getInstance().createHashMap();
-        keysAndValues.put(TJava.Box(TStoreFrontData.getInstance().NAME), TJava.Box(name));
-        storeHashMap := inherited getRow(keysAndValues);
-        if (storeHashMap) <> (nil) then begin
-            Exit(TStoreFront.Create(storeHashMap));
-        end else begin
-            Exit(TStoreFront.Create());
-        end;
-end;
-    
-
-function TStoreFrontsEntity.getStoreFrontNames: TBasicArrayList;
-var
-  storeFrontNames: TBasicArrayList;
-begin
-        storeFrontNames := inherited getColumn(TStoreFrontData.getInstance().NAME);
-        Exit(storeFrontNames);
-end;
-    
-
-procedure TStoreFrontsEntity.update(updatedValues: TJavaHashMap<TObject, TObject>);
-begin
-        inherited updateWhere(TStoreFrontData.getInstance().NAME, TJava.UnboxString(TJava.ToObject(updatedValues.get(TJava.Box(TStoreFrontData.getInstance().NAME)))), updatedValues);
-end;
-    
-
-function TStoreFrontsEntity.createTableStatement: string;
-var
-  storeFrontData_: TStoreFrontData;
-  stringBuffer: TStringMaker;
-begin
-        storeFrontData_ := TStoreFrontData.getInstance();
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append(Self.sqlStrings.CREATE_TABLE);
-        stringBuffer.append(Self.tableName);
-        stringBuffer.append(Self.sqlStrings.START);
-        stringBuffer.append(storeFrontData_.NAME);
-        stringBuffer.append(Self.sqlTypeStrings.SIXTY_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(storeFrontData_.HOMEHOSTNAME);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(storeFrontData_.HOMEHOSTNAMEPATH);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(storeFrontData_.HOSTNAME);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(storeFrontData_.HOSTNAMEPATH);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(storeFrontData_.TESTHOMEHOSTNAME);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(storeFrontData_.TESTHOMEHOSTNAMEPATH);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(storeFrontData_.TESTHOSTNAME);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(storeFrontData_.TESTHOSTNAMEPATH);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(storeFrontData_.IMAGEPATH);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(storeFrontData_.STATICPATH);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(storeFrontData_.CATEGORYPATH);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(storeFrontData_.INVENTORYCONTROL);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(storeFrontData_.CONFIGURATION);
-        stringBuffer.append(Self.sqlTypeStrings.BLOB_NOT_NULL);
-        stringBuffer.append(storeFrontData_.SUBSTORES);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(storeFrontData_.TAGLOCATION);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(storeFrontData_.PACKAGELOCATION);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(storeFrontData_.FTP);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(storeFrontData_.FTPPATH);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(storeFrontData_.FTPUSERNAME);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(storeFrontData_.FTPPASSWORD);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(storeFrontData_.TESTFTP);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(storeFrontData_.TESTFTPPATH);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(storeFrontData_.TESTFTPUSERNAME);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(storeFrontData_.TESTFTPPASSWORD);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TEntryData.getInstance().TIMECREATED);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_BIG_INT_UNSIGNED_NOT_NULL);
-        stringBuffer.append(TEntryData.getInstance().getInstance().LASTMODIFIED);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_BIG_INT_UNSIGNED_NOT_NULL);
-        stringBuffer.append(Self.sqlStrings.PRIMARY_KEY);
-        stringBuffer.append(storeFrontData_.NAME);
-        stringBuffer.append(Self.sqlStrings.END_);
-        Exit(stringBuffer.toString());
-end;
-    
-
-function TStoreFrontsEntity.createTable: string;
-begin
-        Exit(inherited createTable(Self.createTableStatement()));
-end;
-    
-
-function TStoreFrontsEntity.dropTable: string;
-begin
-        Exit(inherited dropTable());
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass StoreFrontsEntity extends AbSqlBean implements StoreFrontsEntityInterface*)
+TYPE
+  StoreFrontsEntity* = POINTER TO RECORD (AbSqlBean)
+    f_logUtil*: Object
+    f_tableName*: Object
+  END
+VAR
+  StoreFrontsEntity__sinit: BOOLEAN
+PROCEDURE StoreFrontsEntity__clinit*();
+BEGIN
+    IF StoreFrontsEntity__sinit THEN RETURN END
+    StoreFrontsEntity__sinit := TRUE
+    AbSqlBean__clinit()
+END StoreFrontsEntity__clinit;
+PROCEDURE StoreFrontsEntity__initFields*(this: StoreFrontsEntity);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_tableName := jr_str("storefronts")
+END StoreFrontsEntity__initFields;
+PROCEDURE StoreFrontsEntity__init_0__p*(this: StoreFrontsEntity);
+BEGIN
+        AbSqlBean__init_1__hO(this, UserDbInitInfo__new_0__h())
+        StoreFrontsEntity__initFields(this)
+        StoreFrontsEntity__u_setTableName_1__hT(this, this.f_tableName)
+END StoreFrontsEntity__init_0__p;
+PROCEDURE StoreFrontsEntity__new_0__p*(): Object;
+  VAR this: StoreFrontsEntity
+BEGIN
+    StoreFrontsEntity__clinit()
+    NEW(this)
+    StoreFrontsEntity__init_0__p(this)
+    RETURN this
+END StoreFrontsEntity__new_0__p;
+PROCEDURE (this: StoreFrontsEntity) m_insert_1__pO_rV*(l_values: Object);
+  VAR
+    l_e: Object
+    jres_N76200: JAny
+    jexc_N76200: Object
+    jtbrk_N76200: BOOLEAN
+    jtcont_N76200: BOOLEAN
+  PROCEDURE jtry_N76200();
+  BEGIN
+            StoreFrontsEntity__super_insert_1__hO(this, l_values)
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOU__cLogUtil(this.f_logUtil, jgetf_SUCCESS__cCommonStrings(this.f_commonStrings), this, StoreFrontsEntity__uget_INSERT(this))
+            END
+  END jtry_N76200;
+BEGIN
+        jtbrk_N76200 := FALSE; jtcont_N76200 := FALSE
+        PCALL(jres_N76200, jtry_N76200)
+        IF jres_N76200 # NIL THEN
+            jexc_N76200 := jr_excObj(jres_N76200)
+            IF jisa_Exception(jexc_N76200) THEN
+                l_e := jexc_N76200
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOUU__cLogUtil(this.f_logUtil, jgetf_FAILURE__cCommonStrings(this.f_commonStrings), this, StoreFrontsEntity__uget_INSERT(this), l_e)
+            END
+            ELSE
+                RAISE(jres_N76200)
+            END
+        END
+END m_insert_1__pO_rV;
+PROCEDURE (this: StoreFrontsEntity) m_delete_1__pT_rV*(l_value: Object);
+  VAR
+    l_e: Object
+    jres_N76557: JAny
+    jexc_N76557: Object
+    jtbrk_N76557: BOOLEAN
+    jtcont_N76557: BOOLEAN
+  PROCEDURE jtry_N76557();
+  BEGIN
+            StoreFrontsEntity__super_deleteWhere_2__hTT(this, jgetf_NAME__cStoreFrontData(StoreFrontData__s_getInstance_0__h()), l_value)
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_SUCCESS__cCommonStrings(this.f_commonStrings), this, jgetf_delete__cCommonStrings(this.f_commonStrings))
+            END
+  END jtry_N76557;
+BEGIN
+        jtbrk_N76557 := FALSE; jtcont_N76557 := FALSE
+        PCALL(jres_N76557, jtry_N76557)
+        IF jres_N76557 # NIL THEN
+            jexc_N76557 := jr_excObj(jres_N76557)
+            IF jisa_Exception(jexc_N76557) THEN
+                l_e := jexc_N76557
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_FAILURE__cCommonStrings(this.f_commonStrings), this, jgetf_delete__cCommonStrings(this.f_commonStrings), l_e)
+            END
+            ELSE
+                RAISE(jres_N76557)
+            END
+        END
+END m_delete_1__pT_rV;
+PROCEDURE (this: StoreFrontsEntity) m_getStoreFrontInterface_1__pT_rO*(l_name: Object): Object;
+  VAR
+    l_keysAndValues: Object
+    l_storeHashMap: Object
+BEGIN
+        l_keysAndValues := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+        jm_put_2__hTT__cHashMap(l_keysAndValues, jgetf_NAME__cStoreFrontData(StoreFrontData__s_getInstance_0__h()), l_name)
+        l_storeHashMap := StoreFrontsEntity__super_getRow_1__hO(this, l_keysAndValues)
+        IF (l_storeHashMap # NIL) THEN
+            RETURN StoreFront__new_1__hO(l_storeHashMap)
+        ELSE
+            RETURN StoreFront__new_0__h()
+        END
+    RETURN NIL
+END m_getStoreFrontInterface_1__pT_rO;
+PROCEDURE (this: StoreFrontsEntity) m_getStoreFrontNames_0__p_rO*(): Object;
+  VAR
+    l_storeFrontNames: Object
+BEGIN
+        l_storeFrontNames := StoreFrontsEntity__super_getColumn_1__hT(this, jgetf_NAME__cStoreFrontData(StoreFrontData__s_getInstance_0__h()))
+        RETURN l_storeFrontNames
+    RETURN NIL
+END m_getStoreFrontNames_0__p_rO;
+PROCEDURE (this: StoreFrontsEntity) m_update_1__pO_rV*(l_updatedValues: Object);
+BEGIN
+        StoreFrontsEntity__super_updateWhere_3__hTTO(this, jgetf_NAME__cStoreFrontData(StoreFrontData__s_getInstance_0__h()), jcast_String(jm_get_1__hT__cHashMap(l_updatedValues, jgetf_NAME__cStoreFrontData(StoreFrontData__s_getInstance_0__h()))), l_updatedValues)
+END m_update_1__pO_rV;
+PROCEDURE (this: StoreFrontsEntity) m_createTableStatement_0__p_rT*(): Object;
+  VAR
+    l_storeFrontData: Object
+    l_stringBuffer: Object
+BEGIN
+        l_storeFrontData := StoreFrontData__s_getInstance_0__h()
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_CREATE_TABLE__cSqlStrings(this.f_sqlStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_tableName)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_START__cSqlStrings(this.f_sqlStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_NAME__cStoreFrontData(l_storeFrontData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_SIXTY_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_HOMEHOSTNAME__cStoreFrontData(l_storeFrontData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_HOMEHOSTNAMEPATH__cStoreFrontData(l_storeFrontData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_HOSTNAME__cStoreFrontData(l_storeFrontData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_HOSTNAMEPATH__cStoreFrontData(l_storeFrontData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_TESTHOMEHOSTNAME__cStoreFrontData(l_storeFrontData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_TESTHOMEHOSTNAMEPATH__cStoreFrontData(l_storeFrontData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_TESTHOSTNAME__cStoreFrontData(l_storeFrontData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_TESTHOSTNAMEPATH__cStoreFrontData(l_storeFrontData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_IMAGEPATH__cStoreFrontData(l_storeFrontData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_STATICPATH__cStoreFrontData(l_storeFrontData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_CATEGORYPATH__cStoreFrontData(l_storeFrontData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_INVENTORYCONTROL__cStoreFrontData(l_storeFrontData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_CONFIGURATION__cStoreFrontData(l_storeFrontData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_BLOB_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_SUBSTORES__cStoreFrontData(l_storeFrontData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_TAGLOCATION__cStoreFrontData(l_storeFrontData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_PACKAGELOCATION__cStoreFrontData(l_storeFrontData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_FTP__cStoreFrontData(l_storeFrontData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_FTPPATH__cStoreFrontData(l_storeFrontData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_FTPUSERNAME__cStoreFrontData(l_storeFrontData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_FTPPASSWORD__cStoreFrontData(l_storeFrontData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_TESTFTP__cStoreFrontData(l_storeFrontData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_TESTFTPPATH__cStoreFrontData(l_storeFrontData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_TESTFTPUSERNAME__cStoreFrontData(l_storeFrontData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_TESTFTPPASSWORD__cStoreFrontData(l_storeFrontData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_TIMECREATED__cEntryData(EntryData__s_getInstance_0__h()))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_BIG_INT_UNSIGNED_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_LASTMODIFIED__cEntryData(jm_getInstance_0__h__cEntryData(EntryData__s_getInstance_0__h())))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_BIG_INT_UNSIGNED_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_PRIMARY_KEY__cSqlStrings(this.f_sqlStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_NAME__cStoreFrontData(l_storeFrontData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_END__cSqlStrings(this.f_sqlStrings))
+        RETURN jm_toString_0__h__cStringMaker(l_stringBuffer)
+    RETURN NIL
+END m_createTableStatement_0__p_rT;
+PROCEDURE (this: StoreFrontsEntity) m_createTable_0__p_rT*(): Object;
+BEGIN
+        RETURN StoreFrontsEntity__super_createTable_1__hO(this, StoreFrontsEntity__u_createTableStatement_0__h(this))
+    RETURN NIL
+END m_createTable_0__p_rT;
+PROCEDURE (this: StoreFrontsEntity) m_dropTable_0__p_rT*(): Object;
+BEGIN
+        RETURN StoreFrontsEntity__super_dropTable_0__h(this)
+    RETURN NIL
+END m_dropTable_0__p_rT;
 

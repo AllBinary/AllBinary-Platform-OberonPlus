@@ -1,173 +1,154 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage views.admin.storefront*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package views.admin.storefront
-unit AddValidationStoreFrontView;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, StoreFrontInterface, LogUtil, ValidationComponentInterface, TransformInfoInterface, Document, Node, HttpContextView;
-
-type
-  {AB:TYPES}
-  TAddValidationStoreFrontView = class(THttpContextView, IValidationComponentInterface)
-  public
-    logUtil: TLogUtil;
-    newStoreFrontInterface: IStoreFrontInterface;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(transformInfoInterface_: ITransformInfoInterface);
-        function isValid: Boolean; virtual;
-        function getStoreViewsPath: string;
-        function validationInfo: string; virtual;
-        function toValidationInfoDoc: TDocument; virtual;
-        function toValidationInfoNode(document_: TDocument): TNode; virtual;
-        function view: string; virtual;
-        function getTransformInfoInterface: ITransformInfoInterface; virtual;
-  end;
-
-implementation
-uses
-  StoreFront, StoreFrontFactory, FREEBLISKET_PATH_GLOBALS, URLGLOBALS, AbFile, AbPath, StringMaker, StringUtil;
-
-
-{AB:CODE}
-
-procedure TAddValidationStoreFrontView.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  
-end;
-
-function TAddValidationStoreFrontView.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TAddValidationStoreFrontView.Create(transformInfoInterface_: ITransformInfoInterface);
-begin
-        inherited Create(transformInfoInterface_);
-        InitFields;
-        Self.newStoreFrontInterface := (TJava.ToObject(TStoreFront.Create(THttpServletRequest(TJava.ToObject(Self.getPageContext().getRequest())))) as IStoreFrontInterface);
-        if (Self.newStoreFrontInterface.getName()) = ('') then begin
-            Self.newStoreFrontInterface.setName(Self.getWeblisketSession().getStoreName());
-        end;
-end;
-    
-
-function TAddValidationStoreFrontView.isValid: Boolean;
-var
-  valid: Boolean;
-begin
-        try
-            valid := True;
-            if (Self.newStoreFrontInterface.isValid()) = (False) then begin
-                valid := False;
-            end;
-            if not TJava.IsNull(TStoreFrontFactory.getInstance(Self.newStoreFrontInterface.getName())) then begin
-                valid := False;
-            end;
-            if TAbFile.createAbFileFromAbPath(TAbPath.Create(Self.getStoreViewsPath(), TStringUtil.getInstance().EMPTY_STRING)).isFile() then begin
-                valid := False;
-            end;
-            Exit(valid);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEWERROR) then begin
-                Self.logUtil.put('Failed to validate form', TJava.Box(Self), Self.commonStrings.IS_VALID, TJava.Box(e));
-            end;
-            Exit(False);
-            end;
-        end;
-end;
-    
-
-// throws Exception
-function TAddValidationStoreFrontView.getStoreViewsPath: string;
-var
-  stringBuffer: TStringMaker;
-begin
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append(TURLGLOBALS.getMainPath());
-        stringBuffer.append(FREEBLISKET_PATH_GLOBALS.getInstance().XSLPATH);
-        stringBuffer.append(Self.newStoreFrontInterface.getName());
-        Exit(stringBuffer.toString());
-end;
-    
-
-function TAddValidationStoreFrontView.validationInfo: string;
-var
-  stringBuffer: TStringMaker;
-begin
-        try
-            stringBuffer := TStringMaker.Create();
-            if (Self.newStoreFrontInterface.isValid()) = (False) then begin
-                stringBuffer.append(Self.newStoreFrontInterface.validationInfo());
-            end;
-            if not TJava.IsNull(TStoreFrontFactory.getInstance(Self.newStoreFrontInterface.getName())) then begin
-                stringBuffer.append('Store name already used<br/>');
-            end;
-            if TAbFile.createAbFileFromAbPath(TAbPath.Create(Self.getStoreViewsPath(), TStringUtil.getInstance().EMPTY_STRING)).isFile() then begin
-                stringBuffer.append('Store name clashes with template name<br/>');
-            end;
-            Exit(stringBuffer.toString());
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEWERROR) then begin
-                Self.logUtil.put('Failed to generate validation error info', TJava.Box(Self), 'validationInfo()', TJava.Box(e));
-            end;
-            Exit('Error Validating Form');
-            end;
-        end;
-end;
-    
-
-function TAddValidationStoreFrontView.toValidationInfoDoc: TDocument;
-begin
-        Exit(nil);
-end;
-    
-
-function TAddValidationStoreFrontView.toValidationInfoNode(document_: TDocument): TNode;
-begin
-        Exit(nil);
-end;
-    
-
-// throws Exception
-function TAddValidationStoreFrontView.view: string;
-begin
-        Exit(Self.views.ValidationOnlyTempUtil.getInstance().view(Self));
-end;
-    
-
-// throws Exception
-function TAddValidationStoreFrontView.getTransformInfoInterface: ITransformInfoInterface;
-begin
-        Exit(inherited getTransformInfoInterface());
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass AddValidationStoreFrontView extends HttpContextView implements ValidationComponentInterface*)
+TYPE
+  AddValidationStoreFrontView* = POINTER TO RECORD (HttpContextView)
+    f_logUtil*: Object
+    f_newStoreFrontInterface*: Object
+  END
+VAR
+  AddValidationStoreFrontView__sinit: BOOLEAN
+PROCEDURE AddValidationStoreFrontView__clinit*();
+BEGIN
+    IF AddValidationStoreFrontView__sinit THEN RETURN END
+    AddValidationStoreFrontView__sinit := TRUE
+    HttpContextView__clinit()
+END AddValidationStoreFrontView__clinit;
+PROCEDURE AddValidationStoreFrontView__initFields*(this: AddValidationStoreFrontView);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+END AddValidationStoreFrontView__initFields;
+PROCEDURE AddValidationStoreFrontView__init_1__pO*(this: AddValidationStoreFrontView; l_transformInfoInterface: Object);
+BEGIN
+        HttpContextView__init_1__hO(this, l_transformInfoInterface)
+        AddValidationStoreFrontView__initFields(this)
+        this.f_newStoreFrontInterface := jcast_StoreFrontInterface(StoreFront__new_1__hO(jcast_HttpServletRequest(jm_getRequest_0__h__cPageContext(AddValidationStoreFrontView__u_getPageContext_0__h(this)))))
+        IF (jm_getName_0__h__cStoreFrontInterface(this.f_newStoreFrontInterface) = NIL) THEN
+            jm_setName_1__hT__cStoreFrontInterface(this.f_newStoreFrontInterface, jm_getStoreName_0__h__cWeblisketSession(AddValidationStoreFrontView__u_getWeblisketSession_0__h(this)))
+        END
+END AddValidationStoreFrontView__init_1__pO;
+PROCEDURE AddValidationStoreFrontView__new_1__pO*(l_transformInfoInterface: Object): Object;
+  VAR this: AddValidationStoreFrontView
+BEGIN
+    AddValidationStoreFrontView__clinit()
+    NEW(this)
+    AddValidationStoreFrontView__init_1__pO(this, l_transformInfoInterface)
+    RETURN this
+END AddValidationStoreFrontView__new_1__pO;
+PROCEDURE (this: AddValidationStoreFrontView) m_isValid_0__p_rO*(): Object;
+  VAR
+    l_valid: Object
+    l_e: Object
+    jres_N75173: JAny
+    jexc_N75173: Object
+    jtbrk_N75173: BOOLEAN
+    jtcont_N75173: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N75173();
+  BEGIN
+            l_valid := TRUE
+            IF (jm_isValid_0__h__cStoreFrontInterface(this.f_newStoreFrontInterface) = FALSE) THEN
+                l_valid := FALSE
+            END
+            IF (StoreFrontFactory__s_getInstance_1__hT(jm_getName_0__h__cStoreFrontInterface(this.f_newStoreFrontInterface)) # NIL) THEN
+                l_valid := FALSE
+            END
+            IF jm_isFile_0__h__cAbFile(AbFile__s_createAbFileFromAbPath_1__hO(AbPath__new_2__hOT(AddValidationStoreFrontView__u_getStoreViewsPath_0__h(this), jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h())))) THEN
+                l_valid := FALSE
+            END
+            jretv := l_valid; jret := TRUE; RETURN
+  END jtry_N75173;
+BEGIN
+        jtbrk_N75173 := FALSE; jtcont_N75173 := FALSE
+        PCALL(jres_N75173, jtry_N75173)
+        IF jres_N75173 # NIL THEN
+            jexc_N75173 := jr_excObj(jres_N75173)
+            IF jisa_Exception(jexc_N75173) THEN
+                l_e := jexc_N75173
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEWERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_str("Failed to validate form"), this, jgetf_IS_VALID__cCommonStrings(this.f_commonStrings), l_e)
+            END
+            RETURN FALSE
+            ELSE
+                RAISE(jres_N75173)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_isValid_0__p_rO;
+PROCEDURE (this: AddValidationStoreFrontView) m_getStoreViewsPath_0__p_rT*(): Object;
+  VAR
+    l_stringBuffer: Object
+BEGIN
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, URLGLOBALS__s_getMainPath_0__h())
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_XSLPATH__cFREEBLISKET_PATH_GLOBALS(FREEBLISKET_PATH_GLOBALS__s_getInstance_0__h()))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getName_0__h__cStoreFrontInterface(this.f_newStoreFrontInterface))
+        RETURN jm_toString_0__h__cStringMaker(l_stringBuffer)
+    RETURN NIL
+END m_getStoreViewsPath_0__p_rT;
+PROCEDURE (this: AddValidationStoreFrontView) m_validationInfo_0__p_rT*(): Object;
+  VAR
+    l_stringBuffer: Object
+    l_e: Object
+    jres_N75965: JAny
+    jexc_N75965: Object
+    jtbrk_N75965: BOOLEAN
+    jtcont_N75965: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N75965();
+  BEGIN
+            l_stringBuffer := StringMaker__new_0__h()
+            IF (jm_isValid_0__h__cStoreFrontInterface(this.f_newStoreFrontInterface) = FALSE) THEN
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jm_validationInfo_0__h__cStoreFrontInterface(this.f_newStoreFrontInterface))
+            END
+            IF (StoreFrontFactory__s_getInstance_1__hT(jm_getName_0__h__cStoreFrontInterface(this.f_newStoreFrontInterface)) # NIL) THEN
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Store name already used<br/>"))
+            END
+            IF jm_isFile_0__h__cAbFile(AbFile__s_createAbFileFromAbPath_1__hO(AbPath__new_2__hOT(AddValidationStoreFrontView__u_getStoreViewsPath_0__h(this), jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h())))) THEN
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Store name clashes with template name<br/>"))
+            END
+            jretv := jm_toString_0__h__cStringMaker(l_stringBuffer); jret := TRUE; RETURN
+  END jtry_N75965;
+BEGIN
+        jtbrk_N75965 := FALSE; jtcont_N75965 := FALSE
+        PCALL(jres_N75965, jtry_N75965)
+        IF jres_N75965 # NIL THEN
+            jexc_N75965 := jr_excObj(jres_N75965)
+            IF jisa_Exception(jexc_N75965) THEN
+                l_e := jexc_N75965
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEWERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_str("Failed to generate validation error info"), this, jr_str("validationInfo()"), l_e)
+            END
+            RETURN jr_str("Error Validating Form")
+            ELSE
+                RAISE(jres_N75965)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_validationInfo_0__p_rT;
+PROCEDURE (this: AddValidationStoreFrontView) m_toValidationInfoDoc_0__p_rO*(): Object;
+BEGIN
+        RETURN NIL
+    RETURN NIL
+END m_toValidationInfoDoc_0__p_rO;
+PROCEDURE (this: AddValidationStoreFrontView) m_toValidationInfoNode_1__pO_rO*(l_document: Object): Object;
+BEGIN
+        RETURN NIL
+    RETURN NIL
+END m_toValidationInfoNode_1__pO_rO;
+PROCEDURE (this: AddValidationStoreFrontView) m_view_0__p_rT*(): Object;
+BEGIN
+        RETURN jm_view_1__hO__cValidationOnlyTempUtil(ValidationOnlyTempUtil__s_getInstance_0__h(), this)
+    RETURN NIL
+END m_view_0__p_rT;
+PROCEDURE (this: AddValidationStoreFrontView) m_getTransformInfoInterface_0__p_rO*(): Object;
+BEGIN
+        RETURN AddValidationStoreFrontView__super_getTransformInfoInterface_0__h(this)
+    RETURN NIL
+END m_getTransformInfoInterface_0__p_rO;
 

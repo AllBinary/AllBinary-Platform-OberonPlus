@@ -1,504 +1,509 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.data.tables.user.commerce.inventory.order*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.data.tables.user.commerce.inventory.order
-unit OrderHistoryEntity;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicArrayList, StoreFrontInterface, Order, OrderHistory, LogUtil, AbSqlBean, OrderHistoryEntityInterface;
-
-type
-  {AB:TYPES}
-  TOrderHistoryEntity = class(TAbSqlBean, IOrderHistoryEntityInterface)
-  public
-    logUtil: TLogUtil;
-    tableName: string;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create;
-        procedure insert(userName: string; order_: TOrder); overload; virtual;
-        procedure insert(values: TBasicArrayList); overload; virtual;
-        procedure setStatus(orderId: string; status: string); virtual;
-        procedure setPaymentMethod(orderId: string; paymentMethod: string); virtual;
-        function getStoreOrders(storeFrontInterface_: IStoreFrontInterface): TBasicArrayList; virtual;
-        function getOrders(userName: string): TBasicArrayList; overload; virtual;
-        function getOrders(status: string; fromDate: string; toDate: string): TBasicArrayList; overload; virtual;
-        function getOrders(fromDate: string; toDate: string): TBasicArrayList; overload; virtual;
-        function getOrder(id: string): TOrderHistory; virtual;
-        function createTableStatement: string;
-        function createTable: string; virtual;
-        function dropTable: string; virtual;
-        procedure update(whereHashMap: TJavaHashMap<TObject, TObject>; orderHashMap: TJavaHashMap<TObject, TObject>); virtual;
-  end;
-
-implementation
-uses
-  BasicArrayListD, StoreFrontData, StoreFrontFactory, EntryData, HistoryDbInitInfo, UserData, BillingAddressData, ShippingAddressData, StreetAddress, Basket, BasketInterface, OrderData, OrderHistoryData, Money, PaymentData, PaymentInterface, TaxFactory, ShippingMethodData, ShippingMethods, ShippingInterface, OrderHistoryIdGenerator, TableDataFactory, BillingAddressesEntity, ShippingAddressesEntity, PaymentEntity, StdUtil, SuperCrypt, StringMaker, StringUtil, AbeClientInformationInterface, ServiceClientInformationInterfaceFactory;
-
-
-{AB:CODE}
-
-procedure TOrderHistoryEntity.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.tableName := 'orderhistory';
-end;
-
-function TOrderHistoryEntity.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TOrderHistoryEntity.Create;
-begin
-        inherited Create(THistoryDbInitInfo.Create());
-        InitFields;
-        Self.setTableName(Self.tableName);
-end;
-    
-
-procedure TOrderHistoryEntity.insert(userName: string; order_: TOrder);
-var
-  vector: TBasicArrayList;
-  paymentInterface_: IPaymentInterface;
-  billingAddress: TStreetAddress;
-  shippingAddress: TStreetAddress;
-  abeClientInformation: IAbeClientInformationInterface;
-  storeFrontInterface_: IStoreFrontInterface;
-  shippingInterface_: IShippingInterface;
-  shippingCost: TMoney;
-  basketInterface_: IBasketInterface;
-  subTotal: TMoney;
-  taxRate: Single;
-  tax: TMoney;
-  total: TMoney;
-  empty: string;
-  ZERO: string;
-  calendar: TCalendar;
-  time: string;
-  random_: Integer;
-begin
-        vector := TBasicArrayListD.Create();
-        try
-            paymentInterface_ := TPaymentEntity.Create().getDefault(userName);
-            billingAddress := TBillingAddressesEntity.Create(userName).getDefault();
-            shippingAddress := TShippingAddressesEntity.Create(userName).getDefault();
-            abeClientInformation := TServiceClientInformationInterfaceFactory.getInstance();
-            storeFrontInterface_ := TStoreFrontFactory.getInstance(order_.getStoreName());
-            shippingInterface_ := TShippingMethods.Create(abeClientInformation, storeFrontInterface_).getShippingInterface(order_.getShippingMethod());
-            shippingCost := shippingInterface_.getCost(order_);
-            basketInterface_ := order_.getBasket();
-            subTotal := basketInterface_.getSubTotal();
-            taxRate := TTaxFactory.getInstance().getInstance(abeClientInformation, storeFrontInterface_).getTaxRate(shippingAddress, storeFrontInterface_);
-            tax := TMoney.Create();
-            total := TMoney.Create();
-            total.add(shippingCost.toString());
-            total.add(subTotal.toString());
-            tax.add(total.toString());
-            tax.multiply(taxRate);
-            total.add(tax.toString());
-            empty := TStringUtil.getInstance().EMPTY_STRING;
-            vector.add(TJava.Box(TOrderHistoryIdGenerator.Create().getNext()));
-            ZERO := TTableDataFactory.getInstance().ZERO_STRING;
-            vector.add(TJava.Box(order_.getId()));
-            vector.add(TJava.Box(userName));
-            vector.add(TJava.Box(order_.getStoreName()));
-            calendar := TCalendar.getInstance();
-            time := TJava.NewString(calendar.getTimeInMillis().toString());
-            vector.add(TJava.Box(ZERO));
-            vector.add(TJava.Box(time));
-            vector.add(TJava.Box(ZERO));
-            vector.add(TJava.Box(ZERO));
-            vector.add(TJava.Box(TOrderHistoryData.PREPROCESSING));
-            vector.add(TJava.Box(order_.getPaymentMethod()));
-            if (paymentInterface_) <> (nil) then begin
-                vector.add(TJava.Box(paymentInterface_.getName()));
-                vector.add(TJava.Box(paymentInterface_.getType()));
-                vector.add(TJava.Box(paymentInterface_.getExpiration()));
-                random_ := TJavaRandom.Create().nextInt(TSuperCrypt.KEYMAX);
-                vector.add(TJava.Box(TSuperCrypt.Create(random_).encrypt(paymentInterface_.getNumber())));
-                vector.add(TJava.Box(random_.toString()));
-            end else begin
-                vector.add(TJava.Box(empty));
-                vector.add(TJava.Box(empty));
-                vector.add(TJava.Box(empty));
-                vector.add(TJava.Box(empty));
-                vector.add(TJava.Box(ZERO));
-            end;
-            if (billingAddress) <> (nil) then begin
-                vector.add(TJava.Box(billingAddress.getName()));
-                vector.add(TJava.Box(billingAddress.getStreet()));
-                vector.add(TJava.Box(billingAddress.getCity()));
-                vector.add(TJava.Box(billingAddress.getState()));
-                vector.add(TJava.Box(billingAddress.getCode()));
-                vector.add(TJava.Box(billingAddress.getCountry()));
-            end else begin
-                vector.add(TJava.Box(empty));
-                vector.add(TJava.Box(empty));
-                vector.add(TJava.Box(empty));
-                vector.add(TJava.Box(empty));
-                vector.add(TJava.Box(empty));
-                vector.add(TJava.Box(empty));
-            end;
-            if (shippingAddress) <> (nil) then begin
-                vector.add(TJava.Box(shippingAddress.getName()));
-                vector.add(TJava.Box(shippingAddress.getStreet()));
-                vector.add(TJava.Box(shippingAddress.getCity()));
-                vector.add(TJava.Box(shippingAddress.getState()));
-                vector.add(TJava.Box(shippingAddress.getCode()));
-                vector.add(TJava.Box(shippingAddress.getCountry()));
-            end else begin
-                vector.add(TJava.Box(empty));
-                vector.add(TJava.Box(empty));
-                vector.add(TJava.Box(empty));
-                vector.add(TJava.Box(empty));
-                vector.add(TJava.Box(empty));
-                vector.add(TJava.Box(empty));
-            end;
-            vector.add(TJava.Box(order_.getShippingMethod()));
-            vector.add(TJava.Box(subTotal.toString()));
-            vector.add(TJava.Box(shippingCost.toString()));
-            vector.add(TJava.Box(tax.toString()));
-            vector.add(TJava.Box(total.toString()));
-            vector.add(TJava.Box(order_.getSpecial()));
-            vector.add(TJava.Box(order_.getUserComments()));
-            vector.add(TJava.Box(order_.getUserCancelComments()));
-            vector.add(TJava.Box(order_.getStoreComments()));
-            vector.add(TJava.Box(order_.getStoreCancelComments()));
-            Self.insert(vector);
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.putF(Self.commonStrings.SUCCESS, TJava.Box(Self), INSERT);
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.put('Command Failed: ' + TJava.ToString(vector), TJava.Box(Self), INSERT, TJava.Box(e));
-            end;
-            end;
-        end;
-end;
-    
-
-procedure TOrderHistoryEntity.insert(values: TBasicArrayList);
-begin
-        try
-            inherited insert(values);
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.putF(Self.commonStrings.SUCCESS, TJava.Box(Self), INSERT);
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.put(Self.commonStrings.FAILURE, TJava.Box(Self), INSERT, TJava.Box(e));
-            end;
-            end;
-        end;
-end;
-    
-
-procedure TOrderHistoryEntity.setStatus(orderId: string; status: string);
-var
-  calendar: TCalendar;
-  time: string;
-  updateHashMap: TJavaHashMap<TObject, TObject>;
-begin
-        try
-            calendar := TCalendar.getInstance();
-            time := TJava.NewString(calendar.getTimeInMillis().toString());
-            updateHashMap := TStdUtil.getInstance().createHashMap();
-            updateHashMap.put(TJava.Box(TOrderHistoryData.STATUS), TJava.Box(status));
-            if (CompareStr(status, TOrderHistoryData.CANCELLED)) = (0) then begin
-                updateHashMap.put(TJava.Box(TOrderHistoryData.CANCELDATE), TJava.Box(time));
-            end else if (CompareStr(status, TOrderHistoryData.SHIPPED)) = (0) then begin
-                updateHashMap.put(TJava.Box(TOrderHistoryData.SHIPPEDDATE), TJava.Box(time));
-            end;
-            inherited updateWhere(TOrderData.ID, orderId, updateHashMap);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.put(Self.commonStrings.FAILURE, TJava.Box(Self), 'setStatus', TJava.Box(e));
-            end;
-            end;
-        end;
-end;
-    
-
-procedure TOrderHistoryEntity.setPaymentMethod(orderId: string; paymentMethod: string);
-var
-  calendar: TCalendar;
-  time: string;
-  updateHashMap: TJavaHashMap<TObject, TObject>;
-begin
-        try
-            calendar := TCalendar.getInstance();
-            time := TJava.NewString(calendar.getTimeInMillis().toString());
-            updateHashMap := TStdUtil.getInstance().createHashMap();
-            updateHashMap.put(TJava.Box(TPaymentData.METHOD), TJava.Box(paymentMethod));
-            updateHashMap.put(TJava.Box(TOrderHistoryData.TRANSDATE), TJava.Box(time));
-            inherited updateWhere(TOrderData.ID, orderId, updateHashMap);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.put(Self.commonStrings.FAILURE, TJava.Box(Self), 'setPaymentMethod', TJava.Box(e));
-            end;
-            end;
-        end;
-end;
-    
-
-// throws Exception
-function TOrderHistoryEntity.getStoreOrders(storeFrontInterface_: IStoreFrontInterface): TBasicArrayList;
-var
-  orderReviewVector: TBasicArrayList;
-  whereHashMap: TJavaHashMap<TObject, TObject>;
-  orderHashMapVector: TBasicArrayList;
-  size: Integer;
-  orderReviewHashMap: TJavaHashMap<TObject, TObject>;
-  orderReview: TOrderHistory;
-  i: Integer;
-begin
-        orderReviewVector := TBasicArrayListD.Create();
-        whereHashMap := TStdUtil.getInstance().createHashMap();
-        whereHashMap.put(TJava.Box(TStoreFrontData.getInstance().NAME), TJava.Box(storeFrontInterface_.getName()));
-        orderHashMapVector := inherited getRows(whereHashMap);
-        size := orderHashMapVector.size();
-        for i := 0 to size - 1 do begin
-            orderReviewHashMap := TJavaHashMap<TObject, TObject>(TJava.ToObject(orderHashMapVector.get(i)));
-            orderReview := TOrderHistory.Create(TBasket.Create(), orderReviewHashMap);
-            orderReviewVector.add(TJava.Box(orderReview));
-        end;
-        Exit(orderReviewVector);
-end;
-    
-
-// throws Exception
-function TOrderHistoryEntity.getOrders(userName: string): TBasicArrayList;
-var
-  orderReviewVector: TBasicArrayList;
-  whereHashMap: TJavaHashMap<TObject, TObject>;
-  orderHashMapVector: TBasicArrayList;
-  size: Integer;
-  orderReviewHashMap: TJavaHashMap<TObject, TObject>;
-  orderReview: TOrderHistory;
-  index: Integer;
-begin
-        orderReviewVector := TBasicArrayListD.Create();
-        whereHashMap := TStdUtil.getInstance().createHashMap();
-        whereHashMap.put(TJava.Box(TUserData.USERNAME), TJava.Box(userName));
-        orderHashMapVector := inherited getRows(whereHashMap);
-        size := orderHashMapVector.size();
-        for index := 0 to size - 1 do begin
-            orderReviewHashMap := TJavaHashMap<TObject, TObject>(TJava.ToObject(orderHashMapVector.get(index)));
-            orderReview := TOrderHistory.Create(TBasket.Create(), orderReviewHashMap);
-            orderReviewVector.add(TJava.Box(orderReview));
-        end;
-        Exit(orderReviewVector);
-end;
-    
-
-// throws Exception
-function TOrderHistoryEntity.getOrders(status: string; fromDate: string; toDate: string): TBasicArrayList;
-var
-  orderReviewVector: TBasicArrayList;
-  whereHashMap: TJavaHashMap<TObject, TObject>;
-  orderHashMapVector: TBasicArrayList;
-  size: Integer;
-  orderReviewHashMap: TJavaHashMap<TObject, TObject>;
-  orderReview: TOrderHistory;
-  index: Integer;
-begin
-        orderReviewVector := TBasicArrayListD.Create();
-        whereHashMap := TStdUtil.getInstance().createHashMap();
-        whereHashMap.put(TJava.Box(TOrderHistoryData.STATUS), TJava.Box(status));
-        orderHashMapVector := inherited getRowsWhereBetween(whereHashMap, TOrderHistoryData.ORDERDATE, fromDate, toDate);
-        size := orderHashMapVector.size();
-        for index := 0 to size - 1 do begin
-            orderReviewHashMap := TJavaHashMap<TObject, TObject>(TJava.ToObject(orderHashMapVector.get(index)));
-            orderReview := TOrderHistory.Create(TBasket.Create(), orderReviewHashMap);
-            orderReviewVector.add(TJava.Box(orderReview));
-        end;
-        Exit(orderReviewVector);
-end;
-    
-
-// throws Exception
-function TOrderHistoryEntity.getOrders(fromDate: string; toDate: string): TBasicArrayList;
-var
-  orderReviewVector: TBasicArrayList;
-  orderHashMapVector: TBasicArrayList;
-  size: Integer;
-  orderReviewHashMap: TJavaHashMap<TObject, TObject>;
-  orderReview: TOrderHistory;
-  index: Integer;
-begin
-        orderReviewVector := TBasicArrayListD.Create();
-        orderHashMapVector := inherited getRowsWhereBetween(TOrderHistoryData.ORDERDATE, fromDate, toDate);
-        size := orderHashMapVector.size();
-        for index := 0 to size - 1 do begin
-            orderReviewHashMap := TJavaHashMap<TObject, TObject>(TJava.ToObject(orderHashMapVector.get(index)));
-            orderReview := TOrderHistory.Create(TBasket.Create(), orderReviewHashMap);
-            orderReviewVector.add(TJava.Box(orderReview));
-        end;
-        Exit(orderReviewVector);
-end;
-    
-
-// throws Exception
-function TOrderHistoryEntity.getOrder(id: string): TOrderHistory;
-var
-  whereHashMap: TJavaHashMap<TObject, TObject>;
-  orderReviewHashMap: TJavaHashMap<TObject, TObject>;
-  orderHistory_: TOrderHistory;
-begin
-        whereHashMap := TStdUtil.getInstance().createHashMap();
-        whereHashMap.put(TJava.Box(TOrderData.ID), TJava.Box(id));
-        orderReviewHashMap := inherited getRow(whereHashMap);
-        if (orderReviewHashMap) <> (nil) then begin
-            orderHistory_ := TOrderHistory.Create(TBasket.Create(), orderReviewHashMap);
-            Exit(orderHistory_);
-        end else begin
-            Exit(nil);
-        end;
-end;
-    
-
-function TOrderHistoryEntity.createTableStatement: string;
-var
-  entryData_: TEntryData;
-  stringBuffer: TStringMaker;
-begin
-        entryData_ := TEntryData.getInstance();
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append('CREATE TABLE ');
-        stringBuffer.append(Self.tableName);
-        stringBuffer.append(' (');
-        stringBuffer.append(entryData_.ID);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_BIG_INT_UNSIGNED_NOT_NULL);
-        stringBuffer.append(TOrderData.ID);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_BIG_INT_UNSIGNED_NOT_NULL);
-        stringBuffer.append(TUserData.USERNAME);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TStoreFrontData.getInstance().NAME);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TOrderHistoryData.SHIPPEDDATE);
-        stringBuffer.append(' BIGINT(19) UNSIGNED ,');
-        stringBuffer.append(TOrderHistoryData.ORDERDATE);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_BIG_INT_UNSIGNED_NOT_NULL);
-        stringBuffer.append(TOrderHistoryData.TRANSDATE);
-        stringBuffer.append(' BIGINT(19) UNSIGNED ,');
-        stringBuffer.append(TOrderHistoryData.CANCELDATE);
-        stringBuffer.append(' BIGINT(19) UNSIGNED ,');
-        stringBuffer.append(TOrderHistoryData.STATUS);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TPaymentData.METHOD);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TPaymentData.NAME);
-        stringBuffer.append(' VARCHAR(255) ,');
-        stringBuffer.append(TPaymentData.TYPE_);
-        stringBuffer.append(' VARCHAR(255) ,');
-        stringBuffer.append(TPaymentData.EXPIRATION);
-        stringBuffer.append(' VARCHAR(255) ,');
-        stringBuffer.append(TPaymentData.NUMBER);
-        stringBuffer.append(' VARCHAR(255) ,');
-        stringBuffer.append(entryData_.ENCRYPTION);
-        stringBuffer.append(' BIGINT(19) UNSIGNED ,');
-        stringBuffer.append(TBillingAddressData.NAME);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TBillingAddressData.STREET);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TBillingAddressData.CITY);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TBillingAddressData.STATE);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TBillingAddressData.CODE);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TBillingAddressData.COUNTRY);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TShippingAddressData.NAME);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TShippingAddressData.STREET);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TShippingAddressData.CITY);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TShippingAddressData.STATE);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TShippingAddressData.CODE);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TShippingAddressData.COUNTRY);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TShippingMethodData.NAME);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TOrderHistoryData.SUBTOTAL);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TOrderHistoryData.SHIPPINGCOST);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TOrderHistoryData.TAX);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TOrderHistoryData.TOTAL);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(entryData_.SPECIAL);
-        stringBuffer.append(' VARCHAR(255) ,');
-        stringBuffer.append(TOrderData.CUSTOMERCOMMENT);
-        stringBuffer.append(Self.sqlTypeStrings.BLOB_NOT_NULL);
-        stringBuffer.append(TOrderData.CUSTOMERCANCELCOMMENT);
-        stringBuffer.append(Self.sqlTypeStrings.BLOB_NOT_NULL);
-        stringBuffer.append(TOrderData.STORECOMMENT);
-        stringBuffer.append(Self.sqlTypeStrings.BLOB_NOT_NULL);
-        stringBuffer.append(TOrderData.STORECANCELCOMMENT);
-        stringBuffer.append(Self.sqlTypeStrings.BLOB_NOT_NULL);
-        stringBuffer.append('PRIMARY KEY(');
-        stringBuffer.append(entryData_.ID);
-        stringBuffer.append(') )');
-        Exit(stringBuffer.toString());
-end;
-    
-
-function TOrderHistoryEntity.createTable: string;
-begin
-        Exit(inherited createTable(Self.createTableStatement()));
-end;
-    
-
-function TOrderHistoryEntity.dropTable: string;
-begin
-        Exit(inherited dropTable());
-end;
-    
-
-// throws Exception
-procedure TOrderHistoryEntity.update(whereHashMap: TJavaHashMap<TObject, TObject>; orderHashMap: TJavaHashMap<TObject, TObject>);
-begin
-        try
-            Self.updateWhere(whereHashMap, orderHashMap);
-        except
-            on e: SysUtils.Exception do begin
-            raise e;
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass OrderHistoryEntity extends AbSqlBean implements OrderHistoryEntityInterface*)
+TYPE
+  OrderHistoryEntity* = POINTER TO RECORD (AbSqlBean)
+    f_logUtil*: Object
+    f_tableName*: Object
+  END
+VAR
+  OrderHistoryEntity__sinit: BOOLEAN
+PROCEDURE OrderHistoryEntity__clinit*();
+BEGIN
+    IF OrderHistoryEntity__sinit THEN RETURN END
+    OrderHistoryEntity__sinit := TRUE
+    AbSqlBean__clinit()
+END OrderHistoryEntity__clinit;
+PROCEDURE OrderHistoryEntity__initFields*(this: OrderHistoryEntity);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_tableName := jr_str("orderhistory")
+END OrderHistoryEntity__initFields;
+PROCEDURE OrderHistoryEntity__init_0__p*(this: OrderHistoryEntity);
+BEGIN
+        AbSqlBean__init_1__hO(this, HistoryDbInitInfo__new_0__h())
+        OrderHistoryEntity__initFields(this)
+        OrderHistoryEntity__u_setTableName_1__hT(this, this.f_tableName)
+END OrderHistoryEntity__init_0__p;
+PROCEDURE OrderHistoryEntity__new_0__p*(): Object;
+  VAR this: OrderHistoryEntity
+BEGIN
+    OrderHistoryEntity__clinit()
+    NEW(this)
+    OrderHistoryEntity__init_0__p(this)
+    RETURN this
+END OrderHistoryEntity__new_0__p;
+PROCEDURE (this: OrderHistoryEntity) m_insert_2__pTO_rV*(l_userName: Object; l_order: Object);
+  VAR
+    l_vector: Object
+    l_paymentInterface: Object
+    l_billingAddress: Object
+    l_shippingAddress: Object
+    l_abeClientInformation: Object
+    l_storeFrontInterface: Object
+    l_shippingInterface: Object
+    l_shippingCost: Object
+    l_basketInterface: Object
+    l_subTotal: Object
+    l_taxRate: Object
+    l_tax: Object
+    l_total: Object
+    l_empty: Object
+    l_ZERO: Object
+    l_calendar: Object
+    l_time: Object
+    l_random: INT32
+    l_e: Object
+    jres_N83001: JAny
+    jexc_N83001: Object
+    jtbrk_N83001: BOOLEAN
+    jtcont_N83001: BOOLEAN
+  PROCEDURE jtry_N83001();
+  BEGIN
+            l_paymentInterface := jm_getDefault_1__hT__cPaymentEntity(PaymentEntity__new_0__h(), l_userName)
+            l_billingAddress := jm_getDefault_0__h__cBillingAddressesEntity(BillingAddressesEntity__new_1__hT(l_userName))
+            l_shippingAddress := jm_getDefault_0__h__cShippingAddressesEntity(ShippingAddressesEntity__new_1__hT(l_userName))
+            l_abeClientInformation := ServiceClientInformationInterfaceFactory__s_getInstance_0__h()
+            l_storeFrontInterface := StoreFrontFactory__s_getInstance_1__hT(jm_getStoreName_0__h__cOrder(l_order))
+            l_shippingInterface := jm_getShippingInterface_1__hT__cShippingMethods(ShippingMethods__new_2__hOO(l_abeClientInformation, l_storeFrontInterface), jm_getShippingMethod_0__h__cOrder(l_order))
+            l_shippingCost := jm_getCost_1__hO__cShippingInterface(l_shippingInterface, l_order)
+            l_basketInterface := jm_getBasket_0__h__cOrder(l_order)
+            l_subTotal := jm_getSubTotal_0__h__cBasketInterface(l_basketInterface)
+            l_taxRate := jm_getTaxRate_2__hOO__cTaxModuleInterface(jm_getInstance_2__hOO__cTaxFactory(TaxFactory__s_getInstance_0__h(), l_abeClientInformation, l_storeFrontInterface), l_shippingAddress, l_storeFrontInterface)
+            l_tax := Money__new_0__h()
+            l_total := Money__new_0__h()
+            jm_add_1__hT__cMoney(l_total, jm_toString_0__h__cMoney(l_shippingCost))
+            jm_add_1__hT__cMoney(l_total, jm_toString_0__h__cMoney(l_subTotal))
+            jm_add_1__hT__cMoney(l_tax, jm_toString_0__h__cMoney(l_total))
+            jm_multiply_1__hO__cMoney(l_tax, l_taxRate)
+            jm_add_1__hT__cMoney(l_total, jm_toString_0__h__cMoney(l_tax))
+            l_empty := jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h())
+            jm_add_1__hT__cBasicArrayList(l_vector, jm_getNext_0__h__cOrderHistoryIdGenerator(OrderHistoryIdGenerator__new_0__h()))
+            l_ZERO := jgetf_ZERO_STRING__cTableDataFactory(TableDataFactory__s_getInstance_0__h())
+            jm_add_1__hT__cBasicArrayList(l_vector, jm_getId_0__h__cOrder(l_order))
+            jm_add_1__hT__cBasicArrayList(l_vector, l_userName)
+            jm_add_1__hT__cBasicArrayList(l_vector, jm_getStoreName_0__h__cOrder(l_order))
+            l_calendar := Calendar__s_getInstance_0__h()
+            l_time := String__new_1__hT(jm_toString_0__h__cLong(Long__new_1__hJ(jm_getTimeInMillis_0__h__cCalendar(l_calendar))))
+            jm_add_1__hT__cBasicArrayList(l_vector, l_ZERO)
+            jm_add_1__hT__cBasicArrayList(l_vector, l_time)
+            jm_add_1__hT__cBasicArrayList(l_vector, l_ZERO)
+            jm_add_1__hT__cBasicArrayList(l_vector, l_ZERO)
+            jm_add_1__hT__cBasicArrayList(l_vector, OrderHistoryData__sget_PREPROCESSING())
+            jm_add_1__hT__cBasicArrayList(l_vector, jm_getPaymentMethod_0__h__cOrder(l_order))
+            IF (l_paymentInterface # NIL) THEN
+                jm_add_1__hT__cBasicArrayList(l_vector, jm_getName_0__h__cPaymentInterface(l_paymentInterface))
+                jm_add_1__hT__cBasicArrayList(l_vector, jm_getType_0__h__cPaymentInterface(l_paymentInterface))
+                jm_add_1__hT__cBasicArrayList(l_vector, jm_getExpiration_0__h__cPaymentInterface(l_paymentInterface))
+                l_random := jm_nextInt_1__hI__cRandom(Random__new_0__h(), SuperCrypt__sget_KEYMAX())
+                jm_add_1__hT__cBasicArrayList(l_vector, jm_encrypt_1__hT__cSuperCrypt(SuperCrypt__new_1__hI(l_random), jm_getNumber_0__h__cPaymentInterface(l_paymentInterface)))
+                jm_add_1__hT__cBasicArrayList(l_vector, jm_toString_0__h__cInteger(Integer__new_1__hI(l_random)))
+            ELSE
+                jm_add_1__hT__cBasicArrayList(l_vector, l_empty)
+                jm_add_1__hT__cBasicArrayList(l_vector, l_empty)
+                jm_add_1__hT__cBasicArrayList(l_vector, l_empty)
+                jm_add_1__hT__cBasicArrayList(l_vector, l_empty)
+                jm_add_1__hT__cBasicArrayList(l_vector, l_ZERO)
+            END
+            IF (l_billingAddress # NIL) THEN
+                jm_add_1__hT__cBasicArrayList(l_vector, jm_getName_0__h__cStreetAddress(l_billingAddress))
+                jm_add_1__hT__cBasicArrayList(l_vector, jm_getStreet_0__h__cStreetAddress(l_billingAddress))
+                jm_add_1__hT__cBasicArrayList(l_vector, jm_getCity_0__h__cStreetAddress(l_billingAddress))
+                jm_add_1__hT__cBasicArrayList(l_vector, jm_getState_0__h__cStreetAddress(l_billingAddress))
+                jm_add_1__hT__cBasicArrayList(l_vector, jm_getCode_0__h__cStreetAddress(l_billingAddress))
+                jm_add_1__hT__cBasicArrayList(l_vector, jm_getCountry_0__h__cStreetAddress(l_billingAddress))
+            ELSE
+                jm_add_1__hT__cBasicArrayList(l_vector, l_empty)
+                jm_add_1__hT__cBasicArrayList(l_vector, l_empty)
+                jm_add_1__hT__cBasicArrayList(l_vector, l_empty)
+                jm_add_1__hT__cBasicArrayList(l_vector, l_empty)
+                jm_add_1__hT__cBasicArrayList(l_vector, l_empty)
+                jm_add_1__hT__cBasicArrayList(l_vector, l_empty)
+            END
+            IF (l_shippingAddress # NIL) THEN
+                jm_add_1__hT__cBasicArrayList(l_vector, jm_getName_0__h__cStreetAddress(l_shippingAddress))
+                jm_add_1__hT__cBasicArrayList(l_vector, jm_getStreet_0__h__cStreetAddress(l_shippingAddress))
+                jm_add_1__hT__cBasicArrayList(l_vector, jm_getCity_0__h__cStreetAddress(l_shippingAddress))
+                jm_add_1__hT__cBasicArrayList(l_vector, jm_getState_0__h__cStreetAddress(l_shippingAddress))
+                jm_add_1__hT__cBasicArrayList(l_vector, jm_getCode_0__h__cStreetAddress(l_shippingAddress))
+                jm_add_1__hT__cBasicArrayList(l_vector, jm_getCountry_0__h__cStreetAddress(l_shippingAddress))
+            ELSE
+                jm_add_1__hT__cBasicArrayList(l_vector, l_empty)
+                jm_add_1__hT__cBasicArrayList(l_vector, l_empty)
+                jm_add_1__hT__cBasicArrayList(l_vector, l_empty)
+                jm_add_1__hT__cBasicArrayList(l_vector, l_empty)
+                jm_add_1__hT__cBasicArrayList(l_vector, l_empty)
+                jm_add_1__hT__cBasicArrayList(l_vector, l_empty)
+            END
+            jm_add_1__hT__cBasicArrayList(l_vector, jm_getShippingMethod_0__h__cOrder(l_order))
+            jm_add_1__hT__cBasicArrayList(l_vector, jm_toString_0__h__cMoney(l_subTotal))
+            jm_add_1__hT__cBasicArrayList(l_vector, jm_toString_0__h__cMoney(l_shippingCost))
+            jm_add_1__hT__cBasicArrayList(l_vector, jm_toString_0__h__cMoney(l_tax))
+            jm_add_1__hT__cBasicArrayList(l_vector, jm_toString_0__h__cMoney(l_total))
+            jm_add_1__hT__cBasicArrayList(l_vector, jm_getSpecial_0__h__cOrder(l_order))
+            jm_add_1__hT__cBasicArrayList(l_vector, jm_getUserComments_0__h__cOrder(l_order))
+            jm_add_1__hT__cBasicArrayList(l_vector, jm_getUserCancelComments_0__h__cOrder(l_order))
+            jm_add_1__hT__cBasicArrayList(l_vector, jm_getStoreComments_0__h__cOrder(l_order))
+            jm_add_1__hT__cBasicArrayList(l_vector, jm_getStoreCancelComments_0__h__cOrder(l_order))
+            OrderHistoryEntity__u_insert_1__hO(this, l_vector)
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOU__cLogUtil(this.f_logUtil, jgetf_SUCCESS__cCommonStrings(this.f_commonStrings), this, OrderHistoryEntity__uget_INSERT(this))
+            END
+  END jtry_N83001;
+BEGIN
+        l_vector := BasicArrayListD__new_0__h()
+        jtbrk_N83001 := FALSE; jtcont_N83001 := FALSE
+        PCALL(jres_N83001, jtry_N83001)
+        IF jres_N83001 # NIL THEN
+            jexc_N83001 := jr_excObj(jres_N83001)
+            IF jisa_Exception(jexc_N83001) THEN
+                l_e := jexc_N83001
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOUU__cLogUtil(this.f_logUtil, jr_concat(jr_str("Command Failed: "), jr_strO(l_vector)), this, OrderHistoryEntity__uget_INSERT(this), l_e)
+            END
+            ELSE
+                RAISE(jres_N83001)
+            END
+        END
+END m_insert_2__pTO_rV;
+PROCEDURE (this: OrderHistoryEntity) m_insert_1__pO_rV*(l_values: Object);
+  VAR
+    l_e: Object
+    jres_N86714: JAny
+    jexc_N86714: Object
+    jtbrk_N86714: BOOLEAN
+    jtcont_N86714: BOOLEAN
+  PROCEDURE jtry_N86714();
+  BEGIN
+            OrderHistoryEntity__super_insert_1__hO(this, l_values)
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOU__cLogUtil(this.f_logUtil, jgetf_SUCCESS__cCommonStrings(this.f_commonStrings), this, OrderHistoryEntity__uget_INSERT(this))
+            END
+  END jtry_N86714;
+BEGIN
+        jtbrk_N86714 := FALSE; jtcont_N86714 := FALSE
+        PCALL(jres_N86714, jtry_N86714)
+        IF jres_N86714 # NIL THEN
+            jexc_N86714 := jr_excObj(jres_N86714)
+            IF jisa_Exception(jexc_N86714) THEN
+                l_e := jexc_N86714
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOUU__cLogUtil(this.f_logUtil, jgetf_FAILURE__cCommonStrings(this.f_commonStrings), this, OrderHistoryEntity__uget_INSERT(this), l_e)
+            END
+            ELSE
+                RAISE(jres_N86714)
+            END
+        END
+END m_insert_1__pO_rV;
+PROCEDURE (this: OrderHistoryEntity) m_setStatus_2__pTT_rV*(l_orderId: Object; l_status: Object);
+  VAR
+    l_calendar: Object
+    l_time: Object
+    l_updateHashMap: Object
+    l_e: Object
+    jres_N87071: JAny
+    jexc_N87071: Object
+    jtbrk_N87071: BOOLEAN
+    jtcont_N87071: BOOLEAN
+  PROCEDURE jtry_N87071();
+  BEGIN
+            l_calendar := Calendar__s_getInstance_0__h()
+            l_time := String__new_1__hT(jm_toString_0__h__cLong(Long__new_1__hJ(jm_getTimeInMillis_0__h__cCalendar(l_calendar))))
+            l_updateHashMap := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+            jm_put_2__hTT__cHashMap(l_updateHashMap, OrderHistoryData__sget_STATUS(), l_status)
+            IF (jm_compareTo_1__hT__cString(l_status, OrderHistoryData__sget_CANCELLED()) = 0) THEN
+                jm_put_2__hTT__cHashMap(l_updateHashMap, OrderHistoryData__sget_CANCELDATE(), l_time)
+            ELSIF (jm_compareTo_1__hT__cString(l_status, OrderHistoryData__sget_SHIPPED()) = 0) THEN
+                jm_put_2__hTT__cHashMap(l_updateHashMap, OrderHistoryData__sget_SHIPPEDDATE(), l_time)
+            END
+            OrderHistoryEntity__super_updateWhere_3__hTTO(this, OrderData__sget_ID(), l_orderId, l_updateHashMap)
+  END jtry_N87071;
+BEGIN
+        jtbrk_N87071 := FALSE; jtcont_N87071 := FALSE
+        PCALL(jres_N87071, jtry_N87071)
+        IF jres_N87071 # NIL THEN
+            jexc_N87071 := jr_excObj(jres_N87071)
+            IF jisa_Exception(jexc_N87071) THEN
+                l_e := jexc_N87071
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_FAILURE__cCommonStrings(this.f_commonStrings), this, jr_str("setStatus"), l_e)
+            END
+            ELSE
+                RAISE(jres_N87071)
+            END
+        END
+END m_setStatus_2__pTT_rV;
+PROCEDURE (this: OrderHistoryEntity) m_setPaymentMethod_2__pTT_rV*(l_orderId: Object; l_paymentMethod: Object);
+  VAR
+    l_calendar: Object
+    l_time: Object
+    l_updateHashMap: Object
+    l_e: Object
+    jres_N87773: JAny
+    jexc_N87773: Object
+    jtbrk_N87773: BOOLEAN
+    jtcont_N87773: BOOLEAN
+  PROCEDURE jtry_N87773();
+  BEGIN
+            l_calendar := Calendar__s_getInstance_0__h()
+            l_time := String__new_1__hT(jm_toString_0__h__cLong(Long__new_1__hJ(jm_getTimeInMillis_0__h__cCalendar(l_calendar))))
+            l_updateHashMap := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+            jm_put_2__hTT__cHashMap(l_updateHashMap, PaymentData__sget_METHOD(), l_paymentMethod)
+            jm_put_2__hTT__cHashMap(l_updateHashMap, OrderHistoryData__sget_TRANSDATE(), l_time)
+            OrderHistoryEntity__super_updateWhere_3__hTTO(this, OrderData__sget_ID(), l_orderId, l_updateHashMap)
+  END jtry_N87773;
+BEGIN
+        jtbrk_N87773 := FALSE; jtcont_N87773 := FALSE
+        PCALL(jres_N87773, jtry_N87773)
+        IF jres_N87773 # NIL THEN
+            jexc_N87773 := jr_excObj(jres_N87773)
+            IF jisa_Exception(jexc_N87773) THEN
+                l_e := jexc_N87773
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_FAILURE__cCommonStrings(this.f_commonStrings), this, jr_str("setPaymentMethod"), l_e)
+            END
+            ELSE
+                RAISE(jres_N87773)
+            END
+        END
+END m_setPaymentMethod_2__pTT_rV;
+PROCEDURE (this: OrderHistoryEntity) m_getStoreOrders_1__pO_rO*(l_storeFrontInterface: Object): Object;
+  VAR
+    l_orderReviewVector: Object
+    l_whereHashMap: Object
+    l_orderHashMapVector: Object
+    l_size: INT32
+    l_orderReviewHashMap: Object
+    l_orderReview: Object
+    l_i: INT32
+BEGIN
+        l_orderReviewVector := BasicArrayListD__new_0__h()
+        l_whereHashMap := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+        jm_put_2__hTT__cHashMap(l_whereHashMap, jgetf_NAME__cStoreFrontData(StoreFrontData__s_getInstance_0__h()), jm_getName_0__h__cStoreFrontInterface(l_storeFrontInterface))
+        l_orderHashMapVector := OrderHistoryEntity__super_getRows_1__hO(this, l_whereHashMap)
+        l_size := jm_size_0__h__cBasicArrayList(l_orderHashMapVector)
+        l_i := 0
+        WHILE (l_i < l_size) DO
+            l_orderReviewHashMap := jcast_HashMap(jm_get_1__hI__cBasicArrayList(l_orderHashMapVector, l_i))
+            l_orderReview := OrderHistory__new_2__hOO(Basket__new_0__h(), l_orderReviewHashMap)
+            jm_add_1__hO__cBasicArrayList(l_orderReviewVector, l_orderReview)
+            l_i := l_i + 1
+        END
+        RETURN l_orderReviewVector
+    RETURN NIL
+END m_getStoreOrders_1__pO_rO;
+PROCEDURE (this: OrderHistoryEntity) m_getOrders_1__pT_rO*(l_userName: Object): Object;
+  VAR
+    l_orderReviewVector: Object
+    l_whereHashMap: Object
+    l_orderHashMapVector: Object
+    l_size: INT32
+    l_orderReviewHashMap: Object
+    l_orderReview: Object
+    l_index: INT32
+BEGIN
+        l_orderReviewVector := BasicArrayListD__new_0__h()
+        l_whereHashMap := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+        jm_put_2__hTT__cHashMap(l_whereHashMap, UserData__sget_USERNAME(), l_userName)
+        l_orderHashMapVector := OrderHistoryEntity__super_getRows_1__hO(this, l_whereHashMap)
+        l_size := jm_size_0__h__cBasicArrayList(l_orderHashMapVector)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_orderReviewHashMap := jcast_HashMap(jm_get_1__hI__cBasicArrayList(l_orderHashMapVector, l_index))
+            l_orderReview := OrderHistory__new_2__hOO(Basket__new_0__h(), l_orderReviewHashMap)
+            jm_add_1__hO__cBasicArrayList(l_orderReviewVector, l_orderReview)
+            l_index := l_index + 1
+        END
+        RETURN l_orderReviewVector
+    RETURN NIL
+END m_getOrders_1__pT_rO;
+PROCEDURE (this: OrderHistoryEntity) m_getOrders_3__pTTT_rO*(l_status: Object; l_fromDate: Object; l_toDate: Object): Object;
+  VAR
+    l_orderReviewVector: Object
+    l_whereHashMap: Object
+    l_orderHashMapVector: Object
+    l_size: INT32
+    l_orderReviewHashMap: Object
+    l_orderReview: Object
+    l_index: INT32
+BEGIN
+        l_orderReviewVector := BasicArrayListD__new_0__h()
+        l_whereHashMap := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+        jm_put_2__hTT__cHashMap(l_whereHashMap, OrderHistoryData__sget_STATUS(), l_status)
+        l_orderHashMapVector := OrderHistoryEntity__super_getRowsWhereBetween_4__hOTTT(this, l_whereHashMap, OrderHistoryData__sget_ORDERDATE(), l_fromDate, l_toDate)
+        l_size := jm_size_0__h__cBasicArrayList(l_orderHashMapVector)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_orderReviewHashMap := jcast_HashMap(jm_get_1__hI__cBasicArrayList(l_orderHashMapVector, l_index))
+            l_orderReview := OrderHistory__new_2__hOO(Basket__new_0__h(), l_orderReviewHashMap)
+            jm_add_1__hO__cBasicArrayList(l_orderReviewVector, l_orderReview)
+            l_index := l_index + 1
+        END
+        RETURN l_orderReviewVector
+    RETURN NIL
+END m_getOrders_3__pTTT_rO;
+PROCEDURE (this: OrderHistoryEntity) m_getOrders_2__pTT_rO*(l_fromDate: Object; l_toDate: Object): Object;
+  VAR
+    l_orderReviewVector: Object
+    l_orderHashMapVector: Object
+    l_size: INT32
+    l_orderReviewHashMap: Object
+    l_orderReview: Object
+    l_index: INT32
+BEGIN
+        l_orderReviewVector := BasicArrayListD__new_0__h()
+        l_orderHashMapVector := OrderHistoryEntity__super_getRowsWhereBetween_3__hTTT(this, OrderHistoryData__sget_ORDERDATE(), l_fromDate, l_toDate)
+        l_size := jm_size_0__h__cBasicArrayList(l_orderHashMapVector)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_orderReviewHashMap := jcast_HashMap(jm_get_1__hI__cBasicArrayList(l_orderHashMapVector, l_index))
+            l_orderReview := OrderHistory__new_2__hOO(Basket__new_0__h(), l_orderReviewHashMap)
+            jm_add_1__hO__cBasicArrayList(l_orderReviewVector, l_orderReview)
+            l_index := l_index + 1
+        END
+        RETURN l_orderReviewVector
+    RETURN NIL
+END m_getOrders_2__pTT_rO;
+PROCEDURE (this: OrderHistoryEntity) m_getOrder_1__pT_rO*(l_id: Object): Object;
+  VAR
+    l_whereHashMap: Object
+    l_orderReviewHashMap: Object
+    l_orderHistory: Object
+BEGIN
+        l_whereHashMap := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+        jm_put_2__hTT__cHashMap(l_whereHashMap, OrderData__sget_ID(), l_id)
+        l_orderReviewHashMap := OrderHistoryEntity__super_getRow_1__hO(this, l_whereHashMap)
+        IF (l_orderReviewHashMap # NIL) THEN
+            l_orderHistory := OrderHistory__new_2__hOO(Basket__new_0__h(), l_orderReviewHashMap)
+            RETURN l_orderHistory
+        ELSE
+            RETURN NIL
+        END
+    RETURN NIL
+END m_getOrder_1__pT_rO;
+PROCEDURE (this: OrderHistoryEntity) m_createTableStatement_0__p_rT*(): Object;
+  VAR
+    l_entryData: Object
+    l_stringBuffer: Object
+BEGIN
+        l_entryData := EntryData__s_getInstance_0__h()
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("CREATE TABLE "))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_tableName)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" ("))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_ID__cEntryData(l_entryData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_BIG_INT_UNSIGNED_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, OrderData__sget_ID())
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_BIG_INT_UNSIGNED_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, UserData__sget_USERNAME())
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_NAME__cStoreFrontData(StoreFrontData__s_getInstance_0__h()))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, OrderHistoryData__sget_SHIPPEDDATE())
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" BIGINT(19) UNSIGNED ,"))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, OrderHistoryData__sget_ORDERDATE())
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_BIG_INT_UNSIGNED_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, OrderHistoryData__sget_TRANSDATE())
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" BIGINT(19) UNSIGNED ,"))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, OrderHistoryData__sget_CANCELDATE())
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" BIGINT(19) UNSIGNED ,"))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, OrderHistoryData__sget_STATUS())
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, PaymentData__sget_METHOD())
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, PaymentData__sget_NAME())
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" VARCHAR(255) ,"))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, PaymentData__sget_TYPE())
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" VARCHAR(255) ,"))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, PaymentData__sget_EXPIRATION())
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" VARCHAR(255) ,"))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, PaymentData__sget_NUMBER())
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" VARCHAR(255) ,"))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_ENCRYPTION__cEntryData(l_entryData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" BIGINT(19) UNSIGNED ,"))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, BillingAddressData__sget_NAME())
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, BillingAddressData__sget_STREET())
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, BillingAddressData__sget_CITY())
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, BillingAddressData__sget_STATE())
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, BillingAddressData__sget_CODE())
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, BillingAddressData__sget_COUNTRY())
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, ShippingAddressData__sget_NAME())
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, ShippingAddressData__sget_STREET())
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, ShippingAddressData__sget_CITY())
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, ShippingAddressData__sget_STATE())
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, ShippingAddressData__sget_CODE())
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, ShippingAddressData__sget_COUNTRY())
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, ShippingMethodData__sget_NAME())
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, OrderHistoryData__sget_SUBTOTAL())
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, OrderHistoryData__sget_SHIPPINGCOST())
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, OrderHistoryData__sget_TAX())
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, OrderHistoryData__sget_TOTAL())
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_SPECIAL__cEntryData(l_entryData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" VARCHAR(255) ,"))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, OrderData__sget_CUSTOMERCOMMENT())
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_BLOB_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, OrderData__sget_CUSTOMERCANCELCOMMENT())
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_BLOB_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, OrderData__sget_STORECOMMENT())
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_BLOB_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, OrderData__sget_STORECANCELCOMMENT())
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_BLOB_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("PRIMARY KEY("))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_ID__cEntryData(l_entryData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(") )"))
+        RETURN jm_toString_0__h__cStringMaker(l_stringBuffer)
+    RETURN NIL
+END m_createTableStatement_0__p_rT;
+PROCEDURE (this: OrderHistoryEntity) m_createTable_0__p_rT*(): Object;
+BEGIN
+        RETURN OrderHistoryEntity__super_createTable_1__hO(this, OrderHistoryEntity__u_createTableStatement_0__h(this))
+    RETURN NIL
+END m_createTable_0__p_rT;
+PROCEDURE (this: OrderHistoryEntity) m_dropTable_0__p_rT*(): Object;
+BEGIN
+        RETURN OrderHistoryEntity__super_dropTable_0__h(this)
+    RETURN NIL
+END m_dropTable_0__p_rT;
+PROCEDURE (this: OrderHistoryEntity) m_update_2__pOO_rV*(l_whereHashMap: Object; l_orderHashMap: Object);
+  VAR
+    l_e: Object
+    jres_N94106: JAny
+    jexc_N94106: Object
+    jtbrk_N94106: BOOLEAN
+    jtcont_N94106: BOOLEAN
+  PROCEDURE jtry_N94106();
+  BEGIN
+            OrderHistoryEntity__u_updateWhere_2__hOO(this, l_whereHashMap, l_orderHashMap)
+  END jtry_N94106;
+BEGIN
+        jtbrk_N94106 := FALSE; jtcont_N94106 := FALSE
+        PCALL(jres_N94106, jtry_N94106)
+        IF jres_N94106 # NIL THEN
+            jexc_N94106 := jr_excObj(jres_N94106)
+            IF jisa_Exception(jexc_N94106) THEN
+                l_e := jexc_N94106
+            jr_throw(l_e)
+            ELSE
+                RAISE(jres_N94106)
+            END
+        END
+END m_update_2__pOO_rV;
 

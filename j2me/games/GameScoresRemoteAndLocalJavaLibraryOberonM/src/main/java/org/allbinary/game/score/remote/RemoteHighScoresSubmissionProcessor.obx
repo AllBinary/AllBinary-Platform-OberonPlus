@@ -1,109 +1,81 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.score.remote*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.score.remote
-unit RemoteHighScoresSubmissionProcessor;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, HighScore, LogUtil, NoCrypt, AbeClientInformationInterface, CommonStrings, RemoteHighScores, RemoteHighScoresSubmissionProcessorInterface;
-
-type
-  {AB:TYPES}
-  TRemoteHighScoresSubmissionProcessor = class(TInterfacedObject, IRemoteHighScoresSubmissionProcessorInterface)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    noCrypt: TNoCrypt;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create;
-        procedure process(remoteHighScores_: TRemoteHighScores; abeClientInformation: IAbeClientInformationInterface; highScore_: THighScore); virtual;
-  end;
-
-implementation
-uses
-  RemoteHighScoresData, XmlRpcRemoteHighScoresClient, GameInfoData, GameConfigurationCentral, DisplayInfoSingleton, XmlRpcAbeClient, BooleanFactory, ABHashtable, HashtableUtil;
-
-
-{AB:CODE}
-
-procedure TRemoteHighScoresSubmissionProcessor.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  Self.noCrypt := TNoCrypt.Create();
-end;
-
-function TRemoteHighScoresSubmissionProcessor.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TRemoteHighScoresSubmissionProcessor.Create;
-begin
-    inherited Create;
-    InitFields;
-end;
-    
-
-procedure TRemoteHighScoresSubmissionProcessor.process(remoteHighScores_: TRemoteHighScores; abeClientInformation: IAbeClientInformationInterface; highScore_: THighScore);
-var
-  gameInfoData_: TGameInfoData;
-  hashtable: TABHashtable<TObject, TObject>;
-  displayInfoSingleton_: TDisplayInfoSingleton;
-  resultHashtable: TABHashtable<TObject, TObject>;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        try
-            Self.logUtil.putF('Begin Remote HighScores Submission', TJava.Box(Self), Self.commonStrings.PROCESS);
-            gameInfoData_ := TGameInfoData.getInstance();
-            hashtable := abeClientInformation.toHashtable();
-            THashtableUtil.getInstance().putAll(highScore_.getGameInfo().toHashtable(), hashtable);
-            hashtable.put(TJava.Box(TRemoteHighScoresData.getInstance().CUSTOMER_USER_NAME), TJava.Box('None'));
-            hashtable.put(TJava.Box(TRemoteHighScoresData.getInstance().DISPLAY_NAME), TJava.Box(highScore_.getName()));
-            hashtable.put(TJava.Box(gameInfoData_.SOFTWARE_INFORMATION), TJava.Box(remoteHighScores_.getSoftwareInformation().toString()));
-            hashtable.put(TJava.Box(remoteHighScores_.ASCENDING), TJava.Box(remoteHighScores_.getAscending().toString()));
-            displayInfoSingleton_ := TDisplayInfoSingleton.getInstance();
-            hashtable.put(TJava.Box(displayInfoSingleton_.ORIENTATION), TJava.Box(TBooleanFactory.getInstance().toStringb(displayInfoSingleton_.isPortrait())));
-            hashtable.put(TJava.Box(TRemoteHighScoresData.getInstance().GAME_CONFIGURATION), TJava.Box(TGameConfigurationCentral.getInstance().toString()));
-            hashtable.put(TJava.Box(TRemoteHighScoresData.getInstance().SCORE), TJava.Box(IntToStr(highScore_.getScore())));
-            if TXmlRpcAbeClient.isOnline then begin
-                resultHashtable := TABHashtable<TObject, TObject>(TJava.ToObject(TXmlRpcRemoteHighScoresClient.Create(abeClientInformation, 'highscoresubmissionservicessl.php', 'HighScoreSubmissionService.process').get(hashtable, Self.noCrypt)));
-                remoteHighScores_.update(resultHashtable);
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.PROCESS, TJava.Box(e));
-            end;
-        end;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass RemoteHighScoresSubmissionProcessor extends Object implements RemoteHighScoresSubmissionProcessorInterface*)
+TYPE
+  RemoteHighScoresSubmissionProcessor* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+    f_noCrypt*: Object
+  END
+VAR
+  RemoteHighScoresSubmissionProcessor__sinit: BOOLEAN
+PROCEDURE RemoteHighScoresSubmissionProcessor__clinit*();
+BEGIN
+    IF RemoteHighScoresSubmissionProcessor__sinit THEN RETURN END
+    RemoteHighScoresSubmissionProcessor__sinit := TRUE
+    Object__clinit()
+END RemoteHighScoresSubmissionProcessor__clinit;
+PROCEDURE RemoteHighScoresSubmissionProcessor__initFields*(this: RemoteHighScoresSubmissionProcessor);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+    this.f_noCrypt := NoCrypt__new_0__h()
+END RemoteHighScoresSubmissionProcessor__initFields;
+PROCEDURE RemoteHighScoresSubmissionProcessor__init_0__p*(this: RemoteHighScoresSubmissionProcessor);
+BEGIN
+    Object__init_0__h(this)
+    RemoteHighScoresSubmissionProcessor__initFields(this)
+END RemoteHighScoresSubmissionProcessor__init_0__p;
+PROCEDURE RemoteHighScoresSubmissionProcessor__new_0__p*(): Object;
+  VAR this: RemoteHighScoresSubmissionProcessor
+BEGIN
+    RemoteHighScoresSubmissionProcessor__clinit()
+    NEW(this)
+    RemoteHighScoresSubmissionProcessor__init_0__p(this)
+    RETURN this
+END RemoteHighScoresSubmissionProcessor__new_0__p;
+PROCEDURE (this: RemoteHighScoresSubmissionProcessor) m_process_3__pOOO_rV*(l_remoteHighScores: Object; l_abeClientInformation: Object; l_highScore: Object);
+  VAR
+    l_gameInfoData: Object
+    l_hashtable: Object
+    l_displayInfoSingleton: Object
+    l_resultHashtable: Object
+    l_e: Object
+    jres_N71461: JAny
+    jexc_N71461: Object
+    jtbrk_N71461: BOOLEAN
+    jtcont_N71461: BOOLEAN
+  PROCEDURE jtry_N71461();
+  BEGIN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Begin Remote HighScores Submission"), this, jgetf_PROCESS__cCommonStrings(this.f_commonStrings))
+            l_gameInfoData := GameInfoData__s_getInstance_0__h()
+            l_hashtable := jm_toHashtable_0__h__cAbeClientInformationInterface(l_abeClientInformation)
+            jm_putAll_2__hUO__cHashtableUtil(HashtableUtil__s_getInstance_0__h(), jm_toHashtable_0__h__cGameInfo(jm_getGameInfo_0__h__cHighScore(l_highScore)), l_hashtable)
+            jm_put_2__hTT__cABHashtable(l_hashtable, jgetf_CUSTOMER_USER_NAME__cRemoteHighScoresData(RemoteHighScoresData__s_getInstance_0__h()), jr_str("None"))
+            jm_put_2__hTT__cABHashtable(l_hashtable, jgetf_DISPLAY_NAME__cRemoteHighScoresData(RemoteHighScoresData__s_getInstance_0__h()), jm_getName_0__h__cHighScore(l_highScore))
+            jm_put_2__hTT__cABHashtable(l_hashtable, jgetf_SOFTWARE_INFORMATION__cGameInfoData(l_gameInfoData), jm_toString_0__h__cSoftwareInformation(jm_getSoftwareInformation_0__h__cRemoteHighScores(l_remoteHighScores)))
+            jm_put_2__hTT__cABHashtable(l_hashtable, jgetf_ASCENDING__cRemoteHighScores(l_remoteHighScores), jm_toString_0__h__cBoolean(jm_getAscending_0__h__cRemoteHighScores(l_remoteHighScores)))
+            l_displayInfoSingleton := DisplayInfoSingleton__s_getInstance_0__h()
+            jm_put_2__hTT__cABHashtable(l_hashtable, jgetf_ORIENTATION__cDisplayInfoSingleton(l_displayInfoSingleton), jm_toStringb_1__hZ__cBooleanFactory(BooleanFactory__s_getInstance_0__h(), jm_isPortrait_0__h__cDisplayInfoSingleton(l_displayInfoSingleton)))
+            jm_put_2__hTT__cABHashtable(l_hashtable, jgetf_GAME_CONFIGURATION__cRemoteHighScoresData(RemoteHighScoresData__s_getInstance_0__h()), jm_toString_0__h__cGameConfigurationCentral(GameConfigurationCentral__s_getInstance_0__h()))
+            jm_put_2__hTT__cABHashtable(l_hashtable, jgetf_SCORE__cRemoteHighScoresData(RemoteHighScoresData__s_getInstance_0__h()), Long__s_toString_1__hJ(jm_getScore_0__h__cHighScore(l_highScore)))
+            IF XmlRpcAbeClient__sget_isOnline() THEN
+                l_resultHashtable := jcast_ABHashtable(jm_get_2__hOO__cXmlRpcRemoteHighScoresClient(XmlRpcRemoteHighScoresClient__new_3__hOTT(l_abeClientInformation, jr_str("highscoresubmissionservicessl.php"), jr_str("HighScoreSubmissionService.process")), l_hashtable, this.f_noCrypt))
+                jm_update_1__hO__cRemoteHighScores(l_remoteHighScores, l_resultHashtable)
+            END
+  END jtry_N71461;
+BEGIN
+        jtbrk_N71461 := FALSE; jtcont_N71461 := FALSE
+        PCALL(jres_N71461, jtry_N71461)
+        IF jres_N71461 # NIL THEN
+            jexc_N71461 := jr_excObj(jres_N71461)
+            IF jisa_Exception(jexc_N71461) THEN
+                l_e := jexc_N71461
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_PROCESS__cCommonStrings(this.f_commonStrings), l_e)
+            ELSE
+                RAISE(jres_N71461)
+            END
+        END
+END m_process_3__pOOO_rV;
 

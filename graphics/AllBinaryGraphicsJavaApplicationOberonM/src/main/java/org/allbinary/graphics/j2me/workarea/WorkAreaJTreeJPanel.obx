@@ -1,465 +1,528 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.graphics.j2me.workarea*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.graphics.j2me.workarea
-unit WorkAreaJTreeJPanel;
+(*jclass WorkAreaJTreeJPanel extends JPanel*)
+TYPE
+  WorkAreaJTreeJPanel* = POINTER TO RECORD (JPanel)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+    f_rootTreeNode*: Object
+    f_workAreaJTree*: Object
+    f_highlightedBasicArrayList*: Object
+    f_copyJMenuItem*: Object
+    f_deleteJMenuItem*: Object
+    f_itemJPopupMenu*: Object
+    f_itemJScrollPane1*: Object
+    f_rotateJMenuItem*: Object
+    f_workAreaPropertiesJPanel*: Object
+  END
+VAR
+  WorkAreaJTreeJPanel__sinit: BOOLEAN
+PROCEDURE WorkAreaJTreeJPanel__clinit*();
+BEGIN
+    IF WorkAreaJTreeJPanel__sinit THEN RETURN END
+    WorkAreaJTreeJPanel__sinit := TRUE
+    JPanel__clinit()
+END WorkAreaJTreeJPanel__clinit;
+PROCEDURE WorkAreaJTreeJPanel__initFields*(this: WorkAreaJTreeJPanel);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+END WorkAreaJTreeJPanel__initFields;
+PROCEDURE WorkAreaJTreeJPanel__init_1__pT*(this: WorkAreaJTreeJPanel; l_workAreaName: Object);
+BEGIN
+    JPanel__init_0__h(this)
+    WorkAreaJTreeJPanel__initFields(this)
+        WorkAreaJTreeJPanel__u_initComponents_0__h(this)
+        this.f_rootTreeNode := DefaultMutableTreeNode__new_1__hT(l_workAreaName)
+        jm_removeAll_0__h__cJPanel(this.f_workAreaPropertiesJPanel)
+        WorkAreaJTreeJPanel__u_updateTree_0__h(this)
+        this.f_highlightedBasicArrayList := BasicArrayListD__new_0__h()
+END WorkAreaJTreeJPanel__init_1__pT;
+PROCEDURE WorkAreaJTreeJPanel__new_1__pT*(l_workAreaName: Object): Object;
+  VAR this: WorkAreaJTreeJPanel
+BEGIN
+    WorkAreaJTreeJPanel__clinit()
+    NEW(this)
+    WorkAreaJTreeJPanel__init_1__pT(this, l_workAreaName)
+    RETURN this
+END WorkAreaJTreeJPanel__new_1__pT;
+PROCEDURE (this: WorkAreaJTreeJPanel) m_add_1__pO_rV*(l_treeNode: Object);
+BEGIN
+        jm_add_1__hO__cDefaultMutableTreeNode(this.f_rootTreeNode, l_treeNode)
+END m_add_1__pO_rV;
+PROCEDURE (this: WorkAreaJTreeJPanel) m_updateTree_0__p_rV*();
+BEGIN
+        this.f_workAreaJTree := JTree__new_1__hO(this.f_rootTreeNode)
+        jm_addMouseListener_1__hO__cJTree(this.f_workAreaJTree, WorkAreaJTreeJPanel_1__anew(this))
+        jm_removeAll_0__h__cJPanel(this.f_workAreaPropertiesJPanel)
+        jm_add_1__hO__cJPanel(this.f_workAreaPropertiesJPanel, this.f_workAreaJTree)
+END m_updateTree_0__p_rV;
+PROCEDURE (this: WorkAreaJTreeJPanel) m_getNode_1__pAO_rO*(l_treePathArray: JObjArray): Object;
+  VAR
+    l_basicArrayList: Object
+    l_index: INT32
+BEGIN
+        l_basicArrayList := BasicArrayListD__new_0__h()
+        IF (l_treePathArray # NIL) THEN
+            l_index := 0
+            WHILE (l_index < jr_alen(l_treePathArray)) DO
+                jm_add_1__hO__cBasicArrayList(l_basicArrayList, WorkAreaJTreeJPanel__u_getNode_1__hO(this, l_treePathArray.a[l_index]))
+                l_index := l_index + 1
+            END
+        END
+        RETURN l_basicArrayList
+    RETURN NIL
+END m_getNode_1__pAO_rO;
+PROCEDURE (this: WorkAreaJTreeJPanel) m_getNode_1__pO_rO*(l_treePath: Object): Object;
+  VAR
+    l_obj: JObjArray
+    l_node: Object
+BEGIN
+        IF (l_treePath # NIL) THEN
+            l_obj := jm_getPath_0__h__cTreePath(l_treePath)
+            IF (l_obj # NIL) THEN
+                l_node := jcast_DefaultMutableTreeNode(l_obj.a[(jr_alen(l_obj) - 1)])
+                RETURN l_node
+            END
+        END
+        RETURN NIL
+    RETURN NIL
+END m_getNode_1__pO_rO;
+PROCEDURE (this: WorkAreaJTreeJPanel) m_deselectAll_0__p_rV*();
+  VAR
+    l_size: INT32
+    l_node: Object
+    l_index: INT32
+BEGIN
+        l_size := jm_size_0__h__cBasicArrayList(this.f_highlightedBasicArrayList)
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("size: "), jr_strI(l_size)), this, jr_str("deselectAll"))
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_node := jcast_DefaultMutableTreeNode(jm_get_1__hI__cBasicArrayList(this.f_highlightedBasicArrayList, l_index))
+            MyGraphicItemEventService__s_fire_1__hO(MyGraphicItemEvent__new_1__hO(MyGraphicItemEventSource__new_2__hTO(MyGraphicItemEventService__sget_DESELECT(), l_node)))
+            l_index := l_index + 1
+        END
+        jm_clear_0__h__cBasicArrayList(this.f_highlightedBasicArrayList)
+END m_deselectAll_0__p_rV;
+PROCEDURE (this: WorkAreaJTreeJPanel) m_selectGraphicItem_1__pO_rV*(l_node: Object);
+BEGIN
+        jm_add_1__hO__cBasicArrayList(this.f_highlightedBasicArrayList, l_node)
+        MyGraphicItemEventService__s_fire_1__hO(MyGraphicItemEvent__new_1__hO(MyGraphicItemEventSource__new_2__hTO(MyGraphicItemEventService__sget_SELECT(), l_node)))
+END m_selectGraphicItem_1__pO_rV;
+PROCEDURE (this: WorkAreaJTreeJPanel) m_removeGraphicItem_1__pO_rV*(l_node: Object);
+BEGIN
+        MyGraphicItemEventService__s_fire_1__hO(MyGraphicItemEvent__new_1__hO(MyGraphicItemEventSource__new_2__hTO(MyGraphicItemEventService__sget_DELETE(), l_node)))
+END m_removeGraphicItem_1__pO_rV;
+PROCEDURE (this: WorkAreaJTreeJPanel) m_removeCanvas_1__pO_rV*(l_node: Object);
+BEGIN
+        MyCanvasEventService__s_fire_1__hO(MyCanvasEvent__new_1__hO(MyCanvasEventSource__new_2__hTO(MyCanvasEventService__sget_DELETE(), l_node)))
+END m_removeCanvas_1__pO_rV;
+PROCEDURE (this: WorkAreaJTreeJPanel) m_remove_1__pO_rV*(l_treePath: Object);
+  VAR
+    l_node: Object
+    l_parent: Object
+BEGIN
+        l_node := WorkAreaJTreeJPanel__u_getNode_1__hO(this, l_treePath)
+        IF (l_node # NIL) THEN
+            IF jisa_CanvasTreeLabel(jm_getUserObject_0__h__cDefaultMutableTreeNode(l_node)) THEN
+                WorkAreaJTreeJPanel__u_removeCanvas_1__hO(this, l_node)
+            ELSE
+                WorkAreaJTreeJPanel__u_removeGraphicItem_1__hO(this, l_node)
+            END
+        END
+        l_parent := jcast_DefaultMutableTreeNode(jm_getParent_0__h__cDefaultMutableTreeNode(l_node))
+        jm_remove_1__hO__cDefaultMutableTreeNode(l_parent, l_node)
+END m_remove_1__pO_rV;
+PROCEDURE (this: WorkAreaJTreeJPanel) m_copy_0__p_rV*();
+  VAR
+    l_treePath: Object
+BEGIN
+        l_treePath := jm_getSelectionPath_0__h__cJTree(this.f_workAreaJTree)
+        WorkAreaJTreeJPanel__u_copy_1__hO(this, l_treePath)
+        WorkAreaJTreeJPanel__u_updateTree_0__h(this)
+        WorkAreaJTreeJPanel__u_expand_0__h(this)
+        WorkAreaJTreeJPanel__u_repaint_0__h(this)
+END m_copy_0__p_rV;
+PROCEDURE (this: WorkAreaJTreeJPanel) m_copy_1__pO_rV*(l_treePath: Object);
+  VAR
+    l_node: Object
+BEGIN
+        l_node := WorkAreaJTreeJPanel__u_getNode_1__hO(this, l_treePath)
+        IF (l_node # NIL) THEN
+            IF jisa_CanvasTreeLabel(jm_getUserObject_0__h__cDefaultMutableTreeNode(l_node)) THEN
+                MyCanvasEventService__s_fire_1__hO(MyCanvasEvent__new_1__hO(MyCanvasEventSource__new_2__hTO(MyCanvasEventService__sget_DUPLICATE(), l_node)))
+            ELSE
+                MyGraphicItemEventService__s_fire_1__hO(MyGraphicItemEvent__new_1__hO(MyGraphicItemEventSource__new_2__hTO(MyGraphicItemEventService__sget_DUPLICATE(), l_node)))
+            END
+        END
+END m_copy_1__pO_rV;
+PROCEDURE (this: WorkAreaJTreeJPanel) m_rotate_2__pOD_rV*(l_treePath: Object; l_angle: LONGREAL);
+  VAR
+    l_node: Object
+BEGIN
+        l_node := WorkAreaJTreeJPanel__u_getNode_1__hO(this, l_treePath)
+        IF (l_node # NIL) THEN
+            IF jisa_CanvasTreeLabel(jm_getUserObject_0__h__cDefaultMutableTreeNode(l_node)) THEN
+                MyCanvasEventService__s_fire_1__hO(MyCanvasEvent__new_1__hO(MyCanvasEventSource__new_3__hTDO(MyCanvasEventService__sget_ROTATE(), l_angle, l_node)))
+            ELSE
+                MyGraphicItemEventService__s_fire_1__hO(MyGraphicItemEvent__new_1__hO(MyGraphicItemEventSource__new_3__hTDO(MyGraphicItemEventService__sget_ROTATE(), l_angle, l_node)))
+            END
+        END
+END m_rotate_2__pOD_rV;
+PROCEDURE (this: WorkAreaJTreeJPanel) m_getRootTreeNode_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_rootTreeNode
+    RETURN NIL
+END m_getRootTreeNode_0__p_rO;
+PROCEDURE (this: WorkAreaJTreeJPanel) m_expand_0__p_rV*();
+BEGIN
+        jm_expandRow_1__hI__cJTree(this.f_workAreaJTree, 0)
+        jm_expandRow_1__hI__cJTree(this.f_workAreaJTree, 1)
+END m_expand_0__p_rV;
+PROCEDURE (this: WorkAreaJTreeJPanel) m_expand_1__pO_rV*(l_treePath: Object);
+BEGIN
+        jm_expandPath_1__hO__cJTree(this.f_workAreaJTree, l_treePath)
+END m_expand_1__pO_rV;
+PROCEDURE (this: WorkAreaJTreeJPanel) m_initComponents_0__p_rV*();
+BEGIN
+        WorkAreaJTreeJPanel__uget_itemJPopupMenu(this) := JPopupMenu__new_0__h()
+        this.f_deleteJMenuItem := JMenuItem__new_0__h()
+        this.f_copyJMenuItem := JMenuItem__new_0__h()
+        this.f_rotateJMenuItem := JMenuItem__new_0__h()
+        this.f_itemJScrollPane1 := JScrollPane__new_0__h()
+        this.f_workAreaPropertiesJPanel := JPanel__new_0__h()
+        jm_addPopupMenuListener_1__hO__cJPopupMenu(WorkAreaJTreeJPanel__uget_itemJPopupMenu(this), WorkAreaJTreeJPanel_2__anew(this))
+        jm_setText_1__hT__cJMenuItem(this.f_deleteJMenuItem, jr_str("Delete"))
+        jm_addMouseListener_1__hO__cJMenuItem(this.f_deleteJMenuItem, WorkAreaJTreeJPanel_3__anew(this))
+        jm_add_1__hO__cJPopupMenu(this.f_itemJPopupMenu, this.f_deleteJMenuItem)
+        jm_setText_1__hT__cJMenuItem(this.f_copyJMenuItem, jr_str("Copy"))
+        jm_addMouseListener_1__hO__cJMenuItem(this.f_copyJMenuItem, WorkAreaJTreeJPanel_4__anew(this))
+        jm_add_1__hO__cJPopupMenu(this.f_itemJPopupMenu, this.f_copyJMenuItem)
+        jm_setText_1__hT__cJMenuItem(this.f_rotateJMenuItem, jr_str("Rotate 45*"))
+        jm_addMouseListener_1__hO__cJMenuItem(this.f_rotateJMenuItem, WorkAreaJTreeJPanel_5__anew(this))
+        jm_add_1__hO__cJPopupMenu(this.f_itemJPopupMenu, this.f_rotateJMenuItem)
+        WorkAreaJTreeJPanel__u_setLayout_1__hO(this, GridLayout__new_2__hII(1, 1))
+        jm_addMouseListener_1__hO__cJPanel(this.f_workAreaPropertiesJPanel, WorkAreaJTreeJPanel_6__anew(this))
+        jm_setLayout_1__hO__cJPanel(this.f_workAreaPropertiesJPanel, GridLayout__new_2__hII(1, 0))
+        jm_setViewportView_1__hO__cJScrollPane(this.f_itemJScrollPane1, this.f_workAreaPropertiesJPanel)
+        WorkAreaJTreeJPanel__u_add_1__hO(this, this.f_itemJScrollPane1)
+END m_initComponents_0__p_rV;
+PROCEDURE (this: WorkAreaJTreeJPanel) m_rotateJMenuItemMousePressed_1__pO_rV*(l_evt: Object);
+  VAR
+    l_treePath: Object
+    l_e: Object
+    jres_N77848: JAny
+    jexc_N77848: Object
+    jtbrk_N77848: BOOLEAN
+    jtcont_N77848: BOOLEAN
+  PROCEDURE jtry_N77848();
+  BEGIN
+            l_treePath := jm_getSelectionPath_0__h__cJTree(this.f_workAreaJTree)
+            WorkAreaJTreeJPanel__u_rotate_2__hOI(this, l_treePath, 45)
+            WorkAreaJTreeJPanel__u_updateTree_0__h(this)
+            WorkAreaJTreeJPanel__u_expand_0__h(this)
+            WorkAreaJTreeJPanel__u_repaint_0__h(this)
+  END jtry_N77848;
+BEGIN
+        jtbrk_N77848 := FALSE; jtcont_N77848 := FALSE
+        PCALL(jres_N77848, jtry_N77848)
+        IF jres_N77848 # NIL THEN
+            jexc_N77848 := jr_excObj(jres_N77848)
+            IF jisa_Exception(jexc_N77848) THEN
+                l_e := jexc_N77848
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("rotateJMenuItemMousePressed"), l_e)
+            ELSE
+                RAISE(jres_N77848)
+            END
+        END
+END m_rotateJMenuItemMousePressed_1__pO_rV;
+PROCEDURE (this: WorkAreaJTreeJPanel) m_workAreaJTreeMousePressed_1__pO_rV*(l_evt: Object);
+  VAR
+    l_selectedTreePathArray: JObjArray
+    l_list: Object
+    l_defaultMutableTreeNode: Object
+    l_index: INT32
+    l_e: Object
+    jres_N78138: JAny
+    jexc_N78138: Object
+    jtbrk_N78138: BOOLEAN
+    jtcont_N78138: BOOLEAN
+  PROCEDURE jtry_N78138();
+  BEGIN
+            l_selectedTreePathArray := jm_getSelectionPaths_0__h__cJTree(this.f_workAreaJTree)
+            l_list := WorkAreaJTreeJPanel__u_getNode_1__hAO(this, l_selectedTreePathArray)
+            IF (jm_size_0__h__cBasicArrayList(l_list) > 0) THEN
+                IF ((BITAND(jm_getModifiers_0__h__cMouseEvent(l_evt), jgetf_BUTTON3_MASK__cMouseEvent(l_evt))) = jgetf_BUTTON3_MASK__cMouseEvent(l_evt)) THEN
+                    l_index := 0
+                    WHILE (l_index < jr_alen(l_selectedTreePathArray)) DO
+                        l_defaultMutableTreeNode := jcast_DefaultMutableTreeNode(jm_get_1__hI__cBasicArrayList(l_list, l_index))
+                        IF jisa_CanvasTreeLabel(jm_getUserObject_0__h__cDefaultMutableTreeNode(l_defaultMutableTreeNode)) THEN
+                            jm_show_3__hOUU__cJPopupMenu(this.f_itemJPopupMenu, this, jm_getX_0__h__cMouseEvent(l_evt), jm_getY_0__h__cMouseEvent(l_evt))
+                        ELSE
+                            jm_show_3__hOUU__cJPopupMenu(this.f_itemJPopupMenu, this, jm_getX_0__h__cMouseEvent(l_evt), jm_getY_0__h__cMouseEvent(l_evt))
+                        END
+                        l_index := l_index + 1
+                    END
+                END
+                IF ((BITAND(jm_getModifiers_0__h__cMouseEvent(l_evt), jgetf_BUTTON1_MASK__cMouseEvent(l_evt))) = jgetf_BUTTON1_MASK__cMouseEvent(l_evt)) THEN
+                    WorkAreaJTreeJPanel__u_deselectAll_0__h(this)
+                    l_index := 0
+                    WHILE (l_index < jr_alen(l_selectedTreePathArray)) DO
+                        l_defaultMutableTreeNode := jcast_DefaultMutableTreeNode(jm_get_1__hI__cBasicArrayList(l_list, l_index))
+                        IF jisa_CanvasTreeLabel(jm_getUserObject_0__h__cDefaultMutableTreeNode(l_defaultMutableTreeNode)) THEN
+                            MyCanvasEventService__s_fire_1__hO(MyCanvasEvent__new_1__hO(MyCanvasEventSource__new_2__hTO(MyCanvasEventService__sget_SELECT(), l_defaultMutableTreeNode)))
+                        ELSE
+                            WorkAreaJTreeJPanel__u_selectGraphicItem_1__hO(this, l_defaultMutableTreeNode)
+                        END
+                        l_index := l_index + 1
+                    END
+                END
+            END
+  END jtry_N78138;
+BEGIN
+        jtbrk_N78138 := FALSE; jtcont_N78138 := FALSE
+        PCALL(jres_N78138, jtry_N78138)
+        IF jres_N78138 # NIL THEN
+            jexc_N78138 := jr_excObj(jres_N78138)
+            IF jisa_Exception(jexc_N78138) THEN
+                l_e := jexc_N78138
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("workAreaJTreeMousePressed"), l_e)
+            ELSE
+                RAISE(jres_N78138)
+            END
+        END
+END m_workAreaJTreeMousePressed_1__pO_rV;
+PROCEDURE (this: WorkAreaJTreeJPanel) m_itemJPopupMenuPopupMenuWillBecomeInvisible_1__pO_rV*(l_evt: Object);
+BEGIN
+END m_itemJPopupMenuPopupMenuWillBecomeInvisible_1__pO_rV;
+PROCEDURE (this: WorkAreaJTreeJPanel) m_itemJPopupMenuPopupMenuWillBecomeVisible_1__pO_rV*(l_evt: Object);
+BEGIN
+END m_itemJPopupMenuPopupMenuWillBecomeVisible_1__pO_rV;
+PROCEDURE (this: WorkAreaJTreeJPanel) m_copyJMenuItemMousePressed_1__pO_rV*(l_evt: Object);
+  VAR
+    l_e: Object
+    jres_N79347: JAny
+    jexc_N79347: Object
+    jtbrk_N79347: BOOLEAN
+    jtcont_N79347: BOOLEAN
+  PROCEDURE jtry_N79347();
+  BEGIN
+            WorkAreaJTreeJPanel__u_copy_0__h(this)
+  END jtry_N79347;
+BEGIN
+        jtbrk_N79347 := FALSE; jtcont_N79347 := FALSE
+        PCALL(jres_N79347, jtry_N79347)
+        IF jres_N79347 # NIL THEN
+            jexc_N79347 := jr_excObj(jres_N79347)
+            IF jisa_Exception(jexc_N79347) THEN
+                l_e := jexc_N79347
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("copyJMenuItemMousePressed"), l_e)
+            ELSE
+                RAISE(jres_N79347)
+            END
+        END
+END m_copyJMenuItemMousePressed_1__pO_rV;
+PROCEDURE (this: WorkAreaJTreeJPanel) m_deleteJMenuItemMousePressed_1__pO_rV*(l_evt: Object);
+  VAR
+    l_selectedTreePathArray: JObjArray
+    l_treePath: Object
+    l_index: INT32
+    l_e: Object
+    jres_N79531: JAny
+    jexc_N79531: Object
+    jtbrk_N79531: BOOLEAN
+    jtcont_N79531: BOOLEAN
+  PROCEDURE jtry_N79531();
+  BEGIN
+            l_selectedTreePathArray := jm_getSelectionPaths_0__h__cJTree(this.f_workAreaJTree)
+            l_index := 0
+            WHILE (l_index < jr_alen(l_selectedTreePathArray)) DO
+                l_treePath := l_selectedTreePathArray.a[l_index]
+                WorkAreaJTreeJPanel__u_remove_1__hO(this, l_treePath)
+                WorkAreaJTreeJPanel__u_updateTree_0__h(this)
+                WorkAreaJTreeJPanel__u_expand_0__h(this)
+                WorkAreaJTreeJPanel__u_repaint_0__h(this)
+                l_index := l_index + 1
+            END
+  END jtry_N79531;
+BEGIN
+        jtbrk_N79531 := FALSE; jtcont_N79531 := FALSE
+        PCALL(jres_N79531, jtry_N79531)
+        IF jres_N79531 # NIL THEN
+            jexc_N79531 := jr_excObj(jres_N79531)
+            IF jisa_Exception(jexc_N79531) THEN
+                l_e := jexc_N79531
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("deleteJMenuItemMousePressed"), l_e)
+            ELSE
+                RAISE(jres_N79531)
+            END
+        END
+END m_deleteJMenuItemMousePressed_1__pO_rV;
+PROCEDURE (this: WorkAreaJTreeJPanel) m_workAreaPropertiesJPanelMousePressed_1__pO_rV*(l_evt: Object);
+BEGIN
+END m_workAreaPropertiesJPanelMousePressed_1__pO_rV;
 
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
+(*jclass WorkAreaJTreeJPanel_1 extends MouseAdapter*)
+(*jouter WorkAreaJTreeJPanel_1 WorkAreaJTreeJPanel inner*)
+TYPE
+  WorkAreaJTreeJPanel_1* = POINTER TO RECORD (MouseAdapter)
+    f_jouter_WorkAreaJTreeJPanel_1*: Object
+  END
+VAR
+  WorkAreaJTreeJPanel_1__sinit: BOOLEAN
+PROCEDURE WorkAreaJTreeJPanel_1__clinit*(); BEGIN END WorkAreaJTreeJPanel_1__clinit;
+PROCEDURE WorkAreaJTreeJPanel_1__initFields*(this: WorkAreaJTreeJPanel_1);
+BEGIN
+END WorkAreaJTreeJPanel_1__initFields;
+PROCEDURE WorkAreaJTreeJPanel_1__anew*(l_jouter: Object): Object;
+  VAR this: WorkAreaJTreeJPanel_1
+BEGIN
+    NEW(this)
+    this.f_jouter_WorkAreaJTreeJPanel_1 := l_jouter
+    MouseAdapter__init_0__h(this)
+    WorkAreaJTreeJPanel_1__initFields(this)
+    RETURN this
+END WorkAreaJTreeJPanel_1__anew;
+PROCEDURE (this: WorkAreaJTreeJPanel_1) m_mousePressed_1__pO_rV*(l_evt: Object);
+BEGIN
+                WorkAreaJTreeJPanel_1__u_workAreaJTreeMousePressed_1__hU(this, l_evt)
+END m_mousePressed_1__pO_rV;
 
-interface
+(*jclass WorkAreaJTreeJPanel_2 extends PopupMenuListener*)
+(*jouter WorkAreaJTreeJPanel_2 WorkAreaJTreeJPanel inner*)
+TYPE
+  WorkAreaJTreeJPanel_2* = POINTER TO RECORD (PopupMenuListener)
+    f_jouter_WorkAreaJTreeJPanel_2*: Object
+  END
+VAR
+  WorkAreaJTreeJPanel_2__sinit: BOOLEAN
+PROCEDURE WorkAreaJTreeJPanel_2__clinit*(); BEGIN END WorkAreaJTreeJPanel_2__clinit;
+PROCEDURE WorkAreaJTreeJPanel_2__initFields*(this: WorkAreaJTreeJPanel_2);
+BEGIN
+END WorkAreaJTreeJPanel_2__initFields;
+PROCEDURE WorkAreaJTreeJPanel_2__anew*(l_jouter: Object): Object;
+  VAR this: WorkAreaJTreeJPanel_2
+BEGIN
+    NEW(this)
+    this.f_jouter_WorkAreaJTreeJPanel_2 := l_jouter
+    PopupMenuListener__init_0__h(this)
+    WorkAreaJTreeJPanel_2__initFields(this)
+    RETURN this
+END WorkAreaJTreeJPanel_2__anew;
+PROCEDURE (this: WorkAreaJTreeJPanel_2) m_popupMenuCanceled_1__pO_rV*(l_evt: Object);
+BEGIN
+END m_popupMenuCanceled_1__pO_rV;
+PROCEDURE (this: WorkAreaJTreeJPanel_2) m_popupMenuWillBecomeInvisible_1__pO_rV*(l_evt: Object);
+BEGIN
+                WorkAreaJTreeJPanel_2__u_itemJPopupMenuPopupMenuWillBecomeInvisible_1__hU(this, l_evt)
+END m_popupMenuWillBecomeInvisible_1__pO_rV;
+PROCEDURE (this: WorkAreaJTreeJPanel_2) m_popupMenuWillBecomeVisible_1__pO_rV*(l_evt: Object);
+BEGIN
+                WorkAreaJTreeJPanel_2__u_itemJPopupMenuPopupMenuWillBecomeVisible_1__hU(this, l_evt)
+END m_popupMenuWillBecomeVisible_1__pO_rV;
 
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, CommonStrings, BasicArrayList, JTree, MouseEvent, PopupMenuEvent, JMenuItem, JPopupMenu, JScrollPane, JPanel;
+(*jclass WorkAreaJTreeJPanel_3 extends MouseAdapter*)
+(*jouter WorkAreaJTreeJPanel_3 WorkAreaJTreeJPanel inner*)
+TYPE
+  WorkAreaJTreeJPanel_3* = POINTER TO RECORD (MouseAdapter)
+    f_jouter_WorkAreaJTreeJPanel_3*: Object
+  END
+VAR
+  WorkAreaJTreeJPanel_3__sinit: BOOLEAN
+PROCEDURE WorkAreaJTreeJPanel_3__clinit*(); BEGIN END WorkAreaJTreeJPanel_3__clinit;
+PROCEDURE WorkAreaJTreeJPanel_3__initFields*(this: WorkAreaJTreeJPanel_3);
+BEGIN
+END WorkAreaJTreeJPanel_3__initFields;
+PROCEDURE WorkAreaJTreeJPanel_3__anew*(l_jouter: Object): Object;
+  VAR this: WorkAreaJTreeJPanel_3
+BEGIN
+    NEW(this)
+    this.f_jouter_WorkAreaJTreeJPanel_3 := l_jouter
+    MouseAdapter__init_0__h(this)
+    WorkAreaJTreeJPanel_3__initFields(this)
+    RETURN this
+END WorkAreaJTreeJPanel_3__anew;
+PROCEDURE (this: WorkAreaJTreeJPanel_3) m_mousePressed_1__pO_rV*(l_evt: Object);
+BEGIN
+                WorkAreaJTreeJPanel_3__u_deleteJMenuItemMousePressed_1__hU(this, l_evt)
+END m_mousePressed_1__pO_rV;
 
-type
-  {AB:TYPES}
-  TWorkAreaJTreeJPanel = class(TJPanel)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    rootTreeNode: TDefaultMutableTreeNode;
-    workAreaJTree: TJTree;
-    highlightedBasicArrayList: TBasicArrayList;
-    copyJMenuItem: TJMenuItem;
-    deleteJMenuItem: TJMenuItem;
-    itemJPopupMenu: TJPopupMenu;
-    itemJScrollPane1: TJScrollPane;
-    rotateJMenuItem: TJMenuItem;
-    workAreaPropertiesJPanel: TJPanel;
-    procedure InitFields;
-        constructor Create(workAreaName: string);
-        procedure add(treeNode: TMutableTreeNode); virtual;
-        procedure updateTree; virtual;
-        function getNode(treePathArray: TArray<TTreePath>): TBasicArrayList; overload; virtual;
-        function getNode(treePath_: TTreePath): TDefaultMutableTreeNode; overload; virtual;
-        procedure deselectAll; virtual;
-        procedure selectGraphicItem(node: TDefaultMutableTreeNode); virtual;
-        procedure removeGraphicItem(node: TDefaultMutableTreeNode); virtual;
-        procedure removeCanvas(node: TDefaultMutableTreeNode); virtual;
-        procedure remove(treePath_: TTreePath); virtual;
-        procedure copy; overload;
-        procedure copy(treePath_: TTreePath); overload;
-        procedure rotate(treePath_: TTreePath; angle: Double); virtual;
-        function getRootTreeNode: TMutableTreeNode; virtual;
-        procedure expand; overload; virtual;
-        procedure expand(treePath_: TTreePath); overload; virtual;
-        procedure initComponents;
-        procedure rotateJMenuItemMousePressed(evt: TMouseEvent);
-        procedure workAreaJTreeMousePressed(evt: TMouseEvent);
-        procedure itemJPopupMenuPopupMenuWillBecomeInvisible(evt: TPopupMenuEvent);
-        procedure itemJPopupMenuPopupMenuWillBecomeVisible(evt: TPopupMenuEvent);
-        procedure copyJMenuItemMousePressed(evt: TMouseEvent);
-        procedure deleteJMenuItemMousePressed(evt: TMouseEvent);
-        procedure workAreaPropertiesJPanelMousePressed(evt: TMouseEvent);
-  end;
+(*jclass WorkAreaJTreeJPanel_4 extends MouseAdapter*)
+(*jouter WorkAreaJTreeJPanel_4 WorkAreaJTreeJPanel inner*)
+TYPE
+  WorkAreaJTreeJPanel_4* = POINTER TO RECORD (MouseAdapter)
+    f_jouter_WorkAreaJTreeJPanel_4*: Object
+  END
+VAR
+  WorkAreaJTreeJPanel_4__sinit: BOOLEAN
+PROCEDURE WorkAreaJTreeJPanel_4__clinit*(); BEGIN END WorkAreaJTreeJPanel_4__clinit;
+PROCEDURE WorkAreaJTreeJPanel_4__initFields*(this: WorkAreaJTreeJPanel_4);
+BEGIN
+END WorkAreaJTreeJPanel_4__initFields;
+PROCEDURE WorkAreaJTreeJPanel_4__anew*(l_jouter: Object): Object;
+  VAR this: WorkAreaJTreeJPanel_4
+BEGIN
+    NEW(this)
+    this.f_jouter_WorkAreaJTreeJPanel_4 := l_jouter
+    MouseAdapter__init_0__h(this)
+    WorkAreaJTreeJPanel_4__initFields(this)
+    RETURN this
+END WorkAreaJTreeJPanel_4__anew;
+PROCEDURE (this: WorkAreaJTreeJPanel_4) m_mousePressed_1__pO_rV*(l_evt: Object);
+BEGIN
+                WorkAreaJTreeJPanel_4__u_copyJMenuItemMousePressed_1__hU(this, l_evt)
+END m_mousePressed_1__pO_rV;
 
-implementation
-uses
-  MouseAdapter, PopupMenuListener, GridLayout, CanvasTreeLabel, MyCanvasEvent, MyCanvasEventService, MyCanvasEventSource, MyGraphicItemEvent, MyGraphicItemEventService, MyGraphicItemEventSource, BasicArrayListD;
+(*jclass WorkAreaJTreeJPanel_5 extends MouseAdapter*)
+(*jouter WorkAreaJTreeJPanel_5 WorkAreaJTreeJPanel inner*)
+TYPE
+  WorkAreaJTreeJPanel_5* = POINTER TO RECORD (MouseAdapter)
+    f_jouter_WorkAreaJTreeJPanel_5*: Object
+  END
+VAR
+  WorkAreaJTreeJPanel_5__sinit: BOOLEAN
+PROCEDURE WorkAreaJTreeJPanel_5__clinit*(); BEGIN END WorkAreaJTreeJPanel_5__clinit;
+PROCEDURE WorkAreaJTreeJPanel_5__initFields*(this: WorkAreaJTreeJPanel_5);
+BEGIN
+END WorkAreaJTreeJPanel_5__initFields;
+PROCEDURE WorkAreaJTreeJPanel_5__anew*(l_jouter: Object): Object;
+  VAR this: WorkAreaJTreeJPanel_5
+BEGIN
+    NEW(this)
+    this.f_jouter_WorkAreaJTreeJPanel_5 := l_jouter
+    MouseAdapter__init_0__h(this)
+    WorkAreaJTreeJPanel_5__initFields(this)
+    RETURN this
+END WorkAreaJTreeJPanel_5__anew;
+PROCEDURE (this: WorkAreaJTreeJPanel_5) m_mousePressed_1__pO_rV*(l_evt: Object);
+BEGIN
+                WorkAreaJTreeJPanel_5__u_rotateJMenuItemMousePressed_1__hU(this, l_evt)
+END m_mousePressed_1__pO_rV;
 
-
-{AB:CODE}
-
-procedure TWorkAreaJTreeJPanel.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  
-  
-  
-  
-  
-  
-  
-  
-  
-end;
-    
-
-constructor TWorkAreaJTreeJPanel.Create(workAreaName: string);
-begin
-    inherited Create;
-    InitFields;
-        Self.initComponents();
-        Self.rootTreeNode := TDefaultMutableTreeNode.Create(workAreaName);
-        Self.workAreaPropertiesJPanel.removeAll();
-        Self.updateTree();
-        Self.highlightedBasicArrayList := TBasicArrayListD.Create();
-end;
-    
-
-procedure TWorkAreaJTreeJPanel.add(treeNode: TMutableTreeNode);
-begin
-        Self.rootTreeNode.add(treeNode);
-end;
-    
-
-procedure TWorkAreaJTreeJPanel.updateTree;
-begin
-        Self.workAreaJTree := TJTree.Create(Self.rootTreeNode);
-        Self.workAreaJTree.addMouseListener(TMouseAdapter.Create() (* Java anonymous class body: implement it as a named class
-            
-
-        procedure T.mousePressed(evt: TMouseEvent);
-begin
-                Self.workAreaJTreeMousePressed(evt);
-end;
-*));
-        Self.workAreaPropertiesJPanel.removeAll();
-        Self.workAreaPropertiesJPanel.add(Self.workAreaJTree);
-end;
-    
-
-function TWorkAreaJTreeJPanel.getNode(treePathArray: TArray<TTreePath>): TBasicArrayList;
-var
-  basicArrayList_: TBasicArrayList;
-  index: Integer;
-begin
-        basicArrayList_ := TBasicArrayListD.Create();
-        if (treePathArray) <> (nil) then begin
-            for index := 0 to System.Length(treePathArray) - 1 do begin
-                basicArrayList_.add(TJava.Box(Self.getNode(treePathArray[index])));
-            end;
-        end;
-        Exit(basicArrayList_);
-end;
-    
-
-function TWorkAreaJTreeJPanel.getNode(treePath_: TTreePath): TDefaultMutableTreeNode;
-var
-  obj: TArray<TObject>;
-  node: TDefaultMutableTreeNode;
-begin
-        if (treePath_) <> (nil) then begin
-            obj := treePath_.getPath();
-            if (obj) <> (nil) then begin
-                node := TDefaultMutableTreeNode(TJava.ToObject(obj[(System.Length(obj)) - (1)]));
-                Exit(node);
-            end;
-        end;
-        Exit(nil);
-end;
-    
-
-// throws Exception
-procedure TWorkAreaJTreeJPanel.deselectAll;
-var
-  size: Integer;
-  node: TDefaultMutableTreeNode;
-  index: Integer;
-begin
-        size := Self.highlightedBasicArrayList.size();
-        Self.logUtil.putF('size: ' + IntToStr(size), TJava.Box(Self), 'deselectAll');
-        for index := 0 to size - 1 do begin
-            node := TDefaultMutableTreeNode(TJava.ToObject(Self.highlightedBasicArrayList.get(index)));
-            TMyGraphicItemEventService.fire(TMyGraphicItemEvent.Create(TJava.Box(TMyGraphicItemEventSource.Create(TMyGraphicItemEventService.DESELECT, node))));
-        end;
-        Self.highlightedBasicArrayList.clear();
-end;
-    
-
-// throws Exception
-procedure TWorkAreaJTreeJPanel.selectGraphicItem(node: TDefaultMutableTreeNode);
-begin
-        Self.highlightedBasicArrayList.add(TJava.Box(node));
-        TMyGraphicItemEventService.fire(TMyGraphicItemEvent.Create(TJava.Box(TMyGraphicItemEventSource.Create(TMyGraphicItemEventService.SELECT, node))));
-end;
-    
-
-// throws Exception
-procedure TWorkAreaJTreeJPanel.removeGraphicItem(node: TDefaultMutableTreeNode);
-begin
-        TMyGraphicItemEventService.fire(TMyGraphicItemEvent.Create(TJava.Box(TMyGraphicItemEventSource.Create(TMyGraphicItemEventService.DELETE_, node))));
-end;
-    
-
-// throws Exception
-procedure TWorkAreaJTreeJPanel.removeCanvas(node: TDefaultMutableTreeNode);
-begin
-        TMyCanvasEventService.fire(TMyCanvasEvent.Create(TJava.Box(TMyCanvasEventSource.Create(TMyCanvasEventService.DELETE_, node))));
-end;
-    
-
-// throws Exception
-procedure TWorkAreaJTreeJPanel.remove(treePath_: TTreePath);
-var
-  node: TDefaultMutableTreeNode;
-  parent: TDefaultMutableTreeNode;
-begin
-        node := Self.getNode(treePath_);
-        if (node) <> (nil) then begin
-            if (TJava.ToObject(node.getUserObject()) is TCanvasTreeLabel) then begin
-                Self.removeCanvas(node);
-            end else begin
-                Self.removeGraphicItem(node);
-            end;
-        end;
-        parent := TDefaultMutableTreeNode(TJava.ToObject(node.getParent()));
-        parent.remove(node);
-end;
-    
-
-// throws Exception
-procedure TWorkAreaJTreeJPanel.copy;
-var
-  treePath_: TTreePath;
-begin
-        treePath_ := Self.workAreaJTree.getSelectionPath();
-        Self.copy(treePath_);
-        Self.updateTree();
-        Self.expand();
-        Self.repaint();
-end;
-    
-
-// throws Exception
-procedure TWorkAreaJTreeJPanel.copy(treePath_: TTreePath);
-var
-  node: TDefaultMutableTreeNode;
-begin
-        node := Self.getNode(treePath_);
-        if (node) <> (nil) then begin
-            if (TJava.ToObject(node.getUserObject()) is TCanvasTreeLabel) then begin
-                TMyCanvasEventService.fire(TMyCanvasEvent.Create(TJava.Box(TMyCanvasEventSource.Create(TMyCanvasEventService.DUPLICATE, node))));
-            end else begin
-                TMyGraphicItemEventService.fire(TMyGraphicItemEvent.Create(TJava.Box(TMyGraphicItemEventSource.Create(TMyGraphicItemEventService.DUPLICATE, node))));
-            end;
-        end;
-end;
-    
-
-// throws Exception
-procedure TWorkAreaJTreeJPanel.rotate(treePath_: TTreePath; angle: Double);
-var
-  node: TDefaultMutableTreeNode;
-begin
-        node := Self.getNode(treePath_);
-        if (node) <> (nil) then begin
-            if (TJava.ToObject(node.getUserObject()) is TCanvasTreeLabel) then begin
-                TMyCanvasEventService.fire(TMyCanvasEvent.Create(TJava.Box(TMyCanvasEventSource.Create(TMyCanvasEventService.ROTATE, angle, node))));
-            end else begin
-                TMyGraphicItemEventService.fire(TMyGraphicItemEvent.Create(TJava.Box(TMyGraphicItemEventSource.Create(TMyGraphicItemEventService.ROTATE, angle, node))));
-            end;
-        end;
-end;
-    
-
-function TWorkAreaJTreeJPanel.getRootTreeNode: TMutableTreeNode;
-begin
-        Exit(Self.rootTreeNode);
-end;
-    
-
-procedure TWorkAreaJTreeJPanel.expand;
-begin
-        Self.workAreaJTree.expandRow(0);
-        Self.workAreaJTree.expandRow(1);
-end;
-    
-
-procedure TWorkAreaJTreeJPanel.expand(treePath_: TTreePath);
-begin
-        Self.workAreaJTree.expandPath(treePath_);
-end;
-    
-
-procedure TWorkAreaJTreeJPanel.initComponents;
-begin
-        Self.itemJPopupMenu := TJPopupMenu.Create();
-        Self.deleteJMenuItem := TJMenuItem.Create();
-        Self.copyJMenuItem := TJMenuItem.Create();
-        Self.rotateJMenuItem := TJMenuItem.Create();
-        Self.itemJScrollPane1 := TJScrollPane.Create();
-        Self.workAreaPropertiesJPanel := TJPanel.Create();
-        Self.itemJPopupMenu.addPopupMenuListener(TPopupMenuListener.Create() (* Java anonymous class body: implement it as a named class
-            
-
-        procedure T.popupMenuCanceled(evt: TPopupMenuEvent);
-begin
-end;
-            
-
-        procedure T.popupMenuWillBecomeInvisible(evt: TPopupMenuEvent);
-begin
-                Self.itemJPopupMenuPopupMenuWillBecomeInvisible(evt);
-end;
-            
-
-        procedure T.popupMenuWillBecomeVisible(evt: TPopupMenuEvent);
-begin
-                Self.itemJPopupMenuPopupMenuWillBecomeVisible(evt);
-end;
-*));
-        Self.deleteJMenuItem.setText('Delete');
-        Self.deleteJMenuItem.addMouseListener(TMouseAdapter.Create() (* Java anonymous class body: implement it as a named class
-            
-
-        procedure T.mousePressed(evt: TMouseEvent);
-begin
-                Self.deleteJMenuItemMousePressed(evt);
-end;
-*));
-        Self.itemJPopupMenu.add(Self.deleteJMenuItem);
-        Self.copyJMenuItem.setText('Copy');
-        Self.copyJMenuItem.addMouseListener(TMouseAdapter.Create() (* Java anonymous class body: implement it as a named class
-            
-
-        procedure T.mousePressed(evt: TMouseEvent);
-begin
-                Self.copyJMenuItemMousePressed(evt);
-end;
-*));
-        Self.itemJPopupMenu.add(Self.copyJMenuItem);
-        Self.rotateJMenuItem.setText('Rotate 45*');
-        Self.rotateJMenuItem.addMouseListener(TMouseAdapter.Create() (* Java anonymous class body: implement it as a named class
-            
-
-        procedure T.mousePressed(evt: TMouseEvent);
-begin
-                Self.rotateJMenuItemMousePressed(evt);
-end;
-*));
-        Self.itemJPopupMenu.add(Self.rotateJMenuItem);
-        Self.setLayout(TGridLayout.Create(1, 1));
-        Self.workAreaPropertiesJPanel.addMouseListener(TMouseAdapter.Create() (* Java anonymous class body: implement it as a named class
-            
-
-        procedure T.mousePressed(evt: TMouseEvent);
-begin
-                Self.workAreaPropertiesJPanelMousePressed(evt);
-end;
-*));
-        Self.workAreaPropertiesJPanel.setLayout(TGridLayout.Create(1, 0));
-        Self.itemJScrollPane1.setViewportView(Self.workAreaPropertiesJPanel);
-        Self.add(Self.itemJScrollPane1);
-end;
-    
-
-procedure TWorkAreaJTreeJPanel.rotateJMenuItemMousePressed(evt: TMouseEvent);
-var
-  treePath_: TTreePath;
-begin
-        try
-            treePath_ := Self.workAreaJTree.getSelectionPath();
-            Self.rotate(treePath_, 45);
-            Self.updateTree();
-            Self.expand();
-            Self.repaint();
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'rotateJMenuItemMousePressed', TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-procedure TWorkAreaJTreeJPanel.workAreaJTreeMousePressed(evt: TMouseEvent);
-var
-  selectedTreePathArray: TArray<TTreePath>;
-  list: TBasicArrayList;
-  defaultMutableTreeNode_: TDefaultMutableTreeNode;
-  index: Integer;
-begin
-        try
-            selectedTreePathArray := Self.workAreaJTree.getSelectionPaths();
-            list := Self.getNode(selectedTreePathArray);
-            if (list.size()) > (0) then begin
-                if (((evt.getModifiers()) and (evt.BUTTON3_MASK))) = (evt.BUTTON3_MASK) then begin
-                    for index := 0 to System.Length(selectedTreePathArray) - 1 do begin
-                        defaultMutableTreeNode_ := TDefaultMutableTreeNode(TJava.ToObject(list.get(index)));
-                        if (TJava.ToObject(defaultMutableTreeNode_.getUserObject()) is TCanvasTreeLabel) then begin
-                            Self.itemJPopupMenu.show(Self, evt.getX(), evt.getY());
-                        end else begin
-                            Self.itemJPopupMenu.show(Self, evt.getX(), evt.getY());
-                        end;
-                    end;
-                end;
-                if (((evt.getModifiers()) and (evt.BUTTON1_MASK))) = (evt.BUTTON1_MASK) then begin
-                    Self.deselectAll();
-                    for index := 0 to System.Length(selectedTreePathArray) - 1 do begin
-                        defaultMutableTreeNode_ := TDefaultMutableTreeNode(TJava.ToObject(list.get(index)));
-                        if (TJava.ToObject(defaultMutableTreeNode_.getUserObject()) is TCanvasTreeLabel) then begin
-                            TMyCanvasEventService.fire(TMyCanvasEvent.Create(TJava.Box(TMyCanvasEventSource.Create(TMyCanvasEventService.SELECT, defaultMutableTreeNode_))));
-                        end else begin
-                            Self.selectGraphicItem(defaultMutableTreeNode_);
-                        end;
-                    end;
-                end;
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'workAreaJTreeMousePressed', TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-procedure TWorkAreaJTreeJPanel.itemJPopupMenuPopupMenuWillBecomeInvisible(evt: TPopupMenuEvent);
-begin
-end;
-    
-
-procedure TWorkAreaJTreeJPanel.itemJPopupMenuPopupMenuWillBecomeVisible(evt: TPopupMenuEvent);
-begin
-end;
-    
-
-procedure TWorkAreaJTreeJPanel.copyJMenuItemMousePressed(evt: TMouseEvent);
-begin
-        try
-            Self.copy();
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'copyJMenuItemMousePressed', TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-procedure TWorkAreaJTreeJPanel.deleteJMenuItemMousePressed(evt: TMouseEvent);
-var
-  selectedTreePathArray: TArray<TTreePath>;
-  treePath_: TTreePath;
-  index: Integer;
-begin
-        try
-            selectedTreePathArray := Self.workAreaJTree.getSelectionPaths();
-            for index := 0 to System.Length(selectedTreePathArray) - 1 do begin
-                treePath_ := selectedTreePathArray[index];
-                Self.remove(treePath_);
-                Self.updateTree();
-                Self.expand();
-                Self.repaint();
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'deleteJMenuItemMousePressed', TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-procedure TWorkAreaJTreeJPanel.workAreaPropertiesJPanelMousePressed(evt: TMouseEvent);
-begin
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass WorkAreaJTreeJPanel_6 extends MouseAdapter*)
+(*jouter WorkAreaJTreeJPanel_6 WorkAreaJTreeJPanel inner*)
+TYPE
+  WorkAreaJTreeJPanel_6* = POINTER TO RECORD (MouseAdapter)
+    f_jouter_WorkAreaJTreeJPanel_6*: Object
+  END
+VAR
+  WorkAreaJTreeJPanel_6__sinit: BOOLEAN
+PROCEDURE WorkAreaJTreeJPanel_6__clinit*(); BEGIN END WorkAreaJTreeJPanel_6__clinit;
+PROCEDURE WorkAreaJTreeJPanel_6__initFields*(this: WorkAreaJTreeJPanel_6);
+BEGIN
+END WorkAreaJTreeJPanel_6__initFields;
+PROCEDURE WorkAreaJTreeJPanel_6__anew*(l_jouter: Object): Object;
+  VAR this: WorkAreaJTreeJPanel_6
+BEGIN
+    NEW(this)
+    this.f_jouter_WorkAreaJTreeJPanel_6 := l_jouter
+    MouseAdapter__init_0__h(this)
+    WorkAreaJTreeJPanel_6__initFields(this)
+    RETURN this
+END WorkAreaJTreeJPanel_6__anew;
+PROCEDURE (this: WorkAreaJTreeJPanel_6) m_mousePressed_1__pO_rV*(l_evt: Object);
+BEGIN
+                WorkAreaJTreeJPanel_6__u_workAreaPropertiesJPanelMousePressed_1__hU(this, l_evt)
+END m_mousePressed_1__pO_rV;
 

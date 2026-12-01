@@ -1,120 +1,114 @@
-{
- 
-  AllBinary Open License Version 1 
-  Copyright (c) 2022 AllBinary 
-   
-  By agreeing to this license you and any business entity you represent are 
-  legally bound to the AllBinary Open License Version 1 legal agreement. 
-   
-  You may obtain the AllBinary Open License Version 1 legal agreement from 
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository. 
-   
-  Created By: Travis Berthelot 
-    
-}
-// Generated Code Do Not Modify
-// package org.allbinary.thread
-unit ConcurrentImageLoadingProcessor;
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.thread*)
 
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
+(*jclass ConcurrentImageLoadingProcessor extends BaseImageLoadingProcessor*)
+TYPE
+  ConcurrentImageLoadingProcessor* = POINTER TO RECORD (BaseImageLoadingProcessor)
+    f_logUtil*: Object
+    f_runnable*: Object
+  END
+VAR
+  ConcurrentImageLoadingProcessor__sinit: BOOLEAN
+PROCEDURE ConcurrentImageLoadingProcessor__clinit*();
+BEGIN
+    IF ConcurrentImageLoadingProcessor__sinit THEN RETURN END
+    ConcurrentImageLoadingProcessor__sinit := TRUE
+    BaseImageLoadingProcessor__clinit()
+END ConcurrentImageLoadingProcessor__clinit;
+PROCEDURE ConcurrentImageLoadingProcessor__initFields*(this: ConcurrentImageLoadingProcessor);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+END ConcurrentImageLoadingProcessor__initFields;
+PROCEDURE ConcurrentImageLoadingProcessor__init_1__pO*(this: ConcurrentImageLoadingProcessor; l_imageCache: Object);
+BEGIN
+    BaseImageLoadingProcessor__init_0__h(this)
+    ConcurrentImageLoadingProcessor__initFields(this)
+        this.f_runnable := ImageCacheRunnable__new_2__hOO(this, l_imageCache)
+END ConcurrentImageLoadingProcessor__init_1__pO;
+PROCEDURE ConcurrentImageLoadingProcessor__new_1__pO*(l_imageCache: Object): Object;
+  VAR this: ConcurrentImageLoadingProcessor
+BEGIN
+    ConcurrentImageLoadingProcessor__clinit()
+    NEW(this)
+    ConcurrentImageLoadingProcessor__init_1__pO(this, l_imageCache)
+    RETURN this
+END ConcurrentImageLoadingProcessor__new_1__pO;
+PROCEDURE (this: ConcurrentImageLoadingProcessor) m_runTask_0__p_rV*();
+BEGIN
+        IF (~jm_isRunning_0__h__cABRunnable(this.f_runnable)) THEN
+            jm_runTask_1__hO__cThreadPool(ImageThreadPool__s_getInstance_0__h(), this.f_runnable)
+        END
+END m_runTask_0__p_rV;
 
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, ImageCache, LogUtil, ABRunnable, BaseImageLoadingProcessor;
-
-type
-  {AB:TYPES}
-  TImageCacheRunnable = class(TABRunnable)
-  public
-    imageCache: TImageCache;
-    procedure InitFields;
-        constructor Create(imageCache_: TImageCache);
-        procedure run; override;
-  end;
-  TConcurrentImageLoadingProcessor = class(TBaseImageLoadingProcessor)
-  public
-    logUtil: TLogUtil;
-    runnable: TABRunnable;
-    procedure InitFields;
-        constructor Create(imageCache_: TImageCache);
-        procedure runTask; override;
-  end;
-
-implementation
-uses
-  ImageThreadPool, ProgressCanvas, ProgressCanvasFactory, CommonStrings;
-
-
-{AB:CODE}
-
-procedure TImageCacheRunnable.InitFields;
-begin
-  
-end;
-    
-
-    constructor TImageCacheRunnable.Create(imageCache_: TImageCache);
-begin
-        inherited Create;
-        InitFields;
-            Self.imageCache := imageCache_;
-end;
-    
-
-    procedure TImageCacheRunnable.run;
-var
-  logUtil_: TLogUtil;
-  progressCanvas_: TProgressCanvas;
-  commonStrings_: TCommonStrings;
-begin
-            logUtil_ := TLogUtil.getInstance();
-            try
-                Self.setRunning(True);
-                Self.imageCache.waitForLoadNow();
-                Self.imageCache.loadImages();
-                Self.imageCache.loadRemainingAnimations();
-                Self.setRunning(False);
-                progressCanvas_ := TProgressCanvasFactory.getInstance();
-                if not (progressCanvas_.inProgress) then begin
-                    progressCanvas_.endFromInitialLazyLoadingComplete();
-                end;
-            except
-                on e: SysUtils.Exception do begin
-                Self.setRunning(False);
-                commonStrings_ := TCommonStrings.getInstance();
-                logUtil_.put(commonStrings_.EXCEPTION, TJava.Box(Self), commonStrings_.RUN, TJava.Box(e));
-                end;
-            end;
-end;
-
-procedure TConcurrentImageLoadingProcessor.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  
-end;
-    
-
-constructor TConcurrentImageLoadingProcessor.Create(imageCache_: TImageCache);
-begin
-    inherited Create;
-    InitFields;
-        Self.runnable := TImageCacheRunnable.Create(imageCache_);
-end;
-    
-
-procedure TConcurrentImageLoadingProcessor.runTask;
-begin
-        if not (Self.runnable.isRunning()) then begin
-            TImageThreadPool.getInstance().runTask(Self.runnable);
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass ImageCacheRunnable extends ABRunnable*)
+(*jouter ImageCacheRunnable ConcurrentImageLoadingProcessor inner*)
+TYPE
+  ImageCacheRunnable* = POINTER TO RECORD (ABRunnable)
+    f_jouter_ImageCacheRunnable*: Object
+    f_imageCache*: Object
+  END
+VAR
+  ImageCacheRunnable__sinit: BOOLEAN
+PROCEDURE ImageCacheRunnable__clinit*();
+BEGIN
+    IF ImageCacheRunnable__sinit THEN RETURN END
+    ImageCacheRunnable__sinit := TRUE
+    ABRunnable__clinit()
+END ImageCacheRunnable__clinit;
+PROCEDURE ImageCacheRunnable__initFields*(this: ImageCacheRunnable);
+BEGIN
+END ImageCacheRunnable__initFields;
+PROCEDURE ImageCacheRunnable__init_2__pOO*(this: ImageCacheRunnable; l_jouter: Object; l_imageCache: Object);
+BEGIN
+    this.f_jouter_ImageCacheRunnable := l_jouter
+    ABRunnable__init_0__h(this)
+    ImageCacheRunnable__initFields(this)
+            this.f_imageCache := l_imageCache
+END ImageCacheRunnable__init_2__pOO;
+PROCEDURE ImageCacheRunnable__new_2__pOO*(l_jouter: Object; l_imageCache: Object): Object;
+  VAR this: ImageCacheRunnable
+BEGIN
+    ImageCacheRunnable__clinit()
+    NEW(this)
+    ImageCacheRunnable__init_2__pOO(this, l_jouter, l_imageCache)
+    RETURN this
+END ImageCacheRunnable__new_2__pOO;
+PROCEDURE (this: ImageCacheRunnable) m_run_0__p_rV*();
+  VAR
+    l_logUtil: Object
+    l_progressCanvas: Object
+    l_commonStrings: Object
+    l_e: Object
+    jres_N82862: JAny
+    jexc_N82862: Object
+    jtbrk_N82862: BOOLEAN
+    jtcont_N82862: BOOLEAN
+  PROCEDURE jtry_N82862();
+  BEGIN
+                ImageCacheRunnable__u_setRunning_1__hZ(this, TRUE)
+                jm_waitForLoadNow_0__h__cImageCache(this.f_imageCache)
+                jm_loadImages_0__h__cImageCache(this.f_imageCache)
+                jm_loadRemainingAnimations_0__h__cImageCache(this.f_imageCache)
+                ImageCacheRunnable__u_setRunning_1__hZ(this, FALSE)
+                l_progressCanvas := ProgressCanvasFactory__s_getInstance_0__h()
+                IF (~jgetf_inProgress__cProgressCanvas(l_progressCanvas)) THEN
+                    jm_endFromInitialLazyLoadingComplete_0__h__cProgressCanvas(l_progressCanvas)
+                END
+  END jtry_N82862;
+BEGIN
+            l_logUtil := LogUtil__s_getInstance_0__h()
+            jtbrk_N82862 := FALSE; jtcont_N82862 := FALSE
+            PCALL(jres_N82862, jtry_N82862)
+            IF jres_N82862 # NIL THEN
+                jexc_N82862 := jr_excObj(jres_N82862)
+                IF jisa_Exception(jexc_N82862) THEN
+                    l_e := jexc_N82862
+                ImageCacheRunnable__u_setRunning_1__hZ(this, FALSE)
+                l_commonStrings := CommonStrings__s_getInstance_0__h()
+                jm_put_4__hTOTU__cLogUtil(l_logUtil, jgetf_EXCEPTION__cCommonStrings(l_commonStrings), this, jgetf_RUN__cCommonStrings(l_commonStrings), l_e)
+                ELSE
+                    RAISE(jres_N82862)
+                END
+            END
+END m_run_0__p_rV;
 

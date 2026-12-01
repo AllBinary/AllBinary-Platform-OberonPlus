@@ -1,302 +1,230 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.business.category.properties.root.store*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.business.category.properties.root.store
-unit RootStoreCategoryProperties;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicArrayList, CategoryHierarchyInterface, CategoryPropertiesInterface, RootCategoryPropertiesInterface, LogUtil, AbPath, AbPathData, TransformInfoInterface, Document, Node;
-
-type
-  {AB:TYPES}
-  TRootStoreCategoryProperties = class(TInterfacedObject, IRootCategoryPropertiesInterface, ICategoryPropertiesInterface)
-  public
-    logUtil: TLogUtil;
-    pathData: TAbPathData;
-    fileAbPath: TAbPath;
-    abPath: TAbPath;
-    category: string;
-    isRealRoot_: Boolean;
-    webAppAbPath: TAbPath;
-    transformInfoInterface: ITransformInfoInterface;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(transformInfoInterface_: ITransformInfoInterface); overload;
-        constructor Create(transformInfoInterface_: ITransformInfoInterface; categoryAbPath: TAbPath); overload;
-        constructor Create(transformInfoInterface_: ITransformInfoInterface; node_: TNode); overload;
-        constructor Create(transformInfoInterface_: ITransformInfoInterface; categoryPropertiesHashMap: TJavaHashMap<TObject, TObject>); overload;
-        procedure initPath; virtual;
-        function isRealRoot: Boolean; virtual;
-        function isRoot: Boolean; virtual;
-        function getKey: TObject; virtual;
-        procedure setPath(path: TAbPath); virtual;
-        procedure setRootFilePath(value: TAbPath); virtual;
-        function getRootFilePath: TAbPath; virtual;
-        function getValue: string; virtual;
-        function getWebAppPath: TAbPath; virtual;
-        function getPath(categoryHierarchyInterface_: ICategoryHierarchyInterface): TAbPath; virtual;
-        function getFileName: string; virtual;
-        procedure setValue(value: string); virtual;
-        function isValid: Boolean; virtual;
-        function toHashMap: TJavaHashMap<TObject, TObject>; virtual;
-        function toVector: TBasicArrayList; virtual;
-        function toValidationInfoDoc: TDocument; virtual;
-        function toValidationInfoNode(document_: TDocument): TNode; virtual;
-        function validationInfo: string; virtual;
-        procedure log; virtual;
-  end;
-
-implementation
-uses
-  BasicArrayListD, CategoryData, CategoryUtil, StoreFrontFactory, StoreFrontInterface, URLGLOBALS, StdUtil, StringMaker, StringUtil, TransformInfoHttpInterface;
-
-
-{AB:CODE}
-
-procedure TRootStoreCategoryProperties.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.pathData := TAbPathData.getInstance();
-  
-  
-  
-  
-  
-  
-end;
-
-function TRootStoreCategoryProperties.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TRootStoreCategoryProperties.Create(transformInfoInterface_: ITransformInfoInterface);
-begin
-    inherited Create;
-    InitFields;
-        Self.transformInfoInterface := transformInfoInterface_;
-        Self.abPath := TAbPath.createAbPath();
-        Self.category := TCategoryData.getInstance().ROOTCATEGORY;
-        Self.isRealRoot_ := True;
-        Self.initPath();
-        Self.log();
-end;
-    
-
-constructor TRootStoreCategoryProperties.Create(transformInfoInterface_: ITransformInfoInterface; categoryAbPath: TAbPath);
-begin
-    inherited Create;
-    InitFields;
-        Self.transformInfoInterface := transformInfoInterface_;
-        Self.abPath := categoryAbPath;
-        Self.category := Self.pathData.getNameFromPath(categoryAbPath.toString());
-        if (Self.category = '') then begin
-            Self.isRealRoot_ := True;
-            Self.category := TCategoryData.getInstance().ROOTCATEGORY;
-        end;
-        Self.initPath();
-        Self.log();
-end;
-    
-
-constructor TRootStoreCategoryProperties.Create(transformInfoInterface_: ITransformInfoInterface; node_: TNode);
-var
-  categoryPath: string;
-begin
-    inherited Create;
-    InitFields;
-        Self.transformInfoInterface := transformInfoInterface_;
-        categoryPath := TCategoryUtil.getNameFromNode(node_);
-        Self.abPath := TAbPath.Create(categoryPath, TStringUtil.getInstance().EMPTY_STRING);
-        Self.category := Self.pathData.getNameFromPath(categoryPath);
-        if (Self.category = '') then begin
-            Self.isRealRoot_ := True;
-            Self.category := TCategoryData.getInstance().ROOTCATEGORY;
-        end;
-        Self.initPath();
-        Self.log();
-end;
-    
-
-constructor TRootStoreCategoryProperties.Create(transformInfoInterface_: ITransformInfoInterface; categoryPropertiesHashMap: TJavaHashMap<TObject, TObject>);
-var
-  categoryPath: string;
-begin
-    inherited Create;
-    InitFields;
-        Self.transformInfoInterface := transformInfoInterface_;
-        categoryPath := TJava.NewString(TJava.UnboxString(TJava.ToObject(categoryPropertiesHashMap.get(TJava.Box(TCategoryData.getInstance().NAME)))));
-        Self.abPath := TAbPath.Create(categoryPath, TStringUtil.getInstance().EMPTY_STRING);
-        Self.category := Self.pathData.getNameFromPath(categoryPath);
-        if (Self.category = '') then begin
-            Self.isRealRoot_ := True;
-            Self.category := TCategoryData.getInstance().ROOTCATEGORY;
-        end;
-        Self.initPath();
-        Self.log();
-end;
-    
-
-// throws Exception
-procedure TRootStoreCategoryProperties.initPath;
-var
-  transformInfoHttpStoreInterface: ITransformInfoHttpInterface;
-  storeFrontInterface_: IStoreFrontInterface;
-  postPath: string;
-  httpServletRequest_: THttpServletRequest;
-begin
-        transformInfoHttpStoreInterface := (TJava.ToObject(Self.transformInfoInterface) as ITransformInfoHttpInterface);
-        storeFrontInterface_ := TStoreFrontFactory.getInstance(transformInfoHttpStoreInterface.getStoreName());
-        postPath := (storeFrontInterface_.getCurrentHostNamePath()) + (storeFrontInterface_.getCategoryPath());
-        httpServletRequest_ := THttpServletRequest(TJava.ToObject(transformInfoHttpStoreInterface.getPageContext().getRequest()));
-        Self.webAppAbPath := TAbPath.Create(TJava.ToString(httpServletRequest_.getContextPath()) + postPath, TStringUtil.getInstance().EMPTY_STRING);
-        Self.setRootFilePath(TAbPath.Create(TJava.ToString(TURLGLOBALS.getMainPath()) + postPath, TStringUtil.getInstance().EMPTY_STRING));
-end;
-    
-
-function TRootStoreCategoryProperties.isRealRoot: Boolean;
-begin
-        Exit(Self.isRealRoot_);
-end;
-    
-
-function TRootStoreCategoryProperties.isRoot: Boolean;
-begin
-        Exit(True);
-end;
-    
-
-function TRootStoreCategoryProperties.getKey: TObject;
-begin
-        Exit(TJava.Box(TJava.Box(Self.getValue())));
-end;
-    
-
-procedure TRootStoreCategoryProperties.setPath(path: TAbPath);
-begin
-        Self.abPath := path;
-end;
-    
-
-procedure TRootStoreCategoryProperties.setRootFilePath(value: TAbPath);
-begin
-        Self.fileAbPath := value;
-end;
-    
-
-function TRootStoreCategoryProperties.getRootFilePath: TAbPath;
-begin
-        Exit(Self.fileAbPath);
-end;
-    
-
-function TRootStoreCategoryProperties.getValue: string;
-begin
-        Exit(Self.category);
-end;
-    
-
-// throws Exception
-function TRootStoreCategoryProperties.getWebAppPath: TAbPath;
-begin
-        Exit(Self.webAppAbPath);
-end;
-    
-
-function TRootStoreCategoryProperties.getPath(categoryHierarchyInterface_: ICategoryHierarchyInterface): TAbPath;
-begin
-        Exit(Self.abPath);
-end;
-    
-
-function TRootStoreCategoryProperties.getFileName: string;
-begin
-        Exit(((Self.getValue()) + (TAbPathData.getInstance().EXTENSION_SEP)) + (TCategoryData.getInstance().UNCRYPTED_EXTENSION));
-end;
-    
-
-procedure TRootStoreCategoryProperties.setValue(value: string);
-begin
-        Self.category := value;
-end;
-    
-
-function TRootStoreCategoryProperties.isValid: Boolean;
-begin
-        Exit(True);
-end;
-    
-
-function TRootStoreCategoryProperties.toHashMap: TJavaHashMap<TObject, TObject>;
-var
-  categoryHashMap: TJavaHashMap<TObject, TObject>;
-begin
-        categoryHashMap := TStdUtil.getInstance().createHashMap();
-        categoryHashMap.put(TJava.Box(TCategoryData.getInstance().NAME), TJava.Box(Self.getValue()));
-        Exit(categoryHashMap);
-end;
-    
-
-function TRootStoreCategoryProperties.toVector: TBasicArrayList;
-var
-  categoryVector: TBasicArrayList;
-begin
-        categoryVector := TBasicArrayListD.Create();
-        categoryVector.add(TJava.Box(Self.getValue()));
-        Exit(categoryVector);
-end;
-    
-
-// throws Exception
-function TRootStoreCategoryProperties.toValidationInfoDoc: TDocument;
-begin
-        Exit(nil);
-end;
-    
-
-// throws Exception
-function TRootStoreCategoryProperties.toValidationInfoNode(document_: TDocument): TNode;
-begin
-        Exit(nil);
-end;
-    
-
-// throws Exception
-function TRootStoreCategoryProperties.validationInfo: string;
-begin
-        Exit(nil);
-end;
-    
-
-procedure TRootStoreCategoryProperties.log;
-begin
-        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().CATEGORY) then begin
-            Self.logUtil.putF(TStringMaker.Create().append('filePath = ').append(Self.fileAbPath.toString()).append(''#10'path = ').append(Self.abPath.toString()).append(''#10'category = ').append(Self.category).toString(), TJava.Box(Self), 'log()');
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass RootStoreCategoryProperties extends Object implements RootCategoryPropertiesInterface CategoryPropertiesInterface*)
+TYPE
+  RootStoreCategoryProperties* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_pathData*: Object
+    f_fileAbPath*: Object
+    f_abPath*: Object
+    f_category*: Object
+    f_isRealRoot*: BOOLEAN
+    f_webAppAbPath*: Object
+    f_transformInfoInterface*: Object
+  END
+VAR
+  RootStoreCategoryProperties__sinit: BOOLEAN
+PROCEDURE RootStoreCategoryProperties__clinit*();
+BEGIN
+    IF RootStoreCategoryProperties__sinit THEN RETURN END
+    RootStoreCategoryProperties__sinit := TRUE
+    Object__clinit()
+END RootStoreCategoryProperties__clinit;
+PROCEDURE RootStoreCategoryProperties__initFields*(this: RootStoreCategoryProperties);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_pathData := AbPathData__s_getInstance_0__h()
+END RootStoreCategoryProperties__initFields;
+PROCEDURE RootStoreCategoryProperties__init_1__pO*(this: RootStoreCategoryProperties; l_transformInfoInterface: Object);
+BEGIN
+    Object__init_0__h(this)
+    RootStoreCategoryProperties__initFields(this)
+        this.f_transformInfoInterface := l_transformInfoInterface
+        this.f_abPath := AbPath__s_createAbPath_0__h()
+        this.f_category := jgetf_ROOTCATEGORY__cCategoryData(CategoryData__s_getInstance_0__h())
+        this.f_isRealRoot := TRUE
+        RootStoreCategoryProperties__u_initPath_0__h(this)
+        RootStoreCategoryProperties__u_log_0__h(this)
+END RootStoreCategoryProperties__init_1__pO;
+PROCEDURE RootStoreCategoryProperties__new_1__pO*(l_transformInfoInterface: Object): Object;
+  VAR this: RootStoreCategoryProperties
+BEGIN
+    RootStoreCategoryProperties__clinit()
+    NEW(this)
+    RootStoreCategoryProperties__init_1__pO(this, l_transformInfoInterface)
+    RETURN this
+END RootStoreCategoryProperties__new_1__pO;
+PROCEDURE RootStoreCategoryProperties__init_2__pOO*(this: RootStoreCategoryProperties; l_transformInfoInterface: Object; l_categoryAbPath: Object);
+BEGIN
+    Object__init_0__h(this)
+    RootStoreCategoryProperties__initFields(this)
+        this.f_transformInfoInterface := l_transformInfoInterface
+        this.f_abPath := l_categoryAbPath
+        this.f_category := jm_getNameFromPath_1__hT__cAbPathData(this.f_pathData, jm_toString_0__h__cAbPath(l_categoryAbPath))
+        IF jm_isEmpty_1__hT__cStringValidationUtil(StringValidationUtil__s_getInstance_0__h(), this.f_category) THEN
+            this.f_isRealRoot := TRUE
+            this.f_category := jgetf_ROOTCATEGORY__cCategoryData(CategoryData__s_getInstance_0__h())
+        END
+        RootStoreCategoryProperties__u_initPath_0__h(this)
+        RootStoreCategoryProperties__u_log_0__h(this)
+END RootStoreCategoryProperties__init_2__pOO;
+PROCEDURE RootStoreCategoryProperties__new_2__pOO*(l_transformInfoInterface: Object; l_categoryAbPath: Object): Object;
+  VAR this: RootStoreCategoryProperties
+BEGIN
+    RootStoreCategoryProperties__clinit()
+    NEW(this)
+    RootStoreCategoryProperties__init_2__pOO(this, l_transformInfoInterface, l_categoryAbPath)
+    RETURN this
+END RootStoreCategoryProperties__new_2__pOO;
+PROCEDURE RootStoreCategoryProperties__init_2__pOO*(this: RootStoreCategoryProperties; l_transformInfoInterface: Object; l_node: Object);
+  VAR
+    l_categoryPath: Object
+BEGIN
+    Object__init_0__h(this)
+    RootStoreCategoryProperties__initFields(this)
+        this.f_transformInfoInterface := l_transformInfoInterface
+        l_categoryPath := CategoryUtil__s_getNameFromNode_1__hO(l_node)
+        this.f_abPath := AbPath__new_2__hTT(l_categoryPath, jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h()))
+        this.f_category := jm_getNameFromPath_1__hT__cAbPathData(this.f_pathData, l_categoryPath)
+        IF jm_isEmpty_1__hT__cStringValidationUtil(StringValidationUtil__s_getInstance_0__h(), this.f_category) THEN
+            this.f_isRealRoot := TRUE
+            this.f_category := jgetf_ROOTCATEGORY__cCategoryData(CategoryData__s_getInstance_0__h())
+        END
+        RootStoreCategoryProperties__u_initPath_0__h(this)
+        RootStoreCategoryProperties__u_log_0__h(this)
+END RootStoreCategoryProperties__init_2__pOO;
+PROCEDURE RootStoreCategoryProperties__new_2__pOO*(l_transformInfoInterface: Object; l_node: Object): Object;
+  VAR this: RootStoreCategoryProperties
+BEGIN
+    RootStoreCategoryProperties__clinit()
+    NEW(this)
+    RootStoreCategoryProperties__init_2__pOO(this, l_transformInfoInterface, l_node)
+    RETURN this
+END RootStoreCategoryProperties__new_2__pOO;
+PROCEDURE RootStoreCategoryProperties__init_2__pOO*(this: RootStoreCategoryProperties; l_transformInfoInterface: Object; l_categoryPropertiesHashMap: Object);
+  VAR
+    l_categoryPath: Object
+BEGIN
+    Object__init_0__h(this)
+    RootStoreCategoryProperties__initFields(this)
+        this.f_transformInfoInterface := l_transformInfoInterface
+        l_categoryPath := String__new_1__hT(jcast_String(jm_get_1__hT__cHashMap(l_categoryPropertiesHashMap, jgetf_NAME__cCategoryData(CategoryData__s_getInstance_0__h()))))
+        this.f_abPath := AbPath__new_2__hTT(l_categoryPath, jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h()))
+        this.f_category := jm_getNameFromPath_1__hT__cAbPathData(this.f_pathData, l_categoryPath)
+        IF jm_isEmpty_1__hT__cStringValidationUtil(StringValidationUtil__s_getInstance_0__h(), this.f_category) THEN
+            this.f_isRealRoot := TRUE
+            this.f_category := jgetf_ROOTCATEGORY__cCategoryData(CategoryData__s_getInstance_0__h())
+        END
+        RootStoreCategoryProperties__u_initPath_0__h(this)
+        RootStoreCategoryProperties__u_log_0__h(this)
+END RootStoreCategoryProperties__init_2__pOO;
+PROCEDURE RootStoreCategoryProperties__new_2__pOO*(l_transformInfoInterface: Object; l_categoryPropertiesHashMap: Object): Object;
+  VAR this: RootStoreCategoryProperties
+BEGIN
+    RootStoreCategoryProperties__clinit()
+    NEW(this)
+    RootStoreCategoryProperties__init_2__pOO(this, l_transformInfoInterface, l_categoryPropertiesHashMap)
+    RETURN this
+END RootStoreCategoryProperties__new_2__pOO;
+PROCEDURE (this: RootStoreCategoryProperties) m_initPath_0__p_rV*();
+  VAR
+    l_transformInfoHttpStoreInterface: Object
+    l_storeFrontInterface: Object
+    l_postPath: Object
+    l_httpServletRequest: Object
+BEGIN
+        l_transformInfoHttpStoreInterface := jcast_TransformInfoHttpInterface(this.f_transformInfoInterface)
+        l_storeFrontInterface := StoreFrontFactory__s_getInstance_1__hT(jm_getStoreName_0__h__cTransformInfoHttpInterface(l_transformInfoHttpStoreInterface))
+        l_postPath := jr_concat(jm_getCurrentHostNamePath_0__h__cStoreFrontInterface(l_storeFrontInterface), jm_getCategoryPath_0__h__cStoreFrontInterface(l_storeFrontInterface))
+        l_httpServletRequest := jcast_HttpServletRequest(jm_getRequest_0__h__cPageContext(jm_getPageContext_0__h__cTransformInfoHttpInterface(l_transformInfoHttpStoreInterface)))
+        this.f_webAppAbPath := AbPath__new_2__hTT(jr_concat(jr_strO(jm_getContextPath_0__h__cHttpServletRequest(l_httpServletRequest)), l_postPath), jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h()))
+        RootStoreCategoryProperties__u_setRootFilePath_1__hO(this, AbPath__new_2__hTT(jr_concat(URLGLOBALS__s_getMainPath_0__h(), l_postPath), jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h())))
+END m_initPath_0__p_rV;
+PROCEDURE (this: RootStoreCategoryProperties) m_isRealRoot_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN this.f_isRealRoot
+    RETURN FALSE
+END m_isRealRoot_0__p_rZ;
+PROCEDURE (this: RootStoreCategoryProperties) m_isRoot_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN TRUE
+    RETURN FALSE
+END m_isRoot_0__p_rZ;
+PROCEDURE (this: RootStoreCategoryProperties) m_getKey_0__p_rO*(): Object;
+BEGIN
+        RETURN RootStoreCategoryProperties__u_getValue_0__h(this)
+    RETURN NIL
+END m_getKey_0__p_rO;
+PROCEDURE (this: RootStoreCategoryProperties) m_setPath_1__pO_rV*(l_path: Object);
+BEGIN
+        this.f_abPath := l_path
+END m_setPath_1__pO_rV;
+PROCEDURE (this: RootStoreCategoryProperties) m_setRootFilePath_1__pO_rV*(l_value: Object);
+BEGIN
+        this.f_fileAbPath := l_value
+END m_setRootFilePath_1__pO_rV;
+PROCEDURE (this: RootStoreCategoryProperties) m_getRootFilePath_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_fileAbPath
+    RETURN NIL
+END m_getRootFilePath_0__p_rO;
+PROCEDURE (this: RootStoreCategoryProperties) m_getValue_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_category
+    RETURN NIL
+END m_getValue_0__p_rT;
+PROCEDURE (this: RootStoreCategoryProperties) m_getWebAppPath_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_webAppAbPath
+    RETURN NIL
+END m_getWebAppPath_0__p_rO;
+PROCEDURE (this: RootStoreCategoryProperties) m_getPath_1__pO_rO*(l_categoryHierarchyInterface: Object): Object;
+BEGIN
+        RETURN this.f_abPath
+    RETURN NIL
+END m_getPath_1__pO_rO;
+PROCEDURE (this: RootStoreCategoryProperties) m_getFileName_0__p_rT*(): Object;
+BEGIN
+        RETURN jr_concat(jr_concat(jr_strO(RootStoreCategoryProperties__u_getValue_0__h(this)), jgetf_EXTENSION_SEP__cAbPathData(AbPathData__s_getInstance_0__h())), jgetf_UNCRYPTED_EXTENSION__cCategoryData(CategoryData__s_getInstance_0__h()))
+    RETURN NIL
+END m_getFileName_0__p_rT;
+PROCEDURE (this: RootStoreCategoryProperties) m_setValue_1__pT_rV*(l_value: Object);
+BEGIN
+        this.f_category := l_value
+END m_setValue_1__pT_rV;
+PROCEDURE (this: RootStoreCategoryProperties) m_isValid_0__p_rO*(): Object;
+BEGIN
+        RETURN TRUE
+    RETURN NIL
+END m_isValid_0__p_rO;
+PROCEDURE (this: RootStoreCategoryProperties) m_toHashMap_0__p_rO*(): Object;
+  VAR
+    l_categoryHashMap: Object
+BEGIN
+        l_categoryHashMap := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+        jm_put_2__hTO__cHashMap(l_categoryHashMap, jgetf_NAME__cCategoryData(CategoryData__s_getInstance_0__h()), RootStoreCategoryProperties__u_getValue_0__h(this))
+        RETURN l_categoryHashMap
+    RETURN NIL
+END m_toHashMap_0__p_rO;
+PROCEDURE (this: RootStoreCategoryProperties) m_toVector_0__p_rO*(): Object;
+  VAR
+    l_categoryVector: Object
+BEGIN
+        l_categoryVector := BasicArrayListD__new_0__h()
+        jm_add_1__hO__cBasicArrayList(l_categoryVector, RootStoreCategoryProperties__u_getValue_0__h(this))
+        RETURN l_categoryVector
+    RETURN NIL
+END m_toVector_0__p_rO;
+PROCEDURE (this: RootStoreCategoryProperties) m_toValidationInfoDoc_0__p_rO*(): Object;
+BEGIN
+        RETURN NIL
+    RETURN NIL
+END m_toValidationInfoDoc_0__p_rO;
+PROCEDURE (this: RootStoreCategoryProperties) m_toValidationInfoNode_1__pO_rO*(l_document: Object): Object;
+BEGIN
+        RETURN NIL
+    RETURN NIL
+END m_toValidationInfoNode_1__pO_rO;
+PROCEDURE (this: RootStoreCategoryProperties) m_validationInfo_0__p_rT*(): Object;
+BEGIN
+        RETURN NIL
+    RETURN NIL
+END m_validationInfo_0__p_rT;
+PROCEDURE (this: RootStoreCategoryProperties) m_log_0__p_rV*();
+BEGIN
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_CATEGORY__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jr_str("filePath = ")), jm_toString_0__h__cAbPath(this.f_fileAbPath)), jr_strx("\npath = ")), jm_toString_0__h__cAbPath(this.f_abPath)), jr_strx("\ncategory = ")), this.f_category)), this, jr_str("log()"))
+        END
+END m_log_0__p_rV;
 

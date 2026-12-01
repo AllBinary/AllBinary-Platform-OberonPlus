@@ -1,93 +1,61 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.displayable.canvas*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.displayable.canvas
-unit EndGameProcessor;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Processor, GameStateFactory, AllBinaryGameCanvas;
-
-type
-  {AB:TYPES}
-  TEndGameProcessor = class(TProcessor)
-  public
-    gameStateFactory: TGameStateFactory;
-    gameCanvas: TAllBinaryGameCanvas;
-    WAIT: Int64;
-    procedure InitFields;
-        constructor Create(gameCanvas: TAllBinaryGameCanvas);
-        procedure process; override;
-  end;
-
-implementation
-uses
-  HighScores, HighScoresHelperBase, NullHighScoresSingletonFactory, NullPaintable;
-
-
-{AB:CODE}
-
-procedure TEndGameProcessor.InitFields;
-begin
-  Self.gameStateFactory := TGameStateFactory.getInstance();
-  
-  Self.WAIT := 5000;
-end;
-    
-
-constructor TEndGameProcessor.Create(gameCanvas: TAllBinaryGameCanvas);
-begin
-    inherited Create;
-    InitFields;
-        Self.gameCanvas := gameCanvas;
-end;
-    
-
-// throws Exception
-procedure TEndGameProcessor.process;
-var
-  highScoresBase: THighScoresHelperBase;
-  highScores_: THighScores;
-begin
-        if Self.gameCanvas.isHighScoreSubmitted() then begin
-            if Self.gameCanvas.getGameStateTimeHelper().isElapsedTNT(Self.WAIT) then begin
-                if (Self.gameCanvas.getGameState()) = (Self.gameStateFactory.SHOW_END_RESULT_GAME_STATE) then begin
-                    highScoresBase := THighScoresHelperBase(TJava.ToObject(Self.gameCanvas.highScoresHelper));
-                    highScores_ := highScoresBase.getSelectedHighScores();
-                    if (highScores_) <> (TNullHighScoresSingletonFactory.getInstance()) then begin
-                        highScoresBase.selectHighScores();
-                        Self.gameCanvas.getRealHighScoresPaintable().setHighScores(highScores_);
-                        Self.gameCanvas.setGameState(Self.gameStateFactory.SHOW_HIGH_SCORE_GAME_STATE);
-                        Self.gameCanvas.setHighScoresPaintable(Self.gameCanvas.getRealHighScoresPaintable());
-                    end;
-                end else if (Self.gameCanvas.getGameState()) = (Self.gameStateFactory.SHOW_HIGH_SCORE_GAME_STATE) then begin
-                    Self.gameCanvas.setGameState(Self.gameStateFactory.SHOW_END_RESULT_GAME_STATE);
-                    Self.gameCanvas.setHighScoresPaintable(TNullPaintable.getInstance());
-                end;
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass EndGameProcessor extends Processor*)
+TYPE
+  EndGameProcessor* = POINTER TO RECORD (Processor)
+    f_gameStateFactory*: Object
+    f_gameCanvas*: Object
+    f_WAIT*: INT64
+  END
+VAR
+  EndGameProcessor__sinit: BOOLEAN
+PROCEDURE EndGameProcessor__clinit*();
+BEGIN
+    IF EndGameProcessor__sinit THEN RETURN END
+    EndGameProcessor__sinit := TRUE
+    Processor__clinit()
+END EndGameProcessor__clinit;
+PROCEDURE EndGameProcessor__initFields*(this: EndGameProcessor);
+BEGIN
+    this.f_gameStateFactory := GameStateFactory__s_getInstance_0__h()
+    this.f_WAIT := 5000
+END EndGameProcessor__initFields;
+PROCEDURE EndGameProcessor__init_1__pO*(this: EndGameProcessor; l_gameCanvas: Object);
+BEGIN
+    Processor__init_0__h(this)
+    EndGameProcessor__initFields(this)
+        this.f_gameCanvas := l_gameCanvas
+END EndGameProcessor__init_1__pO;
+PROCEDURE EndGameProcessor__new_1__pO*(l_gameCanvas: Object): Object;
+  VAR this: EndGameProcessor
+BEGIN
+    EndGameProcessor__clinit()
+    NEW(this)
+    EndGameProcessor__init_1__pO(this, l_gameCanvas)
+    RETURN this
+END EndGameProcessor__new_1__pO;
+PROCEDURE (this: EndGameProcessor) m_process_0__p_rV*();
+  VAR
+    l_highScoresBase: Object
+    l_highScores: Object
+BEGIN
+        IF jm_isHighScoreSubmitted_0__h__cAllBinaryGameCanvas(this.f_gameCanvas) THEN
+            IF jm_isElapsedTNT_1__hJ__cTimeDelayHelper(jm_getGameStateTimeHelper_0__h__cAllBinaryGameCanvas(this.f_gameCanvas), this.f_WAIT) THEN
+                IF (jm_getGameState_0__h__cAllBinaryGameCanvas(this.f_gameCanvas) = jgetf_SHOW_END_RESULT_GAME_STATE__cGameStateFactory(this.f_gameStateFactory)) THEN
+                    l_highScoresBase := jcast_HighScoresHelperBase(jgetf_highScoresHelper__cAllBinaryGameCanvas(this.f_gameCanvas))
+                    l_highScores := jm_getSelectedHighScores_0__h__cHighScoresHelperBase(l_highScoresBase)
+                    IF (l_highScores # NullHighScoresSingletonFactory__s_getInstance_0__h()) THEN
+                        jm_selectHighScores_0__h__cHighScoresHelperBase(l_highScoresBase)
+                        jm_setHighScores_1__hO__cHighScoresPaintable(jm_getRealHighScoresPaintable_0__h__cAllBinaryGameCanvas(this.f_gameCanvas), l_highScores)
+                        jm_setGameState_1__hO__cAllBinaryGameCanvas(this.f_gameCanvas, jgetf_SHOW_HIGH_SCORE_GAME_STATE__cGameStateFactory(this.f_gameStateFactory))
+                        jm_setHighScoresPaintable_1__hO__cAllBinaryGameCanvas(this.f_gameCanvas, jm_getRealHighScoresPaintable_0__h__cAllBinaryGameCanvas(this.f_gameCanvas))
+                    END
+                ELSIF (jm_getGameState_0__h__cAllBinaryGameCanvas(this.f_gameCanvas) = jgetf_SHOW_HIGH_SCORE_GAME_STATE__cGameStateFactory(this.f_gameStateFactory)) THEN
+                    jm_setGameState_1__hO__cAllBinaryGameCanvas(this.f_gameCanvas, jgetf_SHOW_END_RESULT_GAME_STATE__cGameStateFactory(this.f_gameStateFactory))
+                    jm_setHighScoresPaintable_1__hO__cAllBinaryGameCanvas(this.f_gameCanvas, NullPaintable__s_getInstance_0__h())
+                END
+            END
+        END
+END m_process_0__p_rV;
 

@@ -1,109 +1,83 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.graphics.form.item*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.graphics.form.item
-unit CommandTextItemArrayFactory;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicColor, Visitor, BasicArrayList, ABCustomItem;
-
-type
-  {AB:TYPES}
-  TCommandTextItemArrayFactory = class(TObject)
-  public
-    list: TBasicArrayList;
-    visitorInterface: TVisitor;
-    procedure InitFields;
-        constructor Create(visitorInterface: TVisitor);
-        function getInstance(vector: TObject; backgroundBasicColor: TBasicColor; foregroundBasicColor: TBasicColor): TArray<TABCustomItem>;
-  end;
-
-implementation
-uses
-  CommandTextItem, Command, ImageItem, DisplayInfoSingleton, ScreenInfo, VectorUtil, StringUtil, BasicArrayListD;
-
-
-{AB:CODE}
-
-procedure TCommandTextItemArrayFactory.InitFields;
-begin
-  Self.list := TBasicArrayListD.Create();
-  
-end;
-    
-
-constructor TCommandTextItemArrayFactory.Create(visitorInterface: TVisitor);
-begin
-    inherited Create;
-    InitFields;
-        Self.visitorInterface := visitorInterface;
-end;
-    
-
-function TCommandTextItemArrayFactory.getInstance(vector: TObject; backgroundBasicColor: TBasicColor; foregroundBasicColor: TBasicColor): TArray<TABCustomItem>;
-var
-  vectorUtil_: TVectorUtil;
-  size: Integer;
-  textItem: TCommandTextItem;
-  priorityLimit: Integer;
-  displayInfo: TDisplayInfoSingleton;
-  isLargeEnoughDisplayForBigMenu: Boolean;
-  command_: TCommand;
-  aBoolean: Boolean;
-  index: Integer;
-  textItemArray: TArray<TABCustomItem>;
-  size2: Integer;
-begin
-        vectorUtil_ := TVectorUtil.getInstance();
-        size := vectorUtil_.getSize(TJava.Box(vector));
-        Self.list.clear();
+(*jclass CommandTextItemArrayFactory extends Object*)
+TYPE
+  CommandTextItemArrayFactory* = POINTER TO RECORD (Object)
+    f_list*: Object
+    f_visitorInterface*: Object
+  END
+VAR
+  CommandTextItemArrayFactory__sinit: BOOLEAN
+PROCEDURE CommandTextItemArrayFactory__clinit*();
+BEGIN
+    IF CommandTextItemArrayFactory__sinit THEN RETURN END
+    CommandTextItemArrayFactory__sinit := TRUE
+    Object__clinit()
+END CommandTextItemArrayFactory__clinit;
+PROCEDURE CommandTextItemArrayFactory__initFields*(this: CommandTextItemArrayFactory);
+BEGIN
+    this.f_list := BasicArrayListD__new_0__h()
+END CommandTextItemArrayFactory__initFields;
+PROCEDURE CommandTextItemArrayFactory__init_1__pO*(this: CommandTextItemArrayFactory; l_visitorInterface: Object);
+BEGIN
+    Object__init_0__h(this)
+    CommandTextItemArrayFactory__initFields(this)
+        this.f_visitorInterface := l_visitorInterface
+END CommandTextItemArrayFactory__init_1__pO;
+PROCEDURE CommandTextItemArrayFactory__new_1__pO*(l_visitorInterface: Object): Object;
+  VAR this: CommandTextItemArrayFactory
+BEGIN
+    CommandTextItemArrayFactory__clinit()
+    NEW(this)
+    CommandTextItemArrayFactory__init_1__pO(this, l_visitorInterface)
+    RETURN this
+END CommandTextItemArrayFactory__new_1__pO;
+PROCEDURE (this: CommandTextItemArrayFactory) m_getInstance_3__pOOO_rAO*(l_vector: Object; l_backgroundBasicColor: Object; l_foregroundBasicColor: Object): JObjArray;
+  VAR
+    l_vectorUtil: Object
+    l_size: INT32
+    l_textItem: Object
+    l_priorityLimit: INT32
+    l_displayInfo: Object
+    l_isLargeEnoughDisplayForBigMenu: BOOLEAN
+    l_command: Object
+    l_aBoolean: Object
+    l_index: INT32
+    l_textItemArray: JObjArray
+    l_size2: INT32
+BEGIN
+        l_vectorUtil := VectorUtil__s_getInstance_0__h()
+        l_size := jm_getSize_1__hO__cVectorUtil(l_vectorUtil, l_vector)
+        jm_clear_0__h__cBasicArrayList(this.f_list)
         
-        priorityLimit := 7;
-        displayInfo := TDisplayInfoSingleton.getInstance();
-        isLargeEnoughDisplayForBigMenu := (((displayInfo.isPortrait()) and ((displayInfo.getLastHeight()) >= (TScreenInfo.getInstance().MEDIUM_WIDTH)))) or (((not (displayInfo.isPortrait())) and ((displayInfo.getLastWidth()) >= (TScreenInfo.getInstance().MEDIUM_WIDTH))));
-        if (not (isLargeEnoughDisplayForBigMenu)) and ((size) > (3)) then begin
-            priorityLimit := 3;
-        end;
+        l_priorityLimit := 7
+        l_displayInfo := DisplayInfoSingleton__s_getInstance_0__h()
+        l_isLargeEnoughDisplayForBigMenu := (((jm_isPortrait_0__h__cDisplayInfoSingleton(l_displayInfo) & (jm_getLastHeight_0__h__cDisplayInfoSingleton(l_displayInfo) >= jgetf_MEDIUM_WIDTH__cScreenInfo(ScreenInfo__s_getInstance_0__h())))) OR (((~jm_isPortrait_0__h__cDisplayInfoSingleton(l_displayInfo)) & (jm_getLastWidth_0__h__cDisplayInfoSingleton(l_displayInfo) >= jgetf_MEDIUM_WIDTH__cScreenInfo(ScreenInfo__s_getInstance_0__h())))))
+        IF ((~l_isLargeEnoughDisplayForBigMenu) & (l_size > 3)) THEN
+            l_priorityLimit := 3
+        END
         
-        for index := 0 to size - 1 do begin
-            command_ := TCommand(TJava.ToObject(vectorUtil_.elementAt(TJava.Box(vector), index)));
-            if (command_.getPriority()) < (priorityLimit) then begin
-                aBoolean := Boolean(Self.visitorInterface.visit(command_));
-                if (aBoolean) then begin
-                    textItem := TCommandTextItem.Create(command_, TImageItem.LAYOUT_DEFAULT, TStringUtil.getInstance().EMPTY_STRING, backgroundBasicColor, foregroundBasicColor);
-                    Self.list.add(TJava.Box(textItem));
-                end;
-            end;
-        end;
-        textItemArray := TJava.NewArray<TABCustomItem>(Self.list.size());
-        size2 := System.Length(textItemArray);
-        for index := 0 to size2 - 1 do begin
-            textItemArray[index] := TABCustomItem(TJava.ToObject(Self.list.objectArray[index]));
-        end;
-        Exit(textItemArray);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_command := jcast_Command(jm_elementAt_2__hOI__cVectorUtil(l_vectorUtil, l_vector, l_index))
+            IF (jm_getPriority_0__h__cCommand(l_command) < l_priorityLimit) THEN
+                l_aBoolean := jcast_Boolean(jm_visit_1__hO__cVisitor(this.f_visitorInterface, l_command))
+                IF jm_booleanValue_0__h__cBoolean(l_aBoolean) THEN
+                    l_textItem := CommandTextItem__new_5__hOITOO(l_command, LcduiImageItem__sget_LAYOUT_DEFAULT(), jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h()), l_backgroundBasicColor, l_foregroundBasicColor)
+                    jm_add_1__hO__cBasicArrayList(this.f_list, l_textItem)
+                END
+            END
+            l_index := l_index + 1
+        END
+        l_textItemArray := jr_newObjArray(jm_size_0__h__cBasicArrayList(this.f_list))
+        l_size2 := jr_alen(l_textItemArray)
+        l_index := 0
+        WHILE (l_index < l_size2) DO
+            l_textItemArray.a[l_index] := jcast_ABCustomItem(jr_elemObjArray(jgetf_objectArray__cBasicArrayList(this.f_list), l_index))
+            l_index := l_index + 1
+        END
+        RETURN l_textItemArray
+    RETURN NIL
+END m_getInstance_3__pOOO_rAO;
 

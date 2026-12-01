@@ -1,150 +1,99 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.score.displayable*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.score.displayable
-unit HighScoreTextBox;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, CommandListener, Graphics, GameInfo, HighScore, HighScoresHelperBaseInterface, HighScoresFactoryInterface, BasicColor, CustomTextBox, Paintable, VirtualKeyboardEventHandler, AbeClientInformationInterface, HighScoreUtil;
-
-type
-  {AB:TYPES}
-  THighScoreTextBox = class(TCustomTextBox)
-  public
-    virtualKeyboardEventHandler: TVirtualKeyboardEventHandler;
-    highScoreUtil: THighScoreUtil;
-    pleaseWait: TPaintable;
-    paintable: TPaintable;
-    submitted: Boolean;
-    procedure InitFields;
-        constructor Create(highScoresFactoryInterface_: IHighScoresFactoryInterface; highScoresHelper: IHighScoresHelperBaseInterface; abeClientInformation: IAbeClientInformationInterface; gameInfo_: TGameInfo; cmdListener: ICommandListener; name: string; highScore_: THighScore; backgrounBasicColor: TBasicColor; foregroundBasicColor: TBasicColor);
-        procedure initCommands(cmdListener: ICommandListener); override;
-        procedure open; override;
-        procedure close; override;
-        procedure update; override;
-        procedure paint(graphics_: TGraphics); override;
-        procedure saveHighScore; virtual;
-        procedure submit; override;
-  end;
-
-implementation
-uses
-  Font, TextField, PostGameCommandFactory, BasicColorFactory, NullPaintable, SimpleTextPaintable, GenericOperatingSystem, OperatingSystemFactory, InApplicationPurchaseFactory;
-
-
-{AB:CODE}
-
-procedure THighScoreTextBox.InitFields;
-begin
-  Self.virtualKeyboardEventHandler := TVirtualKeyboardEventHandler.getInstance();
-  
-  Self.pleaseWait := TSimpleTextPaintable.Create(Self.commonStrings.PLEASE_WAIT, TBasicColorFactory.getInstance().WHITE);
-  Self.paintable := TNullPaintable.getInstance();
-  Self.submitted := False;
-end;
-    
-
-constructor THighScoreTextBox.Create(highScoresFactoryInterface_: IHighScoresFactoryInterface; highScoresHelper: IHighScoresHelperBaseInterface; abeClientInformation: IAbeClientInformationInterface; gameInfo_: TGameInfo; cmdListener: ICommandListener; name: string; highScore_: THighScore; backgrounBasicColor: TBasicColor; foregroundBasicColor: TBasicColor);
-var
-  operatingSystemInterface: TGenericOperatingSystem;
-  username: string;
-begin
-        inherited Create(cmdListener, 'New High Score Enter Name:', name, 12, TTextField.ANY, TFont.getDefaultFont(), backgrounBasicColor, foregroundBasicColor);
-        InitFields;
-        Self.highScoreUtil := THighScoreUtil.Create(highScoresFactoryInterface_, highScoresHelper, abeClientInformation, gameInfo_, cmdListener, name, highScore_);
-        operatingSystemInterface := TOperatingSystemFactory.getInstance().getOperatingSystemInstance();
-        if operatingSystemInterface.isOverScan() then begin
-            username := TInApplicationPurchaseFactory.getInstance().getUserName();
-            Self.getTextFieldItem().setString(username);
-        end;
-end;
-    
-
-procedure THighScoreTextBox.initCommands(cmdListener: ICommandListener);
-begin
-        Self.removeAllCommands();
-        TPostGameCommandFactory.getInstance().addCommands(Self);
-        Self.addCommand(THighScoreUtil.SUBMIT_TEXTBOX_COMMAND);
-        Self.setCommandListener(cmdListener);
-end;
-    
-
-procedure THighScoreTextBox.open;
-begin
-        Self.virtualKeyboardEventHandler.open();
-        Self.paintable := TNullPaintable.getInstance();
-        inherited open();
-end;
-    
-
-// throws Exception
-procedure THighScoreTextBox.close;
-begin
-        Self.virtualKeyboardEventHandler.close();
-        Self.paintable := Self.pleaseWait;
-        Self.repaintBehavior.onChangeRepaint(Self);
-        inherited close();
-        Self.removeCommand(THighScoreUtil.SUBMIT_TEXTBOX_COMMAND);
-        Self.update();
-        if Self.submitted then begin
-            Self.highScoreUtil.saveHighScore();
-        end else begin
-        end;
-        Self.paintable := TNullPaintable.getInstance();
-        Self.repaintBehavior.onChangeRepaint(Self);
-end;
-    
-
-// throws Exception
-procedure THighScoreTextBox.update;
-var
-  name: string;
-begin
-        name := Self.getTextFieldItem().getString();
-        Self.highScoreUtil.update(name);
-        inherited update();
-end;
-    
-
-procedure THighScoreTextBox.paint(graphics_: TGraphics);
-begin
-        inherited paint(graphics_);
-        Self.paintable.paint(graphics_);
-end;
-    
-
-procedure THighScoreTextBox.saveHighScore;
-begin
-        Self.highScoreUtil.saveHighScore();
-end;
-    
-
-procedure THighScoreTextBox.submit;
-begin
-        Self.highScoreUtil.submit(Self);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass HighScoreTextBox extends CustomTextBox*)
+TYPE
+  HighScoreTextBox* = POINTER TO RECORD (CustomTextBox)
+    f_virtualKeyboardEventHandler*: Object
+    f_highScoreUtil*: Object
+    f_pleaseWait*: Object
+    f_paintable*: Object
+    f_submitted*: BOOLEAN
+  END
+VAR
+  HighScoreTextBox__sinit: BOOLEAN
+PROCEDURE HighScoreTextBox__clinit*();
+BEGIN
+    IF HighScoreTextBox__sinit THEN RETURN END
+    HighScoreTextBox__sinit := TRUE
+    CustomTextBox__clinit()
+END HighScoreTextBox__clinit;
+PROCEDURE HighScoreTextBox__initFields*(this: HighScoreTextBox);
+BEGIN
+    this.f_virtualKeyboardEventHandler := VirtualKeyboardEventHandler__s_getInstance_0__h()
+    this.f_pleaseWait := SimpleTextPaintable__new_2__hTO(jgetf_PLEASE_WAIT__cCommonStrings(this.f_commonStrings), jgetf_WHITE__cBasicColorFactory(BasicColorFactory__s_getInstance_0__h()))
+    this.f_paintable := NullPaintable__s_getInstance_0__h()
+    this.f_submitted := FALSE
+END HighScoreTextBox__initFields;
+PROCEDURE HighScoreTextBox__init_9__pOOOOOTOOO*(this: HighScoreTextBox; l_highScoresFactoryInterface: Object; l_highScoresHelper: Object; l_abeClientInformation: Object; l_gameInfo: Object; l_cmdListener: Object; l_name: Object; l_highScore: Object; l_backgrounBasicColor: Object; l_foregroundBasicColor: Object);
+  VAR
+    l_operatingSystemInterface: Object
+    l_username: Object
+BEGIN
+        CustomTextBox__init_8__hOTTIIOOO(this, l_cmdListener, jr_str("New High Score Enter Name:"), l_name, 12, TextField__sget_ANY(), Font__s_getDefaultFont_0__h(), l_backgrounBasicColor, l_foregroundBasicColor)
+        HighScoreTextBox__initFields(this)
+        this.f_highScoreUtil := HighScoreUtil__new_7__hOOOOOTO(l_highScoresFactoryInterface, l_highScoresHelper, l_abeClientInformation, l_gameInfo, l_cmdListener, l_name, l_highScore)
+        l_operatingSystemInterface := jm_getOperatingSystemInstance_0__h__cOperatingSystemFactory(OperatingSystemFactory__s_getInstance_0__h())
+        IF jm_isOverScan_0__h__cGenericOperatingSystem(l_operatingSystemInterface) THEN
+            l_username := jm_getUserName_0__h__cInApplicationPurchaseFactory(InApplicationPurchaseFactory__s_getInstance_0__h())
+            jm_setString_1__hT__cABTextFieldItem(HighScoreTextBox__u_getTextFieldItem_0__h(this), l_username)
+        END
+END HighScoreTextBox__init_9__pOOOOOTOOO;
+PROCEDURE HighScoreTextBox__new_9__pOOOOOTOOO*(l_highScoresFactoryInterface: Object; l_highScoresHelper: Object; l_abeClientInformation: Object; l_gameInfo: Object; l_cmdListener: Object; l_name: Object; l_highScore: Object; l_backgrounBasicColor: Object; l_foregroundBasicColor: Object): Object;
+  VAR this: HighScoreTextBox
+BEGIN
+    HighScoreTextBox__clinit()
+    NEW(this)
+    HighScoreTextBox__init_9__pOOOOOTOOO(this, l_highScoresFactoryInterface, l_highScoresHelper, l_abeClientInformation, l_gameInfo, l_cmdListener, l_name, l_highScore, l_backgrounBasicColor, l_foregroundBasicColor)
+    RETURN this
+END HighScoreTextBox__new_9__pOOOOOTOOO;
+PROCEDURE (this: HighScoreTextBox) m_initCommands_1__pO_rV*(l_cmdListener: Object);
+BEGIN
+        HighScoreTextBox__u_removeAllCommands_0__h(this)
+        jm_addCommands_1__hO__cPostGameCommandFactory(PostGameCommandFactory__s_getInstance_0__h(), this)
+        HighScoreTextBox__u_addCommand_1__hO(this, HighScoreUtil__sget_SUBMIT_TEXTBOX_COMMAND())
+        HighScoreTextBox__u_setCommandListener_1__hO(this, l_cmdListener)
+END m_initCommands_1__pO_rV;
+PROCEDURE (this: HighScoreTextBox) m_open_0__p_rV*();
+BEGIN
+        jm_open_0__h__cVirtualKeyboardEventHandler(this.f_virtualKeyboardEventHandler)
+        this.f_paintable := NullPaintable__s_getInstance_0__h()
+        HighScoreTextBox__super_open_0__h(this)
+END m_open_0__p_rV;
+PROCEDURE (this: HighScoreTextBox) m_close_0__p_rV*();
+BEGIN
+        jm_close_0__h__cVirtualKeyboardEventHandler(this.f_virtualKeyboardEventHandler)
+        this.f_paintable := this.f_pleaseWait
+        jm_onChangeRepaint_1__hO__cRepaintBehavior(this.f_repaintBehavior, this)
+        HighScoreTextBox__super_close_0__h(this)
+        HighScoreTextBox__u_removeCommand_1__hO(this, HighScoreUtil__sget_SUBMIT_TEXTBOX_COMMAND())
+        HighScoreTextBox__u_update_0__h(this)
+        IF this.f_submitted THEN
+            jm_saveHighScore_0__h__cHighScoreUtil(this.f_highScoreUtil)
+        ELSE
+        END
+        this.f_paintable := NullPaintable__s_getInstance_0__h()
+        jm_onChangeRepaint_1__hO__cRepaintBehavior(this.f_repaintBehavior, this)
+END m_close_0__p_rV;
+PROCEDURE (this: HighScoreTextBox) m_update_0__p_rV*();
+  VAR
+    l_name: Object
+BEGIN
+        l_name := jm_getString_0__h__cABTextFieldItem(HighScoreTextBox__u_getTextFieldItem_0__h(this))
+        jm_update_1__hT__cHighScoreUtil(this.f_highScoreUtil, l_name)
+        HighScoreTextBox__super_update_0__h(this)
+END m_update_0__p_rV;
+PROCEDURE (this: HighScoreTextBox) m_paint_1__pO_rV*(l_graphics: Object);
+BEGIN
+        HighScoreTextBox__super_paint_1__hO(this, l_graphics)
+        jm_paint_1__hO__cPaintable(this.f_paintable, l_graphics)
+END m_paint_1__pO_rV;
+PROCEDURE (this: HighScoreTextBox) m_saveHighScore_0__p_rV*();
+BEGIN
+        jm_saveHighScore_0__h__cHighScoreUtil(this.f_highScoreUtil)
+END m_saveHighScore_0__p_rV;
+PROCEDURE (this: HighScoreTextBox) m_submit_0__p_rV*();
+BEGIN
+        jm_submit_1__hO__cHighScoreUtil(this.f_highScoreUtil, this)
+END m_submit_0__p_rV;
 

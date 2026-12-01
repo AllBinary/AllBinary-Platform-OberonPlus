@@ -1,274 +1,301 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.log*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.log
-unit FileLog;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, StringUtil;
-
-type
-  {AB:TYPES}
-  TFileLog = class(TObject)
-  public
-    class var stringUtil: TStringUtil;
-    class var logLength: Int64;
-    class var logPath: string;
-    class var extension: string;
-    class var fileName: string;
-    class var backupFileName: string;
-    class var ORG_ALLBINARY: string;
-    class var firstTime: Boolean;
-    class var logFile: TFile;
-    class var logFileBak: TFile;
-    class var fileOut: TBufferedWriter;
-    class var backupIndex: Integer;
-        constructor Create;
-        class function createLogFile: Boolean; static;
-        class function createLogFileBackup: Boolean; static;
-        class function put(specialMessage: string; anyType: TObject; functionName: string): string; overload; static;
-        class function put(specialMessage: string; anyType: TObject; functionName: string; exception: SysUtils.Exception): string; overload; static;
-        class function put(specialMessage: string; className: string; functionName: string): string; overload; static;
-        class function put(specialMessage: string; className: string; functionName: string; exception: SysUtils.Exception): string; overload; static;
-        class function getFilePath: string; static;
-  end;
-
-implementation
-uses
-  CommonSeps, LogFormatUtil, StringMaker;
-
-
-{AB:CODE}
-    
-
-constructor TFileLog.Create;
-begin
-    inherited Create;
-end;
-    
-
-class function TFileLog.createLogFile: Boolean;
-var
-  raFile: TRandomAccessFile;
-  canWrite: Boolean;
-begin
-    TJava.MonitorEnter(nil);
-    try
-        try
-            TFileLog.logFile := TFile.Create(TFileLog.logPath, TFileLog.fileName);
-            if not (TFileLog.firstTime) then begin
-                TFileLog.fileOut := TBufferedWriter.Create(TFileWriter.Create(TFileLog.logFile));
-            end else begin
-                TFileLog.firstTime := False;
-                raFile := TRandomAccessFile.Create(TFileLog.logFile, 'rw');
-                raFile.seek(raFile.length());
-                TFileLog.fileOut := TBufferedWriter.Create(TFileWriter.Create(raFile.getFD()));
-            end;
-            canWrite := TFileLog.logFile.canWrite();
-            Exit(canWrite);
-        except
-            on e: SysUtils.Exception do begin
-            WriteLn('Error Creating Log: ' + TJava.ToString(e));
-            Exit(False);
-            end;
-        end;
-    finally
-    TJava.MonitorExit(nil);
-    end;
-end;
-    
-
-class function TFileLog.createLogFileBackup: Boolean;
-var
-  stringMaker_: TStringMaker;
-  line: string;
-  tmpOut: TBufferedWriter;
-  tmpIn: TBufferedReader;
-begin
-    TJava.MonitorEnter(nil);
-    try
-        try
-            stringMaker_ := TStringMaker.Create();
-            TFileLog.logFileBak := TFile.Create(TFileLog.logPath, stringMaker_.append(TFileLog.backupFileName).append(TCommonSeps.getInstance().PERIOD).appendint(TFileLog.backupIndex).toString());
-            while TFileLog.logFileBak.isFile() do begin
-                Inc(TFileLog.backupIndex);
-                stringMaker_.delete_(0, stringMaker_.length());
-                TFileLog.logFileBak := TFile.Create(TFileLog.logPath, stringMaker_.append(TFileLog.backupFileName).append(TCommonSeps.getInstance().PERIOD).appendint(TFileLog.backupIndex).toString());
-            end;
-            line := '';
-            tmpOut := TBufferedWriter.Create(TFileWriter.Create(TFileLog.logFileBak));
-            tmpIn := TBufferedReader.Create(TFileReader.Create(TFileLog.logFile));
-            while tmpIn.ready() do begin
-                line := tmpIn.readLine();
-                tmpOut.write(line, 0, System.Length(line));
-                tmpOut.newLine();
-            end;
-            tmpOut.flush();
-            tmpOut.close();
-            tmpIn.close();
-            TFileLog.logFile.delete_();
-            Exit(True);
-        except
-            on e: SysUtils.Exception do begin
-            WriteLn('Error Creating Backup: ' + TJava.ToString(e));
-            Exit(False);
-            end;
-        end;
-    finally
-    TJava.MonitorExit(nil);
-    end;
-end;
-    
-
-class function TFileLog.put(specialMessage: string; anyType: TObject; functionName: string): string;
-begin
-    TJava.MonitorEnter(nil);
-    try
-        Exit(TFileLog.put(specialMessage, TJava.Box(anyType), functionName, nil));
-    finally
-    TJava.MonitorExit(nil);
-    end;
-end;
-    
-
-class function TFileLog.put(specialMessage: string; anyType: TObject; functionName: string; exception: SysUtils.Exception): string;
-var
-  length: Int64;
-  className: string;
-  message: string;
-begin
-    TJava.MonitorEnter(nil);
-    try
-        try
-            if (TFileLog.firstTime) = (True) then begin
-                TFileLog.createLogFileBackup();
-                if (TFileLog.createLogFile()) = (False) then begin
-                    Exit(TJava.NewString('Log File Creation Error'));
-                end;
-            end;
-            length := Int64(TFileLog.logFile.length());
-            if (length) > (TFileLog.logLength) then begin
-                if (not ((TFileLog.createLogFileBackup()))) or ((TFileLog.createLogFile()) = (False)) then begin
-                    Exit(TJava.NewString('Couldn''t Create a Backup file'));
-                end;
-            end;
-            className := TJava.NewString(TFileLog.stringUtil.NULL_STRING);
-            if (functionName) = ('') then begin
-                functionName := TJava.NewString(TFileLog.stringUtil.NULL_STRING);
-            end;
-            if (specialMessage) = ('') then begin
-                specialMessage := TJava.NewString(TFileLog.stringUtil.NULL_STRING);
-            end;
-            if (TJava.ToObject(anyType).ClassType.ClassName) <> ('') then begin
-                className := TJava.NewString(TJava.ToObject(anyType).ClassType.ClassName);
-            end;
-            message := TLogFormatUtil.getInstance().get(className, functionName, specialMessage, TJava.Box(exception));
-            TFileLog.fileOut.write(message, 0, System.Length(message));
-            TFileLog.fileOut.newLine();
-            TFileLog.fileOut.flush();
-            Exit(TJava.NewString(TJava.ToString(TFileLog.ORG_ALLBINARY) + message));
-        except
-            on e: SysUtils.Exception do begin
-            Exit(TJava.NewString('Error: ' + TJava.ToString(e)));
-            end;
-        end;
-    finally
-    TJava.MonitorExit(nil);
-    end;
-end;
-    
-
-class function TFileLog.put(specialMessage: string; className: string; functionName: string): string;
-begin
-    TJava.MonitorEnter(nil);
-    try
-        Exit(TFileLog.put(specialMessage, TJava.Box(className), functionName, nil));
-    finally
-    TJava.MonitorExit(nil);
-    end;
-end;
-    
-
-class function TFileLog.put(specialMessage: string; className: string; functionName: string; exception: SysUtils.Exception): string;
-var
-  length: Int64;
-  message: string;
-begin
-    TJava.MonitorEnter(nil);
-    try
-        try
-            if (TFileLog.firstTime) = (True) then begin
-                TFileLog.createLogFileBackup();
-                if (TFileLog.createLogFile()) = (False) then begin
-                    Exit(TJava.NewString('Log File Creation Error'));
-                end;
-            end;
-            length := Int64(TFileLog.logFile.length());
-            if (length) > (TFileLog.logLength) then begin
-                if (not ((TFileLog.createLogFileBackup()))) or ((TFileLog.createLogFile()) = (False)) then begin
-                    Exit(TJava.NewString('Couldn''t Create a Backup file'));
-                end;
-            end;
-            if (functionName) = ('') then begin
-                functionName := TJava.NewString(TFileLog.stringUtil.NULL_STRING);
-            end;
-            if (specialMessage) = ('') then begin
-                specialMessage := TJava.NewString(TFileLog.stringUtil.NULL_STRING);
-            end;
-            message := TLogFormatUtil.getInstance().get(className, functionName, specialMessage, TJava.Box(exception));
-            TFileLog.fileOut.write(message, 0, System.Length(message));
-            TFileLog.fileOut.newLine();
-            TFileLog.fileOut.flush();
-            Exit(TJava.NewString(TJava.ToString(TFileLog.ORG_ALLBINARY) + message));
-        except
-            on e: SysUtils.Exception do begin
-            Exit(TJava.NewString('Error: ' + TJava.ToString(e)));
-            end;
-        end;
-    finally
-    TJava.MonitorExit(nil);
-    end;
-end;
-    
-
-class function TFileLog.getFilePath: string;
-begin
-        Exit((TFileLog.logPath) + (TFileLog.fileName));
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TFileLog.stringUtil := TStringUtil.getInstance();
-  TFileLog.logLength := 33000000;
-  TFileLog.logPath := 'g:\log\';
-  TFileLog.extension := TJava.NewString('dat');
-  TFileLog.fileName := TJava.NewString('log.' + TJava.ToString(TFileLog.extension));
-  TFileLog.backupFileName := TFileLog.fileName.concat('.bak');
-  TFileLog.ORG_ALLBINARY := 'org.allbinary: ';
-  TFileLog.firstTime := True;
-  TFileLog.logFile := TFile.Create(TFileLog.logPath, TFileLog.fileName);
-  
-  
-  
-  {AB:END}
-
-end.
+(*jclass FileLog extends Object*)
+TYPE
+  FileLog* = POINTER TO RECORD (Object)
+  END
+VAR
+  FileLog__sinit: BOOLEAN
+  FileLog__sv_stringUtil*: Object
+  FileLog__sv_logLength*: INT64
+  FileLog__sv_logPath*: Object
+  FileLog__sv_extension*: Object
+  FileLog__sv_fileName*: Object
+  FileLog__sv_backupFileName*: Object
+  FileLog__sv_ORG_ALLBINARY*: Object
+  FileLog__sv_firstTime*: BOOLEAN
+  FileLog__sv_logFile*: Object
+  FileLog__sv_logFileBak*: Object
+  FileLog__sv_fileOut*: Object
+  FileLog__sv_backupIndex*: INT32
+PROCEDURE FileLog__sget_stringUtil*(): Object; BEGIN FileLog__clinit(); RETURN FileLog__sv_stringUtil END FileLog__sget_stringUtil;
+PROCEDURE FileLog__sset_stringUtil*(v: Object): Object; BEGIN FileLog__clinit(); FileLog__sv_stringUtil := v; RETURN v END FileLog__sset_stringUtil;
+PROCEDURE FileLog__sget_logLength*(): INT64; BEGIN FileLog__clinit(); RETURN FileLog__sv_logLength END FileLog__sget_logLength;
+PROCEDURE FileLog__sset_logLength*(v: INT64): INT64; BEGIN FileLog__clinit(); FileLog__sv_logLength := v; RETURN v END FileLog__sset_logLength;
+PROCEDURE FileLog__sget_logPath*(): Object; BEGIN FileLog__clinit(); RETURN FileLog__sv_logPath END FileLog__sget_logPath;
+PROCEDURE FileLog__sset_logPath*(v: Object): Object; BEGIN FileLog__clinit(); FileLog__sv_logPath := v; RETURN v END FileLog__sset_logPath;
+PROCEDURE FileLog__sget_extension*(): Object; BEGIN FileLog__clinit(); RETURN FileLog__sv_extension END FileLog__sget_extension;
+PROCEDURE FileLog__sset_extension*(v: Object): Object; BEGIN FileLog__clinit(); FileLog__sv_extension := v; RETURN v END FileLog__sset_extension;
+PROCEDURE FileLog__sget_fileName*(): Object; BEGIN FileLog__clinit(); RETURN FileLog__sv_fileName END FileLog__sget_fileName;
+PROCEDURE FileLog__sset_fileName*(v: Object): Object; BEGIN FileLog__clinit(); FileLog__sv_fileName := v; RETURN v END FileLog__sset_fileName;
+PROCEDURE FileLog__sget_backupFileName*(): Object; BEGIN FileLog__clinit(); RETURN FileLog__sv_backupFileName END FileLog__sget_backupFileName;
+PROCEDURE FileLog__sset_backupFileName*(v: Object): Object; BEGIN FileLog__clinit(); FileLog__sv_backupFileName := v; RETURN v END FileLog__sset_backupFileName;
+PROCEDURE FileLog__sget_ORG_ALLBINARY*(): Object; BEGIN FileLog__clinit(); RETURN FileLog__sv_ORG_ALLBINARY END FileLog__sget_ORG_ALLBINARY;
+PROCEDURE FileLog__sset_ORG_ALLBINARY*(v: Object): Object; BEGIN FileLog__clinit(); FileLog__sv_ORG_ALLBINARY := v; RETURN v END FileLog__sset_ORG_ALLBINARY;
+PROCEDURE FileLog__sget_firstTime*(): BOOLEAN; BEGIN FileLog__clinit(); RETURN FileLog__sv_firstTime END FileLog__sget_firstTime;
+PROCEDURE FileLog__sset_firstTime*(v: BOOLEAN): BOOLEAN; BEGIN FileLog__clinit(); FileLog__sv_firstTime := v; RETURN v END FileLog__sset_firstTime;
+PROCEDURE FileLog__sget_logFile*(): Object; BEGIN FileLog__clinit(); RETURN FileLog__sv_logFile END FileLog__sget_logFile;
+PROCEDURE FileLog__sset_logFile*(v: Object): Object; BEGIN FileLog__clinit(); FileLog__sv_logFile := v; RETURN v END FileLog__sset_logFile;
+PROCEDURE FileLog__sget_logFileBak*(): Object; BEGIN FileLog__clinit(); RETURN FileLog__sv_logFileBak END FileLog__sget_logFileBak;
+PROCEDURE FileLog__sset_logFileBak*(v: Object): Object; BEGIN FileLog__clinit(); FileLog__sv_logFileBak := v; RETURN v END FileLog__sset_logFileBak;
+PROCEDURE FileLog__sget_fileOut*(): Object; BEGIN FileLog__clinit(); RETURN FileLog__sv_fileOut END FileLog__sget_fileOut;
+PROCEDURE FileLog__sset_fileOut*(v: Object): Object; BEGIN FileLog__clinit(); FileLog__sv_fileOut := v; RETURN v END FileLog__sset_fileOut;
+PROCEDURE FileLog__sget_backupIndex*(): INT32; BEGIN FileLog__clinit(); RETURN FileLog__sv_backupIndex END FileLog__sget_backupIndex;
+PROCEDURE FileLog__sset_backupIndex*(v: INT32): INT32; BEGIN FileLog__clinit(); FileLog__sv_backupIndex := v; RETURN v END FileLog__sset_backupIndex;
+PROCEDURE FileLog__clinit*();
+BEGIN
+    IF FileLog__sinit THEN RETURN END
+    FileLog__sinit := TRUE
+    Object__clinit()
+    FileLog__sv_stringUtil := StringUtil__s_getInstance_0__h()
+    FileLog__sv_logLength := 33000000
+    FileLog__sv_logPath := jr_strx("g:\\log\\")
+    FileLog__sv_extension := String__new_1__hT(jr_str("dat"))
+    FileLog__sv_fileName := String__new_1__hT(jr_concat(jr_str("log."), FileLog__sget_extension()))
+    FileLog__sv_backupFileName := jm_concat_1__hT__cString(FileLog__sget_fileName(), jr_str(".bak"))
+    FileLog__sv_ORG_ALLBINARY := jr_str("org.allbinary: ")
+    FileLog__sv_firstTime := TRUE
+    FileLog__sv_logFile := File__new_2__hTT(FileLog__sget_logPath(), FileLog__sget_fileName())
+END FileLog__clinit;
+PROCEDURE FileLog__initFields*(this: FileLog);
+BEGIN
+END FileLog__initFields;
+PROCEDURE FileLog__init_0__p*(this: FileLog);
+BEGIN
+    Object__init_0__h(this)
+    FileLog__initFields(this)
+END FileLog__init_0__p;
+PROCEDURE FileLog__new_0__p*(): Object;
+  VAR this: FileLog
+BEGIN
+    FileLog__clinit()
+    NEW(this)
+    FileLog__init_0__p(this)
+    RETURN this
+END FileLog__new_0__p;
+PROCEDURE FileLog__s_createLogFile_0__p*(): BOOLEAN;
+  VAR
+    l_raFile: Object
+    l_canWrite: BOOLEAN
+    l_e: Object
+    jres_N70289: JAny
+    jexc_N70289: Object
+    jtbrk_N70289: BOOLEAN
+    jtcont_N70289: BOOLEAN
+    jret: BOOLEAN
+    jretv: BOOLEAN
+  PROCEDURE jtry_N70289();
+  BEGIN
+            FileLog__sget_logFile() := File__new_2__hTT(FileLog__uget_logPath(NIL), FileLog__uget_fileName(NIL))
+            IF (~FileLog__sget_firstTime()) THEN
+                FileLog__sget_fileOut() := BufferedWriter__new_1__hO(FileWriter__new_1__hO(FileLog__uget_logFile(NIL)))
+            ELSE
+                FileLog__sget_firstTime() := FALSE
+                l_raFile := RandomAccessFile__new_2__hOT(FileLog__uget_logFile(NIL), jr_str("rw"))
+                jm_seek_1__hI__cRandomAccessFile(l_raFile, jm_length_0__h__cRandomAccessFile(l_raFile))
+                FileLog__sget_fileOut() := BufferedWriter__new_1__hO(FileWriter__new_1__hU(jm_getFD_0__h__cRandomAccessFile(l_raFile)))
+            END
+            l_canWrite := jm_canWrite_0__h__cFile(FileLog__sget_logFile())
+            jretv := l_canWrite; jret := TRUE; RETURN
+  END jtry_N70289;
+BEGIN
+    FileLog__clinit()
+        jtbrk_N70289 := FALSE; jtcont_N70289 := FALSE
+        PCALL(jres_N70289, jtry_N70289)
+        IF jres_N70289 # NIL THEN
+            jexc_N70289 := jr_excObj(jres_N70289)
+            IF jisa_Exception(jexc_N70289) THEN
+                l_e := jexc_N70289
+            jm_println_1__hT__cPrintStream(System__sget_out(), jr_concat(jr_str("Error Creating Log: "), jr_strO(l_e)))
+            RETURN FALSE
+            ELSE
+                RAISE(jres_N70289)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN FALSE
+END FileLog__s_createLogFile_0__p;
+PROCEDURE FileLog__s_createLogFileBackup_0__p*(): BOOLEAN;
+  VAR
+    l_stringMaker: Object
+    l_line: Object
+    l_tmpOut: Object
+    l_tmpIn: Object
+    l_e: Object
+    jres_N70831: JAny
+    jexc_N70831: Object
+    jtbrk_N70831: BOOLEAN
+    jtcont_N70831: BOOLEAN
+    jret: BOOLEAN
+    jretv: BOOLEAN
+  PROCEDURE jtry_N70831();
+  BEGIN
+            l_stringMaker := StringMaker__new_0__h()
+            FileLog__sget_logFileBak() := File__new_2__hTT(FileLog__uget_logPath(NIL), jm_toString_0__h__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(l_stringMaker, FileLog__uget_backupFileName(NIL)), jgetf_PERIOD__cCommonSeps(CommonSeps__s_getInstance_0__h())), FileLog__uget_backupIndex(NIL))))
+            WHILE jm_isFile_0__h__cFile(FileLog__sget_logFileBak()) DO
+                FileLog__sget_backupIndex() := FileLog__sget_backupIndex() + 1
+                jm_delete_2__hII__cStringMaker(l_stringMaker, 0, jm_length_0__h__cStringMaker(l_stringMaker))
+                FileLog__sget_logFileBak() := File__new_2__hTT(FileLog__uget_logPath(NIL), jm_toString_0__h__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(l_stringMaker, FileLog__uget_backupFileName(NIL)), jgetf_PERIOD__cCommonSeps(CommonSeps__s_getInstance_0__h())), FileLog__uget_backupIndex(NIL))))
+            END
+            l_line := jr_str("")
+            l_tmpOut := BufferedWriter__new_1__hO(FileWriter__new_1__hO(FileLog__uget_logFileBak(NIL)))
+            l_tmpIn := BufferedReader__new_1__hO(FileReader__new_1__hO(FileLog__uget_logFile(NIL)))
+            WHILE jm_ready_0__h__cBufferedReader(l_tmpIn) DO
+                l_line := jm_readLine_0__h__cBufferedReader(l_tmpIn)
+                jm_write_3__hTII__cBufferedWriter(l_tmpOut, l_line, 0, jm_length_0__h__cString(l_line))
+                jm_newLine_0__h__cBufferedWriter(l_tmpOut)
+            END
+            jm_flush_0__h__cBufferedWriter(l_tmpOut)
+            jm_close_0__h__cBufferedWriter(l_tmpOut)
+            jm_close_0__h__cBufferedReader(l_tmpIn)
+            jm_delete_0__h__cFile(FileLog__sget_logFile())
+            jretv := TRUE; jret := TRUE; RETURN
+  END jtry_N70831;
+BEGIN
+    FileLog__clinit()
+        jtbrk_N70831 := FALSE; jtcont_N70831 := FALSE
+        PCALL(jres_N70831, jtry_N70831)
+        IF jres_N70831 # NIL THEN
+            jexc_N70831 := jr_excObj(jres_N70831)
+            IF jisa_Exception(jexc_N70831) THEN
+                l_e := jexc_N70831
+            jm_println_1__hT__cPrintStream(System__sget_out(), jr_concat(jr_str("Error Creating Backup: "), jr_strO(l_e)))
+            RETURN FALSE
+            ELSE
+                RAISE(jres_N70831)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN FALSE
+END FileLog__s_createLogFileBackup_0__p;
+PROCEDURE FileLog__s_put_3__pTOT*(l_specialMessage: Object; l_anyType: Object; l_functionName: Object): Object;
+BEGIN
+    FileLog__clinit()
+        RETURN FileLog__s_put_4__hTOTN(l_specialMessage, l_anyType, l_functionName, NIL)
+    RETURN NIL
+END FileLog__s_put_3__pTOT;
+PROCEDURE FileLog__s_put_4__pTOTO*(l_specialMessage: Object; l_anyType: Object; l_functionName: Object; l_exception: Object): Object;
+  VAR
+    l_length: INT64
+    l_className: Object
+    l_message: Object
+    l_e: Object
+    jres_N71936: JAny
+    jexc_N71936: Object
+    jtbrk_N71936: BOOLEAN
+    jtcont_N71936: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N71936();
+  BEGIN
+            IF (FileLog__sget_firstTime() = TRUE) THEN
+                FileLog__s_createLogFileBackup_0__h()
+                IF (FileLog__u_createLogFile_0__h(NIL) = FALSE) THEN
+                    jretv := String__new_1__hT(jr_str("Log File Creation Error")); jret := TRUE; RETURN
+                END
+            END
+            l_length := jm_length_0__h__cFile(FileLog__sget_logFile())
+            IF (l_length > FileLog__sget_logLength()) THEN
+                IF ((~(FileLog__u_createLogFileBackup_0__h(NIL))) OR (FileLog__u_createLogFile_0__h(NIL) = FALSE)) THEN
+                    jretv := String__new_1__hT(jr_str("Couldn't Create a Backup file")); jret := TRUE; RETURN
+                END
+            END
+            l_className := String__new_1__hT(jgetf_NULL_STRING__cStringUtil(FileLog__uget_stringUtil(NIL)))
+            IF (l_functionName = NIL) THEN
+                l_functionName := String__new_1__hT(jgetf_NULL_STRING__cStringUtil(FileLog__sget_stringUtil()))
+            END
+            IF (l_specialMessage = NIL) THEN
+                l_specialMessage := String__new_1__hT(jgetf_NULL_STRING__cStringUtil(FileLog__sget_stringUtil()))
+            END
+            IF (jm_getName_0__h__cClass(jr_classOf(l_anyType)) # NIL) THEN
+                l_className := String__new_1__hT(jm_getName_0__h__cClass(jr_classOf(l_anyType)))
+            END
+            l_message := jm_get_4__hTTTO__cLogFormatUtil(LogFormatUtil__s_getInstance_0__h(), l_className, l_functionName, l_specialMessage, l_exception)
+            jm_write_3__hTII__cBufferedWriter(FileLog__sget_fileOut(), l_message, 0, jm_length_0__h__cString(l_message))
+            jm_newLine_0__h__cBufferedWriter(FileLog__sget_fileOut())
+            jm_flush_0__h__cBufferedWriter(FileLog__sget_fileOut())
+            jretv := String__new_1__hT(jr_concat(FileLog__sget_ORG_ALLBINARY(), l_message)); jret := TRUE; RETURN
+  END jtry_N71936;
+BEGIN
+    FileLog__clinit()
+        jtbrk_N71936 := FALSE; jtcont_N71936 := FALSE
+        PCALL(jres_N71936, jtry_N71936)
+        IF jres_N71936 # NIL THEN
+            jexc_N71936 := jr_excObj(jres_N71936)
+            IF jisa_Exception(jexc_N71936) THEN
+                l_e := jexc_N71936
+            RETURN String__new_1__hT(jr_concat(jr_str("Error: "), jr_strO(l_e)))
+            ELSE
+                RAISE(jres_N71936)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END FileLog__s_put_4__pTOTO;
+PROCEDURE FileLog__s_put_3__pTTT*(l_specialMessage: Object; l_className: Object; l_functionName: Object): Object;
+BEGIN
+    FileLog__clinit()
+        RETURN FileLog__s_put_4__hTTTN(l_specialMessage, l_className, l_functionName, NIL)
+    RETURN NIL
+END FileLog__s_put_3__pTTT;
+PROCEDURE FileLog__s_put_4__pTTTO*(l_specialMessage: Object; l_className: Object; l_functionName: Object; l_exception: Object): Object;
+  VAR
+    l_length: INT64
+    l_message: Object
+    l_e: Object
+    jres_N73111: JAny
+    jexc_N73111: Object
+    jtbrk_N73111: BOOLEAN
+    jtcont_N73111: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N73111();
+  BEGIN
+            IF (FileLog__sget_firstTime() = TRUE) THEN
+                FileLog__s_createLogFileBackup_0__h()
+                IF (FileLog__u_createLogFile_0__h(NIL) = FALSE) THEN
+                    jretv := String__new_1__hT(jr_str("Log File Creation Error")); jret := TRUE; RETURN
+                END
+            END
+            l_length := jm_length_0__h__cFile(FileLog__sget_logFile())
+            IF (l_length > FileLog__sget_logLength()) THEN
+                IF ((~(FileLog__u_createLogFileBackup_0__h(NIL))) OR (FileLog__u_createLogFile_0__h(NIL) = FALSE)) THEN
+                    jretv := String__new_1__hT(jr_str("Couldn't Create a Backup file")); jret := TRUE; RETURN
+                END
+            END
+            IF (l_functionName = NIL) THEN
+                l_functionName := String__new_1__hT(jgetf_NULL_STRING__cStringUtil(FileLog__sget_stringUtil()))
+            END
+            IF (l_specialMessage = NIL) THEN
+                l_specialMessage := String__new_1__hT(jgetf_NULL_STRING__cStringUtil(FileLog__sget_stringUtil()))
+            END
+            l_message := jm_get_4__hTTTO__cLogFormatUtil(LogFormatUtil__s_getInstance_0__h(), l_className, l_functionName, l_specialMessage, l_exception)
+            jm_write_3__hTII__cBufferedWriter(FileLog__sget_fileOut(), l_message, 0, jm_length_0__h__cString(l_message))
+            jm_newLine_0__h__cBufferedWriter(FileLog__sget_fileOut())
+            jm_flush_0__h__cBufferedWriter(FileLog__sget_fileOut())
+            jretv := String__new_1__hT(jr_concat(FileLog__sget_ORG_ALLBINARY(), l_message)); jret := TRUE; RETURN
+  END jtry_N73111;
+BEGIN
+    FileLog__clinit()
+        jtbrk_N73111 := FALSE; jtcont_N73111 := FALSE
+        PCALL(jres_N73111, jtry_N73111)
+        IF jres_N73111 # NIL THEN
+            jexc_N73111 := jr_excObj(jres_N73111)
+            IF jisa_Exception(jexc_N73111) THEN
+                l_e := jexc_N73111
+            RETURN String__new_1__hT(jr_concat(jr_str("Error: "), jr_strO(l_e)))
+            ELSE
+                RAISE(jres_N73111)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END FileLog__s_put_4__pTTTO;
+PROCEDURE FileLog__s_getFilePath_0__p*(): Object;
+BEGIN
+    FileLog__clinit()
+        RETURN jr_concat(FileLog__sget_logPath(), FileLog__sget_fileName())
+    RETURN NIL
+END FileLog__s_getFilePath_0__p;
 

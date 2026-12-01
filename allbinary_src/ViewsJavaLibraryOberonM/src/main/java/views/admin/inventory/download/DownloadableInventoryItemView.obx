@@ -1,230 +1,187 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage views.admin.inventory.download*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package views.admin.inventory.download
-unit DownloadableInventoryItemView;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicItemData, ItemInterface, DownloadableItem, RequestMapInterface, LogUtil, TransformInfoInterface, FileItem, HttpStoreComponentView;
-
-type
-  {AB:TYPES}
-  TDownloadableInventoryItemView = class(THttpStoreComponentView, IRequestMapInterface)
-  public
-    logUtil: TLogUtil;
-    basicItemData: TBasicItemData;
-    request: THttpServletRequest;
-    id: string;
-    itemInterface: IItemInterface;
-    downloadableItem: TDownloadableItem;
-    requestHashMap: TJavaHashMap<TObject, TObject>;
-    class var TYPE_ID: Integer;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(transformInfoInterface_: ITransformInfoInterface); overload;
-        constructor Create(transformInfoInterface_: ITransformInfoInterface; empty: string); overload;
-        function getTypeId: Integer; virtual;
-        procedure getFormData;
-        procedure addDomNodeInterfaces; virtual;
-        function view: string; virtual;
-        procedure processFile(fileItem_: TFileItem); virtual;
-        procedure unzip(fileItem_: TFileItem); virtual;
-        function getItemFilePath: string;
-        procedure setRequestHashMap(requestHashMap: TJavaHashMap<TObject, TObject>);
-        function getRequestHashMap: TJavaHashMap<TObject, TObject>; virtual;
-        function getDownloadableItem: TDownloadableItem; virtual;
-  end;
-
-implementation
-uses
-  BasicArrayList, BasicArrayListD, StoreFrontFactory, StoreFrontInterface, BasicItemView, DownloadableItemView, URLGLOBALS, StdUtil, MultipartRequestParams, AbFile, FilePathData, FileUtil, ZipFileUtil, StringMaker;
-
-
-{AB:CODE}
-
-procedure TDownloadableInventoryItemView.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.basicItemData := TBasicItemData.getInstance();
-  
-  
-  
-  
-  
-end;
-
-function TDownloadableInventoryItemView.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TDownloadableInventoryItemView.Create(transformInfoInterface_: ITransformInfoInterface);
-begin
-        inherited Create(transformInfoInterface_);
-        InitFields;
-        Self.request := THttpServletRequest(TJava.ToObject(Self.getPageContext().getRequest()));
-        Self.getFormData();
-end;
-    
-
-constructor TDownloadableInventoryItemView.Create(transformInfoInterface_: ITransformInfoInterface; empty: string);
-begin
-        inherited Create(transformInfoInterface_);
-        InitFields;
-        Self.request := THttpServletRequest(TJava.ToObject(Self.getPageContext().getRequest()));
-end;
-    
-
-function TDownloadableInventoryItemView.getTypeId: Integer;
-begin
-        Exit(TDownloadableInventoryItemView.TYPE_ID);
-end;
-    
-
-// throws Exception
-procedure TDownloadableInventoryItemView.getFormData;
-begin
-        Self.setRequestHashMap(TMultipartRequestParams.Create(Self.request).toHashMap());
-        Self.id := TJava.UnboxString(TJava.ToObject(Self.getRequestHashMap().get(Self.basicItemData.ID)));
-end;
-    
-
-procedure TDownloadableInventoryItemView.addDomNodeInterfaces;
-var
-  vector: TBasicArrayList;
-begin
-        vector := TBasicArrayListD.Create();
-        if (Self.downloadableItem) <> (nil) then begin
-            vector.add(TJava.Box(TDownloadableItemView.Create(Self.downloadableItem)));
-        end;
-        Self.addDomNodeInterface(TBasicItemView.Create(Self.itemInterface, vector));
-end;
-    
-
-// throws Exception
-function TDownloadableInventoryItemView.view: string;
-begin
-        try
-            Self.addDomNodeInterfaces();
-            Exit(inherited view());
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEWERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'view()', TJava.Box(e));
-            end;
-            raise e;
-            end;
-        end;
-end;
-    
-
-// throws Exception
-procedure TDownloadableInventoryItemView.processFile(fileItem_: TFileItem);
-var
-  fileName: string;
-  fullPath: string;
-  itemResourceFile: TAbFile;
-  stringBuffer: TStringMaker;
-  file_: TAbFile;
-  byteArray: TArray<ShortInt>;
-begin
-        fileName := fileItem_.getName();
-        fullPath := Self.getItemFilePath();
-        itemResourceFile := TAbFile.createAbFile(fullPath);
-        itemResourceFile.mkdir();
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append(fullPath);
-        stringBuffer.append(fileName);
-        Self.logUtil.putF('FileName: ' + fileName, TJava.Box(Self), 'processFile()');
-        file_ := TAbFile.createAbFile(stringBuffer.toString());
-        Self.logUtil.putF(file_.getPath(), TJava.Box(Self), 'processFiles()');
-        file_.createNewFile();
-        byteArray := fileItem_.get();
-        TFileUtil.getInstance().write(TByteArrayInputStream.Create(byteArray), file_);
-end;
-    
-
-// throws Exception
-procedure TDownloadableInventoryItemView.unzip(fileItem_: TFileItem);
-var
-  fileName: string;
-  fullPath: string;
-  stringBuffer: TStringMaker;
-  file_: TAbFile;
-begin
-        fileName := fileItem_.getName();
-        fullPath := Self.getItemFilePath();
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append(fullPath);
-        stringBuffer.append(fileName);
-        Self.logUtil.putF('FileName: ' + fileName, TJava.Box(Self), 'unzip()');
-        file_ := TAbFile.createAbFile(stringBuffer.toString());
-        Self.logUtil.putF(file_.getPath(), TJava.Box(Self), 'unzip()');
-        TZipFileUtil.getInstance().unzip(fullPath, file_, fileName);
-end;
-    
-
-function TDownloadableInventoryItemView.getItemFilePath: string;
-var
-  storeFrontInterface_: IStoreFrontInterface;
-  filePathData_: TFilePathData;
-  stringBuffer: TStringMaker;
-begin
-        storeFrontInterface_ := TStoreFrontFactory.getInstance(Self.getWeblisketSession().getStoreName());
-        filePathData_ := TFilePathData.getInstance();
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append(TURLGLOBALS.getWebappPath());
-        stringBuffer.append(storeFrontInterface_.getCurrentHostNamePath());
-        stringBuffer.append(Self.itemInterface.getCategory());
-        stringBuffer.appendchar(filePathData_.SEPARATORCHAR);
-        stringBuffer.append(Self.itemInterface.getId());
-        stringBuffer.appendchar(filePathData_.SEPARATORCHAR);
-        stringBuffer.append(Self.downloadableItem.getId());
-        stringBuffer.appendchar(filePathData_.SEPARATORCHAR);
-        Exit(stringBuffer.toString());
-end;
-    
-
-procedure TDownloadableInventoryItemView.setRequestHashMap(requestHashMap: TJavaHashMap<TObject, TObject>);
-begin
-        Self.requestHashMap := requestHashMap;
-end;
-    
-
-function TDownloadableInventoryItemView.getRequestHashMap: TJavaHashMap<TObject, TObject>;
-begin
-        Exit(Self.requestHashMap);
-end;
-    
-
-function TDownloadableInventoryItemView.getDownloadableItem: TDownloadableItem;
-begin
-        Exit(Self.downloadableItem);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TDownloadableInventoryItemView.TYPE_ID := 11;
-  {AB:END}
-
-end.
+(*jclass DownloadableInventoryItemView extends HttpStoreComponentView implements RequestMapInterface*)
+TYPE
+  DownloadableInventoryItemView* = POINTER TO RECORD (HttpStoreComponentView)
+    f_logUtil*: Object
+    f_basicItemData*: Object
+    f_request*: Object
+    f_id*: Object
+    f_itemInterface*: Object
+    f_downloadableItem*: Object
+    f_requestHashMap*: Object
+  END
+VAR
+  DownloadableInventoryItemView__sinit: BOOLEAN
+  DownloadableInventoryItemView__sv_TYPE_ID*: INT32
+PROCEDURE DownloadableInventoryItemView__sget_TYPE_ID*(): INT32; BEGIN DownloadableInventoryItemView__clinit(); RETURN DownloadableInventoryItemView__sv_TYPE_ID END DownloadableInventoryItemView__sget_TYPE_ID;
+PROCEDURE DownloadableInventoryItemView__sset_TYPE_ID*(v: INT32): INT32; BEGIN DownloadableInventoryItemView__clinit(); DownloadableInventoryItemView__sv_TYPE_ID := v; RETURN v END DownloadableInventoryItemView__sset_TYPE_ID;
+PROCEDURE DownloadableInventoryItemView__clinit*();
+BEGIN
+    IF DownloadableInventoryItemView__sinit THEN RETURN END
+    DownloadableInventoryItemView__sinit := TRUE
+    HttpStoreComponentView__clinit()
+    DownloadableInventoryItemView__sv_TYPE_ID := 11
+END DownloadableInventoryItemView__clinit;
+PROCEDURE DownloadableInventoryItemView__initFields*(this: DownloadableInventoryItemView);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_basicItemData := BasicItemData__s_getInstance_0__h()
+END DownloadableInventoryItemView__initFields;
+PROCEDURE DownloadableInventoryItemView__init_1__pO*(this: DownloadableInventoryItemView; l_transformInfoInterface: Object);
+BEGIN
+        HttpStoreComponentView__init_1__hO(this, l_transformInfoInterface)
+        DownloadableInventoryItemView__initFields(this)
+        this.f_request := jcast_HttpServletRequest(jm_getRequest_0__h__cPageContext(DownloadableInventoryItemView__u_getPageContext_0__h(this)))
+        DownloadableInventoryItemView__u_getFormData_0__h(this)
+END DownloadableInventoryItemView__init_1__pO;
+PROCEDURE DownloadableInventoryItemView__new_1__pO*(l_transformInfoInterface: Object): Object;
+  VAR this: DownloadableInventoryItemView
+BEGIN
+    DownloadableInventoryItemView__clinit()
+    NEW(this)
+    DownloadableInventoryItemView__init_1__pO(this, l_transformInfoInterface)
+    RETURN this
+END DownloadableInventoryItemView__new_1__pO;
+PROCEDURE DownloadableInventoryItemView__init_2__pOT*(this: DownloadableInventoryItemView; l_transformInfoInterface: Object; l_empty: Object);
+BEGIN
+        HttpStoreComponentView__init_1__hO(this, l_transformInfoInterface)
+        DownloadableInventoryItemView__initFields(this)
+        this.f_request := jcast_HttpServletRequest(jm_getRequest_0__h__cPageContext(DownloadableInventoryItemView__u_getPageContext_0__h(this)))
+END DownloadableInventoryItemView__init_2__pOT;
+PROCEDURE DownloadableInventoryItemView__new_2__pOT*(l_transformInfoInterface: Object; l_empty: Object): Object;
+  VAR this: DownloadableInventoryItemView
+BEGIN
+    DownloadableInventoryItemView__clinit()
+    NEW(this)
+    DownloadableInventoryItemView__init_2__pOT(this, l_transformInfoInterface, l_empty)
+    RETURN this
+END DownloadableInventoryItemView__new_2__pOT;
+PROCEDURE (this: DownloadableInventoryItemView) m_getTypeId_0__p_rI*(): INT32;
+BEGIN
+        RETURN DownloadableInventoryItemView__sget_TYPE_ID()
+    RETURN 0
+END m_getTypeId_0__p_rI;
+PROCEDURE (this: DownloadableInventoryItemView) m_getFormData_0__p_rV*();
+BEGIN
+        DownloadableInventoryItemView__u_setRequestHashMap_1__hO(this, jm_toHashMap_0__h__cMultipartRequestParams(MultipartRequestParams__new_1__hO(this.f_request)))
+        this.f_id := jcast_String(jm_get_1__hT__cHashMap(DownloadableInventoryItemView__u_getRequestHashMap_0__h(this), jgetf_ID__cBasicItemData(DownloadableInventoryItemView__uget_basicItemData(this))))
+END m_getFormData_0__p_rV;
+PROCEDURE (this: DownloadableInventoryItemView) m_addDomNodeInterfaces_0__p_rV*();
+  VAR
+    l_vector: Object
+BEGIN
+        l_vector := BasicArrayListD__new_0__h()
+        IF (this.f_downloadableItem # NIL) THEN
+            jm_add_1__hO__cBasicArrayList(l_vector, DownloadableItemView__new_1__hO(this.f_downloadableItem))
+        END
+        DownloadableInventoryItemView__u_addDomNodeInterface_1__hO(this, BasicItemView__new_2__hOO(this.f_itemInterface, l_vector))
+END m_addDomNodeInterfaces_0__p_rV;
+PROCEDURE (this: DownloadableInventoryItemView) m_view_0__p_rT*(): Object;
+  VAR
+    l_e: Object
+    jres_N79232: JAny
+    jexc_N79232: Object
+    jtbrk_N79232: BOOLEAN
+    jtcont_N79232: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N79232();
+  BEGIN
+            DownloadableInventoryItemView__u_addDomNodeInterfaces_0__h(this)
+            jretv := DownloadableInventoryItemView__super_view_0__h(this); jret := TRUE; RETURN
+  END jtry_N79232;
+BEGIN
+        jtbrk_N79232 := FALSE; jtcont_N79232 := FALSE
+        PCALL(jres_N79232, jtry_N79232)
+        IF jres_N79232 # NIL THEN
+            jexc_N79232 := jr_excObj(jres_N79232)
+            IF jisa_Exception(jexc_N79232) THEN
+                l_e := jexc_N79232
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEWERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("view()"), l_e)
+            END
+            jr_throw(l_e)
+            ELSE
+                RAISE(jres_N79232)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_view_0__p_rT;
+PROCEDURE (this: DownloadableInventoryItemView) m_processFile_1__pO_rV*(l_fileItem: Object);
+  VAR
+    l_fileName: Object
+    l_fullPath: Object
+    l_itemResourceFile: Object
+    l_stringBuffer: Object
+    l_file: Object
+    l_byteArray: JIntArray
+BEGIN
+        l_fileName := jm_getName_0__h__cFileItem(l_fileItem)
+        l_fullPath := DownloadableInventoryItemView__u_getItemFilePath_0__h(this)
+        l_itemResourceFile := AbFile__s_createAbFile_1__hT(l_fullPath)
+        jm_mkdir_0__h__cAbFile(l_itemResourceFile)
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, l_fullPath)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, l_fileName)
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("FileName: "), l_fileName), this, jr_str("processFile()"))
+        l_file := AbFile__s_createAbFile_1__hT(jm_toString_0__h__cStringMaker(l_stringBuffer))
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_getPath_0__h__cAbFile(l_file), this, jr_str("processFiles()"))
+        jm_createNewFile_0__h__cAbFile(l_file)
+        l_byteArray := jm_get_0__h__cFileItem(l_fileItem)
+        jm_write_2__hOO__cFileUtil(FileUtil__s_getInstance_0__h(), ByteArrayInputStream__new_1__hAB(l_byteArray), l_file)
+END m_processFile_1__pO_rV;
+PROCEDURE (this: DownloadableInventoryItemView) m_unzip_1__pO_rV*(l_fileItem: Object);
+  VAR
+    l_fileName: Object
+    l_fullPath: Object
+    l_stringBuffer: Object
+    l_file: Object
+BEGIN
+        l_fileName := jm_getName_0__h__cFileItem(l_fileItem)
+        l_fullPath := DownloadableInventoryItemView__u_getItemFilePath_0__h(this)
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, l_fullPath)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, l_fileName)
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("FileName: "), l_fileName), this, jr_str("unzip()"))
+        l_file := AbFile__s_createAbFile_1__hT(jm_toString_0__h__cStringMaker(l_stringBuffer))
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_getPath_0__h__cAbFile(l_file), this, jr_str("unzip()"))
+        jm_unzip_3__hTOT__cZipFileUtil(ZipFileUtil__s_getInstance_0__h(), l_fullPath, l_file, l_fileName)
+END m_unzip_1__pO_rV;
+PROCEDURE (this: DownloadableInventoryItemView) m_getItemFilePath_0__p_rT*(): Object;
+  VAR
+    l_storeFrontInterface: Object
+    l_filePathData: Object
+    l_stringBuffer: Object
+BEGIN
+        l_storeFrontInterface := StoreFrontFactory__s_getInstance_1__hT(jm_getStoreName_0__h__cWeblisketSession(DownloadableInventoryItemView__u_getWeblisketSession_0__h(this)))
+        l_filePathData := FilePathData__s_getInstance_0__h()
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, URLGLOBALS__s_getWebappPath_0__h())
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getCurrentHostNamePath_0__h__cStoreFrontInterface(l_storeFrontInterface))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getCategory_0__h__cItemInterface(this.f_itemInterface))
+        jm_appendchar_1__hC__cStringMaker(l_stringBuffer, jgetf_SEPARATORCHAR__cFilePathData(l_filePathData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getId_0__h__cItemInterface(this.f_itemInterface))
+        jm_appendchar_1__hC__cStringMaker(l_stringBuffer, jgetf_SEPARATORCHAR__cFilePathData(l_filePathData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getId_0__h__cDownloadableItem(this.f_downloadableItem))
+        jm_appendchar_1__hC__cStringMaker(l_stringBuffer, jgetf_SEPARATORCHAR__cFilePathData(l_filePathData))
+        RETURN jm_toString_0__h__cStringMaker(l_stringBuffer)
+    RETURN NIL
+END m_getItemFilePath_0__p_rT;
+PROCEDURE (this: DownloadableInventoryItemView) m_setRequestHashMap_1__pO_rV*(l_requestHashMap: Object);
+BEGIN
+        this.f_requestHashMap := l_requestHashMap
+END m_setRequestHashMap_1__pO_rV;
+PROCEDURE (this: DownloadableInventoryItemView) m_getRequestHashMap_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_requestHashMap
+    RETURN NIL
+END m_getRequestHashMap_0__p_rO;
+PROCEDURE (this: DownloadableInventoryItemView) m_getDownloadableItem_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_downloadableItem
+    RETURN NIL
+END m_getDownloadableItem_0__p_rO;
 

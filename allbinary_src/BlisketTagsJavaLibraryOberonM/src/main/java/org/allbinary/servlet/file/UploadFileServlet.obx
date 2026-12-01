@@ -1,191 +1,175 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.servlet.file*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.servlet.file
-unit UploadFileServlet;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, CommonStrings;
-
-type
-  {AB:TYPES}
-  TUploadFileServlet = class(THttpServlet)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    requestHashMap: TJavaHashMap<TObject, TObject>;
-    fileName: string;
-    procedure InitFields;
-    constructor Create;
-        procedure processRequest(request: THttpServletRequest; response: THttpServletResponse); virtual;
-        procedure saveFile(filePath: string);
-        procedure doGet(request: THttpServletRequest; response: THttpServletResponse); virtual;
-        procedure doPost(request: THttpServletRequest; response: THttpServletResponse); virtual;
-        function getServletInfo: string; virtual;
-  end;
-
-implementation
-uses
-  AuthenticationHelper, AuthenticationHelperFactory, AuthenticationHelperUtil, URLGLOBALS, StdUtil, FileUploadData, HttpFileUploadUtil, HttpRequestUtil, MultipartRequestParams, AbFileOutputStream, StreamUtil, AbFile, StringMaker, BlisketServletUtil, FileItem;
-
-
-{AB:CODE}
-
-procedure TUploadFileServlet.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  
-  
-end;
-
-constructor TUploadFileServlet.Create;
-begin
-  inherited Create;
-  InitFields;
-end;
-    
-
-// throws ServletException, IOException
-procedure TUploadFileServlet.processRequest(request: THttpServletRequest; response: THttpServletResponse);
-var
-  isError: Boolean;
-  inputStream_: TInputStream;
-  filePath: string;
-  hashMap_: TJavaHashMap<TObject, TObject>;
-  authenticationHelper_: TAuthenticationHelper;
-begin
-        isError := False;
-        inputStream_ := nil;
-        try
-        try
-            TBlisketServletUtil.getInstance().init(request);
-            Self.requestHashMap := TMultipartRequestParams.Create(request).toHashMap();
-            filePath := TJava.UnboxString(TJava.ToObject(Self.requestHashMap.get(TJava.Box(TFileUploadData.getInstance().UPLOAD_TO_FILE_PATH))));
-            if (filePath) = ('') then begin
-                isError := True;
-                response.sendError(THttpServletResponse.SC_NOT_FOUND);
-                Exit;
-            end;
-            hashMap_ := TStdUtil.getInstance().createHashMap();
-            authenticationHelper_ := TAuthenticationHelper(TJava.ToObject(TAuthenticationHelperFactory.Create().getInstance(hashMap_, request)));
-            if authenticationHelper_.isAuthenticated() then begin
-                if TAuthenticationHelperUtil.getInstance().isAuthorized(authenticationHelper_, filePath) then begin
-                    Self.saveFile(filePath);
-                    response.setContentType('text/plain');
-                    response.getOutputStream().write(TJava.GetBytes('OK!'));
-                end else begin
-                    isError := True;
-                    response.sendError(THttpServletResponse.SC_UNAUTHORIZED, 'You are not Authorized');
-                end;
-            end else begin
-                isError := True;
-                response.sendError(THttpServletResponse.SC_UNAUTHORIZED, 'Please Login');
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEWERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'processRequest()', TJava.Box(e));
-            end;
-            isError := True;
-            response.sendError(THttpServletResponse.SC_NOT_FOUND);
-            end;
-        end;
-        finally
-            if not (isError) then begin
-                TStreamUtil.getInstance().close(response.getOutputStream());
-            end;
-            if not (TStreamUtil.getInstance().close(inputStream_)) then begin
-            end;
-        end;
-end;
-    
-
-// throws Exception
-procedure TUploadFileServlet.saveFile(filePath: string);
-var
-  fileOutputStream: TAbFileOutputStream;
-  fileItem_: TFileItem;
-  file_: TAbFile;
-  stringBuffer: TStringMaker;
-  byteArray: TArray<ShortInt>;
-begin
-        fileOutputStream := nil;
-        try
-        begin
-            fileItem_ := TFileItem(TJava.ToObject(Self.requestHashMap.get(TJava.Box(TFileUploadData.getInstance().FILE_DATA))));
-            if ((fileItem_) <> (nil)) and ((fileItem_.getSize()) > (1)) then begin
-                Self.fileName := THttpRequestUtil.getInstance().generateFileName(fileItem_.getName());
-                if (filePath.EndsWith('/')) or (filePath.EndsWith('\')) then begin
-                    filePath := filePath + Self.fileName;
-                end;
-                file_ := TAbFile.createAbFile(TJava.ToString(TURLGLOBALS.getWebappPath()) + filePath);
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().HTTPREQUEST) then begin
-                    stringBuffer := TStringMaker.Create();
-                    stringBuffer.append('Uploaded File: ');
-                    stringBuffer.append(Self.fileName);
-                    stringBuffer.append(' New File: ');
-                    stringBuffer.append(file_.getPath());
-                    Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'saveFile()');
-                end;
-                THttpFileUploadUtil.log(fileItem_);
-                byteArray := fileItem_.get();
-                if file_.isFile() then begin
-                    file_.delete_();
-                    file_.createNewFile();
-                end;
-                fileOutputStream := TAbFileOutputStream.createFromAbFile(file_);
-                fileOutputStream.write(byteArray);
-            end;
-        end;
-        finally
-            if (fileOutputStream) <> (nil) then begin
-                fileOutputStream.close();
-            end;
-        end;
-end;
-    
-
-// throws ServletException, IOException
-procedure TUploadFileServlet.doGet(request: THttpServletRequest; response: THttpServletResponse);
-begin
-        Self.processRequest(request, response);
-end;
-    
-
-// throws ServletException, IOException
-procedure TUploadFileServlet.doPost(request: THttpServletRequest; response: THttpServletResponse);
-begin
-        Self.processRequest(request, response);
-end;
-    
-
-function TUploadFileServlet.getServletInfo: string;
-begin
-        Exit('Upload Cloud Files');
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass UploadFileServlet extends HttpServlet*)
+TYPE
+  UploadFileServlet* = POINTER TO RECORD (HttpServlet)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+    f_requestHashMap*: Object
+    f_fileName*: Object
+  END
+VAR
+  UploadFileServlet__sinit: BOOLEAN
+PROCEDURE UploadFileServlet__clinit*();
+BEGIN
+    IF UploadFileServlet__sinit THEN RETURN END
+    UploadFileServlet__sinit := TRUE
+    HttpServlet__clinit()
+END UploadFileServlet__clinit;
+PROCEDURE UploadFileServlet__initFields*(this: UploadFileServlet);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+END UploadFileServlet__initFields;
+PROCEDURE UploadFileServlet__init_0__p*(this: UploadFileServlet);
+BEGIN
+    HttpServlet__init_0__h(this)
+    UploadFileServlet__initFields(this)
+END UploadFileServlet__init_0__p;
+PROCEDURE UploadFileServlet__new_0__p*(): Object;
+  VAR this: UploadFileServlet
+BEGIN
+    UploadFileServlet__clinit()
+    NEW(this)
+    UploadFileServlet__init_0__p(this)
+    RETURN this
+END UploadFileServlet__new_0__p;
+PROCEDURE (this: UploadFileServlet) m_processRequest_2__pOO_rV*(l_request: Object; l_response: Object);
+  VAR
+    l_isError: BOOLEAN
+    l_inputStream: Object
+    l_filePath: Object
+    l_hashMap: Object
+    l_authenticationHelper: Object
+    l_e: Object
+    jres_N75468: JAny
+    jexc_N75468: Object
+    jtbrk_N75468: BOOLEAN
+    jtcont_N75468: BOOLEAN
+    jret: BOOLEAN
+  PROCEDURE jtry_N75468();
+  BEGIN
+            jm_init_1__hO__cBlisketServletUtil(BlisketServletUtil__s_getInstance_0__h(), l_request)
+            this.f_requestHashMap := jm_toHashMap_0__h__cMultipartRequestParams(MultipartRequestParams__new_1__hO(l_request))
+            l_filePath := jcast_String(jm_get_1__hT__cHashMap(this.f_requestHashMap, jgetf_UPLOAD_TO_FILE_PATH__cFileUploadData(FileUploadData__s_getInstance_0__h())))
+            IF (l_filePath = NIL) THEN
+                l_isError := TRUE
+                jm_sendError_1__hU__cHttpServletResponse(l_response, HttpServletResponse__sget_SC_NOT_FOUND())
+                jret := TRUE; RETURN
+            END
+            l_hashMap := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+            l_authenticationHelper := jcast_AuthenticationHelper(jm_getInstance_2__hOO__cAuthenticationHelperFactory(AuthenticationHelperFactory__new_0__h(), l_hashMap, l_request))
+            IF jm_isAuthenticated_0__h__cAuthenticationHelper(l_authenticationHelper) THEN
+                IF jm_isAuthorized_2__hOT__cAuthenticationHelperUtil(AuthenticationHelperUtil__s_getInstance_0__h(), l_authenticationHelper, l_filePath) THEN
+                    UploadFileServlet__u_saveFile_1__hT(this, l_filePath)
+                    jm_setContentType_1__hT__cHttpServletResponse(l_response, jr_str("text/plain"))
+                    jm_write_1__hAB(jm_getOutputStream_0__h__cHttpServletResponse(l_response), jm_getBytes_0__h__cString(jr_str("OK!")))
+                ELSE
+                    l_isError := TRUE
+                    jm_sendError_2__hUT__cHttpServletResponse(l_response, HttpServletResponse__sget_SC_UNAUTHORIZED(), jr_str("You are not Authorized"))
+                END
+            ELSE
+                l_isError := TRUE
+                jm_sendError_2__hUT__cHttpServletResponse(l_response, HttpServletResponse__sget_SC_UNAUTHORIZED(), jr_str("Please Login"))
+            END
+  END jtry_N75468;
+BEGIN
+        l_isError := FALSE
+        l_inputStream := NIL
+        jtbrk_N75468 := FALSE; jtcont_N75468 := FALSE
+        PCALL(jres_N75468, jtry_N75468)
+        IF jres_N75468 # NIL THEN
+            jexc_N75468 := jr_excObj(jres_N75468)
+            IF jisa_Exception(jexc_N75468) THEN
+                l_e := jexc_N75468
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEWERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("processRequest()"), l_e)
+            END
+            l_isError := TRUE
+            jm_sendError_1__hU__cHttpServletResponse(l_response, HttpServletResponse__sget_SC_NOT_FOUND())
+            ELSE
+            IF (~l_isError) THEN
+                jm_close_1__hU__cStreamUtil(StreamUtil__s_getInstance_0__h(), jm_getOutputStream_0__h__cHttpServletResponse(l_response))
+            END
+            IF (~jm_close_1__hO__cStreamUtil(StreamUtil__s_getInstance_0__h(), l_inputStream)) THEN
+            END
+                RAISE(jres_N75468)
+            END
+        END
+            IF (~l_isError) THEN
+                jm_close_1__hU__cStreamUtil(StreamUtil__s_getInstance_0__h(), jm_getOutputStream_0__h__cHttpServletResponse(l_response))
+            END
+            IF (~jm_close_1__hO__cStreamUtil(StreamUtil__s_getInstance_0__h(), l_inputStream)) THEN
+            END
+        IF jret THEN RETURN END
+END m_processRequest_2__pOO_rV;
+PROCEDURE (this: UploadFileServlet) m_saveFile_1__pT_rV*(l_filePath: Object);
+  VAR
+    l_fileOutputStream: Object
+    l_fileItem: Object
+    l_file: Object
+    l_stringBuffer: Object
+    l_byteArray: JIntArray
+    jres_N76661: JAny
+    jexc_N76661: Object
+    jtbrk_N76661: BOOLEAN
+    jtcont_N76661: BOOLEAN
+  PROCEDURE jtry_N76661();
+  BEGIN
+            l_fileItem := jcast_FileItem(jm_get_1__hT__cHashMap(this.f_requestHashMap, jgetf_FILE_DATA__cFileUploadData(FileUploadData__s_getInstance_0__h())))
+            IF ((l_fileItem # NIL) & (jm_getSize_0__h__cFileItem(l_fileItem) > 1)) THEN
+                this.f_fileName := jm_generateFileName_1__hT__cHttpRequestUtil(HttpRequestUtil__s_getInstance_0__h(), jm_getName_0__h__cFileItem(l_fileItem))
+                IF (jm_endsWith_1__hT__cString(l_filePath, jr_str("/")) OR jm_endsWith_1__hT__cString(l_filePath, jr_strx("\\"))) THEN
+                    l_filePath := jr_concat(l_filePath, this.f_fileName)
+                END
+                l_file := AbFile__s_createAbFile_1__hT(jr_concat(URLGLOBALS__s_getWebappPath_0__h(), l_filePath))
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_HTTPREQUEST__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    l_stringBuffer := StringMaker__new_0__h()
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Uploaded File: "))
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_fileName)
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" New File: "))
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getPath_0__h__cAbFile(l_file))
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jr_str("saveFile()"))
+                END
+                HttpFileUploadUtil__s_log_1__hO(l_fileItem)
+                l_byteArray := jm_get_0__h__cFileItem(l_fileItem)
+                IF jm_isFile_0__h__cAbFile(l_file) THEN
+                    jm_delete_0__h__cAbFile(l_file)
+                    jm_createNewFile_0__h__cAbFile(l_file)
+                END
+                l_fileOutputStream := AbFileOutputStream__s_createFromAbFile_1__hO(l_file)
+                jm_write_1__hAB__cAbFileOutputStream(l_fileOutputStream, l_byteArray)
+            END
+  END jtry_N76661;
+BEGIN
+        l_fileOutputStream := NIL
+        jtbrk_N76661 := FALSE; jtcont_N76661 := FALSE
+        PCALL(jres_N76661, jtry_N76661)
+        IF jres_N76661 # NIL THEN
+            jexc_N76661 := jr_excObj(jres_N76661)
+            IF TRUE THEN
+            IF (l_fileOutputStream # NIL) THEN
+                jm_close_0__h__cAbFileOutputStream(l_fileOutputStream)
+            END
+                RAISE(jres_N76661)
+            END
+        END
+            IF (l_fileOutputStream # NIL) THEN
+                jm_close_0__h__cAbFileOutputStream(l_fileOutputStream)
+            END
+END m_saveFile_1__pT_rV;
+PROCEDURE (this: UploadFileServlet) m_doGet_2__pOO_rV*(l_request: Object; l_response: Object);
+BEGIN
+        UploadFileServlet__u_processRequest_2__hOO(this, l_request, l_response)
+END m_doGet_2__pOO_rV;
+PROCEDURE (this: UploadFileServlet) m_doPost_2__pOO_rV*(l_request: Object; l_response: Object);
+BEGIN
+        UploadFileServlet__u_processRequest_2__hOO(this, l_request, l_response)
+END m_doPost_2__pOO_rV;
+PROCEDURE (this: UploadFileServlet) m_getServletInfo_0__p_rT*(): Object;
+BEGIN
+        RETURN jr_str("Upload Cloud Files")
+    RETURN NIL
+END m_getServletInfo_0__p_rT;
 

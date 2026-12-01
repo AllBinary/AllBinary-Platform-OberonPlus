@@ -1,139 +1,94 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.input.media.image.capture*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.input.media.image.capture
-unit SaveCapturedImageWorker;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicArrayList, LogUtil, AllBinaryEventObject, BasicEventHandler, CommonStrings, CapturedImageWorkerResultsEvent, CapturedImageWorkerResultsListener;
-
-type
-  {AB:TYPES}
-  TSaveCapturedImageWorker = class(TBasicEventHandler, ICapturedImageWorkerResultsListener)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    running: Boolean;
-    capturedImageWorkerResultsEventVector: TBasicArrayList;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create;
-        function isRunning: Boolean; virtual;
-        procedure setRunning(running: Boolean); virtual;
-        procedure onCaptureEvent(capturedImageEvent: TCapturedImageWorkerResultsEvent); virtual;
-        procedure onEvent(allBinaryEventObject_: TAllBinaryEventObject); virtual;
-        procedure run; virtual;
-  end;
-
-implementation
-uses
-  CapturedImageInputOutput, BasicArrayListD, StdUtil, CommonLabels, TimeDelayHelper;
-
-
-{AB:CODE}
-
-procedure TSaveCapturedImageWorker.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  
-  Self.capturedImageWorkerResultsEventVector := TBasicArrayListD.Create();
-end;
-
-function TSaveCapturedImageWorker.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TSaveCapturedImageWorker.Create;
-begin
-    inherited Create;
-    InitFields;
-end;
-    
-
-function TSaveCapturedImageWorker.isRunning: Boolean;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        Exit(Self.running);
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-procedure TSaveCapturedImageWorker.setRunning(running: Boolean);
-begin
-    TJava.MonitorEnter(Self);
-    try
-        Self.running := running;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-procedure TSaveCapturedImageWorker.onCaptureEvent(capturedImageEvent: TCapturedImageWorkerResultsEvent);
-begin
-        Self.capturedImageWorkerResultsEventVector.add(TJava.Box(capturedImageEvent));
-        Self.run();
-end;
-    
-
-procedure TSaveCapturedImageWorker.onEvent(allBinaryEventObject_: TAllBinaryEventObject);
-begin
-        Self.onCaptureEvent(TCapturedImageWorkerResultsEvent(TJava.ToObject(allBinaryEventObject_)));
-end;
-    
-
-procedure TSaveCapturedImageWorker.run;
-var
-  timeHelper: TTimeDelayHelper;
-  capturedImageWorkerResultsEvent_: TCapturedImageWorkerResultsEvent;
-  screenBufferedImage: TBufferedImage;
-begin
-        try
-            Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), Self.commonStrings.RUN);
-            Self.setRunning(True);
-            timeHelper := TTimeDelayHelper.Create(1000);
-            timeHelper.setStartTimeTNT();
-            capturedImageWorkerResultsEvent_ := (TCapturedImageWorkerResultsEvent(TJava.ToObject(Self.capturedImageWorkerResultsEventVector.get(0))));
-            screenBufferedImage := capturedImageWorkerResultsEvent_.getBufferedImage();
-            TCapturedImageInputOutput.Create().save(screenBufferedImage, capturedImageWorkerResultsEvent_.getFrame());
-            Self.capturedImageWorkerResultsEventVector.remove(capturedImageWorkerResultsEvent_);
-            Self.logUtil.putF((TCommonLabels.getInstance().ELAPSED) + (timeHelper.getElapsedTNT()), TJava.Box(Self), Self.commonStrings.RUN);
-            Self.setRunning(False);
-            Self.logUtil.putF(Self.commonStrings.END_, TJava.Box(Self), Self.commonStrings.RUN);
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.RUN, TJava.Box(e));
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass SaveCapturedImageWorker extends BasicEventHandler implements CapturedImageWorkerResultsListener*)
+TYPE
+  SaveCapturedImageWorker* = POINTER TO RECORD (BasicEventHandler)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+    f_running*: BOOLEAN
+    f_capturedImageWorkerResultsEventVector*: Object
+  END
+VAR
+  SaveCapturedImageWorker__sinit: BOOLEAN
+PROCEDURE SaveCapturedImageWorker__clinit*();
+BEGIN
+    IF SaveCapturedImageWorker__sinit THEN RETURN END
+    SaveCapturedImageWorker__sinit := TRUE
+    BasicEventHandler__clinit()
+END SaveCapturedImageWorker__clinit;
+PROCEDURE SaveCapturedImageWorker__initFields*(this: SaveCapturedImageWorker);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+    this.f_capturedImageWorkerResultsEventVector := BasicArrayListD__new_0__h()
+END SaveCapturedImageWorker__initFields;
+PROCEDURE SaveCapturedImageWorker__init_0__p*(this: SaveCapturedImageWorker);
+BEGIN
+    BasicEventHandler__init_0__h(this)
+    SaveCapturedImageWorker__initFields(this)
+END SaveCapturedImageWorker__init_0__p;
+PROCEDURE SaveCapturedImageWorker__new_0__p*(): Object;
+  VAR this: SaveCapturedImageWorker
+BEGIN
+    SaveCapturedImageWorker__clinit()
+    NEW(this)
+    SaveCapturedImageWorker__init_0__p(this)
+    RETURN this
+END SaveCapturedImageWorker__new_0__p;
+PROCEDURE (this: SaveCapturedImageWorker) m_isRunning_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN this.f_running
+    RETURN FALSE
+END m_isRunning_0__p_rZ;
+PROCEDURE (this: SaveCapturedImageWorker) m_setRunning_1__pZ_rV*(l_running: BOOLEAN);
+BEGIN
+        this.f_running := l_running
+END m_setRunning_1__pZ_rV;
+PROCEDURE (this: SaveCapturedImageWorker) m_onCaptureEvent_1__pO_rV*(l_capturedImageEvent: Object);
+BEGIN
+        jm_add_1__hO__cBasicArrayList(this.f_capturedImageWorkerResultsEventVector, l_capturedImageEvent)
+        SaveCapturedImageWorker__u_run_0__h(this)
+END m_onCaptureEvent_1__pO_rV;
+PROCEDURE (this: SaveCapturedImageWorker) m_onEvent_1__pO_rV*(l_allBinaryEventObject: Object);
+BEGIN
+        SaveCapturedImageWorker__u_onCaptureEvent_1__hO(this, jcast_CapturedImageWorkerResultsEvent(l_allBinaryEventObject))
+END m_onEvent_1__pO_rV;
+PROCEDURE (this: SaveCapturedImageWorker) m_run_0__p_rV*();
+  VAR
+    l_timeHelper: Object
+    l_capturedImageWorkerResultsEvent: Object
+    l_screenBufferedImage: Object
+    l_e: Object
+    jres_N71748: JAny
+    jexc_N71748: Object
+    jtbrk_N71748: BOOLEAN
+    jtcont_N71748: BOOLEAN
+  PROCEDURE jtry_N71748();
+  BEGIN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jgetf_RUN__cCommonStrings(this.f_commonStrings))
+            SaveCapturedImageWorker__u_setRunning_1__hZ(this, TRUE)
+            l_timeHelper := TimeDelayHelper__new_1__hI(1000)
+            jm_setStartTimeTNT_0__h__cTimeDelayHelper(l_timeHelper)
+            l_capturedImageWorkerResultsEvent := (jcast_CapturedImageWorkerResultsEvent(jm_get_1__hI__cBasicArrayList(this.f_capturedImageWorkerResultsEventVector, 0)))
+            l_screenBufferedImage := jm_getBufferedImage_0__h__cCapturedImageWorkerResultsEvent(l_capturedImageWorkerResultsEvent)
+            jm_save_2__hOO__cCapturedImageInputOutput(CapturedImageInputOutput__new_0__h(), l_screenBufferedImage, jm_getFrame_0__h__cCapturedImageWorkerResultsEvent(l_capturedImageWorkerResultsEvent))
+            jm_remove_1__hO__cBasicArrayList(this.f_capturedImageWorkerResultsEventVector, l_capturedImageWorkerResultsEvent)
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jgetf_ELAPSED__cCommonLabels(CommonLabels__s_getInstance_0__h()), jr_strJ(jm_getElapsedTNT_0__h__cTimeDelayHelper(l_timeHelper))), this, jgetf_RUN__cCommonStrings(this.f_commonStrings))
+            SaveCapturedImageWorker__u_setRunning_1__hZ(this, FALSE)
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_END__cCommonStrings(this.f_commonStrings), this, jgetf_RUN__cCommonStrings(this.f_commonStrings))
+  END jtry_N71748;
+BEGIN
+        jtbrk_N71748 := FALSE; jtcont_N71748 := FALSE
+        PCALL(jres_N71748, jtry_N71748)
+        IF jres_N71748 # NIL THEN
+            jexc_N71748 := jr_excObj(jres_N71748)
+            IF jisa_Exception(jexc_N71748) THEN
+                l_e := jexc_N71748
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_RUN__cCommonStrings(this.f_commonStrings), l_e)
+            ELSE
+                RAISE(jres_N71748)
+            END
+        END
+END m_run_0__p_rV;
 

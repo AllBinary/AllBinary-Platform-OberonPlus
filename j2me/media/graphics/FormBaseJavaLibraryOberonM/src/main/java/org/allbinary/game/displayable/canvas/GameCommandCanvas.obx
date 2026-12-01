@@ -1,362 +1,313 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.displayable.canvas*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.displayable.canvas
-unit GameCommandCanvas;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, CommandListener, Graphics, Processor, RepaintBehavior, GameInputStrings, GameKeyFactory, DownGameKeyEventHandler, GameKeyEventFactory, UpGameKeyEventHandler, InputToGameKeyMapping, Rectangle, BasicColor, MyCanvas, DisplayChangeEvent, DisplayChangeEventListener, MyFontProcessor, UpdateMyFontInterface, PaintableForm, ScrollSelectionForm, Paintable, AllBinaryEventObject, BasicMenuInputProcessor, MenuListener, EventListener, GameKeyEventSourceInterface, SWTEventListener, EventListenerInterface;
-
-type
-  {AB:TYPES}
-  TGameCommandCanvas = class(TMyCanvas, IMenuListener, IDisplayChangeEventListener, IUpdateMyFontInterface, IEventListener, IGameKeyEventSourceInterface, ISWTEventListener, IEventListenerInterface)
-  public
-    repaintProcessor: TProcessor;
-    gameInputStrings: TGameInputStrings;
-    foregroundBasicColor: TBasicColor;
-    backgroundBasicColor: TBasicColor;
-    inputToGameKeyMapping: TInputToGameKeyMapping;
-    gameKeyFactory: TGameKeyFactory;
-    gameKeyEventFactory: TGameKeyEventFactory;
-    downGameKeyEventHandler: TDownGameKeyEventHandler;
-    upGameKeyEventHandler: TUpGameKeyEventHandler;
-    repaintBehavior: TRepaintBehavior;
-    updateMyFontProcessor: TMyFontProcessor;
-    myFontProcessor: TMyFontProcessor;
-    foregroundColor: Integer;
-    backgroundColor: Integer;
-    menuInputProcessor: TBasicMenuInputProcessor;
-    menuPaintable: TPaintable;
-    menuForm: TPaintableForm;
-    isSingleKeyRepeatableProcessing: Boolean;
-    fontHeight: Integer;
-    class var id: Integer;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(cmdListener: ICommandListener; name: string; backgroundBasicColor: TBasicColor; foregroundBasicColor: TBasicColor);
-        procedure updateMeasurement(graphics_: TGraphics); virtual;
-        procedure onEvent(eventObject: TAllBinaryEventObject); virtual;
-        procedure onDisplayChangeEvent(displayChangeEvent_: TDisplayChangeEvent); virtual;
-        procedure initCommands(cmdListener: ICommandListener); virtual;
-        procedure initMenu; virtual;
-        function createForm: TScrollSelectionForm; virtual;
-        function createRectangle(size: Integer): TRectangle; virtual;
-        procedure open; virtual;
-        procedure close; virtual;
-        procedure update; virtual;
-        function getSourceId: Integer; virtual;
-        procedure keyPressed(keyCode: Integer); virtual;
-        procedure keyReleased(keyCode: Integer); virtual;
-        procedure keyRepeated(keyCode: Integer); virtual;
-        procedure keyPressedByDevice(keyCode: Integer; deviceId: Integer); virtual;
-        procedure keyReleasedByDevice(keyCode: Integer; deviceId: Integer); virtual;
-        procedure keyRepeatedByDevice(keyCode: Integer; deviceId: Integer); virtual;
-        procedure addGameKeyEvent(keyCode: Integer; deviceId: Integer; repeated: Boolean);
-        procedure removeGameKeyEvent(keyCode: Integer; deviceId: Integer; repeated: Boolean);
-        procedure paint(graphics_: TGraphics); virtual;
-        procedure setMenuInputProcessor(menuInputProcessor: TBasicMenuInputProcessor);
-        function getMenuInputProcessor: TBasicMenuInputProcessor; virtual;
-  end;
-
-implementation
-uses
-  NoMenuInputProcessor, ImmediateCommandFormInputProcessor, Font, NullCommandListener, GameCommandsFactory, Features, InputFeatureFactory, GameKey, PlatformInputMappingFactory, GameKeyEvent, GameKeyEventHandler, PointFactory, CanvasStrings, DisplayInfoSingleton, DisplayChangeEventHandler, ScreenRepaintProcessorFactory, UpdateMyFontProcessor, CommandCurrentSelectionFormFactory, FormPaintable, FormTypeFactory, ScrollSelectionFormNoneFactory, CommandTextItemArrayFactory, ABCustomItem, AllCommandsVisitor, NullPaintable, BasicMotionGesturesHandler, ForcedLogUtil, StringMaker, StringUtil, EventStrings, CommonSeps, BasicArrayListD;
-
-
-{AB:CODE}
-
-procedure TGameCommandCanvas.InitFields;
-begin
-  Self.repaintProcessor := TScreenRepaintProcessorFactory.getInstance().create_(Self);
-  Self.gameInputStrings := TGameInputStrings.getInstance();
-  
-  
-  Self.inputToGameKeyMapping := TPlatformInputMappingFactory.getInstance().getPersistentInputMappingInstance().getInputMapping();
-  Self.gameKeyFactory := TGameKeyFactory.getInstance();
-  Self.gameKeyEventFactory := TGameKeyEventFactory.getInstance();
-  Self.downGameKeyEventHandler := TDownGameKeyEventHandler.getInstance();
-  Self.upGameKeyEventHandler := TUpGameKeyEventHandler.getInstance();
-  
-  Self.updateMyFontProcessor := TUpdateMyFontProcessor.Create(Self);
-  Self.myFontProcessor := Self.updateMyFontProcessor;
-  
-  
-  Self.menuInputProcessor := TNoMenuInputProcessor.getInstance();
-  Self.menuPaintable := TNullPaintable.getInstance();
-  Self.menuForm := TPaintableForm.getNullPaintableForm();
-  Self.isSingleKeyRepeatableProcessing := TFeatures.getInstance().isFeature(TInputFeatureFactory.getInstance().SINGLE_KEY_REPEAT_PRESS);
-  Self.fontHeight := 0;
-end;
-
-function TGameCommandCanvas.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TGameCommandCanvas.Create(cmdListener: ICommandListener; name: string; backgroundBasicColor: TBasicColor; foregroundBasicColor: TBasicColor);
-begin
-        inherited Create(name, TCanvasStrings.getInstance().EMPTY_CHILD_NAME_LIST);
-        InitFields;
-        Self.repaintBehavior := TRepaintBehavior.getInstance();
-        Self.foregroundBasicColor := foregroundBasicColor;
-        Self.backgroundBasicColor := backgroundBasicColor;
-        Self.foregroundColor := Self.foregroundBasicColor.intValue();
-        Self.backgroundColor := Self.backgroundBasicColor.intValue();
-        Self.initCommands(cmdListener);
-        if TJava.ToObject(cmdListener) <> TJava.ToObject(TNullCommandListener.NULL_COMMAND_LISTENER) then begin
-            try
-                Self.initMenu();
-                Self.repaintProcessor.process();
-            except
-                on e: SysUtils.Exception do begin
-                raise SysUtils.Exception.Create('');
-                end;
-            end;
-        end;
-end;
-    
-
-procedure TGameCommandCanvas.updateMeasurement(graphics_: TGraphics);
-var
-  font_: TFont;
-  rectangle_: TRectangle;
-begin
-        try
-            font_ := graphics_.getFont();
-            Self.logUtil.putF(TStringMaker.Create().append(Self.commonStrings.START).append(Self.canvasStrings.FD_WIDTH).appendint(Integer(Trunc(TMyFontProcessor.defaultCharWidth(font_)))).append(Self.canvasStrings.FD_HEIGHT).appendint(Integer(Trunc(font_.getHeight()))).toString(), TJava.Box(Self), Self.canvasStrings.UPDATE_MEASUREMENT);
-            Self.fontHeight := font_.getHeight();
-            rectangle_ := Self.createRectangle(Self.menuForm.size());
-            Self.menuForm.init(rectangle_, TFormTypeFactory.getInstance().VERTICAL_CENTER_FORM);
-            Self.update();
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.canvasStrings.ON_DISPLAY_CHANGE_EVENT, TJava.Box(e));
-            end;
-        end;
-        Self.myFontProcessor := TMyFontProcessor.getInstance();
-end;
-    
-
-procedure TGameCommandCanvas.onEvent(eventObject: TAllBinaryEventObject);
-begin
-        TForcedLogUtil.log(TEventStrings.getInstance().PERFORMANCE_MESSAGE, TJava.Box(Self));
-end;
-    
-
-procedure TGameCommandCanvas.onDisplayChangeEvent(displayChangeEvent_: TDisplayChangeEvent);
-begin
-        Self.logUtil.putF(TStringMaker.Create().append(Self.commonStrings.START).append(TDisplayInfoSingleton.getInstance().toString()).toString(), TJava.Box(Self), Self.canvasStrings.ON_DISPLAY_CHANGE_EVENT);
-        Self.myFontProcessor := Self.updateMyFontProcessor;
-end;
-    
-
-procedure TGameCommandCanvas.initCommands(cmdListener: ICommandListener);
-begin
-        Self.removeAllCommands();
-        Self.addCommand(TGameCommandsFactory.getInstance().CLOSE_AND_SHOW_GAME_CANVAS);
-        Self.setCommandListener(cmdListener);
-end;
-    
-
-// throws Exception
-procedure TGameCommandCanvas.initMenu;
-var
-  form: TScrollSelectionForm;
-begin
-        form := Self.createForm();
-        Self.menuForm := form;
-        if (form) <> (TScrollSelectionFormNoneFactory.getInstance()) then begin
-            Self.setMenuInputProcessor(TImmediateCommandFormInputProcessor.Create(TBasicArrayListD.Create(), -1, Self, form));
-            Self.menuPaintable := TFormPaintable.Create(form);
-        end;
-        Self.repaintBehavior.onChangeRepaint(Self);
-end;
-    
-
-// throws Exception
-function TGameCommandCanvas.createForm: TScrollSelectionForm;
-var
-  items: TArray<TABCustomItem>;
-  rectangle_: TRectangle;
-begin
-        items := TCommandTextItemArrayFactory.Create(TAllCommandsVisitor.Create()).getInstance(Self.getCommandStack(), Self.backgroundBasicColor, Self.foregroundBasicColor);
-        rectangle_ := Self.createRectangle(System.Length(items));
-        Exit(TCommandCurrentSelectionFormFactory.getInstance(TStringUtil.getInstance().EMPTY_STRING, items, rectangle_, TFormTypeFactory.getInstance().VERTICAL_CENTER_FORM, 15, False, Self.backgroundBasicColor, Self.foregroundBasicColor));
-end;
-    
-
-function TGameCommandCanvas.createRectangle(size: Integer): TRectangle;
-var
-  height: Integer;
-  startY: Integer;
-  pointFactory_: TPointFactory;
-  rectangle_: TRectangle;
-begin
-        height := (size) * (Self.fontHeight);
-        startY := ((((Self.displayInfo.getLastHeight()) * (2)) div (3))) - (height);
-        pointFactory_ := TPointFactory.getInstance();
-        rectangle_ := TRectangle.Create(pointFactory_.createXY(30, startY), (Self.displayInfo.getLastWidth()) - (30), startY);
-        Exit(rectangle_);
-end;
-    
-
-procedure TGameCommandCanvas.open;
-begin
-        Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), 'open');
-        TBasicMotionGesturesHandler.getInstance().addListenerInterface(Self.getMenuInputProcessor());
-        TGameKeyEventHandler.getInstance().addListener(Self.getMenuInputProcessor());
-        TDisplayChangeEventHandler.getInstance().addListenerInterface(Self);
-end;
-    
-
-// throws Exception
-procedure TGameCommandCanvas.close;
-begin
-        Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), Self.commonStrings.CLOSE);
-        TBasicMotionGesturesHandler.getInstance().removeListener(Self.getMenuInputProcessor());
-        TGameKeyEventHandler.getInstance().removeListener(Self.getMenuInputProcessor());
-        TDisplayChangeEventHandler.getInstance().removeListener(Self);
-end;
-    
-
-// throws Exception
-procedure TGameCommandCanvas.update;
-begin
-        Self.repaintProcessor.process();
-end;
-    
-
-function TGameCommandCanvas.getSourceId: Integer;
-begin
-        Exit(TGameCommandCanvas.id);
-end;
-    
-
-procedure TGameCommandCanvas.keyPressed(keyCode: Integer);
-begin
-        Self.keyPressedByDevice(keyCode, 0);
-end;
-    
-
-procedure TGameCommandCanvas.keyReleased(keyCode: Integer);
-begin
-        Self.keyReleasedByDevice(keyCode, 0);
-end;
-    
-
-procedure TGameCommandCanvas.keyRepeated(keyCode: Integer);
-begin
-        Self.keyRepeatedByDevice(keyCode, 0);
-end;
-    
-
-procedure TGameCommandCanvas.keyPressedByDevice(keyCode: Integer; deviceId: Integer);
-begin
-        Self.logUtil.putF(TStringMaker.Create().append(TCommonSeps.getInstance().SPACE).appendint(keyCode).toString(), TJava.Box(Self), Self.gameInputStrings.KEY_PRESSED);
-        Self.addGameKeyEvent(keyCode, 0, False);
-end;
-    
-
-procedure TGameCommandCanvas.keyReleasedByDevice(keyCode: Integer; deviceId: Integer);
-begin
-        Self.removeGameKeyEvent(keyCode, deviceId, False);
-end;
-    
-
-procedure TGameCommandCanvas.keyRepeatedByDevice(keyCode: Integer; deviceId: Integer);
-begin
-        if Self.isSingleKeyRepeatableProcessing then begin
-            Self.addGameKeyEvent(keyCode, deviceId, True);
-        end;
-end;
-    
-
-procedure TGameCommandCanvas.addGameKeyEvent(keyCode: Integer; deviceId: Integer; repeated: Boolean);
-var
-  gameKey_: TGameKey;
-  gameKeyEvent_: TGameKeyEvent;
-begin
-        try
-            gameKey_ := Self.inputToGameKeyMapping.getInstanceForCanvas(Self, keyCode);
-            if (gameKey_) <> (Self.gameKeyFactory.NONE) then begin
-                gameKeyEvent_ := Self.gameKeyEventFactory.getInstanceForInput(Self, gameKey_);
-                Self.downGameKeyEventHandler.fireEvent(gameKeyEvent_);
-                Self.downGameKeyEventHandler.getInstanceForDevice(deviceId).fireEvent(gameKeyEvent_);
-            end else begin
-                Self.logUtil.putF(TStringMaker.Create().append(Self.gameInputStrings.NO_KEY).appendint(keyCode).toString(), TJava.Box(Self), Self.gameInputStrings.ADD_KEY_EVENT);
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put('Key Event Error', TJava.Box(Self), Self.gameInputStrings.ADD_KEY_EVENT, TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-procedure TGameCommandCanvas.removeGameKeyEvent(keyCode: Integer; deviceId: Integer; repeated: Boolean);
-var
-  gameKey_: TGameKey;
-  gameKeyEvent_: TGameKeyEvent;
-begin
-        try
-            gameKey_ := Self.inputToGameKeyMapping.getInstanceForCanvas(Self, keyCode);
-            if (gameKey_) <> (Self.gameKeyFactory.NONE) then begin
-                gameKeyEvent_ := Self.gameKeyEventFactory.getInstanceForInput(Self, gameKey_);
-                Self.upGameKeyEventHandler.fireEvent(gameKeyEvent_);
-                Self.upGameKeyEventHandler.getInstanceForDevice(deviceId).fireEvent(gameKeyEvent_);
-            end else begin
-                Self.logUtil.putF(TStringMaker.Create().append(Self.gameInputStrings.NO_KEY).appendint(keyCode).toString(), TJava.Box(Self), Self.gameInputStrings.REMOVE_KEY_EVENT);
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put('Key Event Error', TJava.Box(Self), Self.gameInputStrings.REMOVE_KEY_EVENT, TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-procedure TGameCommandCanvas.paint(graphics_: TGraphics);
-begin
-        Self.myFontProcessor.process(graphics_);
-        Self.menuPaintable.paint(graphics_);
-        Self.repaintBehavior.repaint(Self);
-end;
-    
-
-procedure TGameCommandCanvas.setMenuInputProcessor(menuInputProcessor: TBasicMenuInputProcessor);
-begin
-        Self.menuInputProcessor := menuInputProcessor;
-end;
-    
-
-function TGameCommandCanvas.getMenuInputProcessor: TBasicMenuInputProcessor;
-begin
-        Exit(Self.menuInputProcessor);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TGameCommandCanvas.id := 0;
-  {AB:END}
-
-end.
+(*jclass GameCommandCanvas extends MyCanvas implements MenuListener DisplayChangeEventListener UpdateMyFontInterface*)
+TYPE
+  GameCommandCanvas* = POINTER TO RECORD (MyCanvas)
+    f_repaintProcessor*: Object
+    f_gameInputStrings*: Object
+    f_foregroundBasicColor*: Object
+    f_backgroundBasicColor*: Object
+    f_inputToGameKeyMapping*: Object
+    f_gameKeyFactory*: Object
+    f_gameKeyEventFactory*: Object
+    f_downGameKeyEventHandler*: Object
+    f_upGameKeyEventHandler*: Object
+    f_repaintBehavior*: Object
+    f_updateMyFontProcessor*: Object
+    f_myFontProcessor*: Object
+    f_foregroundColor*: INT32
+    f_backgroundColor*: INT32
+    f_menuInputProcessor*: Object
+    f_menuPaintable*: Object
+    f_menuForm*: Object
+    f_isSingleKeyRepeatableProcessing*: BOOLEAN
+    f_fontHeight*: INT32
+  END
+VAR
+  GameCommandCanvas__sinit: BOOLEAN
+  GameCommandCanvas__sv_id*: INT32
+PROCEDURE GameCommandCanvas__sget_id*(): INT32; BEGIN GameCommandCanvas__clinit(); RETURN GameCommandCanvas__sv_id END GameCommandCanvas__sget_id;
+PROCEDURE GameCommandCanvas__sset_id*(v: INT32): INT32; BEGIN GameCommandCanvas__clinit(); GameCommandCanvas__sv_id := v; RETURN v END GameCommandCanvas__sset_id;
+PROCEDURE GameCommandCanvas__clinit*();
+BEGIN
+    IF GameCommandCanvas__sinit THEN RETURN END
+    GameCommandCanvas__sinit := TRUE
+    MyCanvas__clinit()
+    GameCommandCanvas__sv_id := 0
+END GameCommandCanvas__clinit;
+PROCEDURE GameCommandCanvas__initFields*(this: GameCommandCanvas);
+BEGIN
+    this.f_repaintProcessor := jm_create_1__hO__cScreenRepaintProcessorFactory(ScreenRepaintProcessorFactory__s_getInstance_0__h(), this)
+    this.f_gameInputStrings := GameInputStrings__s_getInstance_0__h()
+    this.f_inputToGameKeyMapping := jm_getInputMapping_0__h__cPersistentInputMapping(jm_getPersistentInputMappingInstance_0__h__cPlatformInputMappingFactory(PlatformInputMappingFactory__s_getInstance_0__h()))
+    this.f_gameKeyFactory := GameKeyFactory__s_getInstance_0__h()
+    this.f_gameKeyEventFactory := GameKeyEventFactory__s_getInstance_0__h()
+    this.f_downGameKeyEventHandler := DownGameKeyEventHandler__s_getInstance_0__h()
+    this.f_upGameKeyEventHandler := UpGameKeyEventHandler__s_getInstance_0__h()
+    this.f_updateMyFontProcessor := UpdateMyFontProcessor__new_1__hO(this)
+    this.f_myFontProcessor := this.f_updateMyFontProcessor
+    this.f_menuInputProcessor := NoMenuInputProcessor__s_getInstance_0__h()
+    this.f_menuPaintable := NullPaintable__s_getInstance_0__h()
+    this.f_menuForm := PaintableForm__s_getNullPaintableForm_0__h()
+    this.f_isSingleKeyRepeatableProcessing := jm_isFeature_1__hO__cFeatures(Features__s_getInstance_0__h(), jgetf_SINGLE_KEY_REPEAT_PRESS__cInputFeatureFactory(InputFeatureFactory__s_getInstance_0__h()))
+    this.f_fontHeight := 0
+END GameCommandCanvas__initFields;
+PROCEDURE GameCommandCanvas__init_4__pOTOO*(this: GameCommandCanvas; l_cmdListener: Object; l_name: Object; l_backgroundBasicColor: Object; l_foregroundBasicColor: Object);
+  VAR
+    l_e: Object
+    jres_N88085: JAny
+    jexc_N88085: Object
+    jtbrk_N88085: BOOLEAN
+    jtcont_N88085: BOOLEAN
+  PROCEDURE jtry_N88085();
+  BEGIN
+                GameCommandCanvas__u_initMenu_0__h(this)
+                jm_process_0__h__cProcessor(this.f_repaintProcessor)
+  END jtry_N88085;
+BEGIN
+        MyCanvas__init_2__hTO(this, l_name, jgetf_EMPTY_CHILD_NAME_LIST__cCanvasStrings(CanvasStrings__s_getInstance_0__h()))
+        GameCommandCanvas__initFields(this)
+        this.f_repaintBehavior := RepaintBehavior__s_getInstance_0__h()
+        this.f_foregroundBasicColor := l_foregroundBasicColor
+        this.f_backgroundBasicColor := l_backgroundBasicColor
+        this.f_foregroundColor := jm_intValue_0__h__cBasicColor(this.f_foregroundBasicColor)
+        this.f_backgroundColor := jm_intValue_0__h__cBasicColor(this.f_backgroundBasicColor)
+        GameCommandCanvas__u_initCommands_1__hO(this, l_cmdListener)
+        IF (l_cmdListener # NullCommandListener__sget_NULL_COMMAND_LISTENER()) THEN
+            jtbrk_N88085 := FALSE; jtcont_N88085 := FALSE
+            PCALL(jres_N88085, jtry_N88085)
+            IF jres_N88085 # NIL THEN
+                jexc_N88085 := jr_excObj(jres_N88085)
+                IF jisa_Exception(jexc_N88085) THEN
+                    l_e := jexc_N88085
+                jr_throw(RuntimeException__new_0__h())
+                ELSE
+                    RAISE(jres_N88085)
+                END
+            END
+        END
+END GameCommandCanvas__init_4__pOTOO;
+PROCEDURE GameCommandCanvas__new_4__pOTOO*(l_cmdListener: Object; l_name: Object; l_backgroundBasicColor: Object; l_foregroundBasicColor: Object): Object;
+  VAR this: GameCommandCanvas
+BEGIN
+    GameCommandCanvas__clinit()
+    NEW(this)
+    GameCommandCanvas__init_4__pOTOO(this, l_cmdListener, l_name, l_backgroundBasicColor, l_foregroundBasicColor)
+    RETURN this
+END GameCommandCanvas__new_4__pOTOO;
+PROCEDURE (this: GameCommandCanvas) m_updateMeasurement_1__pO_rV*(l_graphics: Object);
+  VAR
+    l_font: Object
+    l_rectangle: Object
+    l_e: Object
+    jres_N88305: JAny
+    jexc_N88305: Object
+    jtbrk_N88305: BOOLEAN
+    jtcont_N88305: BOOLEAN
+  PROCEDURE jtry_N88305();
+  BEGIN
+            l_font := jm_getFont_0__h__cGraphics(l_graphics)
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jgetf_START__cCommonStrings(this.f_commonStrings)), jgetf_FD_WIDTH__cCanvasStrings(this.f_canvasStrings)), MyFontProcessor__s_defaultCharWidth_1__hO(l_font)), jgetf_FD_HEIGHT__cCanvasStrings(this.f_canvasStrings)), jm_getHeight_0__h__cFont(l_font))), this, jgetf_UPDATE_MEASUREMENT__cCanvasStrings(this.f_canvasStrings))
+            this.f_fontHeight := jm_getHeight_0__h__cFont(l_font)
+            l_rectangle := GameCommandCanvas__u_createRectangle_1__hI(this, jm_size_0__h__cPaintableForm(this.f_menuForm))
+            jm_init_2__hOO__cPaintableForm(this.f_menuForm, l_rectangle, jgetf_VERTICAL_CENTER_FORM__cFormTypeFactory(FormTypeFactory__s_getInstance_0__h()))
+            GameCommandCanvas__u_update_0__h(this)
+  END jtry_N88305;
+BEGIN
+        jtbrk_N88305 := FALSE; jtcont_N88305 := FALSE
+        PCALL(jres_N88305, jtry_N88305)
+        IF jres_N88305 # NIL THEN
+            jexc_N88305 := jr_excObj(jres_N88305)
+            IF jisa_Exception(jexc_N88305) THEN
+                l_e := jexc_N88305
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_ON_DISPLAY_CHANGE_EVENT__cCanvasStrings(this.f_canvasStrings), l_e)
+            ELSE
+                RAISE(jres_N88305)
+            END
+        END
+        this.f_myFontProcessor := MyFontProcessor__s_getInstance_0__h()
+END m_updateMeasurement_1__pO_rV;
+PROCEDURE (this: GameCommandCanvas) m_onEvent_1__pO_rV*(l_eventObject: Object);
+BEGIN
+        ForcedLogUtil__s_log_2__hTO(jgetf_PERFORMANCE_MESSAGE__cEventStrings(EventStrings__s_getInstance_0__h()), this)
+END m_onEvent_1__pO_rV;
+PROCEDURE (this: GameCommandCanvas) m_onDisplayChangeEvent_1__pO_rV*(l_displayChangeEvent: Object);
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jgetf_START__cCommonStrings(this.f_commonStrings)), jm_toString_0__h__cDisplayInfoSingleton(DisplayInfoSingleton__s_getInstance_0__h()))), this, jgetf_ON_DISPLAY_CHANGE_EVENT__cCanvasStrings(this.f_canvasStrings))
+        this.f_myFontProcessor := this.f_updateMyFontProcessor
+END m_onDisplayChangeEvent_1__pO_rV;
+PROCEDURE (this: GameCommandCanvas) m_initCommands_1__pO_rV*(l_cmdListener: Object);
+BEGIN
+        GameCommandCanvas__u_removeAllCommands_0__h(this)
+        GameCommandCanvas__u_addCommand_1__hO(this, jgetf_CLOSE_AND_SHOW_GAME_CANVAS__cGameCommandsFactory(GameCommandsFactory__s_getInstance_0__h()))
+        GameCommandCanvas__u_setCommandListener_1__hO(this, l_cmdListener)
+END m_initCommands_1__pO_rV;
+PROCEDURE (this: GameCommandCanvas) m_initMenu_0__p_rV*();
+  VAR
+    l_form: Object
+BEGIN
+        l_form := GameCommandCanvas__u_createForm_0__h(this)
+        this.f_menuForm := l_form
+        IF (l_form # ScrollSelectionFormNoneFactory__s_getInstance_0__h()) THEN
+            GameCommandCanvas__u_setMenuInputProcessor_1__hO(this, ImmediateCommandFormInputProcessor__new_4__hOIOO(BasicArrayListD__new_0__h(), (-1), this, l_form))
+            this.f_menuPaintable := FormPaintable__new_1__hO(l_form)
+        END
+        jm_onChangeRepaint_1__hO__cRepaintBehavior(this.f_repaintBehavior, this)
+END m_initMenu_0__p_rV;
+PROCEDURE (this: GameCommandCanvas) m_createForm_0__p_rO*(): Object;
+  VAR
+    l_items: JObjArray
+    l_rectangle: Object
+BEGIN
+        l_items := jm_getInstance_3__hOOO__cCommandTextItemArrayFactory(CommandTextItemArrayFactory__new_1__hO(AllCommandsVisitor__new_0__h()), GameCommandCanvas__u_getCommandStack_0__h(this), this.f_backgroundBasicColor, this.f_foregroundBasicColor)
+        l_rectangle := GameCommandCanvas__u_createRectangle_1__hI(this, jr_alen(l_items))
+        RETURN CommandCurrentSelectionFormFactory__s_getInstance_8__hTAOOOIZOO(jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h()), l_items, l_rectangle, jgetf_VERTICAL_CENTER_FORM__cFormTypeFactory(FormTypeFactory__s_getInstance_0__h()), 15, FALSE, this.f_backgroundBasicColor, this.f_foregroundBasicColor)
+    RETURN NIL
+END m_createForm_0__p_rO;
+PROCEDURE (this: GameCommandCanvas) m_createRectangle_1__pI_rO*(l_size: INT32): Object;
+  VAR
+    l_height: INT32
+    l_startY: INT32
+    l_pointFactory: Object
+    l_rectangle: Object
+BEGIN
+        l_height := (l_size * this.f_fontHeight)
+        l_startY := ((jr_idiv((jm_getLastHeight_0__h__cDisplayInfoSingleton(this.f_displayInfo) * 2), 3)) - l_height)
+        l_pointFactory := PointFactory__s_getInstance_0__h()
+        l_rectangle := Rectangle__new_3__hOII(jm_createXY_2__hII__cPointFactory(l_pointFactory, 30, l_startY), (jm_getLastWidth_0__h__cDisplayInfoSingleton(this.f_displayInfo) - 30), l_startY)
+        RETURN l_rectangle
+    RETURN NIL
+END m_createRectangle_1__pI_rO;
+PROCEDURE (this: GameCommandCanvas) m_open_0__p_rV*();
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jr_str("open"))
+        jm_addListenerInterface_1__hO__cBasicMotionGesturesHandler(BasicMotionGesturesHandler__s_getInstance_0__h(), GameCommandCanvas__u_getMenuInputProcessor_0__h(this))
+        jm_addListener_1__hO__cGameKeyEventHandler(GameKeyEventHandler__s_getInstance_0__h(), GameCommandCanvas__u_getMenuInputProcessor_0__h(this))
+        jm_addListenerInterface_1__hO__cDisplayChangeEventHandler(DisplayChangeEventHandler__s_getInstance_0__h(), this)
+END m_open_0__p_rV;
+PROCEDURE (this: GameCommandCanvas) m_close_0__p_rV*();
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jgetf_CLOSE__cCommonStrings(this.f_commonStrings))
+        jm_removeListener_1__hO__cBasicMotionGesturesHandler(BasicMotionGesturesHandler__s_getInstance_0__h(), GameCommandCanvas__u_getMenuInputProcessor_0__h(this))
+        jm_removeListener_1__hO__cGameKeyEventHandler(GameKeyEventHandler__s_getInstance_0__h(), GameCommandCanvas__u_getMenuInputProcessor_0__h(this))
+        jm_removeListener_1__hO__cDisplayChangeEventHandler(DisplayChangeEventHandler__s_getInstance_0__h(), this)
+END m_close_0__p_rV;
+PROCEDURE (this: GameCommandCanvas) m_update_0__p_rV*();
+BEGIN
+        jm_process_0__h__cProcessor(this.f_repaintProcessor)
+END m_update_0__p_rV;
+PROCEDURE (this: GameCommandCanvas) m_getSourceId_0__p_rI*(): INT32;
+BEGIN
+        RETURN GameCommandCanvas__sget_id()
+    RETURN 0
+END m_getSourceId_0__p_rI;
+PROCEDURE (this: GameCommandCanvas) m_keyPressed_1__pI_rV*(l_keyCode: INT32);
+BEGIN
+        GameCommandCanvas__u_keyPressedByDevice_2__hII(this, l_keyCode, 0)
+END m_keyPressed_1__pI_rV;
+PROCEDURE (this: GameCommandCanvas) m_keyReleased_1__pI_rV*(l_keyCode: INT32);
+BEGIN
+        GameCommandCanvas__u_keyReleasedByDevice_2__hII(this, l_keyCode, 0)
+END m_keyReleased_1__pI_rV;
+PROCEDURE (this: GameCommandCanvas) m_keyRepeated_1__pI_rV*(l_keyCode: INT32);
+BEGIN
+        GameCommandCanvas__u_keyRepeatedByDevice_2__hII(this, l_keyCode, 0)
+END m_keyRepeated_1__pI_rV;
+PROCEDURE (this: GameCommandCanvas) m_keyPressedByDevice_2__pII_rV*(l_keyCode: INT32; l_deviceId: INT32);
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jgetf_SPACE__cCommonSeps(CommonSeps__s_getInstance_0__h())), l_keyCode)), this, jgetf_KEY_PRESSED__cGameInputStrings(this.f_gameInputStrings))
+        GameCommandCanvas__u_addGameKeyEvent_3__hIIZ(this, l_keyCode, 0, FALSE)
+END m_keyPressedByDevice_2__pII_rV;
+PROCEDURE (this: GameCommandCanvas) m_keyReleasedByDevice_2__pII_rV*(l_keyCode: INT32; l_deviceId: INT32);
+BEGIN
+        GameCommandCanvas__u_removeGameKeyEvent_3__hIIZ(this, l_keyCode, l_deviceId, FALSE)
+END m_keyReleasedByDevice_2__pII_rV;
+PROCEDURE (this: GameCommandCanvas) m_keyRepeatedByDevice_2__pII_rV*(l_keyCode: INT32; l_deviceId: INT32);
+BEGIN
+        IF this.f_isSingleKeyRepeatableProcessing THEN
+            GameCommandCanvas__u_addGameKeyEvent_3__hIIZ(this, l_keyCode, l_deviceId, TRUE)
+        END
+END m_keyRepeatedByDevice_2__pII_rV;
+PROCEDURE (this: GameCommandCanvas) m_addGameKeyEvent_3__pIIZ_rV*(l_keyCode: INT32; l_deviceId: INT32; l_repeated: BOOLEAN);
+  VAR
+    l_gameKey: Object
+    l_gameKeyEvent: Object
+    l_e: Object
+    jres_N91772: JAny
+    jexc_N91772: Object
+    jtbrk_N91772: BOOLEAN
+    jtcont_N91772: BOOLEAN
+  PROCEDURE jtry_N91772();
+  BEGIN
+            l_gameKey := jm_getInstanceForCanvas_2__hOI__cInputToGameKeyMapping(this.f_inputToGameKeyMapping, this, l_keyCode)
+            IF (l_gameKey # jgetf_NONE__cGameKeyFactory(this.f_gameKeyFactory)) THEN
+                l_gameKeyEvent := jm_getInstanceForInput_2__hOO__cGameKeyEventFactory(this.f_gameKeyEventFactory, this, l_gameKey)
+                jm_fireEvent_1__hO__cDownGameKeyEventHandler(this.f_downGameKeyEventHandler, l_gameKeyEvent)
+                jm_fireEvent_1__hO__cDownGameKeyEventHandlerBase(jm_getInstanceForDevice_1__hI__cDownGameKeyEventHandler(this.f_downGameKeyEventHandler, l_deviceId), l_gameKeyEvent)
+            ELSE
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jgetf_NO_KEY__cGameInputStrings(this.f_gameInputStrings)), l_keyCode)), this, jgetf_ADD_KEY_EVENT__cGameInputStrings(this.f_gameInputStrings))
+            END
+  END jtry_N91772;
+BEGIN
+        jtbrk_N91772 := FALSE; jtcont_N91772 := FALSE
+        PCALL(jres_N91772, jtry_N91772)
+        IF jres_N91772 # NIL THEN
+            jexc_N91772 := jr_excObj(jres_N91772)
+            IF jisa_Exception(jexc_N91772) THEN
+                l_e := jexc_N91772
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_str("Key Event Error"), this, jgetf_ADD_KEY_EVENT__cGameInputStrings(this.f_gameInputStrings), l_e)
+            ELSE
+                RAISE(jres_N91772)
+            END
+        END
+END m_addGameKeyEvent_3__pIIZ_rV;
+PROCEDURE (this: GameCommandCanvas) m_removeGameKeyEvent_3__pIIZ_rV*(l_keyCode: INT32; l_deviceId: INT32; l_repeated: BOOLEAN);
+  VAR
+    l_gameKey: Object
+    l_gameKeyEvent: Object
+    l_e: Object
+    jres_N92362: JAny
+    jexc_N92362: Object
+    jtbrk_N92362: BOOLEAN
+    jtcont_N92362: BOOLEAN
+  PROCEDURE jtry_N92362();
+  BEGIN
+            l_gameKey := jm_getInstanceForCanvas_2__hOI__cInputToGameKeyMapping(this.f_inputToGameKeyMapping, this, l_keyCode)
+            IF (l_gameKey # jgetf_NONE__cGameKeyFactory(this.f_gameKeyFactory)) THEN
+                l_gameKeyEvent := jm_getInstanceForInput_2__hOO__cGameKeyEventFactory(this.f_gameKeyEventFactory, this, l_gameKey)
+                jm_fireEvent_1__hO__cUpGameKeyEventHandler(this.f_upGameKeyEventHandler, l_gameKeyEvent)
+                jm_fireEvent_1__hO__cUpGameKeyEventHandlerBase(jm_getInstanceForDevice_1__hI__cUpGameKeyEventHandler(this.f_upGameKeyEventHandler, l_deviceId), l_gameKeyEvent)
+            ELSE
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jgetf_NO_KEY__cGameInputStrings(this.f_gameInputStrings)), l_keyCode)), this, jgetf_REMOVE_KEY_EVENT__cGameInputStrings(this.f_gameInputStrings))
+            END
+  END jtry_N92362;
+BEGIN
+        jtbrk_N92362 := FALSE; jtcont_N92362 := FALSE
+        PCALL(jres_N92362, jtry_N92362)
+        IF jres_N92362 # NIL THEN
+            jexc_N92362 := jr_excObj(jres_N92362)
+            IF jisa_Exception(jexc_N92362) THEN
+                l_e := jexc_N92362
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_str("Key Event Error"), this, jgetf_REMOVE_KEY_EVENT__cGameInputStrings(this.f_gameInputStrings), l_e)
+            ELSE
+                RAISE(jres_N92362)
+            END
+        END
+END m_removeGameKeyEvent_3__pIIZ_rV;
+PROCEDURE (this: GameCommandCanvas) m_paint_1__pO_rV*(l_graphics: Object);
+BEGIN
+        jm_process_1__hO__cMyFontProcessor(this.f_myFontProcessor, l_graphics)
+        jm_paint_1__hO__cPaintable(this.f_menuPaintable, l_graphics)
+        jm_repaint_1__hO__cRepaintBehavior(this.f_repaintBehavior, this)
+END m_paint_1__pO_rV;
+PROCEDURE (this: GameCommandCanvas) m_setMenuInputProcessor_1__pO_rV*(l_menuInputProcessor: Object);
+BEGIN
+        this.f_menuInputProcessor := l_menuInputProcessor
+END m_setMenuInputProcessor_1__pO_rV;
+PROCEDURE (this: GameCommandCanvas) m_getMenuInputProcessor_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_menuInputProcessor
+    RETURN NIL
+END m_getMenuInputProcessor_0__p_rO;
 

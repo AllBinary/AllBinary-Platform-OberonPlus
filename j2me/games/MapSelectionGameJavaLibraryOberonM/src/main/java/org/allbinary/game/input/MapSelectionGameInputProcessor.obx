@@ -1,205 +1,176 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.input*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.input
-unit MapSelectionGameInputProcessor;
+(*jclass MapSelectionGameInputProcessor extends Processor implements GameInputProcessorInterface PlayerGameInputCompositeInterface*)
+TYPE
+  MapSelectionGameInputProcessor* = POINTER TO RECORD (Processor)
+    f_logUtil*: Object
+    f_gameCanvas*: Object
+    f_raceTrackGeographicMapInterfaceFactoryInterface*: Object
+    f_preGameSelectorPaintable*: Object
+    f_inputTimeHelper*: Object
+    f_playerGameInput*: Object
+    f_lockedIndex*: INT32
+    f_abRunnable*: Object
+  END
+VAR
+  MapSelectionGameInputProcessor__sinit: BOOLEAN
+PROCEDURE MapSelectionGameInputProcessor__clinit*();
+BEGIN
+    IF MapSelectionGameInputProcessor__sinit THEN RETURN END
+    MapSelectionGameInputProcessor__sinit := TRUE
+    Processor__clinit()
+END MapSelectionGameInputProcessor__clinit;
+PROCEDURE MapSelectionGameInputProcessor__initFields*(this: MapSelectionGameInputProcessor);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_inputTimeHelper := TimeDelayHelper__new_1__hI(650)
+    this.f_abRunnable := MapSelectionRunnable__new_2__hOO(this, this)
+END MapSelectionGameInputProcessor__initFields;
+PROCEDURE MapSelectionGameInputProcessor__init_4__pOOOI*(this: MapSelectionGameInputProcessor; l_gameCanvas: Object; l_raceTrackGeographicMapInterfaceFactoryInterface: Object; l_mapSelectorPaintable: Object; l_lockedIndex: INT32);
+BEGIN
+    Processor__init_0__h(this)
+    MapSelectionGameInputProcessor__initFields(this)
+        this.f_gameCanvas := l_gameCanvas
+        this.f_raceTrackGeographicMapInterfaceFactoryInterface := l_raceTrackGeographicMapInterfaceFactoryInterface
+        this.f_preGameSelectorPaintable := l_mapSelectorPaintable
+        this.f_playerGameInput := GameInputProcessorComposite__new_2__hTO(jr_str("Map Selection"), this)
+        this.f_lockedIndex := l_lockedIndex
+END MapSelectionGameInputProcessor__init_4__pOOOI;
+PROCEDURE MapSelectionGameInputProcessor__new_4__pOOOI*(l_gameCanvas: Object; l_raceTrackGeographicMapInterfaceFactoryInterface: Object; l_mapSelectorPaintable: Object; l_lockedIndex: INT32): Object;
+  VAR this: MapSelectionGameInputProcessor
+BEGIN
+    MapSelectionGameInputProcessor__clinit()
+    NEW(this)
+    MapSelectionGameInputProcessor__init_4__pOOOI(this, l_gameCanvas, l_raceTrackGeographicMapInterfaceFactoryInterface, l_mapSelectorPaintable, l_lockedIndex)
+    RETURN this
+END MapSelectionGameInputProcessor__new_4__pOOOI;
+PROCEDURE (this: MapSelectionGameInputProcessor) m_process_0__p_rV*();
+BEGIN
+        jm_update_0__h__cPlayerGameInput(MapSelectionGameInputProcessor__u_getPlayerGameInput_0__h(this))
+END m_process_0__p_rV;
+PROCEDURE (this: MapSelectionGameInputProcessor) m_onInput_1__pO_rV*(l_list: Object);
+  VAR
+    l_size: INT32
+    l_anyType: Object
+    l_key: INT32
+    l_selectedIndex: INT32
+    l_index: INT32
+BEGIN
+        l_size := jm_size_0__h__cBasicArrayList(l_list)
+        l_index := 0
+        LOOP
+            IF ~((l_index < l_size)) THEN EXIT END
+            l_anyType := jm_get_1__hI__cBasicArrayList(l_list, l_index)
+            l_key := GameKeyEventUtil__s_getKey_1__hO(l_anyType)
+            IF ((((l_key = Canvas__sget_LEFT()) OR (l_key = Canvas__sget_RIGHT())) OR (l_key = Canvas__sget_UP())) OR (l_key = Canvas__sget_DOWN())) THEN
+                IF jm_isTimeTNT_0__h__cTimeDelayHelper(this.f_inputTimeHelper) THEN
+                    jm_add_1__hO__cPlayerQueue(SecondaryPlayerQueueFactory__s_getInstance_0__h(), SelectSound__s_getInstance_0__h())
+                    jm_processInputKey_1__hI__cPreGameScrollSelectionForm(jm_getPreGameSelectionForm_0__h__cPreGameSelectorPaintable(this.f_preGameSelectorPaintable), l_key)
+                    EXIT
+                END
+            ELSIF (l_key = Canvas__sget_KEY_NUM0()) THEN
+                l_selectedIndex := jm_getSelectedIndex_0__h__cPreGameScrollSelectionForm(jm_getPreGameSelectionForm_0__h__cPreGameSelectorPaintable(this.f_preGameSelectorPaintable))
+                IF ((l_selectedIndex < this.f_lockedIndex) OR (~jm_isLocked_0__h__cLockedUtil(LockedUtil__s_getInstance_0__h()))) THEN
+                    IF (~jm_isRunning_0__h__cABRunnable(MapSelectionGameInputProcessor__uget_abRunnable(this))) THEN
+                        jm_setRunning_1__hZ__cABRunnable(MapSelectionGameInputProcessor__uget_abRunnable(this), TRUE)
+                        jm_processThread_1__hO__cThreadObjectUtil(ThreadObjectUtil__s_getInstance_0__h(), MapSelectionGameInputProcessor__uget_abRunnable(this))
+                    END
+                    EXIT
+                ELSE
+                    jm_fire_0__h__cLockedFeatureNotificationUtil(LockedFeatureNotificationUtil__s_getInstance_0__h())
+                END
+            END
+            jm_clear_0__h__cBasicArrayList(l_list)
+            l_index := l_index + 1
+        END
+END m_onInput_1__pO_rV;
+PROCEDURE (this: MapSelectionGameInputProcessor) m_processInput_1__pO_rV*(l_layerManager: Object);
+BEGIN
+END m_processInput_1__pO_rV;
+PROCEDURE (this: MapSelectionGameInputProcessor) m_initInputProcessors_0__p_rV*();
+BEGIN
+END m_initInputProcessors_0__p_rV;
+PROCEDURE (this: MapSelectionGameInputProcessor) m_getName_0__p_rT*(): Object;
+BEGIN
+        RETURN MapSelectionGameInputProcessor__u_toString_0__h(this)
+    RETURN NIL
+END m_getName_0__p_rT;
+PROCEDURE (this: MapSelectionGameInputProcessor) m_getPlayerGameInput_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_playerGameInput
+    RETURN NIL
+END m_getPlayerGameInput_0__p_rO;
 
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicArrayList, Processor, AllBinaryGameCanvas, PreGameSelectorPaintable, AllBinaryLayerManager, LogUtil, MultiLevelRaceTrackGeographicMapInterfaceFactoryInterface, ABRunnable, TimeDelayHelper, PlayerGameInput, GameInputProcessorInterface, PlayerGameInputCompositeInterface, GameInputInterface, NamedInterface;
-
-type
-  {AB:TYPES}
-  TMapSelectionRunnable = class(TABRunnable)
-  public
-    inputProcessor: TMapSelectionGameInputProcessor;
-    procedure InitFields;
-        constructor Create(inputProcessor: TMapSelectionGameInputProcessor);
-        procedure run; override;
-  end;
-  TMapSelectionGameInputProcessor = class(TProcessor, IGameInputProcessorInterface, IPlayerGameInputCompositeInterface, IGameInputInterface, INamedInterface)
-  public
-    logUtil: TLogUtil;
-    gameCanvas: TAllBinaryGameCanvas;
-    raceTrackGeographicMapInterfaceFactoryInterface: IMultiLevelRaceTrackGeographicMapInterfaceFactoryInterface;
-    preGameSelectorPaintable: TPreGameSelectorPaintable;
-    inputTimeHelper: TTimeDelayHelper;
-    playerGameInput: TPlayerGameInput;
-    lockedIndex: Integer;
-    abRunnable: TABRunnable;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(gameCanvas: TAllBinaryGameCanvas; raceTrackGeographicMapInterfaceFactoryInterface: IMultiLevelRaceTrackGeographicMapInterfaceFactoryInterface; mapSelectorPaintable: TPreGameSelectorPaintable; lockedIndex: Integer);
-        procedure process; virtual;
-        procedure onInput(list: TBasicArrayList); virtual;
-        procedure processInput(layerManager: TAllBinaryLayerManager); virtual;
-        procedure initInputProcessors; virtual;
-        function getName: string; virtual;
-        function getPlayerGameInput: TPlayerGameInput; virtual;
-  end;
-
-implementation
-uses
-  GameInputProcessorComposite, Canvas, LockedFeatureNotificationUtil, LockedUtil, GameKeyEventHandler, GameKeyEventUtil, CommonStrings, SecondaryPlayerQueueFactory, SelectSound, ThreadObjectUtil;
-
-
-{AB:CODE}
-
-procedure TMapSelectionRunnable.InitFields;
-begin
-  
-end;
-    
-
-    constructor TMapSelectionRunnable.Create(inputProcessor: TMapSelectionGameInputProcessor);
-begin
-        inherited Create;
-        InitFields;
-            Self.inputProcessor := inputProcessor;
-end;
-    
-
-    procedure TMapSelectionRunnable.run;
-var
-  track: Integer;
-  wave: Integer;
-  logUtil_: TLogUtil;
-  commonStrings_: TCommonStrings;
-begin
-            try
-                Self.setRunning(True);
-                TSecondaryPlayerQueueFactory.getInstance().add(TSelectSound.getInstance());
-                track := (Self.inputProcessor.preGameSelectorPaintable.getPreGameSelectionForm().getSelectedIndex()) + (1);
-                wave := Self.inputProcessor.raceTrackGeographicMapInterfaceFactoryInterface.getFirstWaveWithTrack(track);
-                Self.inputProcessor.gameCanvas.getLayerManager().getGameInfo().setCurrentLevel(wave);
-                Self.inputProcessor.gameCanvas.buildGameInit(False);
-                TGameKeyEventHandler.getInstance().removeListener(Self.inputProcessor.getPlayerGameInput());
-                Self.setRunning(False);
-            except
-                on e: SysUtils.Exception do begin
-                Self.setRunning(False);
-                logUtil_ := TLogUtil.getInstance();
-                commonStrings_ := TCommonStrings.getInstance();
-                logUtil_.put(commonStrings_.EXCEPTION, TJava.Box(Self), commonStrings_.RUN, TJava.Box(e));
-                end;
-            end;
-end;
-
-procedure TMapSelectionGameInputProcessor.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  
-  
-  
-  Self.inputTimeHelper := TTimeDelayHelper.Create(650);
-  
-  
-  Self.abRunnable := TMapSelectionRunnable.Create(Self);
-end;
-
-function TMapSelectionGameInputProcessor.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TMapSelectionGameInputProcessor.Create(gameCanvas: TAllBinaryGameCanvas; raceTrackGeographicMapInterfaceFactoryInterface: IMultiLevelRaceTrackGeographicMapInterfaceFactoryInterface; mapSelectorPaintable: TPreGameSelectorPaintable; lockedIndex: Integer);
-begin
-    inherited Create;
-    InitFields;
-        Self.gameCanvas := gameCanvas;
-        Self.raceTrackGeographicMapInterfaceFactoryInterface := raceTrackGeographicMapInterfaceFactoryInterface;
-        Self.preGameSelectorPaintable := mapSelectorPaintable;
-        Self.playerGameInput := TGameInputProcessorComposite.Create('Map Selection', Self);
-        Self.lockedIndex := lockedIndex;
-end;
-    
-
-// throws Exception
-procedure TMapSelectionGameInputProcessor.process;
-begin
-        Self.getPlayerGameInput().update();
-end;
-    
-
-// throws Exception
-procedure TMapSelectionGameInputProcessor.onInput(list: TBasicArrayList);
-var
-  size: Integer;
-  anyType: TObject;
-  key: Integer;
-  selectedIndex: Integer;
-  index: Integer;
-begin
-        size := list.size();
-        for index := 0 to size - 1 do begin
-            anyType := TJava.Box(list.get(index));
-            key := TGameKeyEventUtil.getKey(TJava.Box(anyType));
-            if ((((key) = (TCanvas.LEFT)) or ((key) = (TCanvas.RIGHT))) or ((key) = (TCanvas.UP))) or ((key) = (TCanvas.DOWN)) then begin
-                if Self.inputTimeHelper.isTimeTNT() then begin
-                    TSecondaryPlayerQueueFactory.getInstance().add(TSelectSound.getInstance());
-                    Self.preGameSelectorPaintable.getPreGameSelectionForm().processInputKey(key);
-                    Break;
-                end;
-            end else if (key) = (TCanvas.KEY_NUM0) then begin
-                selectedIndex := Self.preGameSelectorPaintable.getPreGameSelectionForm().getSelectedIndex();
-                if ((selectedIndex) < (Self.lockedIndex)) or (not (TLockedUtil.getInstance().isLocked())) then begin
-                    if not (Self.abRunnable.isRunning()) then begin
-                        Self.abRunnable.setRunning(True);
-                        TThreadObjectUtil.getInstance().processThread(Self.abRunnable);
-                    end;
-                    Break;
-                end else begin
-                    TLockedFeatureNotificationUtil.getInstance().fire();
-                end;
-            end;
-            list.clear();
-        end;
-end;
-    
-
-// throws Exception
-procedure TMapSelectionGameInputProcessor.processInput(layerManager: TAllBinaryLayerManager);
-begin
-end;
-    
-
-procedure TMapSelectionGameInputProcessor.initInputProcessors;
-begin
-end;
-    
-
-function TMapSelectionGameInputProcessor.getName: string;
-begin
-        Exit(Self.toString());
-end;
-    
-
-function TMapSelectionGameInputProcessor.getPlayerGameInput: TPlayerGameInput;
-begin
-        Exit(Self.playerGameInput);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass MapSelectionRunnable extends ABRunnable*)
+(*jouter MapSelectionRunnable MapSelectionGameInputProcessor inner*)
+TYPE
+  MapSelectionRunnable* = POINTER TO RECORD (ABRunnable)
+    f_jouter_MapSelectionRunnable*: Object
+    f_inputProcessor*: Object
+  END
+VAR
+  MapSelectionRunnable__sinit: BOOLEAN
+PROCEDURE MapSelectionRunnable__clinit*();
+BEGIN
+    IF MapSelectionRunnable__sinit THEN RETURN END
+    MapSelectionRunnable__sinit := TRUE
+    ABRunnable__clinit()
+END MapSelectionRunnable__clinit;
+PROCEDURE MapSelectionRunnable__initFields*(this: MapSelectionRunnable);
+BEGIN
+END MapSelectionRunnable__initFields;
+PROCEDURE MapSelectionRunnable__init_2__pOO*(this: MapSelectionRunnable; l_jouter: Object; l_inputProcessor: Object);
+BEGIN
+    this.f_jouter_MapSelectionRunnable := l_jouter
+    ABRunnable__init_0__h(this)
+    MapSelectionRunnable__initFields(this)
+            this.f_inputProcessor := l_inputProcessor
+END MapSelectionRunnable__init_2__pOO;
+PROCEDURE MapSelectionRunnable__new_2__pOO*(l_jouter: Object; l_inputProcessor: Object): Object;
+  VAR this: MapSelectionRunnable
+BEGIN
+    MapSelectionRunnable__clinit()
+    NEW(this)
+    MapSelectionRunnable__init_2__pOO(this, l_jouter, l_inputProcessor)
+    RETURN this
+END MapSelectionRunnable__new_2__pOO;
+PROCEDURE (this: MapSelectionRunnable) m_run_0__p_rV*();
+  VAR
+    l_track: INT32
+    l_wave: INT32
+    l_logUtil: Object
+    l_commonStrings: Object
+    l_e: Object
+    jres_N86299: JAny
+    jexc_N86299: Object
+    jtbrk_N86299: BOOLEAN
+    jtcont_N86299: BOOLEAN
+  PROCEDURE jtry_N86299();
+  BEGIN
+                MapSelectionRunnable__u_setRunning_1__hZ(this, TRUE)
+                jm_add_1__hO__cPlayerQueue(SecondaryPlayerQueueFactory__s_getInstance_0__h(), SelectSound__s_getInstance_0__h())
+                l_track := (jm_getSelectedIndex_0__h__cPreGameScrollSelectionForm(jm_getPreGameSelectionForm_0__h__cPreGameSelectorPaintable(jgetf_preGameSelectorPaintable__cMapSelectionGameInputProcessor(this.f_inputProcessor))) + 1)
+                l_wave := jm_getFirstWaveWithTrack_1__hI__cMultiLevelRaceTrackGeographicMapInterfaceFactoryInterface(jgetf_raceTrackGeographicMapInterfaceFactoryInterface__cMapSelectionGameInputProcessor(this.f_inputProcessor), l_track)
+                jm_setCurrentLevel_1__hI__cGameInfo(jm_getGameInfo_0__h__cAllBinaryGameLayerManager(jm_getLayerManager_0__h__cAllBinaryGameCanvas(jgetf_gameCanvas__cMapSelectionGameInputProcessor(this.f_inputProcessor))), l_wave)
+                jm_buildGameInit_1__hZ__cAllBinaryGameCanvas(jgetf_gameCanvas__cMapSelectionGameInputProcessor(this.f_inputProcessor), FALSE)
+                jm_removeListener_1__hO__cGameKeyEventHandler(GameKeyEventHandler__s_getInstance_0__h(), jm_getPlayerGameInput_0__h__cMapSelectionGameInputProcessor(this.f_inputProcessor))
+                MapSelectionRunnable__u_setRunning_1__hZ(this, FALSE)
+  END jtry_N86299;
+BEGIN
+            jtbrk_N86299 := FALSE; jtcont_N86299 := FALSE
+            PCALL(jres_N86299, jtry_N86299)
+            IF jres_N86299 # NIL THEN
+                jexc_N86299 := jr_excObj(jres_N86299)
+                IF jisa_Exception(jexc_N86299) THEN
+                    l_e := jexc_N86299
+                MapSelectionRunnable__u_setRunning_1__hZ(this, FALSE)
+                l_logUtil := LogUtil__s_getInstance_0__h()
+                l_commonStrings := CommonStrings__s_getInstance_0__h()
+                jm_put_4__hTOTU__cLogUtil(l_logUtil, jgetf_EXCEPTION__cCommonStrings(l_commonStrings), this, jgetf_RUN__cCommonStrings(l_commonStrings), l_e)
+                ELSE
+                    RAISE(jres_N86299)
+                END
+            END
+END m_run_0__p_rV;
 

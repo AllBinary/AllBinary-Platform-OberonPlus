@@ -1,218 +1,163 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.logic.io.path*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.logic.io.path
-unit PathUtil;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, FilePathData, AbPathData, AbFilePath, AbPath;
-
-type
-  {AB:TYPES}
-  // Used to correct user input for paths
-  TPathUtil = class(TObject)
-  public
-    abPathData: TAbPathData;
-    filePathData: TFilePathData;
-    class var instance: TPathUtil;
-    procedure InitFields;
-        class function getInstance: TPathUtil; static;
-        constructor Create;
-        function getExtensionWithAbFilePath(abFilePath_: TAbFilePath): string; virtual;
-        function getExtensionWithAbPath(abPath_: TAbPath): string; virtual;
-        function getWithoutExtensionWithAbFilePath(abFilePath_: TAbFilePath): string; virtual;
-        function getWithoutExtensionWithAbPath(abPath_: TAbPath): string; virtual;
-        function getWithoutExtension(filePath: string): string; virtual;
-        function isValid(path: string): Boolean; virtual;
-        function isValidStart(path: string): Boolean;
-        function isValidEnd(path: string): Boolean;
-        function adjustStart(path: string): string; virtual;
-        function adjustEnd(path: string): string; virtual;
-        function adjust(path: string): string; virtual;
-        function removeNameFromPath(path: string): TAbPath; virtual;
-  end;
-
-implementation
-uses
-  StringUtil;
-
-
-{AB:CODE}
-
-procedure TPathUtil.InitFields;
-begin
-  Self.abPathData := TAbPathData.getInstance();
-  Self.filePathData := TFilePathData.getInstance();
-end;
-    
-
-class function TPathUtil.getInstance: TPathUtil;
-begin
-        Exit(TPathUtil.instance);
-end;
-    
-
-constructor TPathUtil.Create;
-begin
-    inherited Create;
-    InitFields;
-end;
-    
-
-function TPathUtil.getExtensionWithAbFilePath(abFilePath_: TAbFilePath): string;
-begin
-        Exit(Self.abPathData.getExtension(abFilePath_.toString()));
-end;
-    
-
-function TPathUtil.getExtensionWithAbPath(abPath_: TAbPath): string;
-begin
-        Exit(Self.abPathData.getExtension(abPath_.toString()));
-end;
-    
-
-// throws Exception
-function TPathUtil.getWithoutExtensionWithAbFilePath(abFilePath_: TAbFilePath): string;
-begin
-        Exit(Self.getWithoutExtension(abFilePath_.toString()));
-end;
-    
-
-// throws Exception
-function TPathUtil.getWithoutExtensionWithAbPath(abPath_: TAbPath): string;
-begin
-        Exit(Self.getWithoutExtension(abPath_.toString()));
-end;
-    
-
-// throws Exception
-function TPathUtil.getWithoutExtension(filePath: string): string;
-var
-  indexOfFileExtensionDelmiter: Integer;
-  pathWithoutExtension: string;
-begin
-        indexOfFileExtensionDelmiter := Self.abPathData.getExtensionIndex(filePath);
-        pathWithoutExtension := filePath;
-        if (indexOfFileExtensionDelmiter) >= (0) then begin
-            pathWithoutExtension := Copy(filePath, (0) + 1, (indexOfFileExtensionDelmiter) - (0));
-        end;
-        Exit(pathWithoutExtension);
-end;
-    
-
-function TPathUtil.isValid(path: string): Boolean;
-begin
-        if Self.isValidStart(path) then begin
-            if Self.isValidEnd(path) then begin
-                Exit(True);
-            end;
-        end;
-        Exit(False);
-end;
-    
-
-function TPathUtil.isValidStart(path: string): Boolean;
-begin
-        if ((path[(0) + 1]) = (Self.abPathData.SEPARATORCHAR)) or ((path[(0) + 1]) = ('.')) then begin
-            Exit(True);
-        end else begin
-            Exit(False);
-        end;
-end;
-    
-
-function TPathUtil.isValidEnd(path: string): Boolean;
-var
-  stringValidationUtil_: TObject;
-begin
-        stringValidationUtil_ := nil;
-        if (path = '') then begin
-            Exit(False);
-        end;
-        if (path[((System.Length(path)) - (1)) + 1]) = (Self.abPathData.SEPARATORCHAR) then begin
-            Exit(True);
-        end else begin
-            Exit(False);
-        end;
-end;
-    
-
-function TPathUtil.adjustStart(path: string): string;
-begin
-        if not (Self.isValidStart(path)) then begin
-            path := TJava.ToString(Self.abPathData.SEPARATOR) + path;
-        end;
-        Exit(path);
-end;
-    
-
-function TPathUtil.adjustEnd(path: string): string;
-begin
-        if not (Self.isValidEnd(path)) then begin
-            path := path + TJava.ToString(Self.abPathData.SEPARATOR);
-        end;
-        Exit(path);
-end;
-    
-
-function TPathUtil.adjust(path: string): string;
-var
-  stringValidationUtil_: TObject;
-begin
-        stringValidationUtil_ := nil;
-        if (path = '') then begin
-            Exit(Self.abPathData.SEPARATOR);
-        end;
-        if ((Pos(TJava.ToString('\'), path) - 1)) >= (0) then begin
-            path := StringReplace(path, '\', Self.abPathData.SEPARATORCHAR, [rfReplaceAll]);
-        end;
-        Exit(path);
-end;
-    
-
-// throws Exception
-function TPathUtil.removeNameFromPath(path: string): TAbPath;
-var
-  endIndex: Integer;
-  pathWithoutName: string;
-begin
-        endIndex := (RPos(TJava.ToString(Self.abPathData.SEPARATOR), path) - 1);
-        if (endIndex) < (0) then begin
-            endIndex := (RPos(TJava.ToString(Self.filePathData.SEPARATORCHAR), path) - 1);
-        end;
-        if (endIndex) < (0) then begin
-            Exit(TAbPath.createAbPath());
-        end;
-        if (System.Length(path)) = ((endIndex) + (1)) then begin
-            Exit(Self.removeNameFromPath(Copy(path, (0) + 1, ((endIndex) - (1)) - (0))));
-        end else begin
-            pathWithoutName := Copy(path, (0) + 1, (endIndex) - (0));
-            Exit(TAbPath.Create(pathWithoutName, TStringUtil.getInstance().EMPTY_STRING));
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TPathUtil.instance := TPathUtil.Create();
-  {AB:END}
-
-end.
+(*jclass PathUtil extends Object*)
+TYPE
+  PathUtil* = POINTER TO RECORD (Object)
+    f_abPathData*: Object
+    f_filePathData*: Object
+  END
+VAR
+  PathUtil__sinit: BOOLEAN
+  PathUtil__sv_instance*: Object
+PROCEDURE PathUtil__sget_instance*(): Object; BEGIN PathUtil__clinit(); RETURN PathUtil__sv_instance END PathUtil__sget_instance;
+PROCEDURE PathUtil__sset_instance*(v: Object): Object; BEGIN PathUtil__clinit(); PathUtil__sv_instance := v; RETURN v END PathUtil__sset_instance;
+PROCEDURE PathUtil__clinit*();
+BEGIN
+    IF PathUtil__sinit THEN RETURN END
+    PathUtil__sinit := TRUE
+    Object__clinit()
+    PathUtil__sv_instance := PathUtil__new_0__h()
+END PathUtil__clinit;
+PROCEDURE PathUtil__initFields*(this: PathUtil);
+BEGIN
+    this.f_abPathData := AbPathData__s_getInstance_0__h()
+    this.f_filePathData := FilePathData__s_getInstance_0__h()
+END PathUtil__initFields;
+PROCEDURE PathUtil__s_getInstance_0__p*(): Object;
+BEGIN
+    PathUtil__clinit()
+        RETURN PathUtil__sget_instance()
+    RETURN NIL
+END PathUtil__s_getInstance_0__p;
+PROCEDURE PathUtil__init_0__p*(this: PathUtil);
+BEGIN
+    Object__init_0__h(this)
+    PathUtil__initFields(this)
+END PathUtil__init_0__p;
+PROCEDURE PathUtil__new_0__p*(): Object;
+  VAR this: PathUtil
+BEGIN
+    PathUtil__clinit()
+    NEW(this)
+    PathUtil__init_0__p(this)
+    RETURN this
+END PathUtil__new_0__p;
+PROCEDURE (this: PathUtil) m_getExtensionWithAbFilePath_1__pO_rT*(l_abFilePath: Object): Object;
+BEGIN
+        RETURN jm_getExtension_1__hT__cAbPathData(this.f_abPathData, jm_toString_0__h__cAbFilePath(l_abFilePath))
+    RETURN NIL
+END m_getExtensionWithAbFilePath_1__pO_rT;
+PROCEDURE (this: PathUtil) m_getExtensionWithAbPath_1__pO_rT*(l_abPath: Object): Object;
+BEGIN
+        RETURN jm_getExtension_1__hT__cAbPathData(this.f_abPathData, jm_toString_0__h__cAbPath(l_abPath))
+    RETURN NIL
+END m_getExtensionWithAbPath_1__pO_rT;
+PROCEDURE (this: PathUtil) m_getWithoutExtensionWithAbFilePath_1__pO_rT*(l_abFilePath: Object): Object;
+BEGIN
+        RETURN PathUtil__u_getWithoutExtension_1__hT(this, jm_toString_0__h__cAbFilePath(l_abFilePath))
+    RETURN NIL
+END m_getWithoutExtensionWithAbFilePath_1__pO_rT;
+PROCEDURE (this: PathUtil) m_getWithoutExtensionWithAbPath_1__pO_rT*(l_abPath: Object): Object;
+BEGIN
+        RETURN PathUtil__u_getWithoutExtension_1__hT(this, jm_toString_0__h__cAbPath(l_abPath))
+    RETURN NIL
+END m_getWithoutExtensionWithAbPath_1__pO_rT;
+PROCEDURE (this: PathUtil) m_getWithoutExtension_1__pT_rT*(l_filePath: Object): Object;
+  VAR
+    l_indexOfFileExtensionDelmiter: INT32
+    l_pathWithoutExtension: Object
+BEGIN
+        l_indexOfFileExtensionDelmiter := jm_getExtensionIndex_1__hT__cAbPathData(this.f_abPathData, l_filePath)
+        l_pathWithoutExtension := l_filePath
+        IF (l_indexOfFileExtensionDelmiter >= 0) THEN
+            l_pathWithoutExtension := jm_substring_2__hII__cString(l_filePath, 0, l_indexOfFileExtensionDelmiter)
+        END
+        RETURN l_pathWithoutExtension
+    RETURN NIL
+END m_getWithoutExtension_1__pT_rT;
+PROCEDURE (this: PathUtil) m_isValid_1__pT_rZ*(l_path: Object): BOOLEAN;
+BEGIN
+        IF PathUtil__u_isValidStart_1__hT(this, l_path) THEN
+            IF PathUtil__u_isValidEnd_1__hT(this, l_path) THEN
+                RETURN TRUE
+            END
+        END
+        RETURN FALSE
+    RETURN FALSE
+END m_isValid_1__pT_rZ;
+PROCEDURE (this: PathUtil) m_isValidStart_1__pT_rZ*(l_path: Object): BOOLEAN;
+BEGIN
+        IF ((jm_charAt_1__hI__cString(l_path, 0) = jgetf_SEPARATORCHAR__cAbPathData(this.f_abPathData)) OR (jm_charAt_1__hI__cString(l_path, 0) = 46)) THEN
+            RETURN TRUE
+        ELSE
+            RETURN FALSE
+        END
+    RETURN FALSE
+END m_isValidStart_1__pT_rZ;
+PROCEDURE (this: PathUtil) m_isValidEnd_1__pT_rZ*(l_path: Object): BOOLEAN;
+  VAR
+    l_stringValidationUtil: Object
+BEGIN
+        l_stringValidationUtil := StringValidationUtil__s_getInstance_0__h()
+        IF jm_isEmpty_1__hT__cStringValidationUtil(l_stringValidationUtil, l_path) THEN
+            RETURN FALSE
+        END
+        IF (jm_charAt_1__hI__cString(l_path, (jm_length_0__h__cString(l_path) - 1)) = jgetf_SEPARATORCHAR__cAbPathData(this.f_abPathData)) THEN
+            RETURN TRUE
+        ELSE
+            RETURN FALSE
+        END
+    RETURN FALSE
+END m_isValidEnd_1__pT_rZ;
+PROCEDURE (this: PathUtil) m_adjustStart_1__pT_rT*(l_path: Object): Object;
+BEGIN
+        IF (~PathUtil__u_isValidStart_1__hT(this, l_path)) THEN
+            l_path := jr_concat(jgetf_SEPARATOR__cAbPathData(this.f_abPathData), l_path)
+        END
+        RETURN l_path
+    RETURN NIL
+END m_adjustStart_1__pT_rT;
+PROCEDURE (this: PathUtil) m_adjustEnd_1__pT_rT*(l_path: Object): Object;
+BEGIN
+        IF (~PathUtil__u_isValidEnd_1__hT(this, l_path)) THEN
+            l_path := jr_concat(l_path, jgetf_SEPARATOR__cAbPathData(this.f_abPathData))
+        END
+        RETURN l_path
+    RETURN NIL
+END m_adjustEnd_1__pT_rT;
+PROCEDURE (this: PathUtil) m_adjust_1__pT_rT*(l_path: Object): Object;
+  VAR
+    l_stringValidationUtil: Object
+BEGIN
+        l_stringValidationUtil := StringValidationUtil__s_getInstance_0__h()
+        IF jm_isEmpty_1__hT__cStringValidationUtil(l_stringValidationUtil, l_path) THEN
+            RETURN jgetf_SEPARATOR__cAbPathData(this.f_abPathData)
+        END
+        IF (jm_indexOf_1__hT__cString(l_path, jr_strx("\\")) >= 0) THEN
+            l_path := jm_replace_2__hCC__cString(l_path, 92, jgetf_SEPARATORCHAR__cAbPathData(this.f_abPathData))
+        END
+        RETURN l_path
+    RETURN NIL
+END m_adjust_1__pT_rT;
+PROCEDURE (this: PathUtil) m_removeNameFromPath_1__pT_rO*(l_path: Object): Object;
+  VAR
+    l_endIndex: INT32
+    l_pathWithoutName: Object
+BEGIN
+        l_endIndex := jm_lastIndexOf_1__hT__cString(l_path, jgetf_SEPARATOR__cAbPathData(this.f_abPathData))
+        IF (l_endIndex < 0) THEN
+            l_endIndex := jm_lastIndexOf_1__hC__cString(l_path, jgetf_SEPARATORCHAR__cFilePathData(this.f_filePathData))
+        END
+        IF (l_endIndex < 0) THEN
+            RETURN AbPath__s_createAbPath_0__h()
+        END
+        IF (jm_length_0__h__cString(l_path) = (l_endIndex + 1)) THEN
+            RETURN PathUtil__u_removeNameFromPath_1__hT(this, jm_substring_2__hII__cString(l_path, 0, (l_endIndex - 1)))
+        ELSE
+            l_pathWithoutName := jm_substring_2__hII__cString(l_path, 0, l_endIndex)
+            RETURN AbPath__new_2__hTT(l_pathWithoutName, jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h()))
+        END
+    RETURN NIL
+END m_removeNameFromPath_1__pT_rO;
 

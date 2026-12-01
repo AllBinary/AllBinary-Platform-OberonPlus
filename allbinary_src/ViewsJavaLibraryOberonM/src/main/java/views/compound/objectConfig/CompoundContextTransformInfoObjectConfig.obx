@@ -1,163 +1,142 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage views.compound.objectConfig*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package views.compound.objectConfig
-unit CompoundContextTransformInfoObjectConfig;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, AbeClientInformationInterface, TransformInfoInterface, GenericStoreTransformInfoObjectConfig, Document;
-
-type
-  {AB:TYPES}
-  TCompoundContextTransformInfoObjectConfig = class(TGenericStoreTransformInfoObjectConfig)
-  public
-    logUtil: TLogUtil;
-    procedure InitFields;
-        constructor Create(abeClientInformation: IAbeClientInformationInterface; transformInfoInterface_: ITransformInfoInterface); overload;
-        constructor Create(abeClientInformation: IAbeClientInformationInterface; transformInfoInterface_: ITransformInfoInterface; document_: TDocument); overload;
-        constructor Create(abeClientInformation: IAbeClientInformationInterface; transformInfoInterface_: ITransformInfoInterface; name: string; type_: string); overload;
-        function get: string; virtual;
-        function createInputStream: TInputStream; virtual;
-  end;
-
-implementation
-uses
-  BasicArrayList, BasicArrayListD, DocumentToNode, StringMaker, StringUtil, Replace, TransformFactory, TransformInterface, RootTransformInfoData, TransformInfoData, TransformInfoDomNode, TransformInfoHttpInterface, CommonSeps;
-
-
-{AB:CODE}
-
-procedure TCompoundContextTransformInfoObjectConfig.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-end;
-    
-
-constructor TCompoundContextTransformInfoObjectConfig.Create(abeClientInformation: IAbeClientInformationInterface; transformInfoInterface_: ITransformInfoInterface);
-begin
-        inherited Create(abeClientInformation, transformInfoInterface_);
-        InitFields;
-end;
-    
-
-constructor TCompoundContextTransformInfoObjectConfig.Create(abeClientInformation: IAbeClientInformationInterface; transformInfoInterface_: ITransformInfoInterface; document_: TDocument);
-begin
-        inherited Create(abeClientInformation, transformInfoInterface_, document_);
-        InitFields;
-        Self.setDocument(Self.generate(Self.toXmlDoc()));
-end;
-    
-
-constructor TCompoundContextTransformInfoObjectConfig.Create(abeClientInformation: IAbeClientInformationInterface; transformInfoInterface_: ITransformInfoInterface; name: string; type_: string);
-begin
-        inherited Create(abeClientInformation, transformInfoInterface_, name, type_);
-        InitFields;
-        Self.setDocument(Self.generate(Self.toXmlDoc()));
-end;
-    
-
-// throws Exception
-function TCompoundContextTransformInfoObjectConfig.get: string;
-var
-  storeName: string;
-  httpTransformInfoInterface: ITransformInfoHttpInterface;
-  templateNameOverride: string;
-  stringBuffer: TStringMaker;
-  rootComponentInterface: ITransformInterface;
-  viewVector: TBasicArrayList;
-  rootView: string;
-  startXMLHeader: string;
-  endXMLHeader: string;
-  size: Integer;
-  objectConfigTransformInfoDomNode: TTransformInfoDomNode;
-  templateKey: string;
-  componentInterface: ITransformInterface;
-  replacementViewString: string;
-  templateValue: string;
-  replace_: TReplace;
-  index: Integer;
-begin
-        storeName := Self.getTransformInfoInterface().getStoreName();
-        httpTransformInfoInterface := (TJava.ToObject(Self.getTransformInfoInterface()) as ITransformInfoHttpInterface);
-        templateNameOverride := TStringUtil.getInstance().getNonNull(TJava.UnboxString(TJava.ToObject(httpTransformInfoInterface.getPropertiesHashMap().get(TTransformInfoData.getInstance().PARTIAL))));
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append(storeName);
-        stringBuffer.append(templateNameOverride);
-        stringBuffer.append(TCommonSeps.getInstance().SPACE);
-        stringBuffer.append(TRootTransformInfoData.NAME);
-        rootComponentInterface := TTransformFactory.getInstance().getInstance(Self.abeClientInformation, stringBuffer.toString(), Self.getTransformInfoInterface());
-        viewVector := Self.getTransformDomNodes();
-        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEW) then begin
-            Self.logUtil.putF('Root View Called with: ' + IntToStr(viewVector.size()), TJava.Box(Self), 'get(transformInfoInterface)');
-        end;
-        rootView := rootComponentInterface.view();
-        startXMLHeader := '<xsl:text disable-output-escaping="yes" ><![CDATA[';
-        endXMLHeader := ']]></xsl:text>';
-        size := viewVector.size();
-        for index := 0 to size - 1 do begin
-            objectConfigTransformInfoDomNode := TTransformInfoDomNode(TJava.ToObject(viewVector.get(index)));
-            templateKey := objectConfigTransformInfoDomNode.getReplaceKey();
-            componentInterface := TTransformFactory.getInstance().getInstance(Self.abeClientInformation, objectConfigTransformInfoDomNode.getTransformInfoInterface().getName(), Self.getTransformInfoInterface());
-            replacementViewString := componentInterface.view();
-            replacementViewString := TDocumentToNode.convertDocumentToNodeString(replacementViewString);
-            stringBuffer.delete_(0, stringBuffer.length());
-            stringBuffer.append(startXMLHeader);
-            stringBuffer.append(replacementViewString);
-            stringBuffer.append(endXMLHeader);
-            templateValue := stringBuffer.toString();
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEW) then begin
-                stringBuffer.delete_(0, stringBuffer.length());
-                stringBuffer.append('Replacing: ');
-                stringBuffer.append(templateKey);
-                stringBuffer.append(' with ');
-                stringBuffer.append(templateValue);
-                Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'get()');
-            end;
-            replace_ := TReplace.Create(templateKey, templateValue);
-            rootView := replace_.all(rootView);
-        end;
-        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEW) then begin
-            Self.logUtil.putF('End: Result of a compound view: ' + rootView, TJava.Box(Self), 'get()');
-        end;
-        Exit(rootView);
-end;
-    
-
-// throws Exception
-function TCompoundContextTransformInfoObjectConfig.createInputStream: TInputStream;
-var
-  completeTemplateViewBytes: TArray<ShortInt>;
-  bais: TByteArrayInputStream;
-begin
-        completeTemplateViewBytes := Self.get().getBytes();
-        bais := TByteArrayInputStream.Create(completeTemplateViewBytes);
-        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEW) then begin
-            Self.logUtil.putF('Template: ' + TJava.NewString(completeTemplateViewBytes).toString(), TJava.Box(Self), 'createInputStream()');
-        end;
-        Exit(bais);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass CompoundContextTransformInfoObjectConfig extends GenericStoreTransformInfoObjectConfig*)
+TYPE
+  CompoundContextTransformInfoObjectConfig* = POINTER TO RECORD (GenericStoreTransformInfoObjectConfig)
+    f_logUtil*: Object
+  END
+VAR
+  CompoundContextTransformInfoObjectConfig__sinit: BOOLEAN
+PROCEDURE CompoundContextTransformInfoObjectConfig__clinit*();
+BEGIN
+    IF CompoundContextTransformInfoObjectConfig__sinit THEN RETURN END
+    CompoundContextTransformInfoObjectConfig__sinit := TRUE
+    GenericStoreTransformInfoObjectConfig__clinit()
+END CompoundContextTransformInfoObjectConfig__clinit;
+PROCEDURE CompoundContextTransformInfoObjectConfig__initFields*(this: CompoundContextTransformInfoObjectConfig);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+END CompoundContextTransformInfoObjectConfig__initFields;
+PROCEDURE CompoundContextTransformInfoObjectConfig__init_2__pOO*(this: CompoundContextTransformInfoObjectConfig; l_abeClientInformation: Object; l_transformInfoInterface: Object);
+BEGIN
+        GenericStoreTransformInfoObjectConfig__init_2__hOO(this, l_abeClientInformation, l_transformInfoInterface)
+        CompoundContextTransformInfoObjectConfig__initFields(this)
+END CompoundContextTransformInfoObjectConfig__init_2__pOO;
+PROCEDURE CompoundContextTransformInfoObjectConfig__new_2__pOO*(l_abeClientInformation: Object; l_transformInfoInterface: Object): Object;
+  VAR this: CompoundContextTransformInfoObjectConfig
+BEGIN
+    CompoundContextTransformInfoObjectConfig__clinit()
+    NEW(this)
+    CompoundContextTransformInfoObjectConfig__init_2__pOO(this, l_abeClientInformation, l_transformInfoInterface)
+    RETURN this
+END CompoundContextTransformInfoObjectConfig__new_2__pOO;
+PROCEDURE CompoundContextTransformInfoObjectConfig__init_3__pOOO*(this: CompoundContextTransformInfoObjectConfig; l_abeClientInformation: Object; l_transformInfoInterface: Object; l_document: Object);
+BEGIN
+        GenericStoreTransformInfoObjectConfig__init_3__hOOO(this, l_abeClientInformation, l_transformInfoInterface, l_document)
+        CompoundContextTransformInfoObjectConfig__initFields(this)
+        CompoundContextTransformInfoObjectConfig__u_setDocument_1__hO(this, CompoundContextTransformInfoObjectConfig__u_generate_1__hO(this, CompoundContextTransformInfoObjectConfig__u_toXmlDoc_0__h(this)))
+END CompoundContextTransformInfoObjectConfig__init_3__pOOO;
+PROCEDURE CompoundContextTransformInfoObjectConfig__new_3__pOOO*(l_abeClientInformation: Object; l_transformInfoInterface: Object; l_document: Object): Object;
+  VAR this: CompoundContextTransformInfoObjectConfig
+BEGIN
+    CompoundContextTransformInfoObjectConfig__clinit()
+    NEW(this)
+    CompoundContextTransformInfoObjectConfig__init_3__pOOO(this, l_abeClientInformation, l_transformInfoInterface, l_document)
+    RETURN this
+END CompoundContextTransformInfoObjectConfig__new_3__pOOO;
+PROCEDURE CompoundContextTransformInfoObjectConfig__init_4__pOOTT*(this: CompoundContextTransformInfoObjectConfig; l_abeClientInformation: Object; l_transformInfoInterface: Object; l_name: Object; l_type: Object);
+BEGIN
+        GenericStoreTransformInfoObjectConfig__init_4__hOOTT(this, l_abeClientInformation, l_transformInfoInterface, l_name, l_type)
+        CompoundContextTransformInfoObjectConfig__initFields(this)
+        CompoundContextTransformInfoObjectConfig__u_setDocument_1__hO(this, CompoundContextTransformInfoObjectConfig__u_generate_1__hO(this, CompoundContextTransformInfoObjectConfig__u_toXmlDoc_0__h(this)))
+END CompoundContextTransformInfoObjectConfig__init_4__pOOTT;
+PROCEDURE CompoundContextTransformInfoObjectConfig__new_4__pOOTT*(l_abeClientInformation: Object; l_transformInfoInterface: Object; l_name: Object; l_type: Object): Object;
+  VAR this: CompoundContextTransformInfoObjectConfig
+BEGIN
+    CompoundContextTransformInfoObjectConfig__clinit()
+    NEW(this)
+    CompoundContextTransformInfoObjectConfig__init_4__pOOTT(this, l_abeClientInformation, l_transformInfoInterface, l_name, l_type)
+    RETURN this
+END CompoundContextTransformInfoObjectConfig__new_4__pOOTT;
+PROCEDURE (this: CompoundContextTransformInfoObjectConfig) m_get_0__p_rT*(): Object;
+  VAR
+    l_storeName: Object
+    l_httpTransformInfoInterface: Object
+    l_templateNameOverride: Object
+    l_stringBuffer: Object
+    l_rootComponentInterface: Object
+    l_viewVector: Object
+    l_rootView: Object
+    l_startXMLHeader: Object
+    l_endXMLHeader: Object
+    l_size: INT32
+    l_objectConfigTransformInfoDomNode: Object
+    l_templateKey: Object
+    l_componentInterface: Object
+    l_replacementViewString: Object
+    l_templateValue: Object
+    l_replace: Object
+    l_index: INT32
+BEGIN
+        l_storeName := jm_getStoreName_0__h__cTransformInfoInterface(CompoundContextTransformInfoObjectConfig__u_getTransformInfoInterface_0__h(this))
+        l_httpTransformInfoInterface := jcast_TransformInfoHttpInterface(CompoundContextTransformInfoObjectConfig__u_getTransformInfoInterface_0__h(this))
+        l_templateNameOverride := jm_getNonNull_1__hT__cStringUtil(StringUtil__s_getInstance_0__h(), jcast_String(jm_get_1__hT__cHashMap(jm_getPropertiesHashMap_0__h__cTransformInfoHttpInterface(l_httpTransformInfoInterface), jgetf_PARTIAL__cTransformInfoData(TransformInfoData__s_getInstance_0__h()))))
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, l_storeName)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, l_templateNameOverride)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_SPACE__cCommonSeps(CommonSeps__s_getInstance_0__h()))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, RootTransformInfoData__sget_NAME())
+        l_rootComponentInterface := jm_getInstance_3__hUTO__cTransformFactory(TransformFactory__s_getInstance_0__h(), CompoundContextTransformInfoObjectConfig__uget_abeClientInformation(this), jm_toString_0__h__cStringMaker(l_stringBuffer), CompoundContextTransformInfoObjectConfig__u_getTransformInfoInterface_0__h(this))
+        l_viewVector := CompoundContextTransformInfoObjectConfig__u_getTransformDomNodes_0__h(this)
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEW__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Root View Called with: "), jr_strI(jm_size_0__h__cBasicArrayList(l_viewVector))), this, jr_str("get(transformInfoInterface)"))
+        END
+        l_rootView := jm_view_0__h__cTransformInterface(l_rootComponentInterface)
+        l_startXMLHeader := jr_strx('<xsl:text disable-output-escaping=\"yes\" ><![CDATA[')
+        l_endXMLHeader := jr_str("]]></xsl:text>")
+        l_size := jm_size_0__h__cBasicArrayList(l_viewVector)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_objectConfigTransformInfoDomNode := jcast_TransformInfoDomNode(jm_get_1__hI__cBasicArrayList(l_viewVector, l_index))
+            l_templateKey := jm_getReplaceKey_0__h__cTransformInfoDomNode(l_objectConfigTransformInfoDomNode)
+            l_componentInterface := jm_getInstance_3__hUTO__cTransformFactory(TransformFactory__s_getInstance_0__h(), CompoundContextTransformInfoObjectConfig__uget_abeClientInformation(this), jm_getName_0__h__cTransformInfoInterface(jm_getTransformInfoInterface_0__h__cTransformInfoDomNode(l_objectConfigTransformInfoDomNode)), CompoundContextTransformInfoObjectConfig__u_getTransformInfoInterface_0__h(this))
+            l_replacementViewString := jm_view_0__h__cTransformInterface(l_componentInterface)
+            l_replacementViewString := DocumentToNode__s_convertDocumentToNodeString_1__hT(l_replacementViewString)
+            jm_delete_2__hII__cStringMaker(l_stringBuffer, 0, jm_length_0__h__cStringMaker(l_stringBuffer))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, l_startXMLHeader)
+            jm_append_1__hT__cStringMaker(l_stringBuffer, l_replacementViewString)
+            jm_append_1__hT__cStringMaker(l_stringBuffer, l_endXMLHeader)
+            l_templateValue := jm_toString_0__h__cStringMaker(l_stringBuffer)
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEW__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_delete_2__hII__cStringMaker(l_stringBuffer, 0, jm_length_0__h__cStringMaker(l_stringBuffer))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Replacing: "))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, l_templateKey)
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" with "))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, l_templateValue)
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jr_str("get()"))
+            END
+            l_replace := Replace__new_2__hTT(l_templateKey, l_templateValue)
+            l_rootView := jm_all_1__hT__cReplace(l_replace, l_rootView)
+            l_index := l_index + 1
+        END
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEW__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("End: Result of a compound view: "), l_rootView), this, jr_str("get()"))
+        END
+        RETURN l_rootView
+    RETURN NIL
+END m_get_0__p_rT;
+PROCEDURE (this: CompoundContextTransformInfoObjectConfig) m_createInputStream_0__p_rO*(): Object;
+  VAR
+    l_completeTemplateViewBytes: JIntArray
+    l_bais: Object
+BEGIN
+        l_completeTemplateViewBytes := jm_getBytes_0__h__cString(CompoundContextTransformInfoObjectConfig__u_get_0__h(this))
+        l_bais := ByteArrayInputStream__new_1__hAB(l_completeTemplateViewBytes)
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEW__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Template: "), jm_toString_0__h__cString(String__new_1__hAB(l_completeTemplateViewBytes))), this, jr_str("createInputStream()"))
+        END
+        RETURN l_bais
+    RETURN NIL
+END m_createInputStream_0__p_rO;
 

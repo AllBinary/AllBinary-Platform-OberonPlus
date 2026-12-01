@@ -1,256 +1,217 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.data.tree.dom*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.data.tree.dom
-unit ModDomHelper;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicArrayList, Document, Node;
-
-type
-  {AB:TYPES}
-  TModDomHelper = class(TObject)
-  public
-        constructor Create;
-        class function createTextNode(document_: TDocument; name: string; text: string): TNode; static;
-        class function createValueNode(document_: TDocument; text: string): TNode; static;
-        class function createNameNode(document_: TDocument; text: string): TNode; static;
-        class function createIndexNode(document_: TDocument; index: Integer): TNode; static;
-        class function createNameValueNodes(document_: TDocument; elementName: string; nameText: string; valueText: string): TNode; overload; static;
-        class function createNameValueNodes(document_: TDocument; elementNameAndNameText: string; valueText: string): TNode; overload; static;
-        class function createNameValueIndexNodes(document_: TDocument; elementNameAndNameText: string; index: Integer; valueText: string): TNode; overload; static;
-        class function createNameValueNodes(document_: TDocument; rootNode: string; hashMap_: TJavaHashMap<TObject, TObject>): TNode; overload; static;
-        class function createNameValueNodes(document_: TDocument; node_: TNode; hashMap_: TJavaHashMap<TObject, TObject>): TNode; overload; static;
-        class function createNameValueNodes(document_: TDocument; rootNodeName: string; duplicateNodeName: string; valueVector: TBasicArrayList): TNode; overload; static;
-        class function createNameValueIndexNodes(document_: TDocument; rootNodeName: string; duplicateNodeName: string; valueVector: TBasicArrayList): TNode; overload; static;
-        class function createNodeWithValueNodes(document_: TDocument; rootNode: string; hashMap_: TJavaHashMap<TObject, TObject>): TNode; overload; static;
-        class function createNodeWithValueNodes(document_: TDocument; node_: TNode; hashMap_: TJavaHashMap<TObject, TObject>): TNode; overload; static;
-  end;
-
-implementation
-uses
-  DomData, BasicArrayListD, ClassUtil, StringUtil, CommonSeps;
-
-
-{AB:CODE}
-    
-
-constructor TModDomHelper.Create;
-begin
-    inherited Create;
-end;
-    
-
-// throws Exception
-class function TModDomHelper.createTextNode(document_: TDocument; name: string; text: string): TNode;
-var
-  newValueNode: TNode;
-  newValueTextNode: TNode;
-begin
-        newValueNode := document_.createElement(name);
-        newValueTextNode := document_.createTextNode(text);
-        newValueNode.appendChild(newValueTextNode);
-        Exit(newValueNode);
-end;
-    
-
-// throws Exception
-class function TModDomHelper.createValueNode(document_: TDocument; text: string): TNode;
-begin
-        Exit(TModDomHelper.createTextNode(document_, TDomData.VALUE, text));
-end;
-    
-
-// throws Exception
-class function TModDomHelper.createNameNode(document_: TDocument; text: string): TNode;
-begin
-        Exit(TModDomHelper.createTextNode(document_, TDomData.NAME, text));
-end;
-    
-
-// throws Exception
-class function TModDomHelper.createIndexNode(document_: TDocument; index: Integer): TNode;
-begin
-        Exit(TModDomHelper.createTextNode(document_, TDomData.INDEX, index.toString()));
-end;
-    
-
-// throws Exception
-class function TModDomHelper.createNameValueNodes(document_: TDocument; elementName: string; nameText: string; valueText: string): TNode;
-var
-  newNode: TNode;
-begin
-        newNode := document_.createElement(elementName);
-        newNode.appendChild(TModDomHelper.createNameNode(document_, nameText));
-        newNode.appendChild(TModDomHelper.createValueNode(document_, valueText));
-        Exit(newNode);
-end;
-    
-
-// throws Exception
-class function TModDomHelper.createNameValueNodes(document_: TDocument; elementNameAndNameText: string; valueText: string): TNode;
-var
-  newNode: TNode;
-begin
-        newNode := TModDomHelper.createNameValueNodes(document_, elementNameAndNameText, elementNameAndNameText, valueText);
-        Exit(newNode);
-end;
-    
-
-// throws Exception
-class function TModDomHelper.createNameValueIndexNodes(document_: TDocument; elementNameAndNameText: string; index: Integer; valueText: string): TNode;
-var
-  newNode: TNode;
-begin
-        newNode := TModDomHelper.createNameValueNodes(document_, elementNameAndNameText, valueText);
-        newNode.appendChild(TModDomHelper.createIndexNode(document_, index));
-        Exit(newNode);
-end;
-    
-
-// throws Exception
-class function TModDomHelper.createNameValueNodes(document_: TDocument; rootNode: string; hashMap_: TJavaHashMap<TObject, TObject>): TNode;
-var
-  node_: TNode;
-begin
-        node_ := document_.createElement(rootNode);
-        Exit(TModDomHelper.createNameValueNodes(document_, node_, hashMap_));
-end;
-    
-
-// throws Exception
-class function TModDomHelper.createNameValueNodes(document_: TDocument; node_: TNode; hashMap_: TJavaHashMap<TObject, TObject>): TNode;
-var
-  stringUtil_: TStringUtil;
-  keySet: ISet;
-  keyArray: TArray<TObject>;
-  size: Integer;
-  objectKey: TObject;
-  name: string;
-  anyType: TObject;
-  value: string;
-  i: Integer;
-begin
-        stringUtil_ := TStringUtil.getInstance();
-        keySet := hashMap_.keySet();
-        keyArray := keySet.toArray();
-        size := System.Length(keyArray);
-        for i := 0 to size - 1 do begin
-            objectKey := TJava.Box(keyArray[i]);
-            name := TJava.UnboxString(TJava.ToObject(objectKey));
-            anyType := TJava.Box(TJava.Box(hashMap_.get(TJava.Box(objectKey))));
-            if (anyType) = (nil) then begin
-                value := stringUtil_.EMPTY_STRING;
-                node_.appendChild(TModDomHelper.createNameValueNodes(document_, name, value));
-            end else if (TJava.ToObject(anyType) is string) then begin
-                value := stringUtil_.getNonNull(TJava.UnboxString(TJava.ToObject(anyType)));
-                node_.appendChild(TModDomHelper.createNameValueNodes(document_, name, value));
-            end else if (TJava.ToObject(anyType) is TJavaHashMap<TObject, TObject>) then begin
-                node_.appendChild(TModDomHelper.createNameValueNodes(document_, name, hashMap_));
-            end else begin
-                raise SysUtils.Exception.Create('HashMap value is the wrong instance and is: ' + TJava.ToString(TClassUtil.viewAll(anyType, TCommonSeps.getInstance().NEW_LINE)));
-            end;
-        end;
-        Exit(node_);
-end;
-    
-
-// throws Exception
-class function TModDomHelper.createNameValueNodes(document_: TDocument; rootNodeName: string; duplicateNodeName: string; valueVector: TBasicArrayList): TNode;
-var
-  stringUtil_: TStringUtil;
-  node_: TNode;
-  size: Integer;
-  value: string;
-  i: Integer;
-begin
-        stringUtil_ := TStringUtil.getInstance();
-        node_ := document_.createElement(rootNodeName);
-        size := valueVector.size();
-        for i := 0 to size - 1 do begin
-            value := stringUtil_.getNonNull(TJava.UnboxString(TJava.ToObject(valueVector.get(i))));
-            node_.appendChild(TModDomHelper.createNameValueNodes(document_, duplicateNodeName, value));
-        end;
-        Exit(node_);
-end;
-    
-
-// throws Exception
-class function TModDomHelper.createNameValueIndexNodes(document_: TDocument; rootNodeName: string; duplicateNodeName: string; valueVector: TBasicArrayList): TNode;
-var
-  stringUtil_: TStringUtil;
-  node_: TNode;
-  size: Integer;
-  value: string;
-  index: Integer;
-begin
-        stringUtil_ := TStringUtil.getInstance();
-        node_ := document_.createElement(rootNodeName);
-        size := valueVector.size();
-        for index := 0 to size - 1 do begin
-            value := stringUtil_.getNonNull(TJava.UnboxString(TJava.ToObject(valueVector.get(index))));
-            node_.appendChild(TModDomHelper.createNameValueIndexNodes(document_, duplicateNodeName, index, value));
-        end;
-        Exit(node_);
-end;
-    
-
-// throws Exception
-class function TModDomHelper.createNodeWithValueNodes(document_: TDocument; rootNode: string; hashMap_: TJavaHashMap<TObject, TObject>): TNode;
-var
-  node_: TNode;
-begin
-        node_ := document_.createElement(rootNode);
-        Exit(TModDomHelper.createNodeWithValueNodes(document_, node_, hashMap_));
-end;
-    
-
-// throws Exception
-class function TModDomHelper.createNodeWithValueNodes(document_: TDocument; node_: TNode; hashMap_: TJavaHashMap<TObject, TObject>): TNode;
-var
-  stringUtil_: TStringUtil;
-  keySet: ISet;
-  keyArray: TArray<TObject>;
-  size: Integer;
-  name: string;
-  anyType: TObject;
-  value: string;
-  i: Integer;
-begin
-        stringUtil_ := TStringUtil.getInstance();
-        keySet := hashMap_.keySet();
-        keyArray := keySet.toArray();
-        size := System.Length(keyArray);
-        for i := 0 to size - 1 do begin
-            name := TJava.UnboxString(TJava.ToObject(keyArray[i]));
-            anyType := TJava.Box(TJava.Box(hashMap_.get(TJava.Box(name))));
-            value := stringUtil_.getNonNull(TJava.UnboxString(TJava.ToObject(anyType)));
-            node_.appendChild(TModDomHelper.createTextNode(document_, name, value));
-        end;
-        Exit(node_);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass ModDomHelper extends Object*)
+TYPE
+  ModDomHelper* = POINTER TO RECORD (Object)
+  END
+VAR
+  ModDomHelper__sinit: BOOLEAN
+PROCEDURE ModDomHelper__clinit*();
+BEGIN
+    IF ModDomHelper__sinit THEN RETURN END
+    ModDomHelper__sinit := TRUE
+    Object__clinit()
+END ModDomHelper__clinit;
+PROCEDURE ModDomHelper__initFields*(this: ModDomHelper);
+BEGIN
+END ModDomHelper__initFields;
+PROCEDURE ModDomHelper__init_0__p*(this: ModDomHelper);
+BEGIN
+    Object__init_0__h(this)
+    ModDomHelper__initFields(this)
+END ModDomHelper__init_0__p;
+PROCEDURE ModDomHelper__new_0__p*(): Object;
+  VAR this: ModDomHelper
+BEGIN
+    ModDomHelper__clinit()
+    NEW(this)
+    ModDomHelper__init_0__p(this)
+    RETURN this
+END ModDomHelper__new_0__p;
+PROCEDURE ModDomHelper__s_createTextNode_3__pOTT*(l_document: Object; l_name: Object; l_text: Object): Object;
+  VAR
+    l_newValueNode: Object
+    l_newValueTextNode: Object
+BEGIN
+    ModDomHelper__clinit()
+        l_newValueNode := jm_createElement_1__hT__cDocument(l_document, l_name)
+        l_newValueTextNode := jm_createTextNode_1__hT__cDocument(l_document, l_text)
+        jm_appendChild_1__hO__cNode(l_newValueNode, l_newValueTextNode)
+        RETURN l_newValueNode
+    RETURN NIL
+END ModDomHelper__s_createTextNode_3__pOTT;
+PROCEDURE ModDomHelper__s_createValueNode_2__pOT*(l_document: Object; l_text: Object): Object;
+BEGIN
+    ModDomHelper__clinit()
+        RETURN ModDomHelper__s_createTextNode_3__hOTT(l_document, DomData__sget_VALUE(), l_text)
+    RETURN NIL
+END ModDomHelper__s_createValueNode_2__pOT;
+PROCEDURE ModDomHelper__s_createNameNode_2__pOT*(l_document: Object; l_text: Object): Object;
+BEGIN
+    ModDomHelper__clinit()
+        RETURN ModDomHelper__s_createTextNode_3__hOTT(l_document, DomData__sget_NAME(), l_text)
+    RETURN NIL
+END ModDomHelper__s_createNameNode_2__pOT;
+PROCEDURE ModDomHelper__s_createIndexNode_2__pOI*(l_document: Object; l_index: INT32): Object;
+BEGIN
+    ModDomHelper__clinit()
+        RETURN ModDomHelper__s_createTextNode_3__hOTT(l_document, DomData__sget_INDEX(), jm_toString_0__h__cInteger(Integer__new_1__hI(l_index)))
+    RETURN NIL
+END ModDomHelper__s_createIndexNode_2__pOI;
+PROCEDURE ModDomHelper__s_createNameValueNodes_4__pOTTT*(l_document: Object; l_elementName: Object; l_nameText: Object; l_valueText: Object): Object;
+  VAR
+    l_newNode: Object
+BEGIN
+    ModDomHelper__clinit()
+        l_newNode := jm_createElement_1__hT__cDocument(l_document, l_elementName)
+        jm_appendChild_1__hO__cNode(l_newNode, ModDomHelper__s_createNameNode_2__hOT(l_document, l_nameText))
+        jm_appendChild_1__hO__cNode(l_newNode, ModDomHelper__s_createValueNode_2__hOT(l_document, l_valueText))
+        RETURN l_newNode
+    RETURN NIL
+END ModDomHelper__s_createNameValueNodes_4__pOTTT;
+PROCEDURE ModDomHelper__s_createNameValueNodes_3__pOTT*(l_document: Object; l_elementNameAndNameText: Object; l_valueText: Object): Object;
+  VAR
+    l_newNode: Object
+BEGIN
+    ModDomHelper__clinit()
+        l_newNode := ModDomHelper__s_createNameValueNodes_4__hOTTT(l_document, l_elementNameAndNameText, l_elementNameAndNameText, l_valueText)
+        RETURN l_newNode
+    RETURN NIL
+END ModDomHelper__s_createNameValueNodes_3__pOTT;
+PROCEDURE ModDomHelper__s_createNameValueIndexNodes_4__pOTIT*(l_document: Object; l_elementNameAndNameText: Object; l_index: INT32; l_valueText: Object): Object;
+  VAR
+    l_newNode: Object
+BEGIN
+    ModDomHelper__clinit()
+        l_newNode := ModDomHelper__s_createNameValueNodes_3__hOTT(l_document, l_elementNameAndNameText, l_valueText)
+        jm_appendChild_1__hO__cNode(l_newNode, ModDomHelper__s_createIndexNode_2__hOI(l_document, l_index))
+        RETURN l_newNode
+    RETURN NIL
+END ModDomHelper__s_createNameValueIndexNodes_4__pOTIT;
+PROCEDURE ModDomHelper__s_createNameValueNodes_3__pOTO*(l_document: Object; l_rootNode: Object; l_hashMap: Object): Object;
+  VAR
+    l_node: Object
+BEGIN
+    ModDomHelper__clinit()
+        l_node := jm_createElement_1__hT__cDocument(l_document, l_rootNode)
+        RETURN ModDomHelper__s_createNameValueNodes_3__hOOO(l_document, l_node, l_hashMap)
+    RETURN NIL
+END ModDomHelper__s_createNameValueNodes_3__pOTO;
+PROCEDURE ModDomHelper__s_createNameValueNodes_3__pOOO*(l_document: Object; l_node: Object; l_hashMap: Object): Object;
+  VAR
+    l_stringUtil: Object
+    l_keySet: Object
+    l_keyArray: JObjArray
+    l_size: INT32
+    l_objectKey: Object
+    l_name: Object
+    l_anyType: Object
+    l_value: Object
+    l_i: INT32
+BEGIN
+    ModDomHelper__clinit()
+        l_stringUtil := StringUtil__s_getInstance_0__h()
+        l_keySet := jm_keySet_0__h__cHashMap(l_hashMap)
+        l_keyArray := jm_toArray_0__h__cSet(l_keySet)
+        l_size := jr_alen(l_keyArray)
+        l_i := 0
+        WHILE (l_i < l_size) DO
+            l_objectKey := l_keyArray.a[l_i]
+            l_name := jcast_String(l_objectKey)
+            l_anyType := jm_get_1__hO__cHashMap(l_hashMap, l_objectKey)
+            IF (l_anyType = NIL) THEN
+                l_value := jgetf_EMPTY_STRING__cStringUtil(l_stringUtil)
+                jm_appendChild_1__hO__cNode(l_node, ModDomHelper__s_createNameValueNodes_3__hOTT(l_document, l_name, l_value))
+            ELSIF jisa_String(l_anyType) THEN
+                l_value := jm_getNonNull_1__hT__cStringUtil(l_stringUtil, jcast_String(l_anyType))
+                jm_appendChild_1__hO__cNode(l_node, ModDomHelper__s_createNameValueNodes_3__hOTT(l_document, l_name, l_value))
+            ELSIF jisa_HashMap(l_anyType) THEN
+                jm_appendChild_1__hO__cNode(l_node, ModDomHelper__s_createNameValueNodes_3__hOTO(l_document, l_name, l_hashMap))
+            ELSE
+                jr_throw(Exception__new_1__hT(jr_concat(jr_str("HashMap value is the wrong instance and is: "), ClassUtil__s_viewAll_2__hOT(l_anyType, jgetf_NEW_LINE__cCommonSeps(CommonSeps__s_getInstance_0__h())))))
+            END
+            l_i := l_i + 1
+        END
+        RETURN l_node
+    RETURN NIL
+END ModDomHelper__s_createNameValueNodes_3__pOOO;
+PROCEDURE ModDomHelper__s_createNameValueNodes_4__pOTTO*(l_document: Object; l_rootNodeName: Object; l_duplicateNodeName: Object; l_valueVector: Object): Object;
+  VAR
+    l_stringUtil: Object
+    l_node: Object
+    l_size: INT32
+    l_value: Object
+    l_i: INT32
+BEGIN
+    ModDomHelper__clinit()
+        l_stringUtil := StringUtil__s_getInstance_0__h()
+        l_node := jm_createElement_1__hT__cDocument(l_document, l_rootNodeName)
+        l_size := jm_size_0__h__cBasicArrayList(l_valueVector)
+        l_i := 0
+        WHILE (l_i < l_size) DO
+            l_value := jm_getNonNull_1__hT__cStringUtil(l_stringUtil, jcast_String(jm_get_1__hI__cBasicArrayList(l_valueVector, l_i)))
+            jm_appendChild_1__hO__cNode(l_node, ModDomHelper__s_createNameValueNodes_3__hOTT(l_document, l_duplicateNodeName, l_value))
+            l_i := l_i + 1
+        END
+        RETURN l_node
+    RETURN NIL
+END ModDomHelper__s_createNameValueNodes_4__pOTTO;
+PROCEDURE ModDomHelper__s_createNameValueIndexNodes_4__pOTTO*(l_document: Object; l_rootNodeName: Object; l_duplicateNodeName: Object; l_valueVector: Object): Object;
+  VAR
+    l_stringUtil: Object
+    l_node: Object
+    l_size: INT32
+    l_value: Object
+    l_index: INT32
+BEGIN
+    ModDomHelper__clinit()
+        l_stringUtil := StringUtil__s_getInstance_0__h()
+        l_node := jm_createElement_1__hT__cDocument(l_document, l_rootNodeName)
+        l_size := jm_size_0__h__cBasicArrayList(l_valueVector)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_value := jm_getNonNull_1__hT__cStringUtil(l_stringUtil, jcast_String(jm_get_1__hI__cBasicArrayList(l_valueVector, l_index)))
+            jm_appendChild_1__hO__cNode(l_node, ModDomHelper__s_createNameValueIndexNodes_4__hOTIT(l_document, l_duplicateNodeName, l_index, l_value))
+            l_index := l_index + 1
+        END
+        RETURN l_node
+    RETURN NIL
+END ModDomHelper__s_createNameValueIndexNodes_4__pOTTO;
+PROCEDURE ModDomHelper__s_createNodeWithValueNodes_3__pOTO*(l_document: Object; l_rootNode: Object; l_hashMap: Object): Object;
+  VAR
+    l_node: Object
+BEGIN
+    ModDomHelper__clinit()
+        l_node := jm_createElement_1__hT__cDocument(l_document, l_rootNode)
+        RETURN ModDomHelper__s_createNodeWithValueNodes_3__hOOO(l_document, l_node, l_hashMap)
+    RETURN NIL
+END ModDomHelper__s_createNodeWithValueNodes_3__pOTO;
+PROCEDURE ModDomHelper__s_createNodeWithValueNodes_3__pOOO*(l_document: Object; l_node: Object; l_hashMap: Object): Object;
+  VAR
+    l_stringUtil: Object
+    l_keySet: Object
+    l_keyArray: JObjArray
+    l_size: INT32
+    l_name: Object
+    l_anyType: Object
+    l_value: Object
+    l_i: INT32
+BEGIN
+    ModDomHelper__clinit()
+        l_stringUtil := StringUtil__s_getInstance_0__h()
+        l_keySet := jm_keySet_0__h__cHashMap(l_hashMap)
+        l_keyArray := jm_toArray_0__h__cSet(l_keySet)
+        l_size := jr_alen(l_keyArray)
+        l_i := 0
+        WHILE (l_i < l_size) DO
+            l_name := jcast_String(l_keyArray.a[l_i])
+            l_anyType := jm_get_1__hT__cHashMap(l_hashMap, l_name)
+            l_value := jm_getNonNull_1__hT__cStringUtil(l_stringUtil, jcast_String(l_anyType))
+            jm_appendChild_1__hO__cNode(l_node, ModDomHelper__s_createTextNode_3__hOTT(l_document, l_name, l_value))
+            l_i := l_i + 1
+        END
+        RETURN l_node
+    RETURN NIL
+END ModDomHelper__s_createNodeWithValueNodes_3__pOOO;
 

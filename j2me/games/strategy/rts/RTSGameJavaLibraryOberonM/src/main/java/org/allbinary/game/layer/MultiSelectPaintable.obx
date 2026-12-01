@@ -1,136 +1,99 @@
-{
- 
-  AllBinary Open License Version 1 
-  Copyright (c) 2003 AllBinary 
-   
-  By agreeing to this license you and any business entity you represent are 
-  legally bound to the AllBinary Open License Version 1 legal agreement. 
-   
-  You may obtain the AllBinary Open License Version 1 legal agreement from 
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository. 
-   
-  Created By: Travis Berthelot 
-    
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.layer
-unit MultiSelectPaintable;
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.layer*)
 
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Graphics, BasicArrayList, SelectionHudPaintable;
-
-type
-  {AB:TYPES}
-  TMultiSelectPaintable = class(TSelectionHudPaintable)
-  public
-    rootNameList: TBasicArrayList;
-    totalCharArray: TArray<WideChar>;
-    rootNamesString: string;
-    TOTAL: string;
-    backgroundColor: Integer;
-    totalWidth: Integer;
-    textLine2Y: Integer;
-    procedure InitFields;
-        constructor Create;
-        procedure updateMeasurement(graphics_: TGraphics); override;
-        procedure update(list: TBasicArrayList); virtual;
-        procedure clear;
-        procedure paint(graphics_: TGraphics); override;
-  end;
-
-implementation
-uses
-  RTSLayer, Font, BasicArrayListD, CommonSeps, StringMaker, StringUtil, BasicColorFactory, NullUtil;
-
-
-{AB:CODE}
-
-procedure TMultiSelectPaintable.InitFields;
-begin
-  Self.rootNameList := TBasicArrayListD.Create();
-  Self.totalCharArray := TNullUtil.getInstance().NULL_CHAR_ARRAY;
-  Self.rootNamesString := TStringUtil.getInstance().EMPTY_STRING;
-  Self.TOTAL := 'Total Selected: ';
-  Self.backgroundColor := TBasicColorFactory.getInstance().GREY.intValue();
-  
-  
-end;
-    
-
-constructor TMultiSelectPaintable.Create;
-begin
-    inherited Create;
-    InitFields;
-end;
-    
-
-procedure TMultiSelectPaintable.updateMeasurement(graphics_: TGraphics);
-var
-  font_: TFont;
-begin
-        inherited updateMeasurement(graphics_);
-        font_ := graphics_.getFont();
-        Self.totalWidth := font_.stringWidth(Self.TOTAL);
-        Self.textLine2Y := ((Self.y) + (font_.getHeight()));
-end;
-    
-
-procedure TMultiSelectPaintable.update(list: TBasicArrayList);
-var
-  size: Integer;
-  rtsLayer_: TRTSLayer;
-  index: Integer;
-  COMMA_SEP: string;
-  stringBuffer: TStringMaker;
-  rootName: string;
-begin
-        Self.clear();
-        size := list.size();
-        Self.totalCharArray := Self.getPrimitiveLongUtil().getCharArray(size);
-        for index := (list.size()) - (1) downto 0 do begin
-            rtsLayer_ := TRTSLayer(TJava.ToObject(list.get(index)));
-            if not (Self.rootNameList.contains(TJava.Box(rtsLayer_.getRootName()))) then begin
-                Self.rootNameList.add(TJava.Box(rtsLayer_.getRootName()));
-            end;
-        end;
-        COMMA_SEP := TCommonSeps.getInstance().COMMA_SEP;
-        stringBuffer := TStringMaker.Create();
-        for index := (Self.rootNameList.size()) - (1) downto 0 do begin
-            rootName := TJava.UnboxString(TJava.ToObject(Self.rootNameList.get(index)));
-            stringBuffer.append(rootName);
-            if (index) <> (0) then begin
-                stringBuffer.append(COMMA_SEP);
-            end;
-        end;
-        Self.rootNamesString := stringBuffer.toString();
-end;
-    
-
-procedure TMultiSelectPaintable.clear;
-begin
-        Self.rootNameList.clear();
-end;
-    
-
-procedure TMultiSelectPaintable.paint(graphics_: TGraphics);
-begin
-        graphics_.setColor(Self.backgroundColor);
-        graphics_.drawRect(Self.getX(), Self.y, Self.getWidth(), Self.getHeight());
-        graphics_.setColor(Self.getColor());
-        graphics_.drawString(Self.TOTAL, Self.textX, Self.y, 0);
-        graphics_.drawChars(Self.totalCharArray, 0, Self.getPrimitiveLongUtil().getCurrentTotalDigits(), (Self.textX) + (Self.totalWidth), Self.y, 0);
-        graphics_.drawString(Self.rootNamesString, Self.textX, Self.textLine2Y, 0);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass MultiSelectPaintable extends SelectionHudPaintable*)
+TYPE
+  MultiSelectPaintable* = POINTER TO RECORD (SelectionHudPaintable)
+    f_rootNameList*: Object
+    f_totalCharArray*: JIntArray
+    f_rootNamesString*: Object
+    f_TOTAL*: Object
+    f_backgroundColor*: INT32
+    f_totalWidth*: INT32
+    f_textLine2Y*: INT32
+  END
+VAR
+  MultiSelectPaintable__sinit: BOOLEAN
+PROCEDURE MultiSelectPaintable__clinit*();
+BEGIN
+    IF MultiSelectPaintable__sinit THEN RETURN END
+    MultiSelectPaintable__sinit := TRUE
+    SelectionHudPaintable__clinit()
+END MultiSelectPaintable__clinit;
+PROCEDURE MultiSelectPaintable__initFields*(this: MultiSelectPaintable);
+BEGIN
+    this.f_rootNameList := BasicArrayListD__new_0__h()
+    this.f_totalCharArray := jgetf_NULL_CHAR_ARRAY__cNullUtil(NullUtil__s_getInstance_0__h())
+    this.f_rootNamesString := jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h())
+    this.f_TOTAL := jr_str("Total Selected: ")
+    this.f_backgroundColor := jm_intValue_0__h__cBasicColor(jgetf_GREY__cBasicColorFactory(BasicColorFactory__s_getInstance_0__h()))
+END MultiSelectPaintable__initFields;
+PROCEDURE MultiSelectPaintable__init_0__p*(this: MultiSelectPaintable);
+BEGIN
+    SelectionHudPaintable__init_0__h(this)
+    MultiSelectPaintable__initFields(this)
+END MultiSelectPaintable__init_0__p;
+PROCEDURE MultiSelectPaintable__new_0__p*(): Object;
+  VAR this: MultiSelectPaintable
+BEGIN
+    MultiSelectPaintable__clinit()
+    NEW(this)
+    MultiSelectPaintable__init_0__p(this)
+    RETURN this
+END MultiSelectPaintable__new_0__p;
+PROCEDURE (this: MultiSelectPaintable) m_updateMeasurement_1__pO_rV*(l_graphics: Object);
+  VAR
+    l_font: Object
+BEGIN
+        MultiSelectPaintable__super_updateMeasurement_1__hO(this, l_graphics)
+        l_font := jm_getFont_0__h__cGraphics(l_graphics)
+        this.f_totalWidth := jm_stringWidth_1__hT__cFont(l_font, this.f_TOTAL)
+        this.f_textLine2Y := ((this.f_y + jm_getHeight_0__h__cFont(l_font)))
+END m_updateMeasurement_1__pO_rV;
+PROCEDURE (this: MultiSelectPaintable) m_update_1__pO_rV*(l_list: Object);
+  VAR
+    l_size: INT32
+    l_rtsLayer: Object
+    l_index: INT32
+    l_COMMA_SEP: Object
+    l_stringBuffer: Object
+    l_rootName: Object
+BEGIN
+        MultiSelectPaintable__u_clear_0__h(this)
+        l_size := jm_size_0__h__cBasicArrayList(l_list)
+        this.f_totalCharArray := jm_getCharArray_1__hI__cPrimitiveLongUtil(MultiSelectPaintable__u_getPrimitiveLongUtil_0__h(this), l_size)
+        l_index := (jm_size_0__h__cBasicArrayList(l_list) - 1)
+        WHILE (l_index >= 0) DO
+            l_rtsLayer := jcast_RTSLayer(jm_get_1__hI__cBasicArrayList(l_list, l_index))
+            IF (~jm_contains_1__hT__cBasicArrayList(this.f_rootNameList, jm_getRootName_0__h__cRTSLayer(l_rtsLayer))) THEN
+                jm_add_1__hT__cBasicArrayList(this.f_rootNameList, jm_getRootName_0__h__cRTSLayer(l_rtsLayer))
+            END
+            l_index := l_index - 1
+        END
+        l_COMMA_SEP := jgetf_COMMA_SEP__cCommonSeps(CommonSeps__s_getInstance_0__h())
+        l_stringBuffer := StringMaker__new_0__h()
+        l_index := (jm_size_0__h__cBasicArrayList(this.f_rootNameList) - 1)
+        WHILE (l_index >= 0) DO
+            l_rootName := jcast_String(jm_get_1__hI__cBasicArrayList(this.f_rootNameList, l_index))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, l_rootName)
+            IF (l_index # 0) THEN
+                jm_append_1__hT__cStringMaker(l_stringBuffer, l_COMMA_SEP)
+            END
+            l_index := l_index - 1
+        END
+        this.f_rootNamesString := jm_toString_0__h__cStringMaker(l_stringBuffer)
+END m_update_1__pO_rV;
+PROCEDURE (this: MultiSelectPaintable) m_clear_0__p_rV*();
+BEGIN
+        jm_clear_0__h__cBasicArrayList(this.f_rootNameList)
+END m_clear_0__p_rV;
+PROCEDURE (this: MultiSelectPaintable) m_paint_1__pO_rV*(l_graphics: Object);
+BEGIN
+        jm_setColor_1__hI__cGraphics(l_graphics, this.f_backgroundColor)
+        jm_drawRect_4__hIUII__cGraphics(l_graphics, MultiSelectPaintable__u_getX_0__h(this), this.f_y, MultiSelectPaintable__u_getWidth_0__h(this), MultiSelectPaintable__u_getHeight_0__h(this))
+        jm_setColor_1__hI__cGraphics(l_graphics, MultiSelectPaintable__u_getColor_0__h(this))
+        jm_drawString_4__hTUUI__cGraphics(l_graphics, this.f_TOTAL, this.f_textX, this.f_y, 0)
+        jm_drawChars_6__hACIIUUI__cGraphics(l_graphics, this.f_totalCharArray, 0, jm_getCurrentTotalDigits_0__h__cPrimitiveLongUtil(MultiSelectPaintable__u_getPrimitiveLongUtil_0__h(this)), (this.f_textX + this.f_totalWidth), this.f_y, 0)
+        jm_drawString_4__hTUII__cGraphics(l_graphics, this.f_rootNamesString, this.f_textX, this.f_textLine2Y, 0)
+END m_paint_1__pO_rV;
 

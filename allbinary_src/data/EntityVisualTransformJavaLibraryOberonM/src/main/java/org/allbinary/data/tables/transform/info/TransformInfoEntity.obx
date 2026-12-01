@@ -1,255 +1,227 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.data.tables.transform.info*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.data.tables.transform.info
-unit TransformInfoEntity;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicArrayList, LogUtil, AbSqlBean, AbeClientInformationInterface, TransformInfoFactoryInterface, TransformInfoInterface, TransformInfoObjectConfigAndManipulatorFactoryBase, TransformInfoObjectConfigGeneratorFactoryInterface, TransformInfoEntityInterface;
-
-type
-  {AB:TYPES}
-  TTransformInfoEntity = class(TAbSqlBean, ITransformInfoEntityInterface)
-  public
-    logUtil: TLogUtil;
-    tableName: string;
-    abeClientInformation: IAbeClientInformationInterface;
-    transformInfoFactoryInterface: ITransformInfoFactoryInterface;
-    transformInfoObjectConfigAndManipulatorFactoryInterface: TTransformInfoObjectConfigAndManipulatorFactoryBase;
-    transformInfoObjectConfigGeneratorFactoryInterface: ITransformInfoObjectConfigGeneratorFactoryInterface;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(transformInfoObjectConfigGeneratorFactoryInterface_: ITransformInfoObjectConfigGeneratorFactoryInterface; transformInfoObjectConfigAndManipulatorFactoryInterface: TTransformInfoObjectConfigAndManipulatorFactoryBase; transformInfoFactoryInterface_: ITransformInfoFactoryInterface);
-        procedure insert(values: TBasicArrayList); virtual;
-        procedure delete_(value: string); virtual;
-        function get(name: string; propertiesHashMap: TJavaHashMap<TObject, TObject>; pageContext_: TPageContext): ITransformInfoInterface; virtual;
-        function getObjectConfigs(storeName: string): TBasicArrayList; virtual;
-        function getNames(storeName: string): TBasicArrayList; virtual;
-        function createTableStatement: string;
-        function createTable: string; virtual;
-        procedure update(updatedValues: TJavaHashMap<TObject, TObject>); virtual;
-        function dropTable: string; virtual;
-  end;
-
-implementation
-uses
-  BasicArrayListD, StoreFrontData, EntryData, UserDbInitInfo, DomDocumentHelper, StdUtil, Encoder, StringMaker, ServiceClientInformationInterfaceFactory, TransformInfoData;
-
-
-{AB:CODE}
-
-procedure TTransformInfoEntity.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.tableName := 'transforminfo';
-  Self.abeClientInformation := TServiceClientInformationInterfaceFactory.getInstance();
-  
-  
-  
-end;
-
-function TTransformInfoEntity.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TTransformInfoEntity.Create(transformInfoObjectConfigGeneratorFactoryInterface_: ITransformInfoObjectConfigGeneratorFactoryInterface; transformInfoObjectConfigAndManipulatorFactoryInterface: TTransformInfoObjectConfigAndManipulatorFactoryBase; transformInfoFactoryInterface_: ITransformInfoFactoryInterface);
-begin
-        inherited Create(TUserDbInitInfo.Create());
-        InitFields;
-        Self.setTableName(Self.tableName);
-        Self.transformInfoObjectConfigGeneratorFactoryInterface := transformInfoObjectConfigGeneratorFactoryInterface_;
-        Self.transformInfoObjectConfigAndManipulatorFactoryInterface := transformInfoObjectConfigAndManipulatorFactoryInterface;
-        Self.transformInfoFactoryInterface := transformInfoFactoryInterface_;
-end;
-    
-
-procedure TTransformInfoEntity.insert(values: TBasicArrayList);
-begin
-        try
-            inherited insert(values);
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.putF(Self.commonStrings.SUCCESS, TJava.Box(Self), INSERT);
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.put(Self.commonStrings.FAILURE, TJava.Box(Self), INSERT, TJava.Box(e));
-            end;
-            end;
-        end;
-end;
-    
-
-procedure TTransformInfoEntity.delete_(value: string);
-begin
-        try
-            inherited deleteWhere(TTransformInfoData.getInstance().NAME, value);
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.putF(Self.commonStrings.SUCCESS, TJava.Box(Self), Self.commonStrings.delete_);
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.put(Self.commonStrings.FAILURE, TJava.Box(Self), Self.commonStrings.delete_, TJava.Box(e));
-            end;
-            end;
-        end;
-end;
-    
-
-// throws Exception
-function TTransformInfoEntity.get(name: string; propertiesHashMap: TJavaHashMap<TObject, TObject>; pageContext_: TPageContext): ITransformInfoInterface;
-var
-  transformInfoData_: TTransformInfoData;
-  keysAndValues: TJavaHashMap<TObject, TObject>;
-  hashMap_: TJavaHashMap<TObject, TObject>;
-  anyType: TObject;
-  string_: string;
-  objectData: TObject;
-begin
-        transformInfoData_ := TTransformInfoData.getInstance();
-        keysAndValues := TStdUtil.getInstance().createHashMap();
-        keysAndValues.put(TJava.Box(transformInfoData_.NAME), TJava.Box(name));
-        hashMap_ := inherited getRow(keysAndValues);
-        if (hashMap_) <> (nil) then begin
-            anyType := TJava.Box(hashMap_.get(TJava.Box(transformInfoData_.OBJECTCONFIG)));
-            if (anyType) <> (nil) then begin
-                string_ := TJava.UnboxString(TJava.ToObject(anyType));
-                hashMap_.put(TJava.Box(transformInfoData_.OBJECTCONFIG), TJava.Box(TJava.NewString(TEncoder.decode(string_))));
-            end;
-            objectData := TJava.Box(hashMap_.get(TJava.Box(transformInfoData_.DATA)));
-            if (objectData) <> (nil) then begin
-                string_ := TJava.UnboxString(TJava.ToObject(objectData));
-                hashMap_.put(TJava.Box(transformInfoData_.DATA), TJava.Box(TJava.NewString(TEncoder.decode(string_))));
-            end;
-            Exit(Self.transformInfoFactoryInterface.getInstance(hashMap_, propertiesHashMap, pageContext_));
-        end else begin
-            Exit(nil);
-        end;
-end;
-    
-
-// throws Exception
-function TTransformInfoEntity.getObjectConfigs(storeName: string): TBasicArrayList;
-var
-  objectConfigVector: TBasicArrayList;
-  objectConfigColumnVector: TBasicArrayList;
-  size: Integer;
-  objectConfigString: string;
-  i: Integer;
-begin
-        objectConfigVector := TBasicArrayListD.Create();
-        objectConfigColumnVector := Self.getColumnWhere(TTransformInfoData.getInstance().OBJECTCONFIG, TStoreFrontData.getInstance().NAME, storeName);
-        size := objectConfigColumnVector.size();
-        for i := 0 to size - 1 do begin
-            objectConfigString := TJava.UnboxString(TJava.ToObject(objectConfigColumnVector.get(i)));
-            objectConfigString := TJava.NewString(TEncoder.decode(objectConfigString));
-            objectConfigVector.add(TJava.Box(Self.transformInfoObjectConfigAndManipulatorFactoryInterface.getInstance(Self.abeClientInformation, (TJava.ToObject(Self) as ITransformInfoInterface), TDomDocumentHelper.create_(objectConfigString))));
-        end;
-        Exit(objectConfigVector);
-end;
-    
-
-// throws Exception
-function TTransformInfoEntity.getNames(storeName: string): TBasicArrayList;
-var
-  viewNameVector: TBasicArrayList;
-  columnVector: TBasicArrayList;
-  size: Integer;
-  viewNameString: string;
-  i: Integer;
-begin
-        viewNameVector := TBasicArrayListD.Create();
-        columnVector := Self.getColumnWhere(TTransformInfoData.getInstance().NAME, TStoreFrontData.getInstance().NAME, storeName);
-        size := columnVector.size();
-        for i := 0 to size - 1 do begin
-            viewNameString := TJava.UnboxString(TJava.ToObject(columnVector.get(i)));
-            viewNameVector.add(TJava.Box(viewNameString));
-        end;
-        Exit(viewNameVector);
-end;
-    
-
-function TTransformInfoEntity.createTableStatement: string;
-var
-  transformInfoData_: TTransformInfoData;
-  stringBuffer: TStringMaker;
-begin
-        transformInfoData_ := TTransformInfoData.getInstance();
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append(Self.sqlStrings.CREATE_TABLE);
-        stringBuffer.append(Self.tableName);
-        stringBuffer.append(Self.sqlStrings.START);
-        stringBuffer.append(transformInfoData_.NAME);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TStoreFrontData.getInstance().NAME);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(transformInfoData_.OBJECTFILENAME);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(transformInfoData_.OBJECT_);
-        stringBuffer.append(Self.sqlTypeStrings.BLOB_NOT_NULL);
-        stringBuffer.append(transformInfoData_.OBJECTCONFIGFILENAME);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(transformInfoData_.OBJECTCONFIG);
-        stringBuffer.append(Self.sqlTypeStrings.BLOB_NOT_NULL);
-        stringBuffer.append(transformInfoData_.TEMPLATEFILENAME);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(transformInfoData_.TEMPLATE);
-        stringBuffer.append(Self.sqlTypeStrings.BLOB_NOT_NULL);
-        stringBuffer.append(transformInfoData_.DATAFILENAME);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(transformInfoData_.DATA);
-        stringBuffer.append(Self.sqlTypeStrings.BLOB_NOT_NULL);
-        stringBuffer.append(TEntryData.getInstance().LASTMODIFIED);
-        stringBuffer.append(TEntryData.getInstance().TIMECREATED);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_BIG_INT_UNSIGNED_NOT_NULL);
-        stringBuffer.append(Self.sqlStrings.PRIMARY_KEY);
-        stringBuffer.append(transformInfoData_.NAME);
-        stringBuffer.append(Self.sqlStrings.END_);
-        Exit(stringBuffer.toString());
-end;
-    
-
-function TTransformInfoEntity.createTable: string;
-begin
-        Exit(inherited createTable(Self.createTableStatement()));
-end;
-    
-
-procedure TTransformInfoEntity.update(updatedValues: TJavaHashMap<TObject, TObject>);
-begin
-        inherited updateWhere(TTransformInfoData.getInstance().NAME, TJava.UnboxString(TJava.ToObject(updatedValues.get(TJava.Box(TTransformInfoData.getInstance().NAME)))), updatedValues);
-end;
-    
-
-function TTransformInfoEntity.dropTable: string;
-begin
-        Exit(inherited dropTable());
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass TransformInfoEntity extends AbSqlBean implements TransformInfoEntityInterface*)
+TYPE
+  TransformInfoEntity* = POINTER TO RECORD (AbSqlBean)
+    f_logUtil*: Object
+    f_tableName*: Object
+    f_abeClientInformation*: Object
+    f_transformInfoFactoryInterface*: Object
+    f_transformInfoObjectConfigAndManipulatorFactoryInterface*: Object
+    f_transformInfoObjectConfigGeneratorFactoryInterface*: Object
+  END
+VAR
+  TransformInfoEntity__sinit: BOOLEAN
+PROCEDURE TransformInfoEntity__clinit*();
+BEGIN
+    IF TransformInfoEntity__sinit THEN RETURN END
+    TransformInfoEntity__sinit := TRUE
+    AbSqlBean__clinit()
+END TransformInfoEntity__clinit;
+PROCEDURE TransformInfoEntity__initFields*(this: TransformInfoEntity);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_tableName := jr_str("transforminfo")
+    this.f_abeClientInformation := ServiceClientInformationInterfaceFactory__s_getInstance_0__h()
+END TransformInfoEntity__initFields;
+PROCEDURE TransformInfoEntity__init_3__pOOO*(this: TransformInfoEntity; l_transformInfoObjectConfigGeneratorFactoryInterface: Object; l_transformInfoObjectConfigAndManipulatorFactoryInterface: Object; l_transformInfoFactoryInterface: Object);
+BEGIN
+        AbSqlBean__init_1__hO(this, UserDbInitInfo__new_0__h())
+        TransformInfoEntity__initFields(this)
+        TransformInfoEntity__u_setTableName_1__hT(this, this.f_tableName)
+        this.f_transformInfoObjectConfigGeneratorFactoryInterface := l_transformInfoObjectConfigGeneratorFactoryInterface
+        this.f_transformInfoObjectConfigAndManipulatorFactoryInterface := l_transformInfoObjectConfigAndManipulatorFactoryInterface
+        this.f_transformInfoFactoryInterface := l_transformInfoFactoryInterface
+END TransformInfoEntity__init_3__pOOO;
+PROCEDURE TransformInfoEntity__new_3__pOOO*(l_transformInfoObjectConfigGeneratorFactoryInterface: Object; l_transformInfoObjectConfigAndManipulatorFactoryInterface: Object; l_transformInfoFactoryInterface: Object): Object;
+  VAR this: TransformInfoEntity
+BEGIN
+    TransformInfoEntity__clinit()
+    NEW(this)
+    TransformInfoEntity__init_3__pOOO(this, l_transformInfoObjectConfigGeneratorFactoryInterface, l_transformInfoObjectConfigAndManipulatorFactoryInterface, l_transformInfoFactoryInterface)
+    RETURN this
+END TransformInfoEntity__new_3__pOOO;
+PROCEDURE (this: TransformInfoEntity) m_insert_1__pO_rV*(l_values: Object);
+  VAR
+    l_e: Object
+    jres_N76897: JAny
+    jexc_N76897: Object
+    jtbrk_N76897: BOOLEAN
+    jtcont_N76897: BOOLEAN
+  PROCEDURE jtry_N76897();
+  BEGIN
+            TransformInfoEntity__super_insert_1__hO(this, l_values)
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOU__cLogUtil(this.f_logUtil, jgetf_SUCCESS__cCommonStrings(this.f_commonStrings), this, TransformInfoEntity__uget_INSERT(this))
+            END
+  END jtry_N76897;
+BEGIN
+        jtbrk_N76897 := FALSE; jtcont_N76897 := FALSE
+        PCALL(jres_N76897, jtry_N76897)
+        IF jres_N76897 # NIL THEN
+            jexc_N76897 := jr_excObj(jres_N76897)
+            IF jisa_Exception(jexc_N76897) THEN
+                l_e := jexc_N76897
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOUU__cLogUtil(this.f_logUtil, jgetf_FAILURE__cCommonStrings(this.f_commonStrings), this, TransformInfoEntity__uget_INSERT(this), l_e)
+            END
+            ELSE
+                RAISE(jres_N76897)
+            END
+        END
+END m_insert_1__pO_rV;
+PROCEDURE (this: TransformInfoEntity) m_delete_1__pT_rV*(l_value: Object);
+  VAR
+    l_e: Object
+    jres_N77254: JAny
+    jexc_N77254: Object
+    jtbrk_N77254: BOOLEAN
+    jtcont_N77254: BOOLEAN
+  PROCEDURE jtry_N77254();
+  BEGIN
+            TransformInfoEntity__super_deleteWhere_2__hTT(this, jgetf_NAME__cTransformInfoData(TransformInfoData__s_getInstance_0__h()), l_value)
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_SUCCESS__cCommonStrings(this.f_commonStrings), this, jgetf_delete__cCommonStrings(this.f_commonStrings))
+            END
+  END jtry_N77254;
+BEGIN
+        jtbrk_N77254 := FALSE; jtcont_N77254 := FALSE
+        PCALL(jres_N77254, jtry_N77254)
+        IF jres_N77254 # NIL THEN
+            jexc_N77254 := jr_excObj(jres_N77254)
+            IF jisa_Exception(jexc_N77254) THEN
+                l_e := jexc_N77254
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_FAILURE__cCommonStrings(this.f_commonStrings), this, jgetf_delete__cCommonStrings(this.f_commonStrings), l_e)
+            END
+            ELSE
+                RAISE(jres_N77254)
+            END
+        END
+END m_delete_1__pT_rV;
+PROCEDURE (this: TransformInfoEntity) m_get_3__pTOO_rO*(l_name: Object; l_propertiesHashMap: Object; l_pageContext: Object): Object;
+  VAR
+    l_transformInfoData: Object
+    l_keysAndValues: Object
+    l_hashMap: Object
+    l_anyType: Object
+    l_string: Object
+    l_objectData: Object
+BEGIN
+        l_transformInfoData := TransformInfoData__s_getInstance_0__h()
+        l_keysAndValues := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+        jm_put_2__hTT__cHashMap(l_keysAndValues, jgetf_NAME__cTransformInfoData(l_transformInfoData), l_name)
+        l_hashMap := TransformInfoEntity__super_getRow_1__hO(this, l_keysAndValues)
+        IF (l_hashMap # NIL) THEN
+            l_anyType := jm_get_1__hT__cHashMap(l_hashMap, jgetf_OBJECTCONFIG__cTransformInfoData(l_transformInfoData))
+            IF (l_anyType # NIL) THEN
+                l_string := jcast_String(l_anyType)
+                jm_put_2__hTO__cHashMap(l_hashMap, jgetf_OBJECTCONFIG__cTransformInfoData(l_transformInfoData), String__new_1__hAB(Encoder__s_decode_1__hT(l_string)))
+            END
+            l_objectData := jm_get_1__hT__cHashMap(l_hashMap, jgetf_DATA__cTransformInfoData(l_transformInfoData))
+            IF (l_objectData # NIL) THEN
+                l_string := jcast_String(l_objectData)
+                jm_put_2__hTO__cHashMap(l_hashMap, jgetf_DATA__cTransformInfoData(l_transformInfoData), String__new_1__hAB(Encoder__s_decode_1__hT(l_string)))
+            END
+            RETURN jm_getInstance_3__hOOO__cTransformInfoFactoryInterface(this.f_transformInfoFactoryInterface, l_hashMap, l_propertiesHashMap, l_pageContext)
+        ELSE
+            RETURN NIL
+        END
+    RETURN NIL
+END m_get_3__pTOO_rO;
+PROCEDURE (this: TransformInfoEntity) m_getObjectConfigs_1__pT_rO*(l_storeName: Object): Object;
+  VAR
+    l_objectConfigVector: Object
+    l_objectConfigColumnVector: Object
+    l_size: INT32
+    l_objectConfigString: Object
+    l_i: INT32
+BEGIN
+        l_objectConfigVector := BasicArrayListD__new_0__h()
+        l_objectConfigColumnVector := TransformInfoEntity__u_getColumnWhere_3__hTTT(this, jgetf_OBJECTCONFIG__cTransformInfoData(TransformInfoData__s_getInstance_0__h()), jgetf_NAME__cStoreFrontData(StoreFrontData__s_getInstance_0__h()), l_storeName)
+        l_size := jm_size_0__h__cBasicArrayList(l_objectConfigColumnVector)
+        l_i := 0
+        WHILE (l_i < l_size) DO
+            l_objectConfigString := jcast_String(jm_get_1__hI__cBasicArrayList(l_objectConfigColumnVector, l_i))
+            l_objectConfigString := String__new_1__hAB(Encoder__s_decode_1__hT(l_objectConfigString))
+            jm_add_1__hO__cBasicArrayList(l_objectConfigVector, jm_getInstance_3__hOOO__cTransformInfoObjectConfigAndManipulatorFactoryBase(this.f_transformInfoObjectConfigAndManipulatorFactoryInterface, this.f_abeClientInformation, jcast_TransformInfoInterface(this), DomDocumentHelper__s_create_1__hT(l_objectConfigString)))
+            l_i := l_i + 1
+        END
+        RETURN l_objectConfigVector
+    RETURN NIL
+END m_getObjectConfigs_1__pT_rO;
+PROCEDURE (this: TransformInfoEntity) m_getNames_1__pT_rO*(l_storeName: Object): Object;
+  VAR
+    l_viewNameVector: Object
+    l_columnVector: Object
+    l_size: INT32
+    l_viewNameString: Object
+    l_i: INT32
+BEGIN
+        l_viewNameVector := BasicArrayListD__new_0__h()
+        l_columnVector := TransformInfoEntity__u_getColumnWhere_3__hTTT(this, jgetf_NAME__cTransformInfoData(TransformInfoData__s_getInstance_0__h()), jgetf_NAME__cStoreFrontData(StoreFrontData__s_getInstance_0__h()), l_storeName)
+        l_size := jm_size_0__h__cBasicArrayList(l_columnVector)
+        l_i := 0
+        WHILE (l_i < l_size) DO
+            l_viewNameString := jcast_String(jm_get_1__hI__cBasicArrayList(l_columnVector, l_i))
+            jm_add_1__hT__cBasicArrayList(l_viewNameVector, l_viewNameString)
+            l_i := l_i + 1
+        END
+        RETURN l_viewNameVector
+    RETURN NIL
+END m_getNames_1__pT_rO;
+PROCEDURE (this: TransformInfoEntity) m_createTableStatement_0__p_rT*(): Object;
+  VAR
+    l_transformInfoData: Object
+    l_stringBuffer: Object
+BEGIN
+        l_transformInfoData := TransformInfoData__s_getInstance_0__h()
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_CREATE_TABLE__cSqlStrings(this.f_sqlStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_tableName)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_START__cSqlStrings(this.f_sqlStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_NAME__cTransformInfoData(l_transformInfoData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_NAME__cStoreFrontData(StoreFrontData__s_getInstance_0__h()))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_OBJECTFILENAME__cTransformInfoData(l_transformInfoData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_OBJECT__cTransformInfoData(l_transformInfoData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_BLOB_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_OBJECTCONFIGFILENAME__cTransformInfoData(l_transformInfoData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_OBJECTCONFIG__cTransformInfoData(l_transformInfoData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_BLOB_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_TEMPLATEFILENAME__cTransformInfoData(l_transformInfoData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_TEMPLATE__cTransformInfoData(l_transformInfoData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_BLOB_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_DATAFILENAME__cTransformInfoData(l_transformInfoData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_DATA__cTransformInfoData(l_transformInfoData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_BLOB_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_LASTMODIFIED__cEntryData(EntryData__s_getInstance_0__h()))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_TIMECREATED__cEntryData(EntryData__s_getInstance_0__h()))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_BIG_INT_UNSIGNED_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_PRIMARY_KEY__cSqlStrings(this.f_sqlStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_NAME__cTransformInfoData(l_transformInfoData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_END__cSqlStrings(this.f_sqlStrings))
+        RETURN jm_toString_0__h__cStringMaker(l_stringBuffer)
+    RETURN NIL
+END m_createTableStatement_0__p_rT;
+PROCEDURE (this: TransformInfoEntity) m_createTable_0__p_rT*(): Object;
+BEGIN
+        RETURN TransformInfoEntity__super_createTable_1__hO(this, TransformInfoEntity__u_createTableStatement_0__h(this))
+    RETURN NIL
+END m_createTable_0__p_rT;
+PROCEDURE (this: TransformInfoEntity) m_update_1__pO_rV*(l_updatedValues: Object);
+BEGIN
+        TransformInfoEntity__super_updateWhere_3__hTTO(this, jgetf_NAME__cTransformInfoData(TransformInfoData__s_getInstance_0__h()), jcast_String(jm_get_1__hT__cHashMap(l_updatedValues, jgetf_NAME__cTransformInfoData(TransformInfoData__s_getInstance_0__h()))), l_updatedValues)
+END m_update_1__pO_rV;
+PROCEDURE (this: TransformInfoEntity) m_dropTable_0__p_rT*(): Object;
+BEGIN
+        RETURN TransformInfoEntity__super_dropTable_0__h(this)
+    RETURN NIL
+END m_dropTable_0__p_rT;
 

@@ -1,389 +1,390 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage views.admin.orderhistory*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package views.admin.orderhistory
-unit DateRangeOrderHistoryView;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, DomNodeInterface, LogUtil, ValidationComponentInterface, TransformInfoInterface, Document, Node, HttpStoreComponentView;
-
-type
-  {AB:TYPES}
-  TDateRangeOrderHistoryView = class(THttpStoreComponentView, IValidationComponentInterface, IDomNodeInterface)
-  public
-    logUtil: TLogUtil;
-    VIEWALLORDERS: string;
-    VIEWORDERSINLASTHOUR: string;
-    VIEWORDERSINLASTDAY: string;
-    VIEWORDERSINLASTWEEK: string;
-    VIEWORDERSINLAST30DAYS: string;
-    request: THttpServletRequest;
-    shipped: string;
-    partiallyShipped: string;
-    processing: string;
-    preprocessing: string;
-    cancelled: string;
-    dateType: string;
-    toDate: string;
-    fromDate: string;
-    fromYear: string;
-    fromMonth: string;
-    fromDay: string;
-    fromHour: string;
-    toYear: string;
-    toMonth: string;
-    toDay: string;
-    toHour: string;
-    command: string;
-    ON_: string;
-    MAXLEN: Integer;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(transformInfoInterface_: ITransformInfoInterface);
-        procedure getFormData;
-        procedure addDomNodeInterfaces; virtual;
-        function view: string; virtual;
-        function toXmlNode(document_: TDocument): TNode; virtual;
-        function isValid: Boolean; virtual;
-        function toValidationInfoDoc: TDocument; virtual;
-        function toValidationInfoNode(document_: TDocument): TNode; virtual;
-        function validationInfo: string; virtual;
-        function getTransformInfoInterface: ITransformInfoInterface; virtual;
-  end;
-
-implementation
-uses
-  BasicArrayList, BasicArrayListD, OrderData, OrderHistory, OrderHistoryData, OrderHistoryEntityFactory, ModDomHelper, GLOBALS2, StringMaker, StringUtil, TimeUtil;
-
-
-{AB:CODE}
-
-procedure TDateRangeOrderHistoryView.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.VIEWALLORDERS := 'View All';
-  Self.VIEWORDERSINLASTHOUR := 'Last Hour';
-  Self.VIEWORDERSINLASTDAY := 'Last Day';
-  Self.VIEWORDERSINLASTWEEK := 'Last Week';
-  Self.VIEWORDERSINLAST30DAYS := '30 Days';
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  Self.ON_ := 'on';
-  Self.MAXLEN := 15;
-end;
-
-function TDateRangeOrderHistoryView.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TDateRangeOrderHistoryView.Create(transformInfoInterface_: ITransformInfoInterface);
-begin
-        inherited Create(transformInfoInterface_);
-        InitFields;
-        Self.request := THttpServletRequest(TJava.ToObject(Self.getPageContext().getRequest()));
-        Self.getFormData();
-end;
-    
-
-procedure TDateRangeOrderHistoryView.getFormData;
-begin
-        Self.dateType := Self.request.getParameter(TOrderHistoryData.DATETYPE);
-        Self.preprocessing := Self.request.getParameter(TOrderHistoryData.PREPROCESSINGNAME);
-        Self.shipped := Self.request.getParameter(TOrderHistoryData.SHIPPEDNAME);
-        Self.partiallyShipped := Self.request.getParameter(TOrderHistoryData.PARTIALLYSHIPPEDNAME);
-        Self.processing := Self.request.getParameter(TOrderHistoryData.PROCESSINGNAME);
-        Self.cancelled := Self.request.getParameter(TOrderHistoryData.CANCELLEDNAME);
-        Self.fromYear := Self.request.getParameter(TOrderHistoryData.FROMYEAR);
-        Self.fromMonth := Self.request.getParameter(TOrderHistoryData.FROMMONTH);
-        Self.fromDay := Self.request.getParameter(TOrderHistoryData.FROMDAY);
-        Self.fromHour := Self.request.getParameter(TOrderHistoryData.FROMHOUR);
-        Self.toYear := Self.request.getParameter(TOrderHistoryData.TOYEAR);
-        Self.toMonth := Self.request.getParameter(TOrderHistoryData.TOMONTH);
-        Self.toDay := Self.request.getParameter(TOrderHistoryData.TODAY);
-        Self.toHour := Self.request.getParameter(TOrderHistoryData.TOHOUR);
-        Self.command := Self.request.getParameter(GLOBALS2.ADMINCOMMAND);
-end;
-    
-
-procedure TDateRangeOrderHistoryView.addDomNodeInterfaces;
-begin
-        Self.addDomNodeInterface((TJava.ToObject(Self) as IDomNodeInterface));
-end;
-    
-
-// throws Exception
-function TDateRangeOrderHistoryView.view: string;
-begin
-        try
-            Self.addDomNodeInterfaces();
-            Exit(inherited view());
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().TAGHELPERERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'view()', TJava.Box(e));
-            end;
-            raise e;
-            end;
-        end;
-end;
-    
-
-function TDateRangeOrderHistoryView.toXmlNode(document_: TDocument): TNode;
-var
-  stringBuffer: TStringMaker;
-  node_: TNode;
-  orderHistoryVector: TBasicArrayList;
-  size: Integer;
-  orderHistory_: TOrderHistory;
-  index: Integer;
-begin
-        try
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEW) then begin
-                stringBuffer := TStringMaker.Create();
-                stringBuffer.append('Attempt to View orders in (fromDate=');
-                stringBuffer.append(Self.fromDate);
-                stringBuffer.append(',toDate=');
-                stringBuffer.append(Self.toDate);
-                stringBuffer.append(') and status');
-                Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'view');
-            end;
-            node_ := document_.createElement(TOrderData.ORDERS);
-            if ((Self.preprocessing) <> ('')) and ((CompareStr(Self.preprocessing, Self.ON_)) = (0)) then begin
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEW) then begin
-                    Self.logUtil.putF('Adding Preprocessing Orders', TJava.Box(Self), 'toXmlNode');
-                end;
-                orderHistoryVector := TOrderHistoryEntityFactory.getInstance().getOrders(TOrderHistoryData.PREPROCESSING, Self.fromDate, Self.toDate);
-                size := orderHistoryVector.size();
-                for index := 0 to size - 1 do begin
-                    orderHistory_ := TOrderHistory(TJava.ToObject(orderHistoryVector.get(index)));
-                    node_.appendChild(orderHistory_.toXmlNode(document_));
-                end;
-            end;
-            if ((Self.shipped) <> ('')) and ((CompareStr(Self.shipped, Self.ON_)) = (0)) then begin
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEW) then begin
-                    Self.logUtil.putF('Adding Shipped Orders', TJava.Box(Self), 'toXmlNode');
-                end;
-                orderHistoryVector := TOrderHistoryEntityFactory.getInstance().getOrders(TOrderHistoryData.SHIPPED, Self.fromDate, Self.toDate);
-                size := orderHistoryVector.size();
-                for index := 0 to size - 1 do begin
-                    orderHistory_ := TOrderHistory(TJava.ToObject(orderHistoryVector.get(index)));
-                    node_.appendChild(orderHistory_.toXmlNode(document_));
-                end;
-            end;
-            if ((Self.partiallyShipped) <> ('')) and ((CompareStr(Self.partiallyShipped, Self.ON_)) = (0)) then begin
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEW) then begin
-                    Self.logUtil.putF('Adding Partially Shipped Orders', TJava.Box(Self), 'toDomNode');
-                end;
-                orderHistoryVector := TOrderHistoryEntityFactory.getInstance().getOrders(TOrderHistoryData.PARTIALLYSHIPPED, Self.fromDate, Self.toDate);
-                size := orderHistoryVector.size();
-                for index := 0 to size - 1 do begin
-                    orderHistory_ := TOrderHistory(TJava.ToObject(orderHistoryVector.get(index)));
-                    node_.appendChild(orderHistory_.toXmlNode(document_));
-                end;
-            end;
-            if ((Self.processing) <> ('')) and ((CompareStr(Self.processing, Self.ON_)) = (0)) then begin
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEW) then begin
-                    Self.logUtil.putF('Adding Processing Orders', TJava.Box(Self), 'toXmlNode');
-                end;
-                orderHistoryVector := TOrderHistoryEntityFactory.getInstance().getOrders(TOrderHistoryData.PROCESSING, Self.fromDate, Self.toDate);
-                size := orderHistoryVector.size();
-                for index := 0 to size - 1 do begin
-                    orderHistory_ := TOrderHistory(TJava.ToObject(orderHistoryVector.get(index)));
-                    node_.appendChild(orderHistory_.toXmlNode(document_));
-                end;
-            end;
-            if ((Self.cancelled) <> ('')) and ((CompareStr(Self.cancelled, Self.ON_)) = (0)) then begin
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEW) then begin
-                    Self.logUtil.putF('Adding Cancelled Orders', TJava.Box(Self), 'view');
-                end;
-                orderHistoryVector := TOrderHistoryEntityFactory.getInstance().getOrders(TOrderHistoryData.CANCELLED, Self.fromDate, Self.toDate);
-                size := orderHistoryVector.size();
-                for index := 0 to size - 1 do begin
-                    orderHistory_ := TOrderHistory(TJava.ToObject(orderHistoryVector.get(index)));
-                    node_.appendChild(orderHistory_.toXmlNode(document_));
-                end;
-            end;
-            node_.appendChild(TModDomHelper.createNameValueNodes(document_, TOrderHistoryData.PREPROCESSINGNAME, TOrderHistoryData.PREPROCESSING));
-            node_.appendChild(TModDomHelper.createNameValueNodes(document_, TOrderHistoryData.PROCESSINGNAME, TOrderHistoryData.PROCESSING));
-            node_.appendChild(TModDomHelper.createNameValueNodes(document_, TOrderHistoryData.CANCELLEDNAME, TOrderHistoryData.CANCELLED));
-            node_.appendChild(TModDomHelper.createNameValueNodes(document_, TOrderHistoryData.PARTIALLYSHIPPEDNAME, TOrderHistoryData.PARTIALLYSHIPPED));
-            node_.appendChild(TModDomHelper.createNameValueNodes(document_, TOrderHistoryData.SHIPPEDNAME, TOrderHistoryData.SHIPPED));
-            node_.appendChild(TModDomHelper.createNameValueNodes(document_, GLOBALS2.VIEWNAME, GLOBALS2.VIEW));
-            Exit(node_);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().XSLLOGGINGERROR) then begin
-                Self.logUtil.put(Self.commonStrings.FAILURE, TJava.Box(Self), 'toXmlNode', TJava.Box(e));
-            end;
-            Exit(nil);
-            end;
-        end;
-end;
-    
-
-function TDateRangeOrderHistoryView.isValid: Boolean;
-var
-  isValid: Boolean;
-  calendar: TCalendar;
-  currentTime: Int64;
-  rangeDate: string;
-  thirtyDays: Int64;
-  oneWeek: Int64;
-  oneDay: Int64;
-  oneHour: Int64;
-  rangeDateLong: Int64;
-  time: string;
-  stringBuffer: TStringMaker;
-begin
-        try
-            isValid := True;
-            if ((Self.dateType) = ('')) or ((((CompareStr(Self.dateType, TOrderHistoryData.TYPELONG)) <> (0)) and ((CompareStr(Self.dateType, TOrderHistoryData.TYPECAESAR)) <> (0)))) then begin
-                isValid := False;
-            end;
-            if (Self.dateType) <> ('') then begin
-                if (CompareStr(Self.dateType, TOrderHistoryData.TYPELONG)) = (0) then begin
-                    calendar := TCalendar.getInstance();
-                    currentTime := calendar.getTimeInMillis();
-                    rangeDate := TStringUtil.getInstance().EMPTY_STRING;
-                    if (CompareStr(Self.command, Self.VIEWORDERSINLASTHOUR)) = (0) then begin
-                        oneHour := ((60) * (60)) * (1000);
-                        rangeDate := oneHour.toString();
-                    end else if (CompareStr(Self.command, Self.VIEWORDERSINLASTDAY)) = (0) then begin
-                        oneDay := (((24) * (60)) * (60)) * (1000);
-                        rangeDate := oneDay.toString();
-                    end else if (CompareStr(Self.command, Self.VIEWORDERSINLASTWEEK)) = (0) then begin
-                        oneWeek := ((((7) * (24)) * (60)) * (60)) * (1000);
-                        rangeDate := oneWeek.toString();
-                    end else if (CompareStr(Self.command, Self.VIEWORDERSINLAST30DAYS)) = (0) then begin
-                        thirtyDays := ((((30) * (24)) * (60)) * (60)) * (1000);
-                        rangeDate := thirtyDays.toString();
-                    end else if (CompareStr(Self.command, Self.VIEWALLORDERS)) = (0) then begin
-                        rangeDate := currentTime.toString();
-                    end;
-                    rangeDateLong := StrToInt64(rangeDate);
-                    Self.fromDate := (currentTime) - (rangeDateLong).toString();
-                    time := TJava.NewString(currentTime.toString());
-                    Self.toDate := time;
-                end else if (CompareStr(Self.dateType, TOrderHistoryData.TYPECAESAR)) = (0) then begin
-                    calendar := TCalendar.getInstance();
-                    TTimeUtil.getInstance().setCalendar(calendar, Self.fromYear, Self.fromMonth, Self.fromDay, Self.fromHour);
-                    Self.fromDate := calendar.getTimeInMillis().toString();
-                    TTimeUtil.getInstance().setCalendar(calendar, Self.toYear, Self.toMonth, Self.toDay, Self.toHour);
-                    Self.toDate := calendar.getTimeInMillis().toString();
-                end;
-                if ((Self.toDate = '')) or ((System.Length(Self.toDate)) > (Self.MAXLEN)) then begin
-                    isValid := False;
-                end;
-                if ((Self.fromDate = '')) or ((System.Length(Self.fromDate)) > (Self.MAXLEN)) then begin
-                    isValid := False;
-                end;
-            end;
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEW) then begin
-                stringBuffer := TStringMaker.Create();
-                stringBuffer.append('Attempt to View orders in (fromDate=');
-                stringBuffer.append(Self.fromDate);
-                stringBuffer.append(',toDate=');
-                stringBuffer.append(Self.toDate);
-                stringBuffer.append(')');
-                Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), Self.commonStrings.IS_VALID);
-            end;
-            Exit(isValid);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEW) then begin
-                Self.logUtil.put('Exception in validation', TJava.Box(Self), Self.commonStrings.IS_VALID, TJava.Box(e));
-            end;
-            Exit(False);
-            end;
-        end;
-end;
-    
-
-function TDateRangeOrderHistoryView.toValidationInfoDoc: TDocument;
-begin
-        Exit(nil);
-end;
-    
-
-function TDateRangeOrderHistoryView.toValidationInfoNode(document_: TDocument): TNode;
-begin
-        Exit(nil);
-end;
-    
-
-// throws Exception
-function TDateRangeOrderHistoryView.validationInfo: string;
-var
-  result_: TStringMaker;
-begin
-        try
-            result_ := TStringMaker.Create();
-            if ((Self.dateType) = ('')) or ((((CompareStr(Self.dateType, TOrderHistoryData.TYPELONG)) <> (0)) and ((CompareStr(Self.dateType, TOrderHistoryData.TYPECAESAR)) <> (0)))) then begin
-                result_.append('DATETYPE not recognized');
-            end;
-            if ((Self.toDate = '')) or ((System.Length(Self.toDate)) > (Self.MAXLEN)) then begin
-                result_.append('Invalid To Date');
-            end;
-            if ((Self.fromDate = '')) or ((System.Length(Self.fromDate)) > (Self.MAXLEN)) then begin
-                result_.append('Invalid From Date');
-            end;
-            Exit(result_.toString());
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEWERROR) then begin
-                Self.logUtil.put('Failed to generate validation error info', TJava.Box(Self), 'validationInfo()', TJava.Box(e));
-            end;
-            Exit('Error Getting Validation Info');
-            end;
-        end;
-end;
-    
-
-// throws Exception
-function TDateRangeOrderHistoryView.getTransformInfoInterface: ITransformInfoInterface;
-begin
-        Exit(inherited getTransformInfoInterface());
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass DateRangeOrderHistoryView extends HttpStoreComponentView implements ValidationComponentInterface DomNodeInterface*)
+TYPE
+  DateRangeOrderHistoryView* = POINTER TO RECORD (HttpStoreComponentView)
+    f_logUtil*: Object
+    f_VIEWALLORDERS*: Object
+    f_VIEWORDERSINLASTHOUR*: Object
+    f_VIEWORDERSINLASTDAY*: Object
+    f_VIEWORDERSINLASTWEEK*: Object
+    f_VIEWORDERSINLAST30DAYS*: Object
+    f_request*: Object
+    f_shipped*: Object
+    f_partiallyShipped*: Object
+    f_processing*: Object
+    f_preprocessing*: Object
+    f_cancelled*: Object
+    f_dateType*: Object
+    f_toDate*: Object
+    f_fromDate*: Object
+    f_fromYear*: Object
+    f_fromMonth*: Object
+    f_fromDay*: Object
+    f_fromHour*: Object
+    f_toYear*: Object
+    f_toMonth*: Object
+    f_toDay*: Object
+    f_toHour*: Object
+    f_command*: Object
+    f_ON*: Object
+    f_MAXLEN*: INT32
+  END
+VAR
+  DateRangeOrderHistoryView__sinit: BOOLEAN
+PROCEDURE DateRangeOrderHistoryView__clinit*();
+BEGIN
+    IF DateRangeOrderHistoryView__sinit THEN RETURN END
+    DateRangeOrderHistoryView__sinit := TRUE
+    HttpStoreComponentView__clinit()
+END DateRangeOrderHistoryView__clinit;
+PROCEDURE DateRangeOrderHistoryView__initFields*(this: DateRangeOrderHistoryView);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_VIEWALLORDERS := jr_str("View All")
+    this.f_VIEWORDERSINLASTHOUR := jr_str("Last Hour")
+    this.f_VIEWORDERSINLASTDAY := jr_str("Last Day")
+    this.f_VIEWORDERSINLASTWEEK := jr_str("Last Week")
+    this.f_VIEWORDERSINLAST30DAYS := jr_str("30 Days")
+    this.f_ON := jr_str("on")
+    this.f_MAXLEN := 15
+END DateRangeOrderHistoryView__initFields;
+PROCEDURE DateRangeOrderHistoryView__init_1__pO*(this: DateRangeOrderHistoryView; l_transformInfoInterface: Object);
+BEGIN
+        HttpStoreComponentView__init_1__hO(this, l_transformInfoInterface)
+        DateRangeOrderHistoryView__initFields(this)
+        this.f_request := jcast_HttpServletRequest(jm_getRequest_0__h__cPageContext(DateRangeOrderHistoryView__u_getPageContext_0__h(this)))
+        DateRangeOrderHistoryView__u_getFormData_0__h(this)
+END DateRangeOrderHistoryView__init_1__pO;
+PROCEDURE DateRangeOrderHistoryView__new_1__pO*(l_transformInfoInterface: Object): Object;
+  VAR this: DateRangeOrderHistoryView
+BEGIN
+    DateRangeOrderHistoryView__clinit()
+    NEW(this)
+    DateRangeOrderHistoryView__init_1__pO(this, l_transformInfoInterface)
+    RETURN this
+END DateRangeOrderHistoryView__new_1__pO;
+PROCEDURE (this: DateRangeOrderHistoryView) m_getFormData_0__p_rV*();
+BEGIN
+        this.f_dateType := jm_getParameter_1__hT__cHttpServletRequest(this.f_request, OrderHistoryData__sget_DATETYPE())
+        this.f_preprocessing := jm_getParameter_1__hT__cHttpServletRequest(this.f_request, OrderHistoryData__sget_PREPROCESSINGNAME())
+        this.f_shipped := jm_getParameter_1__hT__cHttpServletRequest(this.f_request, OrderHistoryData__sget_SHIPPEDNAME())
+        this.f_partiallyShipped := jm_getParameter_1__hT__cHttpServletRequest(this.f_request, OrderHistoryData__sget_PARTIALLYSHIPPEDNAME())
+        this.f_processing := jm_getParameter_1__hT__cHttpServletRequest(this.f_request, OrderHistoryData__sget_PROCESSINGNAME())
+        this.f_cancelled := jm_getParameter_1__hT__cHttpServletRequest(this.f_request, OrderHistoryData__sget_CANCELLEDNAME())
+        this.f_fromYear := jm_getParameter_1__hT__cHttpServletRequest(this.f_request, OrderHistoryData__sget_FROMYEAR())
+        this.f_fromMonth := jm_getParameter_1__hT__cHttpServletRequest(this.f_request, OrderHistoryData__sget_FROMMONTH())
+        this.f_fromDay := jm_getParameter_1__hT__cHttpServletRequest(this.f_request, OrderHistoryData__sget_FROMDAY())
+        this.f_fromHour := jm_getParameter_1__hT__cHttpServletRequest(this.f_request, OrderHistoryData__sget_FROMHOUR())
+        this.f_toYear := jm_getParameter_1__hT__cHttpServletRequest(this.f_request, OrderHistoryData__sget_TOYEAR())
+        this.f_toMonth := jm_getParameter_1__hT__cHttpServletRequest(this.f_request, OrderHistoryData__sget_TOMONTH())
+        this.f_toDay := jm_getParameter_1__hT__cHttpServletRequest(this.f_request, OrderHistoryData__sget_TODAY())
+        this.f_toHour := jm_getParameter_1__hT__cHttpServletRequest(this.f_request, OrderHistoryData__sget_TOHOUR())
+        this.f_command := jm_getParameter_1__hT__cHttpServletRequest(this.f_request, GLOBALS2__sget_ADMINCOMMAND())
+END m_getFormData_0__p_rV;
+PROCEDURE (this: DateRangeOrderHistoryView) m_addDomNodeInterfaces_0__p_rV*();
+BEGIN
+        DateRangeOrderHistoryView__u_addDomNodeInterface_1__hO(this, jcast_DomNodeInterface(this))
+END m_addDomNodeInterfaces_0__p_rV;
+PROCEDURE (this: DateRangeOrderHistoryView) m_view_0__p_rT*(): Object;
+  VAR
+    l_e: Object
+    jres_N78438: JAny
+    jexc_N78438: Object
+    jtbrk_N78438: BOOLEAN
+    jtcont_N78438: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N78438();
+  BEGIN
+            DateRangeOrderHistoryView__u_addDomNodeInterfaces_0__h(this)
+            jretv := DateRangeOrderHistoryView__super_view_0__h(this); jret := TRUE; RETURN
+  END jtry_N78438;
+BEGIN
+        jtbrk_N78438 := FALSE; jtcont_N78438 := FALSE
+        PCALL(jres_N78438, jtry_N78438)
+        IF jres_N78438 # NIL THEN
+            jexc_N78438 := jr_excObj(jres_N78438)
+            IF jisa_Exception(jexc_N78438) THEN
+                l_e := jexc_N78438
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_TAGHELPERERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("view()"), l_e)
+            END
+            jr_throw(l_e)
+            ELSE
+                RAISE(jres_N78438)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_view_0__p_rT;
+PROCEDURE (this: DateRangeOrderHistoryView) m_toXmlNode_1__pO_rO*(l_document: Object): Object;
+  VAR
+    l_stringBuffer: Object
+    l_node: Object
+    l_orderHistoryVector: Object
+    l_size: INT32
+    l_orderHistory: Object
+    l_index: INT32
+    l_e: Object
+    jres_N78685: JAny
+    jexc_N78685: Object
+    jtbrk_N78685: BOOLEAN
+    jtcont_N78685: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N78685();
+  BEGIN
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEW__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                l_stringBuffer := StringMaker__new_0__h()
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Attempt to View orders in (fromDate="))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_fromDate)
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(",toDate="))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_toDate)
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(") and status"))
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jr_str("view"))
+            END
+            l_node := jm_createElement_1__hT__cDocument(l_document, OrderData__sget_ORDERS())
+            IF ((this.f_preprocessing # NIL) & (jm_compareTo_1__hT__cString(this.f_preprocessing, this.f_ON) = 0)) THEN
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEW__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Adding Preprocessing Orders"), this, jr_str("toXmlNode"))
+                END
+                l_orderHistoryVector := jm_getOrders_3__hTTT__cOrderHistoryEntity(OrderHistoryEntityFactory__s_getInstance_0__h(), OrderHistoryData__sget_PREPROCESSING(), DateRangeOrderHistoryView__uget_fromDate(this), DateRangeOrderHistoryView__uget_toDate(this))
+                l_size := jm_size_0__h__cBasicArrayList(l_orderHistoryVector)
+                l_index := 0
+                WHILE (l_index < l_size) DO
+                    l_orderHistory := jcast_OrderHistory(jm_get_1__hI__cBasicArrayList(l_orderHistoryVector, l_index))
+                    jm_appendChild_1__hO__cNode(l_node, jm_toXmlNode_1__hO__cOrderHistory(l_orderHistory, l_document))
+                    l_index := l_index + 1
+                END
+            END
+            IF ((this.f_shipped # NIL) & (jm_compareTo_1__hT__cString(this.f_shipped, this.f_ON) = 0)) THEN
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEW__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Adding Shipped Orders"), this, jr_str("toXmlNode"))
+                END
+                l_orderHistoryVector := jm_getOrders_3__hTTT__cOrderHistoryEntity(OrderHistoryEntityFactory__s_getInstance_0__h(), OrderHistoryData__sget_SHIPPED(), DateRangeOrderHistoryView__uget_fromDate(this), DateRangeOrderHistoryView__uget_toDate(this))
+                l_size := jm_size_0__h__cBasicArrayList(l_orderHistoryVector)
+                l_index := 0
+                WHILE (l_index < l_size) DO
+                    l_orderHistory := jcast_OrderHistory(jm_get_1__hI__cBasicArrayList(l_orderHistoryVector, l_index))
+                    jm_appendChild_1__hO__cNode(l_node, jm_toXmlNode_1__hO__cOrderHistory(l_orderHistory, l_document))
+                    l_index := l_index + 1
+                END
+            END
+            IF ((this.f_partiallyShipped # NIL) & (jm_compareTo_1__hT__cString(this.f_partiallyShipped, this.f_ON) = 0)) THEN
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEW__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Adding Partially Shipped Orders"), this, jr_str("toDomNode"))
+                END
+                l_orderHistoryVector := jm_getOrders_3__hTTT__cOrderHistoryEntity(OrderHistoryEntityFactory__s_getInstance_0__h(), OrderHistoryData__sget_PARTIALLYSHIPPED(), DateRangeOrderHistoryView__uget_fromDate(this), DateRangeOrderHistoryView__uget_toDate(this))
+                l_size := jm_size_0__h__cBasicArrayList(l_orderHistoryVector)
+                l_index := 0
+                WHILE (l_index < l_size) DO
+                    l_orderHistory := jcast_OrderHistory(jm_get_1__hI__cBasicArrayList(l_orderHistoryVector, l_index))
+                    jm_appendChild_1__hO__cNode(l_node, jm_toXmlNode_1__hO__cOrderHistory(l_orderHistory, l_document))
+                    l_index := l_index + 1
+                END
+            END
+            IF ((this.f_processing # NIL) & (jm_compareTo_1__hT__cString(this.f_processing, this.f_ON) = 0)) THEN
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEW__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Adding Processing Orders"), this, jr_str("toXmlNode"))
+                END
+                l_orderHistoryVector := jm_getOrders_3__hTTT__cOrderHistoryEntity(OrderHistoryEntityFactory__s_getInstance_0__h(), OrderHistoryData__sget_PROCESSING(), DateRangeOrderHistoryView__uget_fromDate(this), DateRangeOrderHistoryView__uget_toDate(this))
+                l_size := jm_size_0__h__cBasicArrayList(l_orderHistoryVector)
+                l_index := 0
+                WHILE (l_index < l_size) DO
+                    l_orderHistory := jcast_OrderHistory(jm_get_1__hI__cBasicArrayList(l_orderHistoryVector, l_index))
+                    jm_appendChild_1__hO__cNode(l_node, jm_toXmlNode_1__hO__cOrderHistory(l_orderHistory, l_document))
+                    l_index := l_index + 1
+                END
+            END
+            IF ((this.f_cancelled # NIL) & (jm_compareTo_1__hT__cString(this.f_cancelled, this.f_ON) = 0)) THEN
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEW__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Adding Cancelled Orders"), this, jr_str("view"))
+                END
+                l_orderHistoryVector := jm_getOrders_3__hTTT__cOrderHistoryEntity(OrderHistoryEntityFactory__s_getInstance_0__h(), OrderHistoryData__sget_CANCELLED(), DateRangeOrderHistoryView__uget_fromDate(this), DateRangeOrderHistoryView__uget_toDate(this))
+                l_size := jm_size_0__h__cBasicArrayList(l_orderHistoryVector)
+                l_index := 0
+                WHILE (l_index < l_size) DO
+                    l_orderHistory := jcast_OrderHistory(jm_get_1__hI__cBasicArrayList(l_orderHistoryVector, l_index))
+                    jm_appendChild_1__hO__cNode(l_node, jm_toXmlNode_1__hO__cOrderHistory(l_orderHistory, l_document))
+                    l_index := l_index + 1
+                END
+            END
+            jm_appendChild_1__hO__cNode(l_node, ModDomHelper__s_createNameValueNodes_3__hOTT(l_document, OrderHistoryData__sget_PREPROCESSINGNAME(), OrderHistoryData__sget_PREPROCESSING()))
+            jm_appendChild_1__hO__cNode(l_node, ModDomHelper__s_createNameValueNodes_3__hOTT(l_document, OrderHistoryData__sget_PROCESSINGNAME(), OrderHistoryData__sget_PROCESSING()))
+            jm_appendChild_1__hO__cNode(l_node, ModDomHelper__s_createNameValueNodes_3__hOTT(l_document, OrderHistoryData__sget_CANCELLEDNAME(), OrderHistoryData__sget_CANCELLED()))
+            jm_appendChild_1__hO__cNode(l_node, ModDomHelper__s_createNameValueNodes_3__hOTT(l_document, OrderHistoryData__sget_PARTIALLYSHIPPEDNAME(), OrderHistoryData__sget_PARTIALLYSHIPPED()))
+            jm_appendChild_1__hO__cNode(l_node, ModDomHelper__s_createNameValueNodes_3__hOTT(l_document, OrderHistoryData__sget_SHIPPEDNAME(), OrderHistoryData__sget_SHIPPED()))
+            jm_appendChild_1__hO__cNode(l_node, ModDomHelper__s_createNameValueNodes_3__hOTT(l_document, GLOBALS2__sget_VIEWNAME(), GLOBALS2__sget_VIEW()))
+            jretv := l_node; jret := TRUE; RETURN
+  END jtry_N78685;
+BEGIN
+        jtbrk_N78685 := FALSE; jtcont_N78685 := FALSE
+        PCALL(jres_N78685, jtry_N78685)
+        IF jres_N78685 # NIL THEN
+            jexc_N78685 := jr_excObj(jres_N78685)
+            IF jisa_Exception(jexc_N78685) THEN
+                l_e := jexc_N78685
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_XSLLOGGINGERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_FAILURE__cCommonStrings(this.f_commonStrings), this, jr_str("toXmlNode"), l_e)
+            END
+            RETURN NIL
+            ELSE
+                RAISE(jres_N78685)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_toXmlNode_1__pO_rO;
+PROCEDURE (this: DateRangeOrderHistoryView) m_isValid_0__p_rO*(): Object;
+  VAR
+    l_isValid: Object
+    l_calendar: Object
+    l_currentTime: INT64
+    l_rangeDate: Object
+    l_thirtyDays: INT64
+    l_oneWeek: INT64
+    l_oneDay: INT64
+    l_oneHour: INT64
+    l_rangeDateLong: INT64
+    l_time: Object
+    l_stringBuffer: Object
+    l_e: Object
+    jres_N82265: JAny
+    jexc_N82265: Object
+    jtbrk_N82265: BOOLEAN
+    jtcont_N82265: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N82265();
+  BEGIN
+            l_isValid := TRUE
+            IF ((this.f_dateType = NIL) OR (((jm_compareTo_1__hT__cString(this.f_dateType, OrderHistoryData__sget_TYPELONG()) # 0) & (jm_compareTo_1__hT__cString(this.f_dateType, OrderHistoryData__sget_TYPECAESAR()) # 0)))) THEN
+                l_isValid := FALSE
+            END
+            IF (this.f_dateType # NIL) THEN
+                IF (jm_compareTo_1__hT__cString(this.f_dateType, OrderHistoryData__sget_TYPELONG()) = 0) THEN
+                    l_calendar := Calendar__s_getInstance_0__h()
+                    l_currentTime := jm_getTimeInMillis_0__h__cCalendar(l_calendar)
+                    l_rangeDate := jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h())
+                    IF (jm_compareTo_1__hT__cString(this.f_command, this.f_VIEWORDERSINLASTHOUR) = 0) THEN
+                        l_oneHour := ((60 * 60) * 1000)
+                        l_rangeDate := jm_toString_0__h__cLong(Long__new_1__hJ(l_oneHour))
+                    ELSIF (jm_compareTo_1__hT__cString(this.f_command, this.f_VIEWORDERSINLASTDAY) = 0) THEN
+                        l_oneDay := (((24 * 60) * 60) * 1000)
+                        l_rangeDate := jm_toString_0__h__cLong(Long__new_1__hJ(l_oneDay))
+                    ELSIF (jm_compareTo_1__hT__cString(this.f_command, this.f_VIEWORDERSINLASTWEEK) = 0) THEN
+                        l_oneWeek := ((((7 * 24) * 60) * 60) * 1000)
+                        l_rangeDate := jm_toString_0__h__cLong(Long__new_1__hJ(l_oneWeek))
+                    ELSIF (jm_compareTo_1__hT__cString(this.f_command, this.f_VIEWORDERSINLAST30DAYS) = 0) THEN
+                        l_thirtyDays := ((((30 * 24) * 60) * 60) * 1000)
+                        l_rangeDate := jm_toString_0__h__cLong(Long__new_1__hJ(l_thirtyDays))
+                    ELSIF (jm_compareTo_1__hT__cString(this.f_command, this.f_VIEWALLORDERS) = 0) THEN
+                        l_rangeDate := jm_toString_0__h__cLong(Long__new_1__hJ(l_currentTime))
+                    END
+                    l_rangeDateLong := jm_longValue_0__h__cLong(Long__new_1__hT(l_rangeDate))
+                    this.f_fromDate := jm_toString_0__h__cLong(Long__new_1__hJ((l_currentTime - l_rangeDateLong)))
+                    l_time := String__new_1__hT(jm_toString_0__h__cLong(Long__new_1__hJ(l_currentTime)))
+                    this.f_toDate := l_time
+                ELSIF (jm_compareTo_1__hT__cString(this.f_dateType, OrderHistoryData__sget_TYPECAESAR()) = 0) THEN
+                    l_calendar := Calendar__s_getInstance_0__h()
+                    jm_setCalendar_5__hOTTTT__cTimeUtil(TimeUtil__s_getInstance_0__h(), l_calendar, this.f_fromYear, this.f_fromMonth, this.f_fromDay, this.f_fromHour)
+                    this.f_fromDate := jm_toString_0__h__cLong(Long__new_1__hJ(jm_getTimeInMillis_0__h__cCalendar(l_calendar)))
+                    jm_setCalendar_5__hOTTTT__cTimeUtil(TimeUtil__s_getInstance_0__h(), l_calendar, this.f_toYear, this.f_toMonth, this.f_toDay, this.f_toHour)
+                    this.f_toDate := jm_toString_0__h__cLong(Long__new_1__hJ(jm_getTimeInMillis_0__h__cCalendar(l_calendar)))
+                END
+                IF (jm_isEmpty_1__hT__cStringValidationUtil(StringValidationUtil__s_getInstance_0__h(), this.f_toDate) OR (jm_length_0__h__cString(this.f_toDate) > this.f_MAXLEN)) THEN
+                    l_isValid := FALSE
+                END
+                IF (jm_isEmpty_1__hT__cStringValidationUtil(StringValidationUtil__s_getInstance_0__h(), this.f_fromDate) OR (jm_length_0__h__cString(this.f_fromDate) > this.f_MAXLEN)) THEN
+                    l_isValid := FALSE
+                END
+            END
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEW__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                l_stringBuffer := StringMaker__new_0__h()
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Attempt to View orders in (fromDate="))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_fromDate)
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(",toDate="))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_toDate)
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(")"))
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jgetf_IS_VALID__cCommonStrings(this.f_commonStrings))
+            END
+            jretv := l_isValid; jret := TRUE; RETURN
+  END jtry_N82265;
+BEGIN
+        jtbrk_N82265 := FALSE; jtcont_N82265 := FALSE
+        PCALL(jres_N82265, jtry_N82265)
+        IF jres_N82265 # NIL THEN
+            jexc_N82265 := jr_excObj(jres_N82265)
+            IF jisa_Exception(jexc_N82265) THEN
+                l_e := jexc_N82265
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEW__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_str("Exception in validation"), this, jgetf_IS_VALID__cCommonStrings(this.f_commonStrings), l_e)
+            END
+            RETURN FALSE
+            ELSE
+                RAISE(jres_N82265)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_isValid_0__p_rO;
+PROCEDURE (this: DateRangeOrderHistoryView) m_toValidationInfoDoc_0__p_rO*(): Object;
+BEGIN
+        RETURN NIL
+    RETURN NIL
+END m_toValidationInfoDoc_0__p_rO;
+PROCEDURE (this: DateRangeOrderHistoryView) m_toValidationInfoNode_1__pO_rO*(l_document: Object): Object;
+BEGIN
+        RETURN NIL
+    RETURN NIL
+END m_toValidationInfoNode_1__pO_rO;
+PROCEDURE (this: DateRangeOrderHistoryView) m_validationInfo_0__p_rT*(): Object;
+  VAR
+    l_result: Object
+    l_e: Object
+    jres_N84948: JAny
+    jexc_N84948: Object
+    jtbrk_N84948: BOOLEAN
+    jtcont_N84948: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N84948();
+  BEGIN
+            l_result := StringMaker__new_0__h()
+            IF ((this.f_dateType = NIL) OR (((jm_compareTo_1__hT__cString(this.f_dateType, OrderHistoryData__sget_TYPELONG()) # 0) & (jm_compareTo_1__hT__cString(this.f_dateType, OrderHistoryData__sget_TYPECAESAR()) # 0)))) THEN
+                jm_append_1__hT__cStringMaker(l_result, jr_str("DATETYPE not recognized"))
+            END
+            IF (jm_isEmpty_1__hT__cStringValidationUtil(StringValidationUtil__s_getInstance_0__h(), this.f_toDate) OR (jm_length_0__h__cString(this.f_toDate) > this.f_MAXLEN)) THEN
+                jm_append_1__hT__cStringMaker(l_result, jr_str("Invalid To Date"))
+            END
+            IF (jm_isEmpty_1__hT__cStringValidationUtil(StringValidationUtil__s_getInstance_0__h(), this.f_fromDate) OR (jm_length_0__h__cString(this.f_fromDate) > this.f_MAXLEN)) THEN
+                jm_append_1__hT__cStringMaker(l_result, jr_str("Invalid From Date"))
+            END
+            jretv := jm_toString_0__h__cStringMaker(l_result); jret := TRUE; RETURN
+  END jtry_N84948;
+BEGIN
+        jtbrk_N84948 := FALSE; jtcont_N84948 := FALSE
+        PCALL(jres_N84948, jtry_N84948)
+        IF jres_N84948 # NIL THEN
+            jexc_N84948 := jr_excObj(jres_N84948)
+            IF jisa_Exception(jexc_N84948) THEN
+                l_e := jexc_N84948
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEWERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_str("Failed to generate validation error info"), this, jr_str("validationInfo()"), l_e)
+            END
+            RETURN jr_str("Error Getting Validation Info")
+            ELSE
+                RAISE(jres_N84948)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_validationInfo_0__p_rT;
+PROCEDURE (this: DateRangeOrderHistoryView) m_getTransformInfoInterface_0__p_rO*(): Object;
+BEGIN
+        RETURN DateRangeOrderHistoryView__super_getTransformInfoInterface_0__h(this)
+    RETURN NIL
+END m_getTransformInfoInterface_0__p_rO;
 

@@ -1,84 +1,78 @@
-{
- 
-  AllBinary Open License Version 1 
-  Copyright (c) 2011 AllBinary 
-   
-  By agreeing to this license you and any business entity you represent are 
-  legally bound to the AllBinary Open License Version 1 legal agreement. 
-   
-  You may obtain the AllBinary Open License Version 1 legal agreement from 
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository. 
-   
-  Created By: Travis Berthelot 
-    
-}
-// Generated Code Do Not Modify
-// package org.allbinary.logic.system.hardware
-unit HardwareFactory;
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.logic.system.hardware*)
 
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, GenericOperatingSystem, HardwareInterface;
-
-type
-  {AB:TYPES}
-  THardwareFactory = class(TObject)
-  public
-    class var instance: THardwareFactory;
-        class function getInstance: THardwareFactory; overload; static;
-        constructor Create;
-        class function getInstance(os: TGenericOperatingSystem): IHardwareInterface; overload; static;
-  end;
-
-implementation
-uses
-  OperatingSystems, LinuxHardware, WindowsHardware;
-
-
-{AB:CODE}
-    
-
-class function THardwareFactory.getInstance: THardwareFactory;
-begin
-        Exit(THardwareFactory.instance);
-end;
-    
-
-constructor THardwareFactory.Create;
-begin
-    inherited Create;
-end;
-    
-
-// throws Exception
-class function THardwareFactory.getInstance(os: TGenericOperatingSystem): IHardwareInterface;
-var
-  operatingSystems_: TOperatingSystems;
-begin
-        try
-            operatingSystems_ := TOperatingSystems.getInstance();
-            if (os.getName().compareTo(operatingSystems_.LINUX)) = (0) then begin
-                Exit((TJava.ToObject(TLinuxHardware.Create()) as IHardwareInterface));
-            end else if (os.getName().indexOf(operatingSystems_.WINDOWS)) >= (0) then begin
-                Exit((TJava.ToObject(TWindowsHardware.Create()) as IHardwareInterface));
-            end;
-            raise SysUtils.Exception.Create('No Hardware Imp for: ' + os.getName());
-        except
-            on e: SysUtils.Exception do begin
-            raise e;
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  THardwareFactory.instance := THardwareFactory.Create();
-  {AB:END}
-
-end.
+(*jclass HardwareFactory extends Object*)
+TYPE
+  HardwareFactory* = POINTER TO RECORD (Object)
+  END
+VAR
+  HardwareFactory__sinit: BOOLEAN
+  HardwareFactory__sv_instance*: Object
+PROCEDURE HardwareFactory__sget_instance*(): Object; BEGIN HardwareFactory__clinit(); RETURN HardwareFactory__sv_instance END HardwareFactory__sget_instance;
+PROCEDURE HardwareFactory__sset_instance*(v: Object): Object; BEGIN HardwareFactory__clinit(); HardwareFactory__sv_instance := v; RETURN v END HardwareFactory__sset_instance;
+PROCEDURE HardwareFactory__clinit*();
+BEGIN
+    IF HardwareFactory__sinit THEN RETURN END
+    HardwareFactory__sinit := TRUE
+    Object__clinit()
+    HardwareFactory__sv_instance := HardwareFactory__new_0__h()
+END HardwareFactory__clinit;
+PROCEDURE HardwareFactory__initFields*(this: HardwareFactory);
+BEGIN
+END HardwareFactory__initFields;
+PROCEDURE HardwareFactory__s_getInstance_0__p*(): Object;
+BEGIN
+    HardwareFactory__clinit()
+        RETURN HardwareFactory__sget_instance()
+    RETURN NIL
+END HardwareFactory__s_getInstance_0__p;
+PROCEDURE HardwareFactory__init_0__p*(this: HardwareFactory);
+BEGIN
+    Object__init_0__h(this)
+    HardwareFactory__initFields(this)
+END HardwareFactory__init_0__p;
+PROCEDURE HardwareFactory__new_0__p*(): Object;
+  VAR this: HardwareFactory
+BEGIN
+    HardwareFactory__clinit()
+    NEW(this)
+    HardwareFactory__init_0__p(this)
+    RETURN this
+END HardwareFactory__new_0__p;
+PROCEDURE HardwareFactory__s_getInstance_1__pO*(l_os: Object): Object;
+  VAR
+    l_operatingSystems: Object
+    l_e: Object
+    jres_N68440: JAny
+    jexc_N68440: Object
+    jtbrk_N68440: BOOLEAN
+    jtcont_N68440: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N68440();
+  BEGIN
+            l_operatingSystems := OperatingSystems__s_getInstance_0__h()
+            IF (jm_compareTo_1__hT__cString(jm_getName_0__h__cGenericOperatingSystem(l_os), jgetf_LINUX__cOperatingSystems(l_operatingSystems)) = 0) THEN
+                jretv := jcast_HardwareInterface(LinuxHardware__new_0__h()); jret := TRUE; RETURN
+            ELSIF (jm_indexOf_1__hT__cString(jm_getName_0__h__cGenericOperatingSystem(l_os), jgetf_WINDOWS__cOperatingSystems(l_operatingSystems)) >= 0) THEN
+                jretv := jcast_HardwareInterface(WindowsHardware__new_0__h()); jret := TRUE; RETURN
+            END
+            jr_throw(Exception__new_1__hT(jr_concat(jr_str("No Hardware Imp for: "), jm_getName_0__h__cGenericOperatingSystem(l_os))))
+  END jtry_N68440;
+BEGIN
+    HardwareFactory__clinit()
+        jtbrk_N68440 := FALSE; jtcont_N68440 := FALSE
+        PCALL(jres_N68440, jtry_N68440)
+        IF jres_N68440 # NIL THEN
+            jexc_N68440 := jr_excObj(jres_N68440)
+            IF jisa_Exception(jexc_N68440) THEN
+                l_e := jexc_N68440
+            jr_throw(l_e)
+            ELSE
+                RAISE(jres_N68440)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END HardwareFactory__s_getInstance_1__pO;
 

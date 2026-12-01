@@ -1,180 +1,144 @@
-{
- 
-  AllBinary Open License Version 1 
-  Copyright (c) 2011 AllBinary 
-   
-  By agreeing to this license you and any business entity you represent are 
-  legally bound to the AllBinary Open License Version 1 legal agreement. 
-   
-  You may obtain the AllBinary Open License Version 1 legal agreement from 
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository. 
-   
-  Created By: Travis Berthelot 
-    
-}
-// Generated Code Do Not Modify
-// package org.allbinary.data.tables.advertisement.campaign.internal
-unit AdvertisementCampaignInternalEntity;
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.data.tables.advertisement.campaign.internal*)
 
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicArrayList, AdvertisementCampaignInterface, AdvertisementCampaignsInterface, LogUtil, AbSqlBean, AdvertisementCampaignInternalEntityInterface;
-
-type
-  {AB:TYPES}
-  TAdvertisementCampaignInternalEntity = class(TAbSqlBean, IAdvertisementCampaignInternalEntityInterface)
-  public
-    logUtil: TLogUtil;
-    tableName: string;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create;
-        procedure delete_(value: string); virtual;
-        function getCampaignsInStore(storeName: string): IAdvertisementCampaignsInterface; virtual;
-        function get(storeName: string; name: string): IAdvertisementCampaignInterface; virtual;
-        procedure update(updatedValues: TJavaHashMap<TObject, TObject>); virtual;
-        function createTableStatement: string;
-        function createTable: string; virtual;
-        function dropTable: string; virtual;
-        procedure insert(values: TBasicArrayList); virtual;
-  end;
-
-implementation
-uses
-  BasicArrayListD, AdvertisementCampaign, AdvertisementCampaignData, AdvertisementCampaigns, StoreFrontData, EntryData, UserDbInitInfo, TimeData, StdUtil, StringMaker;
-
-
-{AB:CODE}
-
-procedure TAdvertisementCampaignInternalEntity.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.tableName := 'adCampaignInternal';
-end;
-
-function TAdvertisementCampaignInternalEntity.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TAdvertisementCampaignInternalEntity.Create;
-begin
-        inherited Create(TUserDbInitInfo.Create());
-        InitFields;
-        Self.setTableName(Self.tableName);
-end;
-    
-
-procedure TAdvertisementCampaignInternalEntity.delete_(value: string);
-begin
-        try
-            inherited deleteWhere(TStoreFrontData.getInstance().NAME, value);
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.putF(Self.commonStrings.SUCCESS, TJava.Box(Self), Self.commonStrings.delete_);
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.put(Self.commonStrings.FAILURE, TJava.Box(Self), Self.commonStrings.delete_, TJava.Box(e));
-            end;
-            end;
-        end;
-end;
-    
-
-function TAdvertisementCampaignInternalEntity.getCampaignsInStore(storeName: string): IAdvertisementCampaignsInterface;
-var
-  keysAndValues: TJavaHashMap<TObject, TObject>;
-  hashMapVector: TBasicArrayList;
-  vector: TBasicArrayList;
-  size: Integer;
-  hashMap_: TJavaHashMap<TObject, TObject>;
-  index: Integer;
-begin
-        keysAndValues := TStdUtil.getInstance().createHashMap();
-        keysAndValues.put(TJava.Box(TStoreFrontData.getInstance().NAME), TJava.Box(storeName));
-        hashMapVector := inherited getRows(keysAndValues);
-        vector := TBasicArrayListD.Create();
-        size := hashMapVector.size();
-        for index := 0 to size - 1 do begin
-            hashMap_ := TJavaHashMap<TObject, TObject>(TJava.ToObject(hashMapVector.get(index)));
-            if (hashMap_) <> (nil) then begin
-                vector.add(TJava.Box((TJava.ToObject(TAdvertisementCampaign.Create(hashMap_)) as IAdvertisementCampaignInterface)));
-            end;
-        end;
-        Exit((TJava.ToObject(TAdvertisementCampaigns.Create(vector)) as IAdvertisementCampaignsInterface));
-end;
-    
-
-function TAdvertisementCampaignInternalEntity.get(storeName: string; name: string): IAdvertisementCampaignInterface;
-var
-  keysAndValues: TJavaHashMap<TObject, TObject>;
-  hashMap_: TJavaHashMap<TObject, TObject>;
-begin
-        keysAndValues := TStdUtil.getInstance().createHashMap();
-        keysAndValues.put(TJava.Box(TStoreFrontData.getInstance().NAME), TJava.Box(storeName));
-        keysAndValues.put(TJava.Box(TAdvertisementCampaignData.getInstance().NAME), TJava.Box(name));
-        hashMap_ := inherited getRow(keysAndValues);
-        if (hashMap_) <> (nil) then begin
-            Exit((TJava.ToObject(TAdvertisementCampaign.Create(hashMap_)) as IAdvertisementCampaignInterface));
-        end else begin
-            Exit(nil);
-        end;
-end;
-    
-
-procedure TAdvertisementCampaignInternalEntity.update(updatedValues: TJavaHashMap<TObject, TObject>);
-begin
-        inherited updateWhere(TEntryData.getInstance().getInstance().ID, TJava.UnboxString(TJava.ToObject(updatedValues.get(TJava.Box(TEntryData.getInstance().getInstance().ID)))), updatedValues);
-end;
-    
-
-function TAdvertisementCampaignInternalEntity.createTableStatement: string;
-var
-  entryData_: TEntryData;
-  advertisementCampaignData_: TAdvertisementCampaignData;
-  stringBuffer: TStringMaker;
-begin
-        entryData_ := TEntryData.getInstance().getInstance();
-        advertisementCampaignData_ := TAdvertisementCampaignData.getInstance();
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append(Self.sqlStrings.CREATE_TABLE);
-        stringBuffer.append(Self.getTableName());
-        stringBuffer.append(Self.sqlStrings.START);
-        stringBuffer.append(entryData_.ID).append(Self.sqlTypeStrings.MAX_BIG_INT_UNSIGNED_NOT_NULL).append(TStoreFrontData.getInstance().NAME).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(advertisementCampaignData_.NAME).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(advertisementCampaignData_.DESCRIPTION).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(advertisementCampaignData_.CONFIG).append(Self.sqlTypeStrings.BLOB_NOT_NULL).append(TTimeData.getInstance().START).append(Self.sqlTypeStrings.MAX_BIG_INT_UNSIGNED_NOT_NULL).append(TTimeData.getInstance().END_).append(Self.sqlTypeStrings.MAX_BIG_INT_UNSIGNED_NOT_NULL).append(entryData_.TIMECREATED).append(Self.sqlTypeStrings.MAX_BIG_INT_UNSIGNED_NOT_NULL).append(entryData_.LASTMODIFIED).append(Self.sqlTypeStrings.MAX_BIG_INT_UNSIGNED_NOT_NULL).append(Self.sqlStrings.PRIMARY_KEY).append(entryData_.ID).append(Self.sqlStrings.END_);
-        Exit(stringBuffer.toString());
-end;
-    
-
-function TAdvertisementCampaignInternalEntity.createTable: string;
-var
-  returnStr: string;
-begin
-        returnStr := inherited createTable(Self.createTableStatement());
-        Exit(returnStr);
-end;
-    
-
-function TAdvertisementCampaignInternalEntity.dropTable: string;
-begin
-        Exit(inherited dropTable());
-end;
-    
-
-procedure TAdvertisementCampaignInternalEntity.insert(values: TBasicArrayList);
-begin
-        inherited insert(values);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass AdvertisementCampaignInternalEntity extends AbSqlBean implements AdvertisementCampaignInternalEntityInterface*)
+TYPE
+  AdvertisementCampaignInternalEntity* = POINTER TO RECORD (AbSqlBean)
+    f_logUtil*: Object
+    f_tableName*: Object
+  END
+VAR
+  AdvertisementCampaignInternalEntity__sinit: BOOLEAN
+PROCEDURE AdvertisementCampaignInternalEntity__clinit*();
+BEGIN
+    IF AdvertisementCampaignInternalEntity__sinit THEN RETURN END
+    AdvertisementCampaignInternalEntity__sinit := TRUE
+    AbSqlBean__clinit()
+END AdvertisementCampaignInternalEntity__clinit;
+PROCEDURE AdvertisementCampaignInternalEntity__initFields*(this: AdvertisementCampaignInternalEntity);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_tableName := jr_str("adCampaignInternal")
+END AdvertisementCampaignInternalEntity__initFields;
+PROCEDURE AdvertisementCampaignInternalEntity__init_0__p*(this: AdvertisementCampaignInternalEntity);
+BEGIN
+        AbSqlBean__init_1__hO(this, UserDbInitInfo__new_0__h())
+        AdvertisementCampaignInternalEntity__initFields(this)
+        AdvertisementCampaignInternalEntity__u_setTableName_1__hT(this, this.f_tableName)
+END AdvertisementCampaignInternalEntity__init_0__p;
+PROCEDURE AdvertisementCampaignInternalEntity__new_0__p*(): Object;
+  VAR this: AdvertisementCampaignInternalEntity
+BEGIN
+    AdvertisementCampaignInternalEntity__clinit()
+    NEW(this)
+    AdvertisementCampaignInternalEntity__init_0__p(this)
+    RETURN this
+END AdvertisementCampaignInternalEntity__new_0__p;
+PROCEDURE (this: AdvertisementCampaignInternalEntity) m_delete_1__pT_rV*(l_value: Object);
+  VAR
+    l_e: Object
+    jres_N75482: JAny
+    jexc_N75482: Object
+    jtbrk_N75482: BOOLEAN
+    jtcont_N75482: BOOLEAN
+  PROCEDURE jtry_N75482();
+  BEGIN
+            AdvertisementCampaignInternalEntity__super_deleteWhere_2__hTT(this, jgetf_NAME__cStoreFrontData(StoreFrontData__s_getInstance_0__h()), l_value)
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_SUCCESS__cCommonStrings(this.f_commonStrings), this, jgetf_delete__cCommonStrings(this.f_commonStrings))
+            END
+  END jtry_N75482;
+BEGIN
+        jtbrk_N75482 := FALSE; jtcont_N75482 := FALSE
+        PCALL(jres_N75482, jtry_N75482)
+        IF jres_N75482 # NIL THEN
+            jexc_N75482 := jr_excObj(jres_N75482)
+            IF jisa_Exception(jexc_N75482) THEN
+                l_e := jexc_N75482
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_FAILURE__cCommonStrings(this.f_commonStrings), this, jgetf_delete__cCommonStrings(this.f_commonStrings), l_e)
+            END
+            ELSE
+                RAISE(jres_N75482)
+            END
+        END
+END m_delete_1__pT_rV;
+PROCEDURE (this: AdvertisementCampaignInternalEntity) m_getCampaignsInStore_1__pT_rO*(l_storeName: Object): Object;
+  VAR
+    l_keysAndValues: Object
+    l_hashMapVector: Object
+    l_vector: Object
+    l_size: INT32
+    l_hashMap: Object
+    l_index: INT32
+BEGIN
+        l_keysAndValues := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+        jm_put_2__hTT__cHashMap(l_keysAndValues, jgetf_NAME__cStoreFrontData(StoreFrontData__s_getInstance_0__h()), l_storeName)
+        l_hashMapVector := AdvertisementCampaignInternalEntity__super_getRows_1__hO(this, l_keysAndValues)
+        l_vector := BasicArrayListD__new_0__h()
+        l_size := jm_size_0__h__cBasicArrayList(l_hashMapVector)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_hashMap := jcast_HashMap(jm_get_1__hI__cBasicArrayList(l_hashMapVector, l_index))
+            IF (l_hashMap # NIL) THEN
+                jm_add_1__hO__cBasicArrayList(l_vector, jcast_AdvertisementCampaignInterface(AdvertisementCampaign__new_1__hO(l_hashMap)))
+            END
+            l_index := l_index + 1
+        END
+        RETURN jcast_AdvertisementCampaignsInterface(AdvertisementCampaigns__new_1__hO(l_vector))
+    RETURN NIL
+END m_getCampaignsInStore_1__pT_rO;
+PROCEDURE (this: AdvertisementCampaignInternalEntity) m_get_2__pTT_rO*(l_storeName: Object; l_name: Object): Object;
+  VAR
+    l_keysAndValues: Object
+    l_hashMap: Object
+BEGIN
+        l_keysAndValues := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+        jm_put_2__hTT__cHashMap(l_keysAndValues, jgetf_NAME__cStoreFrontData(StoreFrontData__s_getInstance_0__h()), l_storeName)
+        jm_put_2__hTT__cHashMap(l_keysAndValues, jgetf_NAME__cAdvertisementCampaignData(AdvertisementCampaignData__s_getInstance_0__h()), l_name)
+        l_hashMap := AdvertisementCampaignInternalEntity__super_getRow_1__hO(this, l_keysAndValues)
+        IF (l_hashMap # NIL) THEN
+            RETURN jcast_AdvertisementCampaignInterface(AdvertisementCampaign__new_1__hO(l_hashMap))
+        ELSE
+            RETURN NIL
+        END
+    RETURN NIL
+END m_get_2__pTT_rO;
+PROCEDURE (this: AdvertisementCampaignInternalEntity) m_update_1__pO_rV*(l_updatedValues: Object);
+BEGIN
+        AdvertisementCampaignInternalEntity__super_updateWhere_3__hTTO(this, jgetf_ID__cEntryData(jm_getInstance_0__h__cEntryData(EntryData__s_getInstance_0__h())), jcast_String(jm_get_1__hT__cHashMap(l_updatedValues, jgetf_ID__cEntryData(jm_getInstance_0__h__cEntryData(EntryData__s_getInstance_0__h())))), l_updatedValues)
+END m_update_1__pO_rV;
+PROCEDURE (this: AdvertisementCampaignInternalEntity) m_createTableStatement_0__p_rT*(): Object;
+  VAR
+    l_entryData: Object
+    l_advertisementCampaignData: Object
+    l_stringBuffer: Object
+BEGIN
+        l_entryData := jm_getInstance_0__h__cEntryData(EntryData__s_getInstance_0__h())
+        l_advertisementCampaignData := AdvertisementCampaignData__s_getInstance_0__h()
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_CREATE_TABLE__cSqlStrings(this.f_sqlStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, AdvertisementCampaignInternalEntity__u_getTableName_0__h(this))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_START__cSqlStrings(this.f_sqlStrings))
+        jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_ID__cEntryData(l_entryData)), jgetf_MAX_BIG_INT_UNSIGNED_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jgetf_NAME__cStoreFrontData(StoreFrontData__s_getInstance_0__h())), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jgetf_NAME__cAdvertisementCampaignData(l_advertisementCampaignData)), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jgetf_DESCRIPTION__cAdvertisementCampaignData(l_advertisementCampaignData)), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jgetf_CONFIG__cAdvertisementCampaignData(l_advertisementCampaignData)), jgetf_BLOB_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jgetf_START__cTimeData(TimeData__s_getInstance_0__h())), jgetf_MAX_BIG_INT_UNSIGNED_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jgetf_END__cTimeData(TimeData__s_getInstance_0__h())), jgetf_MAX_BIG_INT_UNSIGNED_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jgetf_TIMECREATED__cEntryData(l_entryData)), jgetf_MAX_BIG_INT_UNSIGNED_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jgetf_LASTMODIFIED__cEntryData(l_entryData)), jgetf_MAX_BIG_INT_UNSIGNED_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jgetf_PRIMARY_KEY__cSqlStrings(this.f_sqlStrings)), jgetf_ID__cEntryData(l_entryData)), jgetf_END__cSqlStrings(this.f_sqlStrings))
+        RETURN jm_toString_0__h__cStringMaker(l_stringBuffer)
+    RETURN NIL
+END m_createTableStatement_0__p_rT;
+PROCEDURE (this: AdvertisementCampaignInternalEntity) m_createTable_0__p_rT*(): Object;
+  VAR
+    l_returnStr: Object
+BEGIN
+        l_returnStr := AdvertisementCampaignInternalEntity__super_createTable_1__hO(this, AdvertisementCampaignInternalEntity__u_createTableStatement_0__h(this))
+        RETURN l_returnStr
+    RETURN NIL
+END m_createTable_0__p_rT;
+PROCEDURE (this: AdvertisementCampaignInternalEntity) m_dropTable_0__p_rT*(): Object;
+BEGIN
+        RETURN AdvertisementCampaignInternalEntity__super_dropTable_0__h(this)
+    RETURN NIL
+END m_dropTable_0__p_rT;
+PROCEDURE (this: AdvertisementCampaignInternalEntity) m_insert_1__pO_rV*(l_values: Object);
+BEGIN
+        AdvertisementCampaignInternalEntity__super_insert_1__hO(this, l_values)
+END m_insert_1__pO_rV;
 

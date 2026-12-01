@@ -1,331 +1,311 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.data.tables.user*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.data.tables.user
-unit UserEntity;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicArrayList, StoreFrontInterface, UserInterface, UserRole, LogUtil, AbSqlBean, UserEntityInterface;
-
-type
-  {AB:TYPES}
-  TUserEntity = class(TAbSqlBean, IUserEntityInterface)
-  public
-    logUtil: TLogUtil;
-    tableName: string;
-    COMMAND_SUCCESS_FOR_USER: string;
-    PASSWORD_LABEL: string;
-    EQUALS: string;
-    COMMAND_SUCCESS_BUT_LOGIN_FAILED: string;
-    INVALID_PASSWORD_LABEL: string;
-    NOT_EQUAL: string;
-    END_QUOTES: string;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create;
-        procedure insert(values: TBasicArrayList); virtual;
-        function getAdministrators: TBasicArrayList; virtual;
-        function getStoreManagers(storeFrontInterface_: IStoreFrontInterface): TBasicArrayList; virtual;
-        function getCustomers: TBasicArrayList; virtual;
-        function getUsersWithRole(userRole_: TUserRole): TBasicArrayList; virtual;
-        function getUsers(storeFrontInterface_: IStoreFrontInterface): TBasicArrayList; virtual;
-        function getUser(userName: string): IUserInterface; virtual;
-        procedure deleteWhere(key: string; value: string); virtual;
-        function login(userName: string; password: string): string; virtual;
-        procedure update(userName: string; updatedValues: TJavaHashMap<TObject, TObject>); virtual;
-        function dropTables: string; virtual;
-        function createTableStatement: string;
-        function createTable: string; virtual;
-        function dropTable: string; virtual;
-  end;
-
-implementation
-uses
-  BasicArrayListD, StoreFrontData, EntryData, UserDbInitInfo, CreateUserFactory, UserData, User, UserRoleData, UserRoleFactory, GLOBALS2, StdUtil, SuperCrypt, StringMaker, CommonSeps;
-
-
-{AB:CODE}
-
-procedure TUserEntity.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.tableName := 'user';
-  Self.COMMAND_SUCCESS_FOR_USER := 'Command Success for user: ';
-  Self.PASSWORD_LABEL := ' Password: ';
-  Self.EQUALS := '==';
-  Self.COMMAND_SUCCESS_BUT_LOGIN_FAILED := 'Command Success but login failed for user: ';
-  Self.INVALID_PASSWORD_LABEL := ' Password: '#10'"';
-  Self.NOT_EQUAL := '"!="';
-  Self.END_QUOTES := TCommonSeps.getInstance().QUOTE;
-end;
-
-function TUserEntity.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TUserEntity.Create;
-begin
-        inherited Create(TUserDbInitInfo.Create());
-        InitFields;
-        Self.setTableName(Self.tableName);
-end;
-    
-
-procedure TUserEntity.insert(values: TBasicArrayList);
-begin
-        try
-            inherited insert(values);
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.putF(Self.commonStrings.SUCCESS, TJava.Box(Self), INSERT);
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.put(Self.commonStrings.FAILURE, TJava.Box(Self), INSERT, TJava.Box(e));
-            end;
-            end;
-        end;
-end;
-    
-
-// throws Exception
-function TUserEntity.getAdministrators: TBasicArrayList;
-begin
-        Exit(Self.getUsersWithRole(TUserRoleFactory.getInstance().ADMINISTRATOR));
-end;
-    
-
-// throws Exception
-function TUserEntity.getStoreManagers(storeFrontInterface_: IStoreFrontInterface): TBasicArrayList;
-var
-  keysAndValues: TJavaHashMap<TObject, TObject>;
-  usersVector: TBasicArrayList;
-  usersHashMapVector: TBasicArrayList;
-  size: Integer;
-  userHashMap: TJavaHashMap<TObject, TObject>;
-  i: Integer;
-begin
-        keysAndValues := TStdUtil.getInstance().createHashMap();
-        usersVector := TBasicArrayListD.Create();
-        keysAndValues.put(TJava.Box(TJava.ToString(TUserRoleData.NAME)), TJava.Box(TUserRoleFactory.getInstance().STOREMANAGER.toString()));
-        keysAndValues.put(TJava.Box(TUserData.PERMISSIONS), TJava.Box(storeFrontInterface_.getName()));
-        usersHashMapVector := inherited getRows(keysAndValues);
-        size := usersHashMapVector.size();
-        for i := 0 to size - 1 do begin
-            userHashMap := TJavaHashMap<TObject, TObject>(TJava.ToObject(usersHashMapVector.get(i)));
-            if (userHashMap) <> (nil) then begin
-                usersVector.add(TJava.Box(TUser.Create(userHashMap)));
-            end;
-        end;
-        Exit(usersVector);
-end;
-    
-
-// throws Exception
-function TUserEntity.getCustomers: TBasicArrayList;
-begin
-        Exit(Self.getUsersWithRole(TUserRoleFactory.getInstance().CUSTOMER));
-end;
-    
-
-// throws Exception
-function TUserEntity.getUsersWithRole(userRole_: TUserRole): TBasicArrayList;
-var
-  keysAndValues: TJavaHashMap<TObject, TObject>;
-  usersVector: TBasicArrayList;
-  usersHashMapVector: TBasicArrayList;
-  size: Integer;
-  userHashMap: TJavaHashMap<TObject, TObject>;
-  index: Integer;
-begin
-        keysAndValues := TStdUtil.getInstance().createHashMap();
-        usersVector := TBasicArrayListD.Create();
-        keysAndValues.put(TJava.Box(TJava.ToString(TUserRoleData.NAME)), TJava.Box(userRole_.toString()));
-        usersHashMapVector := inherited getRows(keysAndValues);
-        size := usersHashMapVector.size();
-        for index := 0 to size - 1 do begin
-            userHashMap := TJavaHashMap<TObject, TObject>(TJava.ToObject(usersHashMapVector.get(index)));
-            if (userHashMap) <> (nil) then begin
-                usersVector.add(TJava.Box(TUser.Create(userHashMap)));
-            end;
-        end;
-        Exit(usersVector);
-end;
-    
-
-// throws Exception
-function TUserEntity.getUsers(storeFrontInterface_: IStoreFrontInterface): TBasicArrayList;
-var
-  keysAndValues: TJavaHashMap<TObject, TObject>;
-  usersVector: TBasicArrayList;
-  usersHashMapVector: TBasicArrayList;
-  size: Integer;
-  userHashMap: TJavaHashMap<TObject, TObject>;
-  index: Integer;
-begin
-        keysAndValues := TStdUtil.getInstance().createHashMap();
-        usersVector := TBasicArrayListD.Create();
-        keysAndValues.put(TJava.Box(TStoreFrontData.getInstance().NAME), TJava.Box(storeFrontInterface_.getName()));
-        usersHashMapVector := inherited getRows(keysAndValues);
-        size := usersHashMapVector.size();
-        for index := 0 to size - 1 do begin
-            userHashMap := TJavaHashMap<TObject, TObject>(TJava.ToObject(usersHashMapVector.get(index)));
-            if (userHashMap) <> (nil) then begin
-                usersVector.add(TJava.Box(TUser.Create(userHashMap)));
-            end;
-        end;
-        Exit(usersVector);
-end;
-    
-
-// throws Exception
-function TUserEntity.getUser(userName: string): IUserInterface;
-var
-  row: TJavaHashMap<TObject, TObject>;
-  userHashMap: TJavaHashMap<TObject, TObject>;
-begin
-        row := TStdUtil.getInstance().createHashMap();
-        row.put(TJava.Box(TUserData.USERNAME), TJava.Box(userName));
-        userHashMap := inherited getRow(row);
-        if (userHashMap) <> (nil) then begin
-            Exit(TCreateUserFactory.getInstance(userHashMap));
-        end else begin
-            Exit(nil);
-        end;
-end;
-    
-
-procedure TUserEntity.deleteWhere(key: string; value: string);
-begin
-        try
-            inherited deleteWhere(key, value);
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.putF(Self.commonStrings.SUCCESS, TJava.Box(Self), 'deleteWhere');
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.put(Self.commonStrings.FAILURE, TJava.Box(Self), 'deleteWhere', TJava.Box(e));
-            end;
-            end;
-        end;
-end;
-    
-
-function TUserEntity.login(userName: string; password: string): string;
-var
-  isUserNameAndPasswordCorrect: Integer;
-  result_: string;
-  encryption: string;
-  stringBuffer: TStringMaker;
-begin
-        try
-            isUserNameAndPasswordCorrect := 0;
-            result_ := inherited getField(TUserData.USERNAME, userName, TUserData.PASSWORD);
-            encryption := inherited getField(TUserData.USERNAME, userName, TEntryData.getInstance().ENCRYPTION);
-            if ((encryption) <> ('')) and ((CompareStr(encryption, Self.stringUtil.EMPTY_STRING)) <> (0)) then begin
-                isUserNameAndPasswordCorrect := CompareStr(result_, TSuperCrypt.Create(StrToInt(encryption)).encrypt(password));
-            end else begin
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                    Self.logUtil.putF('Command Success but login failed for user: ' + userName + ' because user did not exist', TJava.Box(Self), 'login');
-                end;
-                Exit(GLOBALS2.LOGINFAILED);
-            end;
-            if (isUserNameAndPasswordCorrect) = (0) then begin
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                    stringBuffer := TStringMaker.Create();
-                    stringBuffer.append(Self.COMMAND_SUCCESS_FOR_USER);
-                    stringBuffer.append(userName);
-                    stringBuffer.append(Self.PASSWORD_LABEL);
-                    stringBuffer.append(password);
-                    stringBuffer.append(Self.EQUALS);
-                    stringBuffer.append(result_);
-                    Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'login');
-                end;
-                Exit(GLOBALS2.LOGINSUCCESS);
-            end else begin
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                    stringBuffer := TStringMaker.Create();
-                    stringBuffer.append(Self.COMMAND_SUCCESS_BUT_LOGIN_FAILED);
-                    stringBuffer.append(userName);
-                    stringBuffer.append(Self.INVALID_PASSWORD_LABEL);
-                    stringBuffer.append(TSuperCrypt.Create(StrToInt(encryption)).encrypt(password));
-                    stringBuffer.append(Self.NOT_EQUAL);
-                    stringBuffer.append(result_);
-                    stringBuffer.append(Self.END_QUOTES);
-                    Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'login');
-                end;
-                Exit(GLOBALS2.LOGINFAILED);
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.put(Self.commonStrings.FAILURE, TJava.Box(Self), 'login', TJava.Box(e));
-            end;
-            Exit('Error');
-            end;
-        end;
-end;
-    
-
-procedure TUserEntity.update(userName: string; updatedValues: TJavaHashMap<TObject, TObject>);
-begin
-        inherited updateWhere(TUserData.USERNAME, userName, updatedValues);
-end;
-    
-
-function TUserEntity.dropTables: string;
-begin
-        Exit(inherited dropTable());
-end;
-    
-
-function TUserEntity.createTableStatement: string;
-var
-  entryData_: TEntryData;
-  stringBuffer: TStringMaker;
-begin
-        entryData_ := TEntryData.getInstance();
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append(Self.sqlStrings.CREATE_TABLE).append(Self.tableName).append(Self.sqlStrings.START).append(TUserData.USERNAME).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(TUserData.PREFIXNAME).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN).append(TUserData.FIRSTNAME).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN).append(TUserData.LASTNAME).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN).append(TUserData.MIDDLENAME).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN).append(TUserData.SUFFIXNAME).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN).append(TUserData.COMPANY).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN).append(TUserData.POSITIONATCOMPANY).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN).append(TUserData.MAINEMAIL).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(TUserData.SECONDARYEMAIL).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN).append(TUserData.HOMEPHONE).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN).append(TUserData.CELLPHONE).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN).append(TUserData.WORKPHONE).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN).append(TUserData.OTHERCONTACT).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN).append(TUserData.ELECTRONICDEVICE).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN).append(TUserData.FAX).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN).append(TJava.ToString(TUserRoleData.NAME)).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(TUserData.CONFIGURATION).append(Self.sqlTypeStrings.BLOB_NOT_NULL).append(TUserData.PERMISSIONS).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN).append(entryData_.ENCRYPTION).append(Self.sqlTypeStrings.MAX_BIG_INT_UNSIGNED_NOT_NULL).append(TUserData.SECRET).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN).append(TUserData.PASSWORD).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(entryData_.ENABLE).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN).append(entryData_.TIMECREATED).append(Self.sqlTypeStrings.MAX_BIG_INT_UNSIGNED_NOT_NULL).append(entryData_.LASTMODIFIED).append(Self.sqlTypeStrings.MAX_BIG_INT_UNSIGNED_NOT_NULL).append(Self.sqlStrings.PRIMARY_KEY).append(TUserData.USERNAME).append(Self.sqlStrings.END_);
-        Exit(stringBuffer.toString());
-end;
-    
-
-function TUserEntity.createTable: string;
-begin
-        Exit(inherited createTable(Self.createTableStatement()));
-end;
-    
-
-function TUserEntity.dropTable: string;
-begin
-        Exit(inherited dropTable());
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass UserEntity extends AbSqlBean implements UserEntityInterface*)
+TYPE
+  UserEntity* = POINTER TO RECORD (AbSqlBean)
+    f_logUtil*: Object
+    f_tableName*: Object
+    f_COMMAND_SUCCESS_FOR_USER*: Object
+    f_PASSWORD_LABEL*: Object
+    f_EQUALS*: Object
+    f_COMMAND_SUCCESS_BUT_LOGIN_FAILED*: Object
+    f_INVALID_PASSWORD_LABEL*: Object
+    f_NOT_EQUAL*: Object
+    f_END_QUOTES*: Object
+  END
+VAR
+  UserEntity__sinit: BOOLEAN
+PROCEDURE UserEntity__clinit*();
+BEGIN
+    IF UserEntity__sinit THEN RETURN END
+    UserEntity__sinit := TRUE
+    AbSqlBean__clinit()
+END UserEntity__clinit;
+PROCEDURE UserEntity__initFields*(this: UserEntity);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_tableName := jr_str("user")
+    this.f_COMMAND_SUCCESS_FOR_USER := jr_str("Command Success for user: ")
+    this.f_PASSWORD_LABEL := jr_str(" Password: ")
+    this.f_EQUALS := jr_str("==")
+    this.f_COMMAND_SUCCESS_BUT_LOGIN_FAILED := jr_str("Command Success but login failed for user: ")
+    this.f_INVALID_PASSWORD_LABEL := jr_strx(' Password: \n\"')
+    this.f_NOT_EQUAL := jr_strx('\"!=\"')
+    this.f_END_QUOTES := jgetf_QUOTE__cCommonSeps(CommonSeps__s_getInstance_0__h())
+END UserEntity__initFields;
+PROCEDURE UserEntity__init_0__p*(this: UserEntity);
+BEGIN
+        AbSqlBean__init_1__hO(this, UserDbInitInfo__new_0__h())
+        UserEntity__initFields(this)
+        UserEntity__u_setTableName_1__hT(this, this.f_tableName)
+END UserEntity__init_0__p;
+PROCEDURE UserEntity__new_0__p*(): Object;
+  VAR this: UserEntity
+BEGIN
+    UserEntity__clinit()
+    NEW(this)
+    UserEntity__init_0__p(this)
+    RETURN this
+END UserEntity__new_0__p;
+PROCEDURE (this: UserEntity) m_insert_1__pO_rV*(l_values: Object);
+  VAR
+    l_e: Object
+    jres_N79285: JAny
+    jexc_N79285: Object
+    jtbrk_N79285: BOOLEAN
+    jtcont_N79285: BOOLEAN
+  PROCEDURE jtry_N79285();
+  BEGIN
+            UserEntity__super_insert_1__hO(this, l_values)
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOU__cLogUtil(this.f_logUtil, jgetf_SUCCESS__cCommonStrings(this.f_commonStrings), this, UserEntity__uget_INSERT(this))
+            END
+  END jtry_N79285;
+BEGIN
+        jtbrk_N79285 := FALSE; jtcont_N79285 := FALSE
+        PCALL(jres_N79285, jtry_N79285)
+        IF jres_N79285 # NIL THEN
+            jexc_N79285 := jr_excObj(jres_N79285)
+            IF jisa_Exception(jexc_N79285) THEN
+                l_e := jexc_N79285
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOUU__cLogUtil(this.f_logUtil, jgetf_FAILURE__cCommonStrings(this.f_commonStrings), this, UserEntity__uget_INSERT(this), l_e)
+            END
+            ELSE
+                RAISE(jres_N79285)
+            END
+        END
+END m_insert_1__pO_rV;
+PROCEDURE (this: UserEntity) m_getAdministrators_0__p_rO*(): Object;
+BEGIN
+        RETURN UserEntity__u_getUsersWithRole_1__hO(this, jgetf_ADMINISTRATOR__cUserRoleFactory(UserRoleFactory__s_getInstance_0__h()))
+    RETURN NIL
+END m_getAdministrators_0__p_rO;
+PROCEDURE (this: UserEntity) m_getStoreManagers_1__pO_rO*(l_storeFrontInterface: Object): Object;
+  VAR
+    l_keysAndValues: Object
+    l_usersVector: Object
+    l_usersHashMapVector: Object
+    l_size: INT32
+    l_userHashMap: Object
+    l_i: INT32
+BEGIN
+        l_keysAndValues := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+        l_usersVector := BasicArrayListD__new_0__h()
+        jm_put_2__hTT__cHashMap(l_keysAndValues, jm_toString_0__h__cString(UserRoleData__sget_NAME()), jm_toString_0__h__cUserRole(jgetf_STOREMANAGER__cUserRoleFactory(UserRoleFactory__s_getInstance_0__h())))
+        jm_put_2__hTT__cHashMap(l_keysAndValues, UserData__sget_PERMISSIONS(), jm_getName_0__h__cStoreFrontInterface(l_storeFrontInterface))
+        l_usersHashMapVector := UserEntity__super_getRows_1__hO(this, l_keysAndValues)
+        l_size := jm_size_0__h__cBasicArrayList(l_usersHashMapVector)
+        l_i := 0
+        WHILE (l_i < l_size) DO
+            l_userHashMap := jcast_HashMap(jm_get_1__hI__cBasicArrayList(l_usersHashMapVector, l_i))
+            IF (l_userHashMap # NIL) THEN
+                jm_add_1__hO__cBasicArrayList(l_usersVector, User__new_1__hO(l_userHashMap))
+            END
+            l_i := l_i + 1
+        END
+        RETURN l_usersVector
+    RETURN NIL
+END m_getStoreManagers_1__pO_rO;
+PROCEDURE (this: UserEntity) m_getCustomers_0__p_rO*(): Object;
+BEGIN
+        RETURN UserEntity__u_getUsersWithRole_1__hO(this, jgetf_CUSTOMER__cUserRoleFactory(UserRoleFactory__s_getInstance_0__h()))
+    RETURN NIL
+END m_getCustomers_0__p_rO;
+PROCEDURE (this: UserEntity) m_getUsersWithRole_1__pO_rO*(l_userRole: Object): Object;
+  VAR
+    l_keysAndValues: Object
+    l_usersVector: Object
+    l_usersHashMapVector: Object
+    l_size: INT32
+    l_userHashMap: Object
+    l_index: INT32
+BEGIN
+        l_keysAndValues := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+        l_usersVector := BasicArrayListD__new_0__h()
+        jm_put_2__hTT__cHashMap(l_keysAndValues, jm_toString_0__h__cString(UserRoleData__sget_NAME()), jm_toString_0__h__cUserRole(l_userRole))
+        l_usersHashMapVector := UserEntity__super_getRows_1__hO(this, l_keysAndValues)
+        l_size := jm_size_0__h__cBasicArrayList(l_usersHashMapVector)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_userHashMap := jcast_HashMap(jm_get_1__hI__cBasicArrayList(l_usersHashMapVector, l_index))
+            IF (l_userHashMap # NIL) THEN
+                jm_add_1__hO__cBasicArrayList(l_usersVector, User__new_1__hO(l_userHashMap))
+            END
+            l_index := l_index + 1
+        END
+        RETURN l_usersVector
+    RETURN NIL
+END m_getUsersWithRole_1__pO_rO;
+PROCEDURE (this: UserEntity) m_getUsers_1__pO_rO*(l_storeFrontInterface: Object): Object;
+  VAR
+    l_keysAndValues: Object
+    l_usersVector: Object
+    l_usersHashMapVector: Object
+    l_size: INT32
+    l_userHashMap: Object
+    l_index: INT32
+BEGIN
+        l_keysAndValues := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+        l_usersVector := BasicArrayListD__new_0__h()
+        jm_put_2__hTT__cHashMap(l_keysAndValues, jgetf_NAME__cStoreFrontData(StoreFrontData__s_getInstance_0__h()), jm_getName_0__h__cStoreFrontInterface(l_storeFrontInterface))
+        l_usersHashMapVector := UserEntity__super_getRows_1__hO(this, l_keysAndValues)
+        l_size := jm_size_0__h__cBasicArrayList(l_usersHashMapVector)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_userHashMap := jcast_HashMap(jm_get_1__hI__cBasicArrayList(l_usersHashMapVector, l_index))
+            IF (l_userHashMap # NIL) THEN
+                jm_add_1__hO__cBasicArrayList(l_usersVector, User__new_1__hO(l_userHashMap))
+            END
+            l_index := l_index + 1
+        END
+        RETURN l_usersVector
+    RETURN NIL
+END m_getUsers_1__pO_rO;
+PROCEDURE (this: UserEntity) m_getUser_1__pT_rO*(l_userName: Object): Object;
+  VAR
+    l_row: Object
+    l_userHashMap: Object
+BEGIN
+        l_row := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+        jm_put_2__hTT__cHashMap(l_row, UserData__sget_USERNAME(), l_userName)
+        l_userHashMap := UserEntity__super_getRow_1__hO(this, l_row)
+        IF (l_userHashMap # NIL) THEN
+            RETURN CreateUserFactory__s_getInstance_1__hO(l_userHashMap)
+        ELSE
+            RETURN NIL
+        END
+    RETURN NIL
+END m_getUser_1__pT_rO;
+PROCEDURE (this: UserEntity) m_deleteWhere_2__pTT_rV*(l_key: Object; l_value: Object);
+  VAR
+    l_e: Object
+    jres_N81733: JAny
+    jexc_N81733: Object
+    jtbrk_N81733: BOOLEAN
+    jtcont_N81733: BOOLEAN
+  PROCEDURE jtry_N81733();
+  BEGIN
+            UserEntity__super_deleteWhere_2__hTT(this, l_key, l_value)
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_SUCCESS__cCommonStrings(this.f_commonStrings), this, jr_str("deleteWhere"))
+            END
+  END jtry_N81733;
+BEGIN
+        jtbrk_N81733 := FALSE; jtcont_N81733 := FALSE
+        PCALL(jres_N81733, jtry_N81733)
+        IF jres_N81733 # NIL THEN
+            jexc_N81733 := jr_excObj(jres_N81733)
+            IF jisa_Exception(jexc_N81733) THEN
+                l_e := jexc_N81733
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_FAILURE__cCommonStrings(this.f_commonStrings), this, jr_str("deleteWhere"), l_e)
+            END
+            ELSE
+                RAISE(jres_N81733)
+            END
+        END
+END m_deleteWhere_2__pTT_rV;
+PROCEDURE (this: UserEntity) m_login_2__pTT_rT*(l_userName: Object; l_password: Object): Object;
+  VAR
+    l_isUserNameAndPasswordCorrect: INT32
+    l_result: Object
+    l_encryption: Object
+    l_stringBuffer: Object
+    l_e: Object
+    jres_N82107: JAny
+    jexc_N82107: Object
+    jtbrk_N82107: BOOLEAN
+    jtcont_N82107: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N82107();
+  BEGIN
+            l_isUserNameAndPasswordCorrect := 0
+            l_result := UserEntity__super_getField_3__hTTT(this, UserData__sget_USERNAME(), l_userName, UserData__sget_PASSWORD())
+            l_encryption := UserEntity__super_getField_3__hTTT(this, UserData__sget_USERNAME(), l_userName, jgetf_ENCRYPTION__cEntryData(EntryData__s_getInstance_0__h()))
+            IF ((l_encryption # NIL) & (jm_compareTo_1__hT__cString(l_encryption, jgetf_EMPTY_STRING__cStringUtil(this.f_stringUtil)) # 0)) THEN
+                l_isUserNameAndPasswordCorrect := jm_compareTo_1__hT__cString(l_result, jm_encrypt_1__hT__cSuperCrypt(SuperCrypt__new_1__hI(jm_intValue_0__h__cInteger(Integer__new_1__hT(l_encryption))), l_password))
+            ELSE
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_concat(jr_str("Command Success but login failed for user: "), l_userName), jr_str(" because user did not exist")), this, jr_str("login"))
+                END
+                jretv := GLOBALS2__sget_LOGINFAILED(); jret := TRUE; RETURN
+            END
+            IF (l_isUserNameAndPasswordCorrect = 0) THEN
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    l_stringBuffer := StringMaker__new_0__h()
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_COMMAND_SUCCESS_FOR_USER)
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, l_userName)
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_PASSWORD_LABEL)
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, l_password)
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_EQUALS)
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, l_result)
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jr_str("login"))
+                END
+                jretv := GLOBALS2__sget_LOGINSUCCESS(); jret := TRUE; RETURN
+            ELSE
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    l_stringBuffer := StringMaker__new_0__h()
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_COMMAND_SUCCESS_BUT_LOGIN_FAILED)
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, l_userName)
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_INVALID_PASSWORD_LABEL)
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jm_encrypt_1__hT__cSuperCrypt(SuperCrypt__new_1__hI(jm_intValue_0__h__cInteger(Integer__new_1__hT(l_encryption))), l_password))
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_NOT_EQUAL)
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, l_result)
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_END_QUOTES)
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jr_str("login"))
+                END
+                jretv := GLOBALS2__sget_LOGINFAILED(); jret := TRUE; RETURN
+            END
+  END jtry_N82107;
+BEGIN
+        jtbrk_N82107 := FALSE; jtcont_N82107 := FALSE
+        PCALL(jres_N82107, jtry_N82107)
+        IF jres_N82107 # NIL THEN
+            jexc_N82107 := jr_excObj(jres_N82107)
+            IF jisa_Exception(jexc_N82107) THEN
+                l_e := jexc_N82107
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_FAILURE__cCommonStrings(this.f_commonStrings), this, jr_str("login"), l_e)
+            END
+            RETURN jr_str("Error")
+            ELSE
+                RAISE(jres_N82107)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_login_2__pTT_rT;
+PROCEDURE (this: UserEntity) m_update_2__pTO_rV*(l_userName: Object; l_updatedValues: Object);
+BEGIN
+        UserEntity__super_updateWhere_3__hTTO(this, UserData__sget_USERNAME(), l_userName, l_updatedValues)
+END m_update_2__pTO_rV;
+PROCEDURE (this: UserEntity) m_dropTables_0__p_rT*(): Object;
+BEGIN
+        RETURN UserEntity__super_dropTable_0__h(this)
+    RETURN NIL
+END m_dropTables_0__p_rT;
+PROCEDURE (this: UserEntity) m_createTableStatement_0__p_rT*(): Object;
+  VAR
+    l_entryData: Object
+    l_stringBuffer: Object
+BEGIN
+        l_entryData := EntryData__s_getInstance_0__h()
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_CREATE_TABLE__cSqlStrings(this.f_sqlStrings)), UserEntity__uget_tableName(this)), jgetf_START__cSqlStrings(this.f_sqlStrings)), UserData__sget_USERNAME()), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), UserData__sget_PREFIXNAME()), jgetf_MAX_CHAR_COLUMN__cSqlTypeStrings(this.f_sqlTypeStrings)), UserData__sget_FIRSTNAME()), jgetf_MAX_CHAR_COLUMN__cSqlTypeStrings(this.f_sqlTypeStrings)), UserData__sget_LASTNAME()), jgetf_MAX_CHAR_COLUMN__cSqlTypeStrings(this.f_sqlTypeStrings)), UserData__sget_MIDDLENAME()), jgetf_MAX_CHAR_COLUMN__cSqlTypeStrings(this.f_sqlTypeStrings)), UserData__sget_SUFFIXNAME()), jgetf_MAX_CHAR_COLUMN__cSqlTypeStrings(this.f_sqlTypeStrings)), UserData__sget_COMPANY()), jgetf_MAX_CHAR_COLUMN__cSqlTypeStrings(this.f_sqlTypeStrings)), UserData__sget_POSITIONATCOMPANY()), jgetf_MAX_CHAR_COLUMN__cSqlTypeStrings(this.f_sqlTypeStrings)), UserData__sget_MAINEMAIL()), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), UserData__sget_SECONDARYEMAIL()), jgetf_MAX_CHAR_COLUMN__cSqlTypeStrings(this.f_sqlTypeStrings)), UserData__sget_HOMEPHONE()), jgetf_MAX_CHAR_COLUMN__cSqlTypeStrings(this.f_sqlTypeStrings)), UserData__sget_CELLPHONE()), jgetf_MAX_CHAR_COLUMN__cSqlTypeStrings(this.f_sqlTypeStrings)), UserData__sget_WORKPHONE()), jgetf_MAX_CHAR_COLUMN__cSqlTypeStrings(this.f_sqlTypeStrings)), UserData__sget_OTHERCONTACT()), jgetf_MAX_CHAR_COLUMN__cSqlTypeStrings(this.f_sqlTypeStrings)), UserData__sget_ELECTRONICDEVICE()), jgetf_MAX_CHAR_COLUMN__cSqlTypeStrings(this.f_sqlTypeStrings)), UserData__sget_FAX()), jgetf_MAX_CHAR_COLUMN__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cString(UserRoleData__sget_NAME())), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), UserData__sget_CONFIGURATION()), jgetf_BLOB_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), UserData__sget_PERMISSIONS()), jgetf_MAX_CHAR_COLUMN__cSqlTypeStrings(this.f_sqlTypeStrings)), jgetf_ENCRYPTION__cEntryData(l_entryData)), jgetf_MAX_BIG_INT_UNSIGNED_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), UserData__sget_SECRET()), jgetf_MAX_CHAR_COLUMN__cSqlTypeStrings(this.f_sqlTypeStrings)), UserData__sget_PASSWORD()), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jgetf_ENABLE__cEntryData(l_entryData)), jgetf_MAX_CHAR_COLUMN__cSqlTypeStrings(this.f_sqlTypeStrings)), jgetf_TIMECREATED__cEntryData(l_entryData)), jgetf_MAX_BIG_INT_UNSIGNED_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jgetf_LASTMODIFIED__cEntryData(l_entryData)), jgetf_MAX_BIG_INT_UNSIGNED_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jgetf_PRIMARY_KEY__cSqlStrings(this.f_sqlStrings)), UserData__sget_USERNAME()), jgetf_END__cSqlStrings(this.f_sqlStrings))
+        RETURN jm_toString_0__h__cStringMaker(l_stringBuffer)
+    RETURN NIL
+END m_createTableStatement_0__p_rT;
+PROCEDURE (this: UserEntity) m_createTable_0__p_rT*(): Object;
+BEGIN
+        RETURN UserEntity__super_createTable_1__hO(this, UserEntity__u_createTableStatement_0__h(this))
+    RETURN NIL
+END m_createTable_0__p_rT;
+PROCEDURE (this: UserEntity) m_dropTable_0__p_rT*(): Object;
+BEGIN
+        RETURN UserEntity__super_dropTable_0__h(this)
+    RETURN NIL
+END m_dropTable_0__p_rT;
 

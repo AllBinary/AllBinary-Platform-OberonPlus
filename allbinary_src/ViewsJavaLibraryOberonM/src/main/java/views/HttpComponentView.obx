@@ -1,185 +1,162 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage views*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package views
-unit HttpComponentView;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicArrayList, DomNodeInterface, LogUtil, AbeClientInformationInterface, TransformInterface, TransformDocumentInterface, TransformInfoHttpComposite, TransformInfoInterface, Document;
-
-type
-  {AB:TYPES}
-  THttpComponentView = class(TTransformInfoHttpComposite, ITransformInterface)
-  public
-    logUtil: TLogUtil;
-    abeClientInformation: IAbeClientInformationInterface;
-    domNodeInterfaceVector: TBasicArrayList;
-    transformDocumentInterface: ITransformDocumentInterface;
-    NO_TYPE: Integer;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(transformInfoInterface_: ITransformInfoInterface);
-        function getTypeId: Integer; virtual;
-        function getTransformDocumentInterface: ITransformDocumentInterface; virtual;
-        procedure setTransformDocumentInterface(transformDocumentInterface_: ITransformDocumentInterface); virtual;
-        procedure addDomNodeInterface(domNodeInterface_: IDomNodeInterface); virtual;
-        function toXmlDoc: TDocument; virtual;
-        function getDoc: TDocument; virtual;
-        function view: string; virtual;
-        function getTransformInfoInterface: ITransformInfoInterface; virtual;
-  end;
-
-implementation
-uses
-  BasicArrayListD, DomNodeHelper, XmlDocumentHelper, ServiceClientInformationInterfaceFactory, BasicTransformer, TransformHttpRequestDocumentFactory, Node;
-
-
-{AB:CODE}
-
-procedure THttpComponentView.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.abeClientInformation := TServiceClientInformationInterfaceFactory.getInstance();
-  
-  
-  Self.NO_TYPE := 0;
-end;
-
-function THttpComponentView.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor THttpComponentView.Create(transformInfoInterface_: ITransformInfoInterface);
-begin
-        inherited Create(transformInfoInterface_);
-        InitFields;
-        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEW) then begin
-            Self.logUtil.putF('View Name: ' + transformInfoInterface_.getName(), TJava.Box(Self), Self.commonStrings.CONSTRUCTOR_);
-        end;
-        Self.domNodeInterfaceVector := TBasicArrayListD.Create();
-        Self.setTransformDocumentInterface(TTransformHttpRequestDocumentFactory.getInstance(Self.getPageContext(), Self.getWeblisketSession()));
-end;
-    
-
-function THttpComponentView.getTypeId: Integer;
-begin
-        Exit(Self.NO_TYPE);
-end;
-    
-
-function THttpComponentView.getTransformDocumentInterface: ITransformDocumentInterface;
-begin
-        Exit(Self.transformDocumentInterface);
-end;
-    
-
-procedure THttpComponentView.setTransformDocumentInterface(transformDocumentInterface_: ITransformDocumentInterface);
-begin
-        Self.transformDocumentInterface := transformDocumentInterface_;
-end;
-    
-
-procedure THttpComponentView.addDomNodeInterface(domNodeInterface_: IDomNodeInterface);
-begin
-        Self.domNodeInterfaceVector.add(TJava.Box(domNodeInterface_));
-end;
-    
-
-// throws Exception
-function THttpComponentView.toXmlDoc: TDocument;
-var
-  size: Integer;
-  domNodeInterface_: IDomNodeInterface;
-  index: Integer;
-begin
-        try
-            size := Self.domNodeInterfaceVector.size();
-            for index := 0 to size - 1 do begin
-                domNodeInterface_ := (TJava.ToObject(Self.domNodeInterfaceVector.get(index)) as IDomNodeInterface);
-                Self.transformDocumentInterface.getBaseNode().appendChild(domNodeInterface_.toXmlNode(Self.transformDocumentInterface.getDoc()));
-            end;
-            Exit(Self.getTransformDocumentInterface().getDoc());
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEWERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'toXmlDoc()', TJava.Box(e));
-            end;
-            raise e;
-            end;
-        end;
-end;
-    
-
-// throws Exception
-function THttpComponentView.getDoc: TDocument;
-var
-  document_: TDocument;
-  node_: TNode;
-  dataNode: TNode;
-begin
-        document_ := Self.getTransformInfoInterface().getDataDocument();
-        node_ := TDomNodeHelper.getFirstChildElement(document_);
-        if (node_) <> (nil) then begin
-            dataNode := Self.getTransformDocumentInterface().getDoc().importNode(node_, True);
-            if (dataNode) <> (nil) then begin
-                Self.getTransformDocumentInterface().getBaseNode().appendChild(dataNode);
-            end;
-        end;
-        Exit(Self.getTransformDocumentInterface().getDoc());
-end;
-    
-
-// throws Exception
-function THttpComponentView.view: string;
-var
-  success: string;
-  result_: string;
-begin
-        try
-            Self.toXmlDoc();
-            success := TXmlDocumentHelper.toString(Self.getDoc());
-            result_ := TBasicTransformer.Create(Self.abeClientInformation, Self.getTransformInfoInterface()).translate(success);
-            Exit(result_);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().TAGHELPERERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'view()', TJava.Box(e));
-            end;
-            raise e;
-            end;
-        end;
-end;
-    
-
-// throws Exception
-function THttpComponentView.getTransformInfoInterface: ITransformInfoInterface;
-begin
-        Exit(inherited getTransformInfoInterface());
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass HttpComponentView extends TransformInfoHttpComposite implements TransformInterface*)
+TYPE
+  HttpComponentView* = POINTER TO RECORD (TransformInfoHttpComposite)
+    f_logUtil*: Object
+    f_abeClientInformation*: Object
+    f_domNodeInterfaceVector*: Object
+    f_transformDocumentInterface*: Object
+    f_NO_TYPE*: INT32
+  END
+VAR
+  HttpComponentView__sinit: BOOLEAN
+PROCEDURE HttpComponentView__clinit*();
+BEGIN
+    IF HttpComponentView__sinit THEN RETURN END
+    HttpComponentView__sinit := TRUE
+    TransformInfoHttpComposite__clinit()
+END HttpComponentView__clinit;
+PROCEDURE HttpComponentView__initFields*(this: HttpComponentView);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_abeClientInformation := ServiceClientInformationInterfaceFactory__s_getInstance_0__h()
+    this.f_NO_TYPE := 0
+END HttpComponentView__initFields;
+PROCEDURE HttpComponentView__init_1__pO*(this: HttpComponentView; l_transformInfoInterface: Object);
+BEGIN
+        TransformInfoHttpComposite__init_1__hO(this, l_transformInfoInterface)
+        HttpComponentView__initFields(this)
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEW__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("View Name: "), jm_getName_0__h__cTransformInfoInterface(l_transformInfoInterface)), this, jgetf_CONSTRUCTOR__cCommonStrings(this.f_commonStrings))
+        END
+        this.f_domNodeInterfaceVector := BasicArrayListD__new_0__h()
+        HttpComponentView__u_setTransformDocumentInterface_1__hO(this, TransformHttpRequestDocumentFactory__s_getInstance_2__hOO(HttpComponentView__u_getPageContext_0__h(this), HttpComponentView__u_getWeblisketSession_0__h(this)))
+END HttpComponentView__init_1__pO;
+PROCEDURE HttpComponentView__new_1__pO*(l_transformInfoInterface: Object): Object;
+  VAR this: HttpComponentView
+BEGIN
+    HttpComponentView__clinit()
+    NEW(this)
+    HttpComponentView__init_1__pO(this, l_transformInfoInterface)
+    RETURN this
+END HttpComponentView__new_1__pO;
+PROCEDURE (this: HttpComponentView) m_getTypeId_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_NO_TYPE
+    RETURN 0
+END m_getTypeId_0__p_rI;
+PROCEDURE (this: HttpComponentView) m_getTransformDocumentInterface_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_transformDocumentInterface
+    RETURN NIL
+END m_getTransformDocumentInterface_0__p_rO;
+PROCEDURE (this: HttpComponentView) m_setTransformDocumentInterface_1__pO_rV*(l_transformDocumentInterface: Object);
+BEGIN
+        this.f_transformDocumentInterface := l_transformDocumentInterface
+END m_setTransformDocumentInterface_1__pO_rV;
+PROCEDURE (this: HttpComponentView) m_addDomNodeInterface_1__pO_rV*(l_domNodeInterface: Object);
+BEGIN
+        jm_add_1__hO__cBasicArrayList(this.f_domNodeInterfaceVector, l_domNodeInterface)
+END m_addDomNodeInterface_1__pO_rV;
+PROCEDURE (this: HttpComponentView) m_toXmlDoc_0__p_rO*(): Object;
+  VAR
+    l_size: INT32
+    l_domNodeInterface: Object
+    l_index: INT32
+    l_e: Object
+    jres_N74206: JAny
+    jexc_N74206: Object
+    jtbrk_N74206: BOOLEAN
+    jtcont_N74206: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N74206();
+  BEGIN
+            l_size := jm_size_0__h__cBasicArrayList(this.f_domNodeInterfaceVector)
+            l_index := 0
+            WHILE (l_index < l_size) DO
+                l_domNodeInterface := jcast_DomNodeInterface(jm_get_1__hI__cBasicArrayList(this.f_domNodeInterfaceVector, l_index))
+                jm_appendChild_1__hO__cNode(jm_getBaseNode_0__h__cTransformDocumentInterface(this.f_transformDocumentInterface), jm_toXmlNode_1__hO__cDomNodeInterface(l_domNodeInterface, jm_getDoc_0__h__cTransformDocumentInterface(this.f_transformDocumentInterface)))
+                l_index := l_index + 1
+            END
+            jretv := jm_getDoc_0__h__cTransformDocumentInterface(HttpComponentView__u_getTransformDocumentInterface_0__h(this)); jret := TRUE; RETURN
+  END jtry_N74206;
+BEGIN
+        jtbrk_N74206 := FALSE; jtcont_N74206 := FALSE
+        PCALL(jres_N74206, jtry_N74206)
+        IF jres_N74206 # NIL THEN
+            jexc_N74206 := jr_excObj(jres_N74206)
+            IF jisa_Exception(jexc_N74206) THEN
+                l_e := jexc_N74206
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEWERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("toXmlDoc()"), l_e)
+            END
+            jr_throw(l_e)
+            ELSE
+                RAISE(jres_N74206)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_toXmlDoc_0__p_rO;
+PROCEDURE (this: HttpComponentView) m_getDoc_0__p_rO*(): Object;
+  VAR
+    l_document: Object
+    l_node: Object
+    l_dataNode: Object
+BEGIN
+        l_document := jm_getDataDocument_0__h__cTransformInfoInterface(HttpComponentView__u_getTransformInfoInterface_0__h(this))
+        l_node := DomNodeHelper__s_getFirstChildElement_1__hO(l_document)
+        IF (l_node # NIL) THEN
+            l_dataNode := jm_importNode_2__hOZ__cDocument(jm_getDoc_0__h__cTransformDocumentInterface(HttpComponentView__u_getTransformDocumentInterface_0__h(this)), l_node, TRUE)
+            IF (l_dataNode # NIL) THEN
+                jm_appendChild_1__hO__cNode(jm_getBaseNode_0__h__cTransformDocumentInterface(HttpComponentView__u_getTransformDocumentInterface_0__h(this)), l_dataNode)
+            END
+        END
+        RETURN jm_getDoc_0__h__cTransformDocumentInterface(HttpComponentView__u_getTransformDocumentInterface_0__h(this))
+    RETURN NIL
+END m_getDoc_0__p_rO;
+PROCEDURE (this: HttpComponentView) m_view_0__p_rT*(): Object;
+  VAR
+    l_success: Object
+    l_result: Object
+    l_e: Object
+    jres_N75039: JAny
+    jexc_N75039: Object
+    jtbrk_N75039: BOOLEAN
+    jtcont_N75039: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N75039();
+  BEGIN
+            HttpComponentView__u_toXmlDoc_0__h(this)
+            l_success := XmlDocumentHelper__s_toString_1__hO(HttpComponentView__u_getDoc_0__h(this))
+            l_result := jm_translate_1__hT__cBasicTransformer(BasicTransformer__new_2__hOO(this.f_abeClientInformation, HttpComponentView__u_getTransformInfoInterface_0__h(this)), l_success)
+            jretv := l_result; jret := TRUE; RETURN
+  END jtry_N75039;
+BEGIN
+        jtbrk_N75039 := FALSE; jtcont_N75039 := FALSE
+        PCALL(jres_N75039, jtry_N75039)
+        IF jres_N75039 # NIL THEN
+            jexc_N75039 := jr_excObj(jres_N75039)
+            IF jisa_Exception(jexc_N75039) THEN
+                l_e := jexc_N75039
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_TAGHELPERERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("view()"), l_e)
+            END
+            jr_throw(l_e)
+            ELSE
+                RAISE(jres_N75039)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_view_0__p_rT;
+PROCEDURE (this: HttpComponentView) m_getTransformInfoInterface_0__p_rO*(): Object;
+BEGIN
+        RETURN HttpComponentView__super_getTransformInfoInterface_0__h(this)
+    RETURN NIL
+END m_getTransformInfoInterface_0__p_rO;
 

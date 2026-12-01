@@ -1,153 +1,134 @@
-{
- 
-  AllBinary Open License Version 1 
-  Copyright (c) 2011 AllBinary 
-   
-  By agreeing to this license you and any business entity you represent are 
-  legally bound to the AllBinary Open License Version 1 legal agreement. 
-   
-  You may obtain the AllBinary Open License Version 1 legal agreement from 
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository. 
-   
-  Created By: Travis Berthelot 
-    
-}
-// Generated Code Do Not Modify
-// package org.allbinary.data.tables.user.commerce.money.payment.transaction
-unit TransactionEntity;
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.data.tables.user.commerce.money.payment.transaction*)
 
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, PaymentTransactionInterface, LogUtil, AbSqlBean, TransactionEntityInterface;
-
-type
-  {AB:TYPES}
-  TTransactionEntity = class(TAbSqlBean, ITransactionEntityInterface)
-  public
-    logUtil: TLogUtil;
-    tableName: string;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create;
-        procedure remove(userName: string; orderNumber: string); virtual;
-        procedure add(userName: string; orderNumber: string; paymentTransactionInterface_: IPaymentTransactionInterface); virtual;
-        function createTableStatement: string;
-        function createTable: string; virtual;
-        function dropTable: string; virtual;
-  end;
-
-implementation
-uses
-  BasicArrayList, BasicArrayListD, EntryData, UserDbInitInfo, UserData, OrderData, PaymentTransactionKeysFactory, StdUtil, StringMaker;
-
-
-{AB:CODE}
-
-procedure TTransactionEntity.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.tableName := 'vtrans';
-end;
-
-function TTransactionEntity.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TTransactionEntity.Create;
-begin
-        inherited Create(TUserDbInitInfo.Create());
-        InitFields;
-        Self.setTableName(Self.tableName);
-end;
-    
-
-procedure TTransactionEntity.remove(userName: string; orderNumber: string);
-var
-  whereHashMap: TJavaHashMap<TObject, TObject>;
-begin
-        try
-            whereHashMap := TStdUtil.getInstance().createHashMap();
-            whereHashMap.put(TJava.Box(TOrderData.ID), TJava.Box(TJava.UnboxString(TJava.ToObject(orderNumber))));
-            whereHashMap.put(TJava.Box(TUserData.USERNAME), TJava.Box(userName));
-            inherited deleteWhere(whereHashMap);
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.putF(Self.commonStrings.SUCCESS, TJava.Box(Self), 'remove');
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.put(Self.commonStrings.FAILURE, TJava.Box(Self), 'remove', TJava.Box(e));
-            end;
-            end;
-        end;
-end;
-    
-
-procedure TTransactionEntity.add(userName: string; orderNumber: string; paymentTransactionInterface_: IPaymentTransactionInterface);
-var
-  values: TBasicArrayList;
-  calendar: TCalendar;
-  time: string;
-begin
-        try
-            values := TBasicArrayListD.Create();
-            values.add(TJava.Box(orderNumber));
-            values.add(TJava.Box(userName));
-            values.addAllList(paymentTransactionInterface_.toVector());
-            calendar := TCalendar.getInstance();
-            time := TJava.NewString(calendar.getTimeInMillis().toString());
-            values.add(TJava.Box(time));
-            values.add(TJava.Box(time));
-            inherited insert(values);
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.putF(Self.commonStrings.SUCCESS, TJava.Box(Self), 'add');
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.put(Self.commonStrings.FAILURE, TJava.Box(Self), 'add', TJava.Box(e));
-            end;
-            end;
-        end;
-end;
-    
-
-function TTransactionEntity.createTableStatement: string;
-var
-  paymentTransactionKeysFactory_: TPaymentTransactionKeysFactory;
-  stringBuffer: TStringMaker;
-begin
-        paymentTransactionKeysFactory_ := TPaymentTransactionKeysFactory.getInstance();
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append(Self.sqlStrings.CREATE_TABLE);
-        stringBuffer.append(Self.tableName);
-        stringBuffer.append(Self.sqlStrings.START);
-        stringBuffer.append(TOrderData.ID).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(TUserData.USERNAME).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.TRXTYPE.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.TENDER.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.ACCT.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.EXPDATE.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.AMT.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.AUTHCODE.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.MICR.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.CHECKNUM.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.NAME.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.STREET.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.CITY.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.STATE.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.ZIP.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.DL.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.EMAIL.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.COMMENT1.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.COMMENT2.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.ORIGID.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.PONUM.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.DESC.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.DESC1TO4.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.INVNUM.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.SHIPTOZIP.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.SWIPE.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.TAXAMT.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.COMMCARD.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.DUTYAMT.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.FREIGHTAMT.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.ORDERDATE.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.TAXEXEMPT.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.COUNTRYCODE.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.CUSTCODE.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.CVV2.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.ABA.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.ACCTTYPE.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.DISCOUNT.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.FIRSTNAME.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.LASTNAME.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.SHIPFROMZIP.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.PRENOTE.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.CHKTYPE.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.DOB.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.PHONENUM.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.SS.toString()).append(' VARCHAR(30) NOT NULL,').append(paymentTransactionKeysFactory_.COMPANYNAME.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.COUNTRY.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.SHIPTOCITY.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.SHIPTOFIRSTNAME.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.SHIPTOLASTNAME.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.SHIPTOSTATE.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.SHIPTOSTREET.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.SPECIAL1.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.SPECIAL2.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(paymentTransactionKeysFactory_.SPECIAL3.toString()).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(TEntryData.getInstance().LASTMODIFIED).append(Self.sqlTypeStrings.MAX_BIG_INT_UNSIGNED_NOT_NULL).append(TEntryData.getInstance().TIMECREATED).append(Self.sqlTypeStrings.MAX_BIG_INT_UNSIGNED_NOT_NULL).append(Self.sqlStrings.PRIMARY_KEY).append(TOrderData.ID).append(Self.sqlStrings.END_);
-        Exit(stringBuffer.toString());
-end;
-    
-
-function TTransactionEntity.createTable: string;
-begin
-        Exit(inherited createTable(Self.createTableStatement()));
-end;
-    
-
-function TTransactionEntity.dropTable: string;
-begin
-        Exit(inherited dropTable());
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass TransactionEntity extends AbSqlBean implements TransactionEntityInterface*)
+TYPE
+  TransactionEntity* = POINTER TO RECORD (AbSqlBean)
+    f_logUtil*: Object
+    f_tableName*: Object
+  END
+VAR
+  TransactionEntity__sinit: BOOLEAN
+PROCEDURE TransactionEntity__clinit*();
+BEGIN
+    IF TransactionEntity__sinit THEN RETURN END
+    TransactionEntity__sinit := TRUE
+    AbSqlBean__clinit()
+END TransactionEntity__clinit;
+PROCEDURE TransactionEntity__initFields*(this: TransactionEntity);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_tableName := jr_str("vtrans")
+END TransactionEntity__initFields;
+PROCEDURE TransactionEntity__init_0__p*(this: TransactionEntity);
+BEGIN
+        AbSqlBean__init_1__hO(this, UserDbInitInfo__new_0__h())
+        TransactionEntity__initFields(this)
+        TransactionEntity__u_setTableName_1__hT(this, this.f_tableName)
+END TransactionEntity__init_0__p;
+PROCEDURE TransactionEntity__new_0__p*(): Object;
+  VAR this: TransactionEntity
+BEGIN
+    TransactionEntity__clinit()
+    NEW(this)
+    TransactionEntity__init_0__p(this)
+    RETURN this
+END TransactionEntity__new_0__p;
+PROCEDURE (this: TransactionEntity) m_remove_2__pTT_rV*(l_userName: Object; l_orderNumber: Object);
+  VAR
+    l_whereHashMap: Object
+    l_e: Object
+    jres_N77019: JAny
+    jexc_N77019: Object
+    jtbrk_N77019: BOOLEAN
+    jtcont_N77019: BOOLEAN
+  PROCEDURE jtry_N77019();
+  BEGIN
+            l_whereHashMap := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+            jm_put_2__hTT__cHashMap(l_whereHashMap, OrderData__sget_ID(), jcast_String(l_orderNumber))
+            jm_put_2__hTT__cHashMap(l_whereHashMap, UserData__sget_USERNAME(), l_userName)
+            TransactionEntity__super_deleteWhere_1__hO(this, l_whereHashMap)
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_SUCCESS__cCommonStrings(this.f_commonStrings), this, jr_str("remove"))
+            END
+  END jtry_N77019;
+BEGIN
+        jtbrk_N77019 := FALSE; jtcont_N77019 := FALSE
+        PCALL(jres_N77019, jtry_N77019)
+        IF jres_N77019 # NIL THEN
+            jexc_N77019 := jr_excObj(jres_N77019)
+            IF jisa_Exception(jexc_N77019) THEN
+                l_e := jexc_N77019
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_FAILURE__cCommonStrings(this.f_commonStrings), this, jr_str("remove"), l_e)
+            END
+            ELSE
+                RAISE(jres_N77019)
+            END
+        END
+END m_remove_2__pTT_rV;
+PROCEDURE (this: TransactionEntity) m_add_3__pTTO_rV*(l_userName: Object; l_orderNumber: Object; l_paymentTransactionInterface: Object);
+  VAR
+    l_values: Object
+    l_calendar: Object
+    l_time: Object
+    l_e: Object
+    jres_N77542: JAny
+    jexc_N77542: Object
+    jtbrk_N77542: BOOLEAN
+    jtcont_N77542: BOOLEAN
+  PROCEDURE jtry_N77542();
+  BEGIN
+            l_values := BasicArrayListD__new_0__h()
+            jm_add_1__hT__cBasicArrayList(l_values, l_orderNumber)
+            jm_add_1__hT__cBasicArrayList(l_values, l_userName)
+            jm_addAllList_1__hU__cBasicArrayList(l_values, jm_toVector_0__h__cPaymentTransactionInterface(l_paymentTransactionInterface))
+            l_calendar := Calendar__s_getInstance_0__h()
+            l_time := String__new_1__hT(jm_toString_0__h__cLong(Long__new_1__hJ(jm_getTimeInMillis_0__h__cCalendar(l_calendar))))
+            jm_add_1__hT__cBasicArrayList(l_values, l_time)
+            jm_add_1__hT__cBasicArrayList(l_values, l_time)
+            TransactionEntity__super_insert_1__hO(this, l_values)
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_SUCCESS__cCommonStrings(this.f_commonStrings), this, jr_str("add"))
+            END
+  END jtry_N77542;
+BEGIN
+        jtbrk_N77542 := FALSE; jtcont_N77542 := FALSE
+        PCALL(jres_N77542, jtry_N77542)
+        IF jres_N77542 # NIL THEN
+            jexc_N77542 := jr_excObj(jres_N77542)
+            IF jisa_Exception(jexc_N77542) THEN
+                l_e := jexc_N77542
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_FAILURE__cCommonStrings(this.f_commonStrings), this, jr_str("add"), l_e)
+            END
+            ELSE
+                RAISE(jres_N77542)
+            END
+        END
+END m_add_3__pTTO_rV;
+PROCEDURE (this: TransactionEntity) m_createTableStatement_0__p_rT*(): Object;
+  VAR
+    l_paymentTransactionKeysFactory: Object
+    l_stringBuffer: Object
+BEGIN
+        l_paymentTransactionKeysFactory := PaymentTransactionKeysFactory__s_getInstance_0__h()
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_CREATE_TABLE__cSqlStrings(this.f_sqlStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_tableName)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_START__cSqlStrings(this.f_sqlStrings))
+        jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(l_stringBuffer, OrderData__sget_ID()), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), UserData__sget_USERNAME()), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_TRXTYPE__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_TENDER__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_ACCT__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_EXPDATE__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_AMT__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_AUTHCODE__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_MICR__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_CHECKNUM__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_NAME__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_STREET__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_CITY__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_STATE__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_ZIP__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_DL__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_EMAIL__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_COMMENT1__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_COMMENT2__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_ORIGID__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_PONUM__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_DESC__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_DESC1TO4__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_INVNUM__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_SHIPTOZIP__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_SWIPE__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_TAXAMT__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_COMMCARD__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_DUTYAMT__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_FREIGHTAMT__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_ORDERDATE__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_TAXEXEMPT__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_COUNTRYCODE__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_CUSTCODE__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_CVV2__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_ABA__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_ACCTTYPE__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_DISCOUNT__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_FIRSTNAME__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_LASTNAME__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_SHIPFROMZIP__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_PRENOTE__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_CHKTYPE__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_DOB__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_PHONENUM__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_SS__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jr_str(" VARCHAR(30) NOT NULL,")), jm_toString_0__h__cPaymentTransactionKeys(jgetf_COMPANYNAME__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_COUNTRY__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_SHIPTOCITY__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_SHIPTOFIRSTNAME__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_SHIPTOLASTNAME__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_SHIPTOSTATE__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_SHIPTOSTREET__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_SPECIAL1__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_SPECIAL2__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jm_toString_0__h__cPaymentTransactionKeys(jgetf_SPECIAL3__cPaymentTransactionKeysFactory(l_paymentTransactionKeysFactory))), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jgetf_LASTMODIFIED__cEntryData(EntryData__s_getInstance_0__h())), jgetf_MAX_BIG_INT_UNSIGNED_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jgetf_TIMECREATED__cEntryData(EntryData__s_getInstance_0__h())), jgetf_MAX_BIG_INT_UNSIGNED_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jgetf_PRIMARY_KEY__cSqlStrings(this.f_sqlStrings)), OrderData__sget_ID()), jgetf_END__cSqlStrings(this.f_sqlStrings))
+        RETURN jm_toString_0__h__cStringMaker(l_stringBuffer)
+    RETURN NIL
+END m_createTableStatement_0__p_rT;
+PROCEDURE (this: TransactionEntity) m_createTable_0__p_rT*(): Object;
+BEGIN
+        RETURN TransactionEntity__super_createTable_1__hO(this, TransactionEntity__u_createTableStatement_0__h(this))
+    RETURN NIL
+END m_createTable_0__p_rT;
+PROCEDURE (this: TransactionEntity) m_dropTable_0__p_rT*(): Object;
+BEGIN
+        RETURN TransactionEntity__super_dropTable_0__h(this)
+    RETURN NIL
+END m_dropTable_0__p_rT;
 

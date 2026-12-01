@@ -1,208 +1,167 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.logic.communication.sql.connection.pool*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.logic.communication.sql.connection.pool
-unit SqlConnectionPool;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, StdUtil, LogUtil;
-
-type
-  {AB:TYPES}
-  TSqlConnectionPool = class(TObject)
-  public
-    logUtil: TLogUtil;
-    stdUtil: TStdUtil;
-    connectionHashMap: TJavaHashMap<TObject, TObject>;
-    FIRST_NEW_CONNECTION_CREATED: string;
-    FIRST: string;
-    NEW_CONNECTION_FOR: string;
-    CREATED: string;
-    NUMBER_OF_SQL_CONNECTIONS_FOR: string;
-    NUMBER_OF_SQL_CONNECTION_VECTORS: string;
-    IS_: string;
-    CONNECTION_ALLREADY_CLOSED: string;
-    METHOD_GET: string;
-    METHOD_ADD: string;
-    class var instance: TSqlConnectionPool;
-    procedure InitFields;
-        class function getInstance: TSqlConnectionPool; static;
-        constructor Create;
-        function get(url: string): IConnection; virtual;
-        procedure add(url: string; sqlConnection: IConnection); virtual;
-  end;
-
-implementation
-uses
-  BasicArrayList, BasicArrayListD, StringMaker, Connection;
-
-
-{AB:CODE}
-
-procedure TSqlConnectionPool.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.stdUtil := TStdUtil.getInstance();
-  Self.connectionHashMap := nil;
-  Self.FIRST_NEW_CONNECTION_CREATED := 'First New Connection Created: ';
-  Self.FIRST := 'First ';
-  Self.NEW_CONNECTION_FOR := 'New Connection For ';
-  Self.CREATED := ' Created';
-  Self.NUMBER_OF_SQL_CONNECTIONS_FOR := 'Number Of Sql Connections for: ';
-  Self.NUMBER_OF_SQL_CONNECTION_VECTORS := 'Number Of Sql Connection Vectors: ';
-  Self.IS_ := ' is ';
-  Self.CONNECTION_ALLREADY_CLOSED := 'Connection AllReady Closed';
-  Self.METHOD_GET := 'get()';
-  Self.METHOD_ADD := 'add()';
-end;
-    
-
-class function TSqlConnectionPool.getInstance: TSqlConnectionPool;
-begin
-        Exit(TSqlConnectionPool.instance);
-end;
-    
-
-constructor TSqlConnectionPool.Create;
-begin
-    inherited Create;
-    InitFields;
-end;
-    
-
-// throws SQLException
-function TSqlConnectionPool.get(url: string): IConnection;
-var
-  connectionVector: TBasicArrayList;
-  stringBuffer: TStringMaker;
-  size: Integer;
-  sqlConnection: IConnection;
-  i: Integer;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        if (Self.connectionHashMap) = (nil) then begin
-            Self.connectionHashMap := Self.stdUtil.createHashMap();
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGINGPOOL) then begin
-                Self.logUtil.putF(Self.FIRST_NEW_CONNECTION_CREATED + url, TJava.Box(Self), Self.METHOD_GET);
-            end;
-            Exit(TDriverManager.getConnection(url));
-        end else begin
-            connectionVector := TBasicArrayList(TJava.ToObject(Self.connectionHashMap.get(TJava.Box(url))));
-            if (connectionVector) = (nil) then begin
-                connectionVector := TBasicArrayListD.Create();
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGINGPOOL) then begin
-                    stringBuffer := TStringMaker.Create();
-                    stringBuffer.append(Self.FIRST);
-                    stringBuffer.append(Self.NEW_CONNECTION_FOR);
-                    stringBuffer.append(url);
-                    stringBuffer.append(Self.CREATED);
-                    Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), Self.METHOD_GET);
-                end;
-                Exit(TDriverManager.getConnection(url));
-            end else if (connectionVector.size()) = (0) then begin
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGINGPOOL) then begin
-                    Self.logUtil.putF(TStringMaker.Create().append(Self.NEW_CONNECTION_FOR).append(url).append(Self.CREATED).toString(), TJava.Box(Self), Self.METHOD_GET);
-                end;
-                Exit(TDriverManager.getConnection(url));
-            end else begin
-                stringBuffer := TStringMaker.Create();
-                size := connectionVector.size();
-                for i := 0 to size - 1 do begin
-                    sqlConnection := (TJava.ToObject(connectionVector.get(i)) as IConnection);
-                    if not (sqlConnection.isClosed()) then begin
-                        connectionVector.remove(TJava.ToObject(sqlConnection));
-                        Self.connectionHashMap.put(TJava.Box(url), TJava.Box(connectionVector));
-                        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGINGPOOL) then begin
-                            stringBuffer.delete_(0, stringBuffer.length());
-                            stringBuffer.append(Self.NUMBER_OF_SQL_CONNECTIONS_FOR);
-                            stringBuffer.append(url);
-                            stringBuffer.append(Self.IS_);
-                            stringBuffer.appendint(connectionVector.size());
-                            Self.logUtil.putF(Self.NUMBER_OF_SQL_CONNECTION_VECTORS + IntToStr(Self.connectionHashMap.size()), TJava.Box(Self), Self.METHOD_GET);
-                            Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), Self.METHOD_GET);
-                        end;
-                        Exit((TJava.ToObject(sqlConnection) as IConnection));
-                    end;
-                end;
-            end;
-        end;
-        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGINGPOOL) then begin
-            stringBuffer := TStringMaker.Create();
-            stringBuffer.append(Self.NEW_CONNECTION_FOR);
-            stringBuffer.append(url);
-            stringBuffer.append(Self.CREATED);
-            Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), Self.METHOD_GET);
-        end;
-        Exit(TDriverManager.getConnection(url));
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-// throws SQLException
-procedure TSqlConnectionPool.add(url: string; sqlConnection: IConnection);
-var
-  connectionVector: TBasicArrayList;
-  stringBuffer: TStringMaker;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        if not (sqlConnection.isClosed()) then begin
+(*jclass SqlConnectionPool extends Object*)
+TYPE
+  SqlConnectionPool* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_stdUtil*: Object
+    f_connectionHashMap*: Object
+    f_FIRST_NEW_CONNECTION_CREATED*: Object
+    f_FIRST*: Object
+    f_NEW_CONNECTION_FOR*: Object
+    f_CREATED*: Object
+    f_NUMBER_OF_SQL_CONNECTIONS_FOR*: Object
+    f_NUMBER_OF_SQL_CONNECTION_VECTORS*: Object
+    f_IS*: Object
+    f_CONNECTION_ALLREADY_CLOSED*: Object
+    f_METHOD_GET*: Object
+    f_METHOD_ADD*: Object
+  END
+VAR
+  SqlConnectionPool__sinit: BOOLEAN
+  SqlConnectionPool__sv_instance*: Object
+PROCEDURE SqlConnectionPool__sget_instance*(): Object; BEGIN SqlConnectionPool__clinit(); RETURN SqlConnectionPool__sv_instance END SqlConnectionPool__sget_instance;
+PROCEDURE SqlConnectionPool__sset_instance*(v: Object): Object; BEGIN SqlConnectionPool__clinit(); SqlConnectionPool__sv_instance := v; RETURN v END SqlConnectionPool__sset_instance;
+PROCEDURE SqlConnectionPool__clinit*();
+BEGIN
+    IF SqlConnectionPool__sinit THEN RETURN END
+    SqlConnectionPool__sinit := TRUE
+    Object__clinit()
+    SqlConnectionPool__sv_instance := SqlConnectionPool__new_0__h()
+END SqlConnectionPool__clinit;
+PROCEDURE SqlConnectionPool__initFields*(this: SqlConnectionPool);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_stdUtil := StdUtil__s_getInstance_0__h()
+    this.f_connectionHashMap := NIL
+    this.f_FIRST_NEW_CONNECTION_CREATED := jr_str("First New Connection Created: ")
+    this.f_FIRST := jr_str("First ")
+    this.f_NEW_CONNECTION_FOR := jr_str("New Connection For ")
+    this.f_CREATED := jr_str(" Created")
+    this.f_NUMBER_OF_SQL_CONNECTIONS_FOR := jr_str("Number Of Sql Connections for: ")
+    this.f_NUMBER_OF_SQL_CONNECTION_VECTORS := jr_str("Number Of Sql Connection Vectors: ")
+    this.f_IS := jr_str(" is ")
+    this.f_CONNECTION_ALLREADY_CLOSED := jr_str("Connection AllReady Closed")
+    this.f_METHOD_GET := jr_str("get()")
+    this.f_METHOD_ADD := jr_str("add()")
+END SqlConnectionPool__initFields;
+PROCEDURE SqlConnectionPool__s_getInstance_0__p*(): Object;
+BEGIN
+    SqlConnectionPool__clinit()
+        RETURN SqlConnectionPool__sget_instance()
+    RETURN NIL
+END SqlConnectionPool__s_getInstance_0__p;
+PROCEDURE SqlConnectionPool__init_0__p*(this: SqlConnectionPool);
+BEGIN
+    Object__init_0__h(this)
+    SqlConnectionPool__initFields(this)
+END SqlConnectionPool__init_0__p;
+PROCEDURE SqlConnectionPool__new_0__p*(): Object;
+  VAR this: SqlConnectionPool
+BEGIN
+    SqlConnectionPool__clinit()
+    NEW(this)
+    SqlConnectionPool__init_0__p(this)
+    RETURN this
+END SqlConnectionPool__new_0__p;
+PROCEDURE (this: SqlConnectionPool) m_get_1__pT_rO*(l_url: Object): Object;
+  VAR
+    l_connectionVector: Object
+    l_stringBuffer: Object
+    l_size: INT32
+    l_sqlConnection: Object
+    l_i: INT32
+BEGIN
+        IF (this.f_connectionHashMap = NIL) THEN
+            this.f_connectionHashMap := jm_createHashMap_0__h__cStdUtil(this.f_stdUtil)
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGINGPOOL__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(this.f_FIRST_NEW_CONNECTION_CREATED, l_url), this, SqlConnectionPool__uget_METHOD_GET(this))
+            END
+            RETURN DriverManager__s_getConnection_1__hT(l_url)
+        ELSE
+            l_connectionVector := jcast_BasicArrayList(jm_get_1__hT__cHashMap(this.f_connectionHashMap, l_url))
+            IF (l_connectionVector = NIL) THEN
+                l_connectionVector := BasicArrayListD__new_0__h()
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGINGPOOL__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    l_stringBuffer := StringMaker__new_0__h()
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_FIRST)
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_NEW_CONNECTION_FOR)
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, l_url)
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_CREATED)
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, this.f_METHOD_GET)
+                END
+                RETURN DriverManager__s_getConnection_1__hT(l_url)
+            ELSIF (jm_size_0__h__cBasicArrayList(l_connectionVector) = 0) THEN
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGINGPOOL__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), this.f_NEW_CONNECTION_FOR), l_url), this.f_CREATED)), this, SqlConnectionPool__uget_METHOD_GET(this))
+                END
+                RETURN DriverManager__s_getConnection_1__hT(l_url)
+            ELSE
+                l_stringBuffer := StringMaker__new_0__h()
+                l_size := jm_size_0__h__cBasicArrayList(l_connectionVector)
+                l_i := 0
+                WHILE (l_i < l_size) DO
+                    l_sqlConnection := jcast_Connection(jm_get_1__hI__cBasicArrayList(l_connectionVector, l_i))
+                    IF (~jm_isClosed_0__h__cConnection(l_sqlConnection)) THEN
+                        jm_remove_1__hO__cBasicArrayList(l_connectionVector, l_sqlConnection)
+                        jm_put_2__hTO__cHashMap(this.f_connectionHashMap, l_url, l_connectionVector)
+                        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGINGPOOL__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                            jm_delete_2__hII__cStringMaker(l_stringBuffer, 0, jm_length_0__h__cStringMaker(l_stringBuffer))
+                            jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_NUMBER_OF_SQL_CONNECTIONS_FOR)
+                            jm_append_1__hT__cStringMaker(l_stringBuffer, l_url)
+                            jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_IS)
+                            jm_appendint_1__hI__cStringMaker(l_stringBuffer, jm_size_0__h__cBasicArrayList(l_connectionVector))
+                            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(SqlConnectionPool__uget_NUMBER_OF_SQL_CONNECTION_VECTORS(this), jr_strI(jm_size_0__h__cHashMap(this.f_connectionHashMap))), this, this.f_METHOD_GET)
+                            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, SqlConnectionPool__uget_METHOD_GET(this))
+                        END
+                        RETURN jcast_Connection(l_sqlConnection)
+                    END
+                    l_i := l_i + 1
+                END
+            END
+        END
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGINGPOOL__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+            l_stringBuffer := StringMaker__new_0__h()
+            jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_NEW_CONNECTION_FOR)
+            jm_append_1__hT__cStringMaker(l_stringBuffer, l_url)
+            jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_CREATED)
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, this.f_METHOD_GET)
+        END
+        RETURN DriverManager__s_getConnection_1__hT(l_url)
+    RETURN NIL
+END m_get_1__pT_rO;
+PROCEDURE (this: SqlConnectionPool) m_add_2__pTO_rV*(l_url: Object; l_sqlConnection: Object);
+  VAR
+    l_connectionVector: Object
+    l_stringBuffer: Object
+BEGIN
+        IF (~jm_isClosed_0__h__cConnection(l_sqlConnection)) THEN
             
-            if (Self.connectionHashMap) = (nil) then begin
-                Self.connectionHashMap := Self.stdUtil.createHashMap();
-                connectionVector := TBasicArrayListD.Create();
-                connectionVector.add(TJava.Box(sqlConnection));
-            end else begin
-                connectionVector := TBasicArrayList(TJava.ToObject(Self.connectionHashMap.get(TJava.Box(url))));
-                if (connectionVector) = (nil) then begin
-                    connectionVector := TBasicArrayListD.Create();
-                end;
-                connectionVector.add(TJava.Box(sqlConnection));
-                Self.connectionHashMap.put(TJava.Box(url), TJava.Box(connectionVector));
-            end;
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGINGPOOL) then begin
-                stringBuffer := TStringMaker.Create();
-                stringBuffer.append(Self.NUMBER_OF_SQL_CONNECTIONS_FOR);
-                stringBuffer.append(url);
-                stringBuffer.append(Self.IS_);
-                stringBuffer.appendint(connectionVector.size());
-                Self.logUtil.putF(Self.NUMBER_OF_SQL_CONNECTION_VECTORS + IntToStr(Self.connectionHashMap.size()), TJava.Box(Self), Self.METHOD_ADD);
-                Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), Self.METHOD_ADD);
-            end;
-        end;
-        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGINGPOOL) then begin
-            Self.logUtil.putF(Self.CONNECTION_ALLREADY_CLOSED, TJava.Box(Self), Self.METHOD_ADD);
-        end;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TSqlConnectionPool.instance := TSqlConnectionPool.Create();
-  {AB:END}
-
-end.
+            IF (this.f_connectionHashMap = NIL) THEN
+                this.f_connectionHashMap := jm_createHashMap_0__h__cStdUtil(this.f_stdUtil)
+                l_connectionVector := BasicArrayListD__new_0__h()
+                jm_add_1__hO__cBasicArrayList(l_connectionVector, l_sqlConnection)
+            ELSE
+                l_connectionVector := jcast_BasicArrayList(jm_get_1__hT__cHashMap(this.f_connectionHashMap, l_url))
+                IF (l_connectionVector = NIL) THEN
+                    l_connectionVector := BasicArrayListD__new_0__h()
+                END
+                jm_add_1__hO__cBasicArrayList(l_connectionVector, l_sqlConnection)
+                jm_put_2__hTO__cHashMap(this.f_connectionHashMap, l_url, l_connectionVector)
+            END
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGINGPOOL__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                l_stringBuffer := StringMaker__new_0__h()
+                jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_NUMBER_OF_SQL_CONNECTIONS_FOR)
+                jm_append_1__hT__cStringMaker(l_stringBuffer, l_url)
+                jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_IS)
+                jm_appendint_1__hI__cStringMaker(l_stringBuffer, jm_size_0__h__cBasicArrayList(l_connectionVector))
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(this.f_NUMBER_OF_SQL_CONNECTION_VECTORS, jr_strI(jm_size_0__h__cHashMap(this.f_connectionHashMap))), this, this.f_METHOD_ADD)
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, this.f_METHOD_ADD)
+            END
+        END
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGINGPOOL__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, this.f_CONNECTION_ALLREADY_CLOSED, this, SqlConnectionPool__uget_METHOD_ADD(this))
+        END
+END m_add_2__pTO_rV;
 

@@ -1,447 +1,345 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.business.category*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.business.category
-unit Category;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicArrayList, CategoryHierarchyInterface, CategoryPropertiesFactoryInterface, CategoryPropertiesInterface, LogUtil, AbPath, CommonStrings, Document, Node, CategoryInterface;
-
-type
-  {AB:TYPES}
-  TCategory = class(TInterfacedObject, ICategoryInterface)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    categoryHierarchyInterface: ICategoryHierarchyInterface;
-    categoryPropertiesInterface: ICategoryPropertiesInterface;
-    childCategoryVector: TBasicArrayList;
-    typeVector: TBasicArrayList;
-    PROPERTIES: Integer;
-    CATEGORY: Integer;
-    class var NOT_ROOT: string;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(categoryPropertiesFactoryInterface_: ICategoryPropertiesFactoryInterface); overload;
-        constructor Create(categoryPropertiesFactoryInterface_: ICategoryPropertiesFactoryInterface; level: Integer); overload;
-        constructor Create(rootCategoryInterface: ICategoryInterface; parentCategoryInterface: ICategoryInterface; categoryPropertiesFactoryInterface_: ICategoryPropertiesFactoryInterface); overload;
-        function getKey: TObject; virtual;
-        function getRootFilePath: TAbPath; virtual;
-        function getFilePath: TAbPath; virtual;
-        function getWebAppPath: TAbPath; virtual;
-        function getPath: TAbPath; virtual;
-        function addChildProperty(categoryPropertiesInterface_: ICategoryPropertiesInterface): Boolean; virtual;
-        function addChild(categoryInterface_: ICategoryInterface): Boolean; virtual;
-        function getChildNodes: TBasicArrayList; virtual;
-        function removeChild(categoryInterface_: ICategoryInterface): Boolean; virtual;
-        procedure removal(removalVector: TBasicArrayList);
-        function removeDuplicateChild(categoryInterface_: ICategoryInterface): Boolean;
-        function isLeaf: Boolean; virtual;
-        function getProperties: ICategoryPropertiesInterface; virtual;
-        procedure setProperties(categoryPropertiesInterface_: ICategoryPropertiesInterface); virtual;
-        function getHierarchy: ICategoryHierarchyInterface; virtual;
-        procedure setHierarchy(categoryHierarchyInterface_: ICategoryHierarchyInterface); virtual;
-        function isValid: Boolean; virtual;
-        function toValidationInfoDoc: TDocument; virtual;
-        function toValidationInfoNode(document_: TDocument): TNode; virtual;
-        function validationInfo: string; virtual;
-        function toHashMap: TJavaHashMap<TObject, TObject>; virtual;
-        function toVector: TBasicArrayList; virtual;
-        procedure log; virtual;
-  end;
-
-implementation
-uses
-  BasicArrayListD, CategoryHierarchy, RootCategoryPropertiesInterface, StdUtil, StringMaker, StringUtil;
-
-
-{AB:CODE}
-
-procedure TCategory.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  
-  
-  Self.childCategoryVector := TBasicArrayListD.Create();
-  Self.typeVector := TBasicArrayListD.Create();
-  Self.PROPERTIES := 1;
-  Self.CATEGORY := 0;
-end;
-
-function TCategory.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TCategory.Create(categoryPropertiesFactoryInterface_: ICategoryPropertiesFactoryInterface);
-begin
-    inherited Create;
-    InitFields;
-        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().CATEGORY) then begin
-            Self.logUtil.putF(Self.commonStrings.CONSTRUCTOR_, TJava.Box(Self), 'Category(CategoryPropertiesFactoryInterface)');
-        end;
-        Self.categoryPropertiesInterface := categoryPropertiesFactoryInterface_.getInstance();
-        Self.categoryHierarchyInterface := (TJava.ToObject(TCategoryHierarchy.Create(Self, Self)) as ICategoryHierarchyInterface);
-        Self.log();
-end;
-    
-
-constructor TCategory.Create(categoryPropertiesFactoryInterface_: ICategoryPropertiesFactoryInterface; level: Integer);
-begin
-    inherited Create;
-    InitFields;
-        Self.categoryPropertiesInterface := categoryPropertiesFactoryInterface_.getInstance();
-        Self.categoryHierarchyInterface := (TJava.ToObject(TCategoryHierarchy.Create(Self, Self, level)) as ICategoryHierarchyInterface);
-        Self.log();
-end;
-    
-
-constructor TCategory.Create(rootCategoryInterface: ICategoryInterface; parentCategoryInterface: ICategoryInterface; categoryPropertiesFactoryInterface_: ICategoryPropertiesFactoryInterface);
-begin
-    inherited Create;
-    InitFields;
-        Self.categoryPropertiesInterface := (TJava.ToObject(categoryPropertiesFactoryInterface_.getInstance()) as ICategoryPropertiesInterface);
-        Self.categoryHierarchyInterface := (TJava.ToObject(TCategoryHierarchy.Create(rootCategoryInterface, parentCategoryInterface)) as ICategoryHierarchyInterface);
-        Self.log();
-end;
-    
-
-// throws Exception
-function TCategory.getKey: TObject;
-begin
-        Exit(TJava.Box(Self.categoryPropertiesInterface.getKey()));
-end;
-    
-
-// throws Exception
-function TCategory.getRootFilePath: TAbPath;
-var
-  rootAbPath: TAbPath;
-  categoryInterface_: ICategoryInterface;
-  rootCategoryPropertiesInterface_: IRootCategoryPropertiesInterface;
-begin
-        rootAbPath := TAbPath.Create(TCategory.NOT_ROOT, TStringUtil.getInstance().EMPTY_STRING);
-        categoryInterface_ := Self.categoryHierarchyInterface.getRoot();
-        if categoryInterface_.getProperties().isRoot() then begin
-            rootCategoryPropertiesInterface_ := (TJava.ToObject(categoryInterface_.getProperties()) as IRootCategoryPropertiesInterface);
-            rootAbPath := rootCategoryPropertiesInterface_.getRootFilePath();
-        end;
-        Exit(rootAbPath);
-end;
-    
-
-// throws Exception
-function TCategory.getFilePath: TAbPath;
-begin
-        Exit(TAbPath.Create(Self.getRootFilePath().toString() + Self.getProperties().getPath(Self.getHierarchy()).toString(), Self.getProperties().getFileName()));
-end;
-    
-
-// throws Exception
-function TCategory.getWebAppPath: TAbPath;
-var
-  categoryInterface_: ICategoryInterface;
-begin
-        categoryInterface_ := Self.categoryHierarchyInterface.getRoot();
-        Exit(categoryInterface_.getProperties().getWebAppPath());
-end;
-    
-
-// throws Exception
-function TCategory.getPath: TAbPath;
-begin
-        Exit(Self.categoryPropertiesInterface.getPath(Self.categoryHierarchyInterface));
-end;
-    
-
-function TCategory.addChildProperty(categoryPropertiesInterface_: ICategoryPropertiesInterface): Boolean;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        Self.typeVector.add(TJava.Box(Self.PROPERTIES));
-        Exit(Self.childCategoryVector.add(TJava.Box(categoryPropertiesInterface_)));
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-function TCategory.addChild(categoryInterface_: ICategoryInterface): Boolean;
-var
-  childCategoryHierarchyInterface: ICategoryHierarchyInterface;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        Self.removeDuplicateChild(categoryInterface_);
-        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().CATEGORY) then begin
-            Self.logUtil.putF('adding', TJava.Box(Self), 'addChild');
-        end;
-        childCategoryHierarchyInterface := categoryInterface_.getHierarchy();
-        childCategoryHierarchyInterface.setParent(Self);
-        childCategoryHierarchyInterface.setRoot(Self.getHierarchy().getRoot());
-        categoryInterface_.setHierarchy(childCategoryHierarchyInterface);
-        Self.typeVector.add(TJava.Box(Self.CATEGORY));
-        Exit(Self.childCategoryVector.add(TJava.Box(categoryInterface_)));
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-function TCategory.getChildNodes: TBasicArrayList;
-begin
-        Exit(Self.childCategoryVector);
-end;
-    
-
-function TCategory.removeChild(categoryInterface_: ICategoryInterface): Boolean;
-var
-  removalVector: TBasicArrayList;
-  bool_return: Boolean;
-  size: Integer;
-  anyType: TObject;
-  currentCategoryInterface: ICategoryInterface;
-  index: Integer;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        removalVector := TBasicArrayListD.Create();
-        bool_return := False;
-        size := Self.childCategoryVector.size();
-        for index := 0 to size - 1 do begin
-            if (Self.CATEGORY) = (Self.typeVector.get(index)) then begin
-                anyType := TJava.Box(Self.childCategoryVector.get(index));
-                currentCategoryInterface := (TJava.ToObject(anyType) as ICategoryInterface);
-                if (currentCategoryInterface.getProperties().getValue().compareTo(categoryInterface_.getProperties().getValue())) = (0) then begin
-                    removalVector.add(TJava.Box(currentCategoryInterface));
-                    bool_return := True;
-                end;
-            end;
-        end;
-        Self.removal(removalVector);
-        Exit(bool_return);
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-procedure TCategory.removal(removalVector: TBasicArrayList);
-var
-  removalSize: Integer;
-  anyType: TObject;
-  objectIndex: Integer;
-  index: Integer;
-begin
-        removalSize := removalVector.size();
-        for index := 0 to removalSize - 1 do begin
-            anyType := TJava.Box(removalVector.get(index));
-            objectIndex := Self.childCategoryVector.indexOf(TJava.Box(anyType));
-            Self.typeVector.remove(objectIndex);
-            Self.childCategoryVector.remove(objectIndex);
-        end;
-end;
-    
-
-function TCategory.removeDuplicateChild(categoryInterface_: ICategoryInterface): Boolean;
-var
-  removalVector: TBasicArrayList;
-  bool_return: Boolean;
-  size: Integer;
-  anyType: TObject;
-  existingCategoryInterface: ICategoryInterface;
-  categoryPropertiesInterface_: ICategoryPropertiesInterface;
-  index: Integer;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        removalVector := TBasicArrayListD.Create();
-        bool_return := False;
-        size := Self.childCategoryVector.size();
-        for index := 0 to size - 1 do begin
-            anyType := TJava.Box(Self.childCategoryVector.get(index));
-            if (Self.PROPERTIES) = (Self.typeVector.get(index)) then begin
-                categoryPropertiesInterface_ := (TJava.ToObject(anyType) as ICategoryPropertiesInterface);
-                if (categoryInterface_.getProperties().getValue().compareTo(categoryPropertiesInterface_.getValue())) = (0) then begin
-                    removalVector.add(TJava.Box(categoryPropertiesInterface_));
-                    bool_return := True;
-                    Break;
-                end;
-            end else if (Self.CATEGORY) = (Self.typeVector.get(index)) then begin
-                existingCategoryInterface := (TJava.ToObject(anyType) as ICategoryInterface);
-                categoryPropertiesInterface_ := existingCategoryInterface.getProperties();
-                if (categoryInterface_.getProperties().getValue().compareTo(categoryPropertiesInterface_.getValue())) = (0) then begin
-                    removalVector.add(TJava.Box(existingCategoryInterface));
-                    bool_return := True;
-                    Break;
-                end;
-            end;
-        end;
-        Self.removal(removalVector);
-        Exit(bool_return);
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-// throws Exception
-function TCategory.isLeaf: Boolean;
-begin
-        if (Self.childCategoryVector) = (nil) then begin
-            raise SysUtils.Exception.Create('Category Error');
-        end;
-        if (Self.childCategoryVector.size()) = (0) then begin
-            Exit(True);
-        end else begin
-            Exit(False);
-        end;
-end;
-    
-
-function TCategory.getProperties: ICategoryPropertiesInterface;
-begin
-        Exit(Self.categoryPropertiesInterface);
-end;
-    
-
-procedure TCategory.setProperties(categoryPropertiesInterface_: ICategoryPropertiesInterface);
-begin
-        Self.categoryPropertiesInterface := categoryPropertiesInterface_;
-end;
-    
-
-function TCategory.getHierarchy: ICategoryHierarchyInterface;
-begin
-        Exit(Self.categoryHierarchyInterface);
-end;
-    
-
-procedure TCategory.setHierarchy(categoryHierarchyInterface_: ICategoryHierarchyInterface);
-begin
-        Self.categoryHierarchyInterface := categoryHierarchyInterface_;
-end;
-    
-
-// throws Exception
-function TCategory.isValid: Boolean;
-var
-  size: Integer;
-  anyType: TObject;
-  categoryInterface_: ICategoryInterface;
-  categoryPropertiesInterface_: ICategoryPropertiesInterface;
-  index: Integer;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        if not ((Self.categoryPropertiesInterface.isValid())) then begin
-            Exit(False);
-        end;
-        size := Self.childCategoryVector.size();
-        for index := 0 to size - 1 do begin
-            anyType := TJava.Box(Self.childCategoryVector.get(index));
-            if (Self.PROPERTIES) = (Self.typeVector.get(index)) then begin
-                categoryPropertiesInterface_ := (TJava.ToObject(anyType) as ICategoryPropertiesInterface);
-                if not ((categoryPropertiesInterface_.isValid())) then begin
-                    Exit(False);
-                end;
-            end else if (Self.CATEGORY) = (Self.typeVector.get(index)) then begin
-                categoryInterface_ := (TJava.ToObject(anyType) as ICategoryInterface);
-                if not ((categoryInterface_.isValid())) then begin
-                    Exit(False);
-                end;
-            end;
-        end;
-        Exit(True);
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-// throws Exception
-function TCategory.toValidationInfoDoc: TDocument;
-begin
-        Exit(nil);
-end;
-    
-
-// throws Exception
-function TCategory.toValidationInfoNode(document_: TDocument): TNode;
-begin
-        Exit(nil);
-end;
-    
-
-// throws Exception
-function TCategory.validationInfo: string;
-begin
-        Exit(nil);
-end;
-    
-
-// throws Exception
-function TCategory.toHashMap: TJavaHashMap<TObject, TObject>;
-var
-  categoryHashMap: TJavaHashMap<TObject, TObject>;
-begin
-        categoryHashMap := Self.categoryPropertiesInterface.toHashMap();
-        Exit(categoryHashMap);
-end;
-    
-
-// throws Exception
-function TCategory.toVector: TBasicArrayList;
-var
-  categoryVector: TBasicArrayList;
-begin
-        categoryVector := Self.categoryPropertiesInterface.toVector();
-        categoryVector.add(TJava.Box(Self.childCategoryVector));
-        Exit(categoryVector);
-end;
-    
-
-// throws Exception
-procedure TCategory.log;
-var
-  stringBuffer: TStringMaker;
-begin
-        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().CATEGORY) then begin
-            stringBuffer := TStringMaker.Create();
-            stringBuffer.append('Category Name: ');
-            stringBuffer.append(Self.categoryPropertiesInterface.getValue());
-            stringBuffer.append(''#10'Path = ');
-            stringBuffer.append(Self.getPath().toString());
-            stringBuffer.append(''#10'File Path: ');
-            stringBuffer.append(Self.getFilePath().toString());
-            Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'log()');
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TCategory.NOT_ROOT := 'This is not the root so it has no file path.';
-  {AB:END}
-
-end.
+(*jclass Category extends Object implements CategoryInterface*)
+TYPE
+  Category* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+    f_categoryHierarchyInterface*: Object
+    f_categoryPropertiesInterface*: Object
+    f_childCategoryVector*: Object
+    f_typeVector*: Object
+    f_PROPERTIES*: Object
+    f_CATEGORY*: Object
+  END
+VAR
+  Category__sinit: BOOLEAN
+  Category__sv_NOT_ROOT*: Object
+PROCEDURE Category__sget_NOT_ROOT*(): Object; BEGIN Category__clinit(); RETURN Category__sv_NOT_ROOT END Category__sget_NOT_ROOT;
+PROCEDURE Category__sset_NOT_ROOT*(v: Object): Object; BEGIN Category__clinit(); Category__sv_NOT_ROOT := v; RETURN v END Category__sset_NOT_ROOT;
+PROCEDURE Category__clinit*();
+BEGIN
+    IF Category__sinit THEN RETURN END
+    Category__sinit := TRUE
+    Object__clinit()
+    Category__sv_NOT_ROOT := jr_str("This is not the root so it has no file path.")
+END Category__clinit;
+PROCEDURE Category__initFields*(this: Category);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+    this.f_childCategoryVector := BasicArrayListD__new_0__h()
+    this.f_typeVector := BasicArrayListD__new_0__h()
+    this.f_PROPERTIES := Integer__new_1__hI(1)
+    this.f_CATEGORY := Integer__new_1__hI(0)
+END Category__initFields;
+PROCEDURE Category__init_1__pO*(this: Category; l_categoryPropertiesFactoryInterface: Object);
+BEGIN
+    Object__init_0__h(this)
+    Category__initFields(this)
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_CATEGORY__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_CONSTRUCTOR__cCommonStrings(this.f_commonStrings), this, jr_str("Category(CategoryPropertiesFactoryInterface)"))
+        END
+        this.f_categoryPropertiesInterface := jm_getInstance_0__h__cCategoryPropertiesFactoryInterface(l_categoryPropertiesFactoryInterface)
+        this.f_categoryHierarchyInterface := jcast_CategoryHierarchyInterface(CategoryHierarchy__new_2__hOO(this, this))
+        Category__u_log_0__h(this)
+END Category__init_1__pO;
+PROCEDURE Category__new_1__pO*(l_categoryPropertiesFactoryInterface: Object): Object;
+  VAR this: Category
+BEGIN
+    Category__clinit()
+    NEW(this)
+    Category__init_1__pO(this, l_categoryPropertiesFactoryInterface)
+    RETURN this
+END Category__new_1__pO;
+PROCEDURE Category__init_2__pOI*(this: Category; l_categoryPropertiesFactoryInterface: Object; l_level: INT32);
+BEGIN
+    Object__init_0__h(this)
+    Category__initFields(this)
+        this.f_categoryPropertiesInterface := jm_getInstance_0__h__cCategoryPropertiesFactoryInterface(l_categoryPropertiesFactoryInterface)
+        this.f_categoryHierarchyInterface := jcast_CategoryHierarchyInterface(CategoryHierarchy__new_3__hOOI(this, this, l_level))
+        Category__u_log_0__h(this)
+END Category__init_2__pOI;
+PROCEDURE Category__new_2__pOI*(l_categoryPropertiesFactoryInterface: Object; l_level: INT32): Object;
+  VAR this: Category
+BEGIN
+    Category__clinit()
+    NEW(this)
+    Category__init_2__pOI(this, l_categoryPropertiesFactoryInterface, l_level)
+    RETURN this
+END Category__new_2__pOI;
+PROCEDURE Category__init_3__pOOO*(this: Category; l_rootCategoryInterface: Object; l_parentCategoryInterface: Object; l_categoryPropertiesFactoryInterface: Object);
+BEGIN
+    Object__init_0__h(this)
+    Category__initFields(this)
+        this.f_categoryPropertiesInterface := jcast_CategoryPropertiesInterface(jm_getInstance_0__h__cCategoryPropertiesFactoryInterface(l_categoryPropertiesFactoryInterface))
+        this.f_categoryHierarchyInterface := jcast_CategoryHierarchyInterface(CategoryHierarchy__new_2__hOO(l_rootCategoryInterface, l_parentCategoryInterface))
+        Category__u_log_0__h(this)
+END Category__init_3__pOOO;
+PROCEDURE Category__new_3__pOOO*(l_rootCategoryInterface: Object; l_parentCategoryInterface: Object; l_categoryPropertiesFactoryInterface: Object): Object;
+  VAR this: Category
+BEGIN
+    Category__clinit()
+    NEW(this)
+    Category__init_3__pOOO(this, l_rootCategoryInterface, l_parentCategoryInterface, l_categoryPropertiesFactoryInterface)
+    RETURN this
+END Category__new_3__pOOO;
+PROCEDURE (this: Category) m_getKey_0__p_rO*(): Object;
+BEGIN
+        RETURN jm_getKey_0__h__cCategoryPropertiesInterface(this.f_categoryPropertiesInterface)
+    RETURN NIL
+END m_getKey_0__p_rO;
+PROCEDURE (this: Category) m_getRootFilePath_0__p_rO*(): Object;
+  VAR
+    l_rootAbPath: Object
+    l_categoryInterface: Object
+    l_rootCategoryPropertiesInterface: Object
+BEGIN
+        l_rootAbPath := AbPath__new_2__hTT(Category__uget_NOT_ROOT(this), jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h()))
+        l_categoryInterface := jm_getRoot_0__h__cCategoryHierarchyInterface(this.f_categoryHierarchyInterface)
+        IF jm_isRoot_0__h__cCategoryPropertiesInterface(jm_getProperties_0__h__cCategoryInterface(l_categoryInterface)) THEN
+            l_rootCategoryPropertiesInterface := jcast_RootCategoryPropertiesInterface(jm_getProperties_0__h__cCategoryInterface(l_categoryInterface))
+            l_rootAbPath := jm_getRootFilePath_0__h__cRootCategoryPropertiesInterface(l_rootCategoryPropertiesInterface)
+        END
+        RETURN l_rootAbPath
+    RETURN NIL
+END m_getRootFilePath_0__p_rO;
+PROCEDURE (this: Category) m_getFilePath_0__p_rO*(): Object;
+BEGIN
+        RETURN AbPath__new_2__hTT(jr_concat(jm_toString_0__h__cAbPath(Category__u_getRootFilePath_0__h(this)), jm_toString_0__h__cAbPath(jm_getPath_1__hO__cCategoryPropertiesInterface(Category__u_getProperties_0__h(this), Category__u_getHierarchy_0__h(this)))), jm_getFileName_0__h__cCategoryPropertiesInterface(Category__u_getProperties_0__h(this)))
+    RETURN NIL
+END m_getFilePath_0__p_rO;
+PROCEDURE (this: Category) m_getWebAppPath_0__p_rO*(): Object;
+  VAR
+    l_categoryInterface: Object
+BEGIN
+        l_categoryInterface := jm_getRoot_0__h__cCategoryHierarchyInterface(this.f_categoryHierarchyInterface)
+        RETURN jm_getWebAppPath_0__h__cCategoryPropertiesInterface(jm_getProperties_0__h__cCategoryInterface(l_categoryInterface))
+    RETURN NIL
+END m_getWebAppPath_0__p_rO;
+PROCEDURE (this: Category) m_getPath_0__p_rO*(): Object;
+BEGIN
+        RETURN jm_getPath_1__hO__cCategoryPropertiesInterface(this.f_categoryPropertiesInterface, this.f_categoryHierarchyInterface)
+    RETURN NIL
+END m_getPath_0__p_rO;
+PROCEDURE (this: Category) m_addChildProperty_1__pO_rZ*(l_categoryPropertiesInterface: Object): BOOLEAN;
+BEGIN
+        jm_add_1__hO__cBasicArrayList(this.f_typeVector, this.f_PROPERTIES)
+        RETURN jm_add_1__hO__cBasicArrayList(this.f_childCategoryVector, l_categoryPropertiesInterface)
+    RETURN FALSE
+END m_addChildProperty_1__pO_rZ;
+PROCEDURE (this: Category) m_addChild_1__pO_rZ*(l_categoryInterface: Object): BOOLEAN;
+  VAR
+    l_childCategoryHierarchyInterface: Object
+BEGIN
+        Category__u_removeDuplicateChild_1__hO(this, l_categoryInterface)
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_CATEGORY__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("adding"), this, jr_str("addChild"))
+        END
+        l_childCategoryHierarchyInterface := jm_getHierarchy_0__h__cCategoryInterface(l_categoryInterface)
+        jm_setParent_1__hO__cCategoryHierarchyInterface(l_childCategoryHierarchyInterface, this)
+        jm_setRoot_1__hO__cCategoryHierarchyInterface(l_childCategoryHierarchyInterface, jm_getRoot_0__h__cCategoryHierarchyInterface(Category__u_getHierarchy_0__h(this)))
+        jm_setHierarchy_1__hO__cCategoryInterface(l_categoryInterface, l_childCategoryHierarchyInterface)
+        jm_add_1__hO__cBasicArrayList(this.f_typeVector, this.f_CATEGORY)
+        RETURN jm_add_1__hO__cBasicArrayList(this.f_childCategoryVector, l_categoryInterface)
+    RETURN FALSE
+END m_addChild_1__pO_rZ;
+PROCEDURE (this: Category) m_getChildNodes_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_childCategoryVector
+    RETURN NIL
+END m_getChildNodes_0__p_rO;
+PROCEDURE (this: Category) m_removeChild_1__pO_rZ*(l_categoryInterface: Object): BOOLEAN;
+  VAR
+    l_removalVector: Object
+    l_bool_return: BOOLEAN
+    l_size: INT32
+    l_anyType: Object
+    l_currentCategoryInterface: Object
+    l_index: INT32
+BEGIN
+        l_removalVector := BasicArrayListD__new_0__h()
+        l_bool_return := FALSE
+        l_size := jm_size_0__h__cBasicArrayList(this.f_childCategoryVector)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            IF (this.f_CATEGORY = jm_get_1__hI__cBasicArrayList(this.f_typeVector, l_index)) THEN
+                l_anyType := jm_get_1__hI__cBasicArrayList(this.f_childCategoryVector, l_index)
+                l_currentCategoryInterface := jcast_CategoryInterface(l_anyType)
+                IF (jm_compareTo_1__hT__cString(jm_getValue_0__h__cCategoryPropertiesInterface(jm_getProperties_0__h__cCategoryInterface(l_currentCategoryInterface)), jm_getValue_0__h__cCategoryPropertiesInterface(jm_getProperties_0__h__cCategoryInterface(l_categoryInterface))) = 0) THEN
+                    jm_add_1__hO__cBasicArrayList(l_removalVector, l_currentCategoryInterface)
+                    l_bool_return := TRUE
+                END
+            END
+            l_index := l_index + 1
+        END
+        Category__u_removal_1__hO(this, l_removalVector)
+        RETURN l_bool_return
+    RETURN FALSE
+END m_removeChild_1__pO_rZ;
+PROCEDURE (this: Category) m_removal_1__pO_rV*(l_removalVector: Object);
+  VAR
+    l_removalSize: INT32
+    l_anyType: Object
+    l_objectIndex: INT32
+    l_index: INT32
+BEGIN
+        l_removalSize := jm_size_0__h__cBasicArrayList(l_removalVector)
+        l_index := 0
+        WHILE (l_index < l_removalSize) DO
+            l_anyType := jm_get_1__hI__cBasicArrayList(l_removalVector, l_index)
+            l_objectIndex := jm_indexOf_1__hO__cBasicArrayList(this.f_childCategoryVector, l_anyType)
+            jm_remove_1__hI__cBasicArrayList(this.f_typeVector, l_objectIndex)
+            jm_remove_1__hI__cBasicArrayList(this.f_childCategoryVector, l_objectIndex)
+            l_index := l_index + 1
+        END
+END m_removal_1__pO_rV;
+PROCEDURE (this: Category) m_removeDuplicateChild_1__pO_rZ*(l_categoryInterface: Object): BOOLEAN;
+  VAR
+    l_removalVector: Object
+    l_bool_return: BOOLEAN
+    l_size: INT32
+    l_anyType: Object
+    l_existingCategoryInterface: Object
+    l_categoryPropertiesInterface: Object
+    l_index: INT32
+BEGIN
+        l_removalVector := BasicArrayListD__new_0__h()
+        l_bool_return := FALSE
+        l_size := jm_size_0__h__cBasicArrayList(this.f_childCategoryVector)
+        l_index := 0
+        LOOP
+            IF ~((l_index < l_size)) THEN EXIT END
+            l_anyType := jm_get_1__hI__cBasicArrayList(this.f_childCategoryVector, l_index)
+            IF (this.f_PROPERTIES = jm_get_1__hI__cBasicArrayList(this.f_typeVector, l_index)) THEN
+                l_categoryPropertiesInterface := jcast_CategoryPropertiesInterface(l_anyType)
+                IF (jm_compareTo_1__hT__cString(jm_getValue_0__h__cCategoryPropertiesInterface(jm_getProperties_0__h__cCategoryInterface(l_categoryInterface)), jm_getValue_0__h__cCategoryPropertiesInterface(l_categoryPropertiesInterface)) = 0) THEN
+                    jm_add_1__hO__cBasicArrayList(l_removalVector, l_categoryPropertiesInterface)
+                    l_bool_return := TRUE
+                    EXIT
+                END
+            ELSIF (this.f_CATEGORY = jm_get_1__hI__cBasicArrayList(this.f_typeVector, l_index)) THEN
+                l_existingCategoryInterface := jcast_CategoryInterface(l_anyType)
+                l_categoryPropertiesInterface := jm_getProperties_0__h__cCategoryInterface(l_existingCategoryInterface)
+                IF (jm_compareTo_1__hT__cString(jm_getValue_0__h__cCategoryPropertiesInterface(jm_getProperties_0__h__cCategoryInterface(l_categoryInterface)), jm_getValue_0__h__cCategoryPropertiesInterface(l_categoryPropertiesInterface)) = 0) THEN
+                    jm_add_1__hO__cBasicArrayList(l_removalVector, l_existingCategoryInterface)
+                    l_bool_return := TRUE
+                    EXIT
+                END
+            END
+            l_index := l_index + 1
+        END
+        Category__u_removal_1__hO(this, l_removalVector)
+        RETURN l_bool_return
+    RETURN FALSE
+END m_removeDuplicateChild_1__pO_rZ;
+PROCEDURE (this: Category) m_isLeaf_0__p_rZ*(): BOOLEAN;
+BEGIN
+        IF (this.f_childCategoryVector = NIL) THEN
+            jr_throw(Exception__new_1__hT(jr_str("Category Error")))
+        END
+        IF (jm_size_0__h__cBasicArrayList(this.f_childCategoryVector) = 0) THEN
+            RETURN TRUE
+        ELSE
+            RETURN FALSE
+        END
+    RETURN FALSE
+END m_isLeaf_0__p_rZ;
+PROCEDURE (this: Category) m_getProperties_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_categoryPropertiesInterface
+    RETURN NIL
+END m_getProperties_0__p_rO;
+PROCEDURE (this: Category) m_setProperties_1__pO_rV*(l_categoryPropertiesInterface: Object);
+BEGIN
+        this.f_categoryPropertiesInterface := l_categoryPropertiesInterface
+END m_setProperties_1__pO_rV;
+PROCEDURE (this: Category) m_getHierarchy_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_categoryHierarchyInterface
+    RETURN NIL
+END m_getHierarchy_0__p_rO;
+PROCEDURE (this: Category) m_setHierarchy_1__pO_rV*(l_categoryHierarchyInterface: Object);
+BEGIN
+        this.f_categoryHierarchyInterface := l_categoryHierarchyInterface
+END m_setHierarchy_1__pO_rV;
+PROCEDURE (this: Category) m_isValid_0__p_rO*(): Object;
+  VAR
+    l_size: INT32
+    l_anyType: Object
+    l_categoryInterface: Object
+    l_categoryPropertiesInterface: Object
+    l_index: INT32
+BEGIN
+        IF (~jm_booleanValue_0__h(jm_isValid_0__h__cCategoryPropertiesInterface(this.f_categoryPropertiesInterface))) THEN
+            RETURN FALSE
+        END
+        l_size := jm_size_0__h__cBasicArrayList(this.f_childCategoryVector)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_anyType := jm_get_1__hI__cBasicArrayList(this.f_childCategoryVector, l_index)
+            IF (this.f_PROPERTIES = jm_get_1__hI__cBasicArrayList(this.f_typeVector, l_index)) THEN
+                l_categoryPropertiesInterface := jcast_CategoryPropertiesInterface(l_anyType)
+                IF (~jm_booleanValue_0__h(jm_isValid_0__h__cCategoryPropertiesInterface(l_categoryPropertiesInterface))) THEN
+                    RETURN FALSE
+                END
+            ELSIF (this.f_CATEGORY = jm_get_1__hI__cBasicArrayList(this.f_typeVector, l_index)) THEN
+                l_categoryInterface := jcast_CategoryInterface(l_anyType)
+                IF (~jm_booleanValue_0__h(jm_isValid_0__h__cCategoryInterface(l_categoryInterface))) THEN
+                    RETURN FALSE
+                END
+            END
+            l_index := l_index + 1
+        END
+        RETURN TRUE
+    RETURN NIL
+END m_isValid_0__p_rO;
+PROCEDURE (this: Category) m_toValidationInfoDoc_0__p_rO*(): Object;
+BEGIN
+        RETURN NIL
+    RETURN NIL
+END m_toValidationInfoDoc_0__p_rO;
+PROCEDURE (this: Category) m_toValidationInfoNode_1__pO_rO*(l_document: Object): Object;
+BEGIN
+        RETURN NIL
+    RETURN NIL
+END m_toValidationInfoNode_1__pO_rO;
+PROCEDURE (this: Category) m_validationInfo_0__p_rT*(): Object;
+BEGIN
+        RETURN NIL
+    RETURN NIL
+END m_validationInfo_0__p_rT;
+PROCEDURE (this: Category) m_toHashMap_0__p_rO*(): Object;
+  VAR
+    l_categoryHashMap: Object
+BEGIN
+        l_categoryHashMap := jm_toHashMap_0__h__cCategoryPropertiesInterface(this.f_categoryPropertiesInterface)
+        RETURN l_categoryHashMap
+    RETURN NIL
+END m_toHashMap_0__p_rO;
+PROCEDURE (this: Category) m_toVector_0__p_rO*(): Object;
+  VAR
+    l_categoryVector: Object
+BEGIN
+        l_categoryVector := jm_toVector_0__h__cCategoryPropertiesInterface(this.f_categoryPropertiesInterface)
+        jm_add_1__hO__cBasicArrayList(l_categoryVector, this.f_childCategoryVector)
+        RETURN l_categoryVector
+    RETURN NIL
+END m_toVector_0__p_rO;
+PROCEDURE (this: Category) m_log_0__p_rV*();
+  VAR
+    l_stringBuffer: Object
+BEGIN
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_CATEGORY__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+            l_stringBuffer := StringMaker__new_0__h()
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Category Name: "))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getValue_0__h__cCategoryPropertiesInterface(this.f_categoryPropertiesInterface))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_strx("\nPath = "))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cAbPath(Category__u_getPath_0__h(this)))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_strx("\nFile Path: "))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cAbPath(Category__u_getFilePath_0__h(this)))
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jr_str("log()"))
+        END
+END m_log_0__p_rV;
 

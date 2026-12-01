@@ -1,269 +1,228 @@
-{
- 
-  AllBinary Open License Version 1 
-  Copyright (c) 2003 AllBinary 
-   
-  By agreeing to this license you and any business entity you represent are 
-  legally bound to the AllBinary Open License Version 1 legal agreement. 
-   
-  You may obtain the AllBinary Open License Version 1 legal agreement from 
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository. 
-   
-  Created By: Travis Berthelot 
-    
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.layer
-unit RTSLayerUtil;
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.layer*)
 
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, GroupCommonFactory, BasicArrayList, LogUtil, WeaponProperties, BaseRaceTrackGeographicMap, ABHashtable, RTSLayer;
-
-type
-  {AB:TYPES}
-  TRTSLayerUtil = class(TObject)
-  public
-    logUtil: TLogUtil;
-    groupCommonFactory: TGroupCommonFactory;
-    MAX_RELOAD_TIME: Int64;
-    class var instance: TRTSLayerUtil;
-    procedure InitFields;
-    constructor Create;
-        class function getInstance: TRTSLayerUtil; static;
-        function createWeaponProperties(weaponProperties_: TWeaponProperties; currentLevel: Integer; lastLevel: Integer): TWeaponProperties;
-        procedure downgrade(rtsLayer_: TRTSLayer); virtual;
-        procedure upgrade(rtsLayer_: TRTSLayer); virtual;
-        function getCostExponential(cost: Int64): Int64; virtual;
-        function getWeaponPropertiesCost(weaponProperties_: TWeaponProperties): Integer;
-        function getCost(rtsLayer_: TRTSLayer): Integer; virtual;
-        function getDowngradeCost(rtsLayer_: TRTSLayer): Integer; virtual;
-        function getUpgradeCost(rtsLayer_: TRTSLayer): Integer; virtual;
-        procedure destroyAndClear(list: TBasicArrayList);
-        function createFakeRTSLayerHashtable(baseRaceTrackGeographicMap_: TBaseRaceTrackGeographicMap): TABHashtable<TObject, TObject>;
-  end;
-
-implementation
-uses
-  FakeLayerManager, AllBinaryGameLayerManager, DirectionFactory, GameInfo, BasicGroupFactory, PartInterface, BasicWeaponPart, StdUtil, StringMaker, BasicGeographicMap;
-
-
-{AB:CODE}
-
-procedure TRTSLayerUtil.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.groupCommonFactory := TGroupCommonFactory.getInstance();
-  Self.MAX_RELOAD_TIME := (Int64(High(Integer))) div (100000);
-end;
-
-constructor TRTSLayerUtil.Create;
-begin
-  inherited Create;
-  InitFields;
-end;
-    
-
-class function TRTSLayerUtil.getInstance: TRTSLayerUtil;
-begin
-        Exit(TRTSLayerUtil.instance);
-end;
-    
-
-function TRTSLayerUtil.createWeaponProperties(weaponProperties_: TWeaponProperties; currentLevel: Integer; lastLevel: Integer): TWeaponProperties;
-var
-  reloadTime: Int64;
-  newWeaponProperties: TWeaponProperties;
-begin
-        reloadTime := weaponProperties_.getReloadTime();
-        if (lastLevel) > (currentLevel) then begin
-            reloadTime := (reloadTime) + (50);
-        end else if (lastLevel) < (currentLevel) then begin
-            reloadTime := (reloadTime) - (50);
-        end;
-        newWeaponProperties := TWeaponProperties.Create(reloadTime, weaponProperties_.getTargetingTime(), weaponProperties_.getSpeed().getUnscaled(), (TJava.Divide(weaponProperties_.getDamage(), lastLevel)) * (currentLevel), weaponProperties_.getDissipation());
-        Exit(newWeaponProperties);
-end;
-    
-
-procedure TRTSLayerUtil.downgrade(rtsLayer_: TRTSLayer);
-var
-  partInterfaceArray: TArray<IPartInterface>;
-  size: Integer;
-  partInterface: TBasicWeaponPart;
-  index: Integer;
-begin
-        rtsLayer_.setLevel((rtsLayer_.getLevel()) - (1));
-        partInterfaceArray := rtsLayer_.getPartInterfaceArray();
-        size := System.Length(partInterfaceArray);
+(*jclass RTSLayerUtil extends Object*)
+TYPE
+  RTSLayerUtil* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_groupCommonFactory*: Object
+    f_MAX_RELOAD_TIME*: INT64
+  END
+VAR
+  RTSLayerUtil__sinit: BOOLEAN
+  RTSLayerUtil__sv_instance*: Object
+PROCEDURE RTSLayerUtil__sget_instance*(): Object; BEGIN RTSLayerUtil__clinit(); RETURN RTSLayerUtil__sv_instance END RTSLayerUtil__sget_instance;
+PROCEDURE RTSLayerUtil__sset_instance*(v: Object): Object; BEGIN RTSLayerUtil__clinit(); RTSLayerUtil__sv_instance := v; RETURN v END RTSLayerUtil__sset_instance;
+PROCEDURE RTSLayerUtil__clinit*();
+BEGIN
+    IF RTSLayerUtil__sinit THEN RETURN END
+    RTSLayerUtil__sinit := TRUE
+    Object__clinit()
+    RTSLayerUtil__sv_instance := RTSLayerUtil__new_0__h()
+END RTSLayerUtil__clinit;
+PROCEDURE RTSLayerUtil__initFields*(this: RTSLayerUtil);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_groupCommonFactory := GroupCommonFactory__s_getInstance_0__h()
+    this.f_MAX_RELOAD_TIME := jr_ldiv(Integer__sget_MAX_VALUE(), 100000)
+END RTSLayerUtil__initFields;
+PROCEDURE RTSLayerUtil__init_0__p*(this: RTSLayerUtil);
+BEGIN
+    Object__init_0__h(this)
+    RTSLayerUtil__initFields(this)
+END RTSLayerUtil__init_0__p;
+PROCEDURE RTSLayerUtil__new_0__p*(): Object;
+  VAR this: RTSLayerUtil
+BEGIN
+    RTSLayerUtil__clinit()
+    NEW(this)
+    RTSLayerUtil__init_0__p(this)
+    RETURN this
+END RTSLayerUtil__new_0__p;
+PROCEDURE RTSLayerUtil__s_getInstance_0__p*(): Object;
+BEGIN
+    RTSLayerUtil__clinit()
+        RETURN RTSLayerUtil__sget_instance()
+    RETURN NIL
+END RTSLayerUtil__s_getInstance_0__p;
+PROCEDURE (this: RTSLayerUtil) m_createWeaponProperties_3__pOII_rO*(l_weaponProperties: Object; l_currentLevel: INT32; l_lastLevel: INT32): Object;
+  VAR
+    l_reloadTime: INT64
+    l_newWeaponProperties: Object
+BEGIN
+        l_reloadTime := jm_getReloadTime_0__h__cWeaponProperties(l_weaponProperties)
+        IF (l_lastLevel > l_currentLevel) THEN
+            l_reloadTime := (l_reloadTime + 50)
+        ELSIF (l_lastLevel < l_currentLevel) THEN
+            l_reloadTime := (l_reloadTime - 50)
+        END
+        l_newWeaponProperties := WeaponProperties__new_5__hJJJII(l_reloadTime, jm_getTargetingTime_0__h__cWeaponProperties(l_weaponProperties), jm_getUnscaled_0__h__cBasicDecimal(jm_getSpeed_0__h__cWeaponProperties(l_weaponProperties)), (jr_idiv(jm_getDamage_0__h__cWeaponProperties(l_weaponProperties), l_lastLevel) * l_currentLevel), jm_getDissipation_0__h__cWeaponProperties(l_weaponProperties))
+        RETURN l_newWeaponProperties
+    RETURN NIL
+END m_createWeaponProperties_3__pOII_rO;
+PROCEDURE (this: RTSLayerUtil) m_downgrade_1__pO_rV*(l_rtsLayer: Object);
+  VAR
+    l_partInterfaceArray: JObjArray
+    l_size: INT32
+    l_partInterface: Object
+    l_index: INT32
+BEGIN
+        jm_setLevel_1__hI__cRTSLayer(l_rtsLayer, (jm_getLevel_0__h__cRTSLayer(l_rtsLayer) - 1))
+        l_partInterfaceArray := jm_getPartInterfaceArray_0__h__cRTSLayer(l_rtsLayer)
+        l_size := jr_alen(l_partInterfaceArray)
         
-        index := size;
-        while (TJava.PreDec(index)) >= (0) do begin
-            partInterface := TBasicWeaponPart(TJava.ToObject(partInterfaceArray[index]));
-            partInterface.setWeaponProperties(Self.createWeaponProperties(partInterface.getWeaponProperties(), rtsLayer_.getLevel(), (rtsLayer_.getLevel()) + (1)));
-        end;
-        rtsLayer_.select();
-end;
-    
-
-procedure TRTSLayerUtil.upgrade(rtsLayer_: TRTSLayer);
-var
-  partInterfaceArray: TArray<IPartInterface>;
-  size: Integer;
-  partInterface: TBasicWeaponPart;
-  index: Integer;
-begin
-        rtsLayer_.setLevel((rtsLayer_.getLevel()) + (1));
-        partInterfaceArray := rtsLayer_.getPartInterfaceArray();
-        size := System.Length(partInterfaceArray);
+        l_index := l_size
+        WHILE (jr_predecI(l_index) >= 0) DO
+            l_partInterface := jcast_BasicWeaponPart(l_partInterfaceArray.a[l_index])
+            jm_setWeaponProperties_1__hO__cBasicWeaponPart(l_partInterface, RTSLayerUtil__u_createWeaponProperties_3__hOII(this, jm_getWeaponProperties_0__h__cBasicWeaponPart(l_partInterface), jm_getLevel_0__h__cRTSLayer(l_rtsLayer), (jm_getLevel_0__h__cRTSLayer(l_rtsLayer) + 1)))
+        END
+        jm_select_0__h__cRTSLayer(l_rtsLayer)
+END m_downgrade_1__pO_rV;
+PROCEDURE (this: RTSLayerUtil) m_upgrade_1__pO_rV*(l_rtsLayer: Object);
+  VAR
+    l_partInterfaceArray: JObjArray
+    l_size: INT32
+    l_partInterface: Object
+    l_index: INT32
+BEGIN
+        jm_setLevel_1__hI__cRTSLayer(l_rtsLayer, (jm_getLevel_0__h__cRTSLayer(l_rtsLayer) + 1))
+        l_partInterfaceArray := jm_getPartInterfaceArray_0__h__cRTSLayer(l_rtsLayer)
+        l_size := jr_alen(l_partInterfaceArray)
         
-        index := size;
-        while (TJava.PreDec(index)) >= (0) do begin
-            partInterface := TBasicWeaponPart(TJava.ToObject(partInterfaceArray[index]));
-            partInterface.setWeaponProperties(Self.createWeaponProperties(partInterface.getWeaponProperties(), rtsLayer_.getLevel(), (rtsLayer_.getLevel()) - (1)));
-        end;
-        rtsLayer_.select();
-end;
-    
-
-function TRTSLayerUtil.getCostExponential(cost: Int64): Int64;
-begin
-        Exit((((((cost) * (cost)) * (cost))) div (((cost) * (1000)))));
-end;
-    
-
-function TRTSLayerUtil.getWeaponPropertiesCost(weaponProperties_: TWeaponProperties): Integer;
-var
-  cost: Int64;
-begin
-        cost := (((weaponProperties_.getDamage()) + (weaponProperties_.getRange())) + ((TJava.SignedRightShift((TJava.Divide(Self.MAX_RELOAD_TIME, weaponProperties_.getReloadTime())), 1))));
-        cost := Self.getCostExponential(cost);
-        Exit(Integer(cost));
-end;
-    
-
-function TRTSLayerUtil.getCost(rtsLayer_: TRTSLayer): Integer;
-var
-  total: Integer;
-  partInterfaceArray: TArray<IPartInterface>;
-  size: Integer;
-  partInterface: TBasicWeaponPart;
-  weaponProperties_: TWeaponProperties;
-  index: Integer;
-begin
-        total := 0;
-        partInterfaceArray := rtsLayer_.getPartInterfaceArray();
-        size := System.Length(partInterfaceArray);
+        l_index := l_size
+        WHILE (jr_predecI(l_index) >= 0) DO
+            l_partInterface := jcast_BasicWeaponPart(l_partInterfaceArray.a[l_index])
+            jm_setWeaponProperties_1__hO__cBasicWeaponPart(l_partInterface, RTSLayerUtil__u_createWeaponProperties_3__hOII(this, jm_getWeaponProperties_0__h__cBasicWeaponPart(l_partInterface), jm_getLevel_0__h__cRTSLayer(l_rtsLayer), (jm_getLevel_0__h__cRTSLayer(l_rtsLayer) - 1)))
+        END
+        jm_select_0__h__cRTSLayer(l_rtsLayer)
+END m_upgrade_1__pO_rV;
+PROCEDURE (this: RTSLayerUtil) m_getCostExponential_1__pJ_rJ*(l_cost: INT64): INT64;
+BEGIN
+        RETURN (jr_ldiv((((l_cost * l_cost) * l_cost)), ((l_cost * 1000))))
+    RETURN 0
+END m_getCostExponential_1__pJ_rJ;
+PROCEDURE (this: RTSLayerUtil) m_getWeaponPropertiesCost_1__pO_rI*(l_weaponProperties: Object): INT32;
+  VAR
+    l_cost: INT64
+BEGIN
+        l_cost := (((jm_getDamage_0__h__cWeaponProperties(l_weaponProperties) + jm_getRange_0__h__cWeaponProperties(l_weaponProperties)) + (jr_lshr((jr_ldiv(this.f_MAX_RELOAD_TIME, jm_getReloadTime_0__h__cWeaponProperties(l_weaponProperties))), 1))))
+        l_cost := RTSLayerUtil__u_getCostExponential_1__hJ(this, l_cost)
+        RETURN jr_l2i(l_cost)
+    RETURN 0
+END m_getWeaponPropertiesCost_1__pO_rI;
+PROCEDURE (this: RTSLayerUtil) m_getCost_1__pO_rI*(l_rtsLayer: Object): INT32;
+  VAR
+    l_total: INT32
+    l_partInterfaceArray: JObjArray
+    l_size: INT32
+    l_partInterface: Object
+    l_weaponProperties: Object
+    l_index: INT32
+BEGIN
+        l_total := 0
+        l_partInterfaceArray := jm_getPartInterfaceArray_0__h__cRTSLayer(l_rtsLayer)
+        l_size := jr_alen(l_partInterfaceArray)
         
         
-        for index := (size) - (1) downto 0 do begin
-            partInterface := TBasicWeaponPart(TJava.ToObject(partInterfaceArray[index]));
-            weaponProperties_ := partInterface.getWeaponProperties();
-            total := (total) + (Self.getWeaponPropertiesCost(weaponProperties_));
-        end;
-        Exit(total);
-end;
-    
-
-function TRTSLayerUtil.getDowngradeCost(rtsLayer_: TRTSLayer): Integer;
-var
-  partInterfaceArray: TArray<IPartInterface>;
-  size: Integer;
-  downgradeCost: Integer;
-  partInterface: TBasicWeaponPart;
-  weaponProperties_: TWeaponProperties;
-  downgradeWeaponCost: Integer;
-  currentWeaponCost: Integer;
-  index: Integer;
-begin
-        partInterfaceArray := rtsLayer_.getPartInterfaceArray();
-        size := System.Length(partInterfaceArray);
-        downgradeCost := 0;
+        l_index := (l_size - 1)
+        WHILE (l_index >= 0) DO
+            l_partInterface := jcast_BasicWeaponPart(l_partInterfaceArray.a[l_index])
+            l_weaponProperties := jm_getWeaponProperties_0__h__cBasicWeaponPart(l_partInterface)
+            l_total := (l_total + RTSLayerUtil__u_getWeaponPropertiesCost_1__hO(this, l_weaponProperties))
+            l_index := l_index - 1
+        END
+        RETURN l_total
+    RETURN 0
+END m_getCost_1__pO_rI;
+PROCEDURE (this: RTSLayerUtil) m_getDowngradeCost_1__pO_rI*(l_rtsLayer: Object): INT32;
+  VAR
+    l_partInterfaceArray: JObjArray
+    l_size: INT32
+    l_downgradeCost: INT32
+    l_partInterface: Object
+    l_weaponProperties: Object
+    l_downgradeWeaponCost: INT32
+    l_currentWeaponCost: INT32
+    l_index: INT32
+BEGIN
+        l_partInterfaceArray := jm_getPartInterfaceArray_0__h__cRTSLayer(l_rtsLayer)
+        l_size := jr_alen(l_partInterfaceArray)
+        l_downgradeCost := 0
         
         
         
         
-        for index := (size) - (1) downto 0 do begin
-            partInterface := TBasicWeaponPart(TJava.ToObject(partInterfaceArray[index]));
-            weaponProperties_ := partInterface.getWeaponProperties();
-            downgradeWeaponCost := Self.getWeaponPropertiesCost(Self.createWeaponProperties(weaponProperties_, (rtsLayer_.getLevel()) - (1), rtsLayer_.getLevel()));
-            currentWeaponCost := Self.getWeaponPropertiesCost(weaponProperties_);
-            downgradeCost := (downgradeCost) + (((currentWeaponCost) - (downgradeWeaponCost)));
-        end;
-        downgradeCost := ((downgradeCost) * (9)) div (10);
-        Self.logUtil.putF(TStringMaker.Create().append('Total Cost: ').appendint(downgradeCost).toString(), TJava.Box(Self), 'getDowngradeCost');
-        Exit(downgradeCost);
-end;
-    
-
-function TRTSLayerUtil.getUpgradeCost(rtsLayer_: TRTSLayer): Integer;
-var
-  upgradeCost: Integer;
-  partInterfaceArray: TArray<IPartInterface>;
-  size: Integer;
-  partInterface: TBasicWeaponPart;
-  weaponProperties_: TWeaponProperties;
-  upgradedWeaponCost: Integer;
-  currentWeaponCost: Integer;
-  index: Integer;
-begin
-        upgradeCost := 0;
-        partInterfaceArray := rtsLayer_.getPartInterfaceArray();
-        size := System.Length(partInterfaceArray);
+        l_index := (l_size - 1)
+        WHILE (l_index >= 0) DO
+            l_partInterface := jcast_BasicWeaponPart(l_partInterfaceArray.a[l_index])
+            l_weaponProperties := jm_getWeaponProperties_0__h__cBasicWeaponPart(l_partInterface)
+            l_downgradeWeaponCost := RTSLayerUtil__u_getWeaponPropertiesCost_1__hO(this, RTSLayerUtil__u_createWeaponProperties_3__hOII(this, l_weaponProperties, (jm_getLevel_0__h__cRTSLayer(l_rtsLayer) - 1), jm_getLevel_0__h__cRTSLayer(l_rtsLayer)))
+            l_currentWeaponCost := RTSLayerUtil__u_getWeaponPropertiesCost_1__hO(this, l_weaponProperties)
+            l_downgradeCost := (l_downgradeCost + ((l_currentWeaponCost - l_downgradeWeaponCost)))
+            l_index := l_index - 1
+        END
+        l_downgradeCost := jr_idiv((l_downgradeCost * 9), 10)
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jr_str("Total Cost: ")), l_downgradeCost)), this, jr_str("getDowngradeCost"))
+        RETURN l_downgradeCost
+    RETURN 0
+END m_getDowngradeCost_1__pO_rI;
+PROCEDURE (this: RTSLayerUtil) m_getUpgradeCost_1__pO_rI*(l_rtsLayer: Object): INT32;
+  VAR
+    l_upgradeCost: INT32
+    l_partInterfaceArray: JObjArray
+    l_size: INT32
+    l_partInterface: Object
+    l_weaponProperties: Object
+    l_upgradedWeaponCost: INT32
+    l_currentWeaponCost: INT32
+    l_index: INT32
+BEGIN
+        l_upgradeCost := 0
+        l_partInterfaceArray := jm_getPartInterfaceArray_0__h__cRTSLayer(l_rtsLayer)
+        l_size := jr_alen(l_partInterfaceArray)
         
         
         
         
-        for index := (size) - (1) downto 0 do begin
-            partInterface := TBasicWeaponPart(TJava.ToObject(partInterfaceArray[index]));
-            weaponProperties_ := partInterface.getWeaponProperties();
-            upgradedWeaponCost := Self.getWeaponPropertiesCost(Self.createWeaponProperties(weaponProperties_, (rtsLayer_.getLevel()) + (1), rtsLayer_.getLevel()));
-            currentWeaponCost := Self.getWeaponPropertiesCost(weaponProperties_);
-            upgradeCost := (upgradeCost) + (((upgradedWeaponCost) - (currentWeaponCost)));
-        end;
-        Self.logUtil.putF(TStringMaker.Create().append('Total Cost: ').appendint(upgradeCost).toString(), TJava.Box(Self), 'getUpgradeCost');
-        Exit(upgradeCost);
-end;
-    
-
-// throws Exception
-procedure TRTSLayerUtil.destroyAndClear(list: TBasicArrayList);
-var
-  rtsLayer_: TRTSLayer;
-  index: Integer;
-begin
+        l_index := (l_size - 1)
+        WHILE (l_index >= 0) DO
+            l_partInterface := jcast_BasicWeaponPart(l_partInterfaceArray.a[l_index])
+            l_weaponProperties := jm_getWeaponProperties_0__h__cBasicWeaponPart(l_partInterface)
+            l_upgradedWeaponCost := RTSLayerUtil__u_getWeaponPropertiesCost_1__hO(this, RTSLayerUtil__u_createWeaponProperties_3__hOII(this, l_weaponProperties, (jm_getLevel_0__h__cRTSLayer(l_rtsLayer) + 1), jm_getLevel_0__h__cRTSLayer(l_rtsLayer)))
+            l_currentWeaponCost := RTSLayerUtil__u_getWeaponPropertiesCost_1__hO(this, l_weaponProperties)
+            l_upgradeCost := (l_upgradeCost + ((l_upgradedWeaponCost - l_currentWeaponCost)))
+            l_index := l_index - 1
+        END
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jr_str("Total Cost: ")), l_upgradeCost)), this, jr_str("getUpgradeCost"))
+        RETURN l_upgradeCost
+    RETURN 0
+END m_getUpgradeCost_1__pO_rI;
+PROCEDURE (this: RTSLayerUtil) m_destroyAndClear_1__pO_rV*(l_list: Object);
+  VAR
+    l_rtsLayer: Object
+    l_index: INT32
+BEGIN
         
-        for index := (list.size()) - (1) downto 0 do begin
-            rtsLayer_ := TRTSLayer(TJava.ToObject(list.get(index)));
-            rtsLayer_.setDestroyed(True);
-        end;
-        list.clear();
-end;
-    
-
-function TRTSLayerUtil.createFakeRTSLayerHashtable(baseRaceTrackGeographicMap_: TBaseRaceTrackGeographicMap): TABHashtable<TObject, TObject>;
-var
-  hashtable: TABHashtable<TObject, TObject>;
-  layerManager: TFakeLayerManager;
-begin
-        hashtable := TStdUtil.getInstance().createHashtable();
-        layerManager := TFakeLayerManager.Create(TGameInfo.NONE);
-        layerManager.setGeographicMapInterface(TArray<TBasicGeographicMap>.Create(baseRaceTrackGeographicMap_));
-        hashtable.put(TJava.Box(TAllBinaryGameLayerManager.ID), TJava.Box(layerManager));
-        hashtable.put(TJava.Box(TDirectionFactory.getInstance().NAME), TJava.Box(TDirectionFactory.getInstance().LEFT));
-        hashtable.put(TJava.Box(Self.groupCommonFactory.ID), TJava.Box(TBasicGroupFactory.getInstance().NONE_ARRAY));
-        Exit(hashtable);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TRTSLayerUtil.instance := TRTSLayerUtil.Create();
-  {AB:END}
-
-end.
+        l_index := (jm_size_0__h__cBasicArrayList(l_list) - 1)
+        WHILE (l_index >= 0) DO
+            l_rtsLayer := jcast_RTSLayer(jm_get_1__hI__cBasicArrayList(l_list, l_index))
+            jm_setDestroyed_1__hZ__cRTSLayer(l_rtsLayer, TRUE)
+            l_index := l_index - 1
+        END
+        jm_clear_0__h__cBasicArrayList(l_list)
+END m_destroyAndClear_1__pO_rV;
+PROCEDURE (this: RTSLayerUtil) m_createFakeRTSLayerHashtable_1__pO_rO*(l_baseRaceTrackGeographicMap: Object): Object;
+  VAR
+    l_hashtable: Object
+    l_layerManager: Object
+BEGIN
+        l_hashtable := jm_createHashtable_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+        l_layerManager := FakeLayerManager__new_1__hO(GameInfo__sget_NONE())
+        jm_setGeographicMapInterface_1__hAO__cFakeLayerManager(l_layerManager, jr_putObj(jr_newObjArray(1), 0, l_baseRaceTrackGeographicMap))
+        jm_put_2__hOO__cABHashtable(l_hashtable, AllBinaryGameLayerManager__sget_ID(), l_layerManager)
+        jm_put_2__hTO__cABHashtable(l_hashtable, jgetf_NAME__cDirectionFactory(DirectionFactory__s_getInstance_0__h()), jgetf_LEFT__cDirectionFactory(DirectionFactory__s_getInstance_0__h()))
+        jm_put_2__hOAO__cABHashtable(l_hashtable, jgetf_ID__cGroupCommonFactory(this.f_groupCommonFactory), jgetf_NONE_ARRAY__cBasicGroupFactory(BasicGroupFactory__s_getInstance_0__h()))
+        RETURN l_hashtable
+    RETURN NIL
+END m_createFakeRTSLayerHashtable_1__pO_rO;
 

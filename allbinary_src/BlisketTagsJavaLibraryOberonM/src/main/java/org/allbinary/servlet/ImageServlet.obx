@@ -1,122 +1,96 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.servlet*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.servlet
-unit ImageServlet;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, CommonStrings;
-
-type
-  {AB:TYPES}
-  TImageServlet = class(THttpServlet)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    procedure InitFields;
-    constructor Create;
-        procedure processRequest(request: THttpServletRequest; response: THttpServletResponse); virtual;
-        procedure doGet(request: THttpServletRequest; response: THttpServletResponse); virtual;
-        procedure doPost(request: THttpServletRequest; response: THttpServletResponse); virtual;
-        function getServletInfo: string; virtual;
-  end;
-
-implementation
-uses
-  BlisketServletUtil, URLGLOBALS, CloudStreamUtil, StreamUtil, AbFile;
-
-
-{AB:CODE}
-
-procedure TImageServlet.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-end;
-
-constructor TImageServlet.Create;
-begin
-  inherited Create;
-  InitFields;
-end;
-    
-
-// throws ServletException, IOException
-procedure TImageServlet.processRequest(request: THttpServletRequest; response: THttpServletResponse);
-var
-  inputStream_: TInputStream;
-  requestURI: string;
-  file_: TAbFile;
-  outputStream: TByteArrayOutputStream;
-  byteArray: TArray<ShortInt>;
-begin
-        inputStream_ := nil;
-        try
-        try
-            TBlisketServletUtil.getInstance().init(request);
-            requestURI := request.getRequestURI();
-            file_ := TAbFile.createAbFile(TJava.ToString(TURLGLOBALS.getWebappPath()) + requestURI);
-            inputStream_ := TCloudStreamUtil.getInstance().getFileLocal(file_);
-            outputStream := TByteArrayOutputStream.Create;
-            byteArray := TStreamUtil.getInstance().getByteArray(inputStream_, outputStream, TJava.NewArray<ShortInt>(16384));
-            response.setContentType('image/jpeg;charset=utf-8');
-            response.getOutputStream().write(byteArray);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEWERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'processRequest()', TJava.Box(e));
-            end;
-            end;
-        end;
-        finally
-            TStreamUtil.getInstance().close(response.getOutputStream());
-            if not (TStreamUtil.getInstance().close(inputStream_)) then begin
-                response.sendError(THttpServletResponse.SC_NOT_FOUND);
-            end;
-        end;
-end;
-    
-
-// throws ServletException, IOException
-procedure TImageServlet.doGet(request: THttpServletRequest; response: THttpServletResponse);
-begin
-        Self.processRequest(request, response);
-end;
-    
-
-// throws ServletException, IOException
-procedure TImageServlet.doPost(request: THttpServletRequest; response: THttpServletResponse);
-begin
-        Self.processRequest(request, response);
-end;
-    
-
-function TImageServlet.getServletInfo: string;
-begin
-        Exit('Serves Up Image');
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass ImageServlet extends HttpServlet*)
+TYPE
+  ImageServlet* = POINTER TO RECORD (HttpServlet)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+  END
+VAR
+  ImageServlet__sinit: BOOLEAN
+PROCEDURE ImageServlet__clinit*();
+BEGIN
+    IF ImageServlet__sinit THEN RETURN END
+    ImageServlet__sinit := TRUE
+    HttpServlet__clinit()
+END ImageServlet__clinit;
+PROCEDURE ImageServlet__initFields*(this: ImageServlet);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+END ImageServlet__initFields;
+PROCEDURE ImageServlet__init_0__p*(this: ImageServlet);
+BEGIN
+    HttpServlet__init_0__h(this)
+    ImageServlet__initFields(this)
+END ImageServlet__init_0__p;
+PROCEDURE ImageServlet__new_0__p*(): Object;
+  VAR this: ImageServlet
+BEGIN
+    ImageServlet__clinit()
+    NEW(this)
+    ImageServlet__init_0__p(this)
+    RETURN this
+END ImageServlet__new_0__p;
+PROCEDURE (this: ImageServlet) m_processRequest_2__pOO_rV*(l_request: Object; l_response: Object);
+  VAR
+    l_inputStream: Object
+    l_requestURI: Object
+    l_file: Object
+    l_outputStream: Object
+    l_byteArray: JIntArray
+    l_e: Object
+    jres_N73122: JAny
+    jexc_N73122: Object
+    jtbrk_N73122: BOOLEAN
+    jtcont_N73122: BOOLEAN
+  PROCEDURE jtry_N73122();
+  BEGIN
+            jm_init_1__hO__cBlisketServletUtil(BlisketServletUtil__s_getInstance_0__h(), l_request)
+            l_requestURI := jm_getRequestURI_0__h__cHttpServletRequest(l_request)
+            l_file := AbFile__s_createAbFile_1__hT(jr_concat(URLGLOBALS__s_getWebappPath_0__h(), l_requestURI))
+            l_inputStream := jm_getFileLocal_1__hO__cCloudStreamUtil(CloudStreamUtil__s_getInstance_0__h(), l_file)
+            l_outputStream := ByteArrayOutputStream__new_1__hI(8000)
+            l_byteArray := jm_getByteArray_3__hOOAI__cStreamUtil(StreamUtil__s_getInstance_0__h(), l_inputStream, l_outputStream, jr_newIntArray(16384))
+            jm_setContentType_1__hT__cHttpServletResponse(l_response, jr_str("image/jpeg;charset=utf-8"))
+            jm_write_1__hAB(jm_getOutputStream_0__h__cHttpServletResponse(l_response), l_byteArray)
+  END jtry_N73122;
+BEGIN
+        l_inputStream := NIL
+        jtbrk_N73122 := FALSE; jtcont_N73122 := FALSE
+        PCALL(jres_N73122, jtry_N73122)
+        IF jres_N73122 # NIL THEN
+            jexc_N73122 := jr_excObj(jres_N73122)
+            IF jisa_Exception(jexc_N73122) THEN
+                l_e := jexc_N73122
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEWERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("processRequest()"), l_e)
+            END
+            ELSE
+            jm_close_1__hU__cStreamUtil(StreamUtil__s_getInstance_0__h(), jm_getOutputStream_0__h__cHttpServletResponse(l_response))
+            IF (~jm_close_1__hO__cStreamUtil(StreamUtil__s_getInstance_0__h(), l_inputStream)) THEN
+                jm_sendError_1__hU__cHttpServletResponse(l_response, HttpServletResponse__sget_SC_NOT_FOUND())
+            END
+                RAISE(jres_N73122)
+            END
+        END
+            jm_close_1__hU__cStreamUtil(StreamUtil__s_getInstance_0__h(), jm_getOutputStream_0__h__cHttpServletResponse(l_response))
+            IF (~jm_close_1__hO__cStreamUtil(StreamUtil__s_getInstance_0__h(), l_inputStream)) THEN
+                jm_sendError_1__hU__cHttpServletResponse(l_response, HttpServletResponse__sget_SC_NOT_FOUND())
+            END
+END m_processRequest_2__pOO_rV;
+PROCEDURE (this: ImageServlet) m_doGet_2__pOO_rV*(l_request: Object; l_response: Object);
+BEGIN
+        ImageServlet__u_processRequest_2__hOO(this, l_request, l_response)
+END m_doGet_2__pOO_rV;
+PROCEDURE (this: ImageServlet) m_doPost_2__pOO_rV*(l_request: Object; l_response: Object);
+BEGIN
+        ImageServlet__u_processRequest_2__hOO(this, l_request, l_response)
+END m_doPost_2__pOO_rV;
+PROCEDURE (this: ImageServlet) m_getServletInfo_0__p_rT*(): Object;
+BEGIN
+        RETURN jr_str("Serves Up Image")
+    RETURN NIL
+END m_getServletInfo_0__p_rT;
 

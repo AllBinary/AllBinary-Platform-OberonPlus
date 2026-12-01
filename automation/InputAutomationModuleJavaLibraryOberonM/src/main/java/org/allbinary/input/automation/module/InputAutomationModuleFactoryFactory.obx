@@ -1,124 +1,87 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.input.automation.module*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.input.automation.module
-unit InputAutomationModuleFactoryFactory;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, InputAutomationModuleConfiguration, InputAutomationModuleConfigurations, LogUtil, DefaultListModelHelper, InputAutomationModuleFactoryInterface;
-
-type
-  {AB:TYPES}
-  TInputAutomationModuleFactoryFactory = class(TObject)
-  public
-    logUtil: TLogUtil;
-    hashMap: TJavaHashMap<TObject, TObject>;
-    defaultListModelHelper: TDefaultListModelHelper;
-    helpSetListenerInterface: THelpSetListener;
-    procedure InitFields;
-        constructor Create(inputAutomationModuleConfigurations_: TInputAutomationModuleConfigurations; helpSetListenerInterface: THelpSetListener);
-        procedure add(inputAutomationModuleConfiguration_: TInputAutomationModuleConfiguration);
-        function getListModel: TListModel; virtual;
-        function getInstance(moduleName: string): IInputAutomationModuleFactoryInterface; virtual;
-  end;
-
-implementation
-uses
-  StdUtil, JavaHelpSetNotifier, CommonStrings;
-
-
-{AB:CODE}
-
-procedure TInputAutomationModuleFactoryFactory.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  
-  
-  
-end;
-    
-
-constructor TInputAutomationModuleFactoryFactory.Create(inputAutomationModuleConfigurations_: TInputAutomationModuleConfigurations; helpSetListenerInterface: THelpSetListener);
-var
-  collection: ICollection;
-  iterator: IIterator;
-  inputAutomationModuleConfiguration_: TInputAutomationModuleConfiguration;
-begin
-    inherited Create;
-    InitFields;
-        Self.helpSetListenerInterface := helpSetListenerInterface;
-        Self.defaultListModelHelper := TDefaultListModelHelper.Create();
-        Self.hashMap := TStdUtil.getInstance().createHashMap();
-        collection := inputAutomationModuleConfigurations_.getHashMap().values();
-        iterator := collection.iterator();
+(*jclass InputAutomationModuleFactoryFactory extends Object*)
+TYPE
+  InputAutomationModuleFactoryFactory* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_hashMap*: Object
+    f_defaultListModelHelper*: Object
+    f_helpSetListenerInterface*: Object
+  END
+VAR
+  InputAutomationModuleFactoryFactory__sinit: BOOLEAN
+PROCEDURE InputAutomationModuleFactoryFactory__clinit*();
+BEGIN
+    IF InputAutomationModuleFactoryFactory__sinit THEN RETURN END
+    InputAutomationModuleFactoryFactory__sinit := TRUE
+    Object__clinit()
+END InputAutomationModuleFactoryFactory__clinit;
+PROCEDURE InputAutomationModuleFactoryFactory__initFields*(this: InputAutomationModuleFactoryFactory);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+END InputAutomationModuleFactoryFactory__initFields;
+PROCEDURE InputAutomationModuleFactoryFactory__init_2__pOO*(this: InputAutomationModuleFactoryFactory; l_inputAutomationModuleConfigurations: Object; l_helpSetListenerInterface: Object);
+  VAR
+    l_collection: Object
+    l_iterator: Object
+    l_inputAutomationModuleConfiguration: Object
+BEGIN
+    Object__init_0__h(this)
+    InputAutomationModuleFactoryFactory__initFields(this)
+        this.f_helpSetListenerInterface := l_helpSetListenerInterface
+        this.f_defaultListModelHelper := DefaultListModelHelper__new_0__h()
+        this.f_hashMap := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+        l_collection := jm_values_0__h__cHashMap(jm_getHashMap_0__h__cInputAutomationModuleConfigurations(l_inputAutomationModuleConfigurations))
+        l_iterator := jm_iterator_0__h__cCollection(l_collection)
         
-        while iterator.hasNext() do begin
-            inputAutomationModuleConfiguration_ := TInputAutomationModuleConfiguration(TJava.ToObject(iterator.next()));
-            Self.add(inputAutomationModuleConfiguration_);
-        end;
-        Self.defaultListModelHelper.initDefaultModelList();
-        Self.logUtil.putF('Loaded ' + IntToStr(Self.hashMap.size()) + '/' + TJava.ToString(Self.defaultListModelHelper.getListModel().getSize()) + ' Input Automation Modules', TJava.Box(Self), 'Contructor');
-end;
-    
-
-procedure TInputAutomationModuleFactoryFactory.add(inputAutomationModuleConfiguration_: TInputAutomationModuleConfiguration);
-var
-  inputAutomationModuleInterface: IInputAutomationModuleFactoryInterface;
-  helpSet_: THelpSet;
-  helpSetEvent_: THelpSetEvent;
-begin
-        inputAutomationModuleInterface := inputAutomationModuleConfiguration_.getInputAutomationModuleInterface();
-        Self.hashMap.put(TJava.Box(inputAutomationModuleConfiguration_.getName()), TJava.Box(inputAutomationModuleInterface));
-        Self.defaultListModelHelper.add(inputAutomationModuleConfiguration_.getName());
-        helpSet_ := inputAutomationModuleInterface.getHelpSet();
-        if not (TJavaHelpSetNotifier.isNotified(helpSet_)) then begin
-            helpSetEvent_ := THelpSetEvent.Create(Self, helpSet_, THelpSetEvent.HELPSET_ADDED);
-            Self.helpSetListenerInterface.helpSetAdded(helpSetEvent_);
-        end;
-end;
-    
-
-function TInputAutomationModuleFactoryFactory.getListModel: TListModel;
-begin
-        Exit(TListModel(TJava.ToObject(Self.defaultListModelHelper.getListModel())));
-end;
-    
-
-function TInputAutomationModuleFactoryFactory.getInstance(moduleName: string): IInputAutomationModuleFactoryInterface;
-var
-  commonStrings_: TCommonStrings;
-  inputAutomationModuleFactoryInterface_: IInputAutomationModuleFactoryInterface;
-begin
-        commonStrings_ := TCommonStrings.getInstance();
-        Self.logUtil.putF('Getting Module: ' + moduleName, TJava.Box(Self), commonStrings_.GET_INSTANCE);
-        inputAutomationModuleFactoryInterface_ := (TJava.ToObject(Self.hashMap.get(TJava.Box(moduleName))) as IInputAutomationModuleFactoryInterface);
-        if (inputAutomationModuleFactoryInterface_) = (nil) then begin
-            Self.logUtil.putF('Module: ' + moduleName + ' was null', TJava.Box(Self), commonStrings_.GET_INSTANCE);
-        end;
-        Exit(inputAutomationModuleFactoryInterface_);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+        WHILE jm_hasNext_0__h__cIterator(l_iterator) DO
+            l_inputAutomationModuleConfiguration := jcast_InputAutomationModuleConfiguration(jm_next_0__h__cIterator(l_iterator))
+            InputAutomationModuleFactoryFactory__u_add_1__hO(this, l_inputAutomationModuleConfiguration)
+        END
+        jm_initDefaultModelList_0__h__cDefaultListModelHelper(this.f_defaultListModelHelper)
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_concat(jr_concat(jr_concat(jr_str("Loaded "), jr_strI(jm_size_0__h__cHashMap(this.f_hashMap))), jr_str("/")), jr_strO(jm_getSize_0__h__cListModel(jm_getListModel_0__h__cDefaultListModelHelper(this.f_defaultListModelHelper)))), jr_str(" Input Automation Modules")), this, jr_str("Contructor"))
+END InputAutomationModuleFactoryFactory__init_2__pOO;
+PROCEDURE InputAutomationModuleFactoryFactory__new_2__pOO*(l_inputAutomationModuleConfigurations: Object; l_helpSetListenerInterface: Object): Object;
+  VAR this: InputAutomationModuleFactoryFactory
+BEGIN
+    InputAutomationModuleFactoryFactory__clinit()
+    NEW(this)
+    InputAutomationModuleFactoryFactory__init_2__pOO(this, l_inputAutomationModuleConfigurations, l_helpSetListenerInterface)
+    RETURN this
+END InputAutomationModuleFactoryFactory__new_2__pOO;
+PROCEDURE (this: InputAutomationModuleFactoryFactory) m_add_1__pO_rV*(l_inputAutomationModuleConfiguration: Object);
+  VAR
+    l_inputAutomationModuleInterface: Object
+    l_helpSet: Object
+    l_helpSetEvent: Object
+BEGIN
+        l_inputAutomationModuleInterface := jm_getInputAutomationModuleInterface_0__h__cInputAutomationModuleConfiguration(l_inputAutomationModuleConfiguration)
+        jm_put_2__hTO__cHashMap(this.f_hashMap, jm_getName_0__h__cInputAutomationModuleConfiguration(l_inputAutomationModuleConfiguration), l_inputAutomationModuleInterface)
+        jm_add_1__hT__cDefaultListModelHelper(this.f_defaultListModelHelper, jm_getName_0__h__cInputAutomationModuleConfiguration(l_inputAutomationModuleConfiguration))
+        l_helpSet := jm_getHelpSet_0__h__cInputAutomationModuleFactoryInterface(l_inputAutomationModuleInterface)
+        IF (~JavaHelpSetNotifier__s_isNotified_1__hO(l_helpSet)) THEN
+            l_helpSetEvent := HelpSetEvent__new_3__hOOU(this, l_helpSet, HelpSetEvent__sget_HELPSET_ADDED())
+            jm_helpSetAdded_1__hO__cHelpSetListener(this.f_helpSetListenerInterface, l_helpSetEvent)
+        END
+END m_add_1__pO_rV;
+PROCEDURE (this: InputAutomationModuleFactoryFactory) m_getListModel_0__p_rO*(): Object;
+BEGIN
+        RETURN jcast_ListModel(jm_getListModel_0__h__cDefaultListModelHelper(this.f_defaultListModelHelper))
+    RETURN NIL
+END m_getListModel_0__p_rO;
+PROCEDURE (this: InputAutomationModuleFactoryFactory) m_getInstance_1__pT_rO*(l_moduleName: Object): Object;
+  VAR
+    l_commonStrings: Object
+    l_inputAutomationModuleFactoryInterface: Object
+BEGIN
+        l_commonStrings := CommonStrings__s_getInstance_0__h()
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Getting Module: "), l_moduleName), this, jgetf_GET_INSTANCE__cCommonStrings(l_commonStrings))
+        l_inputAutomationModuleFactoryInterface := jcast_InputAutomationModuleFactoryInterface(jm_get_1__hT__cHashMap(this.f_hashMap, l_moduleName))
+        IF (l_inputAutomationModuleFactoryInterface = NIL) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_concat(jr_str("Module: "), l_moduleName), jr_str(" was null")), this, jgetf_GET_INSTANCE__cCommonStrings(l_commonStrings))
+        END
+        RETURN l_inputAutomationModuleFactoryInterface
+    RETURN NIL
+END m_getInstance_1__pT_rO;
 

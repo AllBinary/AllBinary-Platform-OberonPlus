@@ -1,243 +1,180 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.time*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.time
-unit TimeDelayHelper;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto;
-
-type
-  {AB:TYPES}
-  TTimeDelayHelper = class(TObject)
-  public
-    startTime: Int64;
-    elapsedTimeAtPause: Int64;
-    delay: Integer;
-    procedure InitFields;
-        constructor Create(delay: Integer);
-        function isTimeTNT: Boolean; virtual;
-        function isTimeSinceTNT(delay: Integer): Boolean; virtual;
-        function isTime(currentTime: Int64): Boolean; virtual;
-        function isTimeWithoutReset(currentTime: Int64): Boolean; virtual;
-        function isTimeSince(delay: Integer; currentTime: Int64): Boolean; virtual;
-        function getElapsedTNT: Int64; virtual;
-        function getElapsed(currentTime: Int64): Int64; virtual;
-        function isElapsed(currentTime: Int64; time: Int64): Boolean; virtual;
-        function isElapsedTNT(time: Int64): Boolean; virtual;
-        procedure setStartTime(startTime: Int64); virtual;
-        function getStartTime: Int64; virtual;
-        procedure setStartTimeTNT; virtual;
-        procedure pause; virtual;
-        function resume: Boolean; virtual;
-        function toStringAt(currentTime: Int64): string; virtual;
-        function toString: string; virtual;
-  end;
-
-implementation
-uses
-  StringMaker, StringUtil, CommonLabels;
-
-
-{AB:CODE}
-
-procedure TTimeDelayHelper.InitFields;
-begin
-  Self.startTime := Int64(-1);
-  Self.elapsedTimeAtPause := Low(Int64);
-  
-end;
-    
-
-constructor TTimeDelayHelper.Create(delay: Integer);
-begin
-    inherited Create;
-    InitFields;
-        Self.delay := delay;
-        Self.setStartTimeTNT();
-end;
-    
-
-function TTimeDelayHelper.isTimeTNT: Boolean;
-var
-  currentTime: Int64;
-begin
-        currentTime := DateTimeToUnix(Now) * 1000;
-        if ((currentTime) - (Self.startTime)) > (Int64(Self.delay)) then begin
-            Self.startTime := currentTime;
-            Exit(True);
-        end;
-        Exit(False);
-end;
-    
-
-function TTimeDelayHelper.isTimeSinceTNT(delay: Integer): Boolean;
-var
-  currentTime: Int64;
-begin
-        currentTime := DateTimeToUnix(Now) * 1000;
-        if ((currentTime) - (Self.startTime)) > (Int64(delay)) then begin
-            Self.startTime := currentTime;
-            Exit(True);
-        end;
-        Exit(False);
-end;
-    
-
-function TTimeDelayHelper.isTime(currentTime: Int64): Boolean;
-begin
-        if ((currentTime) - (Self.startTime)) > (Int64(Self.delay)) then begin
-            Self.startTime := currentTime;
-            Exit(True);
-        end;
-        Exit(False);
-end;
-    
-
-function TTimeDelayHelper.isTimeWithoutReset(currentTime: Int64): Boolean;
-begin
-        if ((currentTime) - (Self.startTime)) > (Int64(Self.delay)) then begin
-            Exit(True);
-        end;
-        Exit(False);
-end;
-    
-
-function TTimeDelayHelper.isTimeSince(delay: Integer; currentTime: Int64): Boolean;
-begin
-        if ((currentTime) - (Self.startTime)) > (Int64(Self.delay)) then begin
-            Self.startTime := currentTime;
-            Exit(True);
-        end;
-        Exit(False);
-end;
-    
-
-function TTimeDelayHelper.getElapsedTNT: Int64;
-begin
-        Exit((DateTimeToUnix(Now) * 1000) - (Self.startTime));
-end;
-    
-
-function TTimeDelayHelper.getElapsed(currentTime: Int64): Int64;
-begin
-        Exit((currentTime) - (Self.startTime));
-end;
-    
-
-function TTimeDelayHelper.isElapsed(currentTime: Int64; time: Int64): Boolean;
-begin
-        if (Self.getElapsed(currentTime)) > (time) then begin
-            Exit(True);
-        end else begin
-            Exit(False);
-        end;
-end;
-    
-
-function TTimeDelayHelper.isElapsedTNT(time: Int64): Boolean;
-begin
-        if (Self.getElapsedTNT()) > (time) then begin
-            Exit(True);
-        end else begin
-            Exit(False);
-        end;
-end;
-    
-
-procedure TTimeDelayHelper.setStartTime(startTime: Int64);
-begin
-        Self.startTime := startTime;
-end;
-    
-
-function TTimeDelayHelper.getStartTime: Int64;
-begin
-        Exit(Self.startTime);
-end;
-    
-
-procedure TTimeDelayHelper.setStartTimeTNT;
-begin
-        Self.startTime := DateTimeToUnix(Now) * 1000;
-end;
-    
-
-procedure TTimeDelayHelper.pause;
-begin
-        Self.elapsedTimeAtPause := Self.getElapsedTNT();
-        Self.startTime := High(Int64);
-end;
-    
-
-function TTimeDelayHelper.resume: Boolean;
-begin
-        if (Self.elapsedTimeAtPause) <> (Low(Int64)) then begin
-            Self.startTime := (DateTimeToUnix(Now) * 1000) + (Self.elapsedTimeAtPause);
-            Self.elapsedTimeAtPause := Low(Int64);
-            Self.setStartTimeTNT();
-            Exit(True);
-        end;
-        Exit(False);
-end;
-    
-
-function TTimeDelayHelper.toStringAt(currentTime: Int64): string;
-var
-  elapsed: Int64;
-  commonLabels_: TCommonLabels;
-  elapsedAsString: string;
-begin
-        elapsed := Self.getElapsed(currentTime);
-        if (elapsed) > (0) then begin
-            commonLabels_ := TCommonLabels.getInstance();
-            elapsedAsString := IntToStr(elapsed);
-            Exit(TStringMaker.Create().append(commonLabels_.START).appendlong(Self.startTime).append(commonLabels_.CURRENT).appendlong(currentTime).append(commonLabels_.ELAPSED).append(elapsedAsString).toString());
-        end else begin
-            Exit(TStringUtil.getInstance().EMPTY_STRING);
-        end;
-end;
-    
-
-function TTimeDelayHelper.toString: string;
-var
-  currentTime: Int64;
-  elapsed: Int64;
-  commonLabels_: TCommonLabels;
-  elapsedAsString: string;
-begin
-        currentTime := DateTimeToUnix(Now) * 1000;
-        elapsed := Self.getElapsed(currentTime);
-        if (elapsed) > (0) then begin
-            commonLabels_ := TCommonLabels.getInstance();
-            elapsedAsString := IntToStr(elapsed);
-            Exit(TStringMaker.Create().append(commonLabels_.START).appendlong(Self.startTime).append(commonLabels_.CURRENT).appendlong(currentTime).append(commonLabels_.ELAPSED).append(elapsedAsString).toString());
-        end else begin
-            Exit(TStringUtil.getInstance().EMPTY_STRING);
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass TimeDelayHelper extends Object*)
+TYPE
+  TimeDelayHelper* = POINTER TO RECORD (Object)
+    f_startTime*: INT64
+    f_elapsedTimeAtPause*: INT64
+    f_delay*: INT32
+  END
+VAR
+  TimeDelayHelper__sinit: BOOLEAN
+PROCEDURE TimeDelayHelper__clinit*();
+BEGIN
+    IF TimeDelayHelper__sinit THEN RETURN END
+    TimeDelayHelper__sinit := TRUE
+    Object__clinit()
+END TimeDelayHelper__clinit;
+PROCEDURE TimeDelayHelper__initFields*(this: TimeDelayHelper);
+BEGIN
+    this.f_startTime := (-1)
+    this.f_elapsedTimeAtPause := Long__sget_MIN_VALUE()
+END TimeDelayHelper__initFields;
+PROCEDURE TimeDelayHelper__init_1__pI*(this: TimeDelayHelper; l_delay: INT32);
+BEGIN
+    Object__init_0__h(this)
+    TimeDelayHelper__initFields(this)
+        this.f_delay := l_delay
+        TimeDelayHelper__u_setStartTimeTNT_0__h(this)
+END TimeDelayHelper__init_1__pI;
+PROCEDURE TimeDelayHelper__new_1__pI*(l_delay: INT32): Object;
+  VAR this: TimeDelayHelper
+BEGIN
+    TimeDelayHelper__clinit()
+    NEW(this)
+    TimeDelayHelper__init_1__pI(this, l_delay)
+    RETURN this
+END TimeDelayHelper__new_1__pI;
+PROCEDURE (this: TimeDelayHelper) m_isTimeTNT_0__p_rZ*(): BOOLEAN;
+  VAR
+    l_currentTime: INT64
+BEGIN
+        l_currentTime := System__s_currentTimeMillis_0__h()
+        IF ((l_currentTime - this.f_startTime) > this.f_delay) THEN
+            this.f_startTime := l_currentTime
+            RETURN TRUE
+        END
+        RETURN FALSE
+    RETURN FALSE
+END m_isTimeTNT_0__p_rZ;
+PROCEDURE (this: TimeDelayHelper) m_isTimeSinceTNT_1__pI_rZ*(l_delay: INT32): BOOLEAN;
+  VAR
+    l_currentTime: INT64
+BEGIN
+        l_currentTime := System__s_currentTimeMillis_0__h()
+        IF ((l_currentTime - this.f_startTime) > l_delay) THEN
+            this.f_startTime := l_currentTime
+            RETURN TRUE
+        END
+        RETURN FALSE
+    RETURN FALSE
+END m_isTimeSinceTNT_1__pI_rZ;
+PROCEDURE (this: TimeDelayHelper) m_isTime_1__pJ_rZ*(l_currentTime: INT64): BOOLEAN;
+BEGIN
+        IF ((l_currentTime - this.f_startTime) > this.f_delay) THEN
+            this.f_startTime := l_currentTime
+            RETURN TRUE
+        END
+        RETURN FALSE
+    RETURN FALSE
+END m_isTime_1__pJ_rZ;
+PROCEDURE (this: TimeDelayHelper) m_isTimeWithoutReset_1__pJ_rZ*(l_currentTime: INT64): BOOLEAN;
+BEGIN
+        IF ((l_currentTime - this.f_startTime) > this.f_delay) THEN
+            RETURN TRUE
+        END
+        RETURN FALSE
+    RETURN FALSE
+END m_isTimeWithoutReset_1__pJ_rZ;
+PROCEDURE (this: TimeDelayHelper) m_isTimeSince_2__pIJ_rZ*(l_delay: INT32; l_currentTime: INT64): BOOLEAN;
+BEGIN
+        IF ((l_currentTime - this.f_startTime) > this.f_delay) THEN
+            this.f_startTime := l_currentTime
+            RETURN TRUE
+        END
+        RETURN FALSE
+    RETURN FALSE
+END m_isTimeSince_2__pIJ_rZ;
+PROCEDURE (this: TimeDelayHelper) m_getElapsedTNT_0__p_rJ*(): INT64;
+BEGIN
+        RETURN (System__s_currentTimeMillis_0__h() - this.f_startTime)
+    RETURN 0
+END m_getElapsedTNT_0__p_rJ;
+PROCEDURE (this: TimeDelayHelper) m_getElapsed_1__pJ_rJ*(l_currentTime: INT64): INT64;
+BEGIN
+        RETURN (l_currentTime - this.f_startTime)
+    RETURN 0
+END m_getElapsed_1__pJ_rJ;
+PROCEDURE (this: TimeDelayHelper) m_isElapsed_2__pJJ_rZ*(l_currentTime: INT64; l_time: INT64): BOOLEAN;
+BEGIN
+        IF (TimeDelayHelper__u_getElapsed_1__hJ(this, l_currentTime) > l_time) THEN
+            RETURN TRUE
+        ELSE
+            RETURN FALSE
+        END
+    RETURN FALSE
+END m_isElapsed_2__pJJ_rZ;
+PROCEDURE (this: TimeDelayHelper) m_isElapsedTNT_1__pJ_rZ*(l_time: INT64): BOOLEAN;
+BEGIN
+        IF (TimeDelayHelper__u_getElapsedTNT_0__h(this) > l_time) THEN
+            RETURN TRUE
+        ELSE
+            RETURN FALSE
+        END
+    RETURN FALSE
+END m_isElapsedTNT_1__pJ_rZ;
+PROCEDURE (this: TimeDelayHelper) m_setStartTime_1__pJ_rV*(l_startTime: INT64);
+BEGIN
+        this.f_startTime := l_startTime
+END m_setStartTime_1__pJ_rV;
+PROCEDURE (this: TimeDelayHelper) m_getStartTime_0__p_rJ*(): INT64;
+BEGIN
+        RETURN this.f_startTime
+    RETURN 0
+END m_getStartTime_0__p_rJ;
+PROCEDURE (this: TimeDelayHelper) m_setStartTimeTNT_0__p_rV*();
+BEGIN
+        this.f_startTime := System__s_currentTimeMillis_0__h()
+END m_setStartTimeTNT_0__p_rV;
+PROCEDURE (this: TimeDelayHelper) m_pause_0__p_rV*();
+BEGIN
+        this.f_elapsedTimeAtPause := TimeDelayHelper__u_getElapsedTNT_0__h(this)
+        this.f_startTime := Long__sget_MAX_VALUE()
+END m_pause_0__p_rV;
+PROCEDURE (this: TimeDelayHelper) m_resume_0__p_rZ*(): BOOLEAN;
+BEGIN
+        IF (this.f_elapsedTimeAtPause # Long__sget_MIN_VALUE()) THEN
+            this.f_startTime := (System__s_currentTimeMillis_0__h() + this.f_elapsedTimeAtPause)
+            this.f_elapsedTimeAtPause := Long__sget_MIN_VALUE()
+            TimeDelayHelper__u_setStartTimeTNT_0__h(this)
+            RETURN TRUE
+        END
+        RETURN FALSE
+    RETURN FALSE
+END m_resume_0__p_rZ;
+PROCEDURE (this: TimeDelayHelper) m_toStringAt_1__pJ_rT*(l_currentTime: INT64): Object;
+  VAR
+    l_elapsed: INT64
+    l_commonLabels: Object
+    l_elapsedAsString: Object
+BEGIN
+        l_elapsed := TimeDelayHelper__u_getElapsed_1__hJ(this, l_currentTime)
+        IF (l_elapsed > 0) THEN
+            l_commonLabels := CommonLabels__s_getInstance_0__h()
+            l_elapsedAsString := Long__s_toString_1__hJ(l_elapsed)
+            RETURN jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_appendlong_1__hJ__cStringMaker(jm_append_1__hT__cStringMaker(jm_appendlong_1__hJ__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jgetf_START__cCommonLabels(l_commonLabels)), this.f_startTime), jgetf_CURRENT__cCommonLabels(l_commonLabels)), l_currentTime), jgetf_ELAPSED__cCommonLabels(l_commonLabels)), l_elapsedAsString))
+        ELSE
+            RETURN jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h())
+        END
+    RETURN NIL
+END m_toStringAt_1__pJ_rT;
+PROCEDURE (this: TimeDelayHelper) m_toString_0__p_rT*(): Object;
+  VAR
+    l_currentTime: INT64
+    l_elapsed: INT64
+    l_commonLabels: Object
+    l_elapsedAsString: Object
+BEGIN
+        l_currentTime := System__s_currentTimeMillis_0__h()
+        l_elapsed := TimeDelayHelper__u_getElapsed_1__hJ(this, l_currentTime)
+        IF (l_elapsed > 0) THEN
+            l_commonLabels := CommonLabels__s_getInstance_0__h()
+            l_elapsedAsString := Long__s_toString_1__hJ(l_elapsed)
+            RETURN jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_appendlong_1__hJ__cStringMaker(jm_append_1__hT__cStringMaker(jm_appendlong_1__hJ__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jgetf_START__cCommonLabels(l_commonLabels)), this.f_startTime), jgetf_CURRENT__cCommonLabels(l_commonLabels)), l_currentTime), jgetf_ELAPSED__cCommonLabels(l_commonLabels)), l_elapsedAsString))
+        ELSE
+            RETURN jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h())
+        END
+    RETURN NIL
+END m_toString_0__p_rT;
 

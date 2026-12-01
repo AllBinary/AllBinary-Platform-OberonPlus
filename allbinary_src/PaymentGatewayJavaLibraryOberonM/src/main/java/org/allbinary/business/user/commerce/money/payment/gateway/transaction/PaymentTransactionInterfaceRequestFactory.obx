@@ -1,230 +1,230 @@
-{
- 
-  AllBinary Open License Version 1 
-  Copyright (c) 2011 AllBinary 
-   
-  By agreeing to this license you and any business entity you represent are 
-  legally bound to the AllBinary Open License Version 1 legal agreement. 
-   
-  You may obtain the AllBinary Open License Version 1 legal agreement from 
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository. 
-   
-  Created By: Travis Berthelot 
-    
-}
-// Generated Code Do Not Modify
-// package org.allbinary.business.user.commerce.money.payment.gateway.transaction
-unit PaymentTransactionInterfaceRequestFactory;
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.business.user.commerce.money.payment.gateway.transaction*)
 
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, TransformInfoInterface, CommonStrings, PaymentTransactionInterface;
-
-type
-  {AB:TYPES}
-  TPaymentTransactionInterfaceRequestFactory = class(TObject)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    class var instance: TPaymentTransactionInterfaceRequestFactory;
-    procedure InitFields;
-        class function getInstance: TPaymentTransactionInterfaceRequestFactory; overload; static;
-        constructor Create;
-        function getInstance(transformInfoInterface_: ITransformInfoInterface): IPaymentTransactionInterface; overload; virtual;
-        function generateFromTestData(transformInfoInterface_: ITransformInfoInterface): IPaymentTransactionInterface;
-  end;
-
-implementation
-uses
-  PaymentTransactionInterfaceFactory, StoreFrontFactory, StoreFrontInterface, StreetAddress, Basket, OrderHistory, OrderInterface, Money, Payment, PaymentData, PaymentGatewayData, TenderTypeFactory, TransactionTypeFactory, OrderIdGenerator, OrderHistoryEntityFactory, OrderHistoryEntityInterface, WeblisketSession, StringUtil, TransformInfoHttpInterface;
-
-
-{AB:CODE}
-
-procedure TPaymentTransactionInterfaceRequestFactory.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-end;
-    
-
-class function TPaymentTransactionInterfaceRequestFactory.getInstance: TPaymentTransactionInterfaceRequestFactory;
-begin
-        Exit(TPaymentTransactionInterfaceRequestFactory.instance);
-end;
-    
-
-constructor TPaymentTransactionInterfaceRequestFactory.Create;
-begin
-    inherited Create;
-    InitFields;
-end;
-    
-
-// throws Exception
-function TPaymentTransactionInterfaceRequestFactory.getInstance(transformInfoInterface_: ITransformInfoInterface): IPaymentTransactionInterface;
-var
-  httpTransformInfoInterface: ITransformInfoHttpInterface;
-  pageContext_: TPageContext;
-  httpServletRequest_: THttpServletRequest;
-  command: string;
-  propertiesHashMap: TJavaHashMap<TObject, TObject>;
-  weblisketSession_: TWeblisketSession;
-  storeFrontInterface_: IStoreFrontInterface;
-  order: IOrderInterface;
-  orderId: string;
-  orderHistoryEntityInterface_: IOrderHistoryEntityInterface;
-  orderReview: TOrderHistory;
-  orderPaymentInfo: TPayment;
-  paymentTransactionInterface_: IPaymentTransactionInterface;
-begin
-        try
-            httpTransformInfoInterface := (TJava.ToObject(transformInfoInterface_) as ITransformInfoHttpInterface);
-            pageContext_ := httpTransformInfoInterface.getPageContext();
-            httpServletRequest_ := THttpServletRequest(TJava.ToObject(pageContext_.getRequest()));
-            command := httpServletRequest_.getParameter(Torg.allbinary.globals.GLOBALS2.ADMINCOMMAND);
-            if ((command) <> ('')) and ((CompareStr(command, Torg.allbinary.globals.GLOBALS2.AUTHORIZEFORMEVALBODYONERROR)) = (0)) then begin
-                Exit(Self.generateFromTestData(transformInfoInterface_));
-            end else begin
-                propertiesHashMap := httpTransformInfoInterface.getPropertiesHashMap();
-                weblisketSession_ := TWeblisketSession.Create(propertiesHashMap, pageContext_);
-                storeFrontInterface_ := TStoreFrontFactory.getInstance(weblisketSession_.getStoreName());
-                order := weblisketSession_.getOrder();
-                orderId := order.getId();
-                orderHistoryEntityInterface_ := TOrderHistoryEntityFactory.getInstance();
-                orderReview := orderHistoryEntityInterface_.getOrder(orderId);
-                orderPaymentInfo := orderReview.getPaymentInfo();
-                orderPaymentInfo.setTransactionType(TTransactionTypeFactory.getInstance().SALE.toString());
-                orderPaymentInfo.setTenderType(TTenderTypeFactory.getInstance().CREDITCARD.toString());
-                orderReview.setPaymentInfo(orderPaymentInfo);
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().PAYMENT) then begin
-                    Self.logUtil.putF(orderReview.getId(), TJava.Box(Self), 'getPaymentTransactionInterface()');
-                end;
-                paymentTransactionInterface_ := TPaymentTransactionInterfaceFactory.getInstance().getInstance(orderReview);
-                Exit(paymentTransactionInterface_);
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().PAYMENTERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'getPaymentTransactionInterface()', TJava.Box(e));
-            end;
-            raise e;
-            end;
-        end;
-end;
-    
-
-// throws Exception
-function TPaymentTransactionInterfaceRequestFactory.generateFromTestData(transformInfoInterface_: ITransformInfoInterface): IPaymentTransactionInterface;
-var
-  httpTransformInfoInterface: ITransformInfoHttpInterface;
-  propertiesHashMap: TJavaHashMap<TObject, TObject>;
-  pageContext_: TPageContext;
-  weblisketSession_: TWeblisketSession;
-  storeFrontInterface_: IStoreFrontInterface;
-  httpServletRequest_: THttpServletRequest;
-  gatewayName: string;
-  transactionType: string;
-  tenderType: string;
-  payment_: TPayment;
-  orderReview: TOrderHistory;
-  orderId: string;
-  account: string;
-  expirationDate: string;
-  checkNumber: string;
-  driversLicense: string;
-  magneticInkCheckReader: string;
-  aba: string;
-  accountType: string;
-  name: string;
-  street: string;
-  city: string;
-  state: string;
-  zip: string;
-  streetAddress_: TStreetAddress;
-  email: string;
-  amount: string;
-  paymentTransactionInterface_: IPaymentTransactionInterface;
-begin
-        try
-            httpTransformInfoInterface := (TJava.ToObject(transformInfoInterface_) as ITransformInfoHttpInterface);
-            propertiesHashMap := httpTransformInfoInterface.getPropertiesHashMap();
-            pageContext_ := httpTransformInfoInterface.getPageContext();
-            weblisketSession_ := TWeblisketSession.Create(propertiesHashMap, pageContext_);
-            storeFrontInterface_ := TStoreFrontFactory.getInstance(weblisketSession_.getStoreName());
-            httpServletRequest_ := THttpServletRequest(TJava.ToObject(pageContext_.getRequest()));
-            gatewayName := TJava.UnboxString(TJava.ToObject(weblisketSession_.getPaymentMethod()));
-            if (gatewayName = '') then begin
-                gatewayName := httpServletRequest_.getParameter(TJava.ToString(TPaymentGatewayData.NAME));
-            end;
-            transactionType := httpServletRequest_.getParameter(TPaymentData.TRANSACTIONTYPE);
-            tenderType := httpServletRequest_.getParameter(TPaymentData.TENDERTYPE);
-            payment_ := TPayment.Create();
-            payment_.setTransactionType(transactionType);
-            payment_.setTenderType(tenderType);
-            orderReview := TOrderHistory.Create(TBasket.Create());
-            orderReview.setStoreName(storeFrontInterface_.getName());
-            orderReview.setPaymentMethod(gatewayName);
-            orderReview.setUserName('testing');
-            orderId := httpServletRequest_.getParameter('orderNumber');
-            if ((orderId) = ('')) or ((CompareStr(orderId, TStringUtil.getInstance().EMPTY_STRING)) = (0)) then begin
-                orderId := TOrderIdGenerator.Create().getNext();
-                orderReview.setId(orderId);
-                account := httpServletRequest_.getParameter('account');
-                expirationDate := httpServletRequest_.getParameter('expirationDate');
-                checkNumber := httpServletRequest_.getParameter('checkNumber');
-                driversLicense := httpServletRequest_.getParameter('driversLicense');
-                magneticInkCheckReader := httpServletRequest_.getParameter('magneticInkCheckReader');
-                aba := httpServletRequest_.getParameter('aba');
-                accountType := httpServletRequest_.getParameter('accountType');
-                name := httpServletRequest_.getParameter('name');
-                payment_.setName(name);
-                payment_.setNumber(account);
-                payment_.setExpiration(expirationDate);
-                payment_.setCheckNumber(checkNumber);
-                payment_.setDriversLicense(driversLicense);
-                payment_.setMagneticInkCheckReader(magneticInkCheckReader);
-                payment_.setAba(aba);
-                payment_.setAccountType(accountType);
-                street := httpServletRequest_.getParameter('street');
-                city := httpServletRequest_.getParameter('city');
-                state := httpServletRequest_.getParameter('state');
-                zip := httpServletRequest_.getParameter('zip');
-                streetAddress_ := TStreetAddress.Create();
-                streetAddress_.setName(name);
-                streetAddress_.setStreet(street);
-                streetAddress_.setCity(city);
-                streetAddress_.setState(state);
-                streetAddress_.setCode(zip);
-                email := httpServletRequest_.getParameter('email');
-                amount := httpServletRequest_.getParameter('amount');
-                orderReview.setTotal(TMoney.Create(amount));
-                orderReview.setBillingAddress(streetAddress_);
-            end else begin
-                orderReview.setId(orderId);
-            end;
-            orderReview.setPaymentInfo(payment_);
-            paymentTransactionInterface_ := TPaymentTransactionInterfaceFactory.getInstance().getInstance(orderReview);
-            Exit(paymentTransactionInterface_);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().PAYMENTERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'generatePaymentTransactionInterfaceFromTestData()', TJava.Box(e));
-            end;
-            raise e;
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TPaymentTransactionInterfaceRequestFactory.instance := TPaymentTransactionInterfaceRequestFactory.Create();
-  {AB:END}
-
-end.
+(*jclass PaymentTransactionInterfaceRequestFactory extends Object*)
+TYPE
+  PaymentTransactionInterfaceRequestFactory* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+  END
+VAR
+  PaymentTransactionInterfaceRequestFactory__sinit: BOOLEAN
+  PaymentTransactionInterfaceRequestFactory__sv_instance*: Object
+PROCEDURE PaymentTransactionInterfaceRequestFactory__sget_instance*(): Object; BEGIN PaymentTransactionInterfaceRequestFactory__clinit(); RETURN PaymentTransactionInterfaceRequestFactory__sv_instance END PaymentTransactionInterfaceRequestFactory__sget_instance;
+PROCEDURE PaymentTransactionInterfaceRequestFactory__sset_instance*(v: Object): Object; BEGIN PaymentTransactionInterfaceRequestFactory__clinit(); PaymentTransactionInterfaceRequestFactory__sv_instance := v; RETURN v END PaymentTransactionInterfaceRequestFactory__sset_instance;
+PROCEDURE PaymentTransactionInterfaceRequestFactory__clinit*();
+BEGIN
+    IF PaymentTransactionInterfaceRequestFactory__sinit THEN RETURN END
+    PaymentTransactionInterfaceRequestFactory__sinit := TRUE
+    Object__clinit()
+    PaymentTransactionInterfaceRequestFactory__sv_instance := PaymentTransactionInterfaceRequestFactory__new_0__h()
+END PaymentTransactionInterfaceRequestFactory__clinit;
+PROCEDURE PaymentTransactionInterfaceRequestFactory__initFields*(this: PaymentTransactionInterfaceRequestFactory);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+END PaymentTransactionInterfaceRequestFactory__initFields;
+PROCEDURE PaymentTransactionInterfaceRequestFactory__s_getInstance_0__p*(): Object;
+BEGIN
+    PaymentTransactionInterfaceRequestFactory__clinit()
+        RETURN PaymentTransactionInterfaceRequestFactory__sget_instance()
+    RETURN NIL
+END PaymentTransactionInterfaceRequestFactory__s_getInstance_0__p;
+PROCEDURE PaymentTransactionInterfaceRequestFactory__init_0__p*(this: PaymentTransactionInterfaceRequestFactory);
+BEGIN
+    Object__init_0__h(this)
+    PaymentTransactionInterfaceRequestFactory__initFields(this)
+END PaymentTransactionInterfaceRequestFactory__init_0__p;
+PROCEDURE PaymentTransactionInterfaceRequestFactory__new_0__p*(): Object;
+  VAR this: PaymentTransactionInterfaceRequestFactory
+BEGIN
+    PaymentTransactionInterfaceRequestFactory__clinit()
+    NEW(this)
+    PaymentTransactionInterfaceRequestFactory__init_0__p(this)
+    RETURN this
+END PaymentTransactionInterfaceRequestFactory__new_0__p;
+PROCEDURE (this: PaymentTransactionInterfaceRequestFactory) m_getInstance_1__pO_rO*(l_transformInfoInterface: Object): Object;
+  VAR
+    l_httpTransformInfoInterface: Object
+    l_pageContext: Object
+    l_httpServletRequest: Object
+    l_command: Object
+    l_propertiesHashMap: Object
+    l_weblisketSession: Object
+    l_storeFrontInterface: Object
+    l_order: Object
+    l_orderId: Object
+    l_orderHistoryEntityInterface: Object
+    l_orderReview: Object
+    l_orderPaymentInfo: Object
+    l_paymentTransactionInterface: Object
+    l_e: Object
+    jres_N76858: JAny
+    jexc_N76858: Object
+    jtbrk_N76858: BOOLEAN
+    jtcont_N76858: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N76858();
+  BEGIN
+            l_httpTransformInfoInterface := jcast_TransformInfoHttpInterface(l_transformInfoInterface)
+            l_pageContext := jm_getPageContext_0__h__cTransformInfoHttpInterface(l_httpTransformInfoInterface)
+            l_httpServletRequest := jcast_HttpServletRequest(jm_getRequest_0__h__cPageContext(l_pageContext))
+            l_command := jm_getParameter_1__hT__cHttpServletRequest(l_httpServletRequest, GLOBALS2__sget_ADMINCOMMAND())
+            IF ((l_command # NIL) & (jm_compareTo_1__hT__cString(l_command, GLOBALS2__sget_AUTHORIZEFORMEVALBODYONERROR()) = 0)) THEN
+                jretv := PaymentTransactionInterfaceRequestFactory__u_generateFromTestData_1__hO(this, l_transformInfoInterface); jret := TRUE; RETURN
+            ELSE
+                l_propertiesHashMap := jm_getPropertiesHashMap_0__h__cTransformInfoHttpInterface(l_httpTransformInfoInterface)
+                l_weblisketSession := WeblisketSession__new_2__hOO(l_propertiesHashMap, l_pageContext)
+                l_storeFrontInterface := StoreFrontFactory__s_getInstance_1__hT(jm_getStoreName_0__h__cWeblisketSession(l_weblisketSession))
+                l_order := jm_getOrder_0__h__cWeblisketSession(l_weblisketSession)
+                l_orderId := jm_getId_0__h__cOrderInterface(l_order)
+                l_orderHistoryEntityInterface := OrderHistoryEntityFactory__s_getInstance_0__h()
+                l_orderReview := jm_getOrder_1__hT__cOrderHistoryEntityInterface(l_orderHistoryEntityInterface, l_orderId)
+                l_orderPaymentInfo := jm_getPaymentInfo_0__h__cOrderHistory(l_orderReview)
+                jm_setTransactionType_1__hT__cPayment(l_orderPaymentInfo, jm_toString_0__h__cTransactionType(jgetf_SALE__cTransactionTypeFactory(TransactionTypeFactory__s_getInstance_0__h())))
+                jm_setTenderType_1__hT__cPayment(l_orderPaymentInfo, jm_toString_0__h__cTenderType(jgetf_CREDITCARD__cTenderTypeFactory(TenderTypeFactory__s_getInstance_0__h())))
+                jm_setPaymentInfo_1__hO__cOrderHistory(l_orderReview, l_orderPaymentInfo)
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_PAYMENT__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_getId_0__h__cOrderHistory(l_orderReview), this, jr_str("getPaymentTransactionInterface()"))
+                END
+                l_paymentTransactionInterface := jm_getInstance_1__hO__cPaymentTransactionInterfaceFactory(PaymentTransactionInterfaceFactory__s_getInstance_0__h(), l_orderReview)
+                jretv := l_paymentTransactionInterface; jret := TRUE; RETURN
+            END
+  END jtry_N76858;
+BEGIN
+        jtbrk_N76858 := FALSE; jtcont_N76858 := FALSE
+        PCALL(jres_N76858, jtry_N76858)
+        IF jres_N76858 # NIL THEN
+            jexc_N76858 := jr_excObj(jres_N76858)
+            IF jisa_Exception(jexc_N76858) THEN
+                l_e := jexc_N76858
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_PAYMENTERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("getPaymentTransactionInterface()"), l_e)
+            END
+            jr_throw(l_e)
+            ELSE
+                RAISE(jres_N76858)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_getInstance_1__pO_rO;
+PROCEDURE (this: PaymentTransactionInterfaceRequestFactory) m_generateFromTestData_1__pO_rO*(l_transformInfoInterface: Object): Object;
+  VAR
+    l_httpTransformInfoInterface: Object
+    l_propertiesHashMap: Object
+    l_pageContext: Object
+    l_weblisketSession: Object
+    l_storeFrontInterface: Object
+    l_httpServletRequest: Object
+    l_gatewayName: Object
+    l_transactionType: Object
+    l_tenderType: Object
+    l_payment: Object
+    l_orderReview: Object
+    l_orderId: Object
+    l_account: Object
+    l_expirationDate: Object
+    l_checkNumber: Object
+    l_driversLicense: Object
+    l_magneticInkCheckReader: Object
+    l_aba: Object
+    l_accountType: Object
+    l_name: Object
+    l_street: Object
+    l_city: Object
+    l_state: Object
+    l_zip: Object
+    l_streetAddress: Object
+    l_email: Object
+    l_amount: Object
+    l_paymentTransactionInterface: Object
+    l_e: Object
+    jres_N78134: JAny
+    jexc_N78134: Object
+    jtbrk_N78134: BOOLEAN
+    jtcont_N78134: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N78134();
+  BEGIN
+            l_httpTransformInfoInterface := jcast_TransformInfoHttpInterface(l_transformInfoInterface)
+            l_propertiesHashMap := jm_getPropertiesHashMap_0__h__cTransformInfoHttpInterface(l_httpTransformInfoInterface)
+            l_pageContext := jm_getPageContext_0__h__cTransformInfoHttpInterface(l_httpTransformInfoInterface)
+            l_weblisketSession := WeblisketSession__new_2__hOO(l_propertiesHashMap, l_pageContext)
+            l_storeFrontInterface := StoreFrontFactory__s_getInstance_1__hT(jm_getStoreName_0__h__cWeblisketSession(l_weblisketSession))
+            l_httpServletRequest := jcast_HttpServletRequest(jm_getRequest_0__h__cPageContext(l_pageContext))
+            l_gatewayName := jcast_String(jm_getPaymentMethod_0__h__cWeblisketSession(l_weblisketSession))
+            IF jm_isEmpty_1__hT__cStringValidationUtil(StringValidationUtil__s_getInstance_0__h(), l_gatewayName) THEN
+                l_gatewayName := jm_getParameter_1__hT__cHttpServletRequest(l_httpServletRequest, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_NAME()))
+            END
+            l_transactionType := jm_getParameter_1__hT__cHttpServletRequest(l_httpServletRequest, PaymentData__sget_TRANSACTIONTYPE())
+            l_tenderType := jm_getParameter_1__hT__cHttpServletRequest(l_httpServletRequest, PaymentData__sget_TENDERTYPE())
+            l_payment := Payment__new_0__h()
+            jm_setTransactionType_1__hT__cPayment(l_payment, l_transactionType)
+            jm_setTenderType_1__hT__cPayment(l_payment, l_tenderType)
+            l_orderReview := OrderHistory__new_1__hO(Basket__new_0__h())
+            jm_setStoreName_1__hT__cOrderHistory(l_orderReview, jm_getName_0__h__cStoreFrontInterface(l_storeFrontInterface))
+            jm_setPaymentMethod_1__hT__cOrderHistory(l_orderReview, l_gatewayName)
+            jm_setUserName_1__hT__cOrderHistory(l_orderReview, jr_str("testing"))
+            l_orderId := jm_getParameter_1__hT__cHttpServletRequest(l_httpServletRequest, jr_str("orderNumber"))
+            IF ((l_orderId = NIL) OR (jm_compareTo_1__hT__cString(l_orderId, jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h())) = 0)) THEN
+                l_orderId := jm_getNext_0__h__cOrderIdGenerator(OrderIdGenerator__new_0__h())
+                jm_setId_1__hT__cOrderHistory(l_orderReview, l_orderId)
+                l_account := jm_getParameter_1__hT__cHttpServletRequest(l_httpServletRequest, jr_str("account"))
+                l_expirationDate := jm_getParameter_1__hT__cHttpServletRequest(l_httpServletRequest, jr_str("expirationDate"))
+                l_checkNumber := jm_getParameter_1__hT__cHttpServletRequest(l_httpServletRequest, jr_str("checkNumber"))
+                l_driversLicense := jm_getParameter_1__hT__cHttpServletRequest(l_httpServletRequest, jr_str("driversLicense"))
+                l_magneticInkCheckReader := jm_getParameter_1__hT__cHttpServletRequest(l_httpServletRequest, jr_str("magneticInkCheckReader"))
+                l_aba := jm_getParameter_1__hT__cHttpServletRequest(l_httpServletRequest, jr_str("aba"))
+                l_accountType := jm_getParameter_1__hT__cHttpServletRequest(l_httpServletRequest, jr_str("accountType"))
+                l_name := jm_getParameter_1__hT__cHttpServletRequest(l_httpServletRequest, jr_str("name"))
+                jm_setName_1__hT__cPayment(l_payment, l_name)
+                jm_setNumber_1__hT__cPayment(l_payment, l_account)
+                jm_setExpiration_1__hT__cPayment(l_payment, l_expirationDate)
+                jm_setCheckNumber_1__hT__cPayment(l_payment, l_checkNumber)
+                jm_setDriversLicense_1__hT__cPayment(l_payment, l_driversLicense)
+                jm_setMagneticInkCheckReader_1__hT__cPayment(l_payment, l_magneticInkCheckReader)
+                jm_setAba_1__hT__cPayment(l_payment, l_aba)
+                jm_setAccountType_1__hT__cPayment(l_payment, l_accountType)
+                l_street := jm_getParameter_1__hT__cHttpServletRequest(l_httpServletRequest, jr_str("street"))
+                l_city := jm_getParameter_1__hT__cHttpServletRequest(l_httpServletRequest, jr_str("city"))
+                l_state := jm_getParameter_1__hT__cHttpServletRequest(l_httpServletRequest, jr_str("state"))
+                l_zip := jm_getParameter_1__hT__cHttpServletRequest(l_httpServletRequest, jr_str("zip"))
+                l_streetAddress := StreetAddress__new_0__h()
+                jm_setName_1__hT__cStreetAddress(l_streetAddress, l_name)
+                jm_setStreet_1__hT__cStreetAddress(l_streetAddress, l_street)
+                jm_setCity_1__hT__cStreetAddress(l_streetAddress, l_city)
+                jm_setState_1__hT__cStreetAddress(l_streetAddress, l_state)
+                jm_setCode_1__hT__cStreetAddress(l_streetAddress, l_zip)
+                l_email := jm_getParameter_1__hT__cHttpServletRequest(l_httpServletRequest, jr_str("email"))
+                l_amount := jm_getParameter_1__hT__cHttpServletRequest(l_httpServletRequest, jr_str("amount"))
+                jm_setTotal_1__hO__cOrderHistory(l_orderReview, Money__new_1__hT(l_amount))
+                jm_setBillingAddress_1__hO__cOrderHistory(l_orderReview, l_streetAddress)
+            ELSE
+                jm_setId_1__hT__cOrderHistory(l_orderReview, l_orderId)
+            END
+            jm_setPaymentInfo_1__hO__cOrderHistory(l_orderReview, l_payment)
+            l_paymentTransactionInterface := jm_getInstance_1__hO__cPaymentTransactionInterfaceFactory(PaymentTransactionInterfaceFactory__s_getInstance_0__h(), l_orderReview)
+            jretv := l_paymentTransactionInterface; jret := TRUE; RETURN
+  END jtry_N78134;
+BEGIN
+        jtbrk_N78134 := FALSE; jtcont_N78134 := FALSE
+        PCALL(jres_N78134, jtry_N78134)
+        IF jres_N78134 # NIL THEN
+            jexc_N78134 := jr_excObj(jres_N78134)
+            IF jisa_Exception(jexc_N78134) THEN
+                l_e := jexc_N78134
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_PAYMENTERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("generatePaymentTransactionInterfaceFromTestData()"), l_e)
+            END
+            jr_throw(l_e)
+            ELSE
+                RAISE(jres_N78134)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_generateFromTestData_1__pO_rO;
 

@@ -1,99 +1,75 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.init.crypt.jcehelper*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.init.crypt.jcehelper
-unit BasicCryptUtil;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, TsUtil, LogUtil, CryptInterface;
-
-type
-  {AB:TYPES}
-  TBasicCryptUtil = class(TObject)
-  public
-    logUtil: TLogUtil;
-    tsUtil: TTsUtil;
-    XML_START: string;
-    class var instance: TBasicCryptUtil;
-    procedure InitFields;
-    constructor Create;
-        class function getInstance: TBasicCryptUtil; static;
-        function getDecryptedInputStream(inputStream_: TInputStream; cryptInterface_: ICryptInterface): TInputStream; virtual;
-  end;
-
-implementation
-
-{AB:CODE}
-
-procedure TBasicCryptUtil.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.tsUtil := TTsUtil.getInstance();
-  Self.XML_START := '<?xml';
-end;
-
-constructor TBasicCryptUtil.Create;
-begin
-  inherited Create;
-  InitFields;
-end;
-    
-
-class function TBasicCryptUtil.getInstance: TBasicCryptUtil;
-begin
-        Exit(TBasicCryptUtil.instance);
-end;
-    
-
-// throws Exception
-function TBasicCryptUtil.getDecryptedInputStream(inputStream_: TInputStream; cryptInterface_: ICryptInterface): TInputStream;
-var
-  buffer: TByteArrayOutputStream;
-  ch: Integer;
-  decrypted: TArray<ShortInt>;
-  decryptedString: string;
-  index: Integer;
-begin
-        buffer := TByteArrayOutputStream.Create;
+(*jclass BasicCryptUtil extends Object*)
+TYPE
+  BasicCryptUtil* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_tsUtil*: Object
+    f_XML_START*: Object
+  END
+VAR
+  BasicCryptUtil__sinit: BOOLEAN
+  BasicCryptUtil__sv_instance*: Object
+PROCEDURE BasicCryptUtil__sget_instance*(): Object; BEGIN BasicCryptUtil__clinit(); RETURN BasicCryptUtil__sv_instance END BasicCryptUtil__sget_instance;
+PROCEDURE BasicCryptUtil__sset_instance*(v: Object): Object; BEGIN BasicCryptUtil__clinit(); BasicCryptUtil__sv_instance := v; RETURN v END BasicCryptUtil__sset_instance;
+PROCEDURE BasicCryptUtil__clinit*();
+BEGIN
+    IF BasicCryptUtil__sinit THEN RETURN END
+    BasicCryptUtil__sinit := TRUE
+    Object__clinit()
+    BasicCryptUtil__sv_instance := BasicCryptUtil__new_0__h()
+END BasicCryptUtil__clinit;
+PROCEDURE BasicCryptUtil__initFields*(this: BasicCryptUtil);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_tsUtil := TsUtil__s_getInstance_0__h()
+    this.f_XML_START := jr_str("<?xml")
+END BasicCryptUtil__initFields;
+PROCEDURE BasicCryptUtil__init_0__p*(this: BasicCryptUtil);
+BEGIN
+    Object__init_0__h(this)
+    BasicCryptUtil__initFields(this)
+END BasicCryptUtil__init_0__p;
+PROCEDURE BasicCryptUtil__new_0__p*(): Object;
+  VAR this: BasicCryptUtil
+BEGIN
+    BasicCryptUtil__clinit()
+    NEW(this)
+    BasicCryptUtil__init_0__p(this)
+    RETURN this
+END BasicCryptUtil__new_0__p;
+PROCEDURE BasicCryptUtil__s_getInstance_0__p*(): Object;
+BEGIN
+    BasicCryptUtil__clinit()
+        RETURN BasicCryptUtil__sget_instance()
+    RETURN NIL
+END BasicCryptUtil__s_getInstance_0__p;
+PROCEDURE (this: BasicCryptUtil) m_getDecryptedInputStream_2__pOO_rO*(l_inputStream: Object; l_cryptInterface: Object): Object;
+  VAR
+    l_buffer: Object
+    l_ch: INT32
+    l_decrypted: JIntArray
+    l_decryptedString: Object
+    l_index: INT32
+BEGIN
+        l_buffer := ByteArrayOutputStream__new_0__h()
         
-        while True do begin
-            ch := inputStream_.read();
-            if (ch) = (-1) then begin
-                Break;
-            end;
-            buffer.write(ch);
-        end;
-        decrypted := cryptInterface_.decrypt(buffer.toByteArray());
-        decryptedString := TJava.NewString(decrypted);
-        index := (Pos(TJava.ToString(Self.XML_START), decryptedString) - 1);
-        if (index) > (0) then begin
-            decryptedString := Copy(decryptedString, (index) + 1, MaxInt);
-        end;
-        Exit(TByteArrayInputStream.Create(Self.tsUtil.getByteArray(decryptedString)));
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TBasicCryptUtil.instance := TBasicCryptUtil.Create();
-  {AB:END}
-
-end.
+        LOOP
+            IF ~(TRUE) THEN EXIT END
+            l_ch := jm_read_0__h__cInputStream(l_inputStream)
+            IF (l_ch = (-1)) THEN
+                EXIT
+            END
+            jm_write_1__hI__cByteArrayOutputStream(l_buffer, l_ch)
+        END
+        l_decrypted := jm_decrypt_1__hAB__cCryptInterface(l_cryptInterface, jm_toByteArray_0__h__cByteArrayOutputStream(l_buffer))
+        l_decryptedString := String__new_1__hAB(l_decrypted)
+        l_index := jm_indexOf_1__hT__cString(l_decryptedString, this.f_XML_START)
+        IF (l_index > 0) THEN
+            l_decryptedString := jm_substring_1__hI__cString(l_decryptedString, l_index)
+        END
+        RETURN ByteArrayInputStream__new_1__hAB(jm_getByteArray_1__hT__cTsUtil(this.f_tsUtil, l_decryptedString))
+    RETURN NIL
+END m_getDecryptedInputStream_2__pOO_rO;
 

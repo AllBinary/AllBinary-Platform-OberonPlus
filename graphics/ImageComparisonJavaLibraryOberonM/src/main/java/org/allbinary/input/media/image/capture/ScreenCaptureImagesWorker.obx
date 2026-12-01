@@ -1,140 +1,97 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.input.media.image.capture*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.input.media.image.capture
-unit ScreenCaptureImagesWorker;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, BasicEventHandler, CommonStrings, ScreenScavangerRobot, CaptureWorkerInterface;
-
-type
-  {AB:TYPES}
-  TScreenCaptureImagesWorker = class(TBasicEventHandler, ICaptureWorkerInterface)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    running: Boolean;
-    screenScavangerRobot: TScreenScavangerRobot;
-    class var index: Int64;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create;
-        function isRunning: Boolean; virtual;
-        procedure setRunning(running: Boolean); virtual;
-        procedure setThread(thread: TThread); virtual;
-        procedure run; virtual;
-  end;
-
-implementation
-uses
-  ProcessingFrameIndexFactory, CapturedBufferedImagesCacheSingleton, CapturedImageWorkerResultsEvent, BufferedImageFrameCacheable, CommonLabels, TimeDelayHelper;
-
-
-{AB:CODE}
-
-procedure TScreenCaptureImagesWorker.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  
-  
-end;
-
-function TScreenCaptureImagesWorker.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TScreenCaptureImagesWorker.Create;
-begin
-    inherited Create;
-    InitFields;
-        Self.screenScavangerRobot := TScreenScavangerRobot.Create();
-        TScreenCaptureImagesWorker.index := TProcessingFrameIndexFactory.next();
-end;
-    
-
-function TScreenCaptureImagesWorker.isRunning: Boolean;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        Exit(Self.running);
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-procedure TScreenCaptureImagesWorker.setRunning(running: Boolean);
-begin
-    TJava.MonitorEnter(Self);
-    try
-        Self.running := running;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-// throws Exception
-procedure TScreenCaptureImagesWorker.setThread(thread: TThread);
-begin
-end;
-    
-
-procedure TScreenCaptureImagesWorker.run;
-var
-  timeHelper: TTimeDelayHelper;
-  bufferedImage_: TBufferedImage;
-  frame: Int64;
-  capturedImageEvent: TCapturedImageWorkerResultsEvent;
-begin
-        try
-            Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), Self.commonStrings.RUN);
-            Self.setRunning(True);
-            timeHelper := TTimeDelayHelper.Create(1000);
-            while Self.isRunning() do begin
-                timeHelper.setStartTimeTNT();
-                bufferedImage_ := Self.screenScavangerRobot.getScreenAsBufferedImages()[0];
-                frame := TScreenCaptureImagesWorker.index;
-                Inc(TScreenCaptureImagesWorker.index);
-                TCapturedBufferedImagesCacheSingleton.getInstance().add(TBufferedImageFrameCacheable.Create(bufferedImage_, frame));
-                capturedImageEvent := TCapturedImageWorkerResultsEvent.Create(Self, frame, bufferedImage_);
-                Self.fireEvent(capturedImageEvent);
-                Self.logUtil.putF((TCommonLabels.getInstance().ELAPSED) + (timeHelper.getElapsedTNT()), TJava.Box(Self), Self.commonStrings.RUN);
-                Self.setRunning(False);
-            end;
-            Self.logUtil.putF(Self.commonStrings.END_, TJava.Box(Self), Self.commonStrings.RUN);
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.RUN, TJava.Box(e));
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  
-  {AB:END}
-
-end.
+(*jclass ScreenCaptureImagesWorker extends BasicEventHandler implements CaptureWorkerInterface*)
+TYPE
+  ScreenCaptureImagesWorker* = POINTER TO RECORD (BasicEventHandler)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+    f_running*: BOOLEAN
+    f_screenScavangerRobot*: Object
+  END
+VAR
+  ScreenCaptureImagesWorker__sinit: BOOLEAN
+  ScreenCaptureImagesWorker__sv_index*: INT64
+PROCEDURE ScreenCaptureImagesWorker__sget_index*(): INT64; BEGIN ScreenCaptureImagesWorker__clinit(); RETURN ScreenCaptureImagesWorker__sv_index END ScreenCaptureImagesWorker__sget_index;
+PROCEDURE ScreenCaptureImagesWorker__sset_index*(v: INT64): INT64; BEGIN ScreenCaptureImagesWorker__clinit(); ScreenCaptureImagesWorker__sv_index := v; RETURN v END ScreenCaptureImagesWorker__sset_index;
+PROCEDURE ScreenCaptureImagesWorker__clinit*();
+BEGIN
+    IF ScreenCaptureImagesWorker__sinit THEN RETURN END
+    ScreenCaptureImagesWorker__sinit := TRUE
+    BasicEventHandler__clinit()
+END ScreenCaptureImagesWorker__clinit;
+PROCEDURE ScreenCaptureImagesWorker__initFields*(this: ScreenCaptureImagesWorker);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+END ScreenCaptureImagesWorker__initFields;
+PROCEDURE ScreenCaptureImagesWorker__init_0__p*(this: ScreenCaptureImagesWorker);
+BEGIN
+    BasicEventHandler__init_0__h(this)
+    ScreenCaptureImagesWorker__initFields(this)
+        ScreenCaptureImagesWorker__uget_screenScavangerRobot(this) := ScreenScavangerRobot__new_0__h()
+        ScreenCaptureImagesWorker__sget_index() := ProcessingFrameIndexFactory__s_next_0__h()
+END ScreenCaptureImagesWorker__init_0__p;
+PROCEDURE ScreenCaptureImagesWorker__new_0__p*(): Object;
+  VAR this: ScreenCaptureImagesWorker
+BEGIN
+    ScreenCaptureImagesWorker__clinit()
+    NEW(this)
+    ScreenCaptureImagesWorker__init_0__p(this)
+    RETURN this
+END ScreenCaptureImagesWorker__new_0__p;
+PROCEDURE (this: ScreenCaptureImagesWorker) m_isRunning_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN this.f_running
+    RETURN FALSE
+END m_isRunning_0__p_rZ;
+PROCEDURE (this: ScreenCaptureImagesWorker) m_setRunning_1__pZ_rV*(l_running: BOOLEAN);
+BEGIN
+        this.f_running := l_running
+END m_setRunning_1__pZ_rV;
+PROCEDURE (this: ScreenCaptureImagesWorker) m_setThread_1__pO_rV*(l_thread: Object);
+BEGIN
+END m_setThread_1__pO_rV;
+PROCEDURE (this: ScreenCaptureImagesWorker) m_run_0__p_rV*();
+  VAR
+    l_timeHelper: Object
+    l_bufferedImage: Object
+    l_frame: Object
+    l_capturedImageEvent: Object
+    l_e: Object
+    jres_N70974: JAny
+    jexc_N70974: Object
+    jtbrk_N70974: BOOLEAN
+    jtcont_N70974: BOOLEAN
+  PROCEDURE jtry_N70974();
+  BEGIN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jgetf_RUN__cCommonStrings(this.f_commonStrings))
+            ScreenCaptureImagesWorker__u_setRunning_1__hZ(this, TRUE)
+            l_timeHelper := TimeDelayHelper__new_1__hI(1000)
+            WHILE ScreenCaptureImagesWorker__u_isRunning_0__h(this) DO
+                jm_setStartTimeTNT_0__h__cTimeDelayHelper(l_timeHelper)
+                l_bufferedImage := jr_elemObjArray(jm_getScreenAsBufferedImages_0__h__cScreenScavangerRobot(this.f_screenScavangerRobot), 0)
+                l_frame := Long__new_1__hJ(ScreenCaptureImagesWorker__uget_index(this))
+                ScreenCaptureImagesWorker__sget_index() := ScreenCaptureImagesWorker__sget_index() + 1
+                jm_add_1__hO__cCacheInterface(CapturedBufferedImagesCacheSingleton__s_getInstance_0__h(), BufferedImageFrameCacheable__new_2__hOO(l_bufferedImage, l_frame))
+                l_capturedImageEvent := CapturedImageWorkerResultsEvent__new_3__hOOO(this, l_frame, l_bufferedImage)
+                ScreenCaptureImagesWorker__u_fireEvent_1__hO(this, l_capturedImageEvent)
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jgetf_ELAPSED__cCommonLabels(CommonLabels__s_getInstance_0__h()), jr_strJ(jm_getElapsedTNT_0__h__cTimeDelayHelper(l_timeHelper))), this, jgetf_RUN__cCommonStrings(this.f_commonStrings))
+                ScreenCaptureImagesWorker__u_setRunning_1__hZ(this, FALSE)
+            END
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_END__cCommonStrings(this.f_commonStrings), this, jgetf_RUN__cCommonStrings(this.f_commonStrings))
+  END jtry_N70974;
+BEGIN
+        jtbrk_N70974 := FALSE; jtcont_N70974 := FALSE
+        PCALL(jres_N70974, jtry_N70974)
+        IF jres_N70974 # NIL THEN
+            jexc_N70974 := jr_excObj(jres_N70974)
+            IF jisa_Exception(jexc_N70974) THEN
+                l_e := jexc_N70974
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_RUN__cCommonStrings(this.f_commonStrings), l_e)
+            ELSE
+                RAISE(jres_N70974)
+            END
+        END
+END m_run_0__p_rV;
 

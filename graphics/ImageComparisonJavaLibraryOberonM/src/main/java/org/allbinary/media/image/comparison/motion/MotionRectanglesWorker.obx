@@ -1,156 +1,109 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.media.image.comparison.motion*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.media.image.comparison.motion
-unit MotionRectanglesWorker;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicArrayList, LogUtil, AllBinaryEventObject, BasicEventHandler, ImageComparisonResultsEvent, ImageComparisonResultsListener, CommonStrings, MotionRectangleConstraintsInterface;
-
-type
-  {AB:TYPES}
-  TMotionRectanglesWorker = class(TBasicEventHandler, IImageComparisonResultsListener)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    imageComparisonInfoVector: TBasicArrayList;
-    motionRectangleConstraintsInterface: IMotionRectangleConstraintsInterface;
-    index: Int64;
-    running: Boolean;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(motionRectangleConstraintsInterface_: IMotionRectangleConstraintsInterface);
-        procedure onImageComparisonResultsEvent(imageComparisonResultsEvent_: TImageComparisonResultsEvent); virtual;
-        procedure onEvent(allBinaryEventObject_: TAllBinaryEventObject); virtual;
-        function isRunning: Boolean; virtual;
-        procedure setRunning(running: Boolean); virtual;
-        procedure run; virtual;
-  end;
-
-implementation
-uses
-  AllMotionRectangles, AllMotionRectanglesResultsCacheSingleton, MotionRectanglesResultsFrameCacheable, ConsolidateMotionRectangles, ConsolidatedMotionRectanglesResultsCacheSingleton, ConstrainedMotionRectangles, ConstrainedMotionRectanglesResultsCacheSingleton, MotionRectanglesResultsEvent, MotionRectangles, BasicArrayListD, StdUtil, ImageComparisonResult, CommonLabels, TimeDelayHelper;
-
-
-{AB:CODE}
-
-procedure TMotionRectanglesWorker.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  Self.imageComparisonInfoVector := TBasicArrayListD.Create();
-  
-  
-  
-end;
-
-function TMotionRectanglesWorker.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TMotionRectanglesWorker.Create(motionRectangleConstraintsInterface_: IMotionRectangleConstraintsInterface);
-begin
-    inherited Create;
-    InitFields;
-        Self.motionRectangleConstraintsInterface := motionRectangleConstraintsInterface_;
-end;
-    
-
-procedure TMotionRectanglesWorker.onImageComparisonResultsEvent(imageComparisonResultsEvent_: TImageComparisonResultsEvent);
-begin
-        Self.imageComparisonInfoVector.add(TJava.Box(imageComparisonResultsEvent_));
-        Self.run();
-end;
-    
-
-procedure TMotionRectanglesWorker.onEvent(allBinaryEventObject_: TAllBinaryEventObject);
-begin
-        Self.onImageComparisonResultsEvent(TImageComparisonResultsEvent(TJava.ToObject(allBinaryEventObject_)));
-end;
-    
-
-function TMotionRectanglesWorker.isRunning: Boolean;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        Exit(Self.running);
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-procedure TMotionRectanglesWorker.setRunning(running: Boolean);
-begin
-    TJava.MonitorEnter(Self);
-    try
-        Self.running := running;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-procedure TMotionRectanglesWorker.run;
-var
-  timeHelper: TTimeDelayHelper;
-  imageComparisonResultsEvent_: TImageComparisonResultsEvent;
-  imageComparisonInfo: TImageComparisonResult;
-  allMotionRectangles_: TAllMotionRectangles;
-  consolidatedMotionRectangles: TConsolidateMotionRectangles;
-  constrainedMotionRectangles_: TConstrainedMotionRectangles;
-begin
-        try
-            Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), Self.commonStrings.RUN);
-            Self.setRunning(True);
-            timeHelper := TTimeDelayHelper.Create(1000);
-            timeHelper.setStartTimeTNT();
-            imageComparisonResultsEvent_ := TImageComparisonResultsEvent(TJava.ToObject(Self.imageComparisonInfoVector.get(0)));
-            imageComparisonInfo := TImageComparisonResult(TJava.ToObject(imageComparisonResultsEvent_.getImageComparisonResult()));
-            Self.logUtil.putF(imageComparisonInfo.toString(), TJava.Box(Self), Self.commonStrings.RUN);
-            allMotionRectangles_ := TAllMotionRectangles.Create(imageComparisonInfo);
-            TAllMotionRectanglesResultsCacheSingleton.getInstance().add(TMotionRectanglesResultsFrameCacheable.Create(allMotionRectangles_, imageComparisonInfo.getFrameTwo()));
-            consolidatedMotionRectangles := TConsolidateMotionRectangles.Create(allMotionRectangles_);
-            TConsolidatedMotionRectanglesResultsCacheSingleton.getInstance().add(TMotionRectanglesResultsFrameCacheable.Create(consolidatedMotionRectangles, imageComparisonInfo.getFrameTwo()));
-            constrainedMotionRectangles_ := TConstrainedMotionRectangles.Create(Self.motionRectangleConstraintsInterface, consolidatedMotionRectangles);
-            constrainedMotionRectangles_.applyMotionRectangleConstraints(consolidatedMotionRectangles);
-            TConstrainedMotionRectanglesResultsCacheSingleton.getInstance().add(TMotionRectanglesResultsFrameCacheable.Create(constrainedMotionRectangles_, imageComparisonInfo.getFrameTwo()));
-            Self.fireEvent(TMotionRectanglesResultsEvent.Create(Self, imageComparisonInfo.getFrameTwo(), TMotionRectangles(TJava.ToObject(constrainedMotionRectangles_))));
-            Self.imageComparisonInfoVector.remove(imageComparisonResultsEvent_);
-            Inc(Self.index);
-            Self.logUtil.putF((TCommonLabels.getInstance().ELAPSED) + (timeHelper.getElapsedTNT()), TJava.Box(Self), Self.commonStrings.RUN);
-            Self.setRunning(False);
-            Self.logUtil.putF(Self.commonStrings.END_, TJava.Box(Self), Self.commonStrings.RUN);
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.RUN, TJava.Box(e));
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass MotionRectanglesWorker extends BasicEventHandler implements ImageComparisonResultsListener*)
+TYPE
+  MotionRectanglesWorker* = POINTER TO RECORD (BasicEventHandler)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+    f_imageComparisonInfoVector*: Object
+    f_motionRectangleConstraintsInterface*: Object
+    f_index*: INT64
+    f_running*: BOOLEAN
+  END
+VAR
+  MotionRectanglesWorker__sinit: BOOLEAN
+PROCEDURE MotionRectanglesWorker__clinit*();
+BEGIN
+    IF MotionRectanglesWorker__sinit THEN RETURN END
+    MotionRectanglesWorker__sinit := TRUE
+    BasicEventHandler__clinit()
+END MotionRectanglesWorker__clinit;
+PROCEDURE MotionRectanglesWorker__initFields*(this: MotionRectanglesWorker);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+    this.f_imageComparisonInfoVector := BasicArrayListD__new_0__h()
+END MotionRectanglesWorker__initFields;
+PROCEDURE MotionRectanglesWorker__init_1__pO*(this: MotionRectanglesWorker; l_motionRectangleConstraintsInterface: Object);
+BEGIN
+    BasicEventHandler__init_0__h(this)
+    MotionRectanglesWorker__initFields(this)
+        this.f_motionRectangleConstraintsInterface := l_motionRectangleConstraintsInterface
+END MotionRectanglesWorker__init_1__pO;
+PROCEDURE MotionRectanglesWorker__new_1__pO*(l_motionRectangleConstraintsInterface: Object): Object;
+  VAR this: MotionRectanglesWorker
+BEGIN
+    MotionRectanglesWorker__clinit()
+    NEW(this)
+    MotionRectanglesWorker__init_1__pO(this, l_motionRectangleConstraintsInterface)
+    RETURN this
+END MotionRectanglesWorker__new_1__pO;
+PROCEDURE (this: MotionRectanglesWorker) m_onImageComparisonResultsEvent_1__pO_rV*(l_imageComparisonResultsEvent: Object);
+BEGIN
+        jm_add_1__hO__cBasicArrayList(this.f_imageComparisonInfoVector, l_imageComparisonResultsEvent)
+        MotionRectanglesWorker__u_run_0__h(this)
+END m_onImageComparisonResultsEvent_1__pO_rV;
+PROCEDURE (this: MotionRectanglesWorker) m_onEvent_1__pO_rV*(l_allBinaryEventObject: Object);
+BEGIN
+        MotionRectanglesWorker__u_onImageComparisonResultsEvent_1__hO(this, jcast_ImageComparisonResultsEvent(l_allBinaryEventObject))
+END m_onEvent_1__pO_rV;
+PROCEDURE (this: MotionRectanglesWorker) m_isRunning_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN this.f_running
+    RETURN FALSE
+END m_isRunning_0__p_rZ;
+PROCEDURE (this: MotionRectanglesWorker) m_setRunning_1__pZ_rV*(l_running: BOOLEAN);
+BEGIN
+        this.f_running := l_running
+END m_setRunning_1__pZ_rV;
+PROCEDURE (this: MotionRectanglesWorker) m_run_0__p_rV*();
+  VAR
+    l_timeHelper: Object
+    l_imageComparisonResultsEvent: Object
+    l_imageComparisonInfo: Object
+    l_allMotionRectangles: Object
+    l_consolidatedMotionRectangles: Object
+    l_constrainedMotionRectangles: Object
+    l_e: Object
+    jres_N72506: JAny
+    jexc_N72506: Object
+    jtbrk_N72506: BOOLEAN
+    jtcont_N72506: BOOLEAN
+  PROCEDURE jtry_N72506();
+  BEGIN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jgetf_RUN__cCommonStrings(this.f_commonStrings))
+            MotionRectanglesWorker__u_setRunning_1__hZ(this, TRUE)
+            l_timeHelper := TimeDelayHelper__new_1__hI(1000)
+            jm_setStartTimeTNT_0__h__cTimeDelayHelper(l_timeHelper)
+            l_imageComparisonResultsEvent := jcast_ImageComparisonResultsEvent(jm_get_1__hI__cBasicArrayList(this.f_imageComparisonInfoVector, 0))
+            l_imageComparisonInfo := jcast_ImageComparisonResult(jm_getImageComparisonResult_0__h__cImageComparisonResultsEvent(l_imageComparisonResultsEvent))
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cImageComparisonResult(l_imageComparisonInfo), this, jgetf_RUN__cCommonStrings(this.f_commonStrings))
+            l_allMotionRectangles := AllMotionRectangles__new_1__hO(l_imageComparisonInfo)
+            jm_add_1__hO__cCacheInterface(AllMotionRectanglesResultsCacheSingleton__s_getInstance_0__h(), MotionRectanglesResultsFrameCacheable__new_2__hOO(l_allMotionRectangles, jm_getFrameTwo_0__h__cImageComparisonResult(l_imageComparisonInfo)))
+            l_consolidatedMotionRectangles := ConsolidateMotionRectangles__new_1__hO(l_allMotionRectangles)
+            jm_add_1__hO__cCacheInterface(ConsolidatedMotionRectanglesResultsCacheSingleton__s_getInstance_0__h(), MotionRectanglesResultsFrameCacheable__new_2__hOO(l_consolidatedMotionRectangles, jm_getFrameTwo_0__h__cImageComparisonResult(l_imageComparisonInfo)))
+            l_constrainedMotionRectangles := ConstrainedMotionRectangles__new_2__hOO(this.f_motionRectangleConstraintsInterface, l_consolidatedMotionRectangles)
+            jm_applyMotionRectangleConstraints_1__hO__cConstrainedMotionRectangles(l_constrainedMotionRectangles, l_consolidatedMotionRectangles)
+            jm_add_1__hO__cCacheInterface(ConstrainedMotionRectanglesResultsCacheSingleton__s_getInstance_0__h(), MotionRectanglesResultsFrameCacheable__new_2__hOO(l_constrainedMotionRectangles, jm_getFrameTwo_0__h__cImageComparisonResult(l_imageComparisonInfo)))
+            MotionRectanglesWorker__u_fireEvent_1__hO(this, MotionRectanglesResultsEvent__new_3__hOOO(this, jm_getFrameTwo_0__h__cImageComparisonResult(l_imageComparisonInfo), jcast_MotionRectangles(l_constrainedMotionRectangles)))
+            jm_remove_1__hO__cBasicArrayList(this.f_imageComparisonInfoVector, l_imageComparisonResultsEvent)
+            this.f_index := this.f_index + 1
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jgetf_ELAPSED__cCommonLabels(CommonLabels__s_getInstance_0__h()), jr_strJ(jm_getElapsedTNT_0__h__cTimeDelayHelper(l_timeHelper))), this, jgetf_RUN__cCommonStrings(this.f_commonStrings))
+            MotionRectanglesWorker__u_setRunning_1__hZ(this, FALSE)
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_END__cCommonStrings(this.f_commonStrings), this, jgetf_RUN__cCommonStrings(this.f_commonStrings))
+  END jtry_N72506;
+BEGIN
+        jtbrk_N72506 := FALSE; jtcont_N72506 := FALSE
+        PCALL(jres_N72506, jtry_N72506)
+        IF jres_N72506 # NIL THEN
+            jexc_N72506 := jr_excObj(jres_N72506)
+            IF jisa_Exception(jexc_N72506) THEN
+                l_e := jexc_N72506
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_RUN__cCommonStrings(this.f_commonStrings), l_e)
+            ELSE
+                RAISE(jres_N72506)
+            END
+        END
+END m_run_0__p_rV;
 

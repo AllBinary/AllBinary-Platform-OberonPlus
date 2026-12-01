@@ -1,187 +1,184 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage admin.taghelpers*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package admin.taghelpers
-unit StaticPagesRequestHelper;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, AbContext, LogUtil, SearchParams, AbeClientInformationInterface, TagHelperInterface;
-
-type
-  {AB:TYPES}
-  TStaticPagesRequestHelper = class(TAbContext, ITagHelperInterface)
-  public
-    logUtil: TLogUtil;
-    abeClientInformation: IAbeClientInformationInterface;
-    request: THttpServletRequest;
-    storeName: string;
-    searchParams: TSearchParams;
-    xslFile: string;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(propertiesHashMap: TJavaHashMap<TObject, TObject>; pageContext_: TPageContext);
-        procedure getFormData;
-        procedure email;
-        function generateStaticPages: string; virtual;
-        function makePublic: string; virtual;
-  end;
-
-implementation
-uses
-  StoreFrontData, StoreFrontFactory, StoreFrontInterface, URLGLOBALS, AcceptableResponseGenerator, UserEmailEventNameData, UserEmailEventHandler, AdminUserEmailEventHandlerSingletons, StoreAdminUserEmailEventHandlerSingletons, AdminEmailInfo, BasicEmailInfo, EmailInfo, StoreEmailInfo, SearchRequest, FileUtil, AbPath, AbPathData, StringUtil, ServiceClientInformationInterfaceFactory, TransformInfoData, ProductListingFactory;
-
-
-{AB:CODE}
-
-procedure TStaticPagesRequestHelper.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.abeClientInformation := TServiceClientInformationInterfaceFactory.getInstance();
-  
-  
-  
-  
-end;
-
-function TStaticPagesRequestHelper.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TStaticPagesRequestHelper.Create(propertiesHashMap: TJavaHashMap<TObject, TObject>; pageContext_: TPageContext);
-begin
-        inherited Create(propertiesHashMap, pageContext_);
-        InitFields;
-        Self.request := THttpServletRequest(TJava.ToObject(pageContext_.getRequest()));
-        Self.xslFile := TJava.UnboxString(TJava.ToObject(propertiesHashMap.get(TJava.Box(TTransformInfoData.getInstance().TEMPLATEFILENAME))));
-        Self.getFormData();
-end;
-    
-
-procedure TStaticPagesRequestHelper.getFormData;
-begin
-        Self.storeName := Self.request.getParameter(TStoreFrontData.getInstance().NAME);
-        Self.searchParams := TSearchParams.Create(Self.request);
-end;
-    
-
-// throws Exception
-procedure TStaticPagesRequestHelper.email;
-var
-  storeFrontInterface_: IStoreFrontInterface;
-  adminEmailSubject: string;
-  adminEmailTextBody: string;
-  adminBasicEmailInfo: TBasicEmailInfo;
-  storeAdminBasicEmailInfo: TBasicEmailInfo;
-  storeAdminEmailInfo: TEmailInfo;
-  adminEmailInfo_: TEmailInfo;
-  adminUserEmailEventHandler: TUserEmailEventHandler;
-  storeAdminUserEmailEventHandler: TUserEmailEventHandler;
-begin
-        try
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().EMAILLOGGING) then begin
-                Self.logUtil.putF('Generated Static Pages Notification Email', TJava.Box(Self), 'email');
-            end;
-            storeFrontInterface_ := TStoreFrontFactory.getInstance(Self.storeName);
-            adminEmailSubject := 'Generated Static Pages Email Notification';
-            adminEmailTextBody := 'Generated static pages for store: ' + Self.storeName;
-            adminBasicEmailInfo := TBasicEmailInfo(TJava.ToObject(TAdminEmailInfo.Create(adminEmailSubject, adminEmailTextBody)));
-            storeAdminBasicEmailInfo := TBasicEmailInfo(TJava.ToObject(TStoreEmailInfo.Create(storeFrontInterface_, adminEmailSubject, adminEmailTextBody)));
-            storeAdminEmailInfo := TEmailInfo.Create(storeAdminBasicEmailInfo);
-            adminEmailInfo_ := TEmailInfo.Create(adminBasicEmailInfo);
-            adminUserEmailEventHandler := TAdminUserEmailEventHandlerSingletons.getInstance().getInstance(Self.abeClientInformation, TUserEmailEventNameData.STOREGENERATINGSTATICPAGES);
-            storeAdminUserEmailEventHandler := TStoreAdminUserEmailEventHandlerSingletons.getInstance().getInstance(TUserEmailEventNameData.STOREGENERATINGSTATICPAGES, Self.abeClientInformation, storeFrontInterface_);
-            storeAdminUserEmailEventHandler.receiveEmailInfo(TUserEmailEventNameData.STOREGENERATINGSTATICPAGES, storeAdminEmailInfo);
-            adminUserEmailEventHandler.receiveEmailInfo(TUserEmailEventNameData.STOREGENERATINGSTATICPAGES, adminEmailInfo_);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().EMAILLOGGINGERROR) then begin
-                Self.logUtil.put(Self.commonStrings.FAILURE, TJava.Box(Self), 'email', TJava.Box(e));
-            end;
-            end;
-        end;
-end;
-    
-
-function TStaticPagesRequestHelper.generateStaticPages: string;
-var
-  contentType: string;
-  searchRequest_: TSearchRequest;
-  success: string;
-  error: string;
-begin
-        try
-            contentType := TAcceptableResponseGenerator.getInstance().get(Self.request);
-            searchRequest_ := TSearchRequest.Create(nil, Self.searchParams, Self.xslFile, contentType, Self.getPropertiesHashMap(), Self.getPageContext());
-            success := TProductListingFactory.getInstance(searchRequest_).generateAll(Self.storeName);
-            Self.email();
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGS) then begin
-                Self.logUtil.putF(success, TJava.Box(Self), 'generateStaticPages()');
-            end;
-            Exit(success);
-        except
-            on e: SysUtils.Exception do begin
-            error := 'Failed to generate staticpages table';
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'generateStaticPages()', TJava.Box(e));
-            end;
-            Exit(error);
-            end;
-        end;
-end;
-    
-
-function TStaticPagesRequestHelper.makePublic: string;
-var
-  storeFrontInterface_: IStoreFrontInterface;
-  fromAbPath: TAbPath;
-  toAbPath: TAbPath;
-  success: string;
-  error: string;
-begin
-        try
-            storeFrontInterface_ := TStoreFrontFactory.getInstance(Self.storeName);
-            fromAbPath := TAbPath.Create((storeFrontInterface_.getTestHtmlPath()) + (storeFrontInterface_.getStaticPath()), TStringUtil.getInstance().EMPTY_STRING);
-            toAbPath := TAbPath.Create(TJava.ToString(TURLGLOBALS.getWebappPath()) + storeFrontInterface_.getName() + TJava.ToString(TAbPathData.getInstance().SEPARATOR) + TJava.ToString(storeFrontInterface_.getStaticPath()), TStringUtil.getInstance().EMPTY_STRING);
-            TFileUtil.getInstance().copy(fromAbPath, toAbPath);
-            success := 'Made Public';
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGS) then begin
-                Self.logUtil.putF(success, TJava.Box(Self), 'makePublic()');
-            end;
-            Exit(success);
-        except
-            on e: SysUtils.Exception do begin
-            error := 'Failed to makePublic';
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'makePublic()', TJava.Box(e));
-            end;
-            Exit(error);
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass StaticPagesRequestHelper extends AbContext implements TagHelperInterface*)
+TYPE
+  StaticPagesRequestHelper* = POINTER TO RECORD (AbContext)
+    f_logUtil*: Object
+    f_abeClientInformation*: Object
+    f_request*: Object
+    f_storeName*: Object
+    f_searchParams*: Object
+    f_xslFile*: Object
+  END
+VAR
+  StaticPagesRequestHelper__sinit: BOOLEAN
+PROCEDURE StaticPagesRequestHelper__clinit*();
+BEGIN
+    IF StaticPagesRequestHelper__sinit THEN RETURN END
+    StaticPagesRequestHelper__sinit := TRUE
+    AbContext__clinit()
+END StaticPagesRequestHelper__clinit;
+PROCEDURE StaticPagesRequestHelper__initFields*(this: StaticPagesRequestHelper);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_abeClientInformation := ServiceClientInformationInterfaceFactory__s_getInstance_0__h()
+END StaticPagesRequestHelper__initFields;
+PROCEDURE StaticPagesRequestHelper__init_2__pOO*(this: StaticPagesRequestHelper; l_propertiesHashMap: Object; l_pageContext: Object);
+BEGIN
+        AbContext__init_2__hOO(this, l_propertiesHashMap, l_pageContext)
+        StaticPagesRequestHelper__initFields(this)
+        this.f_request := jcast_HttpServletRequest(jm_getRequest_0__h__cPageContext(l_pageContext))
+        this.f_xslFile := jcast_String(jm_get_1__hT__cHashMap(l_propertiesHashMap, jgetf_TEMPLATEFILENAME__cTransformInfoData(TransformInfoData__s_getInstance_0__h())))
+        StaticPagesRequestHelper__u_getFormData_0__h(this)
+END StaticPagesRequestHelper__init_2__pOO;
+PROCEDURE StaticPagesRequestHelper__new_2__pOO*(l_propertiesHashMap: Object; l_pageContext: Object): Object;
+  VAR this: StaticPagesRequestHelper
+BEGIN
+    StaticPagesRequestHelper__clinit()
+    NEW(this)
+    StaticPagesRequestHelper__init_2__pOO(this, l_propertiesHashMap, l_pageContext)
+    RETURN this
+END StaticPagesRequestHelper__new_2__pOO;
+PROCEDURE (this: StaticPagesRequestHelper) m_getFormData_0__p_rV*();
+BEGIN
+        this.f_storeName := jm_getParameter_1__hT__cHttpServletRequest(this.f_request, jgetf_NAME__cStoreFrontData(StoreFrontData__s_getInstance_0__h()))
+        this.f_searchParams := SearchParams__new_1__hO(this.f_request)
+END m_getFormData_0__p_rV;
+PROCEDURE (this: StaticPagesRequestHelper) m_email_0__p_rV*();
+  VAR
+    l_storeFrontInterface: Object
+    l_adminEmailSubject: Object
+    l_adminEmailTextBody: Object
+    l_adminBasicEmailInfo: Object
+    l_storeAdminBasicEmailInfo: Object
+    l_storeAdminEmailInfo: Object
+    l_adminEmailInfo: Object
+    l_adminUserEmailEventHandler: Object
+    l_storeAdminUserEmailEventHandler: Object
+    l_e: Object
+    jres_N74797: JAny
+    jexc_N74797: Object
+    jtbrk_N74797: BOOLEAN
+    jtcont_N74797: BOOLEAN
+  PROCEDURE jtry_N74797();
+  BEGIN
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_EMAILLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Generated Static Pages Notification Email"), this, jr_str("email"))
+            END
+            l_storeFrontInterface := StoreFrontFactory__s_getInstance_1__hT(this.f_storeName)
+            l_adminEmailSubject := jr_str("Generated Static Pages Email Notification")
+            l_adminEmailTextBody := jr_concat(jr_str("Generated static pages for store: "), this.f_storeName)
+            l_adminBasicEmailInfo := jcast_BasicEmailInfo(AdminEmailInfo__new_2__hTT(l_adminEmailSubject, l_adminEmailTextBody))
+            l_storeAdminBasicEmailInfo := jcast_BasicEmailInfo(StoreEmailInfo__new_3__hOTT(l_storeFrontInterface, l_adminEmailSubject, l_adminEmailTextBody))
+            l_storeAdminEmailInfo := EmailInfo__new_1__hO(l_storeAdminBasicEmailInfo)
+            l_adminEmailInfo := EmailInfo__new_1__hO(l_adminBasicEmailInfo)
+            l_adminUserEmailEventHandler := jm_getInstance_2__hOO__cAdminUserEmailEventHandlerSingletons(AdminUserEmailEventHandlerSingletons__s_getInstance_0__h(), this.f_abeClientInformation, UserEmailEventNameData__sget_STOREGENERATINGSTATICPAGES())
+            l_storeAdminUserEmailEventHandler := jm_getInstance_3__hOOO__cStoreAdminUserEmailEventHandlerSingletons(StoreAdminUserEmailEventHandlerSingletons__s_getInstance_0__h(), UserEmailEventNameData__sget_STOREGENERATINGSTATICPAGES(), this.f_abeClientInformation, l_storeFrontInterface)
+            jm_receiveEmailInfo_2__hOO__cUserEmailEventHandler(l_storeAdminUserEmailEventHandler, UserEmailEventNameData__sget_STOREGENERATINGSTATICPAGES(), l_storeAdminEmailInfo)
+            jm_receiveEmailInfo_2__hOO__cUserEmailEventHandler(l_adminUserEmailEventHandler, UserEmailEventNameData__sget_STOREGENERATINGSTATICPAGES(), l_adminEmailInfo)
+  END jtry_N74797;
+BEGIN
+        jtbrk_N74797 := FALSE; jtcont_N74797 := FALSE
+        PCALL(jres_N74797, jtry_N74797)
+        IF jres_N74797 # NIL THEN
+            jexc_N74797 := jr_excObj(jres_N74797)
+            IF jisa_Exception(jexc_N74797) THEN
+                l_e := jexc_N74797
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_EMAILLOGGINGERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_FAILURE__cCommonStrings(this.f_commonStrings), this, jr_str("email"), l_e)
+            END
+            ELSE
+                RAISE(jres_N74797)
+            END
+        END
+END m_email_0__p_rV;
+PROCEDURE (this: StaticPagesRequestHelper) m_generateStaticPages_0__p_rT*(): Object;
+  VAR
+    l_contentType: Object
+    l_searchRequest: Object
+    l_success: Object
+    l_error: Object
+    l_e: Object
+    jres_N75747: JAny
+    jexc_N75747: Object
+    jtbrk_N75747: BOOLEAN
+    jtcont_N75747: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N75747();
+  BEGIN
+            l_contentType := jm_get_1__hO__cAcceptableResponseGenerator(AcceptableResponseGenerator__s_getInstance_0__h(), this.f_request)
+            l_searchRequest := SearchRequest__new_6__hNOTTOO(NIL, this.f_searchParams, this.f_xslFile, l_contentType, StaticPagesRequestHelper__u_getPropertiesHashMap_0__h(this), StaticPagesRequestHelper__u_getPageContext_0__h(this))
+            l_success := jm_generateAll_1__hT__cProductListingInterface(ProductListingFactory__s_getInstance_1__hO(l_searchRequest), this.f_storeName)
+            StaticPagesRequestHelper__u_email_0__h(this)
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGS__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, l_success, this, jr_str("generateStaticPages()"))
+            END
+            jretv := l_success; jret := TRUE; RETURN
+  END jtry_N75747;
+BEGIN
+        jtbrk_N75747 := FALSE; jtcont_N75747 := FALSE
+        PCALL(jres_N75747, jtry_N75747)
+        IF jres_N75747 # NIL THEN
+            jexc_N75747 := jr_excObj(jres_N75747)
+            IF jisa_Exception(jexc_N75747) THEN
+                l_e := jexc_N75747
+            l_error := jr_str("Failed to generate staticpages table")
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hUOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("generateStaticPages()"), l_e)
+            END
+            RETURN l_error
+            ELSE
+                RAISE(jres_N75747)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_generateStaticPages_0__p_rT;
+PROCEDURE (this: StaticPagesRequestHelper) m_makePublic_0__p_rT*(): Object;
+  VAR
+    l_storeFrontInterface: Object
+    l_fromAbPath: Object
+    l_toAbPath: Object
+    l_success: Object
+    l_error: Object
+    l_e: Object
+    jres_N76356: JAny
+    jexc_N76356: Object
+    jtbrk_N76356: BOOLEAN
+    jtcont_N76356: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N76356();
+  BEGIN
+            l_storeFrontInterface := StoreFrontFactory__s_getInstance_1__hT(this.f_storeName)
+            l_fromAbPath := AbPath__new_2__hTT(jr_concat(jm_getTestHtmlPath_0__h__cStoreFrontInterface(l_storeFrontInterface), jm_getStaticPath_0__h__cStoreFrontInterface(l_storeFrontInterface)), jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h()))
+            l_toAbPath := AbPath__new_2__hTT(jr_concat(jr_concat(jr_concat(URLGLOBALS__s_getWebappPath_0__h(), jm_getName_0__h__cStoreFrontInterface(l_storeFrontInterface)), jgetf_SEPARATOR__cAbPathData(AbPathData__s_getInstance_0__h())), jm_getStaticPath_0__h__cStoreFrontInterface(l_storeFrontInterface)), jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h()))
+            jm_copy_2__hOO__cFileUtil(FileUtil__s_getInstance_0__h(), l_fromAbPath, l_toAbPath)
+            l_success := jr_str("Made Public")
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGS__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, l_success, this, jr_str("makePublic()"))
+            END
+            jretv := l_success; jret := TRUE; RETURN
+  END jtry_N76356;
+BEGIN
+        jtbrk_N76356 := FALSE; jtcont_N76356 := FALSE
+        PCALL(jres_N76356, jtry_N76356)
+        IF jres_N76356 # NIL THEN
+            jexc_N76356 := jr_excObj(jres_N76356)
+            IF jisa_Exception(jexc_N76356) THEN
+                l_e := jexc_N76356
+            l_error := jr_str("Failed to makePublic")
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hUOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("makePublic()"), l_e)
+            END
+            RETURN l_error
+            ELSE
+                RAISE(jres_N76356)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_makePublic_0__p_rT;
 

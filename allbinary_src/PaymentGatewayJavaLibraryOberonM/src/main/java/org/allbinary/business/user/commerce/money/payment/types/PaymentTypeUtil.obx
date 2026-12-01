@@ -1,217 +1,172 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.business.user.commerce.money.payment.types*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.business.user.commerce.money.payment.types
-unit PaymentTypeUtil;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicArrayList, LogUtil, CommonStrings, PaymentType;
-
-type
-  {AB:TYPES}
-  TPaymentTypeUtil = class(TObject)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    PAYMENTGATEWAYFILEPATHSTRING: string;
-    SHIPPINGMETHODSFILENAME: string;
-    defaultName: string;
-    paymentTypeVector: TBasicArrayList;
-    class var instance: TPaymentTypeUtil;
-    procedure InitFields;
-    class procedure StaticInitializer; static;
-        class function getInstance: TPaymentTypeUtil; static;
-        constructor Create;
-        procedure add(paymentType_: TPaymentType); virtual;
-        function get(paymentTypeString: string): TPaymentType; virtual;
-        procedure initDefault(storeName: string); virtual;
-        function getDefault(storeName: string): TPaymentType; virtual;
-        function isContain(paymentType_: TPaymentType): Boolean; virtual;
-        function difference(a_PaymentTypeVector: TBasicArrayList): TBasicArrayList; virtual;
-  end;
-
-implementation
-uses
-  BasicArrayListD, EntryData, PaymentGatewaysData, DomNodeHelper, DomSearchHelper, DomDocumentHelper, FREEBLISKET_PATH_GLOBALS, URLGLOBALS, StdUtil, CryptFileReader, AbPath, AbPathData, StringMaker, TransformInfoObjectConfigData, Document, Node, NodeList;
-
-
-{AB:CODE}
-
-procedure TPaymentTypeUtil.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  
-  Self.SHIPPINGMETHODSFILENAME := 'paymentGatewayTypes.xml';
-  Self.defaultName := nil;
-  Self.paymentTypeVector := TBasicArrayListD.Create();
-end;
-    
-
-class procedure TPaymentTypeUtil.StaticInitializer;
-begin
-end;
-    
-
-class function TPaymentTypeUtil.getInstance: TPaymentTypeUtil;
-begin
-        Exit(TPaymentTypeUtil.instance);
-end;
-    
-
-constructor TPaymentTypeUtil.Create;
-var
-  stringBuffer: TStringMaker;
-  sep: string;
-begin
-    inherited Create;
-    InitFields;
-        stringBuffer := TStringMaker.Create();
-        sep := TAbPathData.getInstance().SEPARATOR;
-        stringBuffer.append(sep);
-        stringBuffer.append('generic');
-        stringBuffer.append(sep);
-        stringBuffer.append('user');
-        stringBuffer.append(sep);
-        stringBuffer.append('commerce');
-        stringBuffer.append(sep);
-        stringBuffer.append('money');
-        stringBuffer.append(sep);
-        stringBuffer.append('payment');
-        stringBuffer.append(sep);
-        stringBuffer.append('gateway');
-        stringBuffer.append(sep);
-        Self.PAYMENTGATEWAYFILEPATHSTRING := stringBuffer.toString();
-end;
-    
-
-procedure TPaymentTypeUtil.add(paymentType_: TPaymentType);
-begin
-        Self.paymentTypeVector.add(TJava.Box(paymentType_));
-end;
-    
-
-// throws Exception
-function TPaymentTypeUtil.get(paymentTypeString: string): TPaymentType;
-var
-  size: Integer;
-  paymentType_: TPaymentType;
-  i: Integer;
-begin
-        size := Self.paymentTypeVector.size();
-        for i := 0 to size - 1 do begin
-            paymentType_ := TPaymentType(TJava.ToObject(Self.paymentTypeVector.get(i)));
-            if (paymentType_.getBasicPaymentType().getName().compareTo(paymentTypeString)) = (0) then begin
-                Exit(paymentType_);
-            end;
-        end;
-        raise SysUtils.Exception.Create('Unknown PaymentType: ' + paymentTypeString);
-end;
-    
-
-// throws Exception
-procedure TPaymentTypeUtil.initDefault(storeName: string);
-var
-  stringBuffer: TStringMaker;
-  abPath_: TAbPath;
-  data: string;
-  document_: TDocument;
-  nodeList_: TNodeList;
-  node_: TNode;
-  defaultPaymentGatewayNode: TNode;
-  defaultPaymentGatewayNodeValue: string;
-  index: Integer;
-begin
-        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().PAYMENT) then begin
-            Self.logUtil.putF('initDefault Payment: ' + Self.defaultName, TJava.Box(Self), 'initDefault');
-        end;
-        if (Self.defaultName = '') then begin
-            stringBuffer := TStringMaker.Create();
-            stringBuffer.append(TURLGLOBALS.getMainPath());
-            stringBuffer.append(FREEBLISKET_PATH_GLOBALS.getInstance().XSLPATH);
-            stringBuffer.append(storeName);
-            stringBuffer.append(TAbPathData.getInstance().SEPARATOR);
-            stringBuffer.append(Self.PAYMENTGATEWAYFILEPATHSTRING);
-            abPath_ := TAbPath(TJava.ToObject(TAbPath.Create(stringBuffer.toString(), Self.SHIPPINGMETHODSFILENAME)));
-            data := TCryptFileReader.Create(TTransformInfoObjectConfigData.getInstance().UNCRYPTED_EXTENSION, TTransformInfoObjectConfigData.getInstance().ENCRYPTED_EXTENSION).get(abPath_);
-            document_ := TDomDocumentHelper.create_(data);
-            nodeList_ := document_.getElementsByTagName(TPaymentGatewaysData.NAME);
-            for index := 0 to nodeList_.getLength() - 1 do begin
-                node_ := nodeList_.item(index);
-                defaultPaymentGatewayNode := TDomSearchHelper.getNode(TEntryData.getInstance().DEFAULT, node_.getChildNodes());
-                defaultPaymentGatewayNodeValue := TDomNodeHelper.getTextNodeValue(defaultPaymentGatewayNode);
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().PAYMENT) then begin
-                    Self.logUtil.putF('DefaultPaymentGatewayNodeValue: ' + defaultPaymentGatewayNodeValue, TJava.Box(Self), 'initDefault');
-                end;
-                if not ((defaultPaymentGatewayNodeValue = '')) then begin
-                    Self.defaultName := defaultPaymentGatewayNodeValue;
-                end;
-            end;
-        end;
-end;
-    
-
-// throws Exception
-function TPaymentTypeUtil.getDefault(storeName: string): TPaymentType;
-begin
-        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().PAYMENT) then begin
-            Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), 'getDefault');
-        end;
-        Self.initDefault(storeName);
-        if not ((Self.defaultName = '')) then begin
-            Exit(Self.get(Self.defaultName));
-        end;
-        raise SysUtils.Exception.Create('No Default: ' + Self.defaultName);
-end;
-    
-
-function TPaymentTypeUtil.isContain(paymentType_: TPaymentType): Boolean;
-begin
-        Exit(Self.paymentTypeVector.contains(TJava.Box(paymentType_)));
-end;
-    
-
-function TPaymentTypeUtil.difference(a_PaymentTypeVector: TBasicArrayList): TBasicArrayList;
-var
-  diff: TBasicArrayList;
-  size: Integer;
-  paymentType_: TPaymentType;
-  i: Integer;
-begin
-        diff := TBasicArrayListD.Create();
-        size := Self.paymentTypeVector.size();
-        for i := 0 to size - 1 do begin
-            paymentType_ := TPaymentType(TJava.ToObject(Self.paymentTypeVector.get(i)));
-            if not (a_PaymentTypeVector.contains(TJava.Box(paymentType_))) then begin
-                diff.add(TJava.Box(paymentType_));
-            end;
-        end;
-        Exit(diff);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TPaymentTypeUtil.instance := TPaymentTypeUtil.Create();
-  TPaymentTypeUtil.StaticInitializer;
-  {AB:END}
-
-end.
+(*jclass PaymentTypeUtil extends Object*)
+TYPE
+  PaymentTypeUtil* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+    f_PAYMENTGATEWAYFILEPATHSTRING*: Object
+    f_SHIPPINGMETHODSFILENAME*: Object
+    f_defaultName*: Object
+    f_paymentTypeVector*: Object
+  END
+VAR
+  PaymentTypeUtil__sinit: BOOLEAN
+  PaymentTypeUtil__sv_instance*: Object
+PROCEDURE PaymentTypeUtil__sget_instance*(): Object; BEGIN PaymentTypeUtil__clinit(); RETURN PaymentTypeUtil__sv_instance END PaymentTypeUtil__sget_instance;
+PROCEDURE PaymentTypeUtil__sset_instance*(v: Object): Object; BEGIN PaymentTypeUtil__clinit(); PaymentTypeUtil__sv_instance := v; RETURN v END PaymentTypeUtil__sset_instance;
+PROCEDURE PaymentTypeUtil__clinit*();
+BEGIN
+    IF PaymentTypeUtil__sinit THEN RETURN END
+    PaymentTypeUtil__sinit := TRUE
+    Object__clinit()
+    PaymentTypeUtil__sv_instance := PaymentTypeUtil__new_0__h()
+END PaymentTypeUtil__clinit;
+PROCEDURE PaymentTypeUtil__initFields*(this: PaymentTypeUtil);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+    this.f_SHIPPINGMETHODSFILENAME := jr_str("paymentGatewayTypes.xml")
+    this.f_defaultName := NIL
+    this.f_paymentTypeVector := BasicArrayListD__new_0__h()
+END PaymentTypeUtil__initFields;
+PROCEDURE PaymentTypeUtil__s_getInstance_0__p*(): Object;
+BEGIN
+    PaymentTypeUtil__clinit()
+        RETURN PaymentTypeUtil__sget_instance()
+    RETURN NIL
+END PaymentTypeUtil__s_getInstance_0__p;
+PROCEDURE PaymentTypeUtil__init_0__p*(this: PaymentTypeUtil);
+  VAR
+    l_stringBuffer: Object
+    l_sep: Object
+BEGIN
+    Object__init_0__h(this)
+    PaymentTypeUtil__initFields(this)
+        l_stringBuffer := StringMaker__new_0__h()
+        l_sep := jgetf_SEPARATOR__cAbPathData(AbPathData__s_getInstance_0__h())
+        jm_append_1__hT__cStringMaker(l_stringBuffer, l_sep)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("generic"))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, l_sep)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("user"))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, l_sep)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("commerce"))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, l_sep)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("money"))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, l_sep)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("payment"))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, l_sep)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("gateway"))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, l_sep)
+        this.f_PAYMENTGATEWAYFILEPATHSTRING := jm_toString_0__h__cStringMaker(l_stringBuffer)
+END PaymentTypeUtil__init_0__p;
+PROCEDURE PaymentTypeUtil__new_0__p*(): Object;
+  VAR this: PaymentTypeUtil
+BEGIN
+    PaymentTypeUtil__clinit()
+    NEW(this)
+    PaymentTypeUtil__init_0__p(this)
+    RETURN this
+END PaymentTypeUtil__new_0__p;
+PROCEDURE (this: PaymentTypeUtil) m_add_1__pO_rV*(l_paymentType: Object);
+BEGIN
+        jm_add_1__hO__cBasicArrayList(this.f_paymentTypeVector, l_paymentType)
+END m_add_1__pO_rV;
+PROCEDURE (this: PaymentTypeUtil) m_get_1__pT_rO*(l_paymentTypeString: Object): Object;
+  VAR
+    l_size: INT32
+    l_paymentType: Object
+    l_i: INT32
+BEGIN
+        l_size := jm_size_0__h__cBasicArrayList(this.f_paymentTypeVector)
+        l_i := 0
+        WHILE (l_i < l_size) DO
+            l_paymentType := jcast_PaymentType(jm_get_1__hI__cBasicArrayList(this.f_paymentTypeVector, l_i))
+            IF (jm_compareTo_1__hT__cString(jm_getName_0__h__cBasicPaymentType(jm_getBasicPaymentType_0__h__cPaymentType(l_paymentType)), l_paymentTypeString) = 0) THEN
+                RETURN l_paymentType
+            END
+            l_i := l_i + 1
+        END
+        jr_throw(Exception__new_1__hT(jr_concat(jr_str("Unknown PaymentType: "), l_paymentTypeString)))
+    RETURN NIL
+END m_get_1__pT_rO;
+PROCEDURE (this: PaymentTypeUtil) m_initDefault_1__pT_rV*(l_storeName: Object);
+  VAR
+    l_stringBuffer: Object
+    l_abPath: Object
+    l_data: Object
+    l_document: Object
+    l_nodeList: Object
+    l_node: Object
+    l_defaultPaymentGatewayNode: Object
+    l_defaultPaymentGatewayNodeValue: Object
+    l_index: INT32
+BEGIN
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_PAYMENT__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("initDefault Payment: "), this.f_defaultName), this, jr_str("initDefault"))
+        END
+        IF jm_isEmpty_1__hT__cStringValidationUtil(StringValidationUtil__s_getInstance_0__h(), this.f_defaultName) THEN
+            l_stringBuffer := StringMaker__new_0__h()
+            jm_append_1__hT__cStringMaker(l_stringBuffer, URLGLOBALS__s_getMainPath_0__h())
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_XSLPATH__cFREEBLISKET_PATH_GLOBALS(FREEBLISKET_PATH_GLOBALS__s_getInstance_0__h()))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, l_storeName)
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_SEPARATOR__cAbPathData(AbPathData__s_getInstance_0__h()))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_PAYMENTGATEWAYFILEPATHSTRING)
+            l_abPath := jcast_AbPath(AbPath__new_2__hTT(jm_toString_0__h__cStringMaker(l_stringBuffer), this.f_SHIPPINGMETHODSFILENAME))
+            l_data := jm_get_1__hO__cCryptFileReader(CryptFileReader__new_2__hTT(jgetf_UNCRYPTED_EXTENSION__cTransformInfoObjectConfigData(TransformInfoObjectConfigData__s_getInstance_0__h()), jgetf_ENCRYPTED_EXTENSION__cTransformInfoObjectConfigData(TransformInfoObjectConfigData__s_getInstance_0__h())), l_abPath)
+            l_document := DomDocumentHelper__s_create_1__hT(l_data)
+            l_nodeList := jm_getElementsByTagName_1__hT__cDocument(l_document, PaymentGatewaysData__sget_NAME())
+            l_index := 0
+            WHILE (l_index < jm_getLength_0__h__cNodeList(l_nodeList)) DO
+                l_node := jm_item_1__hI__cNodeList(l_nodeList, l_index)
+                l_defaultPaymentGatewayNode := DomSearchHelper__s_getNode_2__hTU(jgetf_DEFAULT__cEntryData(EntryData__s_getInstance_0__h()), jm_getChildNodes_0__h__cNode(l_node))
+                l_defaultPaymentGatewayNodeValue := DomNodeHelper__s_getTextNodeValue_1__hO(l_defaultPaymentGatewayNode)
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_PAYMENT__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("DefaultPaymentGatewayNodeValue: "), l_defaultPaymentGatewayNodeValue), this, jr_str("initDefault"))
+                END
+                IF (~jm_isEmpty_1__hT__cStringValidationUtil(StringValidationUtil__s_getInstance_0__h(), l_defaultPaymentGatewayNodeValue)) THEN
+                    this.f_defaultName := l_defaultPaymentGatewayNodeValue
+                END
+                l_index := l_index + 1
+            END
+        END
+END m_initDefault_1__pT_rV;
+PROCEDURE (this: PaymentTypeUtil) m_getDefault_1__pT_rO*(l_storeName: Object): Object;
+BEGIN
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_PAYMENT__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jr_str("getDefault"))
+        END
+        PaymentTypeUtil__u_initDefault_1__hT(this, l_storeName)
+        IF (~jm_isEmpty_1__hT__cStringValidationUtil(StringValidationUtil__s_getInstance_0__h(), this.f_defaultName)) THEN
+            RETURN PaymentTypeUtil__u_get_1__hT(this, this.f_defaultName)
+        END
+        jr_throw(Exception__new_1__hT(jr_concat(jr_str("No Default: "), this.f_defaultName)))
+    RETURN NIL
+END m_getDefault_1__pT_rO;
+PROCEDURE (this: PaymentTypeUtil) m_isContain_1__pO_rZ*(l_paymentType: Object): BOOLEAN;
+BEGIN
+        RETURN jm_contains_1__hO__cBasicArrayList(this.f_paymentTypeVector, l_paymentType)
+    RETURN FALSE
+END m_isContain_1__pO_rZ;
+PROCEDURE (this: PaymentTypeUtil) m_difference_1__pO_rO*(l_a_PaymentTypeVector: Object): Object;
+  VAR
+    l_diff: Object
+    l_size: INT32
+    l_paymentType: Object
+    l_i: INT32
+BEGIN
+        l_diff := BasicArrayListD__new_0__h()
+        l_size := jm_size_0__h__cBasicArrayList(this.f_paymentTypeVector)
+        l_i := 0
+        WHILE (l_i < l_size) DO
+            l_paymentType := jcast_PaymentType(jm_get_1__hI__cBasicArrayList(this.f_paymentTypeVector, l_i))
+            IF (~jm_contains_1__hO__cBasicArrayList(l_a_PaymentTypeVector, l_paymentType)) THEN
+                jm_add_1__hO__cBasicArrayList(l_diff, l_paymentType)
+            END
+            l_i := l_i + 1
+        END
+        RETURN l_diff
+    RETURN NIL
+END m_difference_1__pO_rO;
 

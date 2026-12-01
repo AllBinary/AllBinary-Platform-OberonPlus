@@ -1,363 +1,377 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.business.installer*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.business.installer
-unit InitializerDatabase;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, AbeClientInformationInterface, DynamicInitDb;
-
-type
-  {AB:TYPES}
-  TInitializerDatabase = class(TObject)
-  public
-    logUtil: TLogUtil;
-    adminDbUserName: string;
-    adminDbPassword: string;
-    adminJdbcDriver: string;
-    adminSchema: string;
-    adminServer: string;
-    adminPort: string;
-    initDb: TDynamicInitDb;
-    class var MAXDB: Integer;
-    class var MAX: Integer;
-    class var MIN: Integer;
-    class var MINPASSWORD: Integer;
-    procedure InitFields;
-        constructor Create(abeClientInformation: IAbeClientInformationInterface; map: IMap); overload;
-        constructor Create(abeClientInformation: IAbeClientInformationInterface; initHashMap: TJavaHashMap<TObject, TObject>); overload;
-        procedure getFormData(abeClientInformation: IAbeClientInformationInterface; hashMap_: TJavaHashMap<TObject, TObject>); virtual;
-        function isJdbcDriverValid(jdbcDriverClassPathString: string): Boolean;
-        function isValid: Boolean; virtual;
-        function getJdbcDriverValidationInfo(jdbcDriver: string): string;
-        function getInvalidInfo: string; virtual;
-        function createUsers: Boolean; virtual;
-        function createDatabases: Boolean; virtual;
-        function createTables: Boolean; virtual;
-        function getAdminDbUserName: string; virtual;
-        procedure setAdminDbUserName(adminDbUserName: string); virtual;
-        function getAdminDbPassword: string; virtual;
-        procedure setAdminDbPassword(adminDbPassword: string); virtual;
-        function getAdminJdbcDriver: string; virtual;
-        procedure setAdminJdbcDriver(adminJdbcDriver: string); virtual;
-        function getAdminSchema: string; virtual;
-        procedure setAdminSchema(adminSchema: string); virtual;
-        function getAdminServer: string; virtual;
-        procedure setAdminServer(adminServer: string); virtual;
-        function getAdminPort: string; virtual;
-        procedure setAdminPort(adminPort: string); virtual;
-  end;
-
-implementation
-uses
-  InitializerData, DatabaseConnectionInfoInterface, DbConnectionInfo, StdUtil, StringMaker, StringUtil, CommonStrings;
-
-
-{AB:CODE}
-
-procedure TInitializerDatabase.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  
-  
-  
-  
-  
-  
-  
-end;
-    
-
-constructor TInitializerDatabase.Create(abeClientInformation: IAbeClientInformationInterface; map: IMap);
-var
-  stringBuffer: TStringMaker;
-  hashMap_: TJavaHashMap<TObject, TObject>;
-  keys: ISet;
-  keyArray: TArray<TObject>;
-  size: Integer;
-  key: string;
-  values: TArray<string>;
-  index: Integer;
-begin
-    inherited Create;
-    InitFields;
-        stringBuffer := TStringMaker.Create();
-        hashMap_ := TStdUtil.getInstance().createHashMap();
-        keys := map.keySet();
-        keyArray := keys.toArray();
-        size := System.Length(keyArray);
-        for index := 0 to size - 1 do begin
-            key := TJava.UnboxString(TJava.ToObject(keyArray[index]));
-            values := TJava.UnboxArray<string>(TJava.ToObject(map.get(TJava.Box(key))));
-            hashMap_.put(TJava.Box(TJava.NewString(key)), TJava.Box(TJava.NewString(values[0])));
-            stringBuffer.delete_(0, stringBuffer.length());
-            stringBuffer.append('key: ');
-            stringBuffer.append(key);
-            stringBuffer.append(' Value: ');
-            stringBuffer.append(values[0]);
-            Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'getFormData()');
-        end;
-        Self.getFormData(abeClientInformation, hashMap_);
-end;
-    
-
-constructor TInitializerDatabase.Create(abeClientInformation: IAbeClientInformationInterface; initHashMap: TJavaHashMap<TObject, TObject>);
-begin
-    inherited Create;
-    InitFields;
-        Self.getFormData(abeClientInformation, initHashMap);
-end;
-    
-
-procedure TInitializerDatabase.getFormData(abeClientInformation: IAbeClientInformationInterface; hashMap_: TJavaHashMap<TObject, TObject>);
-var
-  initializerData_: TInitializerData;
-  dbConnectionInfo_: TDbConnectionInfo;
-  adminDbName: string;
-begin
-        try
-            initializerData_ := TInitializerData.getInstance();
-            Self.setAdminDbUserName(TJava.UnboxString(TJava.ToObject(hashMap_.get(TJava.Box(initializerData_.DBUSER)))));
-            Self.setAdminDbPassword(TJava.UnboxString(TJava.ToObject(hashMap_.get(TJava.Box(initializerData_.DBPASSWORD)))));
-            Self.setAdminJdbcDriver(TJava.UnboxString(TJava.ToObject(hashMap_.get(TJava.Box(initializerData_.ADMINJDBCDRIVER)))));
-            Self.setAdminSchema(TJava.UnboxString(TJava.ToObject(hashMap_.get(TJava.Box(initializerData_.ADMINSCHEMA)))));
-            Self.setAdminServer(TJava.UnboxString(TJava.ToObject(hashMap_.get(TJava.Box(initializerData_.ADMINSERVER)))));
-            Self.setAdminPort(TJava.UnboxString(TJava.ToObject(hashMap_.get(TJava.Box(initializerData_.ADMINPORT)))));
-            dbConnectionInfo_ := TDbConnectionInfo.Create();
-            adminDbName := TStringUtil.getInstance().EMPTY_STRING;
-            dbConnectionInfo_.setJdbcDriver(Self.getAdminJdbcDriver());
-            dbConnectionInfo_.setName(adminDbName);
-            dbConnectionInfo_.setUserName(Self.getAdminDbUserName());
-            dbConnectionInfo_.setPassword(Self.getAdminDbPassword());
-            dbConnectionInfo_.setSchema(Self.getAdminSchema());
-            dbConnectionInfo_.setServer(Self.getAdminServer());
-            dbConnectionInfo_.setPort(Self.getAdminPort());
-            Self.initDb := TDynamicInitDb.Create(abeClientInformation, (TJava.ToObject(dbConnectionInfo_) as IDatabaseConnectionInfoInterface));
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put('Unable to get form data', TJava.Box(Self), 'getFormData()', TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-function TInitializerDatabase.isJdbcDriverValid(jdbcDriverClassPathString: string): Boolean;
-var
-  commonStrings_: TCommonStrings;
-begin
-        try
-            TClass.forName(jdbcDriverClassPathString).newInstance();
-            Exit(True);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().PRELOADERERROR) then begin
-                commonStrings_ := TCommonStrings.getInstance();
-                Self.logUtil.put(commonStrings_.EXCEPTION, TJava.Box(Self), commonStrings_.IS_VALID, TJava.Box(e));
-            end;
-            Exit(False);
-            end;
-        end;
-end;
-    
-
-function TInitializerDatabase.isValid: Boolean;
-var
-  isValid: Boolean;
-  stringValidationUtil_: TObject;
-begin
-        isValid := True;
-        if not (Self.isJdbcDriverValid(Self.adminJdbcDriver)) then begin
-            isValid := False;
-        end;
-        stringValidationUtil_ := nil;
-        if not (stringValidationUtil_.isValidRequired(Self.adminDbUserName, TInitializerDatabase.MIN, TInitializerDatabase.MAX)) then begin
-            isValid := False;
-        end;
-        if not (stringValidationUtil_.isValidNotRequired(Self.adminDbPassword, TInitializerDatabase.MINPASSWORD, TInitializerDatabase.MAX)) then begin
-            isValid := False;
-        end;
-        Exit(isValid);
-end;
-    
-
-function TInitializerDatabase.getJdbcDriverValidationInfo(jdbcDriver: string): string;
-var
-  stringBuffer: TStringMaker;
-begin
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append('The JDBC driver (');
-        stringBuffer.append(jdbcDriver);
-        stringBuffer.append(') you have provided is not valid.<br/>');
-        Exit(stringBuffer.toString());
-end;
-    
-
-function TInitializerDatabase.getInvalidInfo: string;
-var
-  isValid: Boolean;
-  isJdbcDriversValid: Boolean;
-  stringBuffer: TStringMaker;
-  stringValidationUtil_: TObject;
-begin
-        isValid := True;
-        isJdbcDriversValid := True;
-        stringBuffer := TStringMaker.Create();
-        if not (Self.isJdbcDriverValid(Self.adminJdbcDriver)) then begin
-            isJdbcDriversValid := False;
-            stringBuffer.append(Self.getJdbcDriverValidationInfo(Self.getAdminJdbcDriver()));
-        end;
-        stringValidationUtil_ := nil;
-        if not (stringValidationUtil_.isValidRequired(Self.adminDbUserName, TInitializerDatabase.MIN, TInitializerDatabase.MAX)) then begin
-            stringBuffer.append('Admin username should be < ' + IntToStr(TInitializerDatabase.MAX) + ' and > ' + IntToStr(TInitializerDatabase.MIN) + ' characters in length.<br />');
-        end;
-        if not (stringValidationUtil_.isValidNotRequired(Self.adminDbPassword, TInitializerDatabase.MINPASSWORD, TInitializerDatabase.MAX)) then begin
-            stringBuffer.append('Admin password should be < ' + IntToStr(TInitializerDatabase.MAX) + ' and > ' + IntToStr(TInitializerDatabase.MINPASSWORD) + ' characters in length.<br />');
-        end;
-        if not (isJdbcDriversValid) then begin
-            stringBuffer.append(TInitializerData.getInstance().getJdbcDriverSolutionInfo());
-        end;
-        Exit(stringBuffer.toString());
-end;
-    
-
-function TInitializerDatabase.createUsers: Boolean;
-begin
-        try
-            Self.initDb.addUsers();
-            Exit(True);
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put('Unable to Create Users', TJava.Box(Self), 'createUsers()', TJava.Box(e));
-            Exit(False);
-            end;
-        end;
-end;
-    
-
-function TInitializerDatabase.createDatabases: Boolean;
-begin
-        try
-            Self.initDb.addDatabases();
-            Exit(True);
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put('Unable to Create Databases', TJava.Box(Self), 'createDatabases()', TJava.Box(e));
-            Exit(False);
-            end;
-        end;
-end;
-    
-
-function TInitializerDatabase.createTables: Boolean;
-begin
-        try
-            Self.initDb.addTables();
-            Exit(True);
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put('Unable to Create Tables', TJava.Box(Self), 'createTables()', TJava.Box(e));
-            Exit(False);
-            end;
-        end;
-end;
-    
-
-function TInitializerDatabase.getAdminDbUserName: string;
-begin
-        Exit(Self.adminDbUserName);
-end;
-    
-
-procedure TInitializerDatabase.setAdminDbUserName(adminDbUserName: string);
-begin
-        Self.adminDbUserName := adminDbUserName;
-end;
-    
-
-function TInitializerDatabase.getAdminDbPassword: string;
-begin
-        Exit(Self.adminDbPassword);
-end;
-    
-
-procedure TInitializerDatabase.setAdminDbPassword(adminDbPassword: string);
-begin
-        Self.adminDbPassword := adminDbPassword;
-end;
-    
-
-function TInitializerDatabase.getAdminJdbcDriver: string;
-begin
-        Exit(Self.adminJdbcDriver);
-end;
-    
-
-procedure TInitializerDatabase.setAdminJdbcDriver(adminJdbcDriver: string);
-begin
-        Self.adminJdbcDriver := adminJdbcDriver;
-end;
-    
-
-function TInitializerDatabase.getAdminSchema: string;
-begin
-        Exit(Self.adminSchema);
-end;
-    
-
-procedure TInitializerDatabase.setAdminSchema(adminSchema: string);
-begin
-        Self.adminSchema := adminSchema;
-end;
-    
-
-function TInitializerDatabase.getAdminServer: string;
-begin
-        Exit(Self.adminServer);
-end;
-    
-
-procedure TInitializerDatabase.setAdminServer(adminServer: string);
-begin
-        Self.adminServer := adminServer;
-end;
-    
-
-function TInitializerDatabase.getAdminPort: string;
-begin
-        Exit(Self.adminPort);
-end;
-    
-
-procedure TInitializerDatabase.setAdminPort(adminPort: string);
-begin
-        Self.adminPort := adminPort;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TInitializerDatabase.MAXDB := 30;
-  TInitializerDatabase.MAX := 16;
-  TInitializerDatabase.MIN := 4;
-  TInitializerDatabase.MINPASSWORD := 0;
-  {AB:END}
-
-end.
+(*jclass InitializerDatabase extends Object*)
+TYPE
+  InitializerDatabase* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_adminDbUserName*: Object
+    f_adminDbPassword*: Object
+    f_adminJdbcDriver*: Object
+    f_adminSchema*: Object
+    f_adminServer*: Object
+    f_adminPort*: Object
+    f_initDb*: Object
+  END
+VAR
+  InitializerDatabase__sinit: BOOLEAN
+  InitializerDatabase__sv_MAXDB*: INT32
+  InitializerDatabase__sv_MAX*: INT32
+  InitializerDatabase__sv_MIN*: INT32
+  InitializerDatabase__sv_MINPASSWORD*: INT32
+PROCEDURE InitializerDatabase__sget_MAXDB*(): INT32; BEGIN InitializerDatabase__clinit(); RETURN InitializerDatabase__sv_MAXDB END InitializerDatabase__sget_MAXDB;
+PROCEDURE InitializerDatabase__sset_MAXDB*(v: INT32): INT32; BEGIN InitializerDatabase__clinit(); InitializerDatabase__sv_MAXDB := v; RETURN v END InitializerDatabase__sset_MAXDB;
+PROCEDURE InitializerDatabase__sget_MAX*(): INT32; BEGIN InitializerDatabase__clinit(); RETURN InitializerDatabase__sv_MAX END InitializerDatabase__sget_MAX;
+PROCEDURE InitializerDatabase__sset_MAX*(v: INT32): INT32; BEGIN InitializerDatabase__clinit(); InitializerDatabase__sv_MAX := v; RETURN v END InitializerDatabase__sset_MAX;
+PROCEDURE InitializerDatabase__sget_MIN*(): INT32; BEGIN InitializerDatabase__clinit(); RETURN InitializerDatabase__sv_MIN END InitializerDatabase__sget_MIN;
+PROCEDURE InitializerDatabase__sset_MIN*(v: INT32): INT32; BEGIN InitializerDatabase__clinit(); InitializerDatabase__sv_MIN := v; RETURN v END InitializerDatabase__sset_MIN;
+PROCEDURE InitializerDatabase__sget_MINPASSWORD*(): INT32; BEGIN InitializerDatabase__clinit(); RETURN InitializerDatabase__sv_MINPASSWORD END InitializerDatabase__sget_MINPASSWORD;
+PROCEDURE InitializerDatabase__sset_MINPASSWORD*(v: INT32): INT32; BEGIN InitializerDatabase__clinit(); InitializerDatabase__sv_MINPASSWORD := v; RETURN v END InitializerDatabase__sset_MINPASSWORD;
+PROCEDURE InitializerDatabase__clinit*();
+BEGIN
+    IF InitializerDatabase__sinit THEN RETURN END
+    InitializerDatabase__sinit := TRUE
+    Object__clinit()
+    InitializerDatabase__sv_MAXDB := 30
+    InitializerDatabase__sv_MAX := 16
+    InitializerDatabase__sv_MIN := 4
+    InitializerDatabase__sv_MINPASSWORD := 0
+END InitializerDatabase__clinit;
+PROCEDURE InitializerDatabase__initFields*(this: InitializerDatabase);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+END InitializerDatabase__initFields;
+PROCEDURE InitializerDatabase__init_2__pOO*(this: InitializerDatabase; l_abeClientInformation: Object; l_map: Object);
+  VAR
+    l_stringBuffer: Object
+    l_hashMap: Object
+    l_keys: Object
+    l_keyArray: JObjArray
+    l_size: INT32
+    l_key: Object
+    l_values: JObjArray
+    l_index: INT32
+BEGIN
+    Object__init_0__h(this)
+    InitializerDatabase__initFields(this)
+        l_stringBuffer := StringMaker__new_0__h()
+        l_hashMap := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+        l_keys := jm_keySet_0__h__cMap(l_map)
+        l_keyArray := jm_toArray_0__h__cSet(l_keys)
+        l_size := jr_alen(l_keyArray)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_key := jcast_String(l_keyArray.a[l_index])
+            l_values := jr_toObjArray(jm_get_1__hT__cMap(l_map, l_key))
+            jm_put_2__hOO__cHashMap(l_hashMap, String__new_1__hT(l_key), String__new_1__hT(l_values.a[0]))
+            jm_delete_2__hII__cStringMaker(l_stringBuffer, 0, jm_length_0__h__cStringMaker(l_stringBuffer))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("key: "))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, l_key)
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" Value: "))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, l_values.a[0])
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jr_str("getFormData()"))
+            l_index := l_index + 1
+        END
+        InitializerDatabase__u_getFormData_2__hOO(this, l_abeClientInformation, l_hashMap)
+END InitializerDatabase__init_2__pOO;
+PROCEDURE InitializerDatabase__new_2__pOO*(l_abeClientInformation: Object; l_map: Object): Object;
+  VAR this: InitializerDatabase
+BEGIN
+    InitializerDatabase__clinit()
+    NEW(this)
+    InitializerDatabase__init_2__pOO(this, l_abeClientInformation, l_map)
+    RETURN this
+END InitializerDatabase__new_2__pOO;
+PROCEDURE InitializerDatabase__init_2__pOO*(this: InitializerDatabase; l_abeClientInformation: Object; l_initHashMap: Object);
+BEGIN
+    Object__init_0__h(this)
+    InitializerDatabase__initFields(this)
+        InitializerDatabase__u_getFormData_2__hOO(this, l_abeClientInformation, l_initHashMap)
+END InitializerDatabase__init_2__pOO;
+PROCEDURE InitializerDatabase__new_2__pOO*(l_abeClientInformation: Object; l_initHashMap: Object): Object;
+  VAR this: InitializerDatabase
+BEGIN
+    InitializerDatabase__clinit()
+    NEW(this)
+    InitializerDatabase__init_2__pOO(this, l_abeClientInformation, l_initHashMap)
+    RETURN this
+END InitializerDatabase__new_2__pOO;
+PROCEDURE (this: InitializerDatabase) m_getFormData_2__pOO_rV*(l_abeClientInformation: Object; l_hashMap: Object);
+  VAR
+    l_initializerData: Object
+    l_dbConnectionInfo: Object
+    l_adminDbName: Object
+    l_e: Object
+    jres_N74347: JAny
+    jexc_N74347: Object
+    jtbrk_N74347: BOOLEAN
+    jtcont_N74347: BOOLEAN
+  PROCEDURE jtry_N74347();
+  BEGIN
+            l_initializerData := InitializerData__s_getInstance_0__h()
+            InitializerDatabase__u_setAdminDbUserName_1__hT(this, jcast_String(jm_get_1__hT__cHashMap(l_hashMap, jgetf_DBUSER__cInitializerData(l_initializerData))))
+            InitializerDatabase__u_setAdminDbPassword_1__hT(this, jcast_String(jm_get_1__hT__cHashMap(l_hashMap, jgetf_DBPASSWORD__cInitializerData(l_initializerData))))
+            InitializerDatabase__u_setAdminJdbcDriver_1__hT(this, jcast_String(jm_get_1__hT__cHashMap(l_hashMap, jgetf_ADMINJDBCDRIVER__cInitializerData(l_initializerData))))
+            InitializerDatabase__u_setAdminSchema_1__hT(this, jcast_String(jm_get_1__hT__cHashMap(l_hashMap, jgetf_ADMINSCHEMA__cInitializerData(l_initializerData))))
+            InitializerDatabase__u_setAdminServer_1__hT(this, jcast_String(jm_get_1__hT__cHashMap(l_hashMap, jgetf_ADMINSERVER__cInitializerData(l_initializerData))))
+            InitializerDatabase__u_setAdminPort_1__hT(this, jcast_String(jm_get_1__hT__cHashMap(l_hashMap, jgetf_ADMINPORT__cInitializerData(l_initializerData))))
+            l_dbConnectionInfo := DbConnectionInfo__new_0__h()
+            l_adminDbName := jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h())
+            jm_setJdbcDriver_1__hO__cDbConnectionInfo(l_dbConnectionInfo, InitializerDatabase__u_getAdminJdbcDriver_0__h(this))
+            jm_setName_1__hT__cDbConnectionInfo(l_dbConnectionInfo, l_adminDbName)
+            jm_setUserName_1__hO__cDbConnectionInfo(l_dbConnectionInfo, InitializerDatabase__u_getAdminDbUserName_0__h(this))
+            jm_setPassword_1__hO__cDbConnectionInfo(l_dbConnectionInfo, InitializerDatabase__u_getAdminDbPassword_0__h(this))
+            jm_setSchema_1__hO__cDbConnectionInfo(l_dbConnectionInfo, InitializerDatabase__u_getAdminSchema_0__h(this))
+            jm_setServer_1__hO__cDbConnectionInfo(l_dbConnectionInfo, InitializerDatabase__u_getAdminServer_0__h(this))
+            jm_setPort_1__hO__cDbConnectionInfo(l_dbConnectionInfo, InitializerDatabase__u_getAdminPort_0__h(this))
+            this.f_initDb := DynamicInitDb__new_2__hOO(l_abeClientInformation, jcast_DatabaseConnectionInfoInterface(l_dbConnectionInfo))
+  END jtry_N74347;
+BEGIN
+        jtbrk_N74347 := FALSE; jtcont_N74347 := FALSE
+        PCALL(jres_N74347, jtry_N74347)
+        IF jres_N74347 # NIL THEN
+            jexc_N74347 := jr_excObj(jres_N74347)
+            IF jisa_Exception(jexc_N74347) THEN
+                l_e := jexc_N74347
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_str("Unable to get form data"), this, jr_str("getFormData()"), l_e)
+            ELSE
+                RAISE(jres_N74347)
+            END
+        END
+END m_getFormData_2__pOO_rV;
+PROCEDURE (this: InitializerDatabase) m_isJdbcDriverValid_1__pT_rZ*(l_jdbcDriverClassPathString: Object): BOOLEAN;
+  VAR
+    l_commonStrings: Object
+    l_e: Object
+    jres_N75313: JAny
+    jexc_N75313: Object
+    jtbrk_N75313: BOOLEAN
+    jtcont_N75313: BOOLEAN
+    jret: BOOLEAN
+    jretv: BOOLEAN
+  PROCEDURE jtry_N75313();
+  BEGIN
+            jm_newInstance_0__h__cClass(Class__s_forName_1__hT(l_jdbcDriverClassPathString))
+            jretv := TRUE; jret := TRUE; RETURN
+  END jtry_N75313;
+BEGIN
+        jtbrk_N75313 := FALSE; jtcont_N75313 := FALSE
+        PCALL(jres_N75313, jtry_N75313)
+        IF jres_N75313 # NIL THEN
+            jexc_N75313 := jr_excObj(jres_N75313)
+            IF jisa_Exception(jexc_N75313) THEN
+                l_e := jexc_N75313
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_PRELOADERERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                l_commonStrings := CommonStrings__s_getInstance_0__h()
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(l_commonStrings), this, jgetf_IS_VALID__cCommonStrings(l_commonStrings), l_e)
+            END
+            RETURN FALSE
+            ELSE
+                RAISE(jres_N75313)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN FALSE
+END m_isJdbcDriverValid_1__pT_rZ;
+PROCEDURE (this: InitializerDatabase) m_isValid_0__p_rZ*(): BOOLEAN;
+  VAR
+    l_isValid: BOOLEAN
+    l_stringValidationUtil: Object
+BEGIN
+        l_isValid := TRUE
+        IF (~InitializerDatabase__u_isJdbcDriverValid_1__hT(this, this.f_adminJdbcDriver)) THEN
+            l_isValid := FALSE
+        END
+        l_stringValidationUtil := StringValidationUtil__s_getInstance_0__h()
+        IF (~jm_isValidRequired_3__hTII__cStringValidationUtil(l_stringValidationUtil, this.f_adminDbUserName, InitializerDatabase__sget_MIN(), InitializerDatabase__sget_MAX())) THEN
+            l_isValid := FALSE
+        END
+        IF (~jm_isValidNotRequired_3__hTII__cStringValidationUtil(l_stringValidationUtil, this.f_adminDbPassword, InitializerDatabase__sget_MINPASSWORD(), InitializerDatabase__sget_MAX())) THEN
+            l_isValid := FALSE
+        END
+        RETURN l_isValid
+    RETURN FALSE
+END m_isValid_0__p_rZ;
+PROCEDURE (this: InitializerDatabase) m_getJdbcDriverValidationInfo_1__pT_rT*(l_jdbcDriver: Object): Object;
+  VAR
+    l_stringBuffer: Object
+BEGIN
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("The JDBC driver ("))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, l_jdbcDriver)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(") you have provided is not valid.<br/>"))
+        RETURN jm_toString_0__h__cStringMaker(l_stringBuffer)
+    RETURN NIL
+END m_getJdbcDriverValidationInfo_1__pT_rT;
+PROCEDURE (this: InitializerDatabase) m_getInvalidInfo_0__p_rT*(): Object;
+  VAR
+    l_isValid: BOOLEAN
+    l_isJdbcDriversValid: BOOLEAN
+    l_stringBuffer: Object
+    l_stringValidationUtil: Object
+BEGIN
+        l_isValid := TRUE
+        l_isJdbcDriversValid := TRUE
+        l_stringBuffer := StringMaker__new_0__h()
+        IF (~InitializerDatabase__u_isJdbcDriverValid_1__hT(this, this.f_adminJdbcDriver)) THEN
+            l_isJdbcDriversValid := FALSE
+            jm_append_1__hO__cStringMaker(l_stringBuffer, InitializerDatabase__u_getJdbcDriverValidationInfo_1__hO(this, InitializerDatabase__u_getAdminJdbcDriver_0__h(this)))
+        END
+        l_stringValidationUtil := StringValidationUtil__s_getInstance_0__h()
+        IF (~jm_isValidRequired_3__hTII__cStringValidationUtil(l_stringValidationUtil, this.f_adminDbUserName, InitializerDatabase__sget_MIN(), InitializerDatabase__sget_MAX())) THEN
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_concat(jr_concat(jr_concat(jr_concat(jr_str("Admin username should be < "), jr_strI(InitializerDatabase__sget_MAX())), jr_str(" and > ")), jr_strI(InitializerDatabase__sget_MIN())), jr_str(" characters in length.<br />")))
+        END
+        IF (~jm_isValidNotRequired_3__hTII__cStringValidationUtil(l_stringValidationUtil, this.f_adminDbPassword, InitializerDatabase__sget_MINPASSWORD(), InitializerDatabase__sget_MAX())) THEN
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_concat(jr_concat(jr_concat(jr_concat(jr_str("Admin password should be < "), jr_strI(InitializerDatabase__sget_MAX())), jr_str(" and > ")), jr_strI(InitializerDatabase__sget_MINPASSWORD())), jr_str(" characters in length.<br />")))
+        END
+        IF (~l_isJdbcDriversValid) THEN
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getJdbcDriverSolutionInfo_0__h__cInitializerData(InitializerData__s_getInstance_0__h()))
+        END
+        RETURN jm_toString_0__h__cStringMaker(l_stringBuffer)
+    RETURN NIL
+END m_getInvalidInfo_0__p_rT;
+PROCEDURE (this: InitializerDatabase) m_createUsers_0__p_rZ*(): BOOLEAN;
+  VAR
+    l_e: Object
+    jres_N76896: JAny
+    jexc_N76896: Object
+    jtbrk_N76896: BOOLEAN
+    jtcont_N76896: BOOLEAN
+    jret: BOOLEAN
+    jretv: BOOLEAN
+  PROCEDURE jtry_N76896();
+  BEGIN
+            jm_addUsers_0__h__cDynamicInitDb(this.f_initDb)
+            jretv := TRUE; jret := TRUE; RETURN
+  END jtry_N76896;
+BEGIN
+        jtbrk_N76896 := FALSE; jtcont_N76896 := FALSE
+        PCALL(jres_N76896, jtry_N76896)
+        IF jres_N76896 # NIL THEN
+            jexc_N76896 := jr_excObj(jres_N76896)
+            IF jisa_Exception(jexc_N76896) THEN
+                l_e := jexc_N76896
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_str("Unable to Create Users"), this, jr_str("createUsers()"), l_e)
+            RETURN FALSE
+            ELSE
+                RAISE(jres_N76896)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN FALSE
+END m_createUsers_0__p_rZ;
+PROCEDURE (this: InitializerDatabase) m_createDatabases_0__p_rZ*(): BOOLEAN;
+  VAR
+    l_e: Object
+    jres_N77052: JAny
+    jexc_N77052: Object
+    jtbrk_N77052: BOOLEAN
+    jtcont_N77052: BOOLEAN
+    jret: BOOLEAN
+    jretv: BOOLEAN
+  PROCEDURE jtry_N77052();
+  BEGIN
+            jm_addDatabases_0__h__cDynamicInitDb(this.f_initDb)
+            jretv := TRUE; jret := TRUE; RETURN
+  END jtry_N77052;
+BEGIN
+        jtbrk_N77052 := FALSE; jtcont_N77052 := FALSE
+        PCALL(jres_N77052, jtry_N77052)
+        IF jres_N77052 # NIL THEN
+            jexc_N77052 := jr_excObj(jres_N77052)
+            IF jisa_Exception(jexc_N77052) THEN
+                l_e := jexc_N77052
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_str("Unable to Create Databases"), this, jr_str("createDatabases()"), l_e)
+            RETURN FALSE
+            ELSE
+                RAISE(jres_N77052)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN FALSE
+END m_createDatabases_0__p_rZ;
+PROCEDURE (this: InitializerDatabase) m_createTables_0__p_rZ*(): BOOLEAN;
+  VAR
+    l_e: Object
+    jres_N77204: JAny
+    jexc_N77204: Object
+    jtbrk_N77204: BOOLEAN
+    jtcont_N77204: BOOLEAN
+    jret: BOOLEAN
+    jretv: BOOLEAN
+  PROCEDURE jtry_N77204();
+  BEGIN
+            jm_addTables_0__h__cDynamicInitDb(this.f_initDb)
+            jretv := TRUE; jret := TRUE; RETURN
+  END jtry_N77204;
+BEGIN
+        jtbrk_N77204 := FALSE; jtcont_N77204 := FALSE
+        PCALL(jres_N77204, jtry_N77204)
+        IF jres_N77204 # NIL THEN
+            jexc_N77204 := jr_excObj(jres_N77204)
+            IF jisa_Exception(jexc_N77204) THEN
+                l_e := jexc_N77204
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_str("Unable to Create Tables"), this, jr_str("createTables()"), l_e)
+            RETURN FALSE
+            ELSE
+                RAISE(jres_N77204)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN FALSE
+END m_createTables_0__p_rZ;
+PROCEDURE (this: InitializerDatabase) m_getAdminDbUserName_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_adminDbUserName
+    RETURN NIL
+END m_getAdminDbUserName_0__p_rT;
+PROCEDURE (this: InitializerDatabase) m_setAdminDbUserName_1__pT_rV*(l_adminDbUserName: Object);
+BEGIN
+        this.f_adminDbUserName := l_adminDbUserName
+END m_setAdminDbUserName_1__pT_rV;
+PROCEDURE (this: InitializerDatabase) m_getAdminDbPassword_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_adminDbPassword
+    RETURN NIL
+END m_getAdminDbPassword_0__p_rT;
+PROCEDURE (this: InitializerDatabase) m_setAdminDbPassword_1__pT_rV*(l_adminDbPassword: Object);
+BEGIN
+        this.f_adminDbPassword := l_adminDbPassword
+END m_setAdminDbPassword_1__pT_rV;
+PROCEDURE (this: InitializerDatabase) m_getAdminJdbcDriver_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_adminJdbcDriver
+    RETURN NIL
+END m_getAdminJdbcDriver_0__p_rT;
+PROCEDURE (this: InitializerDatabase) m_setAdminJdbcDriver_1__pT_rV*(l_adminJdbcDriver: Object);
+BEGIN
+        this.f_adminJdbcDriver := l_adminJdbcDriver
+END m_setAdminJdbcDriver_1__pT_rV;
+PROCEDURE (this: InitializerDatabase) m_getAdminSchema_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_adminSchema
+    RETURN NIL
+END m_getAdminSchema_0__p_rT;
+PROCEDURE (this: InitializerDatabase) m_setAdminSchema_1__pT_rV*(l_adminSchema: Object);
+BEGIN
+        this.f_adminSchema := l_adminSchema
+END m_setAdminSchema_1__pT_rV;
+PROCEDURE (this: InitializerDatabase) m_getAdminServer_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_adminServer
+    RETURN NIL
+END m_getAdminServer_0__p_rT;
+PROCEDURE (this: InitializerDatabase) m_setAdminServer_1__pT_rV*(l_adminServer: Object);
+BEGIN
+        this.f_adminServer := l_adminServer
+END m_setAdminServer_1__pT_rV;
+PROCEDURE (this: InitializerDatabase) m_getAdminPort_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_adminPort
+    RETURN NIL
+END m_getAdminPort_0__p_rT;
+PROCEDURE (this: InitializerDatabase) m_setAdminPort_1__pT_rV*(l_adminPort: Object);
+BEGIN
+        this.f_adminPort := l_adminPort
+END m_setAdminPort_1__pT_rV;
 

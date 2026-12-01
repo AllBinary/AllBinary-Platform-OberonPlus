@@ -1,237 +1,172 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.animation.special*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.animation.special
-unit TitleAnimation;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Graphics, AnimationBehavior, IndexedAnimation, BasicColor, DisplayInfoSingleton, ABSystemWrapper, SpecialAnimation;
-
-type
-  {AB:TYPES}
-  TTitleAnimation = class(TSpecialAnimation)
-  public
-    systemWrapper: TABSystemWrapper;
-    deltaX: Single;
-    deltaY: Single;
-    deltaZ: Single;
-    basicColorArray: TArray<TBasicColor>;
-    dxArray: TArray<Integer>;
-    dyArray: TArray<Integer>;
-    widthP: Integer;
-    animationInterfaceArray: TArray<TIndexedAnimation>;
-    sizeP: Integer;
-    y: Integer;
-    lastFrameStartTime: Int64;
-    displayInfoSingleton: TDisplayInfoSingleton;
-    CLEAR_COLOR: TBasicColor;
-    procedure InitFields;
-        class function createAnimation(animationInterfaceArray: TArray<TIndexedAnimation>; basicColorArray: TArray<TBasicColor>; dxArray: TArray<Integer>; dyArray: TArray<Integer>; y: Integer; width: Integer): TTitleAnimation; static;
-        constructor Create(animationInterfaceArray: TArray<TIndexedAnimation>; basicColorArray: TArray<TBasicColor>; dxArray: TArray<Integer>; dyArray: TArray<Integer>; y: Integer; width: Integer; animationBehavior_: TAnimationBehavior);
-        procedure nextFrame; override;
-        function isComplete: Boolean; override;
-        procedure setSequence(sequence: TArray<Integer>); override;
-        function getSequence: TArray<Integer>; override;
-        function getSize: Integer; override;
-        function getFrame: Integer; override;
-        procedure setFrame(frame: Integer); override;
-        procedure setLastFrame; override;
-        procedure reset; override;
-        procedure previousFrame; override;
-        procedure paintFrameXY(graphics_: TGraphics; frame: Integer; x: Integer; y: Integer); virtual;
-        procedure paintXY(graphics_: TGraphics; ax: Integer; ay: Integer); override;
-  end;
-
-implementation
-uses
-  IndexedAnimationBehavior, BasicColorFactory, PrimitiveIntUtil;
-
-
-{AB:CODE}
-
-procedure TTitleAnimation.InitFields;
-begin
-  Self.systemWrapper := TABSystemWrapper.getInstance();
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  Self.displayInfoSingleton := TDisplayInfoSingleton.getInstance();
-  Self.CLEAR_COLOR := TBasicColorFactory.getInstance().CLEAR_COLOR;
-end;
-    
-
-class function TTitleAnimation.createAnimation(animationInterfaceArray: TArray<TIndexedAnimation>; basicColorArray: TArray<TBasicColor>; dxArray: TArray<Integer>; dyArray: TArray<Integer>; y: Integer; width: Integer): TTitleAnimation;
-begin
-        Exit(TTitleAnimation.Create(animationInterfaceArray, basicColorArray, dxArray, dyArray, y, width, TIndexedAnimationBehavior.Create(1, 250)));
-end;
-    
-
-constructor TTitleAnimation.Create(animationInterfaceArray: TArray<TIndexedAnimation>; basicColorArray: TArray<TBasicColor>; dxArray: TArray<Integer>; dyArray: TArray<Integer>; y: Integer; width: Integer; animationBehavior_: TAnimationBehavior);
-begin
-        inherited Create(animationBehavior_);
-        InitFields;
-        Self.lastFrameStartTime := Self.systemWrapper.currentTimeMillis();
-        Self.animationInterfaceArray := animationInterfaceArray;
-        Self.sizeP := System.Length(Self.animationInterfaceArray);
-        Self.basicColorArray := basicColorArray;
-        Self.dxArray := dxArray;
-        Self.dyArray := dyArray;
-        Self.y := y;
-        Self.widthP := width;
-        Self.reset();
-end;
-    
-
-procedure TTitleAnimation.nextFrame;
-var
-  currentTime: Int64;
-  totalTimeElapsed: Int64;
-  indexedAnimationBehavior_: TIndexedAnimationBehavior;
-begin
-        currentTime := Self.systemWrapper.currentTimeMillis();
-        totalTimeElapsed := (currentTime) - (Self.lastFrameStartTime);
-        indexedAnimationBehavior_ := TIndexedAnimationBehavior(TJava.ToObject(Self.getAnimationBehavior()));
-        if (totalTimeElapsed) > (indexedAnimationBehavior_.frameDelayTime) then begin
-            Self.previousFrame();
-            Self.lastFrameStartTime := currentTime;
-        end;
-        if (Self.animationInterfaceArray[0].getFrame()) = (0) then begin
-            Inc(indexedAnimationBehavior_.loopIndex);
-        end;
-end;
-    
-
-function TTitleAnimation.isComplete: Boolean;
-var
-  indexedAnimationBehavior_: TIndexedAnimationBehavior;
-begin
-        indexedAnimationBehavior_ := TIndexedAnimationBehavior(TJava.ToObject(Self.getAnimationBehavior()));
-        if (((indexedAnimationBehavior_.loopTotal) = (-1)) or ((indexedAnimationBehavior_.loopIndex) < (indexedAnimationBehavior_.loopTotal))) or ((Self.getFrame()) <> (0)) then begin
-            Exit(False);
-        end else begin
-            Exit(True);
-        end;
-end;
-    
-
-procedure TTitleAnimation.setSequence(sequence: TArray<Integer>);
-begin
-end;
-    
-
-function TTitleAnimation.getSequence: TArray<Integer>;
-begin
-        Exit(TPrimitiveIntUtil.getArrayInstance());
-end;
-    
-
-function TTitleAnimation.getSize: Integer;
-begin
-        Exit(Self.animationInterfaceArray[0].getSize());
-end;
-    
-
-function TTitleAnimation.getFrame: Integer;
-begin
-        Exit(Self.animationInterfaceArray[0].getFrame());
-end;
-    
-
-procedure TTitleAnimation.setFrame(frame: Integer);
-var
-  index: Integer;
-begin
-        for index := 0 to Self.sizeP - 1 do begin
-            Self.animationInterfaceArray[index].setFrame(frame);
-        end;
-end;
-    
-
-procedure TTitleAnimation.setLastFrame;
-begin
-        Self.setFrame((Self.getSize()) - (1));
-end;
-    
-
-procedure TTitleAnimation.reset;
-var
-  indexedAnimationBehavior_: TIndexedAnimationBehavior;
-begin
-        Self.setLastFrame();
-        indexedAnimationBehavior_ := (TIndexedAnimationBehavior(TJava.ToObject(Self.getAnimationBehavior())));
-        indexedAnimationBehavior_.reset();
-end;
-    
-
-procedure TTitleAnimation.previousFrame;
-var
-  index: Integer;
-begin
-        for index := 0 to Self.sizeP - 1 do begin
-            Self.animationInterfaceArray[index].previousFrame();
-        end;
-end;
-    
-
-procedure TTitleAnimation.paintFrameXY(graphics_: TGraphics; frame: Integer; x: Integer; y: Integer);
-begin
-        Self.setFrame(frame);
-        Self.paintXY(graphics_, x, y);
-end;
-    
-
-procedure TTitleAnimation.paintXY(graphics_: TGraphics; ax: Integer; ay: Integer);
-var
-  x: Integer;
-  deltaX: Integer;
-  deltaY: Integer;
-  index: Integer;
-begin
-        x := 0;
-        if (Self.widthP) <> (Low(Integer)) then begin
-            x := (TJava.Divide(((Self.displayInfoSingleton.getLastWidth()) - (Self.widthP)), 2));
-        end;
+(*jclass TitleAnimation extends SpecialAnimation*)
+TYPE
+  TitleAnimation* = POINTER TO RECORD (SpecialAnimation)
+    f_systemWrapper*: Object
+    f_deltaX*: REAL
+    f_deltaY*: REAL
+    f_deltaZ*: REAL
+    f_basicColorArray*: JObjArray
+    f_dxArray*: JIntArray
+    f_dyArray*: JIntArray
+    f_widthP*: INT32
+    f_animationInterfaceArray*: JObjArray
+    f_sizeP*: INT32
+    f_y*: INT32
+    f_lastFrameStartTime*: INT64
+    f_displayInfoSingleton*: Object
+    f_CLEAR_COLOR*: Object
+  END
+VAR
+  TitleAnimation__sinit: BOOLEAN
+PROCEDURE TitleAnimation__clinit*();
+BEGIN
+    IF TitleAnimation__sinit THEN RETURN END
+    TitleAnimation__sinit := TRUE
+    SpecialAnimation__clinit()
+END TitleAnimation__clinit;
+PROCEDURE TitleAnimation__initFields*(this: TitleAnimation);
+BEGIN
+    this.f_systemWrapper := ABSystemWrapper__s_getInstance_0__h()
+    this.f_displayInfoSingleton := DisplayInfoSingleton__s_getInstance_0__h()
+    this.f_CLEAR_COLOR := jgetf_CLEAR_COLOR__cBasicColorFactory(BasicColorFactory__s_getInstance_0__h())
+END TitleAnimation__initFields;
+PROCEDURE TitleAnimation__s_createAnimation_6__pAOAOAIAIII*(l_animationInterfaceArray: JObjArray; l_basicColorArray: JObjArray; l_dxArray: JIntArray; l_dyArray: JIntArray; l_y: INT32; l_width: INT32): Object;
+BEGIN
+    TitleAnimation__clinit()
+        RETURN TitleAnimation__new_7__hAOAOAIAIIIO(l_animationInterfaceArray, l_basicColorArray, l_dxArray, l_dyArray, l_y, l_width, IndexedAnimationBehavior__new_2__hII(1, 250))
+    RETURN NIL
+END TitleAnimation__s_createAnimation_6__pAOAOAIAIII;
+PROCEDURE TitleAnimation__init_7__pAOAOAIAIIIO*(this: TitleAnimation; l_animationInterfaceArray: JObjArray; l_basicColorArray: JObjArray; l_dxArray: JIntArray; l_dyArray: JIntArray; l_y: INT32; l_width: INT32; l_animationBehavior: Object);
+BEGIN
+        SpecialAnimation__init_1__hO(this, l_animationBehavior)
+        TitleAnimation__initFields(this)
+        this.f_lastFrameStartTime := jm_currentTimeMillis_0__h__cABSystemWrapper(this.f_systemWrapper)
+        this.f_animationInterfaceArray := l_animationInterfaceArray
+        this.f_sizeP := jr_alen(this.f_animationInterfaceArray)
+        this.f_basicColorArray := l_basicColorArray
+        this.f_dxArray := l_dxArray
+        this.f_dyArray := l_dyArray
+        this.f_y := l_y
+        this.f_widthP := l_width
+        TitleAnimation__u_reset_0__h(this)
+END TitleAnimation__init_7__pAOAOAIAIIIO;
+PROCEDURE TitleAnimation__new_7__pAOAOAIAIIIO*(l_animationInterfaceArray: JObjArray; l_basicColorArray: JObjArray; l_dxArray: JIntArray; l_dyArray: JIntArray; l_y: INT32; l_width: INT32; l_animationBehavior: Object): Object;
+  VAR this: TitleAnimation
+BEGIN
+    TitleAnimation__clinit()
+    NEW(this)
+    TitleAnimation__init_7__pAOAOAIAIIIO(this, l_animationInterfaceArray, l_basicColorArray, l_dxArray, l_dyArray, l_y, l_width, l_animationBehavior)
+    RETURN this
+END TitleAnimation__new_7__pAOAOAIAIIIO;
+PROCEDURE (this: TitleAnimation) m_nextFrame_0__p_rV*();
+  VAR
+    l_currentTime: INT64
+    l_totalTimeElapsed: INT64
+    l_indexedAnimationBehavior: Object
+BEGIN
+        l_currentTime := jm_currentTimeMillis_0__h__cABSystemWrapper(this.f_systemWrapper)
+        l_totalTimeElapsed := (l_currentTime - this.f_lastFrameStartTime)
+        l_indexedAnimationBehavior := jcast_IndexedAnimationBehavior(TitleAnimation__u_getAnimationBehavior_0__h(this))
+        IF (l_totalTimeElapsed > jgetf_frameDelayTime__cIndexedAnimationBehavior(l_indexedAnimationBehavior)) THEN
+            TitleAnimation__u_previousFrame_0__h(this)
+            this.f_lastFrameStartTime := l_currentTime
+        END
+        IF (jm_getFrame_0__h(this.f_animationInterfaceArray.a[0]) = 0) THEN
+            jgetf_loopIndex__cIndexedAnimationBehavior(l_indexedAnimationBehavior) := jgetf_loopIndex__cIndexedAnimationBehavior(l_indexedAnimationBehavior) + 1
+        END
+END m_nextFrame_0__p_rV;
+PROCEDURE (this: TitleAnimation) m_isComplete_0__p_rZ*(): BOOLEAN;
+  VAR
+    l_indexedAnimationBehavior: Object
+BEGIN
+        l_indexedAnimationBehavior := jcast_IndexedAnimationBehavior(TitleAnimation__u_getAnimationBehavior_0__h(this))
+        IF (((jgetf_loopTotal__cIndexedAnimationBehavior(l_indexedAnimationBehavior) = (-1)) OR (jgetf_loopIndex__cIndexedAnimationBehavior(l_indexedAnimationBehavior) < jgetf_loopTotal__cIndexedAnimationBehavior(l_indexedAnimationBehavior))) OR (TitleAnimation__u_getFrame_0__h(this) # 0)) THEN
+            RETURN FALSE
+        ELSE
+            RETURN TRUE
+        END
+    RETURN FALSE
+END m_isComplete_0__p_rZ;
+PROCEDURE (this: TitleAnimation) m_setSequence_1__pAI_rV*(l_sequence: JIntArray);
+BEGIN
+END m_setSequence_1__pAI_rV;
+PROCEDURE (this: TitleAnimation) m_getSequence_0__p_rAI*(): JIntArray;
+BEGIN
+        RETURN PrimitiveIntUtil__s_getArrayInstance_0__h()
+    RETURN NIL
+END m_getSequence_0__p_rAI;
+PROCEDURE (this: TitleAnimation) m_getSize_0__p_rI*(): INT32;
+BEGIN
+        RETURN jm_getSize_0__h(this.f_animationInterfaceArray.a[0])
+    RETURN 0
+END m_getSize_0__p_rI;
+PROCEDURE (this: TitleAnimation) m_getFrame_0__p_rI*(): INT32;
+BEGIN
+        RETURN jm_getFrame_0__h(this.f_animationInterfaceArray.a[0])
+    RETURN 0
+END m_getFrame_0__p_rI;
+PROCEDURE (this: TitleAnimation) m_setFrame_1__pI_rV*(l_frame: INT32);
+  VAR
+    l_index: INT32
+BEGIN
+        l_index := 0
+        WHILE (l_index < this.f_sizeP) DO
+            jm_setFrame_1__hI(this.f_animationInterfaceArray.a[l_index], l_frame)
+            l_index := l_index + 1
+        END
+END m_setFrame_1__pI_rV;
+PROCEDURE (this: TitleAnimation) m_setLastFrame_0__p_rV*();
+BEGIN
+        TitleAnimation__u_setFrame_1__hI(this, (TitleAnimation__u_getSize_0__h(this) - 1))
+END m_setLastFrame_0__p_rV;
+PROCEDURE (this: TitleAnimation) m_reset_0__p_rV*();
+  VAR
+    l_indexedAnimationBehavior: Object
+BEGIN
+        TitleAnimation__u_setLastFrame_0__h(this)
+        l_indexedAnimationBehavior := (jcast_IndexedAnimationBehavior(TitleAnimation__u_getAnimationBehavior_0__h(this)))
+        jm_reset_0__h__cIndexedAnimationBehavior(l_indexedAnimationBehavior)
+END m_reset_0__p_rV;
+PROCEDURE (this: TitleAnimation) m_previousFrame_0__p_rV*();
+  VAR
+    l_index: INT32
+BEGIN
+        l_index := 0
+        WHILE (l_index < this.f_sizeP) DO
+            jm_previousFrame_0__h(this.f_animationInterfaceArray.a[l_index])
+            l_index := l_index + 1
+        END
+END m_previousFrame_0__p_rV;
+PROCEDURE (this: TitleAnimation) m_paintFrameXY_4__pOIII_rV*(l_graphics: Object; l_frame: INT32; l_x: INT32; l_y: INT32);
+BEGIN
+        TitleAnimation__u_setFrame_1__hI(this, l_frame)
+        TitleAnimation__u_paintXY_3__hOII(this, l_graphics, l_x, l_y)
+END m_paintFrameXY_4__pOIII_rV;
+PROCEDURE (this: TitleAnimation) m_paintXY_3__pOII_rV*(l_graphics: Object; l_ax: INT32; l_ay: INT32);
+  VAR
+    l_x: INT32
+    l_deltaX: INT32
+    l_deltaY: INT32
+    l_index: INT32
+BEGIN
+        l_x := 0
+        IF (this.f_widthP # Integer__sget_MIN_VALUE()) THEN
+            l_x := (jr_idiv(((jm_getLastWidth_0__h__cDisplayInfoSingleton(this.f_displayInfoSingleton) - this.f_widthP)), 2))
+        END
         
         
-        for index := 0 to Self.sizeP - 1 do begin
-            deltaX := (Self.dxArray[index]) + (x);
-            deltaY := (Self.dyArray[index]) + (Self.y);
-            if (Self.basicColorArray[index]) <> (Self.CLEAR_COLOR) then begin
-                Self.basicSetColorUtil.setBasicColorP(graphics_, Self.basicColorArray[index]);
-            end;
-            Self.animationInterfaceArray[index].paintXY(graphics_, deltaX, deltaY);
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+        l_index := 0
+        WHILE (l_index < this.f_sizeP) DO
+            l_deltaX := (this.f_dxArray.a[l_index] + l_x)
+            l_deltaY := (this.f_dyArray.a[l_index] + this.f_y)
+            IF (this.f_basicColorArray.a[l_index] # this.f_CLEAR_COLOR) THEN
+                jm_setBasicColorP_2__hOO__cBasicColorSetUtil(this.f_basicSetColorUtil, l_graphics, this.f_basicColorArray.a[l_index])
+            END
+            jm_paintXY_3__hOII(this.f_animationInterfaceArray.a[l_index], l_graphics, l_deltaX, l_deltaY)
+            l_index := l_index + 1
+        END
+END m_paintXY_3__pOII_rV;
 

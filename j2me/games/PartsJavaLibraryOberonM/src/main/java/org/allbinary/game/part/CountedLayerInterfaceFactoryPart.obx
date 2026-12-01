@@ -1,195 +1,124 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.part*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-    
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.part
-unit CountedLayerInterfaceFactoryPart;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Graphics, Animation, CountedPickedUpLayerInterfaceFactory, MyFontProcessor, UpdateMyFontInterface, AllBinaryLayer, PrimitiveLongUtil, ABHashtable, PartInterface, AnimationInterfaceCompositeInterface, PaintableInterface;
-
-type
-  {AB:TYPES}
-  TCountedLayerInterfaceFactoryPart = class(TInterfacedObject, IPartInterface, IUpdateMyFontInterface, IAnimationInterfaceCompositeInterface, IPaintableInterface)
-  public
-    updateMyFontProcessor: TMyFontProcessor;
-    myFontProcessor: TMyFontProcessor;
-    animationInterface: TAnimation;
-    total: Integer;
-    totalString: TArray<WideChar>;
-    xOffset: Integer;
-    countedPickedUpLayerInterfaceFactory: TCountedPickedUpLayerInterfaceFactory;
-    primitiveLongUtil: TPrimitiveLongUtil;
-    class var NULL_COUNTED_LAYER_INTERFACE_FACTORY: TCountedLayerInterfaceFactoryPart;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(total: Integer; countedPickedUpLayerInterfaceFactory_: TCountedPickedUpLayerInterfaceFactory);
-        procedure updateMeasurement(graphics_: TGraphics); virtual;
-        procedure init(total: Integer; countedPickedUpLayerInterfaceFactory_: TCountedPickedUpLayerInterfaceFactory);
-        function getInstance(hashtable: TABHashtable<TObject, TObject>; x: Integer; y: Integer; z: Integer): TAllBinaryLayer; virtual;
-        function getTotal: Integer; virtual;
-        procedure setTotal(total: Integer); virtual;
-        procedure paint(graphics_: TGraphics); virtual;
-        procedure paintThreed(graphics_: TGraphics); virtual;
-        function getAnimationInterface: TAnimation; virtual;
-        procedure setAnimationInterface(animationInterface: TAnimation); virtual;
-        function getXOffset: Integer; virtual;
-        procedure setXOffset(totalStringWidth: Integer);
-        function getTotalString: TArray<WideChar>; virtual;
-        function getCountedPickedUpLayerInterfaceFactory: TCountedPickedUpLayerInterfaceFactory; virtual;
-        procedure setCountedPickedUpLayerInterfaceFactory(countedPickedUpLayerInterfaceFactory_: TCountedPickedUpLayerInterfaceFactory); virtual;
-  end;
-
-implementation
-uses
-  Font, NullAnimationFactory, UpdateMyFontProcessor, NullUtil;
-
-
-{AB:CODE}
-
-procedure TCountedLayerInterfaceFactoryPart.InitFields;
-begin
-  Self.updateMyFontProcessor := TUpdateMyFontProcessor.Create(Self);
-  Self.myFontProcessor := Self.updateMyFontProcessor;
-  Self.animationInterface := TNullAnimationFactory.getFactoryInstance().getInstance(0);
-  
-  Self.totalString := TNullUtil.getInstance().NULL_CHAR_ARRAY;
-  
-  Self.countedPickedUpLayerInterfaceFactory := TCountedPickedUpLayerInterfaceFactory.NULL_COUNTED_PICKUP_LAYER_FACTORY;
-  
-end;
-
-function TCountedLayerInterfaceFactoryPart.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TCountedLayerInterfaceFactoryPart.Create(total: Integer; countedPickedUpLayerInterfaceFactory_: TCountedPickedUpLayerInterfaceFactory);
-begin
-    inherited Create;
-    InitFields;
-        Self.primitiveLongUtil := TPrimitiveLongUtil.createPowerOfTen(1000);
-        Self.init(total, countedPickedUpLayerInterfaceFactory_);
-end;
-    
-
-procedure TCountedLayerInterfaceFactoryPart.updateMeasurement(graphics_: TGraphics);
-var
-  font_: TFont;
-begin
-        font_ := graphics_.getFont();
-        Self.setXOffset((font_.charsWidth(Self.totalString, 0, Self.primitiveLongUtil.getCurrentTotalDigits())) + ((TJava.SignedRightShift(font_.getSize(), 1))));
-        Self.myFontProcessor := TMyFontProcessor.getInstance();
-end;
-    
-
-procedure TCountedLayerInterfaceFactoryPart.init(total: Integer; countedPickedUpLayerInterfaceFactory_: TCountedPickedUpLayerInterfaceFactory);
-begin
-        Self.setCountedPickedUpLayerInterfaceFactory(countedPickedUpLayerInterfaceFactory_);
-        Self.total := total;
-end;
-    
-
-// throws Exception
-function TCountedLayerInterfaceFactoryPart.getInstance(hashtable: TABHashtable<TObject, TObject>; x: Integer; y: Integer; z: Integer): TAllBinaryLayer;
-begin
-        if (Self.total) > (0) then begin
-            Self.setTotal((Self.total) - (1));
-            Exit(Self.getCountedPickedUpLayerInterfaceFactory().getNextInstance(hashtable, x, y, z));
-        end else begin
-            raise SysUtils.Exception.Create('No more left. Could use a listener to automatically remove');
-        end;
-end;
-    
-
-function TCountedLayerInterfaceFactoryPart.getTotal: Integer;
-begin
-        Exit(Self.total);
-end;
-    
-
-procedure TCountedLayerInterfaceFactoryPart.setTotal(total: Integer);
-begin
-        Self.total := total;
-        Self.totalString := Self.primitiveLongUtil.getCharArray(total);
-        Self.myFontProcessor := Self.updateMyFontProcessor;
-end;
-    
-
-procedure TCountedLayerInterfaceFactoryPart.paint(graphics_: TGraphics);
-begin
-        Self.myFontProcessor.process(graphics_);
-end;
-    
-
-procedure TCountedLayerInterfaceFactoryPart.paintThreed(graphics_: TGraphics);
-begin
-end;
-    
-
-function TCountedLayerInterfaceFactoryPart.getAnimationInterface: TAnimation;
-begin
-        Exit(Self.animationInterface);
-end;
-    
-
-procedure TCountedLayerInterfaceFactoryPart.setAnimationInterface(animationInterface: TAnimation);
-begin
-        Self.animationInterface := animationInterface;
-end;
-    
-
-function TCountedLayerInterfaceFactoryPart.getXOffset: Integer;
-begin
-        Exit(Self.xOffset);
-end;
-    
-
-procedure TCountedLayerInterfaceFactoryPart.setXOffset(totalStringWidth: Integer);
-begin
-        Self.xOffset := totalStringWidth;
-end;
-    
-
-function TCountedLayerInterfaceFactoryPart.getTotalString: TArray<WideChar>;
-begin
-        Exit(Self.totalString);
-end;
-    
-
-function TCountedLayerInterfaceFactoryPart.getCountedPickedUpLayerInterfaceFactory: TCountedPickedUpLayerInterfaceFactory;
-begin
-        Exit(Self.countedPickedUpLayerInterfaceFactory);
-end;
-    
-
-procedure TCountedLayerInterfaceFactoryPart.setCountedPickedUpLayerInterfaceFactory(countedPickedUpLayerInterfaceFactory_: TCountedPickedUpLayerInterfaceFactory);
-begin
-        Self.countedPickedUpLayerInterfaceFactory := countedPickedUpLayerInterfaceFactory_;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TCountedLayerInterfaceFactoryPart.NULL_COUNTED_LAYER_INTERFACE_FACTORY := TCountedLayerInterfaceFactoryPart.Create(0, TCountedPickedUpLayerInterfaceFactory.NULL_COUNTED_PICKUP_LAYER_FACTORY);
-  {AB:END}
-
-end.
+(*jclass CountedLayerInterfaceFactoryPart extends Object implements PartInterface UpdateMyFontInterface*)
+TYPE
+  CountedLayerInterfaceFactoryPart* = POINTER TO RECORD (Object)
+    f_updateMyFontProcessor*: Object
+    f_myFontProcessor*: Object
+    f_animationInterface*: Object
+    f_total*: INT32
+    f_totalString*: JIntArray
+    f_xOffset*: INT32
+    f_countedPickedUpLayerInterfaceFactory*: Object
+    f_primitiveLongUtil*: Object
+  END
+VAR
+  CountedLayerInterfaceFactoryPart__sinit: BOOLEAN
+  CountedLayerInterfaceFactoryPart__sv_NULL_COUNTED_LAYER_INTERFACE_FACTORY*: Object
+PROCEDURE CountedLayerInterfaceFactoryPart__sget_NULL_COUNTED_LAYER_INTERFACE_FACTORY*(): Object; BEGIN CountedLayerInterfaceFactoryPart__clinit(); RETURN CountedLayerInterfaceFactoryPart__sv_NULL_COUNTED_LAYER_INTERFACE_FACTORY END CountedLayerInterfaceFactoryPart__sget_NULL_COUNTED_LAYER_INTERFACE_FACTORY;
+PROCEDURE CountedLayerInterfaceFactoryPart__sset_NULL_COUNTED_LAYER_INTERFACE_FACTORY*(v: Object): Object; BEGIN CountedLayerInterfaceFactoryPart__clinit(); CountedLayerInterfaceFactoryPart__sv_NULL_COUNTED_LAYER_INTERFACE_FACTORY := v; RETURN v END CountedLayerInterfaceFactoryPart__sset_NULL_COUNTED_LAYER_INTERFACE_FACTORY;
+PROCEDURE CountedLayerInterfaceFactoryPart__clinit*();
+BEGIN
+    IF CountedLayerInterfaceFactoryPart__sinit THEN RETURN END
+    CountedLayerInterfaceFactoryPart__sinit := TRUE
+    Object__clinit()
+    CountedLayerInterfaceFactoryPart__sv_NULL_COUNTED_LAYER_INTERFACE_FACTORY := CountedLayerInterfaceFactoryPart__new_2__hIO(0, CountedPickedUpLayerInterfaceFactory__sget_NULL_COUNTED_PICKUP_LAYER_FACTORY())
+END CountedLayerInterfaceFactoryPart__clinit;
+PROCEDURE CountedLayerInterfaceFactoryPart__initFields*(this: CountedLayerInterfaceFactoryPart);
+BEGIN
+    this.f_updateMyFontProcessor := UpdateMyFontProcessor__new_1__hO(this)
+    this.f_myFontProcessor := this.f_updateMyFontProcessor
+    this.f_animationInterface := jm_getInstance_1__hI__cNullAnimationFactory(NullAnimationFactory__s_getFactoryInstance_0__h(), 0)
+    this.f_totalString := jgetf_NULL_CHAR_ARRAY__cNullUtil(NullUtil__s_getInstance_0__h())
+    this.f_countedPickedUpLayerInterfaceFactory := CountedPickedUpLayerInterfaceFactory__sget_NULL_COUNTED_PICKUP_LAYER_FACTORY()
+END CountedLayerInterfaceFactoryPart__initFields;
+PROCEDURE CountedLayerInterfaceFactoryPart__init_2__pIO*(this: CountedLayerInterfaceFactoryPart; l_total: INT32; l_countedPickedUpLayerInterfaceFactory: Object);
+BEGIN
+    Object__init_0__h(this)
+    CountedLayerInterfaceFactoryPart__initFields(this)
+        this.f_primitiveLongUtil := PrimitiveLongUtil__s_createPowerOfTen_1__hI(1000)
+        CountedLayerInterfaceFactoryPart__u_init_2__hIO(this, l_total, l_countedPickedUpLayerInterfaceFactory)
+END CountedLayerInterfaceFactoryPart__init_2__pIO;
+PROCEDURE CountedLayerInterfaceFactoryPart__new_2__pIO*(l_total: INT32; l_countedPickedUpLayerInterfaceFactory: Object): Object;
+  VAR this: CountedLayerInterfaceFactoryPart
+BEGIN
+    CountedLayerInterfaceFactoryPart__clinit()
+    NEW(this)
+    CountedLayerInterfaceFactoryPart__init_2__pIO(this, l_total, l_countedPickedUpLayerInterfaceFactory)
+    RETURN this
+END CountedLayerInterfaceFactoryPart__new_2__pIO;
+PROCEDURE (this: CountedLayerInterfaceFactoryPart) m_updateMeasurement_1__pO_rV*(l_graphics: Object);
+  VAR
+    l_font: Object
+BEGIN
+        l_font := jm_getFont_0__h__cGraphics(l_graphics)
+        CountedLayerInterfaceFactoryPart__u_setXOffset_1__hI(this, (jm_charsWidth_3__hACII__cFont(l_font, this.f_totalString, 0, jm_getCurrentTotalDigits_0__h__cPrimitiveLongUtil(this.f_primitiveLongUtil)) + (jr_ishr(jm_getSize_0__h__cFont(l_font), 1))))
+        this.f_myFontProcessor := MyFontProcessor__s_getInstance_0__h()
+END m_updateMeasurement_1__pO_rV;
+PROCEDURE (this: CountedLayerInterfaceFactoryPart) m_init_2__pIO_rV*(l_total: INT32; l_countedPickedUpLayerInterfaceFactory: Object);
+BEGIN
+        CountedLayerInterfaceFactoryPart__u_setCountedPickedUpLayerInterfaceFactory_1__hO(this, l_countedPickedUpLayerInterfaceFactory)
+        this.f_total := l_total
+END m_init_2__pIO_rV;
+PROCEDURE (this: CountedLayerInterfaceFactoryPart) m_getInstance_4__pOIII_rO*(l_hashtable: Object; l_x: INT32; l_y: INT32; l_z: INT32): Object;
+BEGIN
+        IF (this.f_total > 0) THEN
+            CountedLayerInterfaceFactoryPart__u_setTotal_1__hI(this, (this.f_total - 1))
+            RETURN jm_getNextInstance_4__hOIII__cCountedPickedUpLayerInterfaceFactory(CountedLayerInterfaceFactoryPart__u_getCountedPickedUpLayerInterfaceFactory_0__h(this), l_hashtable, l_x, l_y, l_z)
+        ELSE
+            jr_throw(Exception__new_1__hT(jr_str("No more left. Could use a listener to automatically remove")))
+        END
+    RETURN NIL
+END m_getInstance_4__pOIII_rO;
+PROCEDURE (this: CountedLayerInterfaceFactoryPart) m_getTotal_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_total
+    RETURN 0
+END m_getTotal_0__p_rI;
+PROCEDURE (this: CountedLayerInterfaceFactoryPart) m_setTotal_1__pI_rV*(l_total: INT32);
+BEGIN
+        this.f_total := l_total
+        this.f_totalString := jm_getCharArray_1__hI__cPrimitiveLongUtil(this.f_primitiveLongUtil, l_total)
+        this.f_myFontProcessor := this.f_updateMyFontProcessor
+END m_setTotal_1__pI_rV;
+PROCEDURE (this: CountedLayerInterfaceFactoryPart) m_paint_1__pO_rV*(l_graphics: Object);
+BEGIN
+        jm_process_1__hO__cMyFontProcessor(this.f_myFontProcessor, l_graphics)
+END m_paint_1__pO_rV;
+PROCEDURE (this: CountedLayerInterfaceFactoryPart) m_paintThreed_1__pO_rV*(l_graphics: Object);
+BEGIN
+END m_paintThreed_1__pO_rV;
+PROCEDURE (this: CountedLayerInterfaceFactoryPart) m_getAnimationInterface_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_animationInterface
+    RETURN NIL
+END m_getAnimationInterface_0__p_rO;
+PROCEDURE (this: CountedLayerInterfaceFactoryPart) m_setAnimationInterface_1__pO_rV*(l_animationInterface: Object);
+BEGIN
+        this.f_animationInterface := l_animationInterface
+END m_setAnimationInterface_1__pO_rV;
+PROCEDURE (this: CountedLayerInterfaceFactoryPart) m_getXOffset_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_xOffset
+    RETURN 0
+END m_getXOffset_0__p_rI;
+PROCEDURE (this: CountedLayerInterfaceFactoryPart) m_setXOffset_1__pI_rV*(l_totalStringWidth: INT32);
+BEGIN
+        this.f_xOffset := l_totalStringWidth
+END m_setXOffset_1__pI_rV;
+PROCEDURE (this: CountedLayerInterfaceFactoryPart) m_getTotalString_0__p_rAC*(): JIntArray;
+BEGIN
+        RETURN this.f_totalString
+    RETURN NIL
+END m_getTotalString_0__p_rAC;
+PROCEDURE (this: CountedLayerInterfaceFactoryPart) m_getCountedPickedUpLayerInterfaceFactory_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_countedPickedUpLayerInterfaceFactory
+    RETURN NIL
+END m_getCountedPickedUpLayerInterfaceFactory_0__p_rO;
+PROCEDURE (this: CountedLayerInterfaceFactoryPart) m_setCountedPickedUpLayerInterfaceFactory_1__pO_rV*(l_countedPickedUpLayerInterfaceFactory: Object);
+BEGIN
+        this.f_countedPickedUpLayerInterfaceFactory := l_countedPickedUpLayerInterfaceFactory
+END m_setCountedPickedUpLayerInterfaceFactory_1__pO_rV;
 

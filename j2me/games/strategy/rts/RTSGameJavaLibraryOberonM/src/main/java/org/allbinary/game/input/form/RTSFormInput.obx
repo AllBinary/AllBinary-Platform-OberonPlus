@@ -1,268 +1,186 @@
-{
- 
-  AllBinary Open License Version 1 
-  Copyright (c) 2003 AllBinary 
-   
-  By agreeing to this license you and any business entity you represent are 
-  legally bound to the AllBinary Open License Version 1 legal agreement. 
-   
-  You may obtain the AllBinary Open License Version 1 legal agreement from 
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository. 
-   
-  Created By: Travis Berthelot 
-    
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.input.form
-unit RTSFormInput;
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.input.form*)
 
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, GroupCommonFactory, RTSPlayerLayerInterface, ABCustomItem, LogUtil, Group, AllBinaryGameLayerManager, CollidableDestroyableDamageableLayer, GPoint, AllBinaryLayerManager, GeographicMapCellPosition, ABHashtable;
-
-type
-  {AB:TYPES}
-  TRTSFormInput = class(TObject)
-  public
-    logUtil: TLogUtil;
-    groupCommonFactory: TGroupCommonFactory;
-    hashtable: TABHashtable<TObject, TObject>;
-    newUnconstructedRTSLayerInterfaceArray: TArray<TCollidableDestroyableDamageableLayer>;
-    groupInterfaceArray: TArray<TGroup>;
-    selectedGeographicCellPosition: TGeographicMapCellPosition;
-    stickyItemSelected: Boolean;
-    selectedStickyItemIndex: Integer;
-    selectedStickyItem: TABCustomItem;
-    procedure InitFields;
-        constructor Create(groupInterfaceArray: TArray<TGroup>);
-        procedure setAllBinaryGameLayerManager(allBinaryGameLayerManager_: TAllBinaryGameLayerManager); virtual;
-        procedure processAtPoint(associatedRtsLayer: TCollidableDestroyableDamageableLayer; rtsPlayerLayerInterface_: IRTSPlayerLayerInterface; layerManager: TAllBinaryLayerManager; point: TGPoint); virtual;
-        procedure process(layerManager: TAllBinaryLayerManager); virtual;
-        procedure processGameSpecific(associatedRtsLayer: TCollidableDestroyableDamageableLayer; rtsPlayerLayerInterface_: IRTSPlayerLayerInterface; layerManager: TAllBinaryLayerManager; item: TABCustomItem; index: Integer); virtual;
-        function processSticky(associatedRtsLayer: TCollidableDestroyableDamageableLayer; rtsPlayerLayerInterface_: IRTSPlayerLayerInterface; layerManager: TAllBinaryLayerManager; point: TGPoint): Boolean; virtual;
-        procedure processStickyGameSpecific(associatedRtsLayer: TCollidableDestroyableDamageableLayer; rtsPlayerLayerInterface_: IRTSPlayerLayerInterface; layerManager: TAllBinaryLayerManager; item: TABCustomItem; index: Integer); virtual;
-        function getItemAt(rtsPlayerLayerInterface_: IRTSPlayerLayerInterface; point: TGPoint): TABCustomItem; virtual;
-        function getIndexAt(rtsPlayerLayerInterface_: IRTSPlayerLayerInterface; point: TGPoint): Integer; virtual;
-        function getInstance(layerManager: TAllBinaryLayerManager; aItem: TABCustomItem; geographicMapCellPosition_: TGeographicMapCellPosition): TCollidableDestroyableDamageableLayer; virtual;
-        function getSelectedGeographicCellPosition: TGeographicMapCellPosition; virtual;
-        procedure setSelectedGeographicCellPosition(selectedGeographicCellPosition: TGeographicMapCellPosition); virtual;
-        function isStickyItemSelected: Boolean; virtual;
-        procedure setStickyItemSelected(stickyItemSelected: Boolean); virtual;
-        function getSelectedStickyItem: TABCustomItem; virtual;
-        procedure setSelectedStickyItem(selectedStickyItem: TABCustomItem); virtual;
-        function getSelectedStickyItemIndex: Integer; virtual;
-        procedure setSelectedStickyItemIndex(selectedStickyItemIndex: Integer); virtual;
-        function getHashtable: TABHashtable<TObject, TObject>; virtual;
-  end;
-
-implementation
-uses
-  RTSLayer, LayerInterfaceFactoryImageItem, DirectionFactory, ScrollSelectionForm, LayerInterfaceFactoryInterface, StdUtil, StringMaker, StringUtil, SimpleGeographicMapCellPositionFactory;
-
-
-{AB:CODE}
-
-procedure TRTSFormInput.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.groupCommonFactory := TGroupCommonFactory.getInstance();
-  Self.hashtable := TStdUtil.getInstance().createHashtable();
-  Self.newUnconstructedRTSLayerInterfaceArray := TJava.NewArray<TCollidableDestroyableDamageableLayer>(7);
-  
-  Self.selectedGeographicCellPosition := TSimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION;
-  
-  
-  Self.selectedStickyItem := TABCustomItem.getNullInstance();
-end;
-    
-
-constructor TRTSFormInput.Create(groupInterfaceArray: TArray<TGroup>);
-var
-  size: Integer;
-  index: Integer;
-begin
-    inherited Create;
-    InitFields;
-        size := System.Length(Self.newUnconstructedRTSLayerInterfaceArray);
-        for index := 0 to size - 1 do begin
-            Self.newUnconstructedRTSLayerInterfaceArray[index] := TCollidableDestroyableDamageableLayer.getNullInstance();
-        end;
-        Self.groupInterfaceArray := groupInterfaceArray;
-        Self.hashtable.put(TJava.Box(TDirectionFactory.getInstance().NAME), TJava.Box(TDirectionFactory.getInstance().DOWN));
-        if (groupInterfaceArray) <> (nil) then begin
-            Self.hashtable.put(TJava.Box(Self.groupCommonFactory.ID), TJava.Box(groupInterfaceArray));
-        end;
-end;
-    
-
-// throws Exception
-procedure TRTSFormInput.setAllBinaryGameLayerManager(allBinaryGameLayerManager_: TAllBinaryGameLayerManager);
-begin
-end;
-    
-
-// throws Exception
-procedure TRTSFormInput.processAtPoint(associatedRtsLayer: TCollidableDestroyableDamageableLayer; rtsPlayerLayerInterface_: IRTSPlayerLayerInterface; layerManager: TAllBinaryLayerManager; point: TGPoint);
-var
-  index: Integer;
-  scrollSelectionForm_: TScrollSelectionForm;
-  item: TABCustomItem;
-begin
-        index := Self.getIndexAt(rtsPlayerLayerInterface_, point);
-        if (index) < (0) then begin
-            Exit;
-        end;
-        scrollSelectionForm_ := rtsPlayerLayerInterface_.getCurrentScrollSelectionForm();
-        item := scrollSelectionForm_.get(index);
-        if (item) = (nil) then begin
-            Exit;
-        end;
-        Self.processGameSpecific(associatedRtsLayer, rtsPlayerLayerInterface_, layerManager, item, index);
-end;
-    
-
-// throws Exception
-procedure TRTSFormInput.process(layerManager: TAllBinaryLayerManager);
-begin
-        Self.setAllBinaryGameLayerManager(TAllBinaryGameLayerManager(TJava.ToObject(layerManager)));
-end;
-    
-
-// throws Exception
-procedure TRTSFormInput.processGameSpecific(associatedRtsLayer: TCollidableDestroyableDamageableLayer; rtsPlayerLayerInterface_: IRTSPlayerLayerInterface; layerManager: TAllBinaryLayerManager; item: TABCustomItem; index: Integer);
-begin
-end;
-    
-
-// throws Exception
-function TRTSFormInput.processSticky(associatedRtsLayer: TCollidableDestroyableDamageableLayer; rtsPlayerLayerInterface_: IRTSPlayerLayerInterface; layerManager: TAllBinaryLayerManager; point: TGPoint): Boolean;
-var
-  index: Integer;
-  scrollSelectionForm_: TScrollSelectionForm;
-  item: TABCustomItem;
-begin
-        index := Self.getIndexAt(rtsPlayerLayerInterface_, point);
-        if (index) < (0) then begin
-            Exit(False);
-        end;
-        scrollSelectionForm_ := rtsPlayerLayerInterface_.getCurrentScrollSelectionForm();
-        item := scrollSelectionForm_.get(index);
-        if (item) = (nil) then begin
-            Exit(False);
-        end;
-        Self.processStickyGameSpecific(associatedRtsLayer, rtsPlayerLayerInterface_, layerManager, item, index);
-        Exit(True);
-end;
-    
-
-// throws Exception
-procedure TRTSFormInput.processStickyGameSpecific(associatedRtsLayer: TCollidableDestroyableDamageableLayer; rtsPlayerLayerInterface_: IRTSPlayerLayerInterface; layerManager: TAllBinaryLayerManager; item: TABCustomItem; index: Integer);
-begin
-end;
-    
-
-// throws Exception
-function TRTSFormInput.getItemAt(rtsPlayerLayerInterface_: IRTSPlayerLayerInterface; point: TGPoint): TABCustomItem;
-var
-  scrollSelectionForm_: TScrollSelectionForm;
-begin
-        Self.logUtil.putF(TStringMaker.Create().append('Point: ').append(TStringUtil.getInstance().toString(point)).toString(), TJava.Box(Self), 'getItemAt');
-        scrollSelectionForm_ := rtsPlayerLayerInterface_.getCurrentScrollSelectionForm();
-        Exit(scrollSelectionForm_.getSelectedItem(point));
-end;
-    
-
-// throws Exception
-function TRTSFormInput.getIndexAt(rtsPlayerLayerInterface_: IRTSPlayerLayerInterface; point: TGPoint): Integer;
-var
-  scrollSelectionForm_: TScrollSelectionForm;
-begin
-        Self.logUtil.putF(TStringMaker.Create().append('Point: ').append(TStringUtil.getInstance().toString(point)).toString(), TJava.Box(Self), 'getItemAt');
-        scrollSelectionForm_ := rtsPlayerLayerInterface_.getCurrentScrollSelectionForm();
-        Exit(scrollSelectionForm_.getSelectedIndexForPoint(point));
-end;
-    
-
-// throws Exception
-function TRTSFormInput.getInstance(layerManager: TAllBinaryLayerManager; aItem: TABCustomItem; geographicMapCellPosition_: TGeographicMapCellPosition): TCollidableDestroyableDamageableLayer;
-var
-  item: TLayerInterfaceFactoryImageItem;
-  layerInterfaceFactoryInterface_: ILayerInterfaceFactoryInterface;
-  cellPoint: TGPoint;
-begin
-        item := TLayerInterfaceFactoryImageItem(TJava.ToObject(aItem));
-        layerInterfaceFactoryInterface_ := item.getLayerInterfaceFactoryInterface();
-        cellPoint := geographicMapCellPosition_.getPoint();
-        if (layerInterfaceFactoryInterface_) <> (nil) then begin
-            Self.hashtable.put(TJava.Box(TAllBinaryGameLayerManager.ID), TJava.Box(layerManager));
-            Exit(TRTSLayer(TJava.ToObject(layerInterfaceFactoryInterface_.getNextInstance(Self.getHashtable(), cellPoint.getX(), cellPoint.getY(), cellPoint.getZ()))));
-        end;
-        Exit(TCollidableDestroyableDamageableLayer.getNullInstance());
-end;
-    
-
-function TRTSFormInput.getSelectedGeographicCellPosition: TGeographicMapCellPosition;
-begin
-        Exit(Self.selectedGeographicCellPosition);
-end;
-    
-
-procedure TRTSFormInput.setSelectedGeographicCellPosition(selectedGeographicCellPosition: TGeographicMapCellPosition);
-begin
-        Self.logUtil.putF(TStringMaker.Create().append('Selected GeographicMapCellPosition: ').append(selectedGeographicCellPosition.toString()).toString(), TJava.Box(Self), 'setSelectedGeographicCellPosition');
-        Self.selectedGeographicCellPosition := selectedGeographicCellPosition;
-end;
-    
-
-function TRTSFormInput.isStickyItemSelected: Boolean;
-begin
-        Exit(Self.stickyItemSelected);
-end;
-    
-
-procedure TRTSFormInput.setStickyItemSelected(stickyItemSelected: Boolean);
-begin
-        Self.stickyItemSelected := stickyItemSelected;
-end;
-    
-
-function TRTSFormInput.getSelectedStickyItem: TABCustomItem;
-begin
-        Exit(Self.selectedStickyItem);
-end;
-    
-
-procedure TRTSFormInput.setSelectedStickyItem(selectedStickyItem: TABCustomItem);
-begin
-        Self.selectedStickyItem := selectedStickyItem;
-end;
-    
-
-function TRTSFormInput.getSelectedStickyItemIndex: Integer;
-begin
-        Exit(Self.selectedStickyItemIndex);
-end;
-    
-
-procedure TRTSFormInput.setSelectedStickyItemIndex(selectedStickyItemIndex: Integer);
-begin
-        Self.selectedStickyItemIndex := selectedStickyItemIndex;
-end;
-    
-
-function TRTSFormInput.getHashtable: TABHashtable<TObject, TObject>;
-begin
-        Exit(Self.hashtable);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass RTSFormInput extends Object*)
+TYPE
+  RTSFormInput* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_groupCommonFactory*: Object
+    f_hashtable*: Object
+    f_newUnconstructedRTSLayerInterfaceArray*: JObjArray
+    f_groupInterfaceArray*: JObjArray
+    f_selectedGeographicCellPosition*: Object
+    f_stickyItemSelected*: BOOLEAN
+    f_selectedStickyItemIndex*: INT32
+    f_selectedStickyItem*: Object
+  END
+VAR
+  RTSFormInput__sinit: BOOLEAN
+PROCEDURE RTSFormInput__clinit*();
+BEGIN
+    IF RTSFormInput__sinit THEN RETURN END
+    RTSFormInput__sinit := TRUE
+    Object__clinit()
+END RTSFormInput__clinit;
+PROCEDURE RTSFormInput__initFields*(this: RTSFormInput);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_groupCommonFactory := GroupCommonFactory__s_getInstance_0__h()
+    this.f_hashtable := jm_createHashtable_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+    this.f_newUnconstructedRTSLayerInterfaceArray := jr_newObjArray(7)
+    this.f_selectedGeographicCellPosition := SimpleGeographicMapCellPositionFactory__sget_NULL_GEOGRAPHIC_MAP_CELL_POSITION()
+    this.f_selectedStickyItem := ABCustomItem__s_getNullInstance_0__h()
+END RTSFormInput__initFields;
+PROCEDURE RTSFormInput__init_1__pAO*(this: RTSFormInput; l_groupInterfaceArray: JObjArray);
+  VAR
+    l_size: INT32
+    l_index: INT32
+BEGIN
+    Object__init_0__h(this)
+    RTSFormInput__initFields(this)
+        l_size := jr_alen(this.f_newUnconstructedRTSLayerInterfaceArray)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            this.f_newUnconstructedRTSLayerInterfaceArray.a[l_index] := CollidableDestroyableDamageableLayer__s_getNullInstance_0__h()
+            l_index := l_index + 1
+        END
+        this.f_groupInterfaceArray := l_groupInterfaceArray
+        jm_put_2__hTO__cABHashtable(this.f_hashtable, jgetf_NAME__cDirectionFactory(DirectionFactory__s_getInstance_0__h()), jgetf_DOWN__cDirectionFactory(DirectionFactory__s_getInstance_0__h()))
+        IF (l_groupInterfaceArray # NIL) THEN
+            jm_put_2__hOAO__cABHashtable(this.f_hashtable, jgetf_ID__cGroupCommonFactory(this.f_groupCommonFactory), l_groupInterfaceArray)
+        END
+END RTSFormInput__init_1__pAO;
+PROCEDURE RTSFormInput__new_1__pAO*(l_groupInterfaceArray: JObjArray): Object;
+  VAR this: RTSFormInput
+BEGIN
+    RTSFormInput__clinit()
+    NEW(this)
+    RTSFormInput__init_1__pAO(this, l_groupInterfaceArray)
+    RETURN this
+END RTSFormInput__new_1__pAO;
+PROCEDURE (this: RTSFormInput) m_setAllBinaryGameLayerManager_1__pO_rV*(l_allBinaryGameLayerManager: Object);
+BEGIN
+END m_setAllBinaryGameLayerManager_1__pO_rV;
+PROCEDURE (this: RTSFormInput) m_processAtPoint_4__pOOOO_rV*(l_associatedRtsLayer: Object; l_rtsPlayerLayerInterface: Object; l_layerManager: Object; l_point: Object);
+  VAR
+    l_index: INT32
+    l_scrollSelectionForm: Object
+    l_item: Object
+BEGIN
+        l_index := RTSFormInput__u_getIndexAt_2__hOO(this, l_rtsPlayerLayerInterface, l_point)
+        IF (l_index < 0) THEN
+            RETURN
+        END
+        l_scrollSelectionForm := jm_getCurrentScrollSelectionForm_0__h__cRTSPlayerLayerInterface(l_rtsPlayerLayerInterface)
+        l_item := jm_get_1__hI__cScrollSelectionForm(l_scrollSelectionForm, l_index)
+        IF (l_item = NIL) THEN
+            RETURN
+        END
+        RTSFormInput__u_processGameSpecific_5__hOOOOI(this, l_associatedRtsLayer, l_rtsPlayerLayerInterface, l_layerManager, l_item, l_index)
+END m_processAtPoint_4__pOOOO_rV;
+PROCEDURE (this: RTSFormInput) m_process_1__pO_rV*(l_layerManager: Object);
+BEGIN
+        RTSFormInput__u_setAllBinaryGameLayerManager_1__hO(this, jcast_AllBinaryGameLayerManager(l_layerManager))
+END m_process_1__pO_rV;
+PROCEDURE (this: RTSFormInput) m_processGameSpecific_5__pOOOOI_rV*(l_associatedRtsLayer: Object; l_rtsPlayerLayerInterface: Object; l_layerManager: Object; l_item: Object; l_index: INT32);
+BEGIN
+END m_processGameSpecific_5__pOOOOI_rV;
+PROCEDURE (this: RTSFormInput) m_processSticky_4__pOOOO_rZ*(l_associatedRtsLayer: Object; l_rtsPlayerLayerInterface: Object; l_layerManager: Object; l_point: Object): BOOLEAN;
+  VAR
+    l_index: INT32
+    l_scrollSelectionForm: Object
+    l_item: Object
+BEGIN
+        l_index := RTSFormInput__u_getIndexAt_2__hOO(this, l_rtsPlayerLayerInterface, l_point)
+        IF (l_index < 0) THEN
+            RETURN FALSE
+        END
+        l_scrollSelectionForm := jm_getCurrentScrollSelectionForm_0__h__cRTSPlayerLayerInterface(l_rtsPlayerLayerInterface)
+        l_item := jm_get_1__hI__cScrollSelectionForm(l_scrollSelectionForm, l_index)
+        IF (l_item = NIL) THEN
+            RETURN FALSE
+        END
+        RTSFormInput__u_processStickyGameSpecific_5__hOOOOI(this, l_associatedRtsLayer, l_rtsPlayerLayerInterface, l_layerManager, l_item, l_index)
+        RETURN TRUE
+    RETURN FALSE
+END m_processSticky_4__pOOOO_rZ;
+PROCEDURE (this: RTSFormInput) m_processStickyGameSpecific_5__pOOOOI_rV*(l_associatedRtsLayer: Object; l_rtsPlayerLayerInterface: Object; l_layerManager: Object; l_item: Object; l_index: INT32);
+BEGIN
+END m_processStickyGameSpecific_5__pOOOOI_rV;
+PROCEDURE (this: RTSFormInput) m_getItemAt_2__pOO_rO*(l_rtsPlayerLayerInterface: Object; l_point: Object): Object;
+  VAR
+    l_scrollSelectionForm: Object
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jr_str("Point: ")), jm_toString_1__hO__cStringUtil(StringUtil__s_getInstance_0__h(), l_point))), this, jr_str("getItemAt"))
+        l_scrollSelectionForm := jm_getCurrentScrollSelectionForm_0__h__cRTSPlayerLayerInterface(l_rtsPlayerLayerInterface)
+        RETURN jm_getSelectedItem_1__hO__cScrollSelectionForm(l_scrollSelectionForm, l_point)
+    RETURN NIL
+END m_getItemAt_2__pOO_rO;
+PROCEDURE (this: RTSFormInput) m_getIndexAt_2__pOO_rI*(l_rtsPlayerLayerInterface: Object; l_point: Object): INT32;
+  VAR
+    l_scrollSelectionForm: Object
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jr_str("Point: ")), jm_toString_1__hO__cStringUtil(StringUtil__s_getInstance_0__h(), l_point))), this, jr_str("getItemAt"))
+        l_scrollSelectionForm := jm_getCurrentScrollSelectionForm_0__h__cRTSPlayerLayerInterface(l_rtsPlayerLayerInterface)
+        RETURN jm_getSelectedIndexForPoint_1__hO__cScrollSelectionForm(l_scrollSelectionForm, l_point)
+    RETURN 0
+END m_getIndexAt_2__pOO_rI;
+PROCEDURE (this: RTSFormInput) m_getInstance_3__pOOO_rO*(l_layerManager: Object; l_aItem: Object; l_geographicMapCellPosition: Object): Object;
+  VAR
+    l_item: Object
+    l_layerInterfaceFactoryInterface: Object
+    l_cellPoint: Object
+BEGIN
+        l_item := jcast_LayerInterfaceFactoryImageItem(l_aItem)
+        l_layerInterfaceFactoryInterface := jm_getLayerInterfaceFactoryInterface_0__h__cLayerInterfaceFactoryImageItem(l_item)
+        l_cellPoint := jm_getPoint_0__h__cGeographicMapCellPosition(l_geographicMapCellPosition)
+        IF (l_layerInterfaceFactoryInterface # NIL) THEN
+            jm_put_2__hOO__cABHashtable(this.f_hashtable, AllBinaryGameLayerManager__sget_ID(), l_layerManager)
+            RETURN jcast_RTSLayer(jm_getNextInstance_4__hOIII__cLayerInterfaceFactoryInterface(l_layerInterfaceFactoryInterface, RTSFormInput__u_getHashtable_0__h(this), jm_getX_0__h__cGPoint(l_cellPoint), jm_getY_0__h__cGPoint(l_cellPoint), jm_getZ_0__h__cGPoint(l_cellPoint)))
+        END
+        RETURN CollidableDestroyableDamageableLayer__s_getNullInstance_0__h()
+    RETURN NIL
+END m_getInstance_3__pOOO_rO;
+PROCEDURE (this: RTSFormInput) m_getSelectedGeographicCellPosition_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_selectedGeographicCellPosition
+    RETURN NIL
+END m_getSelectedGeographicCellPosition_0__p_rO;
+PROCEDURE (this: RTSFormInput) m_setSelectedGeographicCellPosition_1__pO_rV*(l_selectedGeographicCellPosition: Object);
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jr_str("Selected GeographicMapCellPosition: ")), jm_toString_0__h__cGeographicMapCellPosition(l_selectedGeographicCellPosition))), this, jr_str("setSelectedGeographicCellPosition"))
+        this.f_selectedGeographicCellPosition := l_selectedGeographicCellPosition
+END m_setSelectedGeographicCellPosition_1__pO_rV;
+PROCEDURE (this: RTSFormInput) m_isStickyItemSelected_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN this.f_stickyItemSelected
+    RETURN FALSE
+END m_isStickyItemSelected_0__p_rZ;
+PROCEDURE (this: RTSFormInput) m_setStickyItemSelected_1__pZ_rV*(l_stickyItemSelected: BOOLEAN);
+BEGIN
+        this.f_stickyItemSelected := l_stickyItemSelected
+END m_setStickyItemSelected_1__pZ_rV;
+PROCEDURE (this: RTSFormInput) m_getSelectedStickyItem_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_selectedStickyItem
+    RETURN NIL
+END m_getSelectedStickyItem_0__p_rO;
+PROCEDURE (this: RTSFormInput) m_setSelectedStickyItem_1__pO_rV*(l_selectedStickyItem: Object);
+BEGIN
+        this.f_selectedStickyItem := l_selectedStickyItem
+END m_setSelectedStickyItem_1__pO_rV;
+PROCEDURE (this: RTSFormInput) m_getSelectedStickyItemIndex_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_selectedStickyItemIndex
+    RETURN 0
+END m_getSelectedStickyItemIndex_0__p_rI;
+PROCEDURE (this: RTSFormInput) m_setSelectedStickyItemIndex_1__pI_rV*(l_selectedStickyItemIndex: INT32);
+BEGIN
+        this.f_selectedStickyItemIndex := l_selectedStickyItemIndex
+END m_setSelectedStickyItemIndex_1__pI_rV;
+PROCEDURE (this: RTSFormInput) m_getHashtable_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_hashtable
+    RETURN NIL
+END m_getHashtable_0__p_rO;
 

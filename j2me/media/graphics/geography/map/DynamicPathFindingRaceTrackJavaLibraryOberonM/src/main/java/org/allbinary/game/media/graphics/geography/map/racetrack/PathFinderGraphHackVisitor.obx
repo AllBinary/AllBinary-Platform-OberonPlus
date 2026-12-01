@@ -1,222 +1,179 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.media.graphics.geography.map.racetrack*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.media.graphics.geography.map.racetrack
-unit PathFinderGraphHackVisitor;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, GraphPath, DefaultWeightedEdge, SimpleWeightedGraph, BasicArrayList, LogUtil, CellPosition, BasicGeographicMap, BasePathFinderGraphVisitor;
-
-type
-  {AB:TYPES}
-  TPathFinderGraphHackVisitor<V, E> = class(TBasePathFinderGraphVisitor<V, E>)
-  public
-    logUtil: TLogUtil;
-    procedure InitFields;
-        constructor Create(geographicMapInterface: TBasicGeographicMap; edgeMinimum: Integer; minPathWeight: Integer; maxPathWeight: Integer);
-        procedure visit(graph: TSimpleWeightedGraph; startPathFindingNodeList: TBasicArrayList; endPathFindingNodeList: TBasicArrayList); virtual;
-        procedure fixStart(graph: TSimpleWeightedGraph<TCellPosition, TDefaultWeightedEdge>; startPathFindingNodeList: TBasicArrayList);
-        procedure fixEnd(graph: TSimpleWeightedGraph<TCellPosition, TDefaultWeightedEdge>; endPathFindingNodeList: TBasicArrayList);
-        procedure fixOverPassEdges(graph: TSimpleWeightedGraph<TCellPosition, TDefaultWeightedEdge>);
-        procedure fixPath(startPathFindingNodeList: TBasicArrayList; endPathFindingNodeList: TBasicArrayList; pathList: TBasicArrayList); virtual;
-        procedure removeOverPassEdges(pathList: TBasicArrayList);
-        function isValid(graphPath_: TGraphPath): Boolean; virtual;
-  end;
-
-implementation
-uses
-  AllBinaryTiledLayer, BasicGeographicMapCellPositionFactory, BasicGeographicMapUtil, GeographicMapCellPosition, RaceTrackGeographicMap, PathFindingNode;
-
-
-{AB:CODE}
-
-procedure TPathFinderGraphHackVisitor<V, E>.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-end;
-    
-
-constructor TPathFinderGraphHackVisitor<V, E>.Create(geographicMapInterface: TBasicGeographicMap; edgeMinimum: Integer; minPathWeight: Integer; maxPathWeight: Integer);
-begin
-        inherited Create(geographicMapInterface, edgeMinimum, minPathWeight, maxPathWeight);
-        InitFields;
-end;
-    
-
-// throws Exception
-procedure TPathFinderGraphHackVisitor<V, E>.visit(graph: TSimpleWeightedGraph; startPathFindingNodeList: TBasicArrayList; endPathFindingNodeList: TBasicArrayList);
-begin
-        Self.fixStart(graph, startPathFindingNodeList);
-        Self.fixEnd(graph, endPathFindingNodeList);
-        Self.fixOverPassEdges(graph);
-end;
-    
-
-// throws Exception
-procedure TPathFinderGraphHackVisitor<V, E>.fixStart(graph: TSimpleWeightedGraph<TCellPosition, TDefaultWeightedEdge>; startPathFindingNodeList: TBasicArrayList);
-var
-  geographicMapCellPositionFactory: TBasicGeographicMapCellPositionFactory;
-  tiledLayer: TAllBinaryTiledLayer;
-  startPathFindingNode: TPathFindingNode;
-  geographicMapCellPosition_: TGeographicMapCellPosition;
-  column: Integer;
-  row: Integer;
-  nextRow: Integer;
-  geographicMapCellPositionNeighbor: TGeographicMapCellPosition;
-  index: Integer;
-begin
-        geographicMapCellPositionFactory := Self.geographicMapInterface.getGeographicMapCellPositionFactory();
-        tiledLayer := Self.geographicMapInterface.getAllBinaryTiledLayer();
-        for index := (startPathFindingNodeList.size()) - (1) downto 0 do begin
-            startPathFindingNode := TPathFindingNode(TJava.ToObject(startPathFindingNodeList.get(index)));
-            geographicMapCellPosition_ := startPathFindingNode.geographicMapCellPosition;
-            column := geographicMapCellPosition_.getColumn();
-            row := geographicMapCellPosition_.getRow();
-            nextRow := (row) + (1);
-            if tiledLayer.isOnTileLayer(column, nextRow) then begin
-                geographicMapCellPositionNeighbor := geographicMapCellPositionFactory.getAt(column, nextRow);
-                graph.removeEdge(geographicMapCellPosition_, geographicMapCellPositionNeighbor);
-            end;
-        end;
-end;
-    
-
-// throws Exception
-procedure TPathFinderGraphHackVisitor<V, E>.fixEnd(graph: TSimpleWeightedGraph<TCellPosition, TDefaultWeightedEdge>; endPathFindingNodeList: TBasicArrayList);
-var
-  geographicMapCellPositionFactory: TBasicGeographicMapCellPositionFactory;
-  tiledLayer: TAllBinaryTiledLayer;
-  endPathFindingNode: TPathFindingNode;
-  geographicMapCellPosition_: TGeographicMapCellPosition;
-  column: Integer;
-  row: Integer;
-  nextRow: Integer;
-  geographicMapCellPositionNeighbor: TGeographicMapCellPosition;
-  index: Integer;
-begin
-        geographicMapCellPositionFactory := Self.geographicMapInterface.getGeographicMapCellPositionFactory();
-        tiledLayer := Self.geographicMapInterface.getAllBinaryTiledLayer();
-        for index := (endPathFindingNodeList.size()) - (1) downto 0 do begin
-            endPathFindingNode := TPathFindingNode(TJava.ToObject(endPathFindingNodeList.get(index)));
-            geographicMapCellPosition_ := endPathFindingNode.geographicMapCellPosition;
-            graph.addVertex(geographicMapCellPosition_);
-            column := geographicMapCellPosition_.getColumn();
-            row := geographicMapCellPosition_.getRow();
-            nextRow := (row) + (1);
-            if tiledLayer.isOnTileLayer(column, nextRow) then begin
-                geographicMapCellPositionNeighbor := geographicMapCellPositionFactory.getAt(column, nextRow);
-                graph.addEdge(geographicMapCellPosition_, geographicMapCellPositionNeighbor);
-            end;
-        end;
-end;
-    
-
-// throws Exception
-procedure TPathFinderGraphHackVisitor<V, E>.fixOverPassEdges(graph: TSimpleWeightedGraph<TCellPosition, TDefaultWeightedEdge>);
-var
-  geographicMapCellPositionFactory: TBasicGeographicMapCellPositionFactory;
-  raceTrackGeographicMap_: TRaceTrackGeographicMap;
-  CellPositionArray: TArray<TCellPosition>;
-  overPassGeographicMapCellPosition: TCellPosition;
-  underPassGeographicMapCellPosition: TGeographicMapCellPosition;
-  rightUnderPassGeographicMapCellPosition: TGeographicMapCellPosition;
-  leftUnderPassGeographicMapCellPosition: TGeographicMapCellPosition;
-  index: Integer;
-begin
-        geographicMapCellPositionFactory := Self.geographicMapInterface.getGeographicMapCellPositionFactory();
-        raceTrackGeographicMap_ := TRaceTrackGeographicMap(TJava.ToObject(Self.geographicMapInterface));
-        CellPositionArray := raceTrackGeographicMap_.getRaceTrackData().getOverPassGeographicMapCellPositionArray();
-        for index := (System.Length(CellPositionArray)) - (1) downto 0 do begin
-            overPassGeographicMapCellPosition := CellPositionArray[index];
-            Self.logUtil.putF('Fixing Over Pass: ' + TJava.ToString(overPassGeographicMapCellPosition.getColumn()) + ', ' + TJava.ToString(overPassGeographicMapCellPosition.getRow()), TJava.Box(Self), 'fixOverPassEdges');
-            underPassGeographicMapCellPosition := geographicMapCellPositionFactory.getAt(overPassGeographicMapCellPosition.getColumn(), overPassGeographicMapCellPosition.getRow());
-            rightUnderPassGeographicMapCellPosition := geographicMapCellPositionFactory.getAt((overPassGeographicMapCellPosition.getColumn()) + (1), overPassGeographicMapCellPosition.getRow());
-            leftUnderPassGeographicMapCellPosition := geographicMapCellPositionFactory.getAt((overPassGeographicMapCellPosition.getColumn()) - (1), overPassGeographicMapCellPosition.getRow());
-            graph.removeEdge(underPassGeographicMapCellPosition, rightUnderPassGeographicMapCellPosition);
-            graph.removeEdge(underPassGeographicMapCellPosition, leftUnderPassGeographicMapCellPosition);
-            graph.addVertex(overPassGeographicMapCellPosition);
-            graph.addEdge(overPassGeographicMapCellPosition, rightUnderPassGeographicMapCellPosition);
-            graph.addEdge(overPassGeographicMapCellPosition, leftUnderPassGeographicMapCellPosition);
-        end;
-end;
-    
-
-// throws Exception
-procedure TPathFinderGraphHackVisitor<V, E>.fixPath(startPathFindingNodeList: TBasicArrayList; endPathFindingNodeList: TBasicArrayList; pathList: TBasicArrayList);
-var
-  endPathFindingNode: TPathFindingNode;
-  startPathFindingNode: TPathFindingNode;
-  index: Integer;
-begin
-        for index := (startPathFindingNodeList.size()) - (1) downto 0 do begin
-            endPathFindingNode := TPathFindingNode(TJava.ToObject(endPathFindingNodeList.get(index)));
-            startPathFindingNode := TPathFindingNode(TJava.ToObject(startPathFindingNodeList.get(index)));
-            if TBasicGeographicMapUtil.getInstance().isSameCellPosition(startPathFindingNode.geographicMapCellPosition, endPathFindingNode.geographicMapCellPosition) then begin
-                if pathList.remove(endPathFindingNode.geographicMapCellPosition) then begin
-                    pathList.remove(startPathFindingNode.geographicMapCellPosition);
-                    pathList.addAt(0, TJava.Box(startPathFindingNode.geographicMapCellPosition));
-                end;
-            end;
-        end;
-        Self.removeOverPassEdges(pathList);
-end;
-    
-
-// throws Exception
-procedure TPathFinderGraphHackVisitor<V, E>.removeOverPassEdges(pathList: TBasicArrayList);
-var
-  geographicMapCellPositionFactory: TBasicGeographicMapCellPositionFactory;
-  raceTrackGeographicMap_: TRaceTrackGeographicMap;
-  CellPositionArray: TArray<TCellPosition>;
-  overPassGeographicMapCellPosition: TCellPosition;
-  underPassGeographicMapCellPosition: TGeographicMapCellPosition;
-  indexOf: Integer;
-  index: Integer;
-begin
-        geographicMapCellPositionFactory := Self.geographicMapInterface.getGeographicMapCellPositionFactory();
-        raceTrackGeographicMap_ := TRaceTrackGeographicMap(TJava.ToObject(Self.geographicMapInterface));
-        CellPositionArray := raceTrackGeographicMap_.getRaceTrackData().getOverPassGeographicMapCellPositionArray();
-        for index := (System.Length(CellPositionArray)) - (1) downto 0 do begin
-            overPassGeographicMapCellPosition := CellPositionArray[index];
-            underPassGeographicMapCellPosition := geographicMapCellPositionFactory.getAt(overPassGeographicMapCellPosition.getColumn(), overPassGeographicMapCellPosition.getRow());
-            indexOf := pathList.indexOf(TJava.Box(overPassGeographicMapCellPosition));
-            if (indexOf) <> (-1) then begin
-                pathList.set_(indexOf, TJava.Box(underPassGeographicMapCellPosition));
-            end;
-        end;
-end;
-    
-
-function TPathFinderGraphHackVisitor<V, E>.isValid(graphPath_: TGraphPath): Boolean;
-begin
-        if (((graphPath_.getEdgeList().size()) > (Self.edgeMinimum)) and ((graphPath_.getWeight()) < (Self.maxPathWeight))) and ((graphPath_.getWeight()) > (Self.minPathWeight)) then begin
-            Exit(True);
-        end else begin
-            Exit(False);
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass PathFinderGraphHackVisitor extends BasePathFinderGraphVisitor*)
+TYPE
+  PathFinderGraphHackVisitor* = POINTER TO RECORD (BasePathFinderGraphVisitor)
+    f_logUtil*: Object
+  END
+VAR
+  PathFinderGraphHackVisitor__sinit: BOOLEAN
+PROCEDURE PathFinderGraphHackVisitor__clinit*();
+BEGIN
+    IF PathFinderGraphHackVisitor__sinit THEN RETURN END
+    PathFinderGraphHackVisitor__sinit := TRUE
+    BasePathFinderGraphVisitor__clinit()
+END PathFinderGraphHackVisitor__clinit;
+PROCEDURE PathFinderGraphHackVisitor__initFields*(this: PathFinderGraphHackVisitor);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+END PathFinderGraphHackVisitor__initFields;
+PROCEDURE PathFinderGraphHackVisitor__init_4__pOIII*(this: PathFinderGraphHackVisitor; l_geographicMapInterface: Object; l_edgeMinimum: INT32; l_minPathWeight: INT32; l_maxPathWeight: INT32);
+BEGIN
+        BasePathFinderGraphVisitor__init_4__hOIII(this, l_geographicMapInterface, l_edgeMinimum, l_minPathWeight, l_maxPathWeight)
+        PathFinderGraphHackVisitor__initFields(this)
+END PathFinderGraphHackVisitor__init_4__pOIII;
+PROCEDURE PathFinderGraphHackVisitor__new_4__pOIII*(l_geographicMapInterface: Object; l_edgeMinimum: INT32; l_minPathWeight: INT32; l_maxPathWeight: INT32): Object;
+  VAR this: PathFinderGraphHackVisitor
+BEGIN
+    PathFinderGraphHackVisitor__clinit()
+    NEW(this)
+    PathFinderGraphHackVisitor__init_4__pOIII(this, l_geographicMapInterface, l_edgeMinimum, l_minPathWeight, l_maxPathWeight)
+    RETURN this
+END PathFinderGraphHackVisitor__new_4__pOIII;
+PROCEDURE (this: PathFinderGraphHackVisitor) m_visit_3__pOOO_rV*(l_graph: Object; l_startPathFindingNodeList: Object; l_endPathFindingNodeList: Object);
+BEGIN
+        PathFinderGraphHackVisitor__u_fixStart_2__hOO(this, l_graph, l_startPathFindingNodeList)
+        PathFinderGraphHackVisitor__u_fixEnd_2__hOO(this, l_graph, l_endPathFindingNodeList)
+        PathFinderGraphHackVisitor__u_fixOverPassEdges_1__hO(this, l_graph)
+END m_visit_3__pOOO_rV;
+PROCEDURE (this: PathFinderGraphHackVisitor) m_fixStart_2__pOO_rV*(l_graph: Object; l_startPathFindingNodeList: Object);
+  VAR
+    l_geographicMapCellPositionFactory: Object
+    l_tiledLayer: Object
+    l_startPathFindingNode: Object
+    l_geographicMapCellPosition: Object
+    l_column: INT32
+    l_row: INT32
+    l_nextRow: INT32
+    l_geographicMapCellPositionNeighbor: Object
+    l_index: INT32
+BEGIN
+        l_geographicMapCellPositionFactory := jm_getGeographicMapCellPositionFactory_0__h__cBasicGeographicMap(this.f_geographicMapInterface)
+        l_tiledLayer := jm_getAllBinaryTiledLayer_0__h__cBasicGeographicMap(this.f_geographicMapInterface)
+        l_index := (jm_size_0__h__cBasicArrayList(l_startPathFindingNodeList) - 1)
+        WHILE (l_index >= 0) DO
+            l_startPathFindingNode := jcast_PathFindingNode(jm_get_1__hI__cBasicArrayList(l_startPathFindingNodeList, l_index))
+            l_geographicMapCellPosition := jgetf_geographicMapCellPosition__cPathFindingNode(l_startPathFindingNode)
+            l_column := jm_getColumn_0__h__cGeographicMapCellPosition(l_geographicMapCellPosition)
+            l_row := jm_getRow_0__h__cGeographicMapCellPosition(l_geographicMapCellPosition)
+            l_nextRow := (l_row + 1)
+            IF jm_isOnTileLayer_2__hII__cAllBinaryTiledLayer(l_tiledLayer, l_column, l_nextRow) THEN
+                l_geographicMapCellPositionNeighbor := jm_getAt_2__hII__cBasicGeographicMapCellPositionFactory(l_geographicMapCellPositionFactory, l_column, l_nextRow)
+                jm_removeEdge_2__hOO__cSimpleWeightedGraph(l_graph, l_geographicMapCellPosition, l_geographicMapCellPositionNeighbor)
+            END
+            l_index := l_index - 1
+        END
+END m_fixStart_2__pOO_rV;
+PROCEDURE (this: PathFinderGraphHackVisitor) m_fixEnd_2__pOO_rV*(l_graph: Object; l_endPathFindingNodeList: Object);
+  VAR
+    l_geographicMapCellPositionFactory: Object
+    l_tiledLayer: Object
+    l_endPathFindingNode: Object
+    l_geographicMapCellPosition: Object
+    l_column: INT32
+    l_row: INT32
+    l_nextRow: INT32
+    l_geographicMapCellPositionNeighbor: Object
+    l_index: INT32
+BEGIN
+        l_geographicMapCellPositionFactory := jm_getGeographicMapCellPositionFactory_0__h__cBasicGeographicMap(this.f_geographicMapInterface)
+        l_tiledLayer := jm_getAllBinaryTiledLayer_0__h__cBasicGeographicMap(this.f_geographicMapInterface)
+        l_index := (jm_size_0__h__cBasicArrayList(l_endPathFindingNodeList) - 1)
+        WHILE (l_index >= 0) DO
+            l_endPathFindingNode := jcast_PathFindingNode(jm_get_1__hI__cBasicArrayList(l_endPathFindingNodeList, l_index))
+            l_geographicMapCellPosition := jgetf_geographicMapCellPosition__cPathFindingNode(l_endPathFindingNode)
+            jm_addVertex_1__hO__cSimpleWeightedGraph(l_graph, l_geographicMapCellPosition)
+            l_column := jm_getColumn_0__h__cGeographicMapCellPosition(l_geographicMapCellPosition)
+            l_row := jm_getRow_0__h__cGeographicMapCellPosition(l_geographicMapCellPosition)
+            l_nextRow := (l_row + 1)
+            IF jm_isOnTileLayer_2__hII__cAllBinaryTiledLayer(l_tiledLayer, l_column, l_nextRow) THEN
+                l_geographicMapCellPositionNeighbor := jm_getAt_2__hII__cBasicGeographicMapCellPositionFactory(l_geographicMapCellPositionFactory, l_column, l_nextRow)
+                jm_addEdge_2__hOO__cSimpleWeightedGraph(l_graph, l_geographicMapCellPosition, l_geographicMapCellPositionNeighbor)
+            END
+            l_index := l_index - 1
+        END
+END m_fixEnd_2__pOO_rV;
+PROCEDURE (this: PathFinderGraphHackVisitor) m_fixOverPassEdges_1__pO_rV*(l_graph: Object);
+  VAR
+    l_geographicMapCellPositionFactory: Object
+    l_raceTrackGeographicMap: Object
+    l_CellPositionArray: JObjArray
+    l_overPassGeographicMapCellPosition: Object
+    l_underPassGeographicMapCellPosition: Object
+    l_rightUnderPassGeographicMapCellPosition: Object
+    l_leftUnderPassGeographicMapCellPosition: Object
+    l_index: INT32
+BEGIN
+        l_geographicMapCellPositionFactory := jm_getGeographicMapCellPositionFactory_0__h__cBasicGeographicMap(this.f_geographicMapInterface)
+        l_raceTrackGeographicMap := jcast_RaceTrackGeographicMap(this.f_geographicMapInterface)
+        l_CellPositionArray := jm_getOverPassGeographicMapCellPositionArray_0__h__cRaceTrackData(jm_getRaceTrackData_0__h__cRaceTrackGeographicMap(l_raceTrackGeographicMap))
+        l_index := (jr_alen(l_CellPositionArray) - 1)
+        WHILE (l_index >= 0) DO
+            l_overPassGeographicMapCellPosition := l_CellPositionArray.a[l_index]
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_concat(jr_concat(jr_str("Fixing Over Pass: "), jr_strI(jm_getColumn_0__h__cCellPosition(l_overPassGeographicMapCellPosition))), jr_str(", ")), jr_strI(jm_getRow_0__h__cCellPosition(l_overPassGeographicMapCellPosition))), this, jr_str("fixOverPassEdges"))
+            l_underPassGeographicMapCellPosition := jm_getAt_2__hII__cBasicGeographicMapCellPositionFactory(l_geographicMapCellPositionFactory, jm_getColumn_0__h__cCellPosition(l_overPassGeographicMapCellPosition), jm_getRow_0__h__cCellPosition(l_overPassGeographicMapCellPosition))
+            l_rightUnderPassGeographicMapCellPosition := jm_getAt_2__hII__cBasicGeographicMapCellPositionFactory(l_geographicMapCellPositionFactory, (jm_getColumn_0__h__cCellPosition(l_overPassGeographicMapCellPosition) + 1), jm_getRow_0__h__cCellPosition(l_overPassGeographicMapCellPosition))
+            l_leftUnderPassGeographicMapCellPosition := jm_getAt_2__hII__cBasicGeographicMapCellPositionFactory(l_geographicMapCellPositionFactory, (jm_getColumn_0__h__cCellPosition(l_overPassGeographicMapCellPosition) - 1), jm_getRow_0__h__cCellPosition(l_overPassGeographicMapCellPosition))
+            jm_removeEdge_2__hOO__cSimpleWeightedGraph(l_graph, l_underPassGeographicMapCellPosition, l_rightUnderPassGeographicMapCellPosition)
+            jm_removeEdge_2__hOO__cSimpleWeightedGraph(l_graph, l_underPassGeographicMapCellPosition, l_leftUnderPassGeographicMapCellPosition)
+            jm_addVertex_1__hO__cSimpleWeightedGraph(l_graph, l_overPassGeographicMapCellPosition)
+            jm_addEdge_2__hOO__cSimpleWeightedGraph(l_graph, l_overPassGeographicMapCellPosition, l_rightUnderPassGeographicMapCellPosition)
+            jm_addEdge_2__hOO__cSimpleWeightedGraph(l_graph, l_overPassGeographicMapCellPosition, l_leftUnderPassGeographicMapCellPosition)
+            l_index := l_index - 1
+        END
+END m_fixOverPassEdges_1__pO_rV;
+PROCEDURE (this: PathFinderGraphHackVisitor) m_fixPath_3__pOOO_rV*(l_startPathFindingNodeList: Object; l_endPathFindingNodeList: Object; l_pathList: Object);
+  VAR
+    l_endPathFindingNode: Object
+    l_startPathFindingNode: Object
+    l_index: INT32
+BEGIN
+        l_index := (jm_size_0__h__cBasicArrayList(l_startPathFindingNodeList) - 1)
+        WHILE (l_index >= 0) DO
+            l_endPathFindingNode := jcast_PathFindingNode(jm_get_1__hI__cBasicArrayList(l_endPathFindingNodeList, l_index))
+            l_startPathFindingNode := jcast_PathFindingNode(jm_get_1__hI__cBasicArrayList(l_startPathFindingNodeList, l_index))
+            IF jm_isSameCellPosition_2__hOO__cBasicGeographicMapUtil(BasicGeographicMapUtil__s_getInstance_0__h(), jgetf_geographicMapCellPosition__cPathFindingNode(l_startPathFindingNode), jgetf_geographicMapCellPosition__cPathFindingNode(l_endPathFindingNode)) THEN
+                IF jm_remove_1__hO__cBasicArrayList(l_pathList, jgetf_geographicMapCellPosition__cPathFindingNode(l_endPathFindingNode)) THEN
+                    jm_remove_1__hO__cBasicArrayList(l_pathList, jgetf_geographicMapCellPosition__cPathFindingNode(l_startPathFindingNode))
+                    jm_addAt_2__hIO__cBasicArrayList(l_pathList, 0, jgetf_geographicMapCellPosition__cPathFindingNode(l_startPathFindingNode))
+                END
+            END
+            l_index := l_index - 1
+        END
+        PathFinderGraphHackVisitor__u_removeOverPassEdges_1__hO(this, l_pathList)
+END m_fixPath_3__pOOO_rV;
+PROCEDURE (this: PathFinderGraphHackVisitor) m_removeOverPassEdges_1__pO_rV*(l_pathList: Object);
+  VAR
+    l_geographicMapCellPositionFactory: Object
+    l_raceTrackGeographicMap: Object
+    l_CellPositionArray: JObjArray
+    l_overPassGeographicMapCellPosition: Object
+    l_underPassGeographicMapCellPosition: Object
+    l_indexOf: INT32
+    l_index: INT32
+BEGIN
+        l_geographicMapCellPositionFactory := jm_getGeographicMapCellPositionFactory_0__h__cBasicGeographicMap(this.f_geographicMapInterface)
+        l_raceTrackGeographicMap := jcast_RaceTrackGeographicMap(this.f_geographicMapInterface)
+        l_CellPositionArray := jm_getOverPassGeographicMapCellPositionArray_0__h__cRaceTrackData(jm_getRaceTrackData_0__h__cRaceTrackGeographicMap(l_raceTrackGeographicMap))
+        l_index := (jr_alen(l_CellPositionArray) - 1)
+        WHILE (l_index >= 0) DO
+            l_overPassGeographicMapCellPosition := l_CellPositionArray.a[l_index]
+            l_underPassGeographicMapCellPosition := jm_getAt_2__hII__cBasicGeographicMapCellPositionFactory(l_geographicMapCellPositionFactory, jm_getColumn_0__h__cCellPosition(l_overPassGeographicMapCellPosition), jm_getRow_0__h__cCellPosition(l_overPassGeographicMapCellPosition))
+            l_indexOf := jm_indexOf_1__hO__cBasicArrayList(l_pathList, l_overPassGeographicMapCellPosition)
+            IF (l_indexOf # (-1)) THEN
+                jm_set_2__hIO__cBasicArrayList(l_pathList, l_indexOf, l_underPassGeographicMapCellPosition)
+            END
+            l_index := l_index - 1
+        END
+END m_removeOverPassEdges_1__pO_rV;
+PROCEDURE (this: PathFinderGraphHackVisitor) m_isValid_1__pO_rZ*(l_graphPath: Object): BOOLEAN;
+BEGIN
+        IF (((jm_size_0__h__cBasicArrayList(jm_getEdgeList_0__h__cGraphPath(l_graphPath)) > PathFinderGraphHackVisitor__uget_edgeMinimum(this)) & (jm_getWeight_0__h__cGraphPath(l_graphPath) < PathFinderGraphHackVisitor__uget_maxPathWeight(this))) & (jm_getWeight_0__h__cGraphPath(l_graphPath) > PathFinderGraphHackVisitor__uget_minPathWeight(this))) THEN
+            RETURN TRUE
+        ELSE
+            RETURN FALSE
+        END
+    RETURN FALSE
+END m_isValid_1__pO_rZ;
 

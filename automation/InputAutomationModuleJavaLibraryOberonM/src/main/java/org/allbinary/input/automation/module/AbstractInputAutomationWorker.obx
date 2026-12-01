@@ -1,260 +1,158 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.input.automation.module*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.input.automation.module
-unit AbstractInputAutomationWorker;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, CaptureWorkerInterface, LogUtil, ImageComparisonWorker, MotionRectanglesWorker, CommonStrings, RunnableInterface, InputAutomationActionInterface;
-
-type
-  {AB:TYPES}
-  TAbstractInputAutomationWorker = class(TInterfacedObject, IRunnableInterface, IRunnable)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    index: Int64;
-    running: Boolean;
-    inputAutomationActionInterface: IInputAutomationActionInterface;
-    captureWorkerInterface: ICaptureWorkerInterface;
-    imageComparisonWorker: TImageComparisonWorker;
-    motionRectanglesWorker: TMotionRectanglesWorker;
-    captureThread: TThread;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(inputAutomationActionInterface_: IInputAutomationActionInterface);
-        procedure setThread(thread: TThread); virtual;
-        function isRunning: Boolean; virtual;
-        procedure setRunning(running: Boolean); virtual;
-        function isAnyDataWorkerRunning: Boolean; virtual;
-        procedure startDataWorkers; virtual;
-        procedure waitForDataWorkers; virtual;
-        procedure stopDataWorkers; virtual;
-        procedure process; virtual;
-        procedure run; virtual;
-        function getInputAutomationActionInterface: IInputAutomationActionInterface; virtual;
-        procedure setInputAutomationActionInterface(inputAutomationActionInterface_: IInputAutomationActionInterface); virtual;
-        function getCaptureWorker: ICaptureWorkerInterface; virtual;
-        procedure setCaptureWorker(captureWorkerInterface_: ICaptureWorkerInterface); virtual;
-        function getImageComparisonWorker: TImageComparisonWorker; virtual;
-        procedure setImageComparisonWorker(imageComparisonWorker_: TImageComparisonWorker); virtual;
-        function getMotionRectanglesWorker: TMotionRectanglesWorker; virtual;
-        procedure setMotionRectanglesWorker(motionRectanglesWorker_: TMotionRectanglesWorker); virtual;
-  end;
-
-implementation
-uses
-  CommonLabels, TimeDelayHelper;
-
-
-{AB:CODE}
-
-procedure TAbstractInputAutomationWorker.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  
-  
-  
-  
-  
-  
-  
-end;
-
-function TAbstractInputAutomationWorker.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TAbstractInputAutomationWorker.Create(inputAutomationActionInterface_: IInputAutomationActionInterface);
-begin
-    inherited Create;
-    InitFields;
-end;
-    
-
-// throws Exception
-procedure TAbstractInputAutomationWorker.setThread(thread: TThread);
-begin
-end;
-    
-
-function TAbstractInputAutomationWorker.isRunning: Boolean;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        Exit(Self.running);
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-procedure TAbstractInputAutomationWorker.setRunning(running: Boolean);
-begin
-    TJava.MonitorEnter(Self);
-    try
-        Self.running := running;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-function TAbstractInputAutomationWorker.isAnyDataWorkerRunning: Boolean;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        if ((Self.captureThread) <> (nil)) and (((((not (Self.captureThread.Finished)) or (Self.getCaptureWorker().isRunning())) or (Self.getMotionRectanglesWorker().isRunning())) or (Self.getImageComparisonWorker().isRunning()))) then begin
-            Exit(True);
-        end;
-        Exit(False);
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-// throws Exception
-procedure TAbstractInputAutomationWorker.startDataWorkers;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        if not (Self.isAnyDataWorkerRunning()) then begin
-            Self.captureThread := TThread.Create(True);
-            Self.logUtil.putF('Starting CaptureWorkers - Need more images - Thread State: ' + Self.captureThread.getState().toString(), TJava.Box(Self), 'startCaptureWorkers');
-            Self.captureThread.start();
-        end;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-// throws Exception
-procedure TAbstractInputAutomationWorker.waitForDataWorkers;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        while Self.isAnyDataWorkerRunning() do begin
-            Self.logUtil.putF('Waiting', TJava.Box(Self), Self.commonStrings.RUN);
-            SysUtils.Sleep(250);
-        end;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-// throws Exception
-procedure TAbstractInputAutomationWorker.stopDataWorkers;
-begin
-        Self.getCaptureWorker().setRunning(False);
-end;
-    
-
-// throws Exception
-procedure TAbstractInputAutomationWorker.process;
-begin
-        raise SysUtils.Exception.Create('');
-end;
-    
-
-procedure TAbstractInputAutomationWorker.run;
-var
-  timeHelper: TTimeDelayHelper;
-begin
-        try
-            Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), Self.commonStrings.RUN);
-            Self.setRunning(True);
-            timeHelper := TTimeDelayHelper.Create(1000);
-            while Self.isRunning() do begin
-                timeHelper.setStartTimeTNT();
-                Self.process();
-                Inc(Self.index);
-                Self.logUtil.putF(TJava.ToString((TCommonLabels.getInstance().ELAPSED) + (timeHelper.getElapsedTNT())) + ' Index: ' + IntToStr(Self.index), TJava.Box(Self), Self.commonStrings.RUN);
-            end;
-            Self.stopDataWorkers();
-            Self.waitForDataWorkers();
-            Self.logUtil.putF(Self.commonStrings.END_, TJava.Box(Self), Self.commonStrings.RUN);
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.RUN, TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-function TAbstractInputAutomationWorker.getInputAutomationActionInterface: IInputAutomationActionInterface;
-begin
-        Exit(Self.inputAutomationActionInterface);
-end;
-    
-
-procedure TAbstractInputAutomationWorker.setInputAutomationActionInterface(inputAutomationActionInterface_: IInputAutomationActionInterface);
-begin
-        Self.inputAutomationActionInterface := inputAutomationActionInterface_;
-end;
-    
-
-function TAbstractInputAutomationWorker.getCaptureWorker: ICaptureWorkerInterface;
-begin
-        Exit(Self.captureWorkerInterface);
-end;
-    
-
-procedure TAbstractInputAutomationWorker.setCaptureWorker(captureWorkerInterface_: ICaptureWorkerInterface);
-begin
-        Self.captureWorkerInterface := captureWorkerInterface_;
-end;
-    
-
-function TAbstractInputAutomationWorker.getImageComparisonWorker: TImageComparisonWorker;
-begin
-        Exit(Self.imageComparisonWorker);
-end;
-    
-
-procedure TAbstractInputAutomationWorker.setImageComparisonWorker(imageComparisonWorker_: TImageComparisonWorker);
-begin
-        Self.imageComparisonWorker := imageComparisonWorker_;
-end;
-    
-
-function TAbstractInputAutomationWorker.getMotionRectanglesWorker: TMotionRectanglesWorker;
-begin
-        Exit(Self.motionRectanglesWorker);
-end;
-    
-
-procedure TAbstractInputAutomationWorker.setMotionRectanglesWorker(motionRectanglesWorker_: TMotionRectanglesWorker);
-begin
-        Self.motionRectanglesWorker := motionRectanglesWorker_;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass AbstractInputAutomationWorker extends Object implements RunnableInterface*)
+TYPE
+  AbstractInputAutomationWorker* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+    f_index*: INT64
+    f_running*: BOOLEAN
+    f_inputAutomationActionInterface*: Object
+    f_captureWorkerInterface*: Object
+    f_imageComparisonWorker*: Object
+    f_motionRectanglesWorker*: Object
+    f_captureThread*: Object
+  END
+VAR
+  AbstractInputAutomationWorker__sinit: BOOLEAN
+PROCEDURE AbstractInputAutomationWorker__clinit*();
+BEGIN
+    IF AbstractInputAutomationWorker__sinit THEN RETURN END
+    AbstractInputAutomationWorker__sinit := TRUE
+    Object__clinit()
+END AbstractInputAutomationWorker__clinit;
+PROCEDURE AbstractInputAutomationWorker__initFields*(this: AbstractInputAutomationWorker);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+END AbstractInputAutomationWorker__initFields;
+PROCEDURE AbstractInputAutomationWorker__init_1__pO*(this: AbstractInputAutomationWorker; l_inputAutomationActionInterface: Object);
+BEGIN
+    Object__init_0__h(this)
+    AbstractInputAutomationWorker__initFields(this)
+END AbstractInputAutomationWorker__init_1__pO;
+PROCEDURE AbstractInputAutomationWorker__new_1__pO*(l_inputAutomationActionInterface: Object): Object;
+  VAR this: AbstractInputAutomationWorker
+BEGIN
+    AbstractInputAutomationWorker__clinit()
+    NEW(this)
+    AbstractInputAutomationWorker__init_1__pO(this, l_inputAutomationActionInterface)
+    RETURN this
+END AbstractInputAutomationWorker__new_1__pO;
+PROCEDURE (this: AbstractInputAutomationWorker) m_setThread_1__pO_rV*(l_thread: Object);
+BEGIN
+END m_setThread_1__pO_rV;
+PROCEDURE (this: AbstractInputAutomationWorker) m_isRunning_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN this.f_running
+    RETURN FALSE
+END m_isRunning_0__p_rZ;
+PROCEDURE (this: AbstractInputAutomationWorker) m_setRunning_1__pZ_rV*(l_running: BOOLEAN);
+BEGIN
+        this.f_running := l_running
+END m_setRunning_1__pZ_rV;
+PROCEDURE (this: AbstractInputAutomationWorker) m_isAnyDataWorkerRunning_0__p_rZ*(): BOOLEAN;
+BEGIN
+        IF ((this.f_captureThread # NIL) & ((((jm_isAlive_0__h__cThread(this.f_captureThread) OR jm_isRunning_0__h__cCaptureWorkerInterface(AbstractInputAutomationWorker__u_getCaptureWorker_0__h(this))) OR jm_isRunning_0__h__cMotionRectanglesWorker(AbstractInputAutomationWorker__u_getMotionRectanglesWorker_0__h(this))) OR jm_isRunning_0__h__cImageComparisonWorker(AbstractInputAutomationWorker__u_getImageComparisonWorker_0__h(this))))) THEN
+            RETURN TRUE
+        END
+        RETURN FALSE
+    RETURN FALSE
+END m_isAnyDataWorkerRunning_0__p_rZ;
+PROCEDURE (this: AbstractInputAutomationWorker) m_startDataWorkers_0__p_rV*();
+BEGIN
+        IF (~AbstractInputAutomationWorker__u_isAnyDataWorkerRunning_0__h(this)) THEN
+            this.f_captureThread := Thread__new_1__hO(AbstractInputAutomationWorker__u_getCaptureWorker_0__h(this))
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Starting CaptureWorkers - Need more images - Thread State: "), jm_toString_0__h(jm_getState_0__h__cThread(this.f_captureThread))), this, jr_str("startCaptureWorkers"))
+            jm_start_0__h__cThread(this.f_captureThread)
+        END
+END m_startDataWorkers_0__p_rV;
+PROCEDURE (this: AbstractInputAutomationWorker) m_waitForDataWorkers_0__p_rV*();
+BEGIN
+        WHILE AbstractInputAutomationWorker__u_isAnyDataWorkerRunning_0__h(this) DO
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Waiting"), this, jgetf_RUN__cCommonStrings(this.f_commonStrings))
+            Thread__s_sleep_1__hI(250)
+        END
+END m_waitForDataWorkers_0__p_rV;
+PROCEDURE (this: AbstractInputAutomationWorker) m_stopDataWorkers_0__p_rV*();
+BEGIN
+        jm_setRunning_1__hZ__cCaptureWorkerInterface(AbstractInputAutomationWorker__u_getCaptureWorker_0__h(this), FALSE)
+END m_stopDataWorkers_0__p_rV;
+PROCEDURE (this: AbstractInputAutomationWorker) m_process_0__p_rV*();
+BEGIN
+        jr_throw(RuntimeException__new_0__h())
+END m_process_0__p_rV;
+PROCEDURE (this: AbstractInputAutomationWorker) m_run_0__p_rV*();
+  VAR
+    l_timeHelper: Object
+    l_e: Object
+    jres_N71687: JAny
+    jexc_N71687: Object
+    jtbrk_N71687: BOOLEAN
+    jtcont_N71687: BOOLEAN
+  PROCEDURE jtry_N71687();
+  BEGIN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jgetf_RUN__cCommonStrings(this.f_commonStrings))
+            AbstractInputAutomationWorker__u_setRunning_1__hZ(this, TRUE)
+            l_timeHelper := TimeDelayHelper__new_1__hI(1000)
+            WHILE AbstractInputAutomationWorker__u_isRunning_0__h(this) DO
+                jm_setStartTimeTNT_0__h__cTimeDelayHelper(l_timeHelper)
+                AbstractInputAutomationWorker__u_process_0__h(this)
+                this.f_index := this.f_index + 1
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_concat(jr_concat(jgetf_ELAPSED__cCommonLabels(CommonLabels__s_getInstance_0__h()), jr_strJ(jm_getElapsedTNT_0__h__cTimeDelayHelper(l_timeHelper))), jr_str(" Index: ")), jr_strJ(this.f_index)), this, jgetf_RUN__cCommonStrings(this.f_commonStrings))
+            END
+            AbstractInputAutomationWorker__u_stopDataWorkers_0__h(this)
+            AbstractInputAutomationWorker__u_waitForDataWorkers_0__h(this)
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_END__cCommonStrings(this.f_commonStrings), this, jgetf_RUN__cCommonStrings(this.f_commonStrings))
+  END jtry_N71687;
+BEGIN
+        jtbrk_N71687 := FALSE; jtcont_N71687 := FALSE
+        PCALL(jres_N71687, jtry_N71687)
+        IF jres_N71687 # NIL THEN
+            jexc_N71687 := jr_excObj(jres_N71687)
+            IF jisa_Exception(jexc_N71687) THEN
+                l_e := jexc_N71687
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_RUN__cCommonStrings(this.f_commonStrings), l_e)
+            ELSE
+                RAISE(jres_N71687)
+            END
+        END
+END m_run_0__p_rV;
+PROCEDURE (this: AbstractInputAutomationWorker) m_getInputAutomationActionInterface_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_inputAutomationActionInterface
+    RETURN NIL
+END m_getInputAutomationActionInterface_0__p_rO;
+PROCEDURE (this: AbstractInputAutomationWorker) m_setInputAutomationActionInterface_1__pO_rV*(l_inputAutomationActionInterface: Object);
+BEGIN
+        this.f_inputAutomationActionInterface := l_inputAutomationActionInterface
+END m_setInputAutomationActionInterface_1__pO_rV;
+PROCEDURE (this: AbstractInputAutomationWorker) m_getCaptureWorker_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_captureWorkerInterface
+    RETURN NIL
+END m_getCaptureWorker_0__p_rO;
+PROCEDURE (this: AbstractInputAutomationWorker) m_setCaptureWorker_1__pO_rV*(l_captureWorkerInterface: Object);
+BEGIN
+        this.f_captureWorkerInterface := l_captureWorkerInterface
+END m_setCaptureWorker_1__pO_rV;
+PROCEDURE (this: AbstractInputAutomationWorker) m_getImageComparisonWorker_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_imageComparisonWorker
+    RETURN NIL
+END m_getImageComparisonWorker_0__p_rO;
+PROCEDURE (this: AbstractInputAutomationWorker) m_setImageComparisonWorker_1__pO_rV*(l_imageComparisonWorker: Object);
+BEGIN
+        this.f_imageComparisonWorker := l_imageComparisonWorker
+END m_setImageComparisonWorker_1__pO_rV;
+PROCEDURE (this: AbstractInputAutomationWorker) m_getMotionRectanglesWorker_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_motionRectanglesWorker
+    RETURN NIL
+END m_getMotionRectanglesWorker_0__p_rO;
+PROCEDURE (this: AbstractInputAutomationWorker) m_setMotionRectanglesWorker_1__pO_rV*(l_motionRectanglesWorker: Object);
+BEGIN
+        this.f_motionRectanglesWorker := l_motionRectanglesWorker
+END m_setMotionRectanglesWorker_1__pO_rV;
 

@@ -1,269 +1,266 @@
-// Generated Code Do Not Modify
-// package org.allbinary.media.audio.music
-unit MusicManager;
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.media.audio.music*)
 
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
+(*jclass MusicManager extends Object*)
+TYPE
+  MusicManager* = POINTER TO RECORD (Object)
+    f_commonStrings*: Object
+    f_commonSeps*: Object
+    f_basicArrayListUtil*: Object
+    f_gameTickTimeDelayHelper*: Object
+    f_playerStateUtil*: Object
+    f_timeDelayHelper*: Object
+    f_playerListener*: Object
+    f_PLAY*: Object
+    f_SONG*: Object
+    f_NEXT_SONG*: Object
+    f_STOPPING*: Object
+    f_ENDING*: Object
+    f_WAITING_FOR_MEDIA_TO_END*: Object
+    f_ALREADY_PLAYING*: Object
+    f_ALREADY_ENDED*: Object
+    f_songList*: Object
+    f_currentSongSound*: Object
+    f_nextSongSound*: Object
+    f_reset*: BOOLEAN
+    f_noDuration*: BOOLEAN
+    f_stopped*: BOOLEAN
+  END
+VAR
+  MusicManager__sinit: BOOLEAN
+PROCEDURE MusicManager__clinit*();
+BEGIN
+    IF MusicManager__sinit THEN RETURN END
+    MusicManager__sinit := TRUE
+    Object__clinit()
+END MusicManager__clinit;
+PROCEDURE MusicManager__initFields*(this: MusicManager);
+BEGIN
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+    this.f_commonSeps := CommonSeps__s_getInstance_0__h()
+    this.f_basicArrayListUtil := BasicArrayListUtil__s_getInstance_0__h()
+    this.f_gameTickTimeDelayHelper := GameTickTimeDelayHelperFactory__s_getInstance_0__h()
+    this.f_playerStateUtil := PlayerStateUtil__s_getInstance_0__h()
+    this.f_timeDelayHelper := TimeDelayHelper__new_1__hI(0)
+    this.f_playerListener := MusicManagerPlayerListener__new_2__hOO(this, this)
+    this.f_PLAY := jr_str("Play ")
+    this.f_SONG := jr_str(" for: ")
+    this.f_NEXT_SONG := jr_concat(jgetf_NEXT__cCommonLabels(CommonLabels__s_getInstance_0__h()), jr_str(" Song: "))
+    this.f_STOPPING := jr_str("Stopping Current Song: ")
+    this.f_ENDING := jr_str("Ending Current Song: ")
+    this.f_WAITING_FOR_MEDIA_TO_END := jr_str("Waiting for media to end")
+    this.f_ALREADY_PLAYING := jr_str("Already Playing: ")
+    this.f_ALREADY_ENDED := jr_str("Last Song already ended: ")
+    this.f_currentSongSound := NoSound__s_getInstance_0__h()
+    this.f_nextSongSound := NoSound__s_getInstance_0__h()
+    this.f_stopped := TRUE
+END MusicManager__initFields;
+PROCEDURE MusicManager__init_2__pOO*(this: MusicManager; l_musicServiceClass: Object; l_songList: Object);
+BEGIN
+    Object__init_0__h(this)
+    MusicManager__initFields(this)
+        this.f_songList := l_songList
+END MusicManager__init_2__pOO;
+PROCEDURE MusicManager__new_2__pOO*(l_musicServiceClass: Object; l_songList: Object): Object;
+  VAR this: MusicManager
+BEGIN
+    MusicManager__clinit()
+    NEW(this)
+    MusicManager__init_2__pOO(this, l_musicServiceClass, l_songList)
+    RETURN this
+END MusicManager__new_2__pOO;
+PROCEDURE (this: MusicManager) m_startNewSong_0__p_rV*();
+  VAR
+    l_randomSongSound: Object
+BEGIN
+        IF (this.f_nextSongSound = NoSound__s_getInstance_0__h()) THEN
+            l_randomSongSound := jcast_Sound(jm_getRandom_1__hO__cBasicArrayListUtil(this.f_basicArrayListUtil, this.f_songList))
+            MusicManager__u_nextSong_3__hOII(this, l_randomSongSound, 0, 0)
+        END
+        MusicManager__u_process_0__h(this)
+END m_startNewSong_0__p_rV;
+PROCEDURE (this: MusicManager) m_nextSong_3__pOII_rV*(l_nextSongSound: Object; l_leftVolume: INT32; l_rightVolume: INT32);
+BEGIN
+        PreLogUtil__s_put_3__hTOT(jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), MusicManager__uget_NEXT_SONG(this)), jm_getResource_0__h__cSound(l_nextSongSound))), this, jgetf_PROCESS__cCommonStrings(this.f_commonStrings))
+        this.f_nextSongSound := l_nextSongSound
+        MusicManager__u_reset_0__h(this)
+        this.f_stopped := FALSE
+END m_nextSong_3__pOII_rV;
+PROCEDURE (this: MusicManager) m_reset_0__p_rV*();
+BEGIN
+        this.f_reset := TRUE
+END m_reset_0__p_rV;
+PROCEDURE (this: MusicManager) m_process_0__p_rV*();
+  VAR
+    l_endingCurrentSongSound: Object
+    l_nextSongSound: Object
+    l_startingCurrentSongSound: Object
+    l_duration: INT64
+    l_NO_DURATION_FOR: Object
+    l_resource: Object
+    l_e: Object
+    jres_N76133: JAny
+    jexc_N76133: Object
+    jtbrk_N76133: BOOLEAN
+    jtcont_N76133: BOOLEAN
+    jret: BOOLEAN
+  PROCEDURE jtry_N76133();
+  BEGIN
+            IF this.f_stopped THEN
+                jret := TRUE; RETURN
+            END
+            IF (jm_size_0__h__cBasicArrayList(this.f_songList) = 0) THEN
+                jret := TRUE; RETURN
+            END
+            IF (((jm_isTime_1__hJ__cTimeDelayHelper(this.f_timeDelayHelper, jgetf_startTime__cGameTickTimeDelayHelper(this.f_gameTickTimeDelayHelper)) & (~this.f_noDuration))) OR this.f_reset) THEN
+                this.f_reset := FALSE
+                this.f_noDuration := FALSE
+                l_endingCurrentSongSound := this.f_currentSongSound
+                l_nextSongSound := this.f_nextSongSound
+                this.f_nextSongSound := NoSound__s_getInstance_0__h()
+                IF (l_nextSongSound = NoSound__s_getInstance_0__h()) THEN
+                    this.f_currentSongSound := jcast_Sound(jm_getRandom_1__hO__cBasicArrayListUtil(BasicArrayListUtil__s_getInstance_0__h(), this.f_songList))
+                ELSE
+                    this.f_currentSongSound := l_nextSongSound
+                END
+                l_startingCurrentSongSound := this.f_currentSongSound
+                l_duration := jr_d2l(jm_getDuration_0__h__cSound(this.f_currentSongSound))
+                jgetf_delay__cTimeDelayHelper(this.f_timeDelayHelper) := jr_l2i(l_duration)
+                IF (l_duration <= 0) THEN
+                    l_NO_DURATION_FOR := jr_str("No Duration for: ")
+                    PreLogUtil__s_put_3__hTOT(jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), l_NO_DURATION_FOR), jm_getResource_0__h__cSound(this.f_currentSongSound))), this, jgetf_PROCESS__cCommonStrings(this.f_commonStrings))
+                    jm_addPlayerListener_1__hO__cPlayer(jm_getPlayerP_0__h__cSound(this.f_currentSongSound), MusicManager__uget_playerListener(this))
+                    this.f_noDuration := TRUE
+                END
+                IF (l_endingCurrentSongSound # NoSound__s_getInstance_0__h()) THEN
+                    IF ((l_endingCurrentSongSound = l_startingCurrentSongSound) & (jm_getState_0__h__cPlayer(jm_getPlayerP_0__h__cSound(l_endingCurrentSongSound)) = Player__sget_STARTED())) THEN
+                        PreLogUtil__s_put_3__hTOT(jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), this.f_ALREADY_PLAYING), jm_getResource_0__h__cSound(l_endingCurrentSongSound))), this, jgetf_PROCESS__cCommonStrings(this.f_commonStrings))
+                        PreLogUtil__s_put_3__hTOT(jm_toString_0__h__cStringMaker(jm_appendlong_1__hJ__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), this.f_STOPPING), jm_getResource_0__h__cSound(l_endingCurrentSongSound)), this.f_SONG), l_duration)), this, jgetf_PROCESS__cCommonStrings(this.f_commonStrings))
+                        jm_stop_0__h__cPlayer(jm_getPlayerP_0__h__cSound(l_endingCurrentSongSound))
+                        MusicManager__u_waitForStateChange_2__hOO(this, l_endingCurrentSongSound, l_startingCurrentSongSound)
+                    ELSE
+                        IF (jm_getState_0__h__cPlayer(jm_getPlayerP_0__h__cSound(l_endingCurrentSongSound)) = Player__sget_STARTED()) THEN
+                            PreLogUtil__s_put_3__hTOT(jm_toString_0__h__cStringMaker(jm_appendlong_1__hJ__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), this.f_STOPPING), jm_getResource_0__h__cSound(l_endingCurrentSongSound)), this.f_SONG), l_duration)), this, jgetf_PROCESS__cCommonStrings(this.f_commonStrings))
+                            jm_stop_0__h__cPlayer(jm_getPlayerP_0__h__cSound(l_endingCurrentSongSound))
+                            MusicManager__u_waitForStateChange_2__hOO(this, l_endingCurrentSongSound, l_startingCurrentSongSound)
+                        ELSE
+                            PreLogUtil__s_put_3__hTOT(jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), this.f_ALREADY_ENDED), this.f_PLAY), jm_getResource_0__h__cSound(l_startingCurrentSongSound))), this, jgetf_PROCESS__cCommonStrings(this.f_commonStrings))
+                            IF AvianUtil__s_isAvian_0__h() THEN
+                                jm_stop_0__h__cPlayer(jm_getPlayerP_0__h__cSound(l_endingCurrentSongSound))
+                                jm_stop_0__h__cPlayer(jm_getPlayerP_0__h__cSound(l_startingCurrentSongSound))
+                            END
+                            jm_start_0__h__cPlayer(jm_getPlayerP_0__h__cSound(l_startingCurrentSongSound))
+                        END
+                    END
+                ELSE
+                    PreLogUtil__s_put_3__hTOT(jm_toString_0__h__cStringMaker(jm_appendlong_1__hJ__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), this.f_PLAY), jm_getResource_0__h__cSound(this.f_currentSongSound)), this.f_SONG), l_duration)), this, jgetf_PROCESS__cCommonStrings(this.f_commonStrings))
+                    jm_start_0__h__cPlayer(jm_getPlayerP_0__h__cSound(this.f_currentSongSound))
+                END
+            END
+  END jtry_N76133;
+BEGIN
+        jtbrk_N76133 := FALSE; jtcont_N76133 := FALSE
+        PCALL(jres_N76133, jtry_N76133)
+        IF jres_N76133 # NIL THEN
+            jexc_N76133 := jr_excObj(jres_N76133)
+            IF jisa_Exception(jexc_N76133) THEN
+                l_e := jexc_N76133
+            l_resource := jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h())
+            IF (this.f_currentSongSound # NoSound__s_getInstance_0__h()) THEN
+                l_resource := jm_getResource_0__h__cSound(this.f_currentSongSound)
+            END
+            PreLogUtil__s_putOE_4__hTOTU(jr_concat(jgetf_EXCEPTION_LABEL__cCommonStrings(this.f_commonStrings), l_resource), this, jgetf_PROCESS__cCommonStrings(this.f_commonStrings), l_e)
+            ELSE
+                RAISE(jres_N76133)
+            END
+        END
+        IF jret THEN RETURN END
+END m_process_0__p_rV;
+PROCEDURE (this: MusicManager) m_waitForStateChange_2__pOO_rV*(l_endingCurrentSongSound: Object; l_startingCurrentSongSound: Object);
+BEGIN
+        WHILE (jm_getState_0__h__cPlayer(jm_getPlayerP_0__h__cSound(l_endingCurrentSongSound)) = Player__sget_STARTED()) DO
+            PreLogUtil__s_put_3__hTOT(this.f_WAITING_FOR_MEDIA_TO_END, this, jgetf_PROCESS__cCommonStrings(this.f_commonStrings))
+            Thread__s_sleep_1__hI(100)
+        END
+        PreLogUtil__s_put_3__hTOT(jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jm_convert_1__hI__cPlayerStateUtil(this.f_playerStateUtil, jm_getState_0__h__cPlayer(jm_getPlayerP_0__h__cSound(l_endingCurrentSongSound)))), jgetf_SPACE__cCommonSeps(this.f_commonSeps)), this.f_PLAY), jm_getResource_0__h__cSound(l_startingCurrentSongSound))), this, jgetf_PROCESS__cCommonStrings(this.f_commonStrings))
+        jm_start_0__h__cPlayer(jm_getPlayerP_0__h__cSound(l_startingCurrentSongSound))
+END m_waitForStateChange_2__pOO_rV;
+PROCEDURE (this: MusicManager) m_stop_0__p_rV*();
+  VAR
+    l_currentSongSound: Object
+    l_resource: Object
+    l_e: Object
+    jres_N78960: JAny
+    jexc_N78960: Object
+    jtbrk_N78960: BOOLEAN
+    jtcont_N78960: BOOLEAN
+  PROCEDURE jtry_N78960();
+  BEGIN
+            l_currentSongSound := this.f_currentSongSound
+            IF (l_currentSongSound # NoSound__s_getInstance_0__h()) THEN
+                this.f_stopped := TRUE
+                PreLogUtil__s_put_3__hTOT(jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), this.f_ENDING), jm_getResource_0__h__cSound(l_currentSongSound))), this, jgetf_PROCESS__cCommonStrings(this.f_commonStrings))
+                jm_stop_0__h__cPlayer(jm_getPlayerP_0__h__cSound(l_currentSongSound))
+            END
+            jm_setStartTime_1__hI__cTimeDelayHelper(this.f_timeDelayHelper, 0)
+            PreLogUtil__s_put_3__hTOT(jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jgetf_END__cCommonStrings(this.f_commonStrings)), jm_toString_1__hO__cStringUtil(StringUtil__s_getInstance_0__h(), l_currentSongSound))), this, jgetf_END__cCommonStrings(this.f_commonStrings))
+  END jtry_N78960;
+BEGIN
+        jtbrk_N78960 := FALSE; jtcont_N78960 := FALSE
+        PCALL(jres_N78960, jtry_N78960)
+        IF jres_N78960 # NIL THEN
+            jexc_N78960 := jr_excObj(jres_N78960)
+            IF jisa_Exception(jexc_N78960) THEN
+                l_e := jexc_N78960
+            l_resource := jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h())
+            IF (l_currentSongSound # NoSound__s_getInstance_0__h()) THEN
+                l_resource := jm_getResource_0__h__cSound(l_currentSongSound)
+            END
+            PreLogUtil__s_putOE_4__hTOTU(jr_concat(jgetf_EXCEPTION_LABEL__cCommonStrings(this.f_commonStrings), l_resource), this, jgetf_END__cCommonStrings(this.f_commonStrings), l_e)
+            ELSE
+                RAISE(jres_N78960)
+            END
+        END
+END m_stop_0__p_rV;
 
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Player, PlayerListener, PlayerStateUtil, Sound, CommonSeps, CommonStrings, GameTickTimeDelayHelper, TimeDelayHelper, BasicArrayList, BasicArrayListUtil;
-
-type
-  {AB:TYPES}
-  // Handle Media ending for Avian
-  TMusicManagerPlayerListener = class(TInterfacedObject, IPlayerListener)
-  public
-    musicManager: TMusicManager;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(musicManager_: TMusicManager);
-        procedure playerUpdate(player_: IPlayer; event: string; eventData: TObject); virtual;
-  end;
-  TMusicManager = class(TObject)
-  public
-    commonStrings: TCommonStrings;
-    commonSeps: TCommonSeps;
-    basicArrayListUtil: TBasicArrayListUtil;
-    gameTickTimeDelayHelper: TGameTickTimeDelayHelper;
-    playerStateUtil: TPlayerStateUtil;
-    timeDelayHelper: TTimeDelayHelper;
-    playerListener: IPlayerListener;
-    PLAY: string;
-    SONG: string;
-    NEXT_SONG: string;
-    STOPPING: string;
-    ENDING: string;
-    WAITING_FOR_MEDIA_TO_END: string;
-    ALREADY_PLAYING: string;
-    ALREADY_ENDED: string;
-    songList: TBasicArrayList;
-    currentSongSound: TSound;
-    nextSongSound: TSound;
-    reset_: Boolean;
-    noDuration: Boolean;
-    stopped: Boolean;
-    procedure InitFields;
-        constructor Create(musicServiceClass: TClass; songList: TBasicArrayList);
-        procedure startNewSong; virtual;
-        procedure nextSong(nextSongSound: TSound; leftVolume: Integer; rightVolume: Integer); virtual;
-        procedure reset; virtual;
-        procedure process; virtual;
-        procedure waitForStateChange(endingCurrentSongSound: TSound; startingCurrentSongSound: TSound);
-        procedure stop; virtual;
-  end;
-
-implementation
-uses
-  ARunnable, AvianUtil, PreLogUtil, StringMaker, StringUtil, NoSound, CommonLabels, GameTickTimeDelayHelperFactory;
-
-
-{AB:CODE}
-
-procedure TMusicManagerPlayerListener.InitFields;
-begin
-  
-end;
-
-function TMusicManagerPlayerListener.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-    constructor TMusicManagerPlayerListener.Create(musicManager_: TMusicManager);
-begin
-        inherited Create;
-        InitFields;
-            Self.musicManager := musicManager_;
-end;
-    
-
-    procedure TMusicManagerPlayerListener.playerUpdate(player_: IPlayer; event: string; eventData: TObject);
-begin
-            TPreLogUtil.put(event, TJava.Box(Self), Self.musicManager.commonStrings.PROCESS);
-            if ((TJava.Equals(event, IPlayerListener.END_OF_MEDIA)) or (TJava.Equals(event, IPlayerListener.STOPPED))) or (TJava.Equals(event, IPlayerListener.CLOSED)) then begin
-                Self.musicManager.reset();
-            end;
-end;
-
-procedure TMusicManager.InitFields;
-begin
-  Self.commonStrings := TCommonStrings.getInstance();
-  Self.commonSeps := TCommonSeps.getInstance();
-  Self.basicArrayListUtil := TBasicArrayListUtil.getInstance();
-  Self.gameTickTimeDelayHelper := TGameTickTimeDelayHelperFactory.getInstance();
-  Self.playerStateUtil := TPlayerStateUtil.getInstance();
-  Self.timeDelayHelper := TTimeDelayHelper.Create(0);
-  Self.playerListener := TMusicManagerPlayerListener.Create(Self);
-  Self.PLAY := 'Play ';
-  Self.SONG := ' for: ';
-  Self.NEXT_SONG := TJava.ToString(TCommonLabels.getInstance().NEXT) + ' Song: ';
-  Self.STOPPING := 'Stopping Current Song: ';
-  Self.ENDING := 'Ending Current Song: ';
-  Self.WAITING_FOR_MEDIA_TO_END := 'Waiting for media to end';
-  Self.ALREADY_PLAYING := 'Already Playing: ';
-  Self.ALREADY_ENDED := 'Last Song already ended: ';
-  
-  Self.currentSongSound := TNoSound.getInstance();
-  Self.nextSongSound := TNoSound.getInstance();
-  
-  
-  Self.stopped := True;
-end;
-    
-
-constructor TMusicManager.Create(musicServiceClass: TClass; songList: TBasicArrayList);
-begin
-    inherited Create;
-    InitFields;
-        Self.songList := songList;
-end;
-    
-
-procedure TMusicManager.startNewSong;
-var
-  randomSongSound: TSound;
-begin
-        if (Self.nextSongSound) = (TNoSound.getInstance()) then begin
-            randomSongSound := TSound(TJava.ToObject(Self.basicArrayListUtil.getRandom(Self.songList)));
-            Self.nextSong(randomSongSound, 0, 0);
-        end;
-        Self.process();
-end;
-    
-
-procedure TMusicManager.nextSong(nextSongSound: TSound; leftVolume: Integer; rightVolume: Integer);
-begin
-        TPreLogUtil.put(TStringMaker.Create().append(Self.NEXT_SONG).append(nextSongSound.getResource()).toString(), TJava.Box(Self), Self.commonStrings.PROCESS);
-        Self.nextSongSound := nextSongSound;
-        Self.reset();
-        Self.stopped := False;
-end;
-    
-
-procedure TMusicManager.reset;
-begin
-        Self.reset_ := True;
-end;
-    
-
-procedure TMusicManager.process;
-var
-  endingCurrentSongSound: TSound;
-  nextSongSound: TSound;
-  startingCurrentSongSound: TSound;
-  duration: Int64;
-  NO_DURATION_FOR: string;
-  resource: string;
-begin
-        try
-            if Self.stopped then begin
-                Exit;
-            end;
-            if (Self.songList.size()) = (0) then begin
-                Exit;
-            end;
-            if (((Self.timeDelayHelper.isTime(Self.gameTickTimeDelayHelper.startTime)) and (not (Self.noDuration)))) or (Self.reset_) then begin
-                Self.reset_ := False;
-                Self.noDuration := False;
-                endingCurrentSongSound := Self.currentSongSound;
-                nextSongSound := Self.nextSongSound;
-                Self.nextSongSound := TNoSound.getInstance();
-                if (nextSongSound) = (TNoSound.getInstance()) then begin
-                    Self.currentSongSound := TSound(TJava.ToObject(TBasicArrayListUtil.getInstance().getRandom(Self.songList)));
-                end else begin
-                    Self.currentSongSound := nextSongSound;
-                end;
-                startingCurrentSongSound := Self.currentSongSound;
-                duration := Int64(Trunc(Self.currentSongSound.getDuration()));
-                Self.timeDelayHelper.delay := Integer(duration);
-                if (duration) <= (0) then begin
-                    NO_DURATION_FOR := 'No Duration for: ';
-                    TPreLogUtil.put(TStringMaker.Create().append(NO_DURATION_FOR).append(Self.currentSongSound.getResource()).toString(), TJava.Box(Self), Self.commonStrings.PROCESS);
-                    Self.currentSongSound.getPlayerP().addPlayerListener(Self.playerListener);
-                    Self.noDuration := True;
-                end;
-                if (endingCurrentSongSound) <> (TNoSound.getInstance()) then begin
-                    if ((endingCurrentSongSound) = (startingCurrentSongSound)) and ((endingCurrentSongSound.getPlayerP().getState()) = (IPlayer.STARTED)) then begin
-                        TPreLogUtil.put(TStringMaker.Create().append(Self.ALREADY_PLAYING).append(endingCurrentSongSound.getResource()).toString(), TJava.Box(Self), Self.commonStrings.PROCESS);
-                        TPreLogUtil.put(TStringMaker.Create().append(Self.STOPPING).append(endingCurrentSongSound.getResource()).append(Self.SONG).appendlong(duration).toString(), TJava.Box(Self), Self.commonStrings.PROCESS);
-                        endingCurrentSongSound.getPlayerP().stop();
-                        Self.waitForStateChange(endingCurrentSongSound, startingCurrentSongSound);
-                    end else begin
-                        if (endingCurrentSongSound.getPlayerP().getState()) = (IPlayer.STARTED) then begin
-                            TPreLogUtil.put(TStringMaker.Create().append(Self.STOPPING).append(endingCurrentSongSound.getResource()).append(Self.SONG).appendlong(duration).toString(), TJava.Box(Self), Self.commonStrings.PROCESS);
-                            endingCurrentSongSound.getPlayerP().stop();
-                            Self.waitForStateChange(endingCurrentSongSound, startingCurrentSongSound);
-                        end else begin
-                            TPreLogUtil.put(TStringMaker.Create().append(Self.ALREADY_ENDED).append(Self.PLAY).append(startingCurrentSongSound.getResource()).toString(), TJava.Box(Self), Self.commonStrings.PROCESS);
-                            if TAvianUtil.isAvian() then begin
-                                endingCurrentSongSound.getPlayerP().stop();
-                                startingCurrentSongSound.getPlayerP().stop();
-                            end;
-                            startingCurrentSongSound.getPlayerP().start();
-                        end;
-                    end;
-                end else begin
-                    TPreLogUtil.put(TStringMaker.Create().append(Self.PLAY).append(Self.currentSongSound.getResource()).append(Self.SONG).appendlong(duration).toString(), TJava.Box(Self), Self.commonStrings.PROCESS);
-                    Self.currentSongSound.getPlayerP().start();
-                end;
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            resource := TStringUtil.getInstance().EMPTY_STRING;
-            if (Self.currentSongSound) <> (TNoSound.getInstance()) then begin
-                resource := Self.currentSongSound.getResource();
-            end;
-            TPreLogUtil.putOE(TJava.ToString(Self.commonStrings.EXCEPTION_LABEL) + resource, TJava.Box(Self), Self.commonStrings.PROCESS, TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-// throws Exception
-procedure TMusicManager.waitForStateChange(endingCurrentSongSound: TSound; startingCurrentSongSound: TSound);
-begin
-        while (endingCurrentSongSound.getPlayerP().getState()) = (IPlayer.STARTED) do begin
-            TPreLogUtil.put(Self.WAITING_FOR_MEDIA_TO_END, TJava.Box(Self), Self.commonStrings.PROCESS);
-            SysUtils.Sleep(100);
-        end;
-        TPreLogUtil.put(TStringMaker.Create().append(Self.playerStateUtil.convert(endingCurrentSongSound.getPlayerP().getState())).append(Self.commonSeps.SPACE).append(Self.PLAY).append(startingCurrentSongSound.getResource()).toString(), TJava.Box(Self), Self.commonStrings.PROCESS);
-        startingCurrentSongSound.getPlayerP().start();
-end;
-    
-
-// throws Exception
-procedure TMusicManager.stop;
-var
-  currentSongSound: TSound;
-  resource: string;
-begin
-        try
-            currentSongSound := Self.currentSongSound;
-            if (currentSongSound) <> (TNoSound.getInstance()) then begin
-                Self.stopped := True;
-                TPreLogUtil.put(TStringMaker.Create().append(Self.ENDING).append(currentSongSound.getResource()).toString(), TJava.Box(Self), Self.commonStrings.PROCESS);
-                currentSongSound.getPlayerP().stop();
-            end;
-            Self.timeDelayHelper.setStartTime(0);
-            TPreLogUtil.put(TStringMaker.Create().append(Self.commonStrings.END_).append(TStringUtil.getInstance().toString(currentSongSound)).toString(), TJava.Box(Self), Self.commonStrings.END_);
-        except
-            on e: SysUtils.Exception do begin
-            resource := TStringUtil.getInstance().EMPTY_STRING;
-            if (currentSongSound) <> (TNoSound.getInstance()) then begin
-                resource := currentSongSound.getResource();
-            end;
-            TPreLogUtil.putOE(TJava.ToString(Self.commonStrings.EXCEPTION_LABEL) + resource, TJava.Box(Self), Self.commonStrings.END_, TJava.Box(e));
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass MusicManagerPlayerListener extends Object implements PlayerListener*)
+(*jouter MusicManagerPlayerListener MusicManager inner*)
+TYPE
+  MusicManagerPlayerListener* = POINTER TO RECORD (Object)
+    f_jouter_MusicManagerPlayerListener*: Object
+    f_musicManager*: Object
+  END
+VAR
+  MusicManagerPlayerListener__sinit: BOOLEAN
+PROCEDURE MusicManagerPlayerListener__clinit*();
+BEGIN
+    IF MusicManagerPlayerListener__sinit THEN RETURN END
+    MusicManagerPlayerListener__sinit := TRUE
+    Object__clinit()
+END MusicManagerPlayerListener__clinit;
+PROCEDURE MusicManagerPlayerListener__initFields*(this: MusicManagerPlayerListener);
+BEGIN
+END MusicManagerPlayerListener__initFields;
+PROCEDURE MusicManagerPlayerListener__init_2__pOO*(this: MusicManagerPlayerListener; l_jouter: Object; l_musicManager: Object);
+BEGIN
+    this.f_jouter_MusicManagerPlayerListener := l_jouter
+    Object__init_0__h(this)
+    MusicManagerPlayerListener__initFields(this)
+            this.f_musicManager := l_musicManager
+END MusicManagerPlayerListener__init_2__pOO;
+PROCEDURE MusicManagerPlayerListener__new_2__pOO*(l_jouter: Object; l_musicManager: Object): Object;
+  VAR this: MusicManagerPlayerListener
+BEGIN
+    MusicManagerPlayerListener__clinit()
+    NEW(this)
+    MusicManagerPlayerListener__init_2__pOO(this, l_jouter, l_musicManager)
+    RETURN this
+END MusicManagerPlayerListener__new_2__pOO;
+PROCEDURE (this: MusicManagerPlayerListener) m_playerUpdate_3__pOTO_rV*(l_player: Object; l_event: Object; l_eventData: Object);
+BEGIN
+            PreLogUtil__s_put_3__hTOT(l_event, this, jgetf_PROCESS__cCommonStrings(jgetf_commonStrings__cMusicManager(this.f_musicManager)))
+            IF (((l_event = PlayerListener__sget_END_OF_MEDIA()) OR (l_event = PlayerListener__sget_STOPPED())) OR (l_event = PlayerListener__sget_CLOSED())) THEN
+                jm_reset_0__h__cMusicManager(this.f_musicManager)
+            END
+END m_playerUpdate_3__pOTO_rV;
 

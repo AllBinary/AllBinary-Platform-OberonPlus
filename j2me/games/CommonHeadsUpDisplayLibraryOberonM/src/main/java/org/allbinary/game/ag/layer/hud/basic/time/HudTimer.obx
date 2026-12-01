@@ -1,145 +1,96 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.ag.layer.hud.basic.time*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.ag.layer.hud.basic.time
-unit HudTimer;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, PrimitiveLongUtil, GameTickTimeDelayHelper;
-
-type
-  {AB:TYPES}
-  THudTimer = class(TObject)
-  public
-    startTime: Int64;
-    hundredthTime: Int64;
-    maxTime: Int64;
-    modifier: Int64;
-    hundrethsString: TArray<WideChar>;
-    totalDigits: Integer;
-    primitiveLongUtil: TPrimitiveLongUtil;
-    MAX: TArray<WideChar>;
-    gameTickTimeDelayHelper: TGameTickTimeDelayHelper;
-    procedure InitFields;
-        constructor Create(maxTime: Integer);
-        procedure start; virtual;
-        function get: Int64; virtual;
-        procedure update; virtual;
-        procedure reduce(value: Integer); virtual;
-        procedure add(value: Integer); virtual;
-        function getTimeChars: TArray<WideChar>; virtual;
-        function getCurrentTotalDigits: Integer; virtual;
-  end;
-
-implementation
-uses
-  PrimitiveLongSingleton, GameTickTimeDelayHelperFactory;
-
-
-{AB:CODE}
-
-procedure THudTimer.InitFields;
-begin
-  Self.startTime := Int64(-1);
-  
-  
-  
-  Self.hundrethsString := TPrimitiveLongSingleton.getInstance().ZERO;
-  Self.totalDigits := 1;
-  
-  Self.MAX := TArray<WideChar>.Create('L', 'O', 'L');
-  Self.gameTickTimeDelayHelper := TGameTickTimeDelayHelperFactory.getInstance();
-end;
-    
-
-constructor THudTimer.Create(maxTime: Integer);
-begin
-    inherited Create;
-    InitFields;
-        Self.primitiveLongUtil := TPrimitiveLongUtil.createPowerOfTen(maxTime);
-        Self.maxTime := Int64(maxTime);
-end;
-    
-
-procedure THudTimer.start;
-begin
-        Self.hundredthTime := 0;
-        Self.startTime := Self.gameTickTimeDelayHelper.startTime;
-end;
-    
-
-function THudTimer.get: Int64;
-begin
-        Exit(Self.hundredthTime);
-end;
-    
-
-procedure THudTimer.update;
-var
-  lastLowerTime: Int64;
-  currentTime: Int64;
-begin
-        lastLowerTime := Self.hundredthTime;
-        currentTime := ((((Self.modifier) + (Self.gameTickTimeDelayHelper.startTime))) - (Self.startTime));
-        if (currentTime) < (0) then begin
-            currentTime := 0;
-        end;
-        Self.hundredthTime := (currentTime) div (100);
-        if (Self.hundredthTime) >= (Self.maxTime) then begin
-            if (Self.startTime) > (0) then begin
-                Self.hundrethsString := Self.MAX;
-            end;
-        end else if (lastLowerTime) <> (Self.hundredthTime) then begin
-            Self.hundrethsString := Self.primitiveLongUtil.getCharArray(Integer(Self.hundredthTime));
-            Self.totalDigits := Self.primitiveLongUtil.getCurrentTotalDigits();
-        end;
-end;
-    
-
-procedure THudTimer.reduce(value: Integer);
-begin
-        Self.modifier := (Self.modifier) - (Int64(value));
-end;
-    
-
-procedure THudTimer.add(value: Integer);
-begin
-        Self.modifier := (Self.modifier) + (Int64(value));
-end;
-    
-
-function THudTimer.getTimeChars: TArray<WideChar>;
-begin
-        Exit(Self.hundrethsString);
-end;
-    
-
-function THudTimer.getCurrentTotalDigits: Integer;
-begin
-        Exit(Self.totalDigits);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass HudTimer extends Object*)
+TYPE
+  HudTimer* = POINTER TO RECORD (Object)
+    f_startTime*: INT64
+    f_hundredthTime*: INT64
+    f_maxTime*: INT64
+    f_modifier*: INT64
+    f_hundrethsString*: JIntArray
+    f_totalDigits*: INT32
+    f_primitiveLongUtil*: Object
+    f_MAX*: JIntArray
+    f_gameTickTimeDelayHelper*: Object
+  END
+VAR
+  HudTimer__sinit: BOOLEAN
+PROCEDURE HudTimer__clinit*();
+BEGIN
+    IF HudTimer__sinit THEN RETURN END
+    HudTimer__sinit := TRUE
+    Object__clinit()
+END HudTimer__clinit;
+PROCEDURE HudTimer__initFields*(this: HudTimer);
+BEGIN
+    this.f_startTime := (-1)
+    this.f_hundrethsString := jgetf_ZERO__cPrimitiveLongSingleton(PrimitiveLongSingleton__s_getInstance_0__h())
+    this.f_totalDigits := 1
+    this.f_MAX := jr_putInt(jr_putInt(jr_putInt(jr_newIntArray(3), 0, 76), 1, 79), 2, 76)
+    this.f_gameTickTimeDelayHelper := GameTickTimeDelayHelperFactory__s_getInstance_0__h()
+END HudTimer__initFields;
+PROCEDURE HudTimer__init_1__pI*(this: HudTimer; l_maxTime: INT32);
+BEGIN
+    Object__init_0__h(this)
+    HudTimer__initFields(this)
+        this.f_primitiveLongUtil := PrimitiveLongUtil__s_createPowerOfTen_1__hI(l_maxTime)
+        this.f_maxTime := l_maxTime
+END HudTimer__init_1__pI;
+PROCEDURE HudTimer__new_1__pI*(l_maxTime: INT32): Object;
+  VAR this: HudTimer
+BEGIN
+    HudTimer__clinit()
+    NEW(this)
+    HudTimer__init_1__pI(this, l_maxTime)
+    RETURN this
+END HudTimer__new_1__pI;
+PROCEDURE (this: HudTimer) m_start_0__p_rV*();
+BEGIN
+        this.f_hundredthTime := 0
+        this.f_startTime := jgetf_startTime__cGameTickTimeDelayHelper(this.f_gameTickTimeDelayHelper)
+END m_start_0__p_rV;
+PROCEDURE (this: HudTimer) m_get_0__p_rJ*(): INT64;
+BEGIN
+        RETURN this.f_hundredthTime
+    RETURN 0
+END m_get_0__p_rJ;
+PROCEDURE (this: HudTimer) m_update_0__p_rV*();
+  VAR
+    l_lastLowerTime: INT64
+    l_currentTime: INT64
+BEGIN
+        l_lastLowerTime := this.f_hundredthTime
+        l_currentTime := ((((this.f_modifier + jgetf_startTime__cGameTickTimeDelayHelper(this.f_gameTickTimeDelayHelper))) - this.f_startTime))
+        IF (l_currentTime < 0) THEN
+            l_currentTime := 0
+        END
+        this.f_hundredthTime := jr_ldiv(l_currentTime, 100)
+        IF (this.f_hundredthTime >= this.f_maxTime) THEN
+            IF (this.f_startTime > 0) THEN
+                this.f_hundrethsString := this.f_MAX
+            END
+        ELSIF (l_lastLowerTime # this.f_hundredthTime) THEN
+            this.f_hundrethsString := jm_getCharArray_1__hI__cPrimitiveLongUtil(this.f_primitiveLongUtil, jr_l2i(this.f_hundredthTime))
+            this.f_totalDigits := jm_getCurrentTotalDigits_0__h__cPrimitiveLongUtil(this.f_primitiveLongUtil)
+        END
+END m_update_0__p_rV;
+PROCEDURE (this: HudTimer) m_reduce_1__pI_rV*(l_value: INT32);
+BEGIN
+        this.f_modifier := (this.f_modifier - l_value)
+END m_reduce_1__pI_rV;
+PROCEDURE (this: HudTimer) m_add_1__pI_rV*(l_value: INT32);
+BEGIN
+        this.f_modifier := (this.f_modifier + l_value)
+END m_add_1__pI_rV;
+PROCEDURE (this: HudTimer) m_getTimeChars_0__p_rAC*(): JIntArray;
+BEGIN
+        RETURN this.f_hundrethsString
+    RETURN NIL
+END m_getTimeChars_0__p_rAC;
+PROCEDURE (this: HudTimer) m_getCurrentTotalDigits_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_totalDigits
+    RETURN 0
+END m_getCurrentTotalDigits_0__p_rI;
 

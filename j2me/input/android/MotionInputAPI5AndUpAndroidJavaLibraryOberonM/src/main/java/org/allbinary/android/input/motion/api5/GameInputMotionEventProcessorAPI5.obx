@@ -1,165 +1,153 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.android.input.motion.api5*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2009 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.android.input.motion.api5
-unit GameInputMotionEventProcessorAPI5;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, MotionEvent, BaseGameInputMotionEventProcessor, DisplayInfoSingleton, MotionRecognizer, LogUtil;
-
-type
-  {AB:TYPES}
-  TGameInputMotionEventProcessorAPI5 = class(TBaseGameInputMotionEventProcessor)
-  public
-    logUtil: TLogUtil;
-    displayInfo: TDisplayInfoSingleton;
-    motionRecognizerArray: TArray<TMotionRecognizer>;
-    TOTAL_MINUS_ONE: Integer;
-    class var instance: TObject;
-    procedure InitFields;
-        class function getInstance: TGameInputMotionEventProcessorAPI5; static;
-        constructor Create;
-        function isValid(pointerId: Integer): Boolean;
-        procedure process(motionEvent_: TMotionEvent); override;
-  end;
-
-implementation
-uses
-  GameInputMotionInfoAPI5, ScalableListener, AllMotionRecognizer, NullUtil, ForcedLogUtil;
-
-
-{AB:CODE}
-
-procedure TGameInputMotionEventProcessorAPI5.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.displayInfo := TDisplayInfoSingleton.getInstance();
-  
-  
-end;
-    
-
-class function TGameInputMotionEventProcessorAPI5.getInstance: TGameInputMotionEventProcessorAPI5;
-begin
-        if (TGameInputMotionEventProcessorAPI5.instance) = (TNullUtil.getInstance().NULL_OBJECT) then begin
-            TGameInputMotionEventProcessorAPI5.instance := TGameInputMotionEventProcessorAPI5.Create();
-        end;
-        Exit(TGameInputMotionEventProcessorAPI5(TJava.ToObject(TGameInputMotionEventProcessorAPI5.instance)));
-end;
-    
-
-constructor TGameInputMotionEventProcessorAPI5.Create;
-var
-  size: Integer;
-  index: Integer;
-begin
-    inherited Create;
-    InitFields;
-        size := TGameInputMotionInfoAPI5.getInstance().MAX_POINTERS;
-        Self.motionRecognizerArray := TJava.NewArray<TAllMotionRecognizer>(size);
-        Self.TOTAL_MINUS_ONE := size;
-        for index := 0 to size - 1 do begin
-            Self.motionRecognizerArray[index] := TAllMotionRecognizer.Create();
-        end;
-end;
-    
-
-function TGameInputMotionEventProcessorAPI5.isValid(pointerId: Integer): Boolean;
-var
-  message: string;
-begin
-        if (pointerId) > (Self.TOTAL_MINUS_ONE) then begin
-            message := 'Log that the pointer Ids are not what would be expected or Android has more than what I set my stuff to support pointerId: ';
-            TForcedLogUtil.log(message + IntToStr(pointerId), TJava.Box(Self));
-            Exit(False);
-        end else begin
-            Exit(True);
-        end;
-end;
-    
-
-procedure TGameInputMotionEventProcessorAPI5.process(motionEvent_: TMotionEvent);
-var
-  action: Integer;
-  total: Integer;
-  message: string;
-  totalMinusOne: Integer;
-  pointerId: Integer;
-  scalableListener_: IScalableListener;
-  x: Integer;
-  y: Integer;
-  pointerIndex: Integer;
-begin
-        try
-            action := motionEvent_.getAction();
-            total := System.Length(Self.motionRecognizerArray);
-            if (total) > (motionEvent_.getPointerCount()) then begin
-                total := motionEvent_.getPointerCount();
-            end else begin
-                message := 'Log that Android has more pointers than I have expected so increase it motionEvent.getPointerCount(): ';
-                TForcedLogUtil.log(message + TJava.ToString(motionEvent_.getPointerCount()), TJava.Box(Self));
-            end;
-            totalMinusOne := (total) - (1);
-            if (action) = (TMotionEvent.ACTION_DOWN) then begin
-                for pointerIndex := totalMinusOne downto 0 do begin
-                    pointerId := motionEvent_.getPointerId(pointerIndex);
-                    if Self.isValid(pointerId) then begin
-                        scalableListener_ := Self.displayInfo.getScalableListener();
-                        x := Integer(Trunc((TJava.Divide(((motionEvent_.getX(pointerIndex)) - (Self.displayInfo.getLeft())), scalableListener_.getRatio(Self.displayInfo.getRatio())))));
-                        y := Integer(Trunc((TJava.Divide(((motionEvent_.getY(pointerIndex)) - (Self.displayInfo.getTop())), scalableListener_.getRatio(Self.displayInfo.getRatio())))));
-                        Self.motionRecognizerArray[pointerId].processStartMotionEvent(x, y, motionEvent_.getDeviceId(), 0);
-                    end;
-                end;
-            end else if ((action) = (TMotionEvent.ACTION_UP)) or ((action) = (TMotionEvent.ACTION_CANCEL)) then begin
-                for pointerIndex := totalMinusOne downto 0 do begin
-                    pointerId := motionEvent_.getPointerId(pointerIndex);
-                    if Self.isValid(pointerId) then begin
-                        scalableListener_ := Self.displayInfo.getScalableListener();
-                        x := Integer(Trunc((TJava.Divide(((motionEvent_.getX(pointerIndex)) - (Self.displayInfo.getLeft())), scalableListener_.getRatio(Self.displayInfo.getRatio())))));
-                        y := Integer(Trunc((TJava.Divide(((motionEvent_.getY(pointerIndex)) - (Self.displayInfo.getTop())), scalableListener_.getRatio(Self.displayInfo.getRatio())))));
-                        Self.motionRecognizerArray[pointerId].processEndMotionEvent(x, y, motionEvent_.getDeviceId(), 0);
-                    end;
-                end;
-            end else if (action) = (TMotionEvent.ACTION_MOVE) then begin
-                for pointerIndex := totalMinusOne downto 0 do begin
-                    pointerId := motionEvent_.getPointerId(pointerIndex);
-                    if Self.isValid(pointerId) then begin
-                        scalableListener_ := Self.displayInfo.getScalableListener();
-                        x := Integer(Trunc((TJava.Divide(((motionEvent_.getX(pointerIndex)) - (Self.displayInfo.getLeft())), scalableListener_.getRatio(Self.displayInfo.getRatio())))));
-                        y := Integer(Trunc((TJava.Divide(((motionEvent_.getY(pointerIndex)) - (Self.displayInfo.getTop())), scalableListener_.getRatio(Self.displayInfo.getRatio())))));
-                        Self.motionRecognizerArray[pointerId].processDraggedMotionEvent(x, y, motionEvent_.getDeviceId(), 0);
-                    end;
-                end;
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.PROCESS, TJava.Box(e));
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TGameInputMotionEventProcessorAPI5.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
-  {AB:END}
-
-end.
+(*jclass GameInputMotionEventProcessorAPI5 extends BaseGameInputMotionEventProcessor*)
+TYPE
+  GameInputMotionEventProcessorAPI5* = POINTER TO RECORD (BaseGameInputMotionEventProcessor)
+    f_logUtil*: Object
+    f_displayInfo*: Object
+    f_motionRecognizerArray*: JObjArray
+    f_TOTAL_MINUS_ONE*: INT32
+  END
+VAR
+  GameInputMotionEventProcessorAPI5__sinit: BOOLEAN
+  GameInputMotionEventProcessorAPI5__sv_instance*: Object
+PROCEDURE GameInputMotionEventProcessorAPI5__sget_instance*(): Object; BEGIN GameInputMotionEventProcessorAPI5__clinit(); RETURN GameInputMotionEventProcessorAPI5__sv_instance END GameInputMotionEventProcessorAPI5__sget_instance;
+PROCEDURE GameInputMotionEventProcessorAPI5__sset_instance*(v: Object): Object; BEGIN GameInputMotionEventProcessorAPI5__clinit(); GameInputMotionEventProcessorAPI5__sv_instance := v; RETURN v END GameInputMotionEventProcessorAPI5__sset_instance;
+PROCEDURE GameInputMotionEventProcessorAPI5__clinit*();
+BEGIN
+    IF GameInputMotionEventProcessorAPI5__sinit THEN RETURN END
+    GameInputMotionEventProcessorAPI5__sinit := TRUE
+    BaseGameInputMotionEventProcessor__clinit()
+    GameInputMotionEventProcessorAPI5__sv_instance := jgetf_NULL_OBJECT__cNullUtil(NullUtil__s_getInstance_0__h())
+END GameInputMotionEventProcessorAPI5__clinit;
+PROCEDURE GameInputMotionEventProcessorAPI5__initFields*(this: GameInputMotionEventProcessorAPI5);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_displayInfo := DisplayInfoSingleton__s_getInstance_0__h()
+END GameInputMotionEventProcessorAPI5__initFields;
+PROCEDURE GameInputMotionEventProcessorAPI5__s_getInstance_0__p*(): Object;
+BEGIN
+    GameInputMotionEventProcessorAPI5__clinit()
+        IF (GameInputMotionEventProcessorAPI5__sget_instance() = jgetf_NULL_OBJECT__cNullUtil(NullUtil__s_getInstance_0__h())) THEN
+            GameInputMotionEventProcessorAPI5__sget_instance() := GameInputMotionEventProcessorAPI5__new_0__h()
+        END
+        RETURN jcast_GameInputMotionEventProcessorAPI5(GameInputMotionEventProcessorAPI5__sget_instance())
+    RETURN NIL
+END GameInputMotionEventProcessorAPI5__s_getInstance_0__p;
+PROCEDURE GameInputMotionEventProcessorAPI5__init_0__p*(this: GameInputMotionEventProcessorAPI5);
+  VAR
+    l_size: INT32
+    l_index: INT32
+BEGIN
+    BaseGameInputMotionEventProcessor__init_0__h(this)
+    GameInputMotionEventProcessorAPI5__initFields(this)
+        l_size := jgetf_MAX_POINTERS__cGameInputMotionInfoAPI5(GameInputMotionInfoAPI5__s_getInstance_0__h())
+        this.f_motionRecognizerArray := jr_newObjArray(l_size)
+        this.f_TOTAL_MINUS_ONE := l_size
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            this.f_motionRecognizerArray.a[l_index] := AllMotionRecognizer__new_0__h()
+            l_index := l_index + 1
+        END
+END GameInputMotionEventProcessorAPI5__init_0__p;
+PROCEDURE GameInputMotionEventProcessorAPI5__new_0__p*(): Object;
+  VAR this: GameInputMotionEventProcessorAPI5
+BEGIN
+    GameInputMotionEventProcessorAPI5__clinit()
+    NEW(this)
+    GameInputMotionEventProcessorAPI5__init_0__p(this)
+    RETURN this
+END GameInputMotionEventProcessorAPI5__new_0__p;
+PROCEDURE (this: GameInputMotionEventProcessorAPI5) m_isValid_1__pI_rZ*(l_pointerId: INT32): BOOLEAN;
+  VAR
+    l_message: Object
+BEGIN
+        IF (l_pointerId > this.f_TOTAL_MINUS_ONE) THEN
+            l_message := jr_str("Log that the pointer Ids are not what would be expected or Android has more than what I set my stuff to support pointerId: ")
+            ForcedLogUtil__s_log_2__hTO(jr_concat(l_message, jr_strI(l_pointerId)), this)
+            RETURN FALSE
+        ELSE
+            RETURN TRUE
+        END
+    RETURN FALSE
+END m_isValid_1__pI_rZ;
+PROCEDURE (this: GameInputMotionEventProcessorAPI5) m_process_1__pO_rV*(l_motionEvent: Object);
+  VAR
+    l_action: INT32
+    l_total: INT32
+    l_message: Object
+    l_totalMinusOne: INT32
+    l_pointerId: INT32
+    l_scalableListener: Object
+    l_x: INT32
+    l_y: INT32
+    l_pointerIndex: INT32
+    l_e: Object
+    jres_N70086: JAny
+    jexc_N70086: Object
+    jtbrk_N70086: BOOLEAN
+    jtcont_N70086: BOOLEAN
+  PROCEDURE jtry_N70086();
+  BEGIN
+            l_action := jm_getAction_0__h__cMotionEvent(l_motionEvent)
+            l_total := jr_alen(this.f_motionRecognizerArray)
+            IF (l_total > jm_getPointerCount_0__h__cMotionEvent(l_motionEvent)) THEN
+                l_total := jm_getPointerCount_0__h__cMotionEvent(l_motionEvent)
+            ELSE
+                l_message := jr_str("Log that Android has more pointers than I have expected so increase it motionEvent.getPointerCount(): ")
+                ForcedLogUtil__s_log_2__hTO(jr_concat(l_message, jr_strO(jm_getPointerCount_0__h__cMotionEvent(l_motionEvent))), this)
+            END
+            l_totalMinusOne := (l_total - 1)
+            IF (l_action = MotionEvent__sget_ACTION_DOWN()) THEN
+                l_pointerIndex := l_totalMinusOne
+                WHILE (l_pointerIndex >= 0) DO
+                    l_pointerId := jm_getPointerId_1__hI__cMotionEvent(l_motionEvent, l_pointerIndex)
+                    IF GameInputMotionEventProcessorAPI5__u_isValid_1__hI(this, l_pointerId) THEN
+                        l_scalableListener := jm_getScalableListener_0__h__cDisplayInfoSingleton(this.f_displayInfo)
+                        l_x := jr_l2i(((((jm_getX_1__hI__cMotionEvent(l_motionEvent, l_pointerIndex) - jm_getLeft_0__h__cDisplayInfoSingleton(this.f_displayInfo))) / jm_getRatio_1__hF__cScalableListener(l_scalableListener, jm_getRatio_0__h__cDisplayInfoSingleton(this.f_displayInfo)))))
+                        l_y := jr_l2i(((((jm_getY_1__hI__cMotionEvent(l_motionEvent, l_pointerIndex) - jm_getTop_0__h__cDisplayInfoSingleton(this.f_displayInfo))) / jm_getRatio_1__hF__cScalableListener(l_scalableListener, jm_getRatio_0__h__cDisplayInfoSingleton(this.f_displayInfo)))))
+                        jm_processStartMotionEvent_4__hIIUI(this.f_motionRecognizerArray.a[l_pointerId], l_x, l_y, jm_getDeviceId_0__h__cMotionEvent(l_motionEvent), 0)
+                    END
+                    l_pointerIndex := l_pointerIndex - 1
+                END
+            ELSIF ((l_action = MotionEvent__sget_ACTION_UP()) OR (l_action = MotionEvent__sget_ACTION_CANCEL())) THEN
+                l_pointerIndex := l_totalMinusOne
+                WHILE (l_pointerIndex >= 0) DO
+                    l_pointerId := jm_getPointerId_1__hI__cMotionEvent(l_motionEvent, l_pointerIndex)
+                    IF GameInputMotionEventProcessorAPI5__u_isValid_1__hI(this, l_pointerId) THEN
+                        l_scalableListener := jm_getScalableListener_0__h__cDisplayInfoSingleton(this.f_displayInfo)
+                        l_x := jr_l2i(((((jm_getX_1__hI__cMotionEvent(l_motionEvent, l_pointerIndex) - jm_getLeft_0__h__cDisplayInfoSingleton(this.f_displayInfo))) / jm_getRatio_1__hF__cScalableListener(l_scalableListener, jm_getRatio_0__h__cDisplayInfoSingleton(this.f_displayInfo)))))
+                        l_y := jr_l2i(((((jm_getY_1__hI__cMotionEvent(l_motionEvent, l_pointerIndex) - jm_getTop_0__h__cDisplayInfoSingleton(this.f_displayInfo))) / jm_getRatio_1__hF__cScalableListener(l_scalableListener, jm_getRatio_0__h__cDisplayInfoSingleton(this.f_displayInfo)))))
+                        jm_processEndMotionEvent_4__hIIUI(this.f_motionRecognizerArray.a[l_pointerId], l_x, l_y, jm_getDeviceId_0__h__cMotionEvent(l_motionEvent), 0)
+                    END
+                    l_pointerIndex := l_pointerIndex - 1
+                END
+            ELSIF (l_action = MotionEvent__sget_ACTION_MOVE()) THEN
+                l_pointerIndex := l_totalMinusOne
+                WHILE (l_pointerIndex >= 0) DO
+                    l_pointerId := jm_getPointerId_1__hI__cMotionEvent(l_motionEvent, l_pointerIndex)
+                    IF GameInputMotionEventProcessorAPI5__u_isValid_1__hI(this, l_pointerId) THEN
+                        l_scalableListener := jm_getScalableListener_0__h__cDisplayInfoSingleton(this.f_displayInfo)
+                        l_x := jr_l2i(((((jm_getX_1__hI__cMotionEvent(l_motionEvent, l_pointerIndex) - jm_getLeft_0__h__cDisplayInfoSingleton(this.f_displayInfo))) / jm_getRatio_1__hF__cScalableListener(l_scalableListener, jm_getRatio_0__h__cDisplayInfoSingleton(this.f_displayInfo)))))
+                        l_y := jr_l2i(((((jm_getY_1__hI__cMotionEvent(l_motionEvent, l_pointerIndex) - jm_getTop_0__h__cDisplayInfoSingleton(this.f_displayInfo))) / jm_getRatio_1__hF__cScalableListener(l_scalableListener, jm_getRatio_0__h__cDisplayInfoSingleton(this.f_displayInfo)))))
+                        jm_processDraggedMotionEvent_4__hIIUI(this.f_motionRecognizerArray.a[l_pointerId], l_x, l_y, jm_getDeviceId_0__h__cMotionEvent(l_motionEvent), 0)
+                    END
+                    l_pointerIndex := l_pointerIndex - 1
+                END
+            END
+  END jtry_N70086;
+BEGIN
+        jtbrk_N70086 := FALSE; jtcont_N70086 := FALSE
+        PCALL(jres_N70086, jtry_N70086)
+        IF jres_N70086 # NIL THEN
+            jexc_N70086 := jr_excObj(jres_N70086)
+            IF jisa_Exception(jexc_N70086) THEN
+                l_e := jexc_N70086
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_PROCESS__cCommonStrings(this.f_commonStrings), l_e)
+            ELSE
+                RAISE(jres_N70086)
+            END
+        END
+END m_process_1__pO_rV;
 

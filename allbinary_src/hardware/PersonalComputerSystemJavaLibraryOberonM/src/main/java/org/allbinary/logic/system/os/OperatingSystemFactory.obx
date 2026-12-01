@@ -1,134 +1,117 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.logic.system.os*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.logic.system.os
-unit OperatingSystemFactory;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, CommonStrings, GenericOperatingSystem;
-
-type
-  {AB:TYPES}
-  TOperatingSystemFactory = class(TObject)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    genericOperatingSystem: TGenericOperatingSystem;
-    hasDetected: Boolean;
-    class var instance: TOperatingSystemFactory;
-    procedure InitFields;
-        class function getInstance: TOperatingSystemFactory; static;
-        constructor Create;
-        function getOperatingSystemInstance: TGenericOperatingSystem; virtual;
-  end;
-
-implementation
-uses
-  NoOperatingSystem, OperatingSystems, SystemProperties, Log, LogFactory, LogConfigTypeFactory, LogConfigTypes, StringMaker, StringUtil, LinuxOperatingSystemFactory, SolarisOperatingSystemFactory, WindowsOperatingSystemFactory;
-
-
-{AB:CODE}
-
-procedure TOperatingSystemFactory.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  Self.genericOperatingSystem := TNoOperatingSystem.NO_OPERATING_SYSTEM;
-  Self.hasDetected := False;
-end;
-    
-
-class function TOperatingSystemFactory.getInstance: TOperatingSystemFactory;
-begin
-        Exit(TOperatingSystemFactory.instance);
-end;
-    
-
-constructor TOperatingSystemFactory.Create;
-begin
-    inherited Create;
-    InitFields;
-end;
-    
-
-function TOperatingSystemFactory.getOperatingSystemInstance: TGenericOperatingSystem;
-var
-  operatingSystems_: TOperatingSystems;
-  systemProperties_: TSystemProperties;
-  osName: string;
-  osArch: string;
-  osVersion: string;
-  log_: TLog;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        try
-            operatingSystems_ := TOperatingSystems.getInstance();
-            systemProperties_ := TSystemProperties.getInstance();
-            osName := systemProperties_.getName();
-            osArch := systemProperties_.getArch();
-            osVersion := systemProperties_.getVersion();
-            if not (Self.hasDetected) then begin
-                Self.logUtil.putF('osName: ' + osName, TJava.Box(Self), Self.commonStrings.GET_INSTANCE);
-                Self.hasDetected := True;
-                if ((Pos(TJava.ToString(operatingSystems_.LINUX), osName) - 1)) >= (0) then begin
-                    if TLogConfigTypes.LOGGING.contains(TLogConfigTypeFactory.getInstance().FACTORYERROR) then begin
-                        Self.logUtil.putF('Found a Linux OS', TJava.Box(Self), Self.commonStrings.GET_INSTANCE);
-                    end;
-                    Self.genericOperatingSystem := TLinuxOperatingSystemFactory.getInstance().getOperatingSystemInstance();
-                end else if ((Pos(TJava.ToString(operatingSystems_.WINDOWS), osName) - 1)) >= (0) then begin
-                    if TLogConfigTypes.LOGGING.contains(TLogConfigTypeFactory.getInstance().FACTORYERROR) then begin
-                        Self.logUtil.putF('Found a Windows OS', TJava.Box(Self), Self.commonStrings.GET_INSTANCE);
-                    end;
-                    Self.genericOperatingSystem := TWindowsOperatingSystemFactory.getInstance().getOperatingSystemInstance();
-                end else if ((Pos(TJava.ToString(operatingSystems_.SOLARIS), osName) - 1)) >= (0) then begin
-                    if TLogConfigTypes.LOGGING.contains(TLogConfigTypeFactory.getInstance().FACTORYERROR) then begin
-                        Self.logUtil.putF('Found a Solaris OS', TJava.Box(Self), Self.commonStrings.GET_INSTANCE);
-                    end;
-                    Self.genericOperatingSystem := TSolarisOperatingSystemFactory.getInstance().getOperatingSystemInstance();
-                end else begin
-                    raise SysUtils.Exception.Create(TStringMaker.Create().append('OS Not Supported: ').append(osName).toString());
-                end;
-                log_ := TLogFactory.getInstanceF(TStringMaker.Create().append('OperatingSystem Info: ').append(TStringUtil.getInstance().toString(Self.genericOperatingSystem)).toString(), TJava.Box(Self), Self.commonStrings.GET_INSTANCE);
-                WriteLn(log_.toString());
-                Self.logUtil.putL(log_);
-            end;
-            Exit(Self.genericOperatingSystem);
-        except
-            on e: SysUtils.Exception do begin
-            if TLogConfigTypes.LOGGING.contains(TLogConfigTypeFactory.getInstance().FACTORYERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.GET_INSTANCE, TJava.Box(e));
-            end;
-            Exit(TNoOperatingSystem.NO_OPERATING_SYSTEM);
-            end;
-        end;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TOperatingSystemFactory.instance := TOperatingSystemFactory.Create();
-  {AB:END}
-
-end.
+(*jclass OperatingSystemFactory extends Object*)
+TYPE
+  OperatingSystemFactory* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+    f_genericOperatingSystem*: Object
+    f_hasDetected*: BOOLEAN
+  END
+VAR
+  OperatingSystemFactory__sinit: BOOLEAN
+  OperatingSystemFactory__sv_instance*: Object
+PROCEDURE OperatingSystemFactory__sget_instance*(): Object; BEGIN OperatingSystemFactory__clinit(); RETURN OperatingSystemFactory__sv_instance END OperatingSystemFactory__sget_instance;
+PROCEDURE OperatingSystemFactory__sset_instance*(v: Object): Object; BEGIN OperatingSystemFactory__clinit(); OperatingSystemFactory__sv_instance := v; RETURN v END OperatingSystemFactory__sset_instance;
+PROCEDURE OperatingSystemFactory__clinit*();
+BEGIN
+    IF OperatingSystemFactory__sinit THEN RETURN END
+    OperatingSystemFactory__sinit := TRUE
+    Object__clinit()
+    OperatingSystemFactory__sv_instance := OperatingSystemFactory__new_0__h()
+END OperatingSystemFactory__clinit;
+PROCEDURE OperatingSystemFactory__initFields*(this: OperatingSystemFactory);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+    this.f_genericOperatingSystem := NoOperatingSystem__sget_NO_OPERATING_SYSTEM()
+    this.f_hasDetected := FALSE
+END OperatingSystemFactory__initFields;
+PROCEDURE OperatingSystemFactory__s_getInstance_0__p*(): Object;
+BEGIN
+    OperatingSystemFactory__clinit()
+        RETURN OperatingSystemFactory__sget_instance()
+    RETURN NIL
+END OperatingSystemFactory__s_getInstance_0__p;
+PROCEDURE OperatingSystemFactory__init_0__p*(this: OperatingSystemFactory);
+BEGIN
+    Object__init_0__h(this)
+    OperatingSystemFactory__initFields(this)
+END OperatingSystemFactory__init_0__p;
+PROCEDURE OperatingSystemFactory__new_0__p*(): Object;
+  VAR this: OperatingSystemFactory
+BEGIN
+    OperatingSystemFactory__clinit()
+    NEW(this)
+    OperatingSystemFactory__init_0__p(this)
+    RETURN this
+END OperatingSystemFactory__new_0__p;
+PROCEDURE (this: OperatingSystemFactory) m_getOperatingSystemInstance_0__p_rO*(): Object;
+  VAR
+    l_operatingSystems: Object
+    l_systemProperties: Object
+    l_osName: Object
+    l_osArch: Object
+    l_osVersion: Object
+    l_log: Object
+    l_e: Object
+    jres_N70280: JAny
+    jexc_N70280: Object
+    jtbrk_N70280: BOOLEAN
+    jtcont_N70280: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N70280();
+  BEGIN
+            l_operatingSystems := OperatingSystems__s_getInstance_0__h()
+            l_systemProperties := SystemProperties__s_getInstance_0__h()
+            l_osName := jm_getName_0__h__cSystemProperties(l_systemProperties)
+            l_osArch := jm_getArch_0__h__cSystemProperties(l_systemProperties)
+            l_osVersion := jm_getVersion_0__h__cSystemProperties(l_systemProperties)
+            IF (~this.f_hasDetected) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("osName: "), l_osName), this, jgetf_GET_INSTANCE__cCommonStrings(this.f_commonStrings))
+                this.f_hasDetected := TRUE
+                IF (jm_indexOf_1__hT__cString(l_osName, jgetf_LINUX__cOperatingSystems(l_operatingSystems)) >= 0) THEN
+                    IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_FACTORYERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Found a Linux OS"), this, jgetf_GET_INSTANCE__cCommonStrings(this.f_commonStrings))
+                    END
+                    this.f_genericOperatingSystem := jm_getOperatingSystemInstance_0__h__cLinuxOperatingSystemFactory(LinuxOperatingSystemFactory__s_getInstance_0__h())
+                ELSIF (jm_indexOf_1__hT__cString(l_osName, jgetf_WINDOWS__cOperatingSystems(l_operatingSystems)) >= 0) THEN
+                    IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_FACTORYERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Found a Windows OS"), this, jgetf_GET_INSTANCE__cCommonStrings(this.f_commonStrings))
+                    END
+                    this.f_genericOperatingSystem := jm_getOperatingSystemInstance_0__h__cWindowsOperatingSystemFactory(WindowsOperatingSystemFactory__s_getInstance_0__h())
+                ELSIF (jm_indexOf_1__hT__cString(l_osName, jgetf_SOLARIS__cOperatingSystems(l_operatingSystems)) >= 0) THEN
+                    IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_FACTORYERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Found a Solaris OS"), this, jgetf_GET_INSTANCE__cCommonStrings(this.f_commonStrings))
+                    END
+                    this.f_genericOperatingSystem := jm_getOperatingSystemInstance_0__h__cSolarisOperatingSystemFactory(SolarisOperatingSystemFactory__s_getInstance_0__h())
+                ELSE
+                    jr_throw(Exception__new_1__hT(jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jr_str("OS Not Supported: ")), l_osName))))
+                END
+                l_log := LogFactory__s_getInstanceF_3__hTOT(jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jr_str("OperatingSystem Info: ")), jm_toString_1__hO__cStringUtil(StringUtil__s_getInstance_0__h(), this.f_genericOperatingSystem))), this, jgetf_GET_INSTANCE__cCommonStrings(this.f_commonStrings))
+                jm_println_1__hT__cPrintStream(System__sget_out(), jm_toString_0__h__cLog(l_log))
+                jm_putL_1__hO__cLogUtil(this.f_logUtil, l_log)
+            END
+            jretv := this.f_genericOperatingSystem; jret := TRUE; RETURN
+  END jtry_N70280;
+BEGIN
+        jtbrk_N70280 := FALSE; jtcont_N70280 := FALSE
+        PCALL(jres_N70280, jtry_N70280)
+        IF jres_N70280 # NIL THEN
+            jexc_N70280 := jr_excObj(jres_N70280)
+            IF jisa_Exception(jexc_N70280) THEN
+                l_e := jexc_N70280
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_FACTORYERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_GET_INSTANCE__cCommonStrings(this.f_commonStrings), l_e)
+            END
+            RETURN NoOperatingSystem__sget_NO_OPERATING_SYSTEM()
+            ELSE
+                RAISE(jres_N70280)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_getOperatingSystemInstance_0__p_rO;
 

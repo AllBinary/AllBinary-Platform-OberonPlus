@@ -1,146 +1,109 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.canvas*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.canvas
-unit AndroidGameStatistics;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, View, BaseViewWrapper, BaseGameStatistics;
-
-type
-  {AB:TYPES}
-  TAndroidGameStatistics = class(TBaseGameStatistics)
-  public
-    view: TBaseViewWrapper;
-    totalOnDraws: Int64;
-    ANDROID_STRING_ARRAY: TArray<string>;
-    TOTAL_ONDRAWS: string;
-    ONDRAWS_RATE: string;
-    procedure InitFields;
-        constructor Create;
-        procedure initView(view_: TView); virtual;
-        procedure process; override;
-        procedure nextOnDraw; virtual;
-        function toStringArray: TArray<string>; override;
-        function toString: string; override;
-  end;
-
-implementation
-uses
-  ViewWrapper, StringMaker, StringUtil;
-
-
-{AB:CODE}
-
-procedure TAndroidGameStatistics.InitFields;
-begin
-  Self.view := TBaseViewWrapper.NULL_VIEW_WRAPPER;
-  
-  Self.ANDROID_STRING_ARRAY := TJava.NewArray<string>(14);
-  Self.TOTAL_ONDRAWS := ' Total onDraws: ';
-  Self.ONDRAWS_RATE := ' onDraws(/10) Sec: ';
-end;
-    
-
-constructor TAndroidGameStatistics.Create;
-var
-  stringUtil_: TStringUtil;
-  index: Integer;
-begin
-    inherited Create;
-    InitFields;
-        stringUtil_ := TStringUtil.getInstance();
-        for index := 0 to System.Length(Self.ANDROID_STRING_ARRAY) - 1 do begin
-            Self.ANDROID_STRING_ARRAY[index] := stringUtil_.EMPTY_STRING;
-        end;
-end;
-    
-
-procedure TAndroidGameStatistics.initView(view_: TView);
-begin
-        inherited init();
-        Self.view := TViewWrapper.Create(view_);
-        Self.totalOnDraws := 0;
-end;
-    
-
-procedure TAndroidGameStatistics.process;
-begin
-        Self.view.postInvalidate();
-end;
-    
-
-procedure TAndroidGameStatistics.nextOnDraw;
-begin
-        Inc(Self.totalOnDraws);
-end;
-    
-
-function TAndroidGameStatistics.toStringArray: TArray<string>;
-var
-  stringArray: TArray<string>;
-  index: Integer;
-  totalTime: Int64;
-begin
-        stringArray := inherited toStringArray();
-        for index := 0 to System.Length(stringArray) - 1 do begin
-            Self.ANDROID_STRING_ARRAY[index] := stringArray[index];
-        end;
-        totalTime := Self.getTimeDelayHelper().getElapsed(Self.gameTickTimeDelayHelper.startTime);
-        totalTime := ((totalTime) div (10000));
-        Self.ANDROID_STRING_ARRAY[10] := Self.TOTAL_ONDRAWS;
-        Self.ANDROID_STRING_ARRAY[11] := IntToStr(Self.totalOnDraws);
-        Self.ANDROID_STRING_ARRAY[12] := Self.ONDRAWS_RATE;
-        Self.ANDROID_STRING_ARRAY[13] := IntToStr((Self.totalOnDraws) div (totalTime));
-        Exit(Self.ANDROID_STRING_ARRAY);
-end;
-    
-
-function TAndroidGameStatistics.toString: string;
-var
-  totalTime: Int64;
-  stringBuffer: TStringMaker;
-  drawsOverTime: string;
-begin
-        totalTime := Self.getTimeDelayHelper().getElapsed(Self.gameTickTimeDelayHelper.startTime);
-        totalTime := ((totalTime) div (1000));
-        if (totalTime) > (0) then begin
-            stringBuffer := TStringMaker.Create();
-            stringBuffer.append(inherited toStringAt(totalTime));
-            if (Self.totalOnDraws) > (0) then begin
-                stringBuffer.append(Self.TOTAL_ONDRAWS);
-                stringBuffer.append(IntToStr(Self.totalOnDraws));
-                stringBuffer.append(Self.ONDRAWS_RATE);
-                drawsOverTime := IntToStr((Self.totalOnDraws) div (totalTime));
-                stringBuffer.append(drawsOverTime);
-            end;
-            Exit(stringBuffer.toString());
-        end else begin
-            Exit(Self.NOT_);
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass AndroidGameStatistics extends BaseGameStatistics*)
+TYPE
+  AndroidGameStatistics* = POINTER TO RECORD (BaseGameStatistics)
+    f_view*: Object
+    f_totalOnDraws*: INT64
+    f_ANDROID_STRING_ARRAY*: JObjArray
+    f_TOTAL_ONDRAWS*: Object
+    f_ONDRAWS_RATE*: Object
+  END
+VAR
+  AndroidGameStatistics__sinit: BOOLEAN
+PROCEDURE AndroidGameStatistics__clinit*();
+BEGIN
+    IF AndroidGameStatistics__sinit THEN RETURN END
+    AndroidGameStatistics__sinit := TRUE
+    BaseGameStatistics__clinit()
+END AndroidGameStatistics__clinit;
+PROCEDURE AndroidGameStatistics__initFields*(this: AndroidGameStatistics);
+BEGIN
+    this.f_view := BaseViewWrapper__sget_NULL_VIEW_WRAPPER()
+    this.f_ANDROID_STRING_ARRAY := jr_newObjArray(14)
+    this.f_TOTAL_ONDRAWS := jr_str(" Total onDraws: ")
+    this.f_ONDRAWS_RATE := jr_str(" onDraws(/10) Sec: ")
+END AndroidGameStatistics__initFields;
+PROCEDURE AndroidGameStatistics__init_0__p*(this: AndroidGameStatistics);
+  VAR
+    l_stringUtil: Object
+    l_index: INT32
+BEGIN
+    BaseGameStatistics__init_0__h(this)
+    AndroidGameStatistics__initFields(this)
+        l_stringUtil := StringUtil__s_getInstance_0__h()
+        l_index := 0
+        WHILE (l_index < jr_alen(this.f_ANDROID_STRING_ARRAY)) DO
+            this.f_ANDROID_STRING_ARRAY.a[l_index] := jgetf_EMPTY_STRING__cStringUtil(l_stringUtil)
+            l_index := l_index + 1
+        END
+END AndroidGameStatistics__init_0__p;
+PROCEDURE AndroidGameStatistics__new_0__p*(): Object;
+  VAR this: AndroidGameStatistics
+BEGIN
+    AndroidGameStatistics__clinit()
+    NEW(this)
+    AndroidGameStatistics__init_0__p(this)
+    RETURN this
+END AndroidGameStatistics__new_0__p;
+PROCEDURE (this: AndroidGameStatistics) m_initView_1__pO_rV*(l_view: Object);
+BEGIN
+        AndroidGameStatistics__super_init_0__h(this)
+        this.f_view := ViewWrapper__new_1__hO(l_view)
+        this.f_totalOnDraws := 0
+END m_initView_1__pO_rV;
+PROCEDURE (this: AndroidGameStatistics) m_process_0__p_rV*();
+BEGIN
+        jm_postInvalidate_0__h__cBaseViewWrapper(this.f_view)
+END m_process_0__p_rV;
+PROCEDURE (this: AndroidGameStatistics) m_nextOnDraw_0__p_rV*();
+BEGIN
+        this.f_totalOnDraws := this.f_totalOnDraws + 1
+END m_nextOnDraw_0__p_rV;
+PROCEDURE (this: AndroidGameStatistics) m_toStringArray_0__p_rAT*(): JObjArray;
+  VAR
+    l_stringArray: JObjArray
+    l_index: INT32
+    l_totalTime: INT64
+BEGIN
+        l_stringArray := AndroidGameStatistics__super_toStringArray_0__h(this)
+        l_index := 0
+        WHILE (l_index < jr_alen(l_stringArray)) DO
+            this.f_ANDROID_STRING_ARRAY.a[l_index] := l_stringArray.a[l_index]
+            l_index := l_index + 1
+        END
+        l_totalTime := jm_getElapsed_1__hJ__cTimeDelayHelper(AndroidGameStatistics__u_getTimeDelayHelper_0__h(this), jgetf_startTime__cGameTickTimeDelayHelper(this.f_gameTickTimeDelayHelper))
+        l_totalTime := (jr_ldiv(l_totalTime, 10000))
+        this.f_ANDROID_STRING_ARRAY.a[10] := this.f_TOTAL_ONDRAWS
+        this.f_ANDROID_STRING_ARRAY.a[11] := Long__s_toString_1__hJ(this.f_totalOnDraws)
+        this.f_ANDROID_STRING_ARRAY.a[12] := this.f_ONDRAWS_RATE
+        this.f_ANDROID_STRING_ARRAY.a[13] := Long__s_toString_1__hJ(jr_ldiv(this.f_totalOnDraws, l_totalTime))
+        RETURN this.f_ANDROID_STRING_ARRAY
+    RETURN NIL
+END m_toStringArray_0__p_rAT;
+PROCEDURE (this: AndroidGameStatistics) m_toString_0__p_rT*(): Object;
+  VAR
+    l_totalTime: INT64
+    l_stringBuffer: Object
+    l_drawsOverTime: Object
+BEGIN
+        l_totalTime := jm_getElapsed_1__hJ__cTimeDelayHelper(AndroidGameStatistics__u_getTimeDelayHelper_0__h(this), jgetf_startTime__cGameTickTimeDelayHelper(this.f_gameTickTimeDelayHelper))
+        l_totalTime := (jr_ldiv(l_totalTime, 1000))
+        IF (l_totalTime > 0) THEN
+            l_stringBuffer := StringMaker__new_0__h()
+            jm_append_1__hT__cStringMaker(l_stringBuffer, AndroidGameStatistics__super_toStringAt_1__hJ(this, l_totalTime))
+            IF (this.f_totalOnDraws > 0) THEN
+                jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_TOTAL_ONDRAWS)
+                jm_append_1__hT__cStringMaker(l_stringBuffer, Long__s_toString_1__hJ(this.f_totalOnDraws))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_ONDRAWS_RATE)
+                l_drawsOverTime := Long__s_toString_1__hJ(jr_ldiv(this.f_totalOnDraws, l_totalTime))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, l_drawsOverTime)
+            END
+            RETURN jm_toString_0__h__cStringMaker(l_stringBuffer)
+        ELSE
+            RETURN this.f_NOT
+        END
+    RETURN NIL
+END m_toString_0__p_rT;
 

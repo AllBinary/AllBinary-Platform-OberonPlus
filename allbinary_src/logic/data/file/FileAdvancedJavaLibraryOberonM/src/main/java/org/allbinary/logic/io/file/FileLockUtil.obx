@@ -1,185 +1,194 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.logic.io.file*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.logic.io.file
-unit FileLockUtil;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicArrayList, LogUtil, AbFileOutputStream, AbFile;
-
-type
-  {AB:TYPES}
-  TFileLockUtil = class(TObject)
-  public
-    logUtil: TLogUtil;
-    class var instance: TFileLockUtil;
-    procedure InitFields;
-        class function getInstance: TFileLockUtil; static;
-        constructor Create;
-        function getAll(vector: TBasicArrayList; isReturnOnFailure: Boolean): TBasicArrayList; virtual;
-        function getAllPossible(vector: TBasicArrayList): TBasicArrayList; virtual;
-        function getAllOrNone(vector: TBasicArrayList): TBasicArrayList; virtual;
-        function getLock(file_: TAbFile): TFileLock; overload; virtual;
-        function getLock(fileOutputStream: TAbFileOutputStream): TFileLock; overload; virtual;
-        function getLock(fileChannel_: TFileChannel): TFileLock; overload; virtual;
-  end;
-
-implementation
-uses
-  BasicArrayListD, StdUtil, StreamUtil;
-
-
-{AB:CODE}
-
-procedure TFileLockUtil.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-end;
-    
-
-class function TFileLockUtil.getInstance: TFileLockUtil;
-begin
-        Exit(TFileLockUtil.instance);
-end;
-    
-
-constructor TFileLockUtil.Create;
-begin
-    inherited Create;
-    InitFields;
-end;
-    
-
-// throws Exception
-function TFileLockUtil.getAll(vector: TBasicArrayList; isReturnOnFailure: Boolean): TBasicArrayList;
-var
-  fileLockVector: TBasicArrayList;
-  size: Integer;
-  file_: TAbFile;
-  fileLock_: TFileLock;
-  index: Integer;
-begin
-        fileLockVector := TBasicArrayListD.Create();
-        size := vector.size();
-        for index := 0 to size - 1 do begin
-            file_ := TAbFile(TJava.ToObject(vector.get(index)));
-            fileLock_ := Self.getLock(file_);
-            if (fileLock_) <> (nil) then begin
-                Self.logUtil.putF('File Lock Obtained: ' + TJava.ToString(file_.getAbsolutePath()), TJava.Box(Self), 'getAll');
-                fileLockVector.add(TJava.Box(fileLock_));
-            end else if isReturnOnFailure then begin
-                Self.logUtil.putF('Total Locks Obtained: ' + IntToStr(fileLockVector.size()), TJava.Box(Self), 'getAll');
-                Exit(fileLockVector);
-            end;
-        end;
-        Self.logUtil.putF('Total Locks Obtained: ' + IntToStr(fileLockVector.size()), TJava.Box(Self), 'getAll');
-        Exit(fileLockVector);
-end;
-    
-
-// throws Exception
-function TFileLockUtil.getAllPossible(vector: TBasicArrayList): TBasicArrayList;
-begin
-        Exit(Self.getAll(vector, False));
-end;
-    
-
-// throws Exception
-function TFileLockUtil.getAllOrNone(vector: TBasicArrayList): TBasicArrayList;
-var
-  fileLockVector: TBasicArrayList;
-begin
-        fileLockVector := Self.getAll(vector, True);
-        if (vector.size()) <> (fileLockVector.size()) then begin
-            Exit(TBasicArrayListD.Create());
-        end else begin
-            Exit(fileLockVector);
-        end;
-end;
-    
-
-// throws Exception
-function TFileLockUtil.getLock(file_: TAbFile): TFileLock;
-begin
-        try
-        try
-            Exit(Self.getLock(TAbFileOutputStream.createFromAbFileAppend(file_, True)));
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put('Exception returns null', TJava.Box(Self), 'getLock', TJava.Box(e));
-            Exit(nil);
-            end;
-        end;
-        finally
-        end;
-end;
-    
-
-// throws Exception
-function TFileLockUtil.getLock(fileOutputStream: TAbFileOutputStream): TFileLock;
-var
-  fileLock_: TFileLock;
-begin
-        try
-        try
-            fileLock_ := Self.getLock(fileOutputStream.getChannel());
-            Exit(fileLock_);
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put('Exception returns null', TJava.Box(Self), 'getLock', TJava.Box(e));
-            Exit(nil);
-            end;
-        end;
-        finally
-            Self.logUtil.putF('Finally - Closing FileOutputStream', TJava.Box(Self), 'getLock');
-            TStreamUtil.getInstance().close(fileOutputStream);
-        end;
-end;
-    
-
-// throws Exception
-function TFileLockUtil.getLock(fileChannel_: TFileChannel): TFileLock;
-var
-  fileLock_: TFileLock;
-begin
-        try
-        try
-            fileLock_ := fileChannel_.tryLock();
-            Exit(fileLock_);
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put('Exception returns null', TJava.Box(Self), 'getLock', TJava.Box(e));
-            Exit(nil);
-            end;
-        end;
-        finally
-            Self.logUtil.putF('Finally - Closing FileChannel', TJava.Box(Self), 'getLock');
-            fileChannel_.close();
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TFileLockUtil.instance := TFileLockUtil.Create();
-  {AB:END}
-
-end.
+(*jclass FileLockUtil extends Object*)
+TYPE
+  FileLockUtil* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+  END
+VAR
+  FileLockUtil__sinit: BOOLEAN
+  FileLockUtil__sv_instance*: Object
+PROCEDURE FileLockUtil__sget_instance*(): Object; BEGIN FileLockUtil__clinit(); RETURN FileLockUtil__sv_instance END FileLockUtil__sget_instance;
+PROCEDURE FileLockUtil__sset_instance*(v: Object): Object; BEGIN FileLockUtil__clinit(); FileLockUtil__sv_instance := v; RETURN v END FileLockUtil__sset_instance;
+PROCEDURE FileLockUtil__clinit*();
+BEGIN
+    IF FileLockUtil__sinit THEN RETURN END
+    FileLockUtil__sinit := TRUE
+    Object__clinit()
+    FileLockUtil__sv_instance := FileLockUtil__new_0__h()
+END FileLockUtil__clinit;
+PROCEDURE FileLockUtil__initFields*(this: FileLockUtil);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+END FileLockUtil__initFields;
+PROCEDURE FileLockUtil__s_getInstance_0__p*(): Object;
+BEGIN
+    FileLockUtil__clinit()
+        RETURN FileLockUtil__sget_instance()
+    RETURN NIL
+END FileLockUtil__s_getInstance_0__p;
+PROCEDURE FileLockUtil__init_0__p*(this: FileLockUtil);
+BEGIN
+    Object__init_0__h(this)
+    FileLockUtil__initFields(this)
+END FileLockUtil__init_0__p;
+PROCEDURE FileLockUtil__new_0__p*(): Object;
+  VAR this: FileLockUtil
+BEGIN
+    FileLockUtil__clinit()
+    NEW(this)
+    FileLockUtil__init_0__p(this)
+    RETURN this
+END FileLockUtil__new_0__p;
+PROCEDURE (this: FileLockUtil) m_getAll_2__pOZ_rO*(l_vector: Object; l_isReturnOnFailure: BOOLEAN): Object;
+  VAR
+    l_fileLockVector: Object
+    l_size: INT32
+    l_file: Object
+    l_fileLock: Object
+    l_index: INT32
+BEGIN
+        l_fileLockVector := BasicArrayListD__new_0__h()
+        l_size := jm_size_0__h__cBasicArrayList(l_vector)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_file := jcast_AbFile(jm_get_1__hI__cBasicArrayList(l_vector, l_index))
+            l_fileLock := FileLockUtil__u_getLock_1__hO(this, l_file)
+            IF (l_fileLock # NIL) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("File Lock Obtained: "), jm_getAbsolutePath_0__h__cAbFile(l_file)), this, jr_str("getAll"))
+                jm_add_1__hO__cBasicArrayList(l_fileLockVector, l_fileLock)
+            ELSIF l_isReturnOnFailure THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Total Locks Obtained: "), jr_strI(jm_size_0__h__cBasicArrayList(l_fileLockVector))), this, jr_str("getAll"))
+                RETURN l_fileLockVector
+            END
+            l_index := l_index + 1
+        END
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Total Locks Obtained: "), jr_strI(jm_size_0__h__cBasicArrayList(l_fileLockVector))), this, jr_str("getAll"))
+        RETURN l_fileLockVector
+    RETURN NIL
+END m_getAll_2__pOZ_rO;
+PROCEDURE (this: FileLockUtil) m_getAllPossible_1__pO_rO*(l_vector: Object): Object;
+BEGIN
+        RETURN FileLockUtil__u_getAll_2__hOZ(this, l_vector, FALSE)
+    RETURN NIL
+END m_getAllPossible_1__pO_rO;
+PROCEDURE (this: FileLockUtil) m_getAllOrNone_1__pO_rO*(l_vector: Object): Object;
+  VAR
+    l_fileLockVector: Object
+BEGIN
+        l_fileLockVector := FileLockUtil__u_getAll_2__hOZ(this, l_vector, TRUE)
+        IF (jm_size_0__h__cBasicArrayList(l_vector) # jm_size_0__h__cBasicArrayList(l_fileLockVector)) THEN
+            RETURN BasicArrayListD__new_0__h()
+        ELSE
+            RETURN l_fileLockVector
+        END
+    RETURN NIL
+END m_getAllOrNone_1__pO_rO;
+PROCEDURE (this: FileLockUtil) m_getLock_1__pO_rO*(l_file: Object): Object;
+  VAR
+    l_e: Object
+    jres_N72351: JAny
+    jexc_N72351: Object
+    jtbrk_N72351: BOOLEAN
+    jtcont_N72351: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N72351();
+  BEGIN
+            jretv := FileLockUtil__u_getLock_1__hO(this, AbFileOutputStream__s_createFromAbFileAppend_2__hOZ(l_file, TRUE)); jret := TRUE; RETURN
+  END jtry_N72351;
+BEGIN
+        jtbrk_N72351 := FALSE; jtcont_N72351 := FALSE
+        PCALL(jres_N72351, jtry_N72351)
+        IF jres_N72351 # NIL THEN
+            jexc_N72351 := jr_excObj(jres_N72351)
+            IF jisa_Exception(jexc_N72351) THEN
+                l_e := jexc_N72351
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_str("Exception returns null"), this, jr_str("getLock"), l_e)
+            jretv := NIL
+            RETURN jretv
+            ELSE
+                RAISE(jres_N72351)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_getLock_1__pO_rO;
+PROCEDURE (this: FileLockUtil) m_getLock_1__pO_rO*(l_fileOutputStream: Object): Object;
+  VAR
+    l_fileLock: Object
+    l_e: Object
+    jres_N72558: JAny
+    jexc_N72558: Object
+    jtbrk_N72558: BOOLEAN
+    jtcont_N72558: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N72558();
+  BEGIN
+            l_fileLock := FileLockUtil__u_getLock_1__hO(this, jm_getChannel_0__h__cAbFileOutputStream(l_fileOutputStream))
+            jretv := l_fileLock; jret := TRUE; RETURN
+  END jtry_N72558;
+BEGIN
+        jtbrk_N72558 := FALSE; jtcont_N72558 := FALSE
+        PCALL(jres_N72558, jtry_N72558)
+        IF jres_N72558 # NIL THEN
+            jexc_N72558 := jr_excObj(jres_N72558)
+            IF jisa_Exception(jexc_N72558) THEN
+                l_e := jexc_N72558
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_str("Exception returns null"), this, jr_str("getLock"), l_e)
+            jretv := NIL
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Finally - Closing FileOutputStream"), this, jr_str("getLock"))
+            jm_close_1__hO__cStreamUtil(StreamUtil__s_getInstance_0__h(), l_fileOutputStream)
+            RETURN jretv
+            ELSE
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Finally - Closing FileOutputStream"), this, jr_str("getLock"))
+            jm_close_1__hO__cStreamUtil(StreamUtil__s_getInstance_0__h(), l_fileOutputStream)
+                RAISE(jres_N72558)
+            END
+        END
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Finally - Closing FileOutputStream"), this, jr_str("getLock"))
+            jm_close_1__hO__cStreamUtil(StreamUtil__s_getInstance_0__h(), l_fileOutputStream)
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_getLock_1__pO_rO;
+PROCEDURE (this: FileLockUtil) m_getLock_1__pO_rO*(l_fileChannel: Object): Object;
+  VAR
+    l_fileLock: Object
+    l_e: Object
+    jres_N72865: JAny
+    jexc_N72865: Object
+    jtbrk_N72865: BOOLEAN
+    jtcont_N72865: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N72865();
+  BEGIN
+            l_fileLock := jm_tryLock_0__h__cFileChannel(l_fileChannel)
+            jretv := l_fileLock; jret := TRUE; RETURN
+  END jtry_N72865;
+BEGIN
+        jtbrk_N72865 := FALSE; jtcont_N72865 := FALSE
+        PCALL(jres_N72865, jtry_N72865)
+        IF jres_N72865 # NIL THEN
+            jexc_N72865 := jr_excObj(jres_N72865)
+            IF jisa_Exception(jexc_N72865) THEN
+                l_e := jexc_N72865
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_str("Exception returns null"), this, jr_str("getLock"), l_e)
+            jretv := NIL
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Finally - Closing FileChannel"), this, jr_str("getLock"))
+            jm_close_0__h__cFileChannel(l_fileChannel)
+            RETURN jretv
+            ELSE
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Finally - Closing FileChannel"), this, jr_str("getLock"))
+            jm_close_0__h__cFileChannel(l_fileChannel)
+                RAISE(jres_N72865)
+            END
+        END
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Finally - Closing FileChannel"), this, jr_str("getLock"))
+            jm_close_0__h__cFileChannel(l_fileChannel)
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_getLock_1__pO_rO;
 

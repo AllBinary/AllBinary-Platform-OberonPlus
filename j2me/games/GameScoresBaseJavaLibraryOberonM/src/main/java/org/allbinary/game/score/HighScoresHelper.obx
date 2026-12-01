@@ -1,107 +1,79 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.score*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.score
-unit HighScoresHelper;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, CircularIndexUtil, HighScores, HighScoresHelperBase;
-
-type
-  {AB:TYPES}
-  THighScoresHelper = class(THighScoresHelperBase)
-  public
-    circularIndexUtil: TCircularIndexUtil;
-    lastIndex: Integer;
-    procedure InitFields;
-    constructor Create;
-        procedure setHighScoresArray(highScoresArrayP: TArray<THighScores>); override;
-        function getNextHighScores: THighScores; override;
-        function isAnyHighScores: Boolean; override;
-  end;
-
-implementation
-
-{AB:CODE}
-
-procedure THighScoresHelper.InitFields;
-begin
-  Self.circularIndexUtil := TCircularIndexUtil.createInstanceAt(0, 0);
-  Self.lastIndex := -1;
-end;
-
-constructor THighScoresHelper.Create;
-begin
-  inherited Create;
-  InitFields;
-end;
-    
-
-procedure THighScoresHelper.setHighScoresArray(highScoresArrayP: TArray<THighScores>);
-begin
-        inherited setHighScoresArray(highScoresArrayP);
-        Self.circularIndexUtil.setSize(System.Length(Self.highScoresArrayP));
-end;
-    
-
-function THighScoresHelper.getNextHighScores: THighScores;
-var
-  highScores_: THighScores;
-  index: Integer;
-begin
-        highScores_ := Self.highScoresArrayP[Self.circularIndexUtil.getIndex()];
-        index := 0;
-        while ((((highScores_.getTotal()) < (1)) or ((Self.lastIndex) = (Self.circularIndexUtil.getIndex())))) and ((index) < (System.Length(Self.highScoresArrayP))) do begin
-            Self.circularIndexUtil.next();
-            highScores_ := Self.highScoresArrayP[Self.circularIndexUtil.getIndex()];
-            Inc(index);
-        end;
-        Self.lastIndex := Self.circularIndexUtil.getIndex();
-        Exit(highScores_);
-end;
-    
-
-function THighScoresHelper.isAnyHighScores: Boolean;
-var
-  anyScores: Boolean;
-  highScores_: THighScores;
-  index: Integer;
-begin
-        if (System.Length(Self.highScoresArrayP)) < (1) then begin
-            Exit(False);
-        end;
-        anyScores := False;
+(*jclass HighScoresHelper extends HighScoresHelperBase*)
+TYPE
+  HighScoresHelper* = POINTER TO RECORD (HighScoresHelperBase)
+    f_circularIndexUtil*: Object
+    f_lastIndex*: INT32
+  END
+VAR
+  HighScoresHelper__sinit: BOOLEAN
+PROCEDURE HighScoresHelper__clinit*();
+BEGIN
+    IF HighScoresHelper__sinit THEN RETURN END
+    HighScoresHelper__sinit := TRUE
+    HighScoresHelperBase__clinit()
+END HighScoresHelper__clinit;
+PROCEDURE HighScoresHelper__initFields*(this: HighScoresHelper);
+BEGIN
+    this.f_circularIndexUtil := CircularIndexUtil__s_createInstanceAt_2__hII(0, 0)
+    this.f_lastIndex := (-1)
+END HighScoresHelper__initFields;
+PROCEDURE HighScoresHelper__init_0__p*(this: HighScoresHelper);
+BEGIN
+    HighScoresHelperBase__init_0__h(this)
+    HighScoresHelper__initFields(this)
+END HighScoresHelper__init_0__p;
+PROCEDURE HighScoresHelper__new_0__p*(): Object;
+  VAR this: HighScoresHelper
+BEGIN
+    HighScoresHelper__clinit()
+    NEW(this)
+    HighScoresHelper__init_0__p(this)
+    RETURN this
+END HighScoresHelper__new_0__p;
+PROCEDURE (this: HighScoresHelper) m_setHighScoresArray_1__pAO_rV*(l_highScoresArrayP: JObjArray);
+BEGIN
+        HighScoresHelper__super_setHighScoresArray_1__hAO(this, l_highScoresArrayP)
+        jm_setSize_1__hI__cCircularIndexUtil(this.f_circularIndexUtil, jr_alen(this.f_highScoresArrayP))
+END m_setHighScoresArray_1__pAO_rV;
+PROCEDURE (this: HighScoresHelper) m_getNextHighScores_0__p_rO*(): Object;
+  VAR
+    l_highScores: Object
+    l_index: INT32
+BEGIN
+        l_highScores := this.f_highScoresArrayP.a[jm_getIndex_0__h__cCircularIndexUtil(this.f_circularIndexUtil)]
+        l_index := 0
+        WHILE ((((jm_getTotal_0__h__cHighScores(l_highScores) < 1) OR (this.f_lastIndex = jm_getIndex_0__h__cCircularIndexUtil(this.f_circularIndexUtil)))) & (l_index < jr_alen(this.f_highScoresArrayP))) DO
+            jm_next_0__h__cCircularIndexUtil(this.f_circularIndexUtil)
+            l_highScores := this.f_highScoresArrayP.a[jm_getIndex_0__h__cCircularIndexUtil(this.f_circularIndexUtil)]
+            l_index := l_index + 1
+        END
+        this.f_lastIndex := jm_getIndex_0__h__cCircularIndexUtil(this.f_circularIndexUtil)
+        RETURN l_highScores
+    RETURN NIL
+END m_getNextHighScores_0__p_rO;
+PROCEDURE (this: HighScoresHelper) m_isAnyHighScores_0__p_rZ*(): BOOLEAN;
+  VAR
+    l_anyScores: BOOLEAN
+    l_highScores: Object
+    l_index: INT32
+BEGIN
+        IF (jr_alen(this.f_highScoresArrayP) < 1) THEN
+            RETURN FALSE
+        END
+        l_anyScores := FALSE
         
-        for index := (System.Length(Self.highScoresArrayP)) - (1) downto 0 do begin
-            highScores_ := Self.highScoresArrayP[index];
-            if (highScores_.getTotal()) > (0) then begin
-                anyScores := True;
-            end;
-        end;
-        Exit(anyScores);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+        l_index := (jr_alen(this.f_highScoresArrayP) - 1)
+        WHILE (l_index >= 0) DO
+            l_highScores := this.f_highScoresArrayP.a[l_index]
+            IF (jm_getTotal_0__h__cHighScores(l_highScores) > 0) THEN
+                l_anyScores := TRUE
+            END
+            l_index := l_index - 1
+        END
+        RETURN l_anyScores
+    RETURN FALSE
+END m_isAnyHighScores_0__p_rZ;
 

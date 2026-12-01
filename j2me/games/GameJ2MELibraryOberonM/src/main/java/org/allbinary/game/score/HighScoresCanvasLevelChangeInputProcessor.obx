@@ -1,143 +1,92 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.score*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.score
-unit HighScoresCanvasLevelChangeInputProcessor;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Graphics, HighScoresCanvas, DisplayInfoSingleton, MyFontProcessor, UpdateMyFontInterface, HighScoresCanvasInputProcessor;
-
-type
-  {AB:TYPES}
-  THighScoresCanvasLevelChangeInputProcessor = class(THighScoresCanvasInputProcessor, IUpdateMyFontInterface)
-  public
-    displayInfoSingleton: TDisplayInfoSingleton;
-    INSTRUCTIONS: string;
-    myFontProcessor: TMyFontProcessor;
-    anchor: Integer;
-    fontHeight: Integer;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(highScoresCanvas_: THighScoresCanvas);
-        procedure updateMeasurement(graphics_: TGraphics); virtual;
-        procedure open; virtual;
-        procedure close; virtual;
-        procedure update; virtual;
-        procedure paint(graphics_: TGraphics); virtual;
-  end;
-
-implementation
-uses
-  Canvas, Font, GameKeyEventHandler, GameKeyEventUtil, Anchor, UpdateMyFontProcessor, BasicArrayList;
-
-
-{AB:CODE}
-
-procedure THighScoresCanvasLevelChangeInputProcessor.InitFields;
-begin
-  Self.displayInfoSingleton := TDisplayInfoSingleton.getInstance();
-  Self.INSTRUCTIONS := '(Right = Next Track, Left = Previous Track)';
-  Self.myFontProcessor := TUpdateMyFontProcessor.Create(Self);
-  Self.anchor := TAnchor.TOP_LEFT;
-  Self.fontHeight := 0;
-end;
-
-function THighScoresCanvasLevelChangeInputProcessor.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor THighScoresCanvasLevelChangeInputProcessor.Create(highScoresCanvas_: THighScoresCanvas);
-begin
-        inherited Create(highScoresCanvas_);
-        InitFields;
-end;
-    
-
-procedure THighScoresCanvasLevelChangeInputProcessor.updateMeasurement(graphics_: TGraphics);
-var
-  font_: TFont;
-begin
-        font_ := graphics_.getFont();
-        Self.fontHeight := font_.getHeight();
-        Self.myFontProcessor := TMyFontProcessor.getInstance();
-end;
-    
-
-procedure THighScoresCanvasLevelChangeInputProcessor.open;
-begin
-        TGameKeyEventHandler.getInstance().addListener(Self);
-end;
-    
-
-procedure THighScoresCanvasLevelChangeInputProcessor.close;
-begin
-        TGameKeyEventHandler.getInstance().removeListener(Self);
-end;
-    
-
-procedure THighScoresCanvasLevelChangeInputProcessor.update;
-var
-  list: TBasicArrayList;
-  size: Integer;
-  anyType: TObject;
-  key: Integer;
-  index: Integer;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        list := Self.getGameKeyEventList();
-        size := list.size();
-        for index := 0 to size - 1 do begin
-            anyType := TJava.Box(list.objectArray[index]);
-            key := TGameKeyEventUtil.getKey(TJava.Box(anyType));
-            if (key) = (TCanvas.RIGHT) then begin
-                Self.getHighScoresCanvas().getGameInfo().nextGameLevel();
-            end else if (key) = (TCanvas.LEFT) then begin
-                Self.getHighScoresCanvas().getGameInfo().previousGameLevel();
-            end;
-            Self.getHighScoresCanvas().executeUpdate();
-        end;
-        list.clear();
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-procedure THighScoresCanvasLevelChangeInputProcessor.paint(graphics_: TGraphics);
-var
-  width: Integer;
-  topScoresWidth: Integer;
-begin
-        Self.myFontProcessor.process(graphics_);
-        width := Self.displayInfoSingleton.getLastWidth();
-        topScoresWidth := (TJava.SignedRightShift(graphics_.getFont().stringWidth(Self.INSTRUCTIONS), 1));
-        graphics_.drawString(Self.INSTRUCTIONS, ((TJava.SignedRightShift(width, 1))) - (topScoresWidth), (Self.fontHeight) * (2), Self.anchor);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass HighScoresCanvasLevelChangeInputProcessor extends HighScoresCanvasInputProcessor implements UpdateMyFontInterface*)
+TYPE
+  HighScoresCanvasLevelChangeInputProcessor* = POINTER TO RECORD (HighScoresCanvasInputProcessor)
+    f_displayInfoSingleton*: Object
+    f_INSTRUCTIONS*: Object
+    f_myFontProcessor*: Object
+    f_anchor*: INT32
+    f_fontHeight*: INT32
+  END
+VAR
+  HighScoresCanvasLevelChangeInputProcessor__sinit: BOOLEAN
+PROCEDURE HighScoresCanvasLevelChangeInputProcessor__clinit*();
+BEGIN
+    IF HighScoresCanvasLevelChangeInputProcessor__sinit THEN RETURN END
+    HighScoresCanvasLevelChangeInputProcessor__sinit := TRUE
+    HighScoresCanvasInputProcessor__clinit()
+END HighScoresCanvasLevelChangeInputProcessor__clinit;
+PROCEDURE HighScoresCanvasLevelChangeInputProcessor__initFields*(this: HighScoresCanvasLevelChangeInputProcessor);
+BEGIN
+    this.f_displayInfoSingleton := DisplayInfoSingleton__s_getInstance_0__h()
+    this.f_INSTRUCTIONS := jr_str("(Right = Next Track, Left = Previous Track)")
+    this.f_myFontProcessor := UpdateMyFontProcessor__new_1__hO(this)
+    this.f_anchor := Anchor__sget_TOP_LEFT()
+    this.f_fontHeight := 0
+END HighScoresCanvasLevelChangeInputProcessor__initFields;
+PROCEDURE HighScoresCanvasLevelChangeInputProcessor__init_1__pO*(this: HighScoresCanvasLevelChangeInputProcessor; l_highScoresCanvas: Object);
+BEGIN
+        HighScoresCanvasInputProcessor__init_1__hO(this, l_highScoresCanvas)
+        HighScoresCanvasLevelChangeInputProcessor__initFields(this)
+END HighScoresCanvasLevelChangeInputProcessor__init_1__pO;
+PROCEDURE HighScoresCanvasLevelChangeInputProcessor__new_1__pO*(l_highScoresCanvas: Object): Object;
+  VAR this: HighScoresCanvasLevelChangeInputProcessor
+BEGIN
+    HighScoresCanvasLevelChangeInputProcessor__clinit()
+    NEW(this)
+    HighScoresCanvasLevelChangeInputProcessor__init_1__pO(this, l_highScoresCanvas)
+    RETURN this
+END HighScoresCanvasLevelChangeInputProcessor__new_1__pO;
+PROCEDURE (this: HighScoresCanvasLevelChangeInputProcessor) m_updateMeasurement_1__pO_rV*(l_graphics: Object);
+  VAR
+    l_font: Object
+BEGIN
+        l_font := jm_getFont_0__h__cGraphics(l_graphics)
+        this.f_fontHeight := jm_getHeight_0__h__cFont(l_font)
+        this.f_myFontProcessor := MyFontProcessor__s_getInstance_0__h()
+END m_updateMeasurement_1__pO_rV;
+PROCEDURE (this: HighScoresCanvasLevelChangeInputProcessor) m_open_0__p_rV*();
+BEGIN
+        jm_addListener_1__hO__cGameKeyEventHandler(GameKeyEventHandler__s_getInstance_0__h(), this)
+END m_open_0__p_rV;
+PROCEDURE (this: HighScoresCanvasLevelChangeInputProcessor) m_close_0__p_rV*();
+BEGIN
+        jm_removeListener_1__hO__cGameKeyEventHandler(GameKeyEventHandler__s_getInstance_0__h(), this)
+END m_close_0__p_rV;
+PROCEDURE (this: HighScoresCanvasLevelChangeInputProcessor) m_update_0__p_rV*();
+  VAR
+    l_list: Object
+    l_size: INT32
+    l_anyType: Object
+    l_key: INT32
+    l_index: INT32
+BEGIN
+        l_list := HighScoresCanvasLevelChangeInputProcessor__u_getGameKeyEventList_0__h(this)
+        l_size := jm_size_0__h__cBasicArrayList(l_list)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_anyType := jr_elemObjArray(jgetf_objectArray__cBasicArrayList(l_list), l_index)
+            l_key := GameKeyEventUtil__s_getKey_1__hO(l_anyType)
+            IF (l_key = Canvas__sget_RIGHT()) THEN
+                jm_nextGameLevel_0__h__cGameInfo(jm_getGameInfo_0__h__cHighScoresCanvas(HighScoresCanvasLevelChangeInputProcessor__u_getHighScoresCanvas_0__h(this)))
+            ELSIF (l_key = Canvas__sget_LEFT()) THEN
+                jm_previousGameLevel_0__h__cGameInfo(jm_getGameInfo_0__h__cHighScoresCanvas(HighScoresCanvasLevelChangeInputProcessor__u_getHighScoresCanvas_0__h(this)))
+            END
+            jm_executeUpdate_0__h__cHighScoresCanvas(HighScoresCanvasLevelChangeInputProcessor__u_getHighScoresCanvas_0__h(this))
+            l_index := l_index + 1
+        END
+        jm_clear_0__h__cBasicArrayList(l_list)
+END m_update_0__p_rV;
+PROCEDURE (this: HighScoresCanvasLevelChangeInputProcessor) m_paint_1__pO_rV*(l_graphics: Object);
+  VAR
+    l_width: INT32
+    l_topScoresWidth: INT32
+BEGIN
+        jm_process_1__hO__cMyFontProcessor(this.f_myFontProcessor, l_graphics)
+        l_width := jm_getLastWidth_0__h__cDisplayInfoSingleton(this.f_displayInfoSingleton)
+        l_topScoresWidth := (jr_ishr(jm_stringWidth_1__hT__cFont(jm_getFont_0__h__cGraphics(l_graphics), this.f_INSTRUCTIONS), 1))
+        jm_drawString_4__hTIII__cGraphics(l_graphics, this.f_INSTRUCTIONS, ((jr_ishr(l_width, 1)) - l_topScoresWidth), (this.f_fontHeight * 2), this.f_anchor)
+END m_paint_1__pO_rV;
 

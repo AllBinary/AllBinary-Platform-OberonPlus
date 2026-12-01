@@ -1,147 +1,122 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.score*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.score
-unit ScoreComparator;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, RecordComparator, LogUtil;
-
-type
-  {AB:TYPES}
-  TScoreComparator = class(TInterfacedObject, IRecordComparator)
-  public
-    logUtil: TLogUtil;
-    isHighestBest: Boolean;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(isHighestBest: Boolean);
-        function getBestScore: Int64; virtual;
-        function compare(recordOne: TArray<ShortInt>; recordTwo: TArray<ShortInt>): Integer; virtual;
-        function getHighTooLow(scoreOne: Int64; scoreTwo: Int64): Integer; virtual;
-        function getLowTooHigh(scoreOne: Int64; scoreTwo: Int64): Integer; virtual;
-  end;
-
-implementation
-uses
-  CommonStrings;
-
-
-{AB:CODE}
-
-procedure TScoreComparator.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  
-end;
-
-function TScoreComparator.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TScoreComparator.Create(isHighestBest: Boolean);
-begin
-    inherited Create;
-    InitFields;
-        Self.isHighestBest := isHighestBest;
-end;
-    
-
-function TScoreComparator.getBestScore: Int64;
-begin
-        Exit(TJava.IfThen<Variant>(Self.isHighestBest, High(Int64), 0));
-end;
-    
-
-function TScoreComparator.compare(recordOne: TArray<ShortInt>; recordTwo: TArray<ShortInt>): Integer;
-var
-  byteArrayInputStreamOne: TByteArrayInputStream;
-  inputStreamOne: TDataInputStream;
-  byteArrayInputStreamTwo: TByteArrayInputStream;
-  inputStreamTwo: TDataInputStream;
-  scoreOne: Int64;
-  scoreTwo: Int64;
-  commonStrings_: TCommonStrings;
-begin
-        byteArrayInputStreamOne := TByteArrayInputStream.Create(recordOne);
-        inputStreamOne := TDataInputStream.Create(byteArrayInputStreamOne);
-        byteArrayInputStreamTwo := TByteArrayInputStream.Create(recordTwo);
-        inputStreamTwo := TDataInputStream.Create(byteArrayInputStreamTwo);
-        scoreOne := 0;
-        scoreTwo := 0;
-        try
-            inputStreamOne.readUTF();
-            inputStreamTwo.readUTF();
-            scoreOne := inputStreamOne.readLong();
-            scoreTwo := inputStreamTwo.readLong();
-        except
-            on e: TEOFException do begin
-            commonStrings_ := TCommonStrings.getInstance();
-            Self.logUtil.put(commonStrings_.EXCEPTION, TJava.Box(Self), 'compare', TJava.Box(e));
-            end;
-            on e: TIOException do begin
-            commonStrings_ := TCommonStrings.getInstance();
-            Self.logUtil.put(commonStrings_.EXCEPTION, TJava.Box(Self), 'compare', TJava.Box(e));
-            end;
-            on e: SysUtils.Exception do begin
-            commonStrings_ := TCommonStrings.getInstance();
-            Self.logUtil.put(commonStrings_.EXCEPTION, TJava.Box(Self), 'compare', TJava.Box(e));
-            end;
-        end;
-        if Self.isHighestBest then begin
-            Exit(Self.getHighTooLow(scoreOne, scoreTwo));
-        end else begin
-            Exit(Self.getLowTooHigh(scoreOne, scoreTwo));
-        end;
-end;
-    
-
-function TScoreComparator.getHighTooLow(scoreOne: Int64; scoreTwo: Int64): Integer;
-begin
-        if (scoreOne) > (scoreTwo) then begin
-            Exit(IRecordComparator.PRECEDES);
-        end else if (scoreOne) < (scoreTwo) then begin
-            Exit(IRecordComparator.FOLLOWS);
-        end else begin
-            Exit(IRecordComparator.EQUIVALENT);
-        end;
-end;
-    
-
-function TScoreComparator.getLowTooHigh(scoreOne: Int64; scoreTwo: Int64): Integer;
-begin
-        if (scoreOne) < (scoreTwo) then begin
-            Exit(IRecordComparator.PRECEDES);
-        end else if (scoreOne) > (scoreTwo) then begin
-            Exit(IRecordComparator.FOLLOWS);
-        end else begin
-            Exit(IRecordComparator.EQUIVALENT);
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass ScoreComparator extends Object implements RecordComparator*)
+TYPE
+  ScoreComparator* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_isHighestBest*: BOOLEAN
+  END
+VAR
+  ScoreComparator__sinit: BOOLEAN
+PROCEDURE ScoreComparator__clinit*();
+BEGIN
+    IF ScoreComparator__sinit THEN RETURN END
+    ScoreComparator__sinit := TRUE
+    Object__clinit()
+END ScoreComparator__clinit;
+PROCEDURE ScoreComparator__initFields*(this: ScoreComparator);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+END ScoreComparator__initFields;
+PROCEDURE ScoreComparator__init_1__pZ*(this: ScoreComparator; l_isHighestBest: BOOLEAN);
+BEGIN
+    Object__init_0__h(this)
+    ScoreComparator__initFields(this)
+        this.f_isHighestBest := l_isHighestBest
+END ScoreComparator__init_1__pZ;
+PROCEDURE ScoreComparator__new_1__pZ*(l_isHighestBest: BOOLEAN): Object;
+  VAR this: ScoreComparator
+BEGIN
+    ScoreComparator__clinit()
+    NEW(this)
+    ScoreComparator__init_1__pZ(this, l_isHighestBest)
+    RETURN this
+END ScoreComparator__new_1__pZ;
+PROCEDURE (this: ScoreComparator) m_getBestScore_0__p_rJ*(): INT64;
+  PROCEDURE jif_N69616(): INT64;
+  BEGIN
+    IF this.f_isHighestBest THEN RETURN Long__sget_MAX_VALUE() ELSE RETURN 0 END
+  END jif_N69616;
+BEGIN
+        RETURN jif_N69616()
+    RETURN 0
+END m_getBestScore_0__p_rJ;
+PROCEDURE (this: ScoreComparator) m_compare_2__pABAB_rI*(l_recordOne: JIntArray; l_recordTwo: JIntArray): INT32;
+  VAR
+    l_byteArrayInputStreamOne: Object
+    l_inputStreamOne: Object
+    l_byteArrayInputStreamTwo: Object
+    l_inputStreamTwo: Object
+    l_scoreOne: INT64
+    l_scoreTwo: INT64
+    l_commonStrings: Object
+    l_e: Object
+    jres_N69960: JAny
+    jexc_N69960: Object
+    jtbrk_N69960: BOOLEAN
+    jtcont_N69960: BOOLEAN
+  PROCEDURE jtry_N69960();
+  BEGIN
+            jm_readUTF_0__h__cDataInputStream(l_inputStreamOne)
+            jm_readUTF_0__h__cDataInputStream(l_inputStreamTwo)
+            l_scoreOne := jm_readLong_0__h__cDataInputStream(l_inputStreamOne)
+            l_scoreTwo := jm_readLong_0__h__cDataInputStream(l_inputStreamTwo)
+  END jtry_N69960;
+BEGIN
+        l_byteArrayInputStreamOne := ByteArrayInputStream__new_1__hAB(l_recordOne)
+        l_inputStreamOne := DataInputStream__new_1__hO(l_byteArrayInputStreamOne)
+        l_byteArrayInputStreamTwo := ByteArrayInputStream__new_1__hAB(l_recordTwo)
+        l_inputStreamTwo := DataInputStream__new_1__hO(l_byteArrayInputStreamTwo)
+        l_scoreOne := 0
+        l_scoreTwo := 0
+        jtbrk_N69960 := FALSE; jtcont_N69960 := FALSE
+        PCALL(jres_N69960, jtry_N69960)
+        IF jres_N69960 # NIL THEN
+            jexc_N69960 := jr_excObj(jres_N69960)
+            IF jisa_EOFException(jexc_N69960) THEN
+                l_e := jexc_N69960
+            l_commonStrings := CommonStrings__s_getInstance_0__h()
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(l_commonStrings), this, jr_str("compare"), l_e)
+            ELSIF jisa_IOException(jexc_N69960) THEN
+                l_e := jexc_N69960
+            l_commonStrings := CommonStrings__s_getInstance_0__h()
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(l_commonStrings), this, jr_str("compare"), l_e)
+            ELSIF jisa_Exception(jexc_N69960) THEN
+                l_e := jexc_N69960
+            l_commonStrings := CommonStrings__s_getInstance_0__h()
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(l_commonStrings), this, jr_str("compare"), l_e)
+            ELSE
+                RAISE(jres_N69960)
+            END
+        END
+        IF this.f_isHighestBest THEN
+            RETURN ScoreComparator__u_getHighTooLow_2__hJJ(this, l_scoreOne, l_scoreTwo)
+        ELSE
+            RETURN ScoreComparator__u_getLowTooHigh_2__hJJ(this, l_scoreOne, l_scoreTwo)
+        END
+    RETURN 0
+END m_compare_2__pABAB_rI;
+PROCEDURE (this: ScoreComparator) m_getHighTooLow_2__pJJ_rI*(l_scoreOne: INT64; l_scoreTwo: INT64): INT32;
+BEGIN
+        IF (l_scoreOne > l_scoreTwo) THEN
+            RETURN RecordComparator__sget_PRECEDES()
+        ELSIF (l_scoreOne < l_scoreTwo) THEN
+            RETURN RecordComparator__sget_FOLLOWS()
+        ELSE
+            RETURN RecordComparator__sget_EQUIVALENT()
+        END
+    RETURN 0
+END m_getHighTooLow_2__pJJ_rI;
+PROCEDURE (this: ScoreComparator) m_getLowTooHigh_2__pJJ_rI*(l_scoreOne: INT64; l_scoreTwo: INT64): INT32;
+BEGIN
+        IF (l_scoreOne < l_scoreTwo) THEN
+            RETURN RecordComparator__sget_PRECEDES()
+        ELSIF (l_scoreOne > l_scoreTwo) THEN
+            RETURN RecordComparator__sget_FOLLOWS()
+        ELSE
+            RETURN RecordComparator__sget_EQUIVALENT()
+        END
+    RETURN 0
+END m_getLowTooHigh_2__pJJ_rI;
 

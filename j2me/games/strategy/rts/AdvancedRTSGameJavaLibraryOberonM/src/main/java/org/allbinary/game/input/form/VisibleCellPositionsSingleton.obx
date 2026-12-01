@@ -1,243 +1,179 @@
-{
- 
-  AllBinary Open License Version 1 
-  Copyright (c) 2006 AllBinary 
-   
-  By agreeing to this license you and any business entity you represent are 
-  legally bound to the AllBinary Open License Version 1 legal agreement. 
-   
-  You may obtain the AllBinary Open License Version 1 legal agreement from 
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository. 
-   
-  Created By: Travis Berthelot 
-    
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.input.form
-unit VisibleCellPositionsSingleton;
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.input.form*)
 
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, SimpleTiledLayer, Graphics, RTSLayerEvent, BuildingEventListenerInterface, BasicArrayList, CellPosition, ScrollMapEvent, ScrollMapEventListenerInterface, AllBinaryEventObject, EventListenerInterface;
-
-type
-  {AB:TYPES}
-  TVisibleCellPositionsSingleton = class(TInterfacedObject, IBuildingEventListenerInterface, IScrollMapEventListenerInterface, IEventListenerInterface)
-  public
-    stationaryVisibleCellPositions: TArray<TArray<SmallInt>>;
-    visibleCellPositions: TArray<TArray<SmallInt>>;
-    currentlyVisibleCellPositions: TArray<TArray<SmallInt>>;
-    ALL_VISIBLE_TILEDLAYER: TSimpleTiledLayer;
-    simpleTiledLayer: TSimpleTiledLayer;
-    paintSimpleTiledLayer: TSimpleTiledLayer;
-    currentIndex: Integer;
-    class var instance: TVisibleCellPositionsSingleton;
-    procedure InitFields;
-    function JavaObject: TObject;
-        class function getInstance: TVisibleCellPositionsSingleton; static;
-        constructor Create;
-        procedure init(simpleTiledLayer_: TSimpleTiledLayer); virtual;
-        procedure onEvent(eventObject: TAllBinaryEventObject); virtual;
-        procedure onBuildingEvent(event: TRTSLayerEvent); virtual;
-        procedure onMoveEvent(scrollMapEvent_: TScrollMapEvent); virtual;
-        procedure addStationaryCellPositions(list: TBasicArrayList); virtual;
-        procedure removeStationaryCellPositions(list: TBasicArrayList); virtual;
-        procedure update; virtual;
-        function shouldProcess: Boolean; virtual;
-        procedure addCellPositions(list: TBasicArrayList); virtual;
-        function isVisible(cellPosition_: TCellPosition): Boolean; virtual;
-        procedure move(dx: Integer; dy: Integer); virtual;
-        procedure paint(graphics_: TGraphics); virtual;
-        procedure setSimpleTiledLayer(simpleTiledLayer_: TSimpleTiledLayer);
-        function getSimpleTiledLayer: TSimpleTiledLayer; virtual;
-  end;
-
-implementation
-uses
-  LocalPlayerBuildingEventHandler, ForcedLogUtil, ScrollMapEventHandler, NullUtil, EventStrings;
-
-
-{AB:CODE}
-
-procedure TVisibleCellPositionsSingleton.InitFields;
-begin
-  Self.stationaryVisibleCellPositions := TNullUtil.getInstance().NULL_SHORT_ARRAY_ARRAY;
-  Self.visibleCellPositions := TNullUtil.getInstance().NULL_SHORT_ARRAY_ARRAY;
-  Self.currentlyVisibleCellPositions := TNullUtil.getInstance().NULL_SHORT_ARRAY_ARRAY;
-  Self.ALL_VISIBLE_TILEDLAYER := TSimpleTiledLayer.Create(0, 0, 0, 0);
-  Self.simpleTiledLayer := Self.ALL_VISIBLE_TILEDLAYER;
-  Self.paintSimpleTiledLayer := Self.ALL_VISIBLE_TILEDLAYER;
-  
-end;
-
-function TVisibleCellPositionsSingleton.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-class function TVisibleCellPositionsSingleton.getInstance: TVisibleCellPositionsSingleton;
-begin
-        Exit(TVisibleCellPositionsSingleton.instance);
-end;
-    
-
-constructor TVisibleCellPositionsSingleton.Create;
-begin
-    inherited Create;
-    InitFields;
-        TLocalPlayerBuildingEventHandler.getInstance().addListenerInterface(Self);
-        TScrollMapEventHandler.getInstance().addListenerInterface(Self);
-end;
-    
-
-procedure TVisibleCellPositionsSingleton.init(simpleTiledLayer_: TSimpleTiledLayer);
-var
-  rows: Integer;
-  columns: Integer;
-begin
-        Self.paintSimpleTiledLayer := Self.ALL_VISIBLE_TILEDLAYER;
-        Self.currentIndex := 0;
-        rows := simpleTiledLayer_.getRows();
-        columns := simpleTiledLayer_.getColumns();
-        Self.stationaryVisibleCellPositions := TJava.NewArray2<SmallInt>(rows, columns);
-        Self.visibleCellPositions := TJava.NewArray2<SmallInt>(rows, columns);
-        Self.currentlyVisibleCellPositions := TJava.NewArray2<SmallInt>(rows, columns);
-        Self.setSimpleTiledLayer(simpleTiledLayer_);
-end;
-    
-
-procedure TVisibleCellPositionsSingleton.onEvent(eventObject: TAllBinaryEventObject);
-begin
-        TForcedLogUtil.log(TEventStrings.getInstance().PERFORMANCE_MESSAGE, TJava.Box(Self));
-end;
-    
-
-// throws Exception
-procedure TVisibleCellPositionsSingleton.onBuildingEvent(event: TRTSLayerEvent);
-begin
-        Self.paintSimpleTiledLayer := Self.simpleTiledLayer;
-end;
-    
-
-// throws Exception
-procedure TVisibleCellPositionsSingleton.onMoveEvent(scrollMapEvent_: TScrollMapEvent);
-begin
-        Self.move(scrollMapEvent_.getDx(), scrollMapEvent_.getDy());
-end;
-    
-
-procedure TVisibleCellPositionsSingleton.addStationaryCellPositions(list: TBasicArrayList);
-var
-  cellPosition_: TCellPosition;
-  index: Integer;
-begin
-        for index := (list.size()) - (1) downto 0 do begin
-            cellPosition_ := TCellPosition(TJava.ToObject(list.get(index)));
-            Inc(Self.stationaryVisibleCellPositions[cellPosition_.getRow()][cellPosition_.getColumn()]);
-        end;
-end;
-    
-
-procedure TVisibleCellPositionsSingleton.removeStationaryCellPositions(list: TBasicArrayList);
-var
-  cellPosition_: TCellPosition;
-  index: Integer;
-begin
-        for index := (list.size()) - (1) downto 0 do begin
-            cellPosition_ := TCellPosition(TJava.ToObject(list.get(index)));
-            Dec(Self.stationaryVisibleCellPositions[cellPosition_.getRow()][cellPosition_.getColumn()]);
-        end;
-end;
-    
-
-procedure TVisibleCellPositionsSingleton.update;
-var
-  temp: TArray<TArray<SmallInt>>;
-  index2: Integer;
-  index: Integer;
-begin
-        if (Self.currentIndex) = (0) then begin
-            temp := Self.currentlyVisibleCellPositions;
-            Self.currentlyVisibleCellPositions := Self.visibleCellPositions;
-            Self.visibleCellPositions := temp;
-            for index := (System.Length(Self.visibleCellPositions)) - (1) downto 0 do begin
-                for index2 := (System.Length(Self.visibleCellPositions[0])) - (1) downto 0 do begin
-                    Self.visibleCellPositions[index][index2] := Self.stationaryVisibleCellPositions[index][index2];
-                end;
-            end;
-        end;
-        Inc(Self.currentIndex);
-        if (Self.currentIndex) > (10) then begin
-            Self.currentIndex := 0;
-        end;
-end;
-    
-
-function TVisibleCellPositionsSingleton.shouldProcess: Boolean;
-begin
-        if (Self.currentIndex) = (0) then begin
-            Exit(True);
-        end else begin
-            Exit(False);
-        end;
-end;
-    
-
-procedure TVisibleCellPositionsSingleton.addCellPositions(list: TBasicArrayList);
-var
-  cellPosition_: TCellPosition;
-  index: Integer;
-begin
-        for index := (list.size()) - (1) downto 0 do begin
-            cellPosition_ := TCellPosition(TJava.ToObject(list.get(index)));
-            Inc(Self.visibleCellPositions[cellPosition_.getRow()][cellPosition_.getColumn()]);
-        end;
-end;
-    
-
-function TVisibleCellPositionsSingleton.isVisible(cellPosition_: TCellPosition): Boolean;
-begin
-        if (Self.visibleCellPositions[cellPosition_.getRow()][cellPosition_.getColumn()]) > (0) then begin
-            Exit(True);
-        end else begin
-            Exit(False);
-        end;
-end;
-    
-
-procedure TVisibleCellPositionsSingleton.move(dx: Integer; dy: Integer);
-begin
-        Self.getSimpleTiledLayer().moveDXY(dx, dy);
-end;
-    
-
-procedure TVisibleCellPositionsSingleton.paint(graphics_: TGraphics);
-begin
-        Self.paintSimpleTiledLayer.paint(graphics_, Self.currentlyVisibleCellPositions);
-end;
-    
-
-procedure TVisibleCellPositionsSingleton.setSimpleTiledLayer(simpleTiledLayer_: TSimpleTiledLayer);
-begin
-        Self.simpleTiledLayer := simpleTiledLayer_;
-end;
-    
-
-function TVisibleCellPositionsSingleton.getSimpleTiledLayer: TSimpleTiledLayer;
-begin
-        Exit(Self.simpleTiledLayer);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TVisibleCellPositionsSingleton.instance := TVisibleCellPositionsSingleton.Create();
-  {AB:END}
-
-end.
+(*jclass VisibleCellPositionsSingleton extends Object implements BuildingEventListenerInterface ScrollMapEventListenerInterface*)
+TYPE
+  VisibleCellPositionsSingleton* = POINTER TO RECORD (Object)
+    f_stationaryVisibleCellPositions*: JObjArray
+    f_visibleCellPositions*: JObjArray
+    f_currentlyVisibleCellPositions*: JObjArray
+    f_ALL_VISIBLE_TILEDLAYER*: Object
+    f_simpleTiledLayer*: Object
+    f_paintSimpleTiledLayer*: Object
+    f_currentIndex*: INT32
+  END
+VAR
+  VisibleCellPositionsSingleton__sinit: BOOLEAN
+  VisibleCellPositionsSingleton__sv_instance*: Object
+PROCEDURE VisibleCellPositionsSingleton__sget_instance*(): Object; BEGIN VisibleCellPositionsSingleton__clinit(); RETURN VisibleCellPositionsSingleton__sv_instance END VisibleCellPositionsSingleton__sget_instance;
+PROCEDURE VisibleCellPositionsSingleton__sset_instance*(v: Object): Object; BEGIN VisibleCellPositionsSingleton__clinit(); VisibleCellPositionsSingleton__sv_instance := v; RETURN v END VisibleCellPositionsSingleton__sset_instance;
+PROCEDURE VisibleCellPositionsSingleton__clinit*();
+BEGIN
+    IF VisibleCellPositionsSingleton__sinit THEN RETURN END
+    VisibleCellPositionsSingleton__sinit := TRUE
+    Object__clinit()
+    VisibleCellPositionsSingleton__sv_instance := VisibleCellPositionsSingleton__new_0__h()
+END VisibleCellPositionsSingleton__clinit;
+PROCEDURE VisibleCellPositionsSingleton__initFields*(this: VisibleCellPositionsSingleton);
+BEGIN
+    this.f_stationaryVisibleCellPositions := jgetf_NULL_SHORT_ARRAY_ARRAY__cNullUtil(NullUtil__s_getInstance_0__h())
+    this.f_visibleCellPositions := jgetf_NULL_SHORT_ARRAY_ARRAY__cNullUtil(NullUtil__s_getInstance_0__h())
+    this.f_currentlyVisibleCellPositions := jgetf_NULL_SHORT_ARRAY_ARRAY__cNullUtil(NullUtil__s_getInstance_0__h())
+    this.f_ALL_VISIBLE_TILEDLAYER := SimpleTiledLayer__new_4__hIIII(0, 0, 0, 0)
+    this.f_simpleTiledLayer := this.f_ALL_VISIBLE_TILEDLAYER
+    this.f_paintSimpleTiledLayer := this.f_ALL_VISIBLE_TILEDLAYER
+END VisibleCellPositionsSingleton__initFields;
+PROCEDURE VisibleCellPositionsSingleton__s_getInstance_0__p*(): Object;
+BEGIN
+    VisibleCellPositionsSingleton__clinit()
+        RETURN VisibleCellPositionsSingleton__sget_instance()
+    RETURN NIL
+END VisibleCellPositionsSingleton__s_getInstance_0__p;
+PROCEDURE VisibleCellPositionsSingleton__init_0__p*(this: VisibleCellPositionsSingleton);
+BEGIN
+    Object__init_0__h(this)
+    VisibleCellPositionsSingleton__initFields(this)
+        jm_addListenerInterface_1__hO__cLocalPlayerBuildingEventHandler(LocalPlayerBuildingEventHandler__s_getInstance_0__h(), this)
+        jm_addListenerInterface_1__hO__cScrollMapEventHandler(ScrollMapEventHandler__s_getInstance_0__h(), this)
+END VisibleCellPositionsSingleton__init_0__p;
+PROCEDURE VisibleCellPositionsSingleton__new_0__p*(): Object;
+  VAR this: VisibleCellPositionsSingleton
+BEGIN
+    VisibleCellPositionsSingleton__clinit()
+    NEW(this)
+    VisibleCellPositionsSingleton__init_0__p(this)
+    RETURN this
+END VisibleCellPositionsSingleton__new_0__p;
+PROCEDURE (this: VisibleCellPositionsSingleton) m_init_1__pO_rV*(l_simpleTiledLayer: Object);
+  VAR
+    l_rows: INT32
+    l_columns: INT32
+BEGIN
+        this.f_paintSimpleTiledLayer := this.f_ALL_VISIBLE_TILEDLAYER
+        this.f_currentIndex := 0
+        l_rows := jm_getRows_0__h__cSimpleTiledLayer(l_simpleTiledLayer)
+        l_columns := jm_getColumns_0__h__cSimpleTiledLayer(l_simpleTiledLayer)
+        this.f_stationaryVisibleCellPositions := jr_newIntArray2(l_rows, l_columns)
+        this.f_visibleCellPositions := jr_newIntArray2(l_rows, l_columns)
+        this.f_currentlyVisibleCellPositions := jr_newIntArray2(l_rows, l_columns)
+        VisibleCellPositionsSingleton__u_setSimpleTiledLayer_1__hO(this, l_simpleTiledLayer)
+END m_init_1__pO_rV;
+PROCEDURE (this: VisibleCellPositionsSingleton) m_onEvent_1__pO_rV*(l_eventObject: Object);
+BEGIN
+        ForcedLogUtil__s_log_2__hTO(jgetf_PERFORMANCE_MESSAGE__cEventStrings(EventStrings__s_getInstance_0__h()), this)
+END m_onEvent_1__pO_rV;
+PROCEDURE (this: VisibleCellPositionsSingleton) m_onBuildingEvent_1__pO_rV*(l_event: Object);
+BEGIN
+        this.f_paintSimpleTiledLayer := this.f_simpleTiledLayer
+END m_onBuildingEvent_1__pO_rV;
+PROCEDURE (this: VisibleCellPositionsSingleton) m_onMoveEvent_1__pO_rV*(l_scrollMapEvent: Object);
+BEGIN
+        VisibleCellPositionsSingleton__u_move_2__hII(this, jm_getDx_0__h__cScrollMapEvent(l_scrollMapEvent), jm_getDy_0__h__cScrollMapEvent(l_scrollMapEvent))
+END m_onMoveEvent_1__pO_rV;
+PROCEDURE (this: VisibleCellPositionsSingleton) m_addStationaryCellPositions_1__pO_rV*(l_list: Object);
+  VAR
+    l_cellPosition: Object
+    l_index: INT32
+BEGIN
+        l_index := (jm_size_0__h__cBasicArrayList(l_list) - 1)
+        WHILE (l_index >= 0) DO
+            l_cellPosition := jcast_CellPosition(jm_get_1__hI__cBasicArrayList(l_list, l_index))
+            this.f_stationaryVisibleCellPositions.a[jm_getRow_0__h__cCellPosition(l_cellPosition)](JIntArray).a[jm_getColumn_0__h__cCellPosition(l_cellPosition)] := this.f_stationaryVisibleCellPositions.a[jm_getRow_0__h__cCellPosition(l_cellPosition)](JIntArray).a[jm_getColumn_0__h__cCellPosition(l_cellPosition)] + 1
+            l_index := l_index - 1
+        END
+END m_addStationaryCellPositions_1__pO_rV;
+PROCEDURE (this: VisibleCellPositionsSingleton) m_removeStationaryCellPositions_1__pO_rV*(l_list: Object);
+  VAR
+    l_cellPosition: Object
+    l_index: INT32
+BEGIN
+        l_index := (jm_size_0__h__cBasicArrayList(l_list) - 1)
+        WHILE (l_index >= 0) DO
+            l_cellPosition := jcast_CellPosition(jm_get_1__hI__cBasicArrayList(l_list, l_index))
+            this.f_stationaryVisibleCellPositions.a[jm_getRow_0__h__cCellPosition(l_cellPosition)](JIntArray).a[jm_getColumn_0__h__cCellPosition(l_cellPosition)] := this.f_stationaryVisibleCellPositions.a[jm_getRow_0__h__cCellPosition(l_cellPosition)](JIntArray).a[jm_getColumn_0__h__cCellPosition(l_cellPosition)] - 1
+            l_index := l_index - 1
+        END
+END m_removeStationaryCellPositions_1__pO_rV;
+PROCEDURE (this: VisibleCellPositionsSingleton) m_update_0__p_rV*();
+  VAR
+    l_temp: JObjArray
+    l_index2: INT32
+    l_index: INT32
+BEGIN
+        IF (this.f_currentIndex = 0) THEN
+            l_temp := this.f_currentlyVisibleCellPositions
+            this.f_currentlyVisibleCellPositions := this.f_visibleCellPositions
+            this.f_visibleCellPositions := l_temp
+            l_index := (jr_alen(this.f_visibleCellPositions) - 1)
+            WHILE (l_index >= 0) DO
+                l_index2 := (jr_alen(jr_toIntArray(this.f_visibleCellPositions.a[0])) - 1)
+            WHILE (l_index2 >= 0) DO
+                    this.f_visibleCellPositions.a[l_index](JIntArray).a[l_index2] := this.f_stationaryVisibleCellPositions.a[l_index](JIntArray).a[l_index2]
+                l_index2 := l_index2 - 1
+                END
+                l_index := l_index - 1
+            END
+        END
+        this.f_currentIndex := this.f_currentIndex + 1
+        IF (this.f_currentIndex > 10) THEN
+            this.f_currentIndex := 0
+        END
+END m_update_0__p_rV;
+PROCEDURE (this: VisibleCellPositionsSingleton) m_shouldProcess_0__p_rZ*(): BOOLEAN;
+BEGIN
+        IF (this.f_currentIndex = 0) THEN
+            RETURN TRUE
+        ELSE
+            RETURN FALSE
+        END
+    RETURN FALSE
+END m_shouldProcess_0__p_rZ;
+PROCEDURE (this: VisibleCellPositionsSingleton) m_addCellPositions_1__pO_rV*(l_list: Object);
+  VAR
+    l_cellPosition: Object
+    l_index: INT32
+BEGIN
+        l_index := (jm_size_0__h__cBasicArrayList(l_list) - 1)
+        WHILE (l_index >= 0) DO
+            l_cellPosition := jcast_CellPosition(jm_get_1__hI__cBasicArrayList(l_list, l_index))
+            this.f_visibleCellPositions.a[jm_getRow_0__h__cCellPosition(l_cellPosition)](JIntArray).a[jm_getColumn_0__h__cCellPosition(l_cellPosition)] := this.f_visibleCellPositions.a[jm_getRow_0__h__cCellPosition(l_cellPosition)](JIntArray).a[jm_getColumn_0__h__cCellPosition(l_cellPosition)] + 1
+            l_index := l_index - 1
+        END
+END m_addCellPositions_1__pO_rV;
+PROCEDURE (this: VisibleCellPositionsSingleton) m_isVisible_1__pO_rZ*(l_cellPosition: Object): BOOLEAN;
+BEGIN
+        IF (this.f_visibleCellPositions.a[jm_getRow_0__h__cCellPosition(l_cellPosition)](JIntArray).a[jm_getColumn_0__h__cCellPosition(l_cellPosition)] > 0) THEN
+            RETURN TRUE
+        ELSE
+            RETURN FALSE
+        END
+    RETURN FALSE
+END m_isVisible_1__pO_rZ;
+PROCEDURE (this: VisibleCellPositionsSingleton) m_move_2__pII_rV*(l_dx: INT32; l_dy: INT32);
+BEGIN
+        jm_moveDXY_2__hII__cSimpleTiledLayer(VisibleCellPositionsSingleton__u_getSimpleTiledLayer_0__h(this), l_dx, l_dy)
+END m_move_2__pII_rV;
+PROCEDURE (this: VisibleCellPositionsSingleton) m_paint_1__pO_rV*(l_graphics: Object);
+BEGIN
+        jm_paint_2__hOAS2__cSimpleTiledLayer(this.f_paintSimpleTiledLayer, l_graphics, this.f_currentlyVisibleCellPositions)
+END m_paint_1__pO_rV;
+PROCEDURE (this: VisibleCellPositionsSingleton) m_setSimpleTiledLayer_1__pO_rV*(l_simpleTiledLayer: Object);
+BEGIN
+        this.f_simpleTiledLayer := l_simpleTiledLayer
+END m_setSimpleTiledLayer_1__pO_rV;
+PROCEDURE (this: VisibleCellPositionsSingleton) m_getSimpleTiledLayer_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_simpleTiledLayer
+    RETURN NIL
+END m_getSimpleTiledLayer_0__p_rO;
 

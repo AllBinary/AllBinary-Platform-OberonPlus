@@ -1,168 +1,128 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.layer*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-  
-}
-// Generated Code Do Not Modify
-// package org.allbinary.layer
-unit LayerManagerLogging;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, StringMaker, AllBinaryLayer, ABLayerManager, LayerManagerLoggingBase;
-
-type
-  {AB:TYPES}
-  TLayerManagerLogging = class(TLayerManagerLoggingBase)
-  public
-    logUtil: TLogUtil;
-    stringBuilder: TStringMaker;
-    APPEND__: string;
-    APPEND_: string;
-    _AT_: string;
-    ATTEMPT_REMOVE_: string;
-    REMOVE_: string;
-    REMOVE__: string;
-    DID_NOT_REMOVE: string;
-    CLEAR_: string;
-    class var instance: TLayerManagerLogging;
-    class var removeFailed: Boolean;
-    procedure InitFields;
-    constructor Create;
-        class function getInstance: TLayerManagerLogging; static;
-        procedure append(layerInterface: TAllBinaryLayer); override;
-        procedure appendAt(layerInterface: TAllBinaryLayer; index: Integer); override;
-        procedure remove(layerInterface: TAllBinaryLayer); override;
-        procedure removeResult(layerManager: TABLayerManager; layerInterface: TAllBinaryLayer; result_: Boolean); override;
-        procedure log(layerManager: TABLayerManager);
-        procedure clear; override;
-  end;
-
-implementation
-uses
-  TsUtil, StringUtil, CommonSeps;
-
-
-{AB:CODE}
-
-procedure TLayerManagerLogging.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.stringBuilder := TStringMaker.Create();
-  Self.APPEND__ := 'append';
-  Self.APPEND_ := ' append: ';
-  Self._AT_ := ' at: ';
-  Self.ATTEMPT_REMOVE_ := ' Remove Attempt: ';
-  Self.REMOVE_ := ' Remove: ';
-  Self.REMOVE__ := 'remove';
-  Self.DID_NOT_REMOVE := ' Did not remove: ';
-  Self.CLEAR_ := ' Clear List';
-end;
-
-constructor TLayerManagerLogging.Create;
-begin
-  inherited Create;
-  InitFields;
-end;
-    
-
-class function TLayerManagerLogging.getInstance: TLayerManagerLogging;
-begin
-        Exit(TLayerManagerLogging.instance);
-end;
-    
-
-// throws Exception
-procedure TLayerManagerLogging.append(layerInterface: TAllBinaryLayer);
-begin
-        Self.stringBuilder.delete_(0, Self.stringBuilder.length());
-        Self.logUtil.putF(Self.stringBuilder.appendint(Integer(Trunc(TTsUtil.getInstance().hashCode(TJava.Box(Self))))).append(Self.APPEND_).append(layerInterface.getName()).toString(), TJava.Box(Self), Self.APPEND__);
-end;
-    
-
-procedure TLayerManagerLogging.appendAt(layerInterface: TAllBinaryLayer; index: Integer);
-begin
-        Self.stringBuilder.delete_(0, Self.stringBuilder.length());
-        Self.logUtil.putF(Self.stringBuilder.appendint(Integer(Trunc(TTsUtil.getInstance().hashCode(TJava.Box(Self))))).append(Self.APPEND_).append(layerInterface.getName()).append(Self._AT_).appendint(index).toString(), TJava.Box(Self), Self.APPEND__);
-end;
-    
-
-procedure TLayerManagerLogging.remove(layerInterface: TAllBinaryLayer);
-begin
-        if (layerInterface) = (nil) then begin
-            Self.stringBuilder.delete_(0, Self.stringBuilder.length());
-            Self.logUtil.putF(Self.stringBuilder.appendint(Integer(Trunc(TTsUtil.getInstance().hashCode(TJava.Box(Self))))).append(Self.ATTEMPT_REMOVE_).append(TStringUtil.getInstance().toString(layerInterface)).toString(), TJava.Box(Self), Self.REMOVE__);
-        end else begin
-            Self.stringBuilder.delete_(0, Self.stringBuilder.length());
-            Self.logUtil.putF(Self.stringBuilder.appendint(Integer(Trunc(TTsUtil.getInstance().hashCode(TJava.Box(Self))))).append(Self.ATTEMPT_REMOVE_).append(layerInterface.getName()).toString(), TJava.Box(Self), Self.REMOVE__);
-        end;
-end;
-    
-
-procedure TLayerManagerLogging.removeResult(layerManager: TABLayerManager; layerInterface: TAllBinaryLayer; result_: Boolean);
-begin
-        if (layerInterface) = (nil) then begin
-            Self.stringBuilder.delete_(0, Self.stringBuilder.length());
-            Self.logUtil.putF(Self.stringBuilder.appendint(Integer(Trunc(TTsUtil.getInstance().hashCode(TJava.Box(Self))))).append(Self.REMOVE_).append(TStringUtil.getInstance().toString(layerInterface)).toString(), TJava.Box(Self), Self.REMOVE__);
-        end else if result_ then begin
-            if TLayerManagerLogging.removeFailed then begin
-                Self.stringBuilder.delete_(0, Self.stringBuilder.length());
-                Self.logUtil.putF(Self.stringBuilder.appendint(Integer(Trunc(TTsUtil.getInstance().hashCode(TJava.Box(Self))))).append(Self.REMOVE_).append(layerInterface.getName()).toString(), TJava.Box(Self), Self.REMOVE__);
-            end;
-        end else begin
-            Self.stringBuilder.delete_(0, Self.stringBuilder.length());
-            Self.logUtil.putF(Self.stringBuilder.appendint(Integer(Trunc(TTsUtil.getInstance().hashCode(TJava.Box(Self))))).append(Self.DID_NOT_REMOVE).append(layerInterface.getName()).toString(), TJava.Box(Self), Self.REMOVE__);
-            TLayerManagerLogging.removeFailed := True;
-        end;
-end;
-    
-
-procedure TLayerManagerLogging.log(layerManager: TABLayerManager);
-var
-  size: Integer;
-  commonSeps_: TCommonSeps;
-  allBinaryLayer_: TAllBinaryLayer;
-  index: Integer;
-begin
-        Self.stringBuilder.delete_(0, Self.stringBuilder.length());
-        size := layerManager.getSize();
-        commonSeps_ := TCommonSeps.getInstance();
-        Self.stringBuilder.append(IntToHex(TTsUtil.getInstance().hashCode(TJava.Box(layerManager)))).append(commonSeps_.COLON_SEP);
-        Self.stringBuilder.appendint(size).append(commonSeps_.COLON_SEP);
+(*jclass LayerManagerLogging extends LayerManagerLoggingBase*)
+TYPE
+  LayerManagerLogging* = POINTER TO RECORD (LayerManagerLoggingBase)
+    f_logUtil*: Object
+    f_stringBuilder*: Object
+    f_APPEND*: Object
+    f_APPEND_*: Object
+    f__AT_*: Object
+    f_ATTEMPT_REMOVE_*: Object
+    f_REMOVE_*: Object
+    f_REMOVE*: Object
+    f_DID_NOT_REMOVE*: Object
+    f_CLEAR*: Object
+  END
+VAR
+  LayerManagerLogging__sinit: BOOLEAN
+  LayerManagerLogging__sv_instance*: Object
+  LayerManagerLogging__sv_removeFailed*: BOOLEAN
+PROCEDURE LayerManagerLogging__sget_instance*(): Object; BEGIN LayerManagerLogging__clinit(); RETURN LayerManagerLogging__sv_instance END LayerManagerLogging__sget_instance;
+PROCEDURE LayerManagerLogging__sset_instance*(v: Object): Object; BEGIN LayerManagerLogging__clinit(); LayerManagerLogging__sv_instance := v; RETURN v END LayerManagerLogging__sset_instance;
+PROCEDURE LayerManagerLogging__sget_removeFailed*(): BOOLEAN; BEGIN LayerManagerLogging__clinit(); RETURN LayerManagerLogging__sv_removeFailed END LayerManagerLogging__sget_removeFailed;
+PROCEDURE LayerManagerLogging__sset_removeFailed*(v: BOOLEAN): BOOLEAN; BEGIN LayerManagerLogging__clinit(); LayerManagerLogging__sv_removeFailed := v; RETURN v END LayerManagerLogging__sset_removeFailed;
+PROCEDURE LayerManagerLogging__clinit*();
+BEGIN
+    IF LayerManagerLogging__sinit THEN RETURN END
+    LayerManagerLogging__sinit := TRUE
+    LayerManagerLoggingBase__clinit()
+    LayerManagerLogging__sv_instance := LayerManagerLogging__new_0__h()
+    LayerManagerLogging__sv_removeFailed := FALSE
+END LayerManagerLogging__clinit;
+PROCEDURE LayerManagerLogging__initFields*(this: LayerManagerLogging);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_stringBuilder := StringMaker__new_0__h()
+    this.f_APPEND := jr_str("append")
+    this.f_APPEND_ := jr_str(" append: ")
+    this.f__AT_ := jr_str(" at: ")
+    this.f_ATTEMPT_REMOVE_ := jr_str(" Remove Attempt: ")
+    this.f_REMOVE_ := jr_str(" Remove: ")
+    this.f_REMOVE := jr_str("remove")
+    this.f_DID_NOT_REMOVE := jr_str(" Did not remove: ")
+    this.f_CLEAR := jr_str(" Clear List")
+END LayerManagerLogging__initFields;
+PROCEDURE LayerManagerLogging__init_0__p*(this: LayerManagerLogging);
+BEGIN
+    LayerManagerLoggingBase__init_0__h(this)
+    LayerManagerLogging__initFields(this)
+END LayerManagerLogging__init_0__p;
+PROCEDURE LayerManagerLogging__new_0__p*(): Object;
+  VAR this: LayerManagerLogging
+BEGIN
+    LayerManagerLogging__clinit()
+    NEW(this)
+    LayerManagerLogging__init_0__p(this)
+    RETURN this
+END LayerManagerLogging__new_0__p;
+PROCEDURE LayerManagerLogging__s_getInstance_0__p*(): Object;
+BEGIN
+    LayerManagerLogging__clinit()
+        RETURN LayerManagerLogging__sget_instance()
+    RETURN NIL
+END LayerManagerLogging__s_getInstance_0__p;
+PROCEDURE (this: LayerManagerLogging) m_append_1__pO_rV*(l_layerInterface: Object);
+BEGIN
+        jm_delete_2__hII__cStringMaker(this.f_stringBuilder, 0, jm_length_0__h__cStringMaker(this.f_stringBuilder))
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_appendint_1__hI__cStringMaker(this.f_stringBuilder, jm_hashCode_1__hO__cTsUtil(TsUtil__s_getInstance_0__h(), this)), this.f_APPEND_), jm_getName_0__h__cAllBinaryLayer(l_layerInterface))), this, this.f_APPEND)
+END m_append_1__pO_rV;
+PROCEDURE (this: LayerManagerLogging) m_appendAt_2__pOI_rV*(l_layerInterface: Object; l_index: INT32);
+BEGIN
+        jm_delete_2__hII__cStringMaker(this.f_stringBuilder, 0, jm_length_0__h__cStringMaker(this.f_stringBuilder))
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_appendint_1__hI__cStringMaker(this.f_stringBuilder, jm_hashCode_1__hO__cTsUtil(TsUtil__s_getInstance_0__h(), this)), this.f_APPEND_), jm_getName_0__h__cAllBinaryLayer(l_layerInterface)), this.f__AT_), l_index)), this, this.f_APPEND)
+END m_appendAt_2__pOI_rV;
+PROCEDURE (this: LayerManagerLogging) m_remove_1__pO_rV*(l_layerInterface: Object);
+BEGIN
+        IF (l_layerInterface = NIL) THEN
+            jm_delete_2__hII__cStringMaker(this.f_stringBuilder, 0, jm_length_0__h__cStringMaker(this.f_stringBuilder))
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_appendint_1__hI__cStringMaker(this.f_stringBuilder, jm_hashCode_1__hO__cTsUtil(TsUtil__s_getInstance_0__h(), this)), this.f_ATTEMPT_REMOVE_), jm_toString_1__hO__cStringUtil(StringUtil__s_getInstance_0__h(), l_layerInterface))), this, this.f_REMOVE)
+        ELSE
+            jm_delete_2__hII__cStringMaker(this.f_stringBuilder, 0, jm_length_0__h__cStringMaker(this.f_stringBuilder))
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_appendint_1__hI__cStringMaker(this.f_stringBuilder, jm_hashCode_1__hO__cTsUtil(TsUtil__s_getInstance_0__h(), this)), this.f_ATTEMPT_REMOVE_), jm_getName_0__h__cAllBinaryLayer(l_layerInterface))), this, this.f_REMOVE)
+        END
+END m_remove_1__pO_rV;
+PROCEDURE (this: LayerManagerLogging) m_removeResult_3__pOOZ_rV*(l_layerManager: Object; l_layerInterface: Object; l_result: BOOLEAN);
+BEGIN
+        IF (l_layerInterface = NIL) THEN
+            jm_delete_2__hII__cStringMaker(this.f_stringBuilder, 0, jm_length_0__h__cStringMaker(this.f_stringBuilder))
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_appendint_1__hI__cStringMaker(this.f_stringBuilder, jm_hashCode_1__hO__cTsUtil(TsUtil__s_getInstance_0__h(), this)), this.f_REMOVE_), jm_toString_1__hO__cStringUtil(StringUtil__s_getInstance_0__h(), l_layerInterface))), this, this.f_REMOVE)
+        ELSIF l_result THEN
+            IF LayerManagerLogging__sget_removeFailed() THEN
+                jm_delete_2__hII__cStringMaker(this.f_stringBuilder, 0, jm_length_0__h__cStringMaker(this.f_stringBuilder))
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_appendint_1__hI__cStringMaker(this.f_stringBuilder, jm_hashCode_1__hO__cTsUtil(TsUtil__s_getInstance_0__h(), this)), this.f_REMOVE_), jm_getName_0__h__cAllBinaryLayer(l_layerInterface))), this, this.f_REMOVE)
+            END
+        ELSE
+            jm_delete_2__hII__cStringMaker(this.f_stringBuilder, 0, jm_length_0__h__cStringMaker(this.f_stringBuilder))
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_appendint_1__hI__cStringMaker(this.f_stringBuilder, jm_hashCode_1__hO__cTsUtil(TsUtil__s_getInstance_0__h(), this)), this.f_DID_NOT_REMOVE), jm_getName_0__h__cAllBinaryLayer(l_layerInterface))), this, this.f_REMOVE)
+            LayerManagerLogging__sget_removeFailed() := TRUE
+        END
+END m_removeResult_3__pOOZ_rV;
+PROCEDURE (this: LayerManagerLogging) m_log_1__pO_rV*(l_layerManager: Object);
+  VAR
+    l_size: INT32
+    l_commonSeps: Object
+    l_allBinaryLayer: Object
+    l_index: INT32
+BEGIN
+        jm_delete_2__hII__cStringMaker(this.f_stringBuilder, 0, jm_length_0__h__cStringMaker(this.f_stringBuilder))
+        l_size := jm_getSize_0__h__cLayerManager(l_layerManager)
+        l_commonSeps := CommonSeps__s_getInstance_0__h()
+        jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(this.f_stringBuilder, Integer__s_toHexString_1__hI(jm_hashCode_1__hO__cTsUtil(TsUtil__s_getInstance_0__h(), l_layerManager))), jgetf_COLON_SEP__cCommonSeps(l_commonSeps))
+        jm_append_1__hT__cStringMaker(jm_appendint_1__hI__cStringMaker(this.f_stringBuilder, l_size), jgetf_COLON_SEP__cCommonSeps(l_commonSeps))
         
-        for index := 0 to size - 1 do begin
-            allBinaryLayer_ := (TAllBinaryLayer(TJava.ToObject(layerManager.getLayerAt(index))));
-            Self.stringBuilder.append(allBinaryLayer_.getName()).append(commonSeps_.COMMA);
-        end;
-        Self.logUtil.putF(Self.stringBuilder.toString(), TJava.Box(Self), Self.REMOVE__);
-end;
-    
-
-procedure TLayerManagerLogging.clear;
-begin
-        Self.stringBuilder.delete_(0, Self.stringBuilder.length());
-        Self.logUtil.putF(Self.stringBuilder.appendint(Integer(Trunc(TTsUtil.getInstance().hashCode(TJava.Box(Self))))).append(Self.CLEAR_).toString(), TJava.Box(Self), Self.CLEAR_);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TLayerManagerLogging.instance := TLayerManagerLogging.Create();
-  TLayerManagerLogging.removeFailed := False;
-  {AB:END}
-
-end.
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_allBinaryLayer := (jcast_AllBinaryLayer(jm_getLayerAt_1__hI__cLayerManager(l_layerManager, l_index)))
+            jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(this.f_stringBuilder, jm_getName_0__h__cAllBinaryLayer(l_allBinaryLayer)), jgetf_COMMA__cCommonSeps(l_commonSeps))
+            l_index := l_index + 1
+        END
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(this.f_stringBuilder), this, this.f_REMOVE)
+END m_log_1__pO_rV;
+PROCEDURE (this: LayerManagerLogging) m_clear_0__p_rV*();
+BEGIN
+        jm_delete_2__hII__cStringMaker(this.f_stringBuilder, 0, jm_length_0__h__cStringMaker(this.f_stringBuilder))
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_appendint_1__hI__cStringMaker(this.f_stringBuilder, jm_hashCode_1__hO__cTsUtil(TsUtil__s_getInstance_0__h(), this)), this.f_CLEAR)), this, this.f_CLEAR)
+END m_clear_0__p_rV;
 

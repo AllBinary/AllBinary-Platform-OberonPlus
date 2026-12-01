@@ -1,186 +1,144 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.logic.communication.http.file.upload.media*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.logic.communication.http.file.upload.media
-unit UploadMediaSingleton;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, CommonStrings;
-
-type
-  {AB:TYPES}
-  TUploadMediaSingleton = class(TObject)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    readerFileTypesHashMap: TJavaHashMap<TObject, TObject>;
-    writerFileTypesHashMap: TJavaHashMap<TObject, TObject>;
-    class var uploadMedia: TUploadMediaSingleton;
-    procedure InitFields;
-        constructor Create;
-        class function getInstance: TUploadMediaSingleton; static;
-        function isReaderSupported(mediaFileType: string): Boolean; virtual;
-        function isWriterSupported(mediaFileType: string): Boolean; virtual;
-        function isSupported(mediaFileType: string): Boolean; virtual;
-        function isMedia(mediaFileType: string; aMediaType: string): Boolean; overload; virtual;
-        function isReaderMedia(mediaFileType: string; aMediaType: string): Boolean; virtual;
-        function isWriterMedia(mediaFileType: string; aMediaType: string): Boolean; virtual;
-        function isMedia(mediaFileType: string; aMediaType: string; hashMap_: TJavaHashMap<TObject, TObject>): Boolean; overload;
-  end;
-
-implementation
-uses
-  StdUtil, StringMaker, MediaData, MediaIOUtil, MediaTypeData;
-
-
-{AB:CODE}
-
-procedure TUploadMediaSingleton.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  
-  
-end;
-    
-
-constructor TUploadMediaSingleton.Create;
-var
-  hashMap_: TJavaHashMap<TObject, TObject>;
-  set_: ISet;
-  mediaDataNameArray: TArray<TObject>;
-  size: Integer;
-  mediaDataName: string;
-  mediaData_: TMediaData;
-  index: Integer;
-  mediaIOUtil_: TMediaIOUtil;
-  RESIZABLE_MEDIA: string;
-  readerFileTypes: TArray<string>;
-  writerFileTypes: TArray<string>;
-  stringBuffer: TStringMaker;
-begin
-    inherited Create;
-    InitFields;
-        Self.readerFileTypesHashMap := TStdUtil.getInstance().createHashMap();
-        Self.writerFileTypesHashMap := TStdUtil.getInstance().createHashMap();
-        hashMap_ := TMediaData.toHashMap();
-        set_ := hashMap_.keySet();
-        mediaDataNameArray := set_.toArray();
-        size := System.Length(mediaDataNameArray);
-        for index := 0 to size - 1 do begin
-            mediaDataName := TJava.UnboxString(TJava.ToObject(mediaDataNameArray[index]));
-            mediaData_ := TMediaData(TJava.ToObject(hashMap_.get(TJava.Box(mediaDataName))));
-            Self.readerFileTypesHashMap.put(TJava.Box(mediaData_.getName()), TJava.Box(mediaData_.getType()));
-        end;
-        mediaIOUtil_ := TMediaIOUtil.getInstance();
-        RESIZABLE_MEDIA := TMediaTypeData.getInstance().RESIZABLE_MEDIA;
-        readerFileTypes := mediaIOUtil_.getReaderFormatNames();
-        for index := 0 to System.Length(readerFileTypes) - 1 do begin
-            Self.readerFileTypesHashMap.put(TJava.Box(readerFileTypes[index]), TJava.Box(RESIZABLE_MEDIA));
-        end;
-        writerFileTypes := mediaIOUtil_.getWriterFormatNames();
-        for index := 0 to System.Length(writerFileTypes) - 1 do begin
-            Self.writerFileTypesHashMap.put(TJava.Box(writerFileTypes[index]), TJava.Box(RESIZABLE_MEDIA));
-        end;
-        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().HTTPREQUEST) then begin
-            stringBuffer := TStringMaker.Create();
-            stringBuffer.append('Supported Media Readers: ');
-            stringBuffer.append(Self.readerFileTypesHashMap.toString());
-            stringBuffer.append(' Writers: ');
-            stringBuffer.append(Self.writerFileTypesHashMap.toString());
-            Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), Self.commonStrings.CONSTRUCTOR_);
-        end;
-end;
-    
-
-class function TUploadMediaSingleton.getInstance: TUploadMediaSingleton;
-begin
-    TJava.MonitorEnter(nil);
-    try
-        if (TUploadMediaSingleton.uploadMedia) = (nil) then begin
-            TUploadMediaSingleton.uploadMedia := TUploadMediaSingleton.Create();
-        end;
-        Exit(TUploadMediaSingleton.uploadMedia);
-    finally
-    TJava.MonitorExit(nil);
-    end;
-end;
-    
-
-function TUploadMediaSingleton.isReaderSupported(mediaFileType: string): Boolean;
-begin
-        Exit(Self.readerFileTypesHashMap.containsKey(TJava.Box(mediaFileType)));
-end;
-    
-
-function TUploadMediaSingleton.isWriterSupported(mediaFileType: string): Boolean;
-begin
-        Exit(Self.readerFileTypesHashMap.containsKey(TJava.Box(mediaFileType)));
-end;
-    
-
-function TUploadMediaSingleton.isSupported(mediaFileType: string): Boolean;
-begin
-        Exit((Self.isReaderSupported(mediaFileType)) and (Self.isWriterSupported(mediaFileType)));
-end;
-    
-
-function TUploadMediaSingleton.isMedia(mediaFileType: string; aMediaType: string): Boolean;
-begin
-        Exit((Self.isReaderMedia(mediaFileType, aMediaType)) and (Self.isWriterMedia(mediaFileType, aMediaType)));
-end;
-    
-
-function TUploadMediaSingleton.isReaderMedia(mediaFileType: string; aMediaType: string): Boolean;
-begin
-        Exit(Self.isMedia(mediaFileType, aMediaType, Self.readerFileTypesHashMap));
-end;
-    
-
-function TUploadMediaSingleton.isWriterMedia(mediaFileType: string; aMediaType: string): Boolean;
-begin
-        Exit(Self.isMedia(mediaFileType, aMediaType, Self.writerFileTypesHashMap));
-end;
-    
-
-function TUploadMediaSingleton.isMedia(mediaFileType: string; aMediaType: string; hashMap_: TJavaHashMap<TObject, TObject>): Boolean;
-var
-  mediaType: string;
-begin
-        if hashMap_.containsKey(TJava.Box(mediaFileType)) then begin
-            mediaType := TJava.UnboxString(TJava.ToObject(hashMap_.get(TJava.Box(mediaFileType))));
-            if (CompareStr(mediaType, aMediaType)) = (0) then begin
-                Exit(True);
-            end else begin
-                Exit(False);
-            end;
-        end else begin
-            Exit(False);
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  
-  {AB:END}
-
-end.
+(*jclass UploadMediaSingleton extends Object*)
+TYPE
+  UploadMediaSingleton* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+    f_readerFileTypesHashMap*: Object
+    f_writerFileTypesHashMap*: Object
+  END
+VAR
+  UploadMediaSingleton__sinit: BOOLEAN
+  UploadMediaSingleton__sv_uploadMedia*: Object
+PROCEDURE UploadMediaSingleton__sget_uploadMedia*(): Object; BEGIN UploadMediaSingleton__clinit(); RETURN UploadMediaSingleton__sv_uploadMedia END UploadMediaSingleton__sget_uploadMedia;
+PROCEDURE UploadMediaSingleton__sset_uploadMedia*(v: Object): Object; BEGIN UploadMediaSingleton__clinit(); UploadMediaSingleton__sv_uploadMedia := v; RETURN v END UploadMediaSingleton__sset_uploadMedia;
+PROCEDURE UploadMediaSingleton__clinit*();
+BEGIN
+    IF UploadMediaSingleton__sinit THEN RETURN END
+    UploadMediaSingleton__sinit := TRUE
+    Object__clinit()
+END UploadMediaSingleton__clinit;
+PROCEDURE UploadMediaSingleton__initFields*(this: UploadMediaSingleton);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+END UploadMediaSingleton__initFields;
+PROCEDURE UploadMediaSingleton__init_0__p*(this: UploadMediaSingleton);
+  VAR
+    l_hashMap: Object
+    l_set: Object
+    l_mediaDataNameArray: JObjArray
+    l_size: INT32
+    l_mediaDataName: Object
+    l_mediaData: Object
+    l_index: INT32
+    l_mediaIOUtil: Object
+    l_RESIZABLE_MEDIA: Object
+    l_readerFileTypes: JObjArray
+    l_writerFileTypes: JObjArray
+    l_stringBuffer: Object
+BEGIN
+    Object__init_0__h(this)
+    UploadMediaSingleton__initFields(this)
+        this.f_readerFileTypesHashMap := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+        this.f_writerFileTypesHashMap := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+        l_hashMap := MediaData__s_toHashMap_0__h()
+        l_set := jm_keySet_0__h__cHashMap(l_hashMap)
+        l_mediaDataNameArray := jm_toArray_0__h__cSet(l_set)
+        l_size := jr_alen(l_mediaDataNameArray)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_mediaDataName := jcast_String(l_mediaDataNameArray.a[l_index])
+            l_mediaData := jcast_MediaData(jm_get_1__hT__cHashMap(l_hashMap, l_mediaDataName))
+            jm_put_2__hTT__cHashMap(this.f_readerFileTypesHashMap, jm_getName_0__h__cMediaData(l_mediaData), jm_getType_0__h__cMediaData(l_mediaData))
+            l_index := l_index + 1
+        END
+        l_mediaIOUtil := MediaIOUtil__s_getInstance_0__h()
+        l_RESIZABLE_MEDIA := jgetf_RESIZABLE_MEDIA__cMediaTypeData(MediaTypeData__s_getInstance_0__h())
+        l_readerFileTypes := jm_getReaderFormatNames_0__h__cMediaIOUtil(l_mediaIOUtil)
+        l_index := 0
+        WHILE (l_index < jr_alen(l_readerFileTypes)) DO
+            jm_put_2__hTT__cHashMap(this.f_readerFileTypesHashMap, l_readerFileTypes.a[l_index], l_RESIZABLE_MEDIA)
+            l_index := l_index + 1
+        END
+        l_writerFileTypes := jm_getWriterFormatNames_0__h__cMediaIOUtil(l_mediaIOUtil)
+        l_index := 0
+        WHILE (l_index < jr_alen(l_writerFileTypes)) DO
+            jm_put_2__hTT__cHashMap(this.f_writerFileTypesHashMap, l_writerFileTypes.a[l_index], l_RESIZABLE_MEDIA)
+            l_index := l_index + 1
+        END
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_HTTPREQUEST__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+            l_stringBuffer := StringMaker__new_0__h()
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Supported Media Readers: "))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cHashMap(this.f_readerFileTypesHashMap))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" Writers: "))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cHashMap(this.f_writerFileTypesHashMap))
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jgetf_CONSTRUCTOR__cCommonStrings(this.f_commonStrings))
+        END
+END UploadMediaSingleton__init_0__p;
+PROCEDURE UploadMediaSingleton__new_0__p*(): Object;
+  VAR this: UploadMediaSingleton
+BEGIN
+    UploadMediaSingleton__clinit()
+    NEW(this)
+    UploadMediaSingleton__init_0__p(this)
+    RETURN this
+END UploadMediaSingleton__new_0__p;
+PROCEDURE UploadMediaSingleton__s_getInstance_0__p*(): Object;
+BEGIN
+    UploadMediaSingleton__clinit()
+        IF (UploadMediaSingleton__sget_uploadMedia() = NIL) THEN
+            UploadMediaSingleton__sget_uploadMedia() := UploadMediaSingleton__new_0__h()
+        END
+        RETURN UploadMediaSingleton__sget_uploadMedia()
+    RETURN NIL
+END UploadMediaSingleton__s_getInstance_0__p;
+PROCEDURE (this: UploadMediaSingleton) m_isReaderSupported_1__pT_rZ*(l_mediaFileType: Object): BOOLEAN;
+BEGIN
+        RETURN jm_containsKey_1__hT__cHashMap(this.f_readerFileTypesHashMap, l_mediaFileType)
+    RETURN FALSE
+END m_isReaderSupported_1__pT_rZ;
+PROCEDURE (this: UploadMediaSingleton) m_isWriterSupported_1__pT_rZ*(l_mediaFileType: Object): BOOLEAN;
+BEGIN
+        RETURN jm_containsKey_1__hT__cHashMap(this.f_readerFileTypesHashMap, l_mediaFileType)
+    RETURN FALSE
+END m_isWriterSupported_1__pT_rZ;
+PROCEDURE (this: UploadMediaSingleton) m_isSupported_1__pT_rZ*(l_mediaFileType: Object): BOOLEAN;
+BEGIN
+        RETURN (UploadMediaSingleton__u_isReaderSupported_1__hT(this, l_mediaFileType) & UploadMediaSingleton__u_isWriterSupported_1__hT(this, l_mediaFileType))
+    RETURN FALSE
+END m_isSupported_1__pT_rZ;
+PROCEDURE (this: UploadMediaSingleton) m_isMedia_2__pTT_rZ*(l_mediaFileType: Object; l_aMediaType: Object): BOOLEAN;
+BEGIN
+        RETURN (UploadMediaSingleton__u_isReaderMedia_2__hTT(this, l_mediaFileType, l_aMediaType) & UploadMediaSingleton__u_isWriterMedia_2__hTT(this, l_mediaFileType, l_aMediaType))
+    RETURN FALSE
+END m_isMedia_2__pTT_rZ;
+PROCEDURE (this: UploadMediaSingleton) m_isReaderMedia_2__pTT_rZ*(l_mediaFileType: Object; l_aMediaType: Object): BOOLEAN;
+BEGIN
+        RETURN UploadMediaSingleton__u_isMedia_3__hTTO(this, l_mediaFileType, l_aMediaType, this.f_readerFileTypesHashMap)
+    RETURN FALSE
+END m_isReaderMedia_2__pTT_rZ;
+PROCEDURE (this: UploadMediaSingleton) m_isWriterMedia_2__pTT_rZ*(l_mediaFileType: Object; l_aMediaType: Object): BOOLEAN;
+BEGIN
+        RETURN UploadMediaSingleton__u_isMedia_3__hTTO(this, l_mediaFileType, l_aMediaType, this.f_writerFileTypesHashMap)
+    RETURN FALSE
+END m_isWriterMedia_2__pTT_rZ;
+PROCEDURE (this: UploadMediaSingleton) m_isMedia_3__pTTO_rZ*(l_mediaFileType: Object; l_aMediaType: Object; l_hashMap: Object): BOOLEAN;
+  VAR
+    l_mediaType: Object
+BEGIN
+        IF jm_containsKey_1__hT__cHashMap(l_hashMap, l_mediaFileType) THEN
+            l_mediaType := jcast_String(jm_get_1__hT__cHashMap(l_hashMap, l_mediaFileType))
+            IF (jm_compareTo_1__hT__cString(l_mediaType, l_aMediaType) = 0) THEN
+                RETURN TRUE
+            ELSE
+                RETURN FALSE
+            END
+        ELSE
+            RETURN FALSE
+        END
+    RETURN FALSE
+END m_isMedia_3__pTTO_rZ;
 

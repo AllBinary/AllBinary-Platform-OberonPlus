@@ -1,151 +1,130 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.data.generator*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.data.generator
-unit UniqueIdGenerator;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, AbFile, IdGeneratorInterface;
-
-type
-  {AB:TYPES}
-  TUniqueIdGenerator = class(TInterfacedObject, IIdGeneratorInterface)
-  public
-    logUtil: TLogUtil;
-    newFile: TAbFile;
-    id: Int64;
-    class var EXT: string;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create;
-        procedure initialize(value: Integer); virtual;
-        procedure setFile(filePathName: string; name: string); virtual;
-        function getNext: string; virtual;
-  end;
-
-implementation
-uses
-  AbDataInputStream, AbDataOutputStream, AbFileInputStream, AbFileOutputStream, DataOutputStreamFactory, StreamUtil, CommonStrings;
-
-
-{AB:CODE}
-
-procedure TUniqueIdGenerator.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  
-  Self.id := 0;
-end;
-
-function TUniqueIdGenerator.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TUniqueIdGenerator.Create;
-begin
-    inherited Create;
-    InitFields;
-end;
-    
-
-procedure TUniqueIdGenerator.initialize(value: Integer);
-var
-  idData: TAbDataOutputStream;
-  commonStrings_: TCommonStrings;
-begin
-        try
-            Self.newFile.createNewFile();
-            idData := TDataOutputStreamFactory.getInstance().getInstanceForAbFile(Self.newFile);
-            idData.writeLong(value);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().IDLOGGING) then begin
-                commonStrings_ := TCommonStrings.getInstance();
-                Self.logUtil.put(commonStrings_.EXCEPTION, TJava.Box(Self), 'initialize', TJava.Box(e));
-            end;
-            end;
-        end;
-end;
-    
-
-// throws Exception
-procedure TUniqueIdGenerator.setFile(filePathName: string; name: string);
-begin
-    TJava.MonitorEnter(Self);
-    try
-        Self.newFile := TAbFile.createAbFile(filePathName);
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-// throws IOException
-function TUniqueIdGenerator.getNext: string;
-var
-  idData: TAbDataInputStream;
-  idOutData: TAbDataOutputStream;
-  idFile: TAbFileInputStream;
-  idOutFile: TAbFileOutputStream;
-  idLong: Int64;
-  commonStrings_: TCommonStrings;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        idData := nil;
-        idOutData := nil;
-        try
-        try
-            idFile := TAbFileInputStream.createFromAbFile(Self.newFile);
-            idData := TAbDataInputStream.Create(idFile);
-            Self.id := idData.readLong();
-            idOutFile := TAbFileOutputStream.createFromAbFile(Self.newFile);
-            idOutData := TAbDataOutputStream.Create(idOutFile);
-            idOutData.writeLong((Self.id) + (1));
-            idLong := Self.id;
-            Exit(idLong.toString());
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().IDLOGGING) then begin
-                commonStrings_ := TCommonStrings.getInstance();
-                Self.logUtil.put(commonStrings_.EXCEPTION, TJava.Box(Self), 'getNext', TJava.Box(e));
-            end;
-            Exit('Error');
-            end;
-        end;
-        finally
-            TStreamUtil.getInstance().close(idData);
-            TStreamUtil.getInstance().close(idOutData);
-        end;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TUniqueIdGenerator.EXT := '.unq';
-  {AB:END}
-
-end.
+(*jclass UniqueIdGenerator extends Object implements IdGeneratorInterface*)
+TYPE
+  UniqueIdGenerator* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_newFile*: Object
+    f_id*: INT64
+  END
+VAR
+  UniqueIdGenerator__sinit: BOOLEAN
+  UniqueIdGenerator__sv_EXT*: Object
+PROCEDURE UniqueIdGenerator__sget_EXT*(): Object; BEGIN UniqueIdGenerator__clinit(); RETURN UniqueIdGenerator__sv_EXT END UniqueIdGenerator__sget_EXT;
+PROCEDURE UniqueIdGenerator__sset_EXT*(v: Object): Object; BEGIN UniqueIdGenerator__clinit(); UniqueIdGenerator__sv_EXT := v; RETURN v END UniqueIdGenerator__sset_EXT;
+PROCEDURE UniqueIdGenerator__clinit*();
+BEGIN
+    IF UniqueIdGenerator__sinit THEN RETURN END
+    UniqueIdGenerator__sinit := TRUE
+    Object__clinit()
+    UniqueIdGenerator__sv_EXT := jr_str(".unq")
+END UniqueIdGenerator__clinit;
+PROCEDURE UniqueIdGenerator__initFields*(this: UniqueIdGenerator);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_id := 0
+END UniqueIdGenerator__initFields;
+PROCEDURE UniqueIdGenerator__init_0__p*(this: UniqueIdGenerator);
+BEGIN
+    Object__init_0__h(this)
+    UniqueIdGenerator__initFields(this)
+END UniqueIdGenerator__init_0__p;
+PROCEDURE UniqueIdGenerator__new_0__p*(): Object;
+  VAR this: UniqueIdGenerator
+BEGIN
+    UniqueIdGenerator__clinit()
+    NEW(this)
+    UniqueIdGenerator__init_0__p(this)
+    RETURN this
+END UniqueIdGenerator__new_0__p;
+PROCEDURE (this: UniqueIdGenerator) m_initialize_1__pI_rV*(l_value: INT32);
+  VAR
+    l_idData: Object
+    l_commonStrings: Object
+    l_e: Object
+    jres_N74730: JAny
+    jexc_N74730: Object
+    jtbrk_N74730: BOOLEAN
+    jtcont_N74730: BOOLEAN
+  PROCEDURE jtry_N74730();
+  BEGIN
+            jm_createNewFile_0__h__cAbFile(this.f_newFile)
+            l_idData := jm_getInstanceForAbFile_1__hO__cDataOutputStreamFactory(DataOutputStreamFactory__s_getInstance_0__h(), this.f_newFile)
+            jm_writeLong_1__hI__cAbDataOutputStream(l_idData, l_value)
+  END jtry_N74730;
+BEGIN
+        jtbrk_N74730 := FALSE; jtcont_N74730 := FALSE
+        PCALL(jres_N74730, jtry_N74730)
+        IF jres_N74730 # NIL THEN
+            jexc_N74730 := jr_excObj(jres_N74730)
+            IF jisa_Exception(jexc_N74730) THEN
+                l_e := jexc_N74730
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_IDLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                l_commonStrings := CommonStrings__s_getInstance_0__h()
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(l_commonStrings), this, jr_str("initialize"), l_e)
+            END
+            ELSE
+                RAISE(jres_N74730)
+            END
+        END
+END m_initialize_1__pI_rV;
+PROCEDURE (this: UniqueIdGenerator) m_setFile_2__pTT_rV*(l_filePathName: Object; l_name: Object);
+BEGIN
+        this.f_newFile := AbFile__s_createAbFile_1__hT(l_filePathName)
+END m_setFile_2__pTT_rV;
+PROCEDURE (this: UniqueIdGenerator) m_getNext_0__p_rT*(): Object;
+  VAR
+    l_idData: Object
+    l_idOutData: Object
+    l_idFile: Object
+    l_idOutFile: Object
+    l_idLong: Object
+    l_commonStrings: Object
+    l_e: Object
+    jres_N75317: JAny
+    jexc_N75317: Object
+    jtbrk_N75317: BOOLEAN
+    jtcont_N75317: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N75317();
+  BEGIN
+            l_idFile := AbFileInputStream__s_createFromAbFile_1__hO(this.f_newFile)
+            l_idData := AbDataInputStream__new_1__hO(l_idFile)
+            this.f_id := jm_readLong_0__h__cAbDataInputStream(l_idData)
+            l_idOutFile := AbFileOutputStream__s_createFromAbFile_1__hO(this.f_newFile)
+            l_idOutData := AbDataOutputStream__new_1__hO(l_idOutFile)
+            jm_writeLong_1__hJ__cAbDataOutputStream(l_idOutData, (this.f_id + 1))
+            l_idLong := Long__new_1__hJ(this.f_id)
+            jretv := jm_toString_0__h__cLong(l_idLong); jret := TRUE; RETURN
+  END jtry_N75317;
+BEGIN
+        l_idData := NIL
+        l_idOutData := NIL
+        jtbrk_N75317 := FALSE; jtcont_N75317 := FALSE
+        PCALL(jres_N75317, jtry_N75317)
+        IF jres_N75317 # NIL THEN
+            jexc_N75317 := jr_excObj(jres_N75317)
+            IF jisa_Exception(jexc_N75317) THEN
+                l_e := jexc_N75317
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_IDLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                l_commonStrings := CommonStrings__s_getInstance_0__h()
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(l_commonStrings), this, jr_str("getNext"), l_e)
+            END
+            jretv := jr_str("Error")
+            jm_close_1__hO__cStreamUtil(StreamUtil__s_getInstance_0__h(), l_idData)
+            jm_close_1__hO__cStreamUtil(StreamUtil__s_getInstance_0__h(), l_idOutData)
+            RETURN jretv
+            ELSE
+            jm_close_1__hO__cStreamUtil(StreamUtil__s_getInstance_0__h(), l_idData)
+            jm_close_1__hO__cStreamUtil(StreamUtil__s_getInstance_0__h(), l_idOutData)
+                RAISE(jres_N75317)
+            END
+        END
+            jm_close_1__hO__cStreamUtil(StreamUtil__s_getInstance_0__h(), l_idData)
+            jm_close_1__hO__cStreamUtil(StreamUtil__s_getInstance_0__h(), l_idOutData)
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_getNext_0__p_rT;
 

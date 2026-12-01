@@ -1,202 +1,158 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.configuration*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.configuration
-unit GameConfigurationUtil;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, CommonStrings, GameOptionsForm, GameConfigurationGauge, GameConfiguration;
-
-type
-  {AB:TYPES}
-  TGameConfigurationUtil = class(TObject)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    GAUGE_UPDATE: string;
-    FROM: string;
-    TO_: string;
-    COMPETITION_VALUE: Integer;
-    class var instance: TGameConfigurationUtil;
-    procedure InitFields;
-    constructor Create;
-        class function getInstance: TGameConfigurationUtil; static;
-        procedure change(gameOptionsForm_: TGameOptionsForm; gauge: TGameConfigurationGauge); virtual;
-        procedure update(gauge: TGameConfigurationGauge); virtual;
-        procedure setDefault(gauge: TGameConfigurationGauge); virtual;
-        procedure updateChallange(gameOptionsForm_: TGameOptionsForm; gameConfiguration_: TGameConfiguration); virtual;
-        procedure updateCompetitionValue; virtual;
-        function getCompetitionValue: Integer; virtual;
-  end;
-
-implementation
-uses
-  GameConfigurationSingleton, GameConfigurationCentral, Item, SmallIntegerSingletonFactory, StringMaker;
-
-
-{AB:CODE}
-
-procedure TGameConfigurationUtil.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  Self.GAUGE_UPDATE := 'Gauge Update: ';
-  Self.FROM := ' from: ';
-  Self.TO_ := ' to: ';
-  Self.COMPETITION_VALUE := 1;
-end;
-
-constructor TGameConfigurationUtil.Create;
-begin
-  inherited Create;
-  InitFields;
-end;
-    
-
-class function TGameConfigurationUtil.getInstance: TGameConfigurationUtil;
-begin
-        Exit(TGameConfigurationUtil.instance);
-end;
-    
-
-// throws Exception
-procedure TGameConfigurationUtil.change(gameOptionsForm_: TGameOptionsForm; gauge: TGameConfigurationGauge);
-var
-  gameConfigurationSingleton_: TGameConfigurationSingleton;
-  gameConfiguration_: TGameConfiguration;
-begin
-        Self.update(gauge);
-        gameConfigurationSingleton_ := TGameConfigurationSingleton.getInstance();
-        gameConfiguration_ := gameConfigurationSingleton_.getInstanceByName(gauge.getLabel());
-        Self.updateChallange(gameOptionsForm_, gameConfiguration_);
-end;
-    
-
-// throws Exception
-procedure TGameConfigurationUtil.update(gauge: TGameConfigurationGauge);
-var
-  gameConfigurationSingleton_: TGameConfigurationSingleton;
-  gameConfiguration_: TGameConfiguration;
-  smallIntegerSingletonFactory_: TSmallIntegerSingletonFactory;
-  value: Integer;
-  stringBuffer: TStringMaker;
-begin
-        gameConfigurationSingleton_ := TGameConfigurationSingleton.getInstance();
-        gameConfiguration_ := gameConfigurationSingleton_.getInstanceByName(gauge.getLabel());
-        smallIntegerSingletonFactory_ := TSmallIntegerSingletonFactory.getInstance();
-        value := smallIntegerSingletonFactory_.getAt(Integer(Trunc((gauge.getValue()) + ((gameConfiguration_.getMinValue())))));
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append(Self.GAUGE_UPDATE);
-        stringBuffer.append(gameConfiguration_.getName());
-        stringBuffer.append(Self.FROM);
-        stringBuffer.appendint((gameConfiguration_.getValue()));
-        stringBuffer.append(Self.TO_);
-        stringBuffer.appendint((value));
-        Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), Self.commonStrings.UPDATE);
-        gameConfiguration_.setValue(value);
-end;
-    
-
-// throws Exception
-procedure TGameConfigurationUtil.setDefault(gauge: TGameConfigurationGauge);
-var
-  gameConfigurationSingleton_: TGameConfigurationSingleton;
-  gameConfiguration_: TGameConfiguration;
-  stringBuffer: TStringMaker;
-begin
-        gameConfigurationSingleton_ := TGameConfigurationSingleton.getInstance();
-        gameConfiguration_ := gameConfigurationSingleton_.getInstanceByName(gauge.getLabel());
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append('Gauge Default: ');
-        stringBuffer.append(gameConfiguration_.getName());
-        stringBuffer.append(Self.TO_);
-        stringBuffer.appendint((gameConfiguration_.getDefaultValue()));
-        Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'setDefault');
-        gauge.setValue(((gameConfiguration_.getDefaultValue())) - ((gameConfiguration_.getMinValue())));
-        gameConfiguration_.setValue(gameConfiguration_.getDefaultValue());
-end;
-    
-
-// throws Exception
-procedure TGameConfigurationUtil.updateChallange(gameOptionsForm_: TGameOptionsForm; gameConfiguration_: TGameConfiguration);
-var
-  gameConfigurationSingleton_: TGameConfigurationSingleton;
-  gameConfigurationCentral_: TGameConfigurationCentral;
-  size: Integer;
-  item_: TItem;
-  gauge: TGameConfigurationGauge;
-  name: string;
-  nextGameConfiguration: TGameConfiguration;
-  index: Integer;
-begin
-        gameConfigurationSingleton_ := TGameConfigurationSingleton.getInstance();
-        gameConfigurationCentral_ := TGameConfigurationCentral.getInstance();
-        if (gameConfiguration_) = (gameConfigurationCentral_.CHALLENGE_LEVEL) then begin
-            Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), 'updateChallange');
-            gameConfigurationCentral_.COLLIDE_DAMAGE.setValue(gameConfiguration_.getValue());
-            gameConfigurationCentral_.ATTACK_CHALLENGE_LEVEL.setValue(gameConfiguration_.getValue());
-            gameConfigurationCentral_.DURABILITY_CHALLENGE_LEVEL.setValue(gameConfiguration_.getValue());
-            gameConfigurationCentral_.SPEED_CHALLENGE_LEVEL.setValue(gameConfiguration_.getValue());
-            size := gameOptionsForm_.size();
-            for index := 0 to size - 1 do begin
-                item_ := gameOptionsForm_.get(index);
-                if (TJava.ToObject(item_) is TGameConfigurationGauge) then begin
-                    gauge := TGameConfigurationGauge(TJava.ToObject(item_));
-                    name := item_.getLabel();
-                    nextGameConfiguration := gameConfigurationSingleton_.getInstanceByName(name);
-                    if (nextGameConfiguration) = (gameConfigurationCentral_.COLLIDE_DAMAGE) then begin
-                        gauge.setValue((gameConfigurationCentral_.COLLIDE_DAMAGE.getValue().intValue()) - ((gameConfiguration_.getMinValue())));
-                    end else if (nextGameConfiguration) = (gameConfigurationCentral_.DURABILITY_CHALLENGE_LEVEL) then begin
-                        gauge.setValue((gameConfigurationCentral_.DURABILITY_CHALLENGE_LEVEL.getValue().intValue()) - ((gameConfiguration_.getMinValue())));
-                    end else if (nextGameConfiguration) = (gameConfigurationCentral_.ATTACK_CHALLENGE_LEVEL) then begin
-                        gauge.setValue((gameConfigurationCentral_.ATTACK_CHALLENGE_LEVEL.getValue().intValue()) - ((gameConfiguration_.getMinValue())));
-                    end else if (nextGameConfiguration) = (gameConfigurationCentral_.SPEED_CHALLENGE_LEVEL) then begin
-                        gauge.setValue((gameConfigurationCentral_.SPEED_CHALLENGE_LEVEL.getValue().intValue()) - ((gameConfiguration_.getMinValue())));
-                    end;
-                end;
-            end;
-        end;
-end;
-    
-
-procedure TGameConfigurationUtil.updateCompetitionValue;
-var
-  gameConfigurationCentral_: TGameConfigurationCentral;
-begin
-        Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), 'updateCompetitionValue');
-        gameConfigurationCentral_ := TGameConfigurationCentral.getInstance();
-        Self.COMPETITION_VALUE := (((gameConfigurationCentral_.COLLIDE_DAMAGE.getValue().intValue()) + (gameConfigurationCentral_.ATTACK_CHALLENGE_LEVEL.getValue().intValue())) + (gameConfigurationCentral_.DURABILITY_CHALLENGE_LEVEL.getValue().intValue())) + (gameConfigurationCentral_.SPEED_CHALLENGE_LEVEL.getValue().intValue());
-        Self.COMPETITION_VALUE := (TJava.SignedRightShift(Self.COMPETITION_VALUE, 2));
-end;
-    
-
-function TGameConfigurationUtil.getCompetitionValue: Integer;
-begin
-        Exit(Self.COMPETITION_VALUE);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TGameConfigurationUtil.instance := TGameConfigurationUtil.Create();
-  {AB:END}
-
-end.
+(*jclass GameConfigurationUtil extends Object*)
+TYPE
+  GameConfigurationUtil* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+    f_GAUGE_UPDATE*: Object
+    f_FROM*: Object
+    f_TO*: Object
+    f_COMPETITION_VALUE*: INT32
+  END
+VAR
+  GameConfigurationUtil__sinit: BOOLEAN
+  GameConfigurationUtil__sv_instance*: Object
+PROCEDURE GameConfigurationUtil__sget_instance*(): Object; BEGIN GameConfigurationUtil__clinit(); RETURN GameConfigurationUtil__sv_instance END GameConfigurationUtil__sget_instance;
+PROCEDURE GameConfigurationUtil__sset_instance*(v: Object): Object; BEGIN GameConfigurationUtil__clinit(); GameConfigurationUtil__sv_instance := v; RETURN v END GameConfigurationUtil__sset_instance;
+PROCEDURE GameConfigurationUtil__clinit*();
+BEGIN
+    IF GameConfigurationUtil__sinit THEN RETURN END
+    GameConfigurationUtil__sinit := TRUE
+    Object__clinit()
+    GameConfigurationUtil__sv_instance := GameConfigurationUtil__new_0__h()
+END GameConfigurationUtil__clinit;
+PROCEDURE GameConfigurationUtil__initFields*(this: GameConfigurationUtil);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+    this.f_GAUGE_UPDATE := jr_str("Gauge Update: ")
+    this.f_FROM := jr_str(" from: ")
+    this.f_TO := jr_str(" to: ")
+    this.f_COMPETITION_VALUE := 1
+END GameConfigurationUtil__initFields;
+PROCEDURE GameConfigurationUtil__init_0__p*(this: GameConfigurationUtil);
+BEGIN
+    Object__init_0__h(this)
+    GameConfigurationUtil__initFields(this)
+END GameConfigurationUtil__init_0__p;
+PROCEDURE GameConfigurationUtil__new_0__p*(): Object;
+  VAR this: GameConfigurationUtil
+BEGIN
+    GameConfigurationUtil__clinit()
+    NEW(this)
+    GameConfigurationUtil__init_0__p(this)
+    RETURN this
+END GameConfigurationUtil__new_0__p;
+PROCEDURE GameConfigurationUtil__s_getInstance_0__p*(): Object;
+BEGIN
+    GameConfigurationUtil__clinit()
+        RETURN GameConfigurationUtil__sget_instance()
+    RETURN NIL
+END GameConfigurationUtil__s_getInstance_0__p;
+PROCEDURE (this: GameConfigurationUtil) m_change_2__pOO_rV*(l_gameOptionsForm: Object; l_gauge: Object);
+  VAR
+    l_gameConfigurationSingleton: Object
+    l_gameConfiguration: Object
+BEGIN
+        GameConfigurationUtil__u_update_1__hO(this, l_gauge)
+        l_gameConfigurationSingleton := GameConfigurationSingleton__s_getInstance_0__h()
+        l_gameConfiguration := jm_getInstanceByName_1__hT__cGameConfigurationSingleton(l_gameConfigurationSingleton, jm_getLabel_0__h__cGameConfigurationGauge(l_gauge))
+        GameConfigurationUtil__u_updateChallange_2__hOO(this, l_gameOptionsForm, l_gameConfiguration)
+END m_change_2__pOO_rV;
+PROCEDURE (this: GameConfigurationUtil) m_update_1__pO_rV*(l_gauge: Object);
+  VAR
+    l_gameConfigurationSingleton: Object
+    l_gameConfiguration: Object
+    l_smallIntegerSingletonFactory: Object
+    l_value: Object
+    l_stringBuffer: Object
+BEGIN
+        l_gameConfigurationSingleton := GameConfigurationSingleton__s_getInstance_0__h()
+        l_gameConfiguration := jm_getInstanceByName_1__hT__cGameConfigurationSingleton(l_gameConfigurationSingleton, jm_getLabel_0__h__cGameConfigurationGauge(l_gauge))
+        l_smallIntegerSingletonFactory := SmallIntegerSingletonFactory__s_getInstance_0__h()
+        l_value := jm_getAt_1__hU__cSmallIntegerSingletonFactory(l_smallIntegerSingletonFactory, (jm_getValue_0__h__cGameConfigurationGauge(l_gauge) + jm_intValue_0__h__cInteger(jm_getMinValue_0__h__cGameConfiguration(l_gameConfiguration))))
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_GAUGE_UPDATE)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getName_0__h__cGameConfiguration(l_gameConfiguration))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_FROM)
+        jm_appendint_1__hI__cStringMaker(l_stringBuffer, jm_intValue_0__h__cInteger(jm_getValue_0__h__cGameConfiguration(l_gameConfiguration)))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_TO)
+        jm_appendint_1__hI__cStringMaker(l_stringBuffer, jm_intValue_0__h__cInteger(l_value))
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jgetf_UPDATE__cCommonStrings(this.f_commonStrings))
+        jm_setValue_1__hO__cGameConfiguration(l_gameConfiguration, l_value)
+END m_update_1__pO_rV;
+PROCEDURE (this: GameConfigurationUtil) m_setDefault_1__pO_rV*(l_gauge: Object);
+  VAR
+    l_gameConfigurationSingleton: Object
+    l_gameConfiguration: Object
+    l_stringBuffer: Object
+BEGIN
+        l_gameConfigurationSingleton := GameConfigurationSingleton__s_getInstance_0__h()
+        l_gameConfiguration := jm_getInstanceByName_1__hT__cGameConfigurationSingleton(l_gameConfigurationSingleton, jm_getLabel_0__h__cGameConfigurationGauge(l_gauge))
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("Gauge Default: "))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getName_0__h__cGameConfiguration(l_gameConfiguration))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_TO)
+        jm_appendint_1__hI__cStringMaker(l_stringBuffer, jm_intValue_0__h__cInteger(jm_getDefaultValue_0__h__cGameConfiguration(l_gameConfiguration)))
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jr_str("setDefault"))
+        jm_setValue_1__hI__cGameConfigurationGauge(l_gauge, (jm_intValue_0__h__cInteger(jm_getDefaultValue_0__h__cGameConfiguration(l_gameConfiguration)) - jm_intValue_0__h__cInteger(jm_getMinValue_0__h__cGameConfiguration(l_gameConfiguration))))
+        jm_setValue_1__hO__cGameConfiguration(l_gameConfiguration, jm_getDefaultValue_0__h__cGameConfiguration(l_gameConfiguration))
+END m_setDefault_1__pO_rV;
+PROCEDURE (this: GameConfigurationUtil) m_updateChallange_2__pOO_rV*(l_gameOptionsForm: Object; l_gameConfiguration: Object);
+  VAR
+    l_gameConfigurationSingleton: Object
+    l_gameConfigurationCentral: Object
+    l_size: INT32
+    l_item: Object
+    l_gauge: Object
+    l_name: Object
+    l_nextGameConfiguration: Object
+    l_index: INT32
+BEGIN
+        l_gameConfigurationSingleton := GameConfigurationSingleton__s_getInstance_0__h()
+        l_gameConfigurationCentral := GameConfigurationCentral__s_getInstance_0__h()
+        IF (l_gameConfiguration = jgetf_CHALLENGE_LEVEL__cGameConfigurationCentral(l_gameConfigurationCentral)) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jr_str("updateChallange"))
+            jm_setValue_1__hO__cGameConfiguration(jgetf_COLLIDE_DAMAGE__cGameConfigurationCentral(l_gameConfigurationCentral), jm_getValue_0__h__cGameConfiguration(l_gameConfiguration))
+            jm_setValue_1__hO__cGameConfiguration(jgetf_ATTACK_CHALLENGE_LEVEL__cGameConfigurationCentral(l_gameConfigurationCentral), jm_getValue_0__h__cGameConfiguration(l_gameConfiguration))
+            jm_setValue_1__hO__cGameConfiguration(jgetf_DURABILITY_CHALLENGE_LEVEL__cGameConfigurationCentral(l_gameConfigurationCentral), jm_getValue_0__h__cGameConfiguration(l_gameConfiguration))
+            jm_setValue_1__hO__cGameConfiguration(jgetf_SPEED_CHALLENGE_LEVEL__cGameConfigurationCentral(l_gameConfigurationCentral), jm_getValue_0__h__cGameConfiguration(l_gameConfiguration))
+            l_size := jm_size_0__h__cGameOptionsForm(l_gameOptionsForm)
+            l_index := 0
+            WHILE (l_index < l_size) DO
+                l_item := jm_get_1__hI__cGameOptionsForm(l_gameOptionsForm, l_index)
+                IF jisa_GameConfigurationGauge(l_item) THEN
+                    l_gauge := jcast_GameConfigurationGauge(l_item)
+                    l_name := jm_getLabel_0__h__cLcduiItem(l_item)
+                    l_nextGameConfiguration := jm_getInstanceByName_1__hT__cGameConfigurationSingleton(l_gameConfigurationSingleton, l_name)
+                    IF (l_nextGameConfiguration = jgetf_COLLIDE_DAMAGE__cGameConfigurationCentral(l_gameConfigurationCentral)) THEN
+                        jm_setValue_1__hI__cGameConfigurationGauge(l_gauge, (jm_intValue_0__h__cInteger(jm_getValue_0__h__cGameConfiguration(jgetf_COLLIDE_DAMAGE__cGameConfigurationCentral(l_gameConfigurationCentral))) - jm_intValue_0__h__cInteger(jm_getMinValue_0__h__cGameConfiguration(l_gameConfiguration))))
+                    ELSIF (l_nextGameConfiguration = jgetf_DURABILITY_CHALLENGE_LEVEL__cGameConfigurationCentral(l_gameConfigurationCentral)) THEN
+                        jm_setValue_1__hI__cGameConfigurationGauge(l_gauge, (jm_intValue_0__h__cInteger(jm_getValue_0__h__cGameConfiguration(jgetf_DURABILITY_CHALLENGE_LEVEL__cGameConfigurationCentral(l_gameConfigurationCentral))) - jm_intValue_0__h__cInteger(jm_getMinValue_0__h__cGameConfiguration(l_gameConfiguration))))
+                    ELSIF (l_nextGameConfiguration = jgetf_ATTACK_CHALLENGE_LEVEL__cGameConfigurationCentral(l_gameConfigurationCentral)) THEN
+                        jm_setValue_1__hI__cGameConfigurationGauge(l_gauge, (jm_intValue_0__h__cInteger(jm_getValue_0__h__cGameConfiguration(jgetf_ATTACK_CHALLENGE_LEVEL__cGameConfigurationCentral(l_gameConfigurationCentral))) - jm_intValue_0__h__cInteger(jm_getMinValue_0__h__cGameConfiguration(l_gameConfiguration))))
+                    ELSIF (l_nextGameConfiguration = jgetf_SPEED_CHALLENGE_LEVEL__cGameConfigurationCentral(l_gameConfigurationCentral)) THEN
+                        jm_setValue_1__hI__cGameConfigurationGauge(l_gauge, (jm_intValue_0__h__cInteger(jm_getValue_0__h__cGameConfiguration(jgetf_SPEED_CHALLENGE_LEVEL__cGameConfigurationCentral(l_gameConfigurationCentral))) - jm_intValue_0__h__cInteger(jm_getMinValue_0__h__cGameConfiguration(l_gameConfiguration))))
+                    END
+                END
+                l_index := l_index + 1
+            END
+        END
+END m_updateChallange_2__pOO_rV;
+PROCEDURE (this: GameConfigurationUtil) m_updateCompetitionValue_0__p_rV*();
+  VAR
+    l_gameConfigurationCentral: Object
+BEGIN
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jr_str("updateCompetitionValue"))
+        l_gameConfigurationCentral := GameConfigurationCentral__s_getInstance_0__h()
+        this.f_COMPETITION_VALUE := (((jm_intValue_0__h__cInteger(jm_getValue_0__h__cGameConfiguration(jgetf_COLLIDE_DAMAGE__cGameConfigurationCentral(l_gameConfigurationCentral))) + jm_intValue_0__h__cInteger(jm_getValue_0__h__cGameConfiguration(jgetf_ATTACK_CHALLENGE_LEVEL__cGameConfigurationCentral(l_gameConfigurationCentral)))) + jm_intValue_0__h__cInteger(jm_getValue_0__h__cGameConfiguration(jgetf_DURABILITY_CHALLENGE_LEVEL__cGameConfigurationCentral(l_gameConfigurationCentral)))) + jm_intValue_0__h__cInteger(jm_getValue_0__h__cGameConfiguration(jgetf_SPEED_CHALLENGE_LEVEL__cGameConfigurationCentral(l_gameConfigurationCentral))))
+        this.f_COMPETITION_VALUE := (jr_ishr(this.f_COMPETITION_VALUE, 2))
+END m_updateCompetitionValue_0__p_rV;
+PROCEDURE (this: GameConfigurationUtil) m_getCompetitionValue_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_COMPETITION_VALUE
+    RETURN 0
+END m_getCompetitionValue_0__p_rI;
 

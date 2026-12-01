@@ -1,248 +1,231 @@
-// Generated Code Do Not Modify
-// package org.allbinary.configuration
-unit ApplicationConfiguration;
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.configuration*)
 
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Feature, LogUtil;
-
-type
-  {AB:TYPES}
-  TApplicationConfiguration = class(TObject)
-  public
-    logUtil: TLogUtil;
-    fullscreen: Boolean;
-    showTitleBar: Boolean;
-    progressBarView: Boolean;
-    FILE_: string;
-    class var instance: TObject;
-    procedure InitFields;
-        class function getInstance: TApplicationConfiguration; static;
-        constructor Create;
-        procedure read;
-        procedure write; virtual;
-        procedure update(gameFeature: TFeature); virtual;
-        procedure setFullscreen(fullscreen: Boolean); virtual;
-        function isFullscreen: Boolean; virtual;
-        procedure setShowTitleBar(showTitleBar: Boolean); virtual;
-        function isShowTitleBar: Boolean; virtual;
-        procedure setProgressBarView(progressBarView: Boolean); virtual;
-        function isProgressBarView: Boolean; virtual;
-        function toString: string; virtual;
-  end;
-
-implementation
-uses
-  Features, MainFeatureFactory, NullUtil, AbDataInputStream, AbDataOutputStream, FileStreamFactory, NullCloseable, StreamUtil, FileFactory, StringMaker, StringUtil, CommonStrings;
-
-
-{AB:CODE}
-
-procedure TApplicationConfiguration.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.fullscreen := True;
-  Self.showTitleBar := False;
-  Self.progressBarView := False;
-  Self.FILE_ := 'ReloadConfiguration.dat';
-end;
-    
-
-class function TApplicationConfiguration.getInstance: TApplicationConfiguration;
-begin
-        if (TApplicationConfiguration.instance) = (TNullUtil.getInstance().NULL_OBJECT) then begin
-            TApplicationConfiguration.instance := TApplicationConfiguration.Create();
-        end;
-        Exit(TApplicationConfiguration(TJava.ToObject(TApplicationConfiguration.instance)));
-end;
-    
-
-constructor TApplicationConfiguration.Create;
-var
-  commonStrings_: TCommonStrings;
-begin
-    inherited Create;
-    InitFields;
-        try
-            if TFileFactory.getInstance().isFile(Self.FILE_) then begin
-                Self.read();
-            end else begin
-                Self.write();
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            commonStrings_ := TCommonStrings.getInstance();
-            Self.logUtil.put(commonStrings_.EXCEPTION, TJava.Box(Self), commonStrings_.CONSTRUCTOR_, TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-// throws Exception
-procedure TApplicationConfiguration.read;
-var
-  fileInputStreamFactory: TFileStreamFactory;
-  fileInputStream: TInputStream;
-  dataInputStream: TAbDataInputStream;
-  fullScreen: Integer;
-  progressBarView: Integer;
-  showTitleBar: Integer;
-begin
-        fileInputStreamFactory := TFileStreamFactory.getInstance();
-        fileInputStream := fileInputStreamFactory.getFileInputStreamInstance(TStringUtil.getInstance().EMPTY_STRING, Self.FILE_);
-        dataInputStream := TAbDataInputStream.Create(fileInputStream);
-        fullScreen := dataInputStream.readInt();
-        if (fullScreen) = (0) then begin
-            Self.setFullscreen(False);
-        end else if (fullScreen) = (1) then begin
-            Self.setFullscreen(True);
-        end else begin
-            raise SysUtils.Exception.Create('Invalid FullScreen ActivityConfiguration');
-        end;
-        progressBarView := dataInputStream.readInt();
-        if (progressBarView) = (0) then begin
-            Self.setProgressBarView(False);
-        end else if (progressBarView) = (1) then begin
-            Self.setProgressBarView(True);
-        end else begin
-            raise SysUtils.Exception.Create('Invalid ProgressBarView ActivityConfiguration');
-        end;
-        showTitleBar := dataInputStream.readInt();
-        if (showTitleBar) = (0) then begin
-            Self.setShowTitleBar(False);
-        end else if (showTitleBar) = (1) then begin
-            Self.setShowTitleBar(True);
-        end else begin
-            raise SysUtils.Exception.Create('Invalid ShowTitleBar ActivityConfiguration');
-        end;
-        Self.logUtil.putF('Read Configuration: ' + Self.toString(), TJava.Box(Self), 'read');
-end;
-    
-
-// throws Exception
-procedure TApplicationConfiguration.write;
-var
-  closeable_: ICloseable;
-  fileInputStreamFactory: TFileStreamFactory;
-  fileOutputStream: TOutputStream;
-  dataOutputStream: TAbDataOutputStream;
-begin
-        closeable_ := TNullCloseable.NULL_CLOSEABLE;
-        try
-        try
-            Self.logUtil.putF('Write Configuration: ' + Self.toString(), TJava.Box(Self), 'write');
-            fileInputStreamFactory := TFileStreamFactory.getInstance();
-            fileOutputStream := fileInputStreamFactory.getFileOutputStreamInstance(TStringUtil.getInstance().EMPTY_STRING, Self.FILE_);
-            dataOutputStream := TAbDataOutputStream.Create(fileOutputStream);
-            closeable_ := dataOutputStream;
-            if Self.isFullscreen() then begin
-                dataOutputStream.writeInt(1);
-            end else begin
-                dataOutputStream.writeInt(0);
-            end;
-            if Self.isProgressBarView() then begin
-                dataOutputStream.writeInt(1);
-            end else begin
-                dataOutputStream.writeInt(0);
-            end;
-            if Self.isShowTitleBar() then begin
-                dataOutputStream.writeInt(1);
-            end else begin
-                dataOutputStream.writeInt(0);
-            end;
-            dataOutputStream.flush();
-        except
-            on e: SysUtils.Exception do begin
-            raise e;
-            end;
-        end;
-        finally
-            TStreamUtil.getInstance().close(closeable_);
-        end;
-end;
-    
-
-// throws Exception
-procedure TApplicationConfiguration.update(gameFeature: TFeature);
-var
-  features_: TFeatures;
-begin
-        if (gameFeature) = (TMainFeatureFactory.getInstance().FULL_SCREEN) then begin
-            features_ := TFeatures.getInstance();
-            if features_.isFeature(gameFeature) then begin
-                if not (Self.isFullscreen()) then begin
-                    Self.setFullscreen(True);
-                    Self.write();
-                end;
-            end else begin
-                if Self.isFullscreen() then begin
-                    Self.setFullscreen(False);
-                    Self.write();
-                end;
-            end;
-        end;
-end;
-    
-
-procedure TApplicationConfiguration.setFullscreen(fullscreen: Boolean);
-begin
-        Self.fullscreen := fullscreen;
-end;
-    
-
-function TApplicationConfiguration.isFullscreen: Boolean;
-begin
-        Exit(Self.fullscreen);
-end;
-    
-
-procedure TApplicationConfiguration.setShowTitleBar(showTitleBar: Boolean);
-begin
-        Self.showTitleBar := showTitleBar;
-end;
-    
-
-function TApplicationConfiguration.isShowTitleBar: Boolean;
-begin
-        Exit(Self.showTitleBar);
-end;
-    
-
-procedure TApplicationConfiguration.setProgressBarView(progressBarView: Boolean);
-begin
-        Self.progressBarView := progressBarView;
-end;
-    
-
-function TApplicationConfiguration.isProgressBarView: Boolean;
-begin
-        Exit(Self.progressBarView);
-end;
-    
-
-function TApplicationConfiguration.toString: string;
-var
-  stringBuffer: TStringMaker;
-begin
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append('isFullscreen: ');
-        stringBuffer.appendboolean(Self.isFullscreen());
-        stringBuffer.append(' isProgressBarView: ');
-        stringBuffer.appendboolean(Self.isProgressBarView());
-        stringBuffer.append(' isShowTitleBar: ');
-        stringBuffer.appendboolean(Self.isShowTitleBar());
-        Exit(stringBuffer.toString());
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TApplicationConfiguration.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
-  {AB:END}
-
-end.
+(*jclass ApplicationConfiguration extends Object*)
+TYPE
+  ApplicationConfiguration* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_fullscreen*: BOOLEAN
+    f_showTitleBar*: BOOLEAN
+    f_progressBarView*: BOOLEAN
+    f_FILE*: Object
+  END
+VAR
+  ApplicationConfiguration__sinit: BOOLEAN
+  ApplicationConfiguration__sv_instance*: Object
+PROCEDURE ApplicationConfiguration__sget_instance*(): Object; BEGIN ApplicationConfiguration__clinit(); RETURN ApplicationConfiguration__sv_instance END ApplicationConfiguration__sget_instance;
+PROCEDURE ApplicationConfiguration__sset_instance*(v: Object): Object; BEGIN ApplicationConfiguration__clinit(); ApplicationConfiguration__sv_instance := v; RETURN v END ApplicationConfiguration__sset_instance;
+PROCEDURE ApplicationConfiguration__clinit*();
+BEGIN
+    IF ApplicationConfiguration__sinit THEN RETURN END
+    ApplicationConfiguration__sinit := TRUE
+    Object__clinit()
+    ApplicationConfiguration__sv_instance := jgetf_NULL_OBJECT__cNullUtil(NullUtil__s_getInstance_0__h())
+END ApplicationConfiguration__clinit;
+PROCEDURE ApplicationConfiguration__initFields*(this: ApplicationConfiguration);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_fullscreen := TRUE
+    this.f_showTitleBar := FALSE
+    this.f_progressBarView := FALSE
+    this.f_FILE := jr_str("ReloadConfiguration.dat")
+END ApplicationConfiguration__initFields;
+PROCEDURE ApplicationConfiguration__s_getInstance_0__p*(): Object;
+BEGIN
+    ApplicationConfiguration__clinit()
+        IF (ApplicationConfiguration__sget_instance() = jgetf_NULL_OBJECT__cNullUtil(NullUtil__s_getInstance_0__h())) THEN
+            ApplicationConfiguration__sget_instance() := ApplicationConfiguration__new_0__h()
+        END
+        RETURN jcast_ApplicationConfiguration(ApplicationConfiguration__sget_instance())
+    RETURN NIL
+END ApplicationConfiguration__s_getInstance_0__p;
+PROCEDURE ApplicationConfiguration__init_0__p*(this: ApplicationConfiguration);
+  VAR
+    l_commonStrings: Object
+    l_e: Object
+    jres_N72400: JAny
+    jexc_N72400: Object
+    jtbrk_N72400: BOOLEAN
+    jtcont_N72400: BOOLEAN
+  PROCEDURE jtry_N72400();
+  BEGIN
+            IF jm_isFile_1__hT__cFileFactory(FileFactory__s_getInstance_0__h(), this.f_FILE) THEN
+                ApplicationConfiguration__u_read_0__h(this)
+            ELSE
+                ApplicationConfiguration__u_write_0__h(this)
+            END
+  END jtry_N72400;
+BEGIN
+    Object__init_0__h(this)
+    ApplicationConfiguration__initFields(this)
+        jtbrk_N72400 := FALSE; jtcont_N72400 := FALSE
+        PCALL(jres_N72400, jtry_N72400)
+        IF jres_N72400 # NIL THEN
+            jexc_N72400 := jr_excObj(jres_N72400)
+            IF jisa_Exception(jexc_N72400) THEN
+                l_e := jexc_N72400
+            l_commonStrings := CommonStrings__s_getInstance_0__h()
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(l_commonStrings), this, jgetf_CONSTRUCTOR__cCommonStrings(l_commonStrings), l_e)
+            ELSE
+                RAISE(jres_N72400)
+            END
+        END
+END ApplicationConfiguration__init_0__p;
+PROCEDURE ApplicationConfiguration__new_0__p*(): Object;
+  VAR this: ApplicationConfiguration
+BEGIN
+    ApplicationConfiguration__clinit()
+    NEW(this)
+    ApplicationConfiguration__init_0__p(this)
+    RETURN this
+END ApplicationConfiguration__new_0__p;
+PROCEDURE (this: ApplicationConfiguration) m_read_0__p_rV*();
+  VAR
+    l_fileInputStreamFactory: Object
+    l_fileInputStream: Object
+    l_dataInputStream: Object
+    l_fullScreen: INT32
+    l_progressBarView: INT32
+    l_showTitleBar: INT32
+BEGIN
+        l_fileInputStreamFactory := FileStreamFactory__s_getInstance_0__h()
+        l_fileInputStream := jm_getFileInputStreamInstance_2__hTT__cFileStreamFactory(l_fileInputStreamFactory, jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h()), this.f_FILE)
+        l_dataInputStream := AbDataInputStream__new_1__hO(l_fileInputStream)
+        l_fullScreen := jm_readInt_0__h__cAbDataInputStream(l_dataInputStream)
+        IF (l_fullScreen = 0) THEN
+            ApplicationConfiguration__u_setFullscreen_1__hZ(this, FALSE)
+        ELSIF (l_fullScreen = 1) THEN
+            ApplicationConfiguration__u_setFullscreen_1__hZ(this, TRUE)
+        ELSE
+            jr_throw(Exception__new_1__hT(jr_str("Invalid FullScreen ActivityConfiguration")))
+        END
+        l_progressBarView := jm_readInt_0__h__cAbDataInputStream(l_dataInputStream)
+        IF (l_progressBarView = 0) THEN
+            ApplicationConfiguration__u_setProgressBarView_1__hZ(this, FALSE)
+        ELSIF (l_progressBarView = 1) THEN
+            ApplicationConfiguration__u_setProgressBarView_1__hZ(this, TRUE)
+        ELSE
+            jr_throw(Exception__new_1__hT(jr_str("Invalid ProgressBarView ActivityConfiguration")))
+        END
+        l_showTitleBar := jm_readInt_0__h__cAbDataInputStream(l_dataInputStream)
+        IF (l_showTitleBar = 0) THEN
+            ApplicationConfiguration__u_setShowTitleBar_1__hZ(this, FALSE)
+        ELSIF (l_showTitleBar = 1) THEN
+            ApplicationConfiguration__u_setShowTitleBar_1__hZ(this, TRUE)
+        ELSE
+            jr_throw(Exception__new_1__hT(jr_str("Invalid ShowTitleBar ActivityConfiguration")))
+        END
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Read Configuration: "), ApplicationConfiguration__u_toString_0__h(this)), this, jr_str("read"))
+END m_read_0__p_rV;
+PROCEDURE (this: ApplicationConfiguration) m_write_0__p_rV*();
+  VAR
+    l_closeable: Object
+    l_fileInputStreamFactory: Object
+    l_fileOutputStream: Object
+    l_dataOutputStream: Object
+    l_e: Object
+    jres_N73521: JAny
+    jexc_N73521: Object
+    jtbrk_N73521: BOOLEAN
+    jtcont_N73521: BOOLEAN
+  PROCEDURE jtry_N73521();
+  BEGIN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Write Configuration: "), ApplicationConfiguration__u_toString_0__h(this)), this, jr_str("write"))
+            l_fileInputStreamFactory := FileStreamFactory__s_getInstance_0__h()
+            l_fileOutputStream := jm_getFileOutputStreamInstance_2__hTT__cFileStreamFactory(l_fileInputStreamFactory, jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h()), this.f_FILE)
+            l_dataOutputStream := AbDataOutputStream__new_1__hO(l_fileOutputStream)
+            l_closeable := l_dataOutputStream
+            IF ApplicationConfiguration__u_isFullscreen_0__h(this) THEN
+                jm_writeInt_1__hI__cAbDataOutputStream(l_dataOutputStream, 1)
+            ELSE
+                jm_writeInt_1__hI__cAbDataOutputStream(l_dataOutputStream, 0)
+            END
+            IF ApplicationConfiguration__u_isProgressBarView_0__h(this) THEN
+                jm_writeInt_1__hI__cAbDataOutputStream(l_dataOutputStream, 1)
+            ELSE
+                jm_writeInt_1__hI__cAbDataOutputStream(l_dataOutputStream, 0)
+            END
+            IF ApplicationConfiguration__u_isShowTitleBar_0__h(this) THEN
+                jm_writeInt_1__hI__cAbDataOutputStream(l_dataOutputStream, 1)
+            ELSE
+                jm_writeInt_1__hI__cAbDataOutputStream(l_dataOutputStream, 0)
+            END
+            jm_flush_0__h__cAbDataOutputStream(l_dataOutputStream)
+  END jtry_N73521;
+BEGIN
+        l_closeable := NullCloseable__sget_NULL_CLOSEABLE()
+        jtbrk_N73521 := FALSE; jtcont_N73521 := FALSE
+        PCALL(jres_N73521, jtry_N73521)
+        IF jres_N73521 # NIL THEN
+            jexc_N73521 := jr_excObj(jres_N73521)
+            IF jisa_Exception(jexc_N73521) THEN
+                l_e := jexc_N73521
+            jr_throw(l_e)
+            ELSE
+            jm_close_1__hO__cStreamUtil(StreamUtil__s_getInstance_0__h(), l_closeable)
+                RAISE(jres_N73521)
+            END
+        END
+            jm_close_1__hO__cStreamUtil(StreamUtil__s_getInstance_0__h(), l_closeable)
+END m_write_0__p_rV;
+PROCEDURE (this: ApplicationConfiguration) m_update_1__pO_rV*(l_gameFeature: Object);
+  VAR
+    l_features: Object
+BEGIN
+        IF (l_gameFeature = jgetf_FULL_SCREEN__cMainFeatureFactory(MainFeatureFactory__s_getInstance_0__h())) THEN
+            l_features := Features__s_getInstance_0__h()
+            IF jm_isFeature_1__hO__cFeatures(l_features, l_gameFeature) THEN
+                IF (~ApplicationConfiguration__u_isFullscreen_0__h(this)) THEN
+                    ApplicationConfiguration__u_setFullscreen_1__hZ(this, TRUE)
+                    ApplicationConfiguration__u_write_0__h(this)
+                END
+            ELSE
+                IF ApplicationConfiguration__u_isFullscreen_0__h(this) THEN
+                    ApplicationConfiguration__u_setFullscreen_1__hZ(this, FALSE)
+                    ApplicationConfiguration__u_write_0__h(this)
+                END
+            END
+        END
+END m_update_1__pO_rV;
+PROCEDURE (this: ApplicationConfiguration) m_setFullscreen_1__pZ_rV*(l_fullscreen: BOOLEAN);
+BEGIN
+        this.f_fullscreen := l_fullscreen
+END m_setFullscreen_1__pZ_rV;
+PROCEDURE (this: ApplicationConfiguration) m_isFullscreen_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN this.f_fullscreen
+    RETURN FALSE
+END m_isFullscreen_0__p_rZ;
+PROCEDURE (this: ApplicationConfiguration) m_setShowTitleBar_1__pZ_rV*(l_showTitleBar: BOOLEAN);
+BEGIN
+        this.f_showTitleBar := l_showTitleBar
+END m_setShowTitleBar_1__pZ_rV;
+PROCEDURE (this: ApplicationConfiguration) m_isShowTitleBar_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN this.f_showTitleBar
+    RETURN FALSE
+END m_isShowTitleBar_0__p_rZ;
+PROCEDURE (this: ApplicationConfiguration) m_setProgressBarView_1__pZ_rV*(l_progressBarView: BOOLEAN);
+BEGIN
+        this.f_progressBarView := l_progressBarView
+END m_setProgressBarView_1__pZ_rV;
+PROCEDURE (this: ApplicationConfiguration) m_isProgressBarView_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN this.f_progressBarView
+    RETURN FALSE
+END m_isProgressBarView_0__p_rZ;
+PROCEDURE (this: ApplicationConfiguration) m_toString_0__p_rT*(): Object;
+  VAR
+    l_stringBuffer: Object
+BEGIN
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("isFullscreen: "))
+        jm_appendboolean_1__hZ__cStringMaker(l_stringBuffer, ApplicationConfiguration__u_isFullscreen_0__h(this))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" isProgressBarView: "))
+        jm_appendboolean_1__hZ__cStringMaker(l_stringBuffer, ApplicationConfiguration__u_isProgressBarView_0__h(this))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" isShowTitleBar: "))
+        jm_appendboolean_1__hZ__cStringMaker(l_stringBuffer, ApplicationConfiguration__u_isShowTitleBar_0__h(this))
+        RETURN jm_toString_0__h__cStringMaker(l_stringBuffer)
+    RETURN NIL
+END m_toString_0__p_rT;
 

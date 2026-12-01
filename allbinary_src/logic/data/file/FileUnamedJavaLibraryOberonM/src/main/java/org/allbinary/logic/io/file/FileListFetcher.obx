@@ -1,232 +1,309 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.logic.io.file*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-    
-}
-// Generated Code Do Not Modify
-// package org.allbinary.logic.io.file
-unit FileListFetcher;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, SubDirectory, BasicArrayList;
-
-type
-  {AB:TYPES}
-  TFileListFetcher = class(TObject)
-  public
-    subDirectory: TSubDirectory;
-    class var instance: TFileListFetcher;
-    procedure InitFields;
-    constructor Create;
-        class function getInstance: TFileListFetcher; static;
-        function getFiles(path: string): TBasicArrayList; overload; virtual;
-        function getFiles(path: string; includeExtensions: TArray<string>): TBasicArrayList; overload; virtual;
-        function getFiles(path: string; includeExtension: string): TBasicArrayList; overload; virtual;
-        function getFiles(path: string; pathIncludes: string; includeExtension: string): TBasicArrayList; overload; virtual;
-        function getTrackedFiles(path: string; includeExtensions: TArray<string>): TBasicArrayList; overload; virtual;
-        function getTrackedFiles(path: string; includeExtension: string): TBasicArrayList; overload; virtual;
-        function getDirectories(path: string): TBasicArrayList; virtual;
-  end;
-
-implementation
-uses
-  AbFile, DirectoryBooleanFileVisitor, DirectoryOrIncludeFileExtensionAndTrackedBooleanFileVisitor, DirectoryOrIncludeFileExtensionBooleanFileVisitor, VisitorFileFilter, BasicArrayListD;
-
-
-{AB:CODE}
-
-procedure TFileListFetcher.InitFields;
-begin
-  Self.subDirectory := TSubDirectory.getInstance();
-end;
-
-constructor TFileListFetcher.Create;
-begin
-  inherited Create;
-  InitFields;
-end;
-    
-
-class function TFileListFetcher.getInstance: TFileListFetcher;
-begin
-        Exit(TFileListFetcher.instance);
-end;
-    
-
-function TFileListFetcher.getFiles(path: string): TBasicArrayList;
-var
-  files: TBasicArrayList;
-begin
-        try
-            files := Self.subDirectory.search(TAbFile.createAbFile(path));
-            Exit(files);
-        except
-            on e: SysUtils.Exception do begin
-            WriteLn(e.Message);
-            WriteLn('Error: ' + TJava.ToString(e) + ''#10'Msg: ' + e.Message);
-            end;
-        end;
-        Exit(nil);
-end;
-    
-
-function TFileListFetcher.getFiles(path: string; includeExtensions: TArray<string>): TBasicArrayList;
-var
-  includeExtensionBasicArrayList: TBasicArrayList;
-  size: Integer;
-  index: Integer;
-  visitorFileFilter_: TVisitorFileFilter;
-  files: TBasicArrayList;
-begin
-        try
-            includeExtensionBasicArrayList := TBasicArrayListD.Create();
-            size := System.Length(includeExtensions);
-            for index := 0 to size - 1 do begin
-                includeExtensionBasicArrayList.add(TJava.Box(includeExtensions[index]));
-            end;
-            visitorFileFilter_ := TVisitorFileFilter.Create(TDirectoryOrIncludeFileExtensionBooleanFileVisitor.Create(includeExtensionBasicArrayList));
-            files := Self.subDirectory.search(visitorFileFilter_, TAbFile.createAbFile(path));
-            Exit(files);
-        except
-            on e: SysUtils.Exception do begin
-            WriteLn(e.Message);
-            WriteLn('Error: ' + TJava.ToString(e) + ''#10'Msg: ' + e.Message);
-            end;
-        end;
-        Exit(nil);
-end;
-    
-
-function TFileListFetcher.getFiles(path: string; includeExtension: string): TBasicArrayList;
-var
-  includeExtensionBasicArrayList: TBasicArrayList;
-  visitorFileFilter_: TVisitorFileFilter;
-  files: TBasicArrayList;
-begin
-        try
-            includeExtensionBasicArrayList := TBasicArrayListD.Create();
-            includeExtensionBasicArrayList.add(TJava.Box(includeExtension));
-            visitorFileFilter_ := TVisitorFileFilter.Create(TDirectoryOrIncludeFileExtensionBooleanFileVisitor.Create(includeExtensionBasicArrayList));
-            files := Self.subDirectory.search(visitorFileFilter_, TAbFile.createAbFile(path));
-            Exit(files);
-        except
-            on e: SysUtils.Exception do begin
-            WriteLn(e.Message);
-            WriteLn('Error: ' + TJava.ToString(e) + ''#10'Msg: ' + e.Message);
-            end;
-        end;
-        Exit(nil);
-end;
-    
-
-function TFileListFetcher.getFiles(path: string; pathIncludes: string; includeExtension: string): TBasicArrayList;
-var
-  includeExtensionBasicArrayList: TBasicArrayList;
-  visitorFileFilter_: TVisitorFileFilter;
-  files: TBasicArrayList;
-begin
-        try
-            includeExtensionBasicArrayList := TBasicArrayListD.Create();
-            includeExtensionBasicArrayList.add(TJava.Box(includeExtension));
-            visitorFileFilter_ := TVisitorFileFilter.Create(TDirectoryOrIncludeFileExtensionBooleanFileVisitor.Create(includeExtensionBasicArrayList, pathIncludes));
-            files := Self.subDirectory.search(visitorFileFilter_, TAbFile.createAbFile(path));
-            Exit(files);
-        except
-            on e: SysUtils.Exception do begin
-            WriteLn(e.Message);
-            WriteLn('Error: ' + TJava.ToString(e) + ''#10'Msg: ' + e.Message);
-            end;
-        end;
-        Exit(nil);
-end;
-    
-
-function TFileListFetcher.getTrackedFiles(path: string; includeExtensions: TArray<string>): TBasicArrayList;
-var
-  includeExtensionBasicArrayList: TBasicArrayList;
-  size: Integer;
-  index: Integer;
-  visitorFileFilter_: TVisitorFileFilter;
-  files: TBasicArrayList;
-begin
-        try
-            includeExtensionBasicArrayList := TBasicArrayListD.Create();
-            size := System.Length(includeExtensions);
-            for index := 0 to size - 1 do begin
-                includeExtensionBasicArrayList.add(TJava.Box(includeExtensions[index]));
-            end;
-            visitorFileFilter_ := TVisitorFileFilter.Create(TDirectoryOrIncludeFileExtensionAndTrackedBooleanFileVisitor.Create(includeExtensionBasicArrayList));
-            files := Self.subDirectory.search(visitorFileFilter_, TAbFile.createAbFile(path));
-            Exit(files);
-        except
-            on e: SysUtils.Exception do begin
-            WriteLn(e.Message);
-            WriteLn('Error: ' + TJava.ToString(e) + ''#10'Msg: ' + e.Message);
-            end;
-        end;
-        Exit(nil);
-end;
-    
-
-function TFileListFetcher.getTrackedFiles(path: string; includeExtension: string): TBasicArrayList;
-var
-  includeExtensionBasicArrayList: TBasicArrayList;
-  visitorFileFilter_: TVisitorFileFilter;
-  files: TBasicArrayList;
-begin
-        try
-            includeExtensionBasicArrayList := TBasicArrayListD.Create();
-            includeExtensionBasicArrayList.add(TJava.Box(includeExtension));
-            visitorFileFilter_ := TVisitorFileFilter.Create(TDirectoryOrIncludeFileExtensionAndTrackedBooleanFileVisitor.Create(includeExtensionBasicArrayList));
-            files := Self.subDirectory.search(visitorFileFilter_, TAbFile.createAbFile(path));
-            Exit(files);
-        except
-            on e: SysUtils.Exception do begin
-            WriteLn(e.Message);
-            WriteLn('Error: ' + TJava.ToString(e) + ''#10'Msg: ' + e.Message);
-            end;
-        end;
-        Exit(nil);
-end;
-    
-
-function TFileListFetcher.getDirectories(path: string): TBasicArrayList;
-var
-  visitorFileFilter_: TVisitorFileFilter;
-  files: TBasicArrayList;
-begin
-        try
-            visitorFileFilter_ := TVisitorFileFilter.Create(TDirectoryBooleanFileVisitor.Create());
-            files := Self.subDirectory.search(visitorFileFilter_, TAbFile.createAbFile(path));
-            Exit(files);
-        except
-            on e: SysUtils.Exception do begin
-            WriteLn(e.Message);
-            WriteLn('Error: ' + TJava.ToString(e) + ''#10'Msg: ' + e.Message);
-            end;
-        end;
-        Exit(nil);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TFileListFetcher.instance := TFileListFetcher.Create();
-  {AB:END}
-
-end.
+(*jclass FileListFetcher extends Object*)
+TYPE
+  FileListFetcher* = POINTER TO RECORD (Object)
+    f_subDirectory*: Object
+  END
+VAR
+  FileListFetcher__sinit: BOOLEAN
+  FileListFetcher__sv_instance*: Object
+PROCEDURE FileListFetcher__sget_instance*(): Object; BEGIN FileListFetcher__clinit(); RETURN FileListFetcher__sv_instance END FileListFetcher__sget_instance;
+PROCEDURE FileListFetcher__sset_instance*(v: Object): Object; BEGIN FileListFetcher__clinit(); FileListFetcher__sv_instance := v; RETURN v END FileListFetcher__sset_instance;
+PROCEDURE FileListFetcher__clinit*();
+BEGIN
+    IF FileListFetcher__sinit THEN RETURN END
+    FileListFetcher__sinit := TRUE
+    Object__clinit()
+    FileListFetcher__sv_instance := FileListFetcher__new_0__h()
+END FileListFetcher__clinit;
+PROCEDURE FileListFetcher__initFields*(this: FileListFetcher);
+BEGIN
+    this.f_subDirectory := SubDirectory__s_getInstance_0__h()
+END FileListFetcher__initFields;
+PROCEDURE FileListFetcher__init_0__p*(this: FileListFetcher);
+BEGIN
+    Object__init_0__h(this)
+    FileListFetcher__initFields(this)
+END FileListFetcher__init_0__p;
+PROCEDURE FileListFetcher__new_0__p*(): Object;
+  VAR this: FileListFetcher
+BEGIN
+    FileListFetcher__clinit()
+    NEW(this)
+    FileListFetcher__init_0__p(this)
+    RETURN this
+END FileListFetcher__new_0__p;
+PROCEDURE FileListFetcher__s_getInstance_0__p*(): Object;
+BEGIN
+    FileListFetcher__clinit()
+        RETURN FileListFetcher__sget_instance()
+    RETURN NIL
+END FileListFetcher__s_getInstance_0__p;
+PROCEDURE (this: FileListFetcher) m_getFiles_1__pT_rO*(l_path: Object): Object;
+  VAR
+    l_files: Object
+    l_e: Object
+    jres_N70871: JAny
+    jexc_N70871: Object
+    jtbrk_N70871: BOOLEAN
+    jtcont_N70871: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N70871();
+  BEGIN
+            l_files := jm_search_1__hO__cSubDirectory(this.f_subDirectory, AbFile__s_createAbFile_1__hT(l_path))
+            jretv := l_files; jret := TRUE; RETURN
+  END jtry_N70871;
+BEGIN
+        jtbrk_N70871 := FALSE; jtcont_N70871 := FALSE
+        PCALL(jres_N70871, jtry_N70871)
+        IF jres_N70871 # NIL THEN
+            jexc_N70871 := jr_excObj(jres_N70871)
+            IF jisa_Exception(jexc_N70871) THEN
+                l_e := jexc_N70871
+            jm_printStackTrace_0__h(l_e)
+            jm_println_1__hT__cPrintStream(System__sget_out(), jr_concat(jr_concat(jr_concat(jr_str("Error: "), jr_strO(l_e)), jr_strx("\nMsg: ")), jm_getMessage_0__h(l_e)))
+            ELSE
+                RAISE(jres_N70871)
+            END
+        END
+        IF jret THEN RETURN jretv END
+        RETURN NIL
+    RETURN NIL
+END m_getFiles_1__pT_rO;
+PROCEDURE (this: FileListFetcher) m_getFiles_2__pTAT_rO*(l_path: Object; l_includeExtensions: JObjArray): Object;
+  VAR
+    l_includeExtensionBasicArrayList: Object
+    l_size: INT32
+    l_index: INT32
+    l_visitorFileFilter: Object
+    l_files: Object
+    l_e: Object
+    jres_N71163: JAny
+    jexc_N71163: Object
+    jtbrk_N71163: BOOLEAN
+    jtcont_N71163: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N71163();
+  BEGIN
+            l_includeExtensionBasicArrayList := BasicArrayListD__new_0__h()
+            l_size := jr_alen(l_includeExtensions)
+            l_index := 0
+            WHILE (l_index < l_size) DO
+                jm_add_1__hT__cBasicArrayList(l_includeExtensionBasicArrayList, l_includeExtensions.a[l_index])
+                l_index := l_index + 1
+            END
+            l_visitorFileFilter := VisitorFileFilter__new_1__hO(DirectoryOrIncludeFileExtensionBooleanFileVisitor__new_1__hO(l_includeExtensionBasicArrayList))
+            l_files := jm_search_2__hOO__cSubDirectory(this.f_subDirectory, l_visitorFileFilter, AbFile__s_createAbFile_1__hT(l_path))
+            jretv := l_files; jret := TRUE; RETURN
+  END jtry_N71163;
+BEGIN
+        jtbrk_N71163 := FALSE; jtcont_N71163 := FALSE
+        PCALL(jres_N71163, jtry_N71163)
+        IF jres_N71163 # NIL THEN
+            jexc_N71163 := jr_excObj(jres_N71163)
+            IF jisa_Exception(jexc_N71163) THEN
+                l_e := jexc_N71163
+            jm_printStackTrace_0__h(l_e)
+            jm_println_1__hT__cPrintStream(System__sget_out(), jr_concat(jr_concat(jr_concat(jr_str("Error: "), jr_strO(l_e)), jr_strx("\nMsg: ")), jm_getMessage_0__h(l_e)))
+            ELSE
+                RAISE(jres_N71163)
+            END
+        END
+        IF jret THEN RETURN jretv END
+        RETURN NIL
+    RETURN NIL
+END m_getFiles_2__pTAT_rO;
+PROCEDURE (this: FileListFetcher) m_getFiles_2__pTT_rO*(l_path: Object; l_includeExtension: Object): Object;
+  VAR
+    l_includeExtensionBasicArrayList: Object
+    l_visitorFileFilter: Object
+    l_files: Object
+    l_e: Object
+    jres_N71780: JAny
+    jexc_N71780: Object
+    jtbrk_N71780: BOOLEAN
+    jtcont_N71780: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N71780();
+  BEGIN
+            l_includeExtensionBasicArrayList := BasicArrayListD__new_0__h()
+            jm_add_1__hT__cBasicArrayList(l_includeExtensionBasicArrayList, l_includeExtension)
+            l_visitorFileFilter := VisitorFileFilter__new_1__hO(DirectoryOrIncludeFileExtensionBooleanFileVisitor__new_1__hO(l_includeExtensionBasicArrayList))
+            l_files := jm_search_2__hOO__cSubDirectory(this.f_subDirectory, l_visitorFileFilter, AbFile__s_createAbFile_1__hT(l_path))
+            jretv := l_files; jret := TRUE; RETURN
+  END jtry_N71780;
+BEGIN
+        jtbrk_N71780 := FALSE; jtcont_N71780 := FALSE
+        PCALL(jres_N71780, jtry_N71780)
+        IF jres_N71780 # NIL THEN
+            jexc_N71780 := jr_excObj(jres_N71780)
+            IF jisa_Exception(jexc_N71780) THEN
+                l_e := jexc_N71780
+            jm_printStackTrace_0__h(l_e)
+            jm_println_1__hT__cPrintStream(System__sget_out(), jr_concat(jr_concat(jr_concat(jr_str("Error: "), jr_strO(l_e)), jr_strx("\nMsg: ")), jm_getMessage_0__h(l_e)))
+            ELSE
+                RAISE(jres_N71780)
+            END
+        END
+        IF jret THEN RETURN jretv END
+        RETURN NIL
+    RETURN NIL
+END m_getFiles_2__pTT_rO;
+PROCEDURE (this: FileListFetcher) m_getFiles_3__pTTT_rO*(l_path: Object; l_pathIncludes: Object; l_includeExtension: Object): Object;
+  VAR
+    l_includeExtensionBasicArrayList: Object
+    l_visitorFileFilter: Object
+    l_files: Object
+    l_e: Object
+    jres_N72260: JAny
+    jexc_N72260: Object
+    jtbrk_N72260: BOOLEAN
+    jtcont_N72260: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N72260();
+  BEGIN
+            l_includeExtensionBasicArrayList := BasicArrayListD__new_0__h()
+            jm_add_1__hT__cBasicArrayList(l_includeExtensionBasicArrayList, l_includeExtension)
+            l_visitorFileFilter := VisitorFileFilter__new_1__hO(DirectoryOrIncludeFileExtensionBooleanFileVisitor__new_2__hOT(l_includeExtensionBasicArrayList, l_pathIncludes))
+            l_files := jm_search_2__hOO__cSubDirectory(this.f_subDirectory, l_visitorFileFilter, AbFile__s_createAbFile_1__hT(l_path))
+            jretv := l_files; jret := TRUE; RETURN
+  END jtry_N72260;
+BEGIN
+        jtbrk_N72260 := FALSE; jtcont_N72260 := FALSE
+        PCALL(jres_N72260, jtry_N72260)
+        IF jres_N72260 # NIL THEN
+            jexc_N72260 := jr_excObj(jres_N72260)
+            IF jisa_Exception(jexc_N72260) THEN
+                l_e := jexc_N72260
+            jm_printStackTrace_0__h(l_e)
+            jm_println_1__hT__cPrintStream(System__sget_out(), jr_concat(jr_concat(jr_concat(jr_str("Error: "), jr_strO(l_e)), jr_strx("\nMsg: ")), jm_getMessage_0__h(l_e)))
+            ELSE
+                RAISE(jres_N72260)
+            END
+        END
+        IF jret THEN RETURN jretv END
+        RETURN NIL
+    RETURN NIL
+END m_getFiles_3__pTTT_rO;
+PROCEDURE (this: FileListFetcher) m_getTrackedFiles_2__pTAT_rO*(l_path: Object; l_includeExtensions: JObjArray): Object;
+  VAR
+    l_includeExtensionBasicArrayList: Object
+    l_size: INT32
+    l_index: INT32
+    l_visitorFileFilter: Object
+    l_files: Object
+    l_e: Object
+    jres_N72772: JAny
+    jexc_N72772: Object
+    jtbrk_N72772: BOOLEAN
+    jtcont_N72772: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N72772();
+  BEGIN
+            l_includeExtensionBasicArrayList := BasicArrayListD__new_0__h()
+            l_size := jr_alen(l_includeExtensions)
+            l_index := 0
+            WHILE (l_index < l_size) DO
+                jm_add_1__hT__cBasicArrayList(l_includeExtensionBasicArrayList, l_includeExtensions.a[l_index])
+                l_index := l_index + 1
+            END
+            l_visitorFileFilter := VisitorFileFilter__new_1__hO(DirectoryOrIncludeFileExtensionAndTrackedBooleanFileVisitor__new_1__hO(l_includeExtensionBasicArrayList))
+            l_files := jm_search_2__hOO__cSubDirectory(this.f_subDirectory, l_visitorFileFilter, AbFile__s_createAbFile_1__hT(l_path))
+            jretv := l_files; jret := TRUE; RETURN
+  END jtry_N72772;
+BEGIN
+        jtbrk_N72772 := FALSE; jtcont_N72772 := FALSE
+        PCALL(jres_N72772, jtry_N72772)
+        IF jres_N72772 # NIL THEN
+            jexc_N72772 := jr_excObj(jres_N72772)
+            IF jisa_Exception(jexc_N72772) THEN
+                l_e := jexc_N72772
+            jm_printStackTrace_0__h(l_e)
+            jm_println_1__hT__cPrintStream(System__sget_out(), jr_concat(jr_concat(jr_concat(jr_str("Error: "), jr_strO(l_e)), jr_strx("\nMsg: ")), jm_getMessage_0__h(l_e)))
+            ELSE
+                RAISE(jres_N72772)
+            END
+        END
+        IF jret THEN RETURN jretv END
+        RETURN NIL
+    RETURN NIL
+END m_getTrackedFiles_2__pTAT_rO;
+PROCEDURE (this: FileListFetcher) m_getTrackedFiles_2__pTT_rO*(l_path: Object; l_includeExtension: Object): Object;
+  VAR
+    l_includeExtensionBasicArrayList: Object
+    l_visitorFileFilter: Object
+    l_files: Object
+    l_e: Object
+    jres_N73389: JAny
+    jexc_N73389: Object
+    jtbrk_N73389: BOOLEAN
+    jtcont_N73389: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N73389();
+  BEGIN
+            l_includeExtensionBasicArrayList := BasicArrayListD__new_0__h()
+            jm_add_1__hT__cBasicArrayList(l_includeExtensionBasicArrayList, l_includeExtension)
+            l_visitorFileFilter := VisitorFileFilter__new_1__hO(DirectoryOrIncludeFileExtensionAndTrackedBooleanFileVisitor__new_1__hO(l_includeExtensionBasicArrayList))
+            l_files := jm_search_2__hOO__cSubDirectory(this.f_subDirectory, l_visitorFileFilter, AbFile__s_createAbFile_1__hT(l_path))
+            jretv := l_files; jret := TRUE; RETURN
+  END jtry_N73389;
+BEGIN
+        jtbrk_N73389 := FALSE; jtcont_N73389 := FALSE
+        PCALL(jres_N73389, jtry_N73389)
+        IF jres_N73389 # NIL THEN
+            jexc_N73389 := jr_excObj(jres_N73389)
+            IF jisa_Exception(jexc_N73389) THEN
+                l_e := jexc_N73389
+            jm_printStackTrace_0__h(l_e)
+            jm_println_1__hT__cPrintStream(System__sget_out(), jr_concat(jr_concat(jr_concat(jr_str("Error: "), jr_strO(l_e)), jr_strx("\nMsg: ")), jm_getMessage_0__h(l_e)))
+            ELSE
+                RAISE(jres_N73389)
+            END
+        END
+        IF jret THEN RETURN jretv END
+        RETURN NIL
+    RETURN NIL
+END m_getTrackedFiles_2__pTT_rO;
+PROCEDURE (this: FileListFetcher) m_getDirectories_1__pT_rO*(l_path: Object): Object;
+  VAR
+    l_visitorFileFilter: Object
+    l_files: Object
+    l_e: Object
+    jres_N73869: JAny
+    jexc_N73869: Object
+    jtbrk_N73869: BOOLEAN
+    jtcont_N73869: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N73869();
+  BEGIN
+            l_visitorFileFilter := VisitorFileFilter__new_1__hO(DirectoryBooleanFileVisitor__new_0__h())
+            l_files := jm_search_2__hOO__cSubDirectory(this.f_subDirectory, l_visitorFileFilter, AbFile__s_createAbFile_1__hT(l_path))
+            jretv := l_files; jret := TRUE; RETURN
+  END jtry_N73869;
+BEGIN
+        jtbrk_N73869 := FALSE; jtcont_N73869 := FALSE
+        PCALL(jres_N73869, jtry_N73869)
+        IF jres_N73869 # NIL THEN
+            jexc_N73869 := jr_excObj(jres_N73869)
+            IF jisa_Exception(jexc_N73869) THEN
+                l_e := jexc_N73869
+            jm_printStackTrace_0__h(l_e)
+            jm_println_1__hT__cPrintStream(System__sget_out(), jr_concat(jr_concat(jr_concat(jr_str("Error: "), jr_strO(l_e)), jr_strx("\nMsg: ")), jm_getMessage_0__h(l_e)))
+            ELSE
+                RAISE(jres_N73869)
+            END
+        END
+        IF jret THEN RETURN jretv END
+        RETURN NIL
+    RETURN NIL
+END m_getDirectories_1__pT_rO;
 

@@ -1,132 +1,103 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.paint.help*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.paint.help
-unit BasicInputMappingHelpPaintable;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, GameKey, Input, GameInputMapping, BasicColor, BasicArrayList, HelpPaintable;
-
-type
-  {AB:TYPES}
-  TBasicInputMappingHelpPaintable = class(THelpPaintable)
-  public
-    gameInputMappingArray: TArray<TGameInputMapping>;
-    NONE: TGameKey;
-    procedure InitFields;
-        constructor Create(gameInputMappingArray: TArray<TGameInputMapping>; basicColor_: TBasicColor);
-        procedure update(selectedGameKey: TGameKey; selectedInput: TInput); virtual;
-        function get(keyList: TBasicArrayList): string;
-  end;
-
-implementation
-uses
-  GameKeyFactory, PlatformInputMappingFactory, PersistentInputMapping, BasicColorFactory, StringMaker, CommonSeps;
-
-
-{AB:CODE}
-
-procedure TBasicInputMappingHelpPaintable.InitFields;
-begin
-  
-  Self.NONE := TGameKeyFactory.getInstance().NONE;
-end;
-    
-
-constructor TBasicInputMappingHelpPaintable.Create(gameInputMappingArray: TArray<TGameInputMapping>; basicColor_: TBasicColor);
-begin
-        inherited Create('Help Screen', TBasicColorFactory.getInstance().BLACK, basicColor_);
-        InitFields;
-        Self.gameInputMappingArray := gameInputMappingArray;
-        Self.update(Self.NONE, Self.NONE);
-end;
-    
-
-procedure TBasicInputMappingHelpPaintable.update(selectedGameKey: TGameKey; selectedInput: TInput);
-var
-  gameKeyMapping: TPersistentInputMapping;
-  EQUAL: string;
-  stringMaker_: TStringMaker;
-  size: Integer;
-  keyInfo: TArray<string>;
-  gameInputMapping_: TGameInputMapping;
-  gameKey_: TGameKey;
-  list: TBasicArrayList;
-  index: Integer;
-begin
-        gameKeyMapping := TPlatformInputMappingFactory.getInstance().getPersistentInputMappingInstance();
-        EQUAL := ' = ';
-        stringMaker_ := TStringMaker.Create();
-        size := System.Length(Self.gameInputMappingArray);
-        keyInfo := TJava.NewArray<string>(size);
+(*jclass BasicInputMappingHelpPaintable extends HelpPaintable*)
+TYPE
+  BasicInputMappingHelpPaintable* = POINTER TO RECORD (HelpPaintable)
+    f_gameInputMappingArray*: JObjArray
+    f_NONE*: Object
+  END
+VAR
+  BasicInputMappingHelpPaintable__sinit: BOOLEAN
+PROCEDURE BasicInputMappingHelpPaintable__clinit*();
+BEGIN
+    IF BasicInputMappingHelpPaintable__sinit THEN RETURN END
+    BasicInputMappingHelpPaintable__sinit := TRUE
+    HelpPaintable__clinit()
+END BasicInputMappingHelpPaintable__clinit;
+PROCEDURE BasicInputMappingHelpPaintable__initFields*(this: BasicInputMappingHelpPaintable);
+BEGIN
+    this.f_NONE := jgetf_NONE__cGameKeyFactory(GameKeyFactory__s_getInstance_0__h())
+END BasicInputMappingHelpPaintable__initFields;
+PROCEDURE BasicInputMappingHelpPaintable__init_2__pAOO*(this: BasicInputMappingHelpPaintable; l_gameInputMappingArray: JObjArray; l_basicColor: Object);
+BEGIN
+        HelpPaintable__init_3__hTOO(this, jr_str("Help Screen"), jgetf_BLACK__cBasicColorFactory(BasicColorFactory__s_getInstance_0__h()), l_basicColor)
+        BasicInputMappingHelpPaintable__initFields(this)
+        this.f_gameInputMappingArray := l_gameInputMappingArray
+        BasicInputMappingHelpPaintable__u_update_2__hOO(this, this.f_NONE, this.f_NONE)
+END BasicInputMappingHelpPaintable__init_2__pAOO;
+PROCEDURE BasicInputMappingHelpPaintable__new_2__pAOO*(l_gameInputMappingArray: JObjArray; l_basicColor: Object): Object;
+  VAR this: BasicInputMappingHelpPaintable
+BEGIN
+    BasicInputMappingHelpPaintable__clinit()
+    NEW(this)
+    BasicInputMappingHelpPaintable__init_2__pAOO(this, l_gameInputMappingArray, l_basicColor)
+    RETURN this
+END BasicInputMappingHelpPaintable__new_2__pAOO;
+PROCEDURE (this: BasicInputMappingHelpPaintable) m_update_2__pOO_rV*(l_selectedGameKey: Object; l_selectedInput: Object);
+  VAR
+    l_gameKeyMapping: Object
+    l_EQUAL: Object
+    l_stringMaker: Object
+    l_size: INT32
+    l_keyInfo: JObjArray
+    l_gameInputMapping: Object
+    l_gameKey: Object
+    l_list: Object
+    l_index: INT32
+BEGIN
+        l_gameKeyMapping := jm_getPersistentInputMappingInstance_0__h__cPlatformInputMappingFactory(PlatformInputMappingFactory__s_getInstance_0__h())
+        l_EQUAL := jr_str(" = ")
+        l_stringMaker := StringMaker__new_0__h()
+        l_size := jr_alen(this.f_gameInputMappingArray)
+        l_keyInfo := jr_newObjArray(l_size)
         
         
         
-        for index := 0 to size - 1 do begin
-            gameInputMapping_ := Self.gameInputMappingArray[index];
-            gameKey_ := gameInputMapping_.getGameKey();
-            list := gameKeyMapping.getInputMapping().getMappedInput(gameKey_);
-            stringMaker_.delete_(0, stringMaker_.length());
-            keyInfo[index] := stringMaker_.append(gameInputMapping_.getName()).append(EQUAL).append(Self.get(list)).toString();
-        end;
-        inherited setInputInfoP(keyInfo);
-end;
-    
-
-function TBasicInputMappingHelpPaintable.get(keyList: TBasicArrayList): string;
-var
-  commonSeps_: TCommonSeps;
-  stringBuffer: TStringMaker;
-  AND_: string;
-  key: TInput;
-  size: Integer;
-  index: Integer;
-begin
-        commonSeps_ := TCommonSeps.getInstance();
-        stringBuffer := TStringMaker.Create();
-        AND_ := 'and ';
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_gameInputMapping := this.f_gameInputMappingArray.a[l_index]
+            l_gameKey := jm_getGameKey_0__h__cGameInputMapping(l_gameInputMapping)
+            l_list := jm_getMappedInput_1__hO__cInputToGameKeyMapping(jm_getInputMapping_0__h__cPersistentInputMapping(l_gameKeyMapping), l_gameKey)
+            jm_delete_2__hII__cStringMaker(l_stringMaker, 0, jm_length_0__h__cStringMaker(l_stringMaker))
+            l_keyInfo.a[l_index] := jm_toString_0__h__cStringMaker(jm_append_1__hO__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(l_stringMaker, jm_getName_0__h__cGameInputMapping(l_gameInputMapping)), l_EQUAL), BasicInputMappingHelpPaintable__u_get_1__hO(this, l_list)))
+            l_index := l_index + 1
+        END
+        BasicInputMappingHelpPaintable__super_setInputInfoP_1__hAT(this, l_keyInfo)
+END m_update_2__pOO_rV;
+PROCEDURE (this: BasicInputMappingHelpPaintable) m_get_1__pO_rT*(l_keyList: Object): Object;
+  VAR
+    l_commonSeps: Object
+    l_stringBuffer: Object
+    l_AND: Object
+    l_key: Object
+    l_size: INT32
+    l_index: INT32
+BEGIN
+        l_commonSeps := CommonSeps__s_getInstance_0__h()
+        l_stringBuffer := StringMaker__new_0__h()
+        l_AND := jr_str("and ")
         
-        size := keyList.size();
-        for index := 0 to size - 1 do begin
-            key := TInput(TJava.ToObject(keyList.objectArray[index]));
-            stringBuffer.append(key.getName());
-            if ((index) + (1)) < (keyList.size()) then begin
-                if (keyList.size()) = (2) then begin
-                    stringBuffer.append(commonSeps_.SPACE).append(AND_);
-                end else begin
-                    if ((index) + (2)) = (keyList.size()) then begin
-                        stringBuffer.append(commonSeps_.COMMA_SEP);
-                        stringBuffer.append(AND_);
-                    end else begin
-                        stringBuffer.append(commonSeps_.COMMA_SEP);
-                    end;
-                end;
-            end;
-        end;
-        Exit(stringBuffer.toString());
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+        l_size := jm_size_0__h__cBasicArrayList(l_keyList)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_key := jcast_Input(jr_elemObjArray(jgetf_objectArray__cBasicArrayList(l_keyList), l_index))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getName_0__h__cInput(l_key))
+            IF ((l_index + 1) < jm_size_0__h__cBasicArrayList(l_keyList)) THEN
+                IF (jm_size_0__h__cBasicArrayList(l_keyList) = 2) THEN
+                    jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_SPACE__cCommonSeps(l_commonSeps)), l_AND)
+                ELSE
+                    IF ((l_index + 2) = jm_size_0__h__cBasicArrayList(l_keyList)) THEN
+                        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_COMMA_SEP__cCommonSeps(l_commonSeps))
+                        jm_append_1__hT__cStringMaker(l_stringBuffer, l_AND)
+                    ELSE
+                        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_COMMA_SEP__cCommonSeps(l_commonSeps))
+                    END
+                END
+            END
+            l_index := l_index + 1
+        END
+        RETURN jm_toString_0__h__cStringMaker(l_stringBuffer)
+    RETURN NIL
+END m_get_1__pO_rT;
 

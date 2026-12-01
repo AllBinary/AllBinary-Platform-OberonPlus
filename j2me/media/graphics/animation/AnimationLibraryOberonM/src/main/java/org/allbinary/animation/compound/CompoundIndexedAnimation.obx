@@ -1,213 +1,133 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.animation.compound*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.animation.compound
-unit CompoundIndexedAnimation;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, GL, Graphics, Animation, AnimationBehavior, IndexedAnimation, CircularIndexUtil, CompoundAnimationInterface, AnimationInterface, LocationPaintableInterface;
-
-type
-  {AB:TYPES}
-  TCompoundIndexedAnimation = class(TIndexedAnimation, ICompoundAnimationInterface, IAnimationInterface, ILocationPaintableInterface)
-  public
-    circularIndexUtil: TCircularIndexUtil;
-    animationInterfaceArray: TArray<TAnimation>;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(animationInterfaceArray: TArray<TAnimation>; animationBehavior_: TAnimationBehavior);
-        procedure setFrame(index: Integer); virtual;
-        function getFrame: Integer; virtual;
-        function getSize: Integer; virtual;
-        procedure previousFrame; virtual;
-        procedure setSequence(sequence: TArray<Integer>); virtual;
-        function getSequence: TArray<Integer>; virtual;
-        procedure nextFrame; virtual;
-        procedure paintXY(graphics_: TGraphics; x: Integer; y: Integer); virtual;
-        procedure paintThreedXYZ(graphics_: TGraphics; x: Integer; y: Integer; z: Integer); virtual;
-        function getCurrentAnimation: TIndexedAnimation; virtual;
-        procedure nextAnimation; virtual;
-        procedure previousAnimation; virtual;
-        procedure setAnimation(index: Integer); virtual;
-        function getAnimationInterfaceArray: TArray<TAnimation>; virtual;
-        procedure setAnimationInterfaceArray(animationInterfaceArray: TArray<TAnimation>); virtual;
-        procedure set_(gl_: IGL); virtual;
-  end;
-
-implementation
-uses
-  PrimitiveIntUtil;
-
-
-{AB:CODE}
-
-procedure TCompoundIndexedAnimation.InitFields;
-begin
-  
-  
-end;
-
-function TCompoundIndexedAnimation.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TCompoundIndexedAnimation.Create(animationInterfaceArray: TArray<TAnimation>; animationBehavior_: TAnimationBehavior);
-begin
-        inherited Create(animationBehavior_);
-        InitFields;
-        Self.animationInterfaceArray := animationInterfaceArray;
-        Self.circularIndexUtil := TCircularIndexUtil.createInstance(System.Length(Self.animationInterfaceArray));
-end;
-    
-
-procedure TCompoundIndexedAnimation.setFrame(index: Integer);
-var
-  indexedAnimation_: TIndexedAnimation;
-begin
-        indexedAnimation_ := TIndexedAnimation(TJava.ToObject(Self.animationInterfaceArray[Self.circularIndexUtil.getIndex()]));
-        indexedAnimation_.setFrame(index);
-end;
-    
-
-function TCompoundIndexedAnimation.getFrame: Integer;
-var
-  indexedAnimation_: TIndexedAnimation;
-begin
-        indexedAnimation_ := TIndexedAnimation(TJava.ToObject(Self.animationInterfaceArray[Self.circularIndexUtil.getIndex()]));
-        Exit(indexedAnimation_.getFrame());
-end;
-    
-
-function TCompoundIndexedAnimation.getSize: Integer;
-var
-  indexedAnimation_: TIndexedAnimation;
-begin
-        indexedAnimation_ := TIndexedAnimation(TJava.ToObject(Self.animationInterfaceArray[Self.circularIndexUtil.getIndex()]));
-        Exit(indexedAnimation_.getSize());
-end;
-    
-
-procedure TCompoundIndexedAnimation.previousFrame;
-var
-  indexedAnimation_: TIndexedAnimation;
-begin
-        indexedAnimation_ := TIndexedAnimation(TJava.ToObject(Self.animationInterfaceArray[Self.circularIndexUtil.getIndex()]));
-        indexedAnimation_.previousFrame();
-end;
-    
-
-procedure TCompoundIndexedAnimation.setSequence(sequence: TArray<Integer>);
-begin
-end;
-    
-
-function TCompoundIndexedAnimation.getSequence: TArray<Integer>;
-begin
-        Exit(TPrimitiveIntUtil.getArrayInstance());
-end;
-    
-
-// throws Exception
-procedure TCompoundIndexedAnimation.nextFrame;
-begin
-        Self.animationInterfaceArray[Self.circularIndexUtil.getIndex()].nextFrame();
-end;
-    
-
-procedure TCompoundIndexedAnimation.paintXY(graphics_: TGraphics; x: Integer; y: Integer);
-begin
-        Self.animationInterfaceArray[Self.circularIndexUtil.getIndex()].paintXY(graphics_, x, y);
-end;
-    
-
-procedure TCompoundIndexedAnimation.paintThreedXYZ(graphics_: TGraphics; x: Integer; y: Integer; z: Integer);
-begin
-        Self.animationInterfaceArray[Self.circularIndexUtil.getIndex()].paintThreedXYZ(graphics_, x, y, z);
-end;
-    
-
-function TCompoundIndexedAnimation.getCurrentAnimation: TIndexedAnimation;
-begin
-        Exit(TIndexedAnimation(TJava.ToObject(Self.animationInterfaceArray[Self.circularIndexUtil.getIndex()])));
-end;
-    
-
-procedure TCompoundIndexedAnimation.nextAnimation;
-var
-  frame: Integer;
-begin
-        frame := Self.getFrame();
-        Self.circularIndexUtil.next();
-        Self.setFrame(frame);
-end;
-    
-
-procedure TCompoundIndexedAnimation.previousAnimation;
-var
-  frame: Integer;
-begin
-        frame := Self.getFrame();
-        Self.circularIndexUtil.previous();
-        Self.setFrame(frame);
-end;
-    
-
-procedure TCompoundIndexedAnimation.setAnimation(index: Integer);
-var
-  frame: Integer;
-begin
-        frame := Self.getFrame();
-        Self.circularIndexUtil.setIndex(index);
-        Self.setFrame(frame);
-end;
-    
-
-function TCompoundIndexedAnimation.getAnimationInterfaceArray: TArray<TAnimation>;
-begin
-        Exit(Self.animationInterfaceArray);
-end;
-    
-
-procedure TCompoundIndexedAnimation.setAnimationInterfaceArray(animationInterfaceArray: TArray<TAnimation>);
-begin
-        Self.animationInterfaceArray := animationInterfaceArray;
-end;
-    
-
-// throws Exception
-procedure TCompoundIndexedAnimation.set_(gl_: IGL);
-var
-  index: Integer;
-begin
-        index := System.Length(Self.animationInterfaceArray);
-        while (TJava.PreDec(index)) >= (0) do begin
-            Self.animationInterfaceArray[index].set_(gl_);
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass CompoundIndexedAnimation extends IndexedAnimation implements CompoundAnimationInterface*)
+TYPE
+  CompoundIndexedAnimation* = POINTER TO RECORD (IndexedAnimation)
+    f_circularIndexUtil*: Object
+    f_animationInterfaceArray*: JObjArray
+  END
+VAR
+  CompoundIndexedAnimation__sinit: BOOLEAN
+PROCEDURE CompoundIndexedAnimation__clinit*();
+BEGIN
+    IF CompoundIndexedAnimation__sinit THEN RETURN END
+    CompoundIndexedAnimation__sinit := TRUE
+    IndexedAnimation__clinit()
+END CompoundIndexedAnimation__clinit;
+PROCEDURE CompoundIndexedAnimation__initFields*(this: CompoundIndexedAnimation);
+BEGIN
+END CompoundIndexedAnimation__initFields;
+PROCEDURE CompoundIndexedAnimation__init_2__pAOO*(this: CompoundIndexedAnimation; l_animationInterfaceArray: JObjArray; l_animationBehavior: Object);
+BEGIN
+        IndexedAnimation__init_1__hO(this, l_animationBehavior)
+        CompoundIndexedAnimation__initFields(this)
+        this.f_animationInterfaceArray := l_animationInterfaceArray
+        this.f_circularIndexUtil := CircularIndexUtil__s_createInstance_1__hI(jr_alen(this.f_animationInterfaceArray))
+END CompoundIndexedAnimation__init_2__pAOO;
+PROCEDURE CompoundIndexedAnimation__new_2__pAOO*(l_animationInterfaceArray: JObjArray; l_animationBehavior: Object): Object;
+  VAR this: CompoundIndexedAnimation
+BEGIN
+    CompoundIndexedAnimation__clinit()
+    NEW(this)
+    CompoundIndexedAnimation__init_2__pAOO(this, l_animationInterfaceArray, l_animationBehavior)
+    RETURN this
+END CompoundIndexedAnimation__new_2__pAOO;
+PROCEDURE (this: CompoundIndexedAnimation) m_setFrame_1__pI_rV*(l_index: INT32);
+  VAR
+    l_indexedAnimation: Object
+BEGIN
+        l_indexedAnimation := jcast_IndexedAnimation(this.f_animationInterfaceArray.a[jm_getIndex_0__h__cCircularIndexUtil(this.f_circularIndexUtil)])
+        jm_setFrame_1__hI__cIndexedAnimation(l_indexedAnimation, l_index)
+END m_setFrame_1__pI_rV;
+PROCEDURE (this: CompoundIndexedAnimation) m_getFrame_0__p_rI*(): INT32;
+  VAR
+    l_indexedAnimation: Object
+BEGIN
+        l_indexedAnimation := jcast_IndexedAnimation(this.f_animationInterfaceArray.a[jm_getIndex_0__h__cCircularIndexUtil(this.f_circularIndexUtil)])
+        RETURN jm_getFrame_0__h__cIndexedAnimation(l_indexedAnimation)
+    RETURN 0
+END m_getFrame_0__p_rI;
+PROCEDURE (this: CompoundIndexedAnimation) m_getSize_0__p_rI*(): INT32;
+  VAR
+    l_indexedAnimation: Object
+BEGIN
+        l_indexedAnimation := jcast_IndexedAnimation(this.f_animationInterfaceArray.a[jm_getIndex_0__h__cCircularIndexUtil(this.f_circularIndexUtil)])
+        RETURN jm_getSize_0__h__cIndexedAnimation(l_indexedAnimation)
+    RETURN 0
+END m_getSize_0__p_rI;
+PROCEDURE (this: CompoundIndexedAnimation) m_previousFrame_0__p_rV*();
+  VAR
+    l_indexedAnimation: Object
+BEGIN
+        l_indexedAnimation := jcast_IndexedAnimation(this.f_animationInterfaceArray.a[jm_getIndex_0__h__cCircularIndexUtil(this.f_circularIndexUtil)])
+        jm_previousFrame_0__h__cIndexedAnimation(l_indexedAnimation)
+END m_previousFrame_0__p_rV;
+PROCEDURE (this: CompoundIndexedAnimation) m_setSequence_1__pAI_rV*(l_sequence: JIntArray);
+BEGIN
+END m_setSequence_1__pAI_rV;
+PROCEDURE (this: CompoundIndexedAnimation) m_getSequence_0__p_rAI*(): JIntArray;
+BEGIN
+        RETURN PrimitiveIntUtil__s_getArrayInstance_0__h()
+    RETURN NIL
+END m_getSequence_0__p_rAI;
+PROCEDURE (this: CompoundIndexedAnimation) m_nextFrame_0__p_rV*();
+BEGIN
+        jm_nextFrame_0__h(this.f_animationInterfaceArray.a[jm_getIndex_0__h__cCircularIndexUtil(this.f_circularIndexUtil)])
+END m_nextFrame_0__p_rV;
+PROCEDURE (this: CompoundIndexedAnimation) m_paintXY_3__pOII_rV*(l_graphics: Object; l_x: INT32; l_y: INT32);
+BEGIN
+        jm_paintXY_3__hOII(this.f_animationInterfaceArray.a[jm_getIndex_0__h__cCircularIndexUtil(this.f_circularIndexUtil)], l_graphics, l_x, l_y)
+END m_paintXY_3__pOII_rV;
+PROCEDURE (this: CompoundIndexedAnimation) m_paintThreedXYZ_4__pOIII_rV*(l_graphics: Object; l_x: INT32; l_y: INT32; l_z: INT32);
+BEGIN
+        jm_paintThreedXYZ_4__hOIII(this.f_animationInterfaceArray.a[jm_getIndex_0__h__cCircularIndexUtil(this.f_circularIndexUtil)], l_graphics, l_x, l_y, l_z)
+END m_paintThreedXYZ_4__pOIII_rV;
+PROCEDURE (this: CompoundIndexedAnimation) m_getCurrentAnimation_0__p_rO*(): Object;
+BEGIN
+        RETURN jcast_IndexedAnimation(this.f_animationInterfaceArray.a[jm_getIndex_0__h__cCircularIndexUtil(this.f_circularIndexUtil)])
+    RETURN NIL
+END m_getCurrentAnimation_0__p_rO;
+PROCEDURE (this: CompoundIndexedAnimation) m_nextAnimation_0__p_rV*();
+  VAR
+    l_frame: INT32
+BEGIN
+        l_frame := CompoundIndexedAnimation__u_getFrame_0__h(this)
+        jm_next_0__h__cCircularIndexUtil(this.f_circularIndexUtil)
+        CompoundIndexedAnimation__u_setFrame_1__hI(this, l_frame)
+END m_nextAnimation_0__p_rV;
+PROCEDURE (this: CompoundIndexedAnimation) m_previousAnimation_0__p_rV*();
+  VAR
+    l_frame: INT32
+BEGIN
+        l_frame := CompoundIndexedAnimation__u_getFrame_0__h(this)
+        jm_previous_0__h__cCircularIndexUtil(this.f_circularIndexUtil)
+        CompoundIndexedAnimation__u_setFrame_1__hI(this, l_frame)
+END m_previousAnimation_0__p_rV;
+PROCEDURE (this: CompoundIndexedAnimation) m_setAnimation_1__pI_rV*(l_index: INT32);
+  VAR
+    l_frame: INT32
+BEGIN
+        l_frame := CompoundIndexedAnimation__u_getFrame_0__h(this)
+        jm_setIndex_1__hI__cCircularIndexUtil(this.f_circularIndexUtil, l_index)
+        CompoundIndexedAnimation__u_setFrame_1__hI(this, l_frame)
+END m_setAnimation_1__pI_rV;
+PROCEDURE (this: CompoundIndexedAnimation) m_getAnimationInterfaceArray_0__p_rAO*(): JObjArray;
+BEGIN
+        RETURN this.f_animationInterfaceArray
+    RETURN NIL
+END m_getAnimationInterfaceArray_0__p_rAO;
+PROCEDURE (this: CompoundIndexedAnimation) m_setAnimationInterfaceArray_1__pAO_rV*(l_animationInterfaceArray: JObjArray);
+BEGIN
+        this.f_animationInterfaceArray := l_animationInterfaceArray
+END m_setAnimationInterfaceArray_1__pAO_rV;
+PROCEDURE (this: CompoundIndexedAnimation) m_set_1__pO_rV*(l_gl: Object);
+  VAR
+    l_index: INT32
+BEGIN
+        l_index := jr_alen(this.f_animationInterfaceArray)
+        WHILE (jr_predecI(l_index) >= 0) DO
+            jm_set_1__hO(this.f_animationInterfaceArray.a[l_index], l_gl)
+        END
+END m_set_1__pO_rV;
 

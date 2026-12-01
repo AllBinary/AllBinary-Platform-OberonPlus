@@ -1,279 +1,293 @@
-{
- 
-  AllBinary Open License Version 1 
-  Copyright (c) 2011 AllBinary 
-   
-  By agreeing to this license you and any business entity you represent are 
-  legally bound to the AllBinary Open License Version 1 legal agreement. 
-   
-  You may obtain the AllBinary Open License Version 1 legal agreement from 
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository. 
-   
-  Created By: Travis Berthelot 
-    
-}
-// Generated Code Do Not Modify
-// package org.allbinary.data.tables.user.commerce.money.payment
-unit PaymentEntity;
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.data.tables.user.commerce.money.payment*)
 
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicArrayList, PaymentInterface, LogUtil, AbSqlBean, PaymentEntityInterface;
-
-type
-  {AB:TYPES}
-  TPaymentEntity = class(TAbSqlBean, IPaymentEntityInterface)
-  public
-    logUtil: TLogUtil;
-    tableName: string;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create;
-        function getLastId(userName: string): string; virtual;
-        procedure setDefault(userName: string; index: Integer); virtual;
-        function get(userName: string): TBasicArrayList; virtual;
-        function getDefault(userName: string): IPaymentInterface; virtual;
-        procedure remove(userName: string; index: Integer); virtual;
-        procedure add(userName: string; paymentInterface_: IPaymentInterface); virtual;
-        function createTableStatement: string;
-        function createTable: string; virtual;
-        function drop: string; virtual;
-        procedure insert(values: TBasicArrayList); virtual;
-        function dropTable: string; virtual;
-  end;
-
-implementation
-uses
-  BasicArrayListD, EntryData, UserDbInitInfo, UserData, Payment, PaymentData, PaymentIdGenerator, StdUtil, SuperCrypt, StringMaker, StringUtil;
-
-
-{AB:CODE}
-
-procedure TPaymentEntity.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.tableName := 'payment';
-end;
-
-function TPaymentEntity.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TPaymentEntity.Create;
-begin
-        inherited Create(TUserDbInitInfo.Create());
-        InitFields;
-        Self.setTableName(Self.tableName);
-end;
-    
-
-function TPaymentEntity.getLastId(userName: string): string;
-begin
-        Exit(inherited getLargestIntegerInColumnWhere(TPaymentData.ID, TUserData.USERNAME, userName));
-end;
-    
-
-procedure TPaymentEntity.setDefault(userName: string; index: Integer);
-var
-  updateKeyAndValue: TJavaHashMap<TObject, TObject>;
-  whereKeyAndValue: TJavaHashMap<TObject, TObject>;
-  paymentInterface_: IPaymentInterface;
-begin
-        try
-            updateKeyAndValue := TStdUtil.getInstance().createHashMap();
-            whereKeyAndValue := TStdUtil.getInstance().createHashMap();
-            whereKeyAndValue.put(TJava.Box(TUserData.USERNAME), TJava.Box(userName));
-            paymentInterface_ := Self.getDefault(userName);
-            if (paymentInterface_) <> (nil) then begin
-                updateKeyAndValue.put(TJava.Box(TEntryData.getInstance().DEFAULT), TJava.Box(TStringUtil.getInstance().EMPTY_STRING));
-                whereKeyAndValue.put(TJava.Box(TPaymentData.ID), TJava.Box(paymentInterface_.getId()));
-                inherited updateWhere(whereKeyAndValue, updateKeyAndValue);
-            end;
-            updateKeyAndValue.put(TJava.Box(TEntryData.getInstance().DEFAULT), TJava.Box(TEntryData.getInstance().DEFAULT));
-            whereKeyAndValue.put(TJava.Box(TPaymentData.ID), TJava.Box(index.toString()));
-            inherited updateWhere(whereKeyAndValue, updateKeyAndValue);
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.putF(Self.commonStrings.SUCCESS, TJava.Box(Self), 'setDefault');
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.put(Self.commonStrings.FAILURE, TJava.Box(Self), 'setDefault', TJava.Box(e));
-            end;
-            end;
-        end;
-end;
-    
-
-function TPaymentEntity.get(userName: string): TBasicArrayList;
-var
-  paymentVector: TBasicArrayList;
-  keyAndValue: TJavaHashMap<TObject, TObject>;
-  paymentList: TBasicArrayList;
-  size: Integer;
-  paymentHashMap: TJavaHashMap<TObject, TObject>;
-  payment_: TPayment;
-  index: Integer;
-begin
-        try
-            paymentVector := TBasicArrayListD.Create();
-            keyAndValue := TStdUtil.getInstance().createHashMap();
-            keyAndValue.put(TJava.Box(TUserData.USERNAME), TJava.Box(userName));
-            paymentList := inherited getRows(keyAndValue);
-            size := paymentList.size();
-            for index := 0 to size - 1 do begin
-                paymentHashMap := TJavaHashMap<TObject, TObject>(TJava.ToObject(paymentList.get(index)));
-                payment_ := TPayment.Create(paymentHashMap);
-                if (payment_) <> (nil) then begin
-                    paymentVector.add(TJava.Box(payment_));
-                end;
-            end;
-            Exit(paymentVector);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.put(Self.commonStrings.FAILURE, TJava.Box(Self), Self.commonStrings.GET, TJava.Box(e));
-            end;
-            Exit(nil);
-            end;
-        end;
-end;
-    
-
-function TPaymentEntity.getDefault(userName: string): IPaymentInterface;
-var
-  paymentHashMap: TJavaHashMap<TObject, TObject>;
-  updateKeyAndValue: TJavaHashMap<TObject, TObject>;
-  payment_: TPayment;
-begin
-        try
-            paymentHashMap := TStdUtil.getInstance().createHashMap();
-            updateKeyAndValue := TStdUtil.getInstance().createHashMap();
-            updateKeyAndValue.put(TJava.Box(TEntryData.getInstance().DEFAULT), TJava.Box(TEntryData.getInstance().DEFAULT));
-            updateKeyAndValue.put(TJava.Box(TUserData.USERNAME), TJava.Box(userName));
-            paymentHashMap := inherited getRow(updateKeyAndValue);
-            if (paymentHashMap) <> (nil) then begin
-                payment_ := TPayment.Create(paymentHashMap);
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                    Self.logUtil.putF(Self.commonStrings.SUCCESS, TJava.Box(Self), 'getDefault');
-                end;
-                Exit((TJava.ToObject(payment_) as IPaymentInterface));
-            end else begin
-                Exit(nil);
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.put(Self.commonStrings.FAILURE, TJava.Box(Self), 'getDefault', TJava.Box(e));
-            end;
-            Exit(nil);
-            end;
-        end;
-end;
-    
-
-procedure TPaymentEntity.remove(userName: string; index: Integer);
-var
-  whereHashMap: TJavaHashMap<TObject, TObject>;
-begin
-        try
-            whereHashMap := TStdUtil.getInstance().createHashMap();
-            whereHashMap.put(TJava.Box(TUserData.USERNAME), TJava.Box(userName));
-            whereHashMap.put(TJava.Box(TPaymentData.ID), TJava.Box(TJava.UnboxString(TJava.ToObject(index.toString()))));
-            inherited deleteWhere(whereHashMap);
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.putF(Self.commonStrings.SUCCESS, TJava.Box(Self), 'remove');
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.put(Self.commonStrings.FAILURE, TJava.Box(Self), 'remove', TJava.Box(e));
-            end;
-            end;
-        end;
-end;
-    
-
-procedure TPaymentEntity.add(userName: string; paymentInterface_: IPaymentInterface);
-var
-  vector: TBasicArrayList;
-  random_: Integer;
-  calendar: TCalendar;
-  time: string;
-begin
-        try
-            vector := TBasicArrayListD.Create();
-            vector.add(TJava.Box(TPaymentIdGenerator.Create().getNext()));
-            vector.add(TJava.Box(userName));
-            vector.add(TJava.Box(TStringUtil.getInstance().EMPTY_STRING));
-            vector.add(TJava.Box(paymentInterface_.getName()));
-            vector.add(TJava.Box(paymentInterface_.getType()));
-            vector.add(TJava.Box(paymentInterface_.getExpiration()));
-            random_ := TJavaRandom.Create().nextInt(TSuperCrypt.KEYMAX);
-            vector.add(TJava.Box(TSuperCrypt.Create(random_).encrypt(paymentInterface_.getNumber())));
-            vector.add(TJava.Box(random_.toString()));
-            calendar := TCalendar.getInstance();
-            time := TJava.NewString(calendar.getTimeInMillis().toString());
-            vector.add(TJava.Box(time));
-            inherited insert(vector);
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.putF(Self.commonStrings.SUCCESS, TJava.Box(Self), 'add');
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.put(Self.commonStrings.FAILURE, TJava.Box(Self), 'add', TJava.Box(e));
-            end;
-            end;
-        end;
-end;
-    
-
-function TPaymentEntity.createTableStatement: string;
-var
-  entryData_: TEntryData;
-  stringBuffer: TStringMaker;
-begin
-        entryData_ := TEntryData.getInstance();
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append(Self.sqlStrings.CREATE_TABLE).append(Self.tableName).append(Self.sqlStrings.START).append(TPaymentData.ID).append(Self.sqlTypeStrings.MAX_BIG_INT_UNSIGNED_AUTO_INCREMENT_NOT_NULL).append(TUserData.USERNAME).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(entryData_.DEFAULT).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(TPaymentData.NAME).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(TPaymentData.TYPE_).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(TPaymentData.EXPIRATION).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(TPaymentData.NUMBER).append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL).append(entryData_.ENCRYPTION).append(Self.sqlTypeStrings.MAX_BIG_INT_UNSIGNED_NOT_NULL).append(entryData_.TIMECREATED).append(Self.sqlTypeStrings.MAX_BIG_INT_UNSIGNED_NOT_NULL).append(Self.sqlStrings.PRIMARY_KEY).append(TPaymentData.ID).append(Self.sqlStrings.END_);
-        Exit(stringBuffer.toString());
-end;
-    
-
-function TPaymentEntity.createTable: string;
-begin
-        Exit(inherited createTable(Self.createTableStatement()));
-end;
-    
-
-function TPaymentEntity.drop: string;
-begin
-        Exit(inherited dropTable());
-end;
-    
-
-procedure TPaymentEntity.insert(values: TBasicArrayList);
-begin
-        inherited insert(values);
-end;
-    
-
-function TPaymentEntity.dropTable: string;
-begin
-        Exit(inherited dropTable());
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass PaymentEntity extends AbSqlBean implements PaymentEntityInterface*)
+TYPE
+  PaymentEntity* = POINTER TO RECORD (AbSqlBean)
+    f_logUtil*: Object
+    f_tableName*: Object
+  END
+VAR
+  PaymentEntity__sinit: BOOLEAN
+PROCEDURE PaymentEntity__clinit*();
+BEGIN
+    IF PaymentEntity__sinit THEN RETURN END
+    PaymentEntity__sinit := TRUE
+    AbSqlBean__clinit()
+END PaymentEntity__clinit;
+PROCEDURE PaymentEntity__initFields*(this: PaymentEntity);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_tableName := jr_str("payment")
+END PaymentEntity__initFields;
+PROCEDURE PaymentEntity__init_0__p*(this: PaymentEntity);
+BEGIN
+        AbSqlBean__init_1__hO(this, UserDbInitInfo__new_0__h())
+        PaymentEntity__initFields(this)
+        PaymentEntity__u_setTableName_1__hT(this, this.f_tableName)
+END PaymentEntity__init_0__p;
+PROCEDURE PaymentEntity__new_0__p*(): Object;
+  VAR this: PaymentEntity
+BEGIN
+    PaymentEntity__clinit()
+    NEW(this)
+    PaymentEntity__init_0__p(this)
+    RETURN this
+END PaymentEntity__new_0__p;
+PROCEDURE (this: PaymentEntity) m_getLastId_1__pT_rT*(l_userName: Object): Object;
+BEGIN
+        RETURN PaymentEntity__super_getLargestIntegerInColumnWhere_3__hTTT(this, PaymentData__sget_ID(), UserData__sget_USERNAME(), l_userName)
+    RETURN NIL
+END m_getLastId_1__pT_rT;
+PROCEDURE (this: PaymentEntity) m_setDefault_2__pTO_rV*(l_userName: Object; l_index: Object);
+  VAR
+    l_updateKeyAndValue: Object
+    l_whereKeyAndValue: Object
+    l_paymentInterface: Object
+    l_e: Object
+    jres_N78039: JAny
+    jexc_N78039: Object
+    jtbrk_N78039: BOOLEAN
+    jtcont_N78039: BOOLEAN
+  PROCEDURE jtry_N78039();
+  BEGIN
+            l_updateKeyAndValue := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+            l_whereKeyAndValue := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+            jm_put_2__hTT__cHashMap(l_whereKeyAndValue, UserData__sget_USERNAME(), l_userName)
+            l_paymentInterface := PaymentEntity__u_getDefault_1__hT(this, l_userName)
+            IF (l_paymentInterface # NIL) THEN
+                jm_put_2__hTT__cHashMap(l_updateKeyAndValue, jgetf_DEFAULT__cEntryData(EntryData__s_getInstance_0__h()), jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h()))
+                jm_put_2__hTT__cHashMap(l_whereKeyAndValue, PaymentData__sget_ID(), jm_getId_0__h__cPaymentInterface(l_paymentInterface))
+                PaymentEntity__super_updateWhere_2__hOO(this, l_whereKeyAndValue, l_updateKeyAndValue)
+            END
+            jm_put_2__hTT__cHashMap(l_updateKeyAndValue, jgetf_DEFAULT__cEntryData(EntryData__s_getInstance_0__h()), jgetf_DEFAULT__cEntryData(EntryData__s_getInstance_0__h()))
+            jm_put_2__hTT__cHashMap(l_whereKeyAndValue, PaymentData__sget_ID(), jm_toString_0__h__cInteger(l_index))
+            PaymentEntity__super_updateWhere_2__hOO(this, l_whereKeyAndValue, l_updateKeyAndValue)
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_SUCCESS__cCommonStrings(this.f_commonStrings), this, jr_str("setDefault"))
+            END
+  END jtry_N78039;
+BEGIN
+        jtbrk_N78039 := FALSE; jtcont_N78039 := FALSE
+        PCALL(jres_N78039, jtry_N78039)
+        IF jres_N78039 # NIL THEN
+            jexc_N78039 := jr_excObj(jres_N78039)
+            IF jisa_Exception(jexc_N78039) THEN
+                l_e := jexc_N78039
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_FAILURE__cCommonStrings(this.f_commonStrings), this, jr_str("setDefault"), l_e)
+            END
+            ELSE
+                RAISE(jres_N78039)
+            END
+        END
+END m_setDefault_2__pTO_rV;
+PROCEDURE (this: PaymentEntity) m_get_1__pT_rO*(l_userName: Object): Object;
+  VAR
+    l_paymentVector: Object
+    l_keyAndValue: Object
+    l_paymentList: Object
+    l_size: INT32
+    l_paymentHashMap: Object
+    l_payment: Object
+    l_index: INT32
+    l_e: Object
+    jres_N78928: JAny
+    jexc_N78928: Object
+    jtbrk_N78928: BOOLEAN
+    jtcont_N78928: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N78928();
+  BEGIN
+            l_paymentVector := BasicArrayListD__new_0__h()
+            l_keyAndValue := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+            jm_put_2__hTT__cHashMap(l_keyAndValue, UserData__sget_USERNAME(), l_userName)
+            l_paymentList := PaymentEntity__super_getRows_1__hO(this, l_keyAndValue)
+            l_size := jm_size_0__h__cBasicArrayList(l_paymentList)
+            l_index := 0
+            WHILE (l_index < l_size) DO
+                l_paymentHashMap := jcast_HashMap(jm_get_1__hI__cBasicArrayList(l_paymentList, l_index))
+                l_payment := Payment__new_1__hO(l_paymentHashMap)
+                IF (l_payment # NIL) THEN
+                    jm_add_1__hO__cBasicArrayList(l_paymentVector, l_payment)
+                END
+                l_index := l_index + 1
+            END
+            jretv := l_paymentVector; jret := TRUE; RETURN
+  END jtry_N78928;
+BEGIN
+        jtbrk_N78928 := FALSE; jtcont_N78928 := FALSE
+        PCALL(jres_N78928, jtry_N78928)
+        IF jres_N78928 # NIL THEN
+            jexc_N78928 := jr_excObj(jres_N78928)
+            IF jisa_Exception(jexc_N78928) THEN
+                l_e := jexc_N78928
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_FAILURE__cCommonStrings(this.f_commonStrings), this, jgetf_GET__cCommonStrings(this.f_commonStrings), l_e)
+            END
+            RETURN NIL
+            ELSE
+                RAISE(jres_N78928)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_get_1__pT_rO;
+PROCEDURE (this: PaymentEntity) m_getDefault_1__pT_rO*(l_userName: Object): Object;
+  VAR
+    l_paymentHashMap: Object
+    l_updateKeyAndValue: Object
+    l_payment: Object
+    l_e: Object
+    jres_N79656: JAny
+    jexc_N79656: Object
+    jtbrk_N79656: BOOLEAN
+    jtcont_N79656: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N79656();
+  BEGIN
+            l_paymentHashMap := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+            l_updateKeyAndValue := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+            jm_put_2__hTT__cHashMap(l_updateKeyAndValue, jgetf_DEFAULT__cEntryData(EntryData__s_getInstance_0__h()), jgetf_DEFAULT__cEntryData(EntryData__s_getInstance_0__h()))
+            jm_put_2__hTT__cHashMap(l_updateKeyAndValue, UserData__sget_USERNAME(), l_userName)
+            l_paymentHashMap := PaymentEntity__super_getRow_1__hO(this, l_updateKeyAndValue)
+            IF (l_paymentHashMap # NIL) THEN
+                l_payment := Payment__new_1__hO(l_paymentHashMap)
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_SUCCESS__cCommonStrings(this.f_commonStrings), this, jr_str("getDefault"))
+                END
+                jretv := jcast_PaymentInterface(l_payment); jret := TRUE; RETURN
+            ELSE
+                jretv := NIL; jret := TRUE; RETURN
+            END
+  END jtry_N79656;
+BEGIN
+        jtbrk_N79656 := FALSE; jtcont_N79656 := FALSE
+        PCALL(jres_N79656, jtry_N79656)
+        IF jres_N79656 # NIL THEN
+            jexc_N79656 := jr_excObj(jres_N79656)
+            IF jisa_Exception(jexc_N79656) THEN
+                l_e := jexc_N79656
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_FAILURE__cCommonStrings(this.f_commonStrings), this, jr_str("getDefault"), l_e)
+            END
+            RETURN NIL
+            ELSE
+                RAISE(jres_N79656)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_getDefault_1__pT_rO;
+PROCEDURE (this: PaymentEntity) m_remove_2__pTO_rV*(l_userName: Object; l_index: Object);
+  VAR
+    l_whereHashMap: Object
+    l_e: Object
+    jres_N80365: JAny
+    jexc_N80365: Object
+    jtbrk_N80365: BOOLEAN
+    jtcont_N80365: BOOLEAN
+  PROCEDURE jtry_N80365();
+  BEGIN
+            l_whereHashMap := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+            jm_put_2__hTT__cHashMap(l_whereHashMap, UserData__sget_USERNAME(), l_userName)
+            jm_put_2__hTT__cHashMap(l_whereHashMap, PaymentData__sget_ID(), jcast_String(jm_toString_0__h__cInteger(l_index)))
+            PaymentEntity__super_deleteWhere_1__hO(this, l_whereHashMap)
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_SUCCESS__cCommonStrings(this.f_commonStrings), this, jr_str("remove"))
+            END
+  END jtry_N80365;
+BEGIN
+        jtbrk_N80365 := FALSE; jtcont_N80365 := FALSE
+        PCALL(jres_N80365, jtry_N80365)
+        IF jres_N80365 # NIL THEN
+            jexc_N80365 := jr_excObj(jres_N80365)
+            IF jisa_Exception(jexc_N80365) THEN
+                l_e := jexc_N80365
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_FAILURE__cCommonStrings(this.f_commonStrings), this, jr_str("remove"), l_e)
+            END
+            ELSE
+                RAISE(jres_N80365)
+            END
+        END
+END m_remove_2__pTO_rV;
+PROCEDURE (this: PaymentEntity) m_add_2__pTO_rV*(l_userName: Object; l_paymentInterface: Object);
+  VAR
+    l_vector: Object
+    l_random: INT32
+    l_calendar: Object
+    l_time: Object
+    l_e: Object
+    jres_N80896: JAny
+    jexc_N80896: Object
+    jtbrk_N80896: BOOLEAN
+    jtcont_N80896: BOOLEAN
+  PROCEDURE jtry_N80896();
+  BEGIN
+            l_vector := BasicArrayListD__new_0__h()
+            jm_add_1__hT__cBasicArrayList(l_vector, jm_getNext_0__h__cPaymentIdGenerator(PaymentIdGenerator__new_0__h()))
+            jm_add_1__hT__cBasicArrayList(l_vector, l_userName)
+            jm_add_1__hT__cBasicArrayList(l_vector, jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h()))
+            jm_add_1__hT__cBasicArrayList(l_vector, jm_getName_0__h__cPaymentInterface(l_paymentInterface))
+            jm_add_1__hT__cBasicArrayList(l_vector, jm_getType_0__h__cPaymentInterface(l_paymentInterface))
+            jm_add_1__hT__cBasicArrayList(l_vector, jm_getExpiration_0__h__cPaymentInterface(l_paymentInterface))
+            l_random := jm_nextInt_1__hI__cRandom(Random__new_0__h(), SuperCrypt__sget_KEYMAX())
+            jm_add_1__hT__cBasicArrayList(l_vector, jm_encrypt_1__hT__cSuperCrypt(SuperCrypt__new_1__hI(l_random), jm_getNumber_0__h__cPaymentInterface(l_paymentInterface)))
+            jm_add_1__hT__cBasicArrayList(l_vector, jm_toString_0__h__cInteger(Integer__new_1__hI(l_random)))
+            l_calendar := Calendar__s_getInstance_0__h()
+            l_time := String__new_1__hT(jm_toString_0__h__cLong(Long__new_1__hJ(jm_getTimeInMillis_0__h__cCalendar(l_calendar))))
+            jm_add_1__hT__cBasicArrayList(l_vector, l_time)
+            PaymentEntity__super_insert_1__hO(this, l_vector)
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_SUCCESS__cCommonStrings(this.f_commonStrings), this, jr_str("add"))
+            END
+  END jtry_N80896;
+BEGIN
+        jtbrk_N80896 := FALSE; jtcont_N80896 := FALSE
+        PCALL(jres_N80896, jtry_N80896)
+        IF jres_N80896 # NIL THEN
+            jexc_N80896 := jr_excObj(jres_N80896)
+            IF jisa_Exception(jexc_N80896) THEN
+                l_e := jexc_N80896
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_FAILURE__cCommonStrings(this.f_commonStrings), this, jr_str("add"), l_e)
+            END
+            ELSE
+                RAISE(jres_N80896)
+            END
+        END
+END m_add_2__pTO_rV;
+PROCEDURE (this: PaymentEntity) m_createTableStatement_0__p_rT*(): Object;
+  VAR
+    l_entryData: Object
+    l_stringBuffer: Object
+BEGIN
+        l_entryData := EntryData__s_getInstance_0__h()
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_CREATE_TABLE__cSqlStrings(this.f_sqlStrings)), PaymentEntity__uget_tableName(this)), jgetf_START__cSqlStrings(this.f_sqlStrings)), PaymentData__sget_ID()), jgetf_MAX_BIG_INT_UNSIGNED_AUTO_INCREMENT_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), UserData__sget_USERNAME()), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jgetf_DEFAULT__cEntryData(l_entryData)), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), PaymentData__sget_NAME()), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), PaymentData__sget_TYPE()), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), PaymentData__sget_EXPIRATION()), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), PaymentData__sget_NUMBER()), jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jgetf_ENCRYPTION__cEntryData(l_entryData)), jgetf_MAX_BIG_INT_UNSIGNED_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jgetf_TIMECREATED__cEntryData(l_entryData)), jgetf_MAX_BIG_INT_UNSIGNED_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings)), jgetf_PRIMARY_KEY__cSqlStrings(this.f_sqlStrings)), PaymentData__sget_ID()), jgetf_END__cSqlStrings(this.f_sqlStrings))
+        RETURN jm_toString_0__h__cStringMaker(l_stringBuffer)
+    RETURN NIL
+END m_createTableStatement_0__p_rT;
+PROCEDURE (this: PaymentEntity) m_createTable_0__p_rT*(): Object;
+BEGIN
+        RETURN PaymentEntity__super_createTable_1__hO(this, PaymentEntity__u_createTableStatement_0__h(this))
+    RETURN NIL
+END m_createTable_0__p_rT;
+PROCEDURE (this: PaymentEntity) m_drop_0__p_rT*(): Object;
+BEGIN
+        RETURN PaymentEntity__super_dropTable_0__h(this)
+    RETURN NIL
+END m_drop_0__p_rT;
+PROCEDURE (this: PaymentEntity) m_insert_1__pO_rV*(l_values: Object);
+BEGIN
+        PaymentEntity__super_insert_1__hO(this, l_values)
+END m_insert_1__pO_rV;
+PROCEDURE (this: PaymentEntity) m_dropTable_0__p_rT*(): Object;
+BEGIN
+        RETURN PaymentEntity__super_dropTable_0__h(this)
+    RETURN NIL
+END m_dropTable_0__p_rT;
 

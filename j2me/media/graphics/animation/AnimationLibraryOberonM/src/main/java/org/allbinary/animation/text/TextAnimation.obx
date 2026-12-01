@@ -1,190 +1,143 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.animation.text*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.animation.text
-unit TextAnimation;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Graphics, AnimationBehavior, IndexedAnimation, MyFontProcessor, UpdateMyFontInterface, TextChangeListener;
-
-type
-  {AB:TYPES}
-  TTextAnimation = class(TIndexedAnimation, IUpdateMyFontInterface)
-  public
-    updateMyFontProcessor: TMyFontProcessor;
-    myFontProcessor: TMyFontProcessor;
-    textArrayP: TArray<string>;
-    anchor: Integer;
-    fontHeight: Integer;
-    offsetY: Integer;
-    textChangeListener: TTextChangeListener;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(text: string; animationBehavior_: TAnimationBehavior);
-        procedure updateMeasurement(graphics_: TGraphics); virtual;
-        procedure nextFrame; virtual;
-        procedure paintXY(graphics_: TGraphics; x: Integer; y: Integer); virtual;
-        procedure paintXYNoUpdate(graphics_: TGraphics; x: Integer; y: Integer); virtual;
-        procedure setTextWithOnMeasure(text: string; textChangeListener_: TTextChangeListener); virtual;
-        procedure setText(text: string); virtual;
-        function getTextArray: TArray<string>; virtual;
-        function getFontHeight: Integer; virtual;
-  end;
-
-implementation
-uses
-  Font, Anchor, UpdateMyFontProcessor, SWTJOGLProcessor, StringMaker, StringUtil, BasicArrayList, BasicArrayListD;
-
-
-{AB:CODE}
-
-procedure TTextAnimation.InitFields;
-begin
-  Self.updateMyFontProcessor := TUpdateMyFontProcessor.Create(Self);
-  Self.myFontProcessor := Self.updateMyFontProcessor;
-  Self.textArrayP := TStringUtil.getInstance().ONE_EMPTY_STRING_ARRAY;
-  Self.anchor := TAnchor.TOP_LEFT;
-  Self.fontHeight := 0;
-  Self.offsetY := 0;
-  Self.textChangeListener := TTextChangeListener.getInstance();
-end;
-
-function TTextAnimation.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TTextAnimation.Create(text: string; animationBehavior_: TAnimationBehavior);
-begin
-        inherited Create(animationBehavior_);
-        InitFields;
-        Self.setText(text);
-end;
-    
-
-procedure TTextAnimation.updateMeasurement(graphics_: TGraphics);
-var
-  font_: TFont;
-  adjustedFontHeight: Integer;
-begin
-        font_ := graphics_.getFont();
-        Self.fontHeight := font_.getHeight();
-        adjustedFontHeight := Integer(Trunc(-((Self.fontHeight) * (2.00))));
-        Self.offsetY := TJava.IfThen<Variant>(TSWTJOGLProcessor.getInstance().isJOGL(), adjustedFontHeight, 0);
-        Self.textChangeListener.onMeasure();
-        Self.textChangeListener := TTextChangeListener.getInstance();
-        Self.myFontProcessor := TMyFontProcessor.getInstance();
-end;
-    
-
-// throws Exception
-procedure TTextAnimation.nextFrame;
-begin
-end;
-    
-
-procedure TTextAnimation.paintXY(graphics_: TGraphics; x: Integer; y: Integer);
-begin
-        Self.myFontProcessor.process(graphics_);
-        Self.paintXYNoUpdate(graphics_, x, y);
-end;
-    
-
-procedure TTextAnimation.paintXYNoUpdate(graphics_: TGraphics; x: Integer; y: Integer);
-var
-  size: Integer;
-  index: Integer;
-begin
-        Self.basicSetColorUtil.setBasicColorP3(graphics_, Self.getBasicColorP(), Self.getColor());
-        size := System.Length(Self.textArrayP);
-        for index := 0 to size - 1 do begin
-            graphics_.drawString(Self.textArrayP[index], x, ((y) + (Self.offsetY)) + (((index) * (Self.fontHeight))), Self.anchor);
-        end;
-end;
-    
-
-procedure TTextAnimation.setTextWithOnMeasure(text: string; textChangeListener_: TTextChangeListener);
-begin
-        Self.setText(text);
-        Self.textChangeListener := textChangeListener_;
-end;
-    
-
-procedure TTextAnimation.setText(text: string);
-var
-  list: TBasicArrayList;
-  index: Integer;
-  startIndex: Integer;
-  endIndex: Integer;
-  textArray: TArray<string>;
-  size: Integer;
-begin
-        list := TBasicArrayListD.Create();
-        if (System.Length(text)) > (0) then begin
-            index := 0;
-            startIndex := 0;
-            endIndex := 0;
-            while (index) >= (0) do begin
-                startIndex := index;
-                index := text.indexOf(#10, startIndex);
-                endIndex := index;
-                if (index) < (0) then begin
-                    endIndex := System.Length(text);
-                end;
-                list.add(TJava.Box(Copy(text, (startIndex) + 1, (endIndex) - (startIndex))));
-                if (index) < (0) then begin
-                    Break;
-                end;
-                Inc(index);
-            end;
-        end;
-        if (list.size()) > (0) then begin
-            textArray := TJava.NewArray<string>(list.size());
-            size := list.size();
-            for index := 0 to size - 1 do begin
-                textArray[index] := TJava.UnboxString(TJava.ToObject(list.get(index)));
-            end;
-            Self.textArrayP := textArray;
-        end else begin
-            Self.textArrayP := TStringUtil.getInstance().ONE_EMPTY_STRING_ARRAY;
-        end;
-        Self.myFontProcessor := Self.updateMyFontProcessor;
-end;
-    
-
-function TTextAnimation.getTextArray: TArray<string>;
-begin
-        Exit(Self.textArrayP);
-end;
-    
-
-function TTextAnimation.getFontHeight: Integer;
-begin
-        Exit(Self.fontHeight);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass TextAnimation extends IndexedAnimation implements UpdateMyFontInterface*)
+TYPE
+  TextAnimation* = POINTER TO RECORD (IndexedAnimation)
+    f_updateMyFontProcessor*: Object
+    f_myFontProcessor*: Object
+    f_textArrayP*: JObjArray
+    f_anchor*: INT32
+    f_fontHeight*: INT32
+    f_offsetY*: INT32
+    f_textChangeListener*: Object
+  END
+VAR
+  TextAnimation__sinit: BOOLEAN
+PROCEDURE TextAnimation__clinit*();
+BEGIN
+    IF TextAnimation__sinit THEN RETURN END
+    TextAnimation__sinit := TRUE
+    IndexedAnimation__clinit()
+END TextAnimation__clinit;
+PROCEDURE TextAnimation__initFields*(this: TextAnimation);
+BEGIN
+    this.f_updateMyFontProcessor := UpdateMyFontProcessor__new_1__hO(this)
+    this.f_myFontProcessor := this.f_updateMyFontProcessor
+    this.f_textArrayP := jgetf_ONE_EMPTY_STRING_ARRAY__cStringUtil(StringUtil__s_getInstance_0__h())
+    this.f_anchor := Anchor__sget_TOP_LEFT()
+    this.f_fontHeight := 0
+    this.f_offsetY := 0
+    this.f_textChangeListener := TextChangeListener__s_getInstance_0__h()
+END TextAnimation__initFields;
+PROCEDURE TextAnimation__init_2__pTO*(this: TextAnimation; l_text: Object; l_animationBehavior: Object);
+BEGIN
+        IndexedAnimation__init_1__hO(this, l_animationBehavior)
+        TextAnimation__initFields(this)
+        TextAnimation__u_setText_1__hT(this, l_text)
+END TextAnimation__init_2__pTO;
+PROCEDURE TextAnimation__new_2__pTO*(l_text: Object; l_animationBehavior: Object): Object;
+  VAR this: TextAnimation
+BEGIN
+    TextAnimation__clinit()
+    NEW(this)
+    TextAnimation__init_2__pTO(this, l_text, l_animationBehavior)
+    RETURN this
+END TextAnimation__new_2__pTO;
+PROCEDURE (this: TextAnimation) m_updateMeasurement_1__pO_rV*(l_graphics: Object);
+  VAR
+    l_font: Object
+    l_adjustedFontHeight: INT32
+  PROCEDURE jif_N77099(): INT32;
+  BEGIN
+    IF jm_isJOGL_0__h__cSWTJOGLProcessor(SWTJOGLProcessor__s_getInstance_0__h()) THEN RETURN l_adjustedFontHeight ELSE RETURN 0 END
+  END jif_N77099;
+BEGIN
+        l_font := jm_getFont_0__h__cGraphics(l_graphics)
+        this.f_fontHeight := jm_getHeight_0__h__cFont(l_font)
+        l_adjustedFontHeight := jr_d2i((-((jr_d(this.f_fontHeight) * 2.00D0))))
+        this.f_offsetY := jif_N77099()
+        jm_onMeasure_0__h__cTextChangeListener(this.f_textChangeListener)
+        this.f_textChangeListener := TextChangeListener__s_getInstance_0__h()
+        this.f_myFontProcessor := MyFontProcessor__s_getInstance_0__h()
+END m_updateMeasurement_1__pO_rV;
+PROCEDURE (this: TextAnimation) m_nextFrame_0__p_rV*();
+BEGIN
+END m_nextFrame_0__p_rV;
+PROCEDURE (this: TextAnimation) m_paintXY_3__pOII_rV*(l_graphics: Object; l_x: INT32; l_y: INT32);
+BEGIN
+        jm_process_1__hO__cMyFontProcessor(this.f_myFontProcessor, l_graphics)
+        TextAnimation__u_paintXYNoUpdate_3__hOII(this, l_graphics, l_x, l_y)
+END m_paintXY_3__pOII_rV;
+PROCEDURE (this: TextAnimation) m_paintXYNoUpdate_3__pOII_rV*(l_graphics: Object; l_x: INT32; l_y: INT32);
+  VAR
+    l_size: INT32
+    l_index: INT32
+BEGIN
+        jm_setBasicColorP3_3__hOOI__cBasicColorSetUtil(this.f_basicSetColorUtil, l_graphics, TextAnimation__u_getBasicColorP_0__h(this), TextAnimation__u_getColor_0__h(this))
+        l_size := jr_alen(this.f_textArrayP)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            jm_drawString_4__hTIII__cGraphics(l_graphics, this.f_textArrayP.a[l_index], l_x, ((l_y + this.f_offsetY) + ((l_index * this.f_fontHeight))), this.f_anchor)
+            l_index := l_index + 1
+        END
+END m_paintXYNoUpdate_3__pOII_rV;
+PROCEDURE (this: TextAnimation) m_setTextWithOnMeasure_2__pTO_rV*(l_text: Object; l_textChangeListener: Object);
+BEGIN
+        TextAnimation__u_setText_1__hT(this, l_text)
+        this.f_textChangeListener := l_textChangeListener
+END m_setTextWithOnMeasure_2__pTO_rV;
+PROCEDURE (this: TextAnimation) m_setText_1__pT_rV*(l_text: Object);
+  VAR
+    l_list: Object
+    l_index: INT32
+    l_startIndex: INT32
+    l_endIndex: INT32
+    l_textArray: JObjArray
+    l_size: INT32
+BEGIN
+        l_list := BasicArrayListD__new_0__h()
+        IF (jm_length_0__h__cString(l_text) > 0) THEN
+            l_index := 0
+            l_startIndex := 0
+            l_endIndex := 0
+            LOOP
+                IF ~((l_index >= 0)) THEN EXIT END
+                l_startIndex := l_index
+                l_index := jm_indexOf_2__hCI__cString(l_text, 10, l_startIndex)
+                l_endIndex := l_index
+                IF (l_index < 0) THEN
+                    l_endIndex := jm_length_0__h__cString(l_text)
+                END
+                jm_add_1__hT__cBasicArrayList(l_list, jm_substring_2__hII__cString(l_text, l_startIndex, l_endIndex))
+                IF (l_index < 0) THEN
+                    EXIT
+                END
+                l_index := l_index + 1
+            END
+        END
+        IF (jm_size_0__h__cBasicArrayList(l_list) > 0) THEN
+            l_textArray := jr_newObjArray(jm_size_0__h__cBasicArrayList(l_list))
+            l_size := jm_size_0__h__cBasicArrayList(l_list)
+            l_index := 0
+            WHILE (l_index < l_size) DO
+                l_textArray.a[l_index] := jcast_String(jm_get_1__hI__cBasicArrayList(l_list, l_index))
+                l_index := l_index + 1
+            END
+            this.f_textArrayP := l_textArray
+        ELSE
+            this.f_textArrayP := jgetf_ONE_EMPTY_STRING_ARRAY__cStringUtil(StringUtil__s_getInstance_0__h())
+        END
+        this.f_myFontProcessor := this.f_updateMyFontProcessor
+END m_setText_1__pT_rV;
+PROCEDURE (this: TextAnimation) m_getTextArray_0__p_rAT*(): JObjArray;
+BEGIN
+        RETURN this.f_textArrayP
+    RETURN NIL
+END m_getTextArray_0__p_rAT;
+PROCEDURE (this: TextAnimation) m_getFontHeight_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_fontHeight
+    RETURN 0
+END m_getFontHeight_0__p_rI;
 

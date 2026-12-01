@@ -1,368 +1,389 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.data.tables.user.commerce.money.payment.gateway*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.data.tables.user.commerce.money.payment.gateway
-unit PaymentGatewayEntity;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicArrayList, PaymentGatewayInterface, BasicPaymentType, LogUtil, AbSqlBean, PaymentGatewayEntityInterface;
-
-type
-  {AB:TYPES}
-  TPaymentGatewayEntity = class(TAbSqlBean, IPaymentGatewayEntityInterface)
-  public
-    logUtil: TLogUtil;
-    tableName: string;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create;
-        procedure add(paymentGatewayInterface_: IPaymentGatewayInterface); virtual;
-        procedure update(paymentGatewayInterface_: IPaymentGatewayInterface); virtual;
-        function getPaymentGatewayInterface(storeName: string; paymentType: TBasicPaymentType): IPaymentGatewayInterface; virtual;
-        function findPaymentTypeVectorByStore(storeName: string): TBasicArrayList; virtual;
-        procedure remove(storeName: string; paymentType: TBasicPaymentType); virtual;
-        function createTableStatement: string;
-        function createTable: string; virtual;
-        function dropTable: string; virtual;
-  end;
-
-implementation
-uses
-  BasicArrayListD, StoreFrontData, EntryData, UserDbInitInfo, UserData, PaymentData, PaymentGatewayData, PaymentGatewayEncryptedMapping, PaymentGatewayInterfaceFactory, BasicPaymentTypeUtil, PaymentGatewayIdGenerator, StdUtil, SuperCrypt, StringMaker;
-
-
-{AB:CODE}
-
-procedure TPaymentGatewayEntity.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.tableName := 'paymentgateways';
-end;
-
-function TPaymentGatewayEntity.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TPaymentGatewayEntity.Create;
-begin
-        inherited Create(TUserDbInitInfo.Create());
-        InitFields;
-        Self.setTableName(Self.tableName);
-        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-            Self.logUtil.putF(Self.commonStrings.CONSTRUCTOR_, TJava.Box(Self), Self.commonStrings.CONSTRUCTOR_);
-        end;
-end;
-    
-
-procedure TPaymentGatewayEntity.add(paymentGatewayInterface_: IPaymentGatewayInterface);
-var
-  vector: TBasicArrayList;
-  calendar: TCalendar;
-  time: string;
-begin
-        try
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), 'add');
-            end;
-            vector := TBasicArrayListD.Create();
-            vector.add(TJava.Box(TPaymentGatewayIdGenerator.Create().getNext()));
-            vector.addAllList(TPaymentGatewayEncryptedMapping.Create(paymentGatewayInterface_).toVector());
-            calendar := TCalendar.getInstance();
-            time := TJava.NewString(calendar.getTimeInMillis().toString());
-            vector.add(TJava.Box(time));
-            vector.add(TJava.Box(time));
-            inherited insert(vector);
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.putF(Self.commonStrings.END_, TJava.Box(Self), 'add');
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.put(Self.commonStrings.FAILURE, TJava.Box(Self), 'add', TJava.Box(e));
-            end;
-            end;
-        end;
-end;
-    
-
-procedure TPaymentGatewayEntity.update(paymentGatewayInterface_: IPaymentGatewayInterface);
-var
-  calendar: TCalendar;
-  time: string;
-  whereKeyValuePairs: TJavaHashMap<TObject, TObject>;
-  updateHashMap: TJavaHashMap<TObject, TObject>;
-begin
-        try
-            calendar := TCalendar.getInstance();
-            time := TJava.NewString(calendar.getTimeInMillis().toString());
-            paymentGatewayInterface_.setLastModified(time);
-            whereKeyValuePairs := TStdUtil.getInstance().createHashMap();
-            whereKeyValuePairs.put(TJava.Box(TStoreFrontData.getInstance().NAME.toString()), TJava.Box(paymentGatewayInterface_.getStoreName()));
-            whereKeyValuePairs.put(TJava.Box(TJava.ToString(TPaymentGatewayData.NAME)), TJava.Box(paymentGatewayInterface_.getName()));
-            if not TJava.IsNull(whereKeyValuePairs.get(TJava.Box(TEntryData.getInstance().TIMECREATED))) then begin
-                raise SysUtils.Exception.Create('Don''t update TimeCreated for update');
-            end;
-            updateHashMap := TPaymentGatewayEncryptedMapping.Create(paymentGatewayInterface_).toHashMap();
-            inherited updateWhere(whereKeyValuePairs, updateHashMap);
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.putF(Self.commonStrings.SUCCESS, TJava.Box(Self), 'update');
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.put(Self.commonStrings.FAILURE, TJava.Box(Self), 'update', TJava.Box(e));
-            end;
-            end;
-        end;
-end;
-    
-
-function TPaymentGatewayEntity.getPaymentGatewayInterface(storeName: string; paymentType: TBasicPaymentType): IPaymentGatewayInterface;
-var
-  paymentGatewayHashMap: TJavaHashMap<TObject, TObject>;
-  whereKeyAndValue: TJavaHashMap<TObject, TObject>;
-  userName: string;
-  password: string;
-  special1: string;
-  special2: string;
-  special3: string;
-  special4: string;
-  special5: string;
-  special6: string;
-  special7: string;
-  special8: string;
-  special9: string;
-  superCrypt_: TSuperCrypt;
-  paymentGatewayInterface_: IPaymentGatewayInterface;
-begin
-        try
-            paymentGatewayHashMap := TStdUtil.getInstance().createHashMap();
-            whereKeyAndValue := TStdUtil.getInstance().createHashMap();
-            whereKeyAndValue.put(TJava.Box(TStoreFrontData.getInstance().NAME.toString()), TJava.Box(storeName));
-            whereKeyAndValue.put(TJava.Box(TJava.ToString(TPaymentGatewayData.NAME)), TJava.Box(paymentType.getName()));
-            paymentGatewayHashMap := inherited getRow(whereKeyAndValue);
-            if (paymentGatewayHashMap) <> (nil) then begin
-                userName := TJava.UnboxString(TJava.ToObject(paymentGatewayHashMap.get(TJava.Box(TJava.ToString(TUserData.USERNAME)))));
-                password := TJava.UnboxString(TJava.ToObject(paymentGatewayHashMap.get(TJava.Box(TJava.ToString(TUserData.PASSWORD)))));
-                special1 := TJava.UnboxString(TJava.ToObject(paymentGatewayHashMap.get(TJava.Box(TJava.ToString(TPaymentGatewayData.SPECIAL1)))));
-                special2 := TJava.UnboxString(TJava.ToObject(paymentGatewayHashMap.get(TJava.Box(TJava.ToString(TPaymentGatewayData.SPECIAL2)))));
-                special3 := TJava.UnboxString(TJava.ToObject(paymentGatewayHashMap.get(TJava.Box(TJava.ToString(TPaymentGatewayData.SPECIAL3)))));
-                special4 := TJava.UnboxString(TJava.ToObject(paymentGatewayHashMap.get(TJava.Box(TJava.ToString(TPaymentGatewayData.SPECIAL4)))));
-                special5 := TJava.UnboxString(TJava.ToObject(paymentGatewayHashMap.get(TJava.Box(TJava.ToString(TPaymentGatewayData.SPECIAL5)))));
-                special6 := TJava.UnboxString(TJava.ToObject(paymentGatewayHashMap.get(TJava.Box(TJava.ToString(TPaymentGatewayData.SPECIAL6)))));
-                special7 := TJava.UnboxString(TJava.ToObject(paymentGatewayHashMap.get(TJava.Box(TJava.ToString(TPaymentGatewayData.SPECIAL7)))));
-                special8 := TJava.UnboxString(TJava.ToObject(paymentGatewayHashMap.get(TJava.Box(TJava.ToString(TPaymentGatewayData.SPECIAL8)))));
-                special9 := TJava.UnboxString(TJava.ToObject(paymentGatewayHashMap.get(TJava.Box(TJava.ToString(TPaymentGatewayData.SPECIAL9)))));
-                superCrypt_ := TSuperCrypt.Create(TPaymentGatewayData.CRYPTNUM);
-                paymentGatewayHashMap.put(TJava.Box(TJava.ToString(TUserData.USERNAME)), TJava.Box(superCrypt_.decrypt(userName)));
-                paymentGatewayHashMap.put(TJava.Box(TJava.ToString(TUserData.PASSWORD)), TJava.Box(superCrypt_.decrypt(password)));
-                paymentGatewayHashMap.put(TJava.Box(TJava.ToString(TPaymentGatewayData.SPECIAL1)), TJava.Box(superCrypt_.decrypt(special1)));
-                paymentGatewayHashMap.put(TJava.Box(TJava.ToString(TPaymentGatewayData.SPECIAL2)), TJava.Box(superCrypt_.decrypt(special2)));
-                paymentGatewayHashMap.put(TJava.Box(TJava.ToString(TPaymentGatewayData.SPECIAL3)), TJava.Box(superCrypt_.decrypt(special3)));
-                paymentGatewayHashMap.put(TJava.Box(TJava.ToString(TPaymentGatewayData.SPECIAL4)), TJava.Box(superCrypt_.decrypt(special4)));
-                paymentGatewayHashMap.put(TJava.Box(TJava.ToString(TPaymentGatewayData.SPECIAL5)), TJava.Box(superCrypt_.decrypt(special5)));
-                paymentGatewayHashMap.put(TJava.Box(TJava.ToString(TPaymentGatewayData.SPECIAL6)), TJava.Box(superCrypt_.decrypt(special6)));
-                paymentGatewayHashMap.put(TJava.Box(TJava.ToString(TPaymentGatewayData.SPECIAL7)), TJava.Box(superCrypt_.decrypt(special7)));
-                paymentGatewayHashMap.put(TJava.Box(TJava.ToString(TPaymentGatewayData.SPECIAL8)), TJava.Box(superCrypt_.decrypt(special8)));
-                paymentGatewayHashMap.put(TJava.Box(TJava.ToString(TPaymentGatewayData.SPECIAL9)), TJava.Box(superCrypt_.decrypt(special9)));
-                paymentGatewayInterface_ := TPaymentGatewayInterfaceFactory.Create().getInstance(paymentGatewayHashMap);
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                    Self.logUtil.putF(Self.commonStrings.SUCCESS, TJava.Box(Self), 'getPaymentGatewayInterface()');
-                end;
-                Exit(paymentGatewayInterface_);
-            end else begin
-                Exit(TPaymentGatewayInterfaceFactory.Create().getInstance(paymentType));
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.put('Command Failed for paymentType: ' + paymentType.getName(), TJava.Box(Self), 'getPaymentGatewayInterface', TJava.Box(e));
-            end;
-            Exit(nil);
-            end;
-        end;
-end;
-    
-
-function TPaymentGatewayEntity.findPaymentTypeVectorByStore(storeName: string): TBasicArrayList;
-var
-  paymentGatewayNameVector: TBasicArrayList;
-  paymentGatewayVector: TBasicArrayList;
-  size: Integer;
-  paymentTypeString: string;
-  paymentType: TBasicPaymentType;
-  i: Integer;
-begin
-        try
-            paymentGatewayNameVector := TBasicArrayListD.Create();
-            paymentGatewayNameVector := inherited getColumnWhere(TJava.ToString(TPaymentGatewayData.NAME), TStoreFrontData.getInstance().NAME.toString(), storeName);
-            if (paymentGatewayNameVector) <> (nil) then begin
-                paymentGatewayVector := TBasicArrayListD.Create();
-                size := paymentGatewayNameVector.size();
-                for i := 0 to size - 1 do begin
-                    paymentTypeString := TJava.UnboxString(TJava.ToObject(paymentGatewayNameVector.get(i)));
-                    paymentType := TBasicPaymentTypeUtil.getInstance().get(paymentTypeString);
-                    paymentGatewayVector.add(TJava.Box(paymentType));
-                end;
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                    Self.logUtil.putF(Self.commonStrings.SUCCESS, TJava.Box(Self), 'findPaymentTypeVectorByStore()');
-                end;
-                Exit(paymentGatewayVector);
-            end else begin
-                Exit(TBasicArrayListD.Create());
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.put(Self.commonStrings.FAILURE, TJava.Box(Self), 'findPaymentTypeVectorByStore', TJava.Box(e));
-            end;
-            Exit(nil);
-            end;
-        end;
-end;
-    
-
-procedure TPaymentGatewayEntity.remove(storeName: string; paymentType: TBasicPaymentType);
-var
-  whereHashMap: TJavaHashMap<TObject, TObject>;
-begin
-        try
-            whereHashMap := TStdUtil.getInstance().createHashMap();
-            whereHashMap.put(TJava.Box(TStoreFrontData.getInstance().NAME.toString()), TJava.Box(storeName));
-            whereHashMap.put(TJava.Box(TJava.ToString(TPaymentGatewayData.NAME)), TJava.Box(paymentType.getName()));
-            inherited deleteWhere(whereHashMap);
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.putF(Self.commonStrings.SUCCESS, TJava.Box(Self), 'remove');
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLLOGGING) then begin
-                Self.logUtil.put(Self.commonStrings.FAILURE, TJava.Box(Self), 'remove', TJava.Box(e));
-            end;
-            end;
-        end;
-end;
-    
-
-function TPaymentGatewayEntity.createTableStatement: string;
-var
-  stringBuffer: TStringMaker;
-begin
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append(Self.sqlStrings.CREATE_TABLE);
-        stringBuffer.append(Self.tableName);
-        stringBuffer.append(Self.sqlStrings.START);
-        stringBuffer.append(TJava.ToString(TPaymentGatewayData.ID));
-        stringBuffer.append(Self.sqlTypeStrings.MAX_BIG_INT_UNSIGNED_AUTO_INCREMENT_NOT_NULL);
-        stringBuffer.append(TEntryData.getInstance().ENABLE);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TStoreFrontData.getInstance().NAME);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TJava.ToString(TPaymentGatewayData.NAME));
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TPaymentData.METHOD);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TJava.ToString(TPaymentGatewayData.MODE));
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TJava.ToString(TPaymentGatewayData.TESTPROTOCOL));
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TJava.ToString(TPaymentGatewayData.TESTSERVER));
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TJava.ToString(TPaymentGatewayData.TESTPORT));
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TJava.ToString(TPaymentGatewayData.TESTPATH));
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TJava.ToString(TPaymentGatewayData.SERVERPROTOCOL));
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TJava.ToString(TPaymentGatewayData.SERVER));
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TJava.ToString(TPaymentGatewayData.SERVERPORT));
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TJava.ToString(TPaymentGatewayData.SERVERPATH));
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TUserData.USERNAME);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TUserData.PASSWORD);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TJava.ToString(TPaymentGatewayData.TIMEOUT));
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TJava.ToString(TPaymentGatewayData.PROXYPROTOCOL));
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TJava.ToString(TPaymentGatewayData.PROXYSERVER));
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TJava.ToString(TPaymentGatewayData.PROXYPORT));
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TJava.ToString(TPaymentGatewayData.PROXYPATH));
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TJava.ToString(TPaymentGatewayData.PROXYUSERNAME));
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TJava.ToString(TPaymentGatewayData.PROXYPASSWORD));
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TJava.ToString(TPaymentGatewayData.PROXYTIMEOUT));
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TJava.ToString(TPaymentGatewayData.SPECIAL1));
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TJava.ToString(TPaymentGatewayData.SPECIAL2));
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TJava.ToString(TPaymentGatewayData.SPECIAL3));
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TJava.ToString(TPaymentGatewayData.SPECIAL4));
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TJava.ToString(TPaymentGatewayData.SPECIAL5));
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TJava.ToString(TPaymentGatewayData.SPECIAL6));
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TJava.ToString(TPaymentGatewayData.SPECIAL7));
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TJava.ToString(TPaymentGatewayData.SPECIAL8));
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TJava.ToString(TPaymentGatewayData.SPECIAL9));
-        stringBuffer.append(Self.sqlTypeStrings.MAX_CHAR_COLUMN_NOT_NULL);
-        stringBuffer.append(TEntryData.getInstance().LASTMODIFIED);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_BIG_INT_UNSIGNED_NOT_NULL);
-        stringBuffer.append(TEntryData.getInstance().TIMECREATED);
-        stringBuffer.append(Self.sqlTypeStrings.MAX_BIG_INT_UNSIGNED_NOT_NULL);
-        stringBuffer.append(Self.sqlStrings.PRIMARY_KEY);
-        stringBuffer.append(TJava.ToString(TPaymentGatewayData.ID));
-        stringBuffer.append(Self.sqlStrings.END_);
-        Exit(stringBuffer.toString());
-end;
-    
-
-function TPaymentGatewayEntity.createTable: string;
-begin
-        Exit(inherited createTable(Self.createTableStatement()));
-end;
-    
-
-function TPaymentGatewayEntity.dropTable: string;
-begin
-        Exit(inherited dropTable());
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass PaymentGatewayEntity extends AbSqlBean implements PaymentGatewayEntityInterface*)
+TYPE
+  PaymentGatewayEntity* = POINTER TO RECORD (AbSqlBean)
+    f_logUtil*: Object
+    f_tableName*: Object
+  END
+VAR
+  PaymentGatewayEntity__sinit: BOOLEAN
+PROCEDURE PaymentGatewayEntity__clinit*();
+BEGIN
+    IF PaymentGatewayEntity__sinit THEN RETURN END
+    PaymentGatewayEntity__sinit := TRUE
+    AbSqlBean__clinit()
+END PaymentGatewayEntity__clinit;
+PROCEDURE PaymentGatewayEntity__initFields*(this: PaymentGatewayEntity);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_tableName := jr_str("paymentgateways")
+END PaymentGatewayEntity__initFields;
+PROCEDURE PaymentGatewayEntity__init_0__p*(this: PaymentGatewayEntity);
+BEGIN
+        AbSqlBean__init_1__hO(this, UserDbInitInfo__new_0__h())
+        PaymentGatewayEntity__initFields(this)
+        PaymentGatewayEntity__u_setTableName_1__hT(this, this.f_tableName)
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_CONSTRUCTOR__cCommonStrings(this.f_commonStrings), this, jgetf_CONSTRUCTOR__cCommonStrings(this.f_commonStrings))
+        END
+END PaymentGatewayEntity__init_0__p;
+PROCEDURE PaymentGatewayEntity__new_0__p*(): Object;
+  VAR this: PaymentGatewayEntity
+BEGIN
+    PaymentGatewayEntity__clinit()
+    NEW(this)
+    PaymentGatewayEntity__init_0__p(this)
+    RETURN this
+END PaymentGatewayEntity__new_0__p;
+PROCEDURE (this: PaymentGatewayEntity) m_add_1__pO_rV*(l_paymentGatewayInterface: Object);
+  VAR
+    l_vector: Object
+    l_calendar: Object
+    l_time: Object
+    l_e: Object
+    jres_N78338: JAny
+    jexc_N78338: Object
+    jtbrk_N78338: BOOLEAN
+    jtcont_N78338: BOOLEAN
+  PROCEDURE jtry_N78338();
+  BEGIN
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jr_str("add"))
+            END
+            l_vector := BasicArrayListD__new_0__h()
+            jm_add_1__hT__cBasicArrayList(l_vector, jm_getNext_0__h__cPaymentGatewayIdGenerator(PaymentGatewayIdGenerator__new_0__h()))
+            jm_addAllList_1__hO__cBasicArrayList(l_vector, jm_toVector_0__h__cPaymentGatewayEncryptedMapping(PaymentGatewayEncryptedMapping__new_1__hO(l_paymentGatewayInterface)))
+            l_calendar := Calendar__s_getInstance_0__h()
+            l_time := String__new_1__hT(jm_toString_0__h__cLong(Long__new_1__hJ(jm_getTimeInMillis_0__h__cCalendar(l_calendar))))
+            jm_add_1__hT__cBasicArrayList(l_vector, l_time)
+            jm_add_1__hT__cBasicArrayList(l_vector, l_time)
+            PaymentGatewayEntity__super_insert_1__hO(this, l_vector)
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_END__cCommonStrings(this.f_commonStrings), this, jr_str("add"))
+            END
+  END jtry_N78338;
+BEGIN
+        jtbrk_N78338 := FALSE; jtcont_N78338 := FALSE
+        PCALL(jres_N78338, jtry_N78338)
+        IF jres_N78338 # NIL THEN
+            jexc_N78338 := jr_excObj(jres_N78338)
+            IF jisa_Exception(jexc_N78338) THEN
+                l_e := jexc_N78338
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_FAILURE__cCommonStrings(this.f_commonStrings), this, jr_str("add"), l_e)
+            END
+            ELSE
+                RAISE(jres_N78338)
+            END
+        END
+END m_add_1__pO_rV;
+PROCEDURE (this: PaymentGatewayEntity) m_update_1__pO_rV*(l_paymentGatewayInterface: Object);
+  VAR
+    l_calendar: Object
+    l_time: Object
+    l_whereKeyValuePairs: Object
+    l_updateHashMap: Object
+    l_e: Object
+    jres_N79127: JAny
+    jexc_N79127: Object
+    jtbrk_N79127: BOOLEAN
+    jtcont_N79127: BOOLEAN
+  PROCEDURE jtry_N79127();
+  BEGIN
+            l_calendar := Calendar__s_getInstance_0__h()
+            l_time := String__new_1__hT(jm_toString_0__h__cLong(Long__new_1__hJ(jm_getTimeInMillis_0__h__cCalendar(l_calendar))))
+            jm_setLastModified_1__hT__cPaymentGatewayInterface(l_paymentGatewayInterface, l_time)
+            l_whereKeyValuePairs := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+            jm_put_2__hTT__cHashMap(l_whereKeyValuePairs, jm_toString_0__h__cString(jgetf_NAME__cStoreFrontData(StoreFrontData__s_getInstance_0__h())), jm_getStoreName_0__h__cPaymentGatewayInterface(l_paymentGatewayInterface))
+            jm_put_2__hTT__cHashMap(l_whereKeyValuePairs, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_NAME()), jm_getName_0__h__cPaymentGatewayInterface(l_paymentGatewayInterface))
+            IF (jm_get_1__hT__cHashMap(l_whereKeyValuePairs, jgetf_TIMECREATED__cEntryData(EntryData__s_getInstance_0__h())) # NIL) THEN
+                jr_throw(Exception__new_1__hT(jr_str("Don't update TimeCreated for update")))
+            END
+            l_updateHashMap := jm_toHashMap_0__h__cPaymentGatewayEncryptedMapping(PaymentGatewayEncryptedMapping__new_1__hO(l_paymentGatewayInterface))
+            PaymentGatewayEntity__super_updateWhere_2__hOO(this, l_whereKeyValuePairs, l_updateHashMap)
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_SUCCESS__cCommonStrings(this.f_commonStrings), this, jr_str("update"))
+            END
+  END jtry_N79127;
+BEGIN
+        jtbrk_N79127 := FALSE; jtcont_N79127 := FALSE
+        PCALL(jres_N79127, jtry_N79127)
+        IF jres_N79127 # NIL THEN
+            jexc_N79127 := jr_excObj(jres_N79127)
+            IF jisa_Exception(jexc_N79127) THEN
+                l_e := jexc_N79127
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_FAILURE__cCommonStrings(this.f_commonStrings), this, jr_str("update"), l_e)
+            END
+            ELSE
+                RAISE(jres_N79127)
+            END
+        END
+END m_update_1__pO_rV;
+PROCEDURE (this: PaymentGatewayEntity) m_getPaymentGatewayInterface_2__pTO_rO*(l_storeName: Object; l_paymentType: Object): Object;
+  VAR
+    l_paymentGatewayHashMap: Object
+    l_whereKeyAndValue: Object
+    l_userName: Object
+    l_password: Object
+    l_special1: Object
+    l_special2: Object
+    l_special3: Object
+    l_special4: Object
+    l_special5: Object
+    l_special6: Object
+    l_special7: Object
+    l_special8: Object
+    l_special9: Object
+    l_superCrypt: Object
+    l_paymentGatewayInterface: Object
+    l_e: Object
+    jres_N79967: JAny
+    jexc_N79967: Object
+    jtbrk_N79967: BOOLEAN
+    jtcont_N79967: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N79967();
+  BEGIN
+            l_paymentGatewayHashMap := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+            l_whereKeyAndValue := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+            jm_put_2__hTT__cHashMap(l_whereKeyAndValue, jm_toString_0__h__cString(jgetf_NAME__cStoreFrontData(StoreFrontData__s_getInstance_0__h())), l_storeName)
+            jm_put_2__hTT__cHashMap(l_whereKeyAndValue, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_NAME()), jm_getName_0__h__cBasicPaymentType(l_paymentType))
+            l_paymentGatewayHashMap := PaymentGatewayEntity__super_getRow_1__hO(this, l_whereKeyAndValue)
+            IF (l_paymentGatewayHashMap # NIL) THEN
+                l_userName := jcast_String(jm_get_1__hT__cHashMap(l_paymentGatewayHashMap, jm_toString_0__h__cString(UserData__sget_USERNAME())))
+                l_password := jcast_String(jm_get_1__hT__cHashMap(l_paymentGatewayHashMap, jm_toString_0__h__cString(UserData__sget_PASSWORD())))
+                l_special1 := jcast_String(jm_get_1__hT__cHashMap(l_paymentGatewayHashMap, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_SPECIAL1())))
+                l_special2 := jcast_String(jm_get_1__hT__cHashMap(l_paymentGatewayHashMap, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_SPECIAL2())))
+                l_special3 := jcast_String(jm_get_1__hT__cHashMap(l_paymentGatewayHashMap, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_SPECIAL3())))
+                l_special4 := jcast_String(jm_get_1__hT__cHashMap(l_paymentGatewayHashMap, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_SPECIAL4())))
+                l_special5 := jcast_String(jm_get_1__hT__cHashMap(l_paymentGatewayHashMap, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_SPECIAL5())))
+                l_special6 := jcast_String(jm_get_1__hT__cHashMap(l_paymentGatewayHashMap, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_SPECIAL6())))
+                l_special7 := jcast_String(jm_get_1__hT__cHashMap(l_paymentGatewayHashMap, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_SPECIAL7())))
+                l_special8 := jcast_String(jm_get_1__hT__cHashMap(l_paymentGatewayHashMap, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_SPECIAL8())))
+                l_special9 := jcast_String(jm_get_1__hT__cHashMap(l_paymentGatewayHashMap, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_SPECIAL9())))
+                l_superCrypt := SuperCrypt__new_1__hI(PaymentGatewayData__sget_CRYPTNUM())
+                jm_put_2__hTT__cHashMap(l_paymentGatewayHashMap, jm_toString_0__h__cString(UserData__sget_USERNAME()), jm_decrypt_1__hT__cSuperCrypt(l_superCrypt, l_userName))
+                jm_put_2__hTT__cHashMap(l_paymentGatewayHashMap, jm_toString_0__h__cString(UserData__sget_PASSWORD()), jm_decrypt_1__hT__cSuperCrypt(l_superCrypt, l_password))
+                jm_put_2__hTT__cHashMap(l_paymentGatewayHashMap, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_SPECIAL1()), jm_decrypt_1__hT__cSuperCrypt(l_superCrypt, l_special1))
+                jm_put_2__hTT__cHashMap(l_paymentGatewayHashMap, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_SPECIAL2()), jm_decrypt_1__hT__cSuperCrypt(l_superCrypt, l_special2))
+                jm_put_2__hTT__cHashMap(l_paymentGatewayHashMap, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_SPECIAL3()), jm_decrypt_1__hT__cSuperCrypt(l_superCrypt, l_special3))
+                jm_put_2__hTT__cHashMap(l_paymentGatewayHashMap, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_SPECIAL4()), jm_decrypt_1__hT__cSuperCrypt(l_superCrypt, l_special4))
+                jm_put_2__hTT__cHashMap(l_paymentGatewayHashMap, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_SPECIAL5()), jm_decrypt_1__hT__cSuperCrypt(l_superCrypt, l_special5))
+                jm_put_2__hTT__cHashMap(l_paymentGatewayHashMap, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_SPECIAL6()), jm_decrypt_1__hT__cSuperCrypt(l_superCrypt, l_special6))
+                jm_put_2__hTT__cHashMap(l_paymentGatewayHashMap, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_SPECIAL7()), jm_decrypt_1__hT__cSuperCrypt(l_superCrypt, l_special7))
+                jm_put_2__hTT__cHashMap(l_paymentGatewayHashMap, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_SPECIAL8()), jm_decrypt_1__hT__cSuperCrypt(l_superCrypt, l_special8))
+                jm_put_2__hTT__cHashMap(l_paymentGatewayHashMap, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_SPECIAL9()), jm_decrypt_1__hT__cSuperCrypt(l_superCrypt, l_special9))
+                l_paymentGatewayInterface := jm_getInstance_1__hO__cPaymentGatewayInterfaceFactory(PaymentGatewayInterfaceFactory__new_0__h(), l_paymentGatewayHashMap)
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_SUCCESS__cCommonStrings(this.f_commonStrings), this, jr_str("getPaymentGatewayInterface()"))
+                END
+                jretv := l_paymentGatewayInterface; jret := TRUE; RETURN
+            ELSE
+                jretv := jm_getInstance_1__hO__cPaymentGatewayInterfaceFactory(PaymentGatewayInterfaceFactory__new_0__h(), l_paymentType); jret := TRUE; RETURN
+            END
+  END jtry_N79967;
+BEGIN
+        jtbrk_N79967 := FALSE; jtcont_N79967 := FALSE
+        PCALL(jres_N79967, jtry_N79967)
+        IF jres_N79967 # NIL THEN
+            jexc_N79967 := jr_excObj(jres_N79967)
+            IF jisa_Exception(jexc_N79967) THEN
+                l_e := jexc_N79967
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_concat(jr_str("Command Failed for paymentType: "), jm_getName_0__h__cBasicPaymentType(l_paymentType)), this, jr_str("getPaymentGatewayInterface"), l_e)
+            END
+            RETURN NIL
+            ELSE
+                RAISE(jres_N79967)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_getPaymentGatewayInterface_2__pTO_rO;
+PROCEDURE (this: PaymentGatewayEntity) m_findPaymentTypeVectorByStore_1__pT_rO*(l_storeName: Object): Object;
+  VAR
+    l_paymentGatewayNameVector: Object
+    l_paymentGatewayVector: Object
+    l_size: INT32
+    l_paymentTypeString: Object
+    l_paymentType: Object
+    l_i: INT32
+    l_e: Object
+    jres_N82505: JAny
+    jexc_N82505: Object
+    jtbrk_N82505: BOOLEAN
+    jtcont_N82505: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N82505();
+  BEGIN
+            l_paymentGatewayNameVector := BasicArrayListD__new_0__h()
+            l_paymentGatewayNameVector := PaymentGatewayEntity__super_getColumnWhere_3__hTTT(this, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_NAME()), jm_toString_0__h__cString(jgetf_NAME__cStoreFrontData(StoreFrontData__s_getInstance_0__h())), l_storeName)
+            IF (l_paymentGatewayNameVector # NIL) THEN
+                l_paymentGatewayVector := BasicArrayListD__new_0__h()
+                l_size := jm_size_0__h__cBasicArrayList(l_paymentGatewayNameVector)
+                l_i := 0
+                WHILE (l_i < l_size) DO
+                    l_paymentTypeString := jcast_String(jm_get_1__hI__cBasicArrayList(l_paymentGatewayNameVector, l_i))
+                    l_paymentType := jm_get_1__hT__cBasicPaymentTypeUtil(BasicPaymentTypeUtil__s_getInstance_0__h(), l_paymentTypeString)
+                    jm_add_1__hO__cBasicArrayList(l_paymentGatewayVector, l_paymentType)
+                    l_i := l_i + 1
+                END
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_SUCCESS__cCommonStrings(this.f_commonStrings), this, jr_str("findPaymentTypeVectorByStore()"))
+                END
+                jretv := l_paymentGatewayVector; jret := TRUE; RETURN
+            ELSE
+                jretv := BasicArrayListD__new_0__h(); jret := TRUE; RETURN
+            END
+  END jtry_N82505;
+BEGIN
+        jtbrk_N82505 := FALSE; jtcont_N82505 := FALSE
+        PCALL(jres_N82505, jtry_N82505)
+        IF jres_N82505 # NIL THEN
+            jexc_N82505 := jr_excObj(jres_N82505)
+            IF jisa_Exception(jexc_N82505) THEN
+                l_e := jexc_N82505
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_FAILURE__cCommonStrings(this.f_commonStrings), this, jr_str("findPaymentTypeVectorByStore"), l_e)
+            END
+            RETURN NIL
+            ELSE
+                RAISE(jres_N82505)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_findPaymentTypeVectorByStore_1__pT_rO;
+PROCEDURE (this: PaymentGatewayEntity) m_remove_2__pTO_rV*(l_storeName: Object; l_paymentType: Object);
+  VAR
+    l_whereHashMap: Object
+    l_e: Object
+    jres_N83351: JAny
+    jexc_N83351: Object
+    jtbrk_N83351: BOOLEAN
+    jtcont_N83351: BOOLEAN
+  PROCEDURE jtry_N83351();
+  BEGIN
+            l_whereHashMap := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+            jm_put_2__hTT__cHashMap(l_whereHashMap, jm_toString_0__h__cString(jgetf_NAME__cStoreFrontData(StoreFrontData__s_getInstance_0__h())), l_storeName)
+            jm_put_2__hTT__cHashMap(l_whereHashMap, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_NAME()), jm_getName_0__h__cBasicPaymentType(l_paymentType))
+            PaymentGatewayEntity__super_deleteWhere_1__hO(this, l_whereHashMap)
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_SUCCESS__cCommonStrings(this.f_commonStrings), this, jr_str("remove"))
+            END
+  END jtry_N83351;
+BEGIN
+        jtbrk_N83351 := FALSE; jtcont_N83351 := FALSE
+        PCALL(jres_N83351, jtry_N83351)
+        IF jres_N83351 # NIL THEN
+            jexc_N83351 := jr_excObj(jres_N83351)
+            IF jisa_Exception(jexc_N83351) THEN
+                l_e := jexc_N83351
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLLOGGING__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_FAILURE__cCommonStrings(this.f_commonStrings), this, jr_str("remove"), l_e)
+            END
+            ELSE
+                RAISE(jres_N83351)
+            END
+        END
+END m_remove_2__pTO_rV;
+PROCEDURE (this: PaymentGatewayEntity) m_createTableStatement_0__p_rT*(): Object;
+  VAR
+    l_stringBuffer: Object
+BEGIN
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_CREATE_TABLE__cSqlStrings(this.f_sqlStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_tableName)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_START__cSqlStrings(this.f_sqlStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_ID()))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_BIG_INT_UNSIGNED_AUTO_INCREMENT_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_ENABLE__cEntryData(EntryData__s_getInstance_0__h()))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_NAME__cStoreFrontData(StoreFrontData__s_getInstance_0__h()))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_NAME()))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, PaymentData__sget_METHOD())
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_MODE()))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_TESTPROTOCOL()))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_TESTSERVER()))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_TESTPORT()))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_TESTPATH()))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_SERVERPROTOCOL()))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_SERVER()))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_SERVERPORT()))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_SERVERPATH()))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, UserData__sget_USERNAME())
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, UserData__sget_PASSWORD())
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_TIMEOUT()))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_PROXYPROTOCOL()))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_PROXYSERVER()))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_PROXYPORT()))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_PROXYPATH()))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_PROXYUSERNAME()))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_PROXYPASSWORD()))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_PROXYTIMEOUT()))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_SPECIAL1()))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_SPECIAL2()))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_SPECIAL3()))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_SPECIAL4()))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_SPECIAL5()))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_SPECIAL6()))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_SPECIAL7()))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_SPECIAL8()))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_SPECIAL9()))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_CHAR_COLUMN_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_LASTMODIFIED__cEntryData(EntryData__s_getInstance_0__h()))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_BIG_INT_UNSIGNED_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_TIMECREATED__cEntryData(EntryData__s_getInstance_0__h()))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_MAX_BIG_INT_UNSIGNED_NOT_NULL__cSqlTypeStrings(this.f_sqlTypeStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_PRIMARY_KEY__cSqlStrings(this.f_sqlStrings))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_ID()))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_END__cSqlStrings(this.f_sqlStrings))
+        RETURN jm_toString_0__h__cStringMaker(l_stringBuffer)
+    RETURN NIL
+END m_createTableStatement_0__p_rT;
+PROCEDURE (this: PaymentGatewayEntity) m_createTable_0__p_rT*(): Object;
+BEGIN
+        RETURN PaymentGatewayEntity__super_createTable_1__hO(this, PaymentGatewayEntity__u_createTableStatement_0__h(this))
+    RETURN NIL
+END m_createTable_0__p_rT;
+PROCEDURE (this: PaymentGatewayEntity) m_dropTable_0__p_rT*(): Object;
+BEGIN
+        RETURN PaymentGatewayEntity__super_dropTable_0__h(this)
+    RETURN NIL
+END m_dropTable_0__p_rT;
 

@@ -1,440 +1,386 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.graphics.form*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.graphics.form
-unit ScrollSelectionForm;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Graphics, GPoint, Rectangle, BasicColor, ABCustomItem, RectangleCollisionUtil, PaintableForm, ItemPaintableFactory, ItemIndexPaintable, ItemIndexDx, ItemPaintable, FormType;
-
-type
-  {AB:TYPES}
-  TScrollSelectionForm = class(TPaintableForm)
-  public
-    rectangleCollisionUtil: TRectangleCollisionUtil;
-    border: Integer;
-    halfBorder: Integer;
-    buttonBasicColor: TBasicColor;
-    scrollSelectionFormFormTypeItemIndexPaintable: TItemIndexPaintable;
-    formTypeItemIndexDx: TItemIndexDx;
-    paintable: TItemPaintable;
-    adjustedExtraBorder: Integer;
-    class var NULL_SCROLL_SELECTION_FORM: TObject;
-    class var NULL_SCROLL_SELECTION_HORIZONTAL_FORM: TObject;
-    class var INSIDE_FORM: string;
-    class var IS_IN_FORM: string;
-    class var GET_SELECTED_INDEX: string;
-    procedure InitFields;
-        class function createForm(title: string; items: TArray<TABCustomItem>; formPaintableFactory: TItemPaintableFactory; border: Integer; backgroundBasicColor: TBasicColor; foregroundBasicColor: TBasicColor): TPaintableForm; static;
-        class function getNullScrollSelectionForm: TScrollSelectionForm; static;
-        class function getNullScrollSelectionFormHorizontal: TScrollSelectionForm; static;
-        constructor Create(title: string; items: TArray<TABCustomItem>; formPaintableFactory: TItemPaintableFactory; border: Integer; adjustedExtraBorder: Integer; backgroundBasicColor: TBasicColor; foregroundBasicColor: TBasicColor);
-        procedure init(rectangle_: TRectangle; formType_: TFormType); override;
-        function paintItemHorizontal(graphics_: TGraphics; index: Integer; item: TABCustomItem; x: Integer; y: Integer): Integer; virtual;
-        function paintItemVertical(graphics_: TGraphics; index: Integer; item: TABCustomItem; x: Integer; y: Integer): Integer; virtual;
-        function paintItemTempHorizontal(graphics_: TGraphics; index: Integer; item: TABCustomItem; x: Integer; y: Integer): Integer; virtual;
-        function getSelectedIndexForPointHorizontalDx(index: Integer; item: TABCustomItem; dx: Integer; dy: Integer): Integer; virtual;
-        function getSelectedIndexForPointVerticalDx(index: Integer; item: TABCustomItem; dx: Integer; dy: Integer): Integer; virtual;
-        function getSelectedIndexForPointTempHorizontalDx(index: Integer; item: TABCustomItem; dx: Integer; dy: Integer): Integer; virtual;
-        function append(item: TABCustomItem): Integer; override;
-        function getSelectedItem(point: TGPoint): TABCustomItem; virtual;
-        function getItemIndex(item: TABCustomItem): Integer; virtual;
-        function getStartIndex: Integer; virtual;
-        function getSelectedIndexForPoint(point: TGPoint): Integer; virtual;
-        function processInputKey(gameKeyCode: Integer): Integer; virtual;
-        function isInForm(point: TGPoint): Boolean; virtual;
-        function paintItem(graphics_: TGraphics; index: Integer; item: TABCustomItem; x: Integer; y: Integer): Integer; virtual;
-        function paintUnselectedItem(graphics_: TGraphics; index: Integer; item: TABCustomItem; x: Integer; y: Integer): Integer; virtual;
-        function getDiffX(item: TABCustomItem): Integer; virtual;
-        function getDx: Integer; virtual;
-        function getDy: Integer; virtual;
-        procedure setButtonBasicColor(buttonBasicColor: TBasicColor); virtual;
-        function getButtonBasicColor: TBasicColor;
-  end;
-
-implementation
-uses
-  FormTypeFactory, ScrollSelectionFormTempHorizontalPaintable, ScrollSelectionFormTempHorizontalDx, ScrollSelectionFormVerticalPaintable, ScrollSelectionFormVericalDx, ScrollSelectionFormHorizontalPaintable, ScrollSelectionFormHorizontalDx, Canvas, BasicColorFactory, NullUtil, LogUtil, StringMaker, StringUtil, CommonLabels, CommonSeps, CommonStrings;
-
-
-{AB:CODE}
-
-procedure TScrollSelectionForm.InitFields;
-begin
-  Self.rectangleCollisionUtil := TRectangleCollisionUtil.getInstance();
-  
-  
-  
-  Self.scrollSelectionFormFormTypeItemIndexPaintable := TItemIndexPaintable.getInstance();
-  Self.formTypeItemIndexDx := TItemIndexDx.getInstance();
-  Self.paintable := TItemPaintableFactory.getInstance();
-  
-end;
-    
-
-class function TScrollSelectionForm.createForm(title: string; items: TArray<TABCustomItem>; formPaintableFactory: TItemPaintableFactory; border: Integer; backgroundBasicColor: TBasicColor; foregroundBasicColor: TBasicColor): TPaintableForm;
-var
-  commonStrings_: TCommonStrings;
-  logUtil_: TLogUtil;
-begin
-        try
-            if (formPaintableFactory) = (TItemPaintableFactory.getInstance()) then begin
-                Exit(TScrollSelectionForm.Create(title, items, formPaintableFactory, border, -3, backgroundBasicColor, foregroundBasicColor));
-            end else begin
-                commonStrings_ := TCommonStrings.getInstance();
-                logUtil_ := TLogUtil.getInstance();
-                logUtil_.putF(commonStrings_.EXCEPTION, TJava.Box(logUtil_), commonStrings_.EXCEPTION);
-                Exit(TPaintableForm.getNullPaintableForm());
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            commonStrings_ := TCommonStrings.getInstance();
-            logUtil_ := TLogUtil.getInstance();
-            logUtil_.put(commonStrings_.EXCEPTION, TJava.Box(logUtil_), commonStrings_.EXCEPTION, TJava.Box(e));
-            Exit(TPaintableForm.getNullPaintableForm());
-            end;
-        end;
-end;
-    
-
-class function TScrollSelectionForm.getNullScrollSelectionForm: TScrollSelectionForm;
-begin
-        if (TScrollSelectionForm.NULL_SCROLL_SELECTION_FORM) = (TNullUtil.getInstance().NULL_OBJECT) then begin
-            TScrollSelectionForm.NULL_SCROLL_SELECTION_FORM := TScrollSelectionForm.createForm(TStringUtil.getInstance().EMPTY_STRING, nil, TItemPaintableFactory.getInstance(), 0, TBasicColorFactory.getInstance().BLACK, TBasicColorFactory.getInstance().WHITE);
-        end;
-        Exit(TScrollSelectionForm(TJava.ToObject(TScrollSelectionForm.NULL_SCROLL_SELECTION_FORM)));
-end;
-    
-
-class function TScrollSelectionForm.getNullScrollSelectionFormHorizontal: TScrollSelectionForm;
-begin
-        if (TScrollSelectionForm.NULL_SCROLL_SELECTION_HORIZONTAL_FORM) = (TNullUtil.getInstance().NULL_OBJECT) then begin
-            TScrollSelectionForm.NULL_SCROLL_SELECTION_HORIZONTAL_FORM := TScrollSelectionForm.createForm(TStringUtil.getInstance().EMPTY_STRING, nil, TItemPaintableFactory.getInstance(), 0, TBasicColorFactory.getInstance().BLACK, TBasicColorFactory.getInstance().WHITE);
-        end;
-        Exit(TScrollSelectionForm(TJava.ToObject(TScrollSelectionForm.NULL_SCROLL_SELECTION_HORIZONTAL_FORM)));
-end;
-    
-
-constructor TScrollSelectionForm.Create(title: string; items: TArray<TABCustomItem>; formPaintableFactory: TItemPaintableFactory; border: Integer; adjustedExtraBorder: Integer; backgroundBasicColor: TBasicColor; foregroundBasicColor: TBasicColor);
-begin
-        inherited Create(title, items, backgroundBasicColor, foregroundBasicColor);
-        InitFields;
-        Self.adjustedExtraBorder := adjustedExtraBorder;
-        Self.buttonBasicColor := foregroundBasicColor;
-        Self.border := border;
-        Self.halfBorder := (TJava.SignedRightShift(border, 1));
-        Self.paintable := formPaintableFactory.getInstanceItemPaintable(Self);
-end;
-    
-
-// throws Exception
-procedure TScrollSelectionForm.init(rectangle_: TRectangle; formType_: TFormType);
-var
-  formTypeFactory_: TFormTypeFactory;
-begin
-        inherited init(rectangle_, formType_);
-        formTypeFactory_ := TFormTypeFactory.getInstance();
-        if (formType_) = (formTypeFactory_.HORIZONTAL_FORM) then begin
-            Self.scrollSelectionFormFormTypeItemIndexPaintable := TScrollSelectionFormHorizontalPaintable.Create(Self);
-            Self.formTypeItemIndexDx := TScrollSelectionFormHorizontalDx.Create(Self);
-        end else if (formType_) = (formTypeFactory_.VERTICAL_CENTER_FORM) then begin
-            Self.scrollSelectionFormFormTypeItemIndexPaintable := TScrollSelectionFormVerticalPaintable.Create(Self);
-            Self.formTypeItemIndexDx := TScrollSelectionFormVericalDx.Create(Self);
-        end else if (formType_) = (formTypeFactory_.TEMP_HORIZONTAL_FORM) then begin
-            Self.scrollSelectionFormFormTypeItemIndexPaintable := TScrollSelectionFormTempHorizontalPaintable.Create(Self);
-            Self.formTypeItemIndexDx := TScrollSelectionFormTempHorizontalDx.Create(Self);
-        end else if (formType_) = (formTypeFactory_.NULL_FORM_TYPE) then begin
-        end else begin
-            raise SysUtils.Exception.Create(formTypeFactory_.UNK);
-        end;
-end;
-    
-
-function TScrollSelectionForm.paintItemHorizontal(graphics_: TGraphics; index: Integer; item: TABCustomItem; x: Integer; y: Integer): Integer;
-var
-  width: Integer;
-begin
-        width := item.getMinimumWidth();
-        Exit(((x) + (width)) + (Self.border));
-end;
-    
-
-function TScrollSelectionForm.paintItemVertical(graphics_: TGraphics; index: Integer; item: TABCustomItem; x: Integer; y: Integer): Integer;
-var
-  height: Integer;
-begin
-        height := item.getMinimumHeight();
-        Exit(((y) + (height)) + (Self.border));
-end;
-    
-
-function TScrollSelectionForm.paintItemTempHorizontal(graphics_: TGraphics; index: Integer; item: TABCustomItem; x: Integer; y: Integer): Integer;
-begin
-        Exit(0);
-end;
-    
-
-function TScrollSelectionForm.getSelectedIndexForPointHorizontalDx(index: Integer; item: TABCustomItem; dx: Integer; dy: Integer): Integer;
-begin
-        Exit((dx) - (Self.halfBorder));
-end;
-    
-
-function TScrollSelectionForm.getSelectedIndexForPointVerticalDx(index: Integer; item: TABCustomItem; dx: Integer; dy: Integer): Integer;
-begin
-        Exit((dx) + (Self.getDiffX(item)));
-end;
-    
-
-function TScrollSelectionForm.getSelectedIndexForPointTempHorizontalDx(index: Integer; item: TABCustomItem; dx: Integer; dy: Integer): Integer;
-begin
-        Exit((dx) + (Self.getDiffX(item)));
-end;
-    
-
-function TScrollSelectionForm.append(item: TABCustomItem): Integer;
-begin
-        Exit(inherited append(item));
-end;
-    
-
-// throws Exception
-function TScrollSelectionForm.getSelectedItem(point: TGPoint): TABCustomItem;
-var
-  index: Integer;
-begin
-        index := Self.getSelectedIndexForPoint(point);
-        if (index) <> (-1) then begin
-            Exit(Self.get(index));
-        end else begin
-            Exit(TABCustomItem.getNullInstance());
-        end;
-end;
-    
-
-// throws Exception
-function TScrollSelectionForm.getItemIndex(item: TABCustomItem): Integer;
-var
-  nextItem: TABCustomItem;
-  size: Integer;
-  index: Integer;
-begin
+(*jclass ScrollSelectionForm extends PaintableForm*)
+TYPE
+  ScrollSelectionForm* = POINTER TO RECORD (PaintableForm)
+    f_rectangleCollisionUtil*: Object
+    f_border*: INT32
+    f_halfBorder*: INT32
+    f_buttonBasicColor*: Object
+    f_scrollSelectionFormFormTypeItemIndexPaintable*: Object
+    f_formTypeItemIndexDx*: Object
+    f_paintable*: Object
+    f_adjustedExtraBorder*: INT32
+  END
+VAR
+  ScrollSelectionForm__sinit: BOOLEAN
+  ScrollSelectionForm__sv_NULL_SCROLL_SELECTION_FORM*: Object
+  ScrollSelectionForm__sv_NULL_SCROLL_SELECTION_HORIZONTAL_FORM*: Object
+  ScrollSelectionForm__sv_INSIDE_FORM*: Object
+  ScrollSelectionForm__sv_IS_IN_FORM*: Object
+  ScrollSelectionForm__sv_GET_SELECTED_INDEX*: Object
+PROCEDURE ScrollSelectionForm__sget_NULL_SCROLL_SELECTION_FORM*(): Object; BEGIN ScrollSelectionForm__clinit(); RETURN ScrollSelectionForm__sv_NULL_SCROLL_SELECTION_FORM END ScrollSelectionForm__sget_NULL_SCROLL_SELECTION_FORM;
+PROCEDURE ScrollSelectionForm__sset_NULL_SCROLL_SELECTION_FORM*(v: Object): Object; BEGIN ScrollSelectionForm__clinit(); ScrollSelectionForm__sv_NULL_SCROLL_SELECTION_FORM := v; RETURN v END ScrollSelectionForm__sset_NULL_SCROLL_SELECTION_FORM;
+PROCEDURE ScrollSelectionForm__sget_NULL_SCROLL_SELECTION_HORIZONTAL_FORM*(): Object; BEGIN ScrollSelectionForm__clinit(); RETURN ScrollSelectionForm__sv_NULL_SCROLL_SELECTION_HORIZONTAL_FORM END ScrollSelectionForm__sget_NULL_SCROLL_SELECTION_HORIZONTAL_FORM;
+PROCEDURE ScrollSelectionForm__sset_NULL_SCROLL_SELECTION_HORIZONTAL_FORM*(v: Object): Object; BEGIN ScrollSelectionForm__clinit(); ScrollSelectionForm__sv_NULL_SCROLL_SELECTION_HORIZONTAL_FORM := v; RETURN v END ScrollSelectionForm__sset_NULL_SCROLL_SELECTION_HORIZONTAL_FORM;
+PROCEDURE ScrollSelectionForm__sget_INSIDE_FORM*(): Object; BEGIN ScrollSelectionForm__clinit(); RETURN ScrollSelectionForm__sv_INSIDE_FORM END ScrollSelectionForm__sget_INSIDE_FORM;
+PROCEDURE ScrollSelectionForm__sset_INSIDE_FORM*(v: Object): Object; BEGIN ScrollSelectionForm__clinit(); ScrollSelectionForm__sv_INSIDE_FORM := v; RETURN v END ScrollSelectionForm__sset_INSIDE_FORM;
+PROCEDURE ScrollSelectionForm__sget_IS_IN_FORM*(): Object; BEGIN ScrollSelectionForm__clinit(); RETURN ScrollSelectionForm__sv_IS_IN_FORM END ScrollSelectionForm__sget_IS_IN_FORM;
+PROCEDURE ScrollSelectionForm__sset_IS_IN_FORM*(v: Object): Object; BEGIN ScrollSelectionForm__clinit(); ScrollSelectionForm__sv_IS_IN_FORM := v; RETURN v END ScrollSelectionForm__sset_IS_IN_FORM;
+PROCEDURE ScrollSelectionForm__sget_GET_SELECTED_INDEX*(): Object; BEGIN ScrollSelectionForm__clinit(); RETURN ScrollSelectionForm__sv_GET_SELECTED_INDEX END ScrollSelectionForm__sget_GET_SELECTED_INDEX;
+PROCEDURE ScrollSelectionForm__sset_GET_SELECTED_INDEX*(v: Object): Object; BEGIN ScrollSelectionForm__clinit(); ScrollSelectionForm__sv_GET_SELECTED_INDEX := v; RETURN v END ScrollSelectionForm__sset_GET_SELECTED_INDEX;
+PROCEDURE ScrollSelectionForm__clinit*();
+BEGIN
+    IF ScrollSelectionForm__sinit THEN RETURN END
+    ScrollSelectionForm__sinit := TRUE
+    PaintableForm__clinit()
+    ScrollSelectionForm__sv_NULL_SCROLL_SELECTION_FORM := jgetf_NULL_OBJECT__cNullUtil(NullUtil__s_getInstance_0__h())
+    ScrollSelectionForm__sv_NULL_SCROLL_SELECTION_HORIZONTAL_FORM := jgetf_NULL_OBJECT__cNullUtil(NullUtil__s_getInstance_0__h())
+    ScrollSelectionForm__sv_INSIDE_FORM := jr_str(" inside form")
+    ScrollSelectionForm__sv_IS_IN_FORM := jr_str("isInForm")
+    ScrollSelectionForm__sv_GET_SELECTED_INDEX := jr_str("getSelectedIndexForPoint")
+END ScrollSelectionForm__clinit;
+PROCEDURE ScrollSelectionForm__initFields*(this: ScrollSelectionForm);
+BEGIN
+    this.f_rectangleCollisionUtil := RectangleCollisionUtil__s_getInstance_0__h()
+    this.f_scrollSelectionFormFormTypeItemIndexPaintable := ItemIndexPaintable__s_getInstance_0__h()
+    this.f_formTypeItemIndexDx := ItemIndexDx__s_getInstance_0__h()
+    this.f_paintable := ItemPaintableFactory__s_getInstance_0__h()
+END ScrollSelectionForm__initFields;
+PROCEDURE ScrollSelectionForm__s_createForm_6__pTAOOIOO*(l_title: Object; l_items: JObjArray; l_formPaintableFactory: Object; l_border: INT32; l_backgroundBasicColor: Object; l_foregroundBasicColor: Object): Object;
+  VAR
+    l_commonStrings: Object
+    l_logUtil: Object
+    l_e: Object
+    jres_N81564: JAny
+    jexc_N81564: Object
+    jtbrk_N81564: BOOLEAN
+    jtcont_N81564: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N81564();
+  BEGIN
+            IF (l_formPaintableFactory = ItemPaintableFactory__s_getInstance_0__h()) THEN
+                jretv := ScrollSelectionForm__new_7__hTAOOIIOO(l_title, l_items, l_formPaintableFactory, l_border, (-3), l_backgroundBasicColor, l_foregroundBasicColor); jret := TRUE; RETURN
+            ELSE
+                l_commonStrings := CommonStrings__s_getInstance_0__h()
+                l_logUtil := LogUtil__s_getInstance_0__h()
+                jm_putF_3__hTOT__cLogUtil(l_logUtil, jgetf_EXCEPTION__cCommonStrings(l_commonStrings), l_logUtil, jgetf_EXCEPTION__cCommonStrings(l_commonStrings))
+                jretv := PaintableForm__s_getNullPaintableForm_0__h(); jret := TRUE; RETURN
+            END
+  END jtry_N81564;
+BEGIN
+    ScrollSelectionForm__clinit()
+        jtbrk_N81564 := FALSE; jtcont_N81564 := FALSE
+        PCALL(jres_N81564, jtry_N81564)
+        IF jres_N81564 # NIL THEN
+            jexc_N81564 := jr_excObj(jres_N81564)
+            IF jisa_Exception(jexc_N81564) THEN
+                l_e := jexc_N81564
+            l_commonStrings := CommonStrings__s_getInstance_0__h()
+            l_logUtil := LogUtil__s_getInstance_0__h()
+            jm_put_4__hTOTU__cLogUtil(l_logUtil, jgetf_EXCEPTION__cCommonStrings(l_commonStrings), l_logUtil, jgetf_EXCEPTION__cCommonStrings(l_commonStrings), l_e)
+            RETURN PaintableForm__s_getNullPaintableForm_0__h()
+            ELSE
+                RAISE(jres_N81564)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END ScrollSelectionForm__s_createForm_6__pTAOOIOO;
+PROCEDURE ScrollSelectionForm__s_getNullScrollSelectionForm_0__p*(): Object;
+BEGIN
+    ScrollSelectionForm__clinit()
+        IF (ScrollSelectionForm__sget_NULL_SCROLL_SELECTION_FORM() = jgetf_NULL_OBJECT__cNullUtil(NullUtil__s_getInstance_0__h())) THEN
+            ScrollSelectionForm__sget_NULL_SCROLL_SELECTION_FORM() := ScrollSelectionForm__s_createForm_6__hTAOOIOO(jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h()), jr_newObjArray(0), ItemPaintableFactory__s_getInstance_0__h(), 0, jgetf_BLACK__cBasicColorFactory(BasicColorFactory__s_getInstance_0__h()), jgetf_WHITE__cBasicColorFactory(BasicColorFactory__s_getInstance_0__h()))
+        END
+        RETURN jcast_ScrollSelectionForm(ScrollSelectionForm__sget_NULL_SCROLL_SELECTION_FORM())
+    RETURN NIL
+END ScrollSelectionForm__s_getNullScrollSelectionForm_0__p;
+PROCEDURE ScrollSelectionForm__s_getNullScrollSelectionFormHorizontal_0__p*(): Object;
+BEGIN
+    ScrollSelectionForm__clinit()
+        IF (ScrollSelectionForm__sget_NULL_SCROLL_SELECTION_HORIZONTAL_FORM() = jgetf_NULL_OBJECT__cNullUtil(NullUtil__s_getInstance_0__h())) THEN
+            ScrollSelectionForm__sget_NULL_SCROLL_SELECTION_HORIZONTAL_FORM() := ScrollSelectionForm__s_createForm_6__hTAOOIOO(jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h()), jr_newObjArray(0), ItemPaintableFactory__s_getInstance_0__h(), 0, jgetf_BLACK__cBasicColorFactory(BasicColorFactory__s_getInstance_0__h()), jgetf_WHITE__cBasicColorFactory(BasicColorFactory__s_getInstance_0__h()))
+        END
+        RETURN jcast_ScrollSelectionForm(ScrollSelectionForm__sget_NULL_SCROLL_SELECTION_HORIZONTAL_FORM())
+    RETURN NIL
+END ScrollSelectionForm__s_getNullScrollSelectionFormHorizontal_0__p;
+PROCEDURE ScrollSelectionForm__init_7__pTAOOIIOO*(this: ScrollSelectionForm; l_title: Object; l_items: JObjArray; l_formPaintableFactory: Object; l_border: INT32; l_adjustedExtraBorder: INT32; l_backgroundBasicColor: Object; l_foregroundBasicColor: Object);
+BEGIN
+        PaintableForm__init_4__hTAOOO(this, l_title, l_items, l_backgroundBasicColor, l_foregroundBasicColor)
+        ScrollSelectionForm__initFields(this)
+        this.f_adjustedExtraBorder := l_adjustedExtraBorder
+        this.f_buttonBasicColor := l_foregroundBasicColor
+        this.f_border := l_border
+        this.f_halfBorder := (jr_ishr(l_border, 1))
+        this.f_paintable := jm_getInstanceItemPaintable_1__hO__cItemPaintableFactory(l_formPaintableFactory, this)
+END ScrollSelectionForm__init_7__pTAOOIIOO;
+PROCEDURE ScrollSelectionForm__new_7__pTAOOIIOO*(l_title: Object; l_items: JObjArray; l_formPaintableFactory: Object; l_border: INT32; l_adjustedExtraBorder: INT32; l_backgroundBasicColor: Object; l_foregroundBasicColor: Object): Object;
+  VAR this: ScrollSelectionForm
+BEGIN
+    ScrollSelectionForm__clinit()
+    NEW(this)
+    ScrollSelectionForm__init_7__pTAOOIIOO(this, l_title, l_items, l_formPaintableFactory, l_border, l_adjustedExtraBorder, l_backgroundBasicColor, l_foregroundBasicColor)
+    RETURN this
+END ScrollSelectionForm__new_7__pTAOOIIOO;
+PROCEDURE (this: ScrollSelectionForm) m_init_2__pOO_rV*(l_rectangle: Object; l_formType: Object);
+  VAR
+    l_formTypeFactory: Object
+BEGIN
+        ScrollSelectionForm__super_init_2__hOO(this, l_rectangle, l_formType)
+        l_formTypeFactory := FormTypeFactory__s_getInstance_0__h()
+        IF (l_formType = jgetf_HORIZONTAL_FORM__cFormTypeFactory(l_formTypeFactory)) THEN
+            this.f_scrollSelectionFormFormTypeItemIndexPaintable := ScrollSelectionFormHorizontalPaintable__new_1__hO(this)
+            this.f_formTypeItemIndexDx := ScrollSelectionFormHorizontalDx__new_1__hO(this)
+        ELSIF (l_formType = jgetf_VERTICAL_CENTER_FORM__cFormTypeFactory(l_formTypeFactory)) THEN
+            this.f_scrollSelectionFormFormTypeItemIndexPaintable := ScrollSelectionFormVerticalPaintable__new_1__hO(this)
+            this.f_formTypeItemIndexDx := ScrollSelectionFormVericalDx__new_1__hO(this)
+        ELSIF (l_formType = jgetf_TEMP_HORIZONTAL_FORM__cFormTypeFactory(l_formTypeFactory)) THEN
+            this.f_scrollSelectionFormFormTypeItemIndexPaintable := ScrollSelectionFormTempHorizontalPaintable__new_1__hO(this)
+            this.f_formTypeItemIndexDx := ScrollSelectionFormTempHorizontalDx__new_1__hO(this)
+        ELSIF (l_formType = jgetf_NULL_FORM_TYPE__cFormTypeFactory(l_formTypeFactory)) THEN
+        ELSE
+            jr_throw(Exception__new_1__hT(jgetf_UNK__cFormTypeFactory(l_formTypeFactory)))
+        END
+END m_init_2__pOO_rV;
+PROCEDURE (this: ScrollSelectionForm) m_paintItemHorizontal_5__pOIOII_rI*(l_graphics: Object; l_index: INT32; l_item: Object; l_x: INT32; l_y: INT32): INT32;
+  VAR
+    l_width: INT32
+BEGIN
+        l_width := jm_getMinimumWidth_0__h__cABCustomItem(l_item)
+        RETURN ((l_x + l_width) + this.f_border)
+    RETURN 0
+END m_paintItemHorizontal_5__pOIOII_rI;
+PROCEDURE (this: ScrollSelectionForm) m_paintItemVertical_5__pOIOII_rI*(l_graphics: Object; l_index: INT32; l_item: Object; l_x: INT32; l_y: INT32): INT32;
+  VAR
+    l_height: INT32
+BEGIN
+        l_height := jm_getMinimumHeight_0__h__cABCustomItem(l_item)
+        RETURN ((l_y + l_height) + this.f_border)
+    RETURN 0
+END m_paintItemVertical_5__pOIOII_rI;
+PROCEDURE (this: ScrollSelectionForm) m_paintItemTempHorizontal_5__pOIOII_rI*(l_graphics: Object; l_index: INT32; l_item: Object; l_x: INT32; l_y: INT32): INT32;
+BEGIN
+        RETURN 0
+    RETURN 0
+END m_paintItemTempHorizontal_5__pOIOII_rI;
+PROCEDURE (this: ScrollSelectionForm) m_getSelectedIndexForPointHorizontalDx_4__pIOII_rI*(l_index: INT32; l_item: Object; l_dx: INT32; l_dy: INT32): INT32;
+BEGIN
+        RETURN (l_dx - this.f_halfBorder)
+    RETURN 0
+END m_getSelectedIndexForPointHorizontalDx_4__pIOII_rI;
+PROCEDURE (this: ScrollSelectionForm) m_getSelectedIndexForPointVerticalDx_4__pIOII_rI*(l_index: INT32; l_item: Object; l_dx: INT32; l_dy: INT32): INT32;
+BEGIN
+        RETURN (l_dx + ScrollSelectionForm__u_getDiffX_1__hO(this, l_item))
+    RETURN 0
+END m_getSelectedIndexForPointVerticalDx_4__pIOII_rI;
+PROCEDURE (this: ScrollSelectionForm) m_getSelectedIndexForPointTempHorizontalDx_4__pIOII_rI*(l_index: INT32; l_item: Object; l_dx: INT32; l_dy: INT32): INT32;
+BEGIN
+        RETURN (l_dx + ScrollSelectionForm__u_getDiffX_1__hO(this, l_item))
+    RETURN 0
+END m_getSelectedIndexForPointTempHorizontalDx_4__pIOII_rI;
+PROCEDURE (this: ScrollSelectionForm) m_append_1__pO_rI*(l_item: Object): INT32;
+BEGIN
+        RETURN ScrollSelectionForm__super_append_1__hO(this, l_item)
+    RETURN 0
+END m_append_1__pO_rI;
+PROCEDURE (this: ScrollSelectionForm) m_getSelectedItem_1__pO_rO*(l_point: Object): Object;
+  VAR
+    l_index: INT32
+BEGIN
+        l_index := ScrollSelectionForm__u_getSelectedIndexForPoint_1__hO(this, l_point)
+        IF (l_index # (-1)) THEN
+            RETURN ScrollSelectionForm__u_get_1__hI(this, l_index)
+        ELSE
+            RETURN ABCustomItem__s_getNullInstance_0__h()
+        END
+    RETURN NIL
+END m_getSelectedItem_1__pO_rO;
+PROCEDURE (this: ScrollSelectionForm) m_getItemIndex_1__pO_rI*(l_item: Object): INT32;
+  VAR
+    l_nextItem: Object
+    l_size: INT32
+    l_index: INT32
+BEGIN
         
-        size := Self.size();
-        for index := 0 to size - 1 do begin
-            nextItem := TABCustomItem(TJava.ToObject(Self.get(index)));
-            if (nextItem) = (item) then begin
-                Exit(index);
-            end;
-        end;
-        Exit(-1);
-end;
-    
-
-function TScrollSelectionForm.getStartIndex: Integer;
-begin
-        Exit(0);
-end;
-    
-
-// throws Exception
-function TScrollSelectionForm.getSelectedIndexForPoint(point: TGPoint): Integer;
-var
-  start: Integer;
-  size: Integer;
-  dx: Integer;
-  dy: Integer;
-  formTypeFactory_: TFormTypeFactory;
-  commonLabels_: TCommonLabels;
-  stringBuffer: TStringMaker;
-  item: TABCustomItem;
-  width: Integer;
-  height: Integer;
-  diffX: Integer;
-  index: Integer;
-begin
-        start := Self.getStartIndex();
-        size := Self.size();
-        dx := Self.getDx();
-        dy := Self.getDy();
-        formTypeFactory_ := TFormTypeFactory.getInstance();
-        commonLabels_ := TCommonLabels.getInstance();
-        stringBuffer := TStringMaker.Create();
-        stringBuffer.append(commonLabels_.START_LABEL);
-        stringBuffer.appendint(start);
-        stringBuffer.append(TCommonSeps.getInstance().SPACE);
-        stringBuffer.append(commonLabels_.TOTAL_LABEL);
-        stringBuffer.appendint(size);
-        Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), TScrollSelectionForm.GET_SELECTED_INDEX);
+        l_size := ScrollSelectionForm__u_size_0__h(this)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_nextItem := jcast_ABCustomItem(ScrollSelectionForm__u_get_1__hI(this, l_index))
+            IF (l_nextItem = l_item) THEN
+                RETURN l_index
+            END
+            l_index := l_index + 1
+        END
+        RETURN (-1)
+    RETURN 0
+END m_getItemIndex_1__pO_rI;
+PROCEDURE (this: ScrollSelectionForm) m_getStartIndex_0__p_rI*(): INT32;
+BEGIN
+        RETURN 0
+    RETURN 0
+END m_getStartIndex_0__p_rI;
+PROCEDURE (this: ScrollSelectionForm) m_getSelectedIndexForPoint_1__pO_rI*(l_point: Object): INT32;
+  VAR
+    l_start: INT32
+    l_size: INT32
+    l_dx: INT32
+    l_dy: INT32
+    l_formTypeFactory: Object
+    l_commonLabels: Object
+    l_stringBuffer: Object
+    l_item: Object
+    l_width: INT32
+    l_height: INT32
+    l_diffX: INT32
+    l_index: INT32
+BEGIN
+        l_start := ScrollSelectionForm__u_getStartIndex_0__h(this)
+        l_size := ScrollSelectionForm__u_size_0__h(this)
+        l_dx := ScrollSelectionForm__u_getDx_0__h(this)
+        l_dy := ScrollSelectionForm__u_getDy_0__h(this)
+        l_formTypeFactory := FormTypeFactory__s_getInstance_0__h()
+        l_commonLabels := CommonLabels__s_getInstance_0__h()
+        l_stringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_START_LABEL__cCommonLabels(l_commonLabels))
+        jm_appendint_1__hI__cStringMaker(l_stringBuffer, l_start)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_SPACE__cCommonSeps(CommonSeps__s_getInstance_0__h()))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_TOTAL_LABEL__cCommonLabels(l_commonLabels))
+        jm_appendint_1__hI__cStringMaker(l_stringBuffer, l_size)
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, ScrollSelectionForm__sget_GET_SELECTED_INDEX())
         
         
         
         
-        for index := start to size - 1 do begin
-            item := Self.get(index);
-            width := item.getMinimumWidth();
-            height := item.getMinimumHeight();
-            diffX := Self.formTypeItemIndexDx.getDx(index, item, dx, dy);
-            if Self.rectangleCollisionUtil.isInside(diffX, (dy) - (Self.halfBorder), ((diffX) + (width)) + (Self.border), (((dy) + (height)) + (Self.halfBorder)) + (1), point.getX(), point.getY()) then begin
-                stringBuffer.delete_(0, stringBuffer.length());
-                stringBuffer.append(commonLabels_.ITEM_LABEL);
-                stringBuffer.append(item.getLabel());
-                stringBuffer.append(TCommonSeps.getInstance().SPACE);
-                stringBuffer.append(commonLabels_.INDEX_LABEL);
-                stringBuffer.appendint(index);
-                Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), TScrollSelectionForm.GET_SELECTED_INDEX);
-                Exit(index);
-            end;
-            if (Self.formType) = (formTypeFactory_.HORIZONTAL_FORM) then begin
-                dx := ((dx) + (width)) + (Self.border);
-                if (dx) > (Self.rectangle.getMaxX()) then begin
-                    Break;
-                end;
-            end else if (Self.formType) = (formTypeFactory_.VERTICAL_CENTER_FORM) then begin
-                dy := ((dy) + (height)) + (Self.border);
-                if (dy) > (Self.rectangle.getMaxY()) then begin
-                    Break;
-                end;
-            end else if (Self.formType) = (formTypeFactory_.NULL_FORM_TYPE) then begin
-            end else begin
-                raise SysUtils.Exception.Create(formTypeFactory_.UNK);
-            end;
-        end;
-        Exit(-1);
-end;
-    
-
-// throws Exception
-function TScrollSelectionForm.processInputKey(gameKeyCode: Integer): Integer;
-var
-  formTypeFactory_: TFormTypeFactory;
-  index: Integer;
-  max: Integer;
-begin
-        formTypeFactory_ := TFormTypeFactory.getInstance();
-        if (Self.size()) = (0) then begin
-            Exit(-1);
-        end;
-        index := Self.getSelectedIndex();
-        if ((Self.formType) = (formTypeFactory_.HORIZONTAL_FORM)) or ((Self.formType) = (formTypeFactory_.TEMP_HORIZONTAL_FORM)) then begin
-            if (gameKeyCode) = (TCanvas.RIGHT) then begin
-                Inc(index);
-            end else if (gameKeyCode) = (TCanvas.LEFT) then begin
-                Dec(index);
-            end;
-        end else if (Self.formType) = (formTypeFactory_.VERTICAL_CENTER_FORM) then begin
-            if (gameKeyCode) = (TCanvas.DOWN) then begin
-                Inc(index);
-            end else if (gameKeyCode) = (TCanvas.UP) then begin
-                Dec(index);
-            end;
-        end else if (Self.formType) = (formTypeFactory_.NULL_FORM_TYPE) then begin
-        end else begin
-            raise SysUtils.Exception.Create(formTypeFactory_.UNK);
-        end;
-        max := (Self.size()) - (1);
-        if (index) < (0) then begin
-            Self.setSelectedIndex(0);
-        end else if (index) > (max) then begin
-            Self.setSelectedIndex(max);
-        end else begin
-            Self.setSelectedIndex(index);
-        end;
-        Exit(-1);
-end;
-    
-
-function TScrollSelectionForm.isInForm(point: TGPoint): Boolean;
-begin
-        if Self.rectangleCollisionUtil.isInside(Self.x, (Self.y) - (Self.halfBorder), (Self.rectangle.getMaxX()) + (Self.border), (Self.rectangle.getMaxY()) + (Self.border), point.getX(), point.getY()) then begin
-            Self.logUtil.putF(TStringMaker.Create().append(TStringUtil.getInstance().toString(point)).append(TScrollSelectionForm.INSIDE_FORM).toString(), TJava.Box(Self), TScrollSelectionForm.IS_IN_FORM);
-            Exit(True);
-        end;
-        Exit(False);
-end;
-    
-
-// throws Exception
-function TScrollSelectionForm.paintItem(graphics_: TGraphics; index: Integer; item: TABCustomItem; x: Integer; y: Integer): Integer;
-var
-  width: Integer;
-  height: Integer;
-  adjustedBorder: Integer;
-begin
-        item.paintXY(graphics_, x, y);
-        width := item.getMinimumWidth();
-        height := item.getMinimumHeight();
-        graphics_.setColor(Self.getButtonBasicColor().intValue());
-        adjustedBorder := 3;
-        graphics_.drawRect(((x) - (Self.halfBorder)) - (adjustedBorder), ((y) - (Self.halfBorder)) - (adjustedBorder), ((width) + (Self.border)) + (Self.adjustedExtraBorder), ((height) + (Self.border)) + (Self.adjustedExtraBorder));
-        Exit(Self.scrollSelectionFormFormTypeItemIndexPaintable.paint(graphics_, index, item, x, y));
-end;
-    
-
-// throws Exception
-function TScrollSelectionForm.paintUnselectedItem(graphics_: TGraphics; index: Integer; item: TABCustomItem; x: Integer; y: Integer): Integer;
-begin
-        graphics_.setColor(Self.getButtonBasicColor().intValue());
-        item.paintUnselected(graphics_, x, y);
-        Exit(Self.scrollSelectionFormFormTypeItemIndexPaintable.paint(graphics_, index, item, x, y));
-end;
-    
-
-function TScrollSelectionForm.getDiffX(item: TABCustomItem): Integer;
-begin
-        Exit(0);
-end;
-    
-
-function TScrollSelectionForm.getDx: Integer;
-begin
-        Exit(Self.x);
-end;
-    
-
-function TScrollSelectionForm.getDy: Integer;
-begin
-        Exit(Self.y);
-end;
-    
-
-procedure TScrollSelectionForm.setButtonBasicColor(buttonBasicColor: TBasicColor);
-begin
-        Self.buttonBasicColor := buttonBasicColor;
-end;
-    
-
-function TScrollSelectionForm.getButtonBasicColor: TBasicColor;
-begin
-        Exit(Self.buttonBasicColor);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TScrollSelectionForm.NULL_SCROLL_SELECTION_FORM := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
-  TScrollSelectionForm.NULL_SCROLL_SELECTION_HORIZONTAL_FORM := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
-  TScrollSelectionForm.INSIDE_FORM := ' inside form';
-  TScrollSelectionForm.IS_IN_FORM := 'isInForm';
-  TScrollSelectionForm.GET_SELECTED_INDEX := 'getSelectedIndexForPoint';
-  {AB:END}
-
-end.
+        l_index := l_start
+        LOOP
+            IF ~((l_index < l_size)) THEN EXIT END
+            l_item := ScrollSelectionForm__u_get_1__hI(this, l_index)
+            l_width := jm_getMinimumWidth_0__h__cABCustomItem(l_item)
+            l_height := jm_getMinimumHeight_0__h__cABCustomItem(l_item)
+            l_diffX := jm_getDx_4__hIOII__cItemIndexDx(this.f_formTypeItemIndexDx, l_index, l_item, l_dx, l_dy)
+            IF jm_isInside_6__hIIIIII__cRectangleCollisionUtil(this.f_rectangleCollisionUtil, l_diffX, (l_dy - this.f_halfBorder), ((l_diffX + l_width) + this.f_border), (((l_dy + l_height) + this.f_halfBorder) + 1), jm_getX_0__h__cGPoint(l_point), jm_getY_0__h__cGPoint(l_point)) THEN
+                jm_delete_2__hII__cStringMaker(l_stringBuffer, 0, jm_length_0__h__cStringMaker(l_stringBuffer))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_ITEM_LABEL__cCommonLabels(l_commonLabels))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jm_getLabel_0__h__cABCustomItem(l_item))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_SPACE__cCommonSeps(CommonSeps__s_getInstance_0__h()))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_INDEX_LABEL__cCommonLabels(l_commonLabels))
+                jm_appendint_1__hI__cStringMaker(l_stringBuffer, l_index)
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, ScrollSelectionForm__sget_GET_SELECTED_INDEX())
+                RETURN l_index
+            END
+            IF (this.f_formType = jgetf_HORIZONTAL_FORM__cFormTypeFactory(l_formTypeFactory)) THEN
+                l_dx := ((l_dx + l_width) + this.f_border)
+                IF (l_dx > jm_getMaxX_0__h__cRectangle(this.f_rectangle)) THEN
+                    EXIT
+                END
+            ELSIF (this.f_formType = jgetf_VERTICAL_CENTER_FORM__cFormTypeFactory(l_formTypeFactory)) THEN
+                l_dy := ((l_dy + l_height) + this.f_border)
+                IF (l_dy > jm_getMaxY_0__h__cRectangle(this.f_rectangle)) THEN
+                    EXIT
+                END
+            ELSIF (this.f_formType = jgetf_NULL_FORM_TYPE__cFormTypeFactory(l_formTypeFactory)) THEN
+            ELSE
+                jr_throw(Exception__new_1__hT(jgetf_UNK__cFormTypeFactory(l_formTypeFactory)))
+            END
+            l_index := l_index + 1
+        END
+        RETURN (-1)
+    RETURN 0
+END m_getSelectedIndexForPoint_1__pO_rI;
+PROCEDURE (this: ScrollSelectionForm) m_processInputKey_1__pI_rI*(l_gameKeyCode: INT32): INT32;
+  VAR
+    l_formTypeFactory: Object
+    l_index: INT32
+    l_max: INT32
+BEGIN
+        l_formTypeFactory := FormTypeFactory__s_getInstance_0__h()
+        IF (ScrollSelectionForm__u_size_0__h(this) = 0) THEN
+            RETURN (-1)
+        END
+        l_index := ScrollSelectionForm__u_getSelectedIndex_0__h(this)
+        IF ((this.f_formType = jgetf_HORIZONTAL_FORM__cFormTypeFactory(l_formTypeFactory)) OR (this.f_formType = jgetf_TEMP_HORIZONTAL_FORM__cFormTypeFactory(l_formTypeFactory))) THEN
+            IF (l_gameKeyCode = Canvas__sget_RIGHT()) THEN
+                l_index := l_index + 1
+            ELSIF (l_gameKeyCode = Canvas__sget_LEFT()) THEN
+                l_index := l_index - 1
+            END
+        ELSIF (this.f_formType = jgetf_VERTICAL_CENTER_FORM__cFormTypeFactory(l_formTypeFactory)) THEN
+            IF (l_gameKeyCode = Canvas__sget_DOWN()) THEN
+                l_index := l_index + 1
+            ELSIF (l_gameKeyCode = Canvas__sget_UP()) THEN
+                l_index := l_index - 1
+            END
+        ELSIF (this.f_formType = jgetf_NULL_FORM_TYPE__cFormTypeFactory(l_formTypeFactory)) THEN
+        ELSE
+            jr_throw(Exception__new_1__hT(jgetf_UNK__cFormTypeFactory(l_formTypeFactory)))
+        END
+        l_max := (ScrollSelectionForm__u_size_0__h(this) - 1)
+        IF (l_index < 0) THEN
+            ScrollSelectionForm__u_setSelectedIndex_1__hI(this, 0)
+        ELSIF (l_index > l_max) THEN
+            ScrollSelectionForm__u_setSelectedIndex_1__hI(this, l_max)
+        ELSE
+            ScrollSelectionForm__u_setSelectedIndex_1__hI(this, l_index)
+        END
+        RETURN (-1)
+    RETURN 0
+END m_processInputKey_1__pI_rI;
+PROCEDURE (this: ScrollSelectionForm) m_isInForm_1__pO_rZ*(l_point: Object): BOOLEAN;
+BEGIN
+        IF jm_isInside_6__hUUIIII__cRectangleCollisionUtil(this.f_rectangleCollisionUtil, this.f_x, (this.f_y - this.f_halfBorder), (jm_getMaxX_0__h__cRectangle(this.f_rectangle) + this.f_border), (jm_getMaxY_0__h__cRectangle(this.f_rectangle) + this.f_border), jm_getX_0__h__cGPoint(l_point), jm_getY_0__h__cGPoint(l_point)) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jm_toString_1__hO__cStringUtil(StringUtil__s_getInstance_0__h(), l_point)), ScrollSelectionForm__sget_INSIDE_FORM())), this, ScrollSelectionForm__sget_IS_IN_FORM())
+            RETURN TRUE
+        END
+        RETURN FALSE
+    RETURN FALSE
+END m_isInForm_1__pO_rZ;
+PROCEDURE (this: ScrollSelectionForm) m_paintItem_5__pOIOII_rI*(l_graphics: Object; l_index: INT32; l_item: Object; l_x: INT32; l_y: INT32): INT32;
+  VAR
+    l_width: INT32
+    l_height: INT32
+    l_adjustedBorder: INT32
+BEGIN
+        jm_paintXY_3__hOII__cABCustomItem(l_item, l_graphics, l_x, l_y)
+        l_width := jm_getMinimumWidth_0__h__cABCustomItem(l_item)
+        l_height := jm_getMinimumHeight_0__h__cABCustomItem(l_item)
+        jm_setColor_1__hI__cGraphics(l_graphics, jm_intValue_0__h__cBasicColor(ScrollSelectionForm__u_getButtonBasicColor_0__h(this)))
+        l_adjustedBorder := 3
+        jm_drawRect_4__hIIII__cGraphics(l_graphics, ((l_x - this.f_halfBorder) - l_adjustedBorder), ((l_y - this.f_halfBorder) - l_adjustedBorder), ((l_width + this.f_border) + this.f_adjustedExtraBorder), ((l_height + this.f_border) + this.f_adjustedExtraBorder))
+        RETURN jm_paint_5__hOIOII__cItemIndexPaintable(this.f_scrollSelectionFormFormTypeItemIndexPaintable, l_graphics, l_index, l_item, l_x, l_y)
+    RETURN 0
+END m_paintItem_5__pOIOII_rI;
+PROCEDURE (this: ScrollSelectionForm) m_paintUnselectedItem_5__pOIOII_rI*(l_graphics: Object; l_index: INT32; l_item: Object; l_x: INT32; l_y: INT32): INT32;
+BEGIN
+        jm_setColor_1__hI__cGraphics(l_graphics, jm_intValue_0__h__cBasicColor(ScrollSelectionForm__u_getButtonBasicColor_0__h(this)))
+        jm_paintUnselected_3__hOII__cABCustomItem(l_item, l_graphics, l_x, l_y)
+        RETURN jm_paint_5__hOIOII__cItemIndexPaintable(this.f_scrollSelectionFormFormTypeItemIndexPaintable, l_graphics, l_index, l_item, l_x, l_y)
+    RETURN 0
+END m_paintUnselectedItem_5__pOIOII_rI;
+PROCEDURE (this: ScrollSelectionForm) m_getDiffX_1__pO_rI*(l_item: Object): INT32;
+BEGIN
+        RETURN 0
+    RETURN 0
+END m_getDiffX_1__pO_rI;
+PROCEDURE (this: ScrollSelectionForm) m_getDx_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_x
+    RETURN 0
+END m_getDx_0__p_rI;
+PROCEDURE (this: ScrollSelectionForm) m_getDy_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_y
+    RETURN 0
+END m_getDy_0__p_rI;
+PROCEDURE (this: ScrollSelectionForm) m_setButtonBasicColor_1__pO_rV*(l_buttonBasicColor: Object);
+BEGIN
+        this.f_buttonBasicColor := l_buttonBasicColor
+END m_setButtonBasicColor_1__pO_rV;
+PROCEDURE (this: ScrollSelectionForm) m_getButtonBasicColor_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_buttonBasicColor
+    RETURN NIL
+END m_getButtonBasicColor_0__p_rO;
 

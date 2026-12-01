@@ -1,179 +1,210 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage tags.generic.inventory*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package tags.generic.inventory
-unit InventoryTag;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, StoreValidationTransformTag;
-
-type
-  {AB:TYPES}
-  TInventoryTag = class(TStoreValidationTransformTag)
-  public
-    logUtil: TLogUtil;
-    procedure InitFields;
-        constructor Create;
-        procedure search;
-        procedure viewSummary;
-        function doStartTag: Integer; virtual;
-  end;
-
-implementation
-uses
-  AbResponseHandler, LicensingException, InventoryHelperFactory;
-
-
-{AB:CODE}
-
-procedure TInventoryTag.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-end;
-    
-
-constructor TInventoryTag.Create;
-begin
-        inherited Create();
-        InitFields;
-end;
-    
-
-// throws LicensingException
-procedure TInventoryTag.search;
-var
-  anyType: TObject;
-  addressHelperClass: TClass;
-  method_: TMethod;
-  result_: string;
-  error: string;
-begin
-        try
-            anyType := TJava.Box(TInventoryHelperFactory.Create().getInstance(Self.getPropertiesHashMap(), Self.pageContext));
-            addressHelperClass := TJava.ToObject(anyType).ClassType;
-            method_ := addressHelperClass.getMethod('search', nil);
-            result_ := TJava.UnboxString(TJava.ToObject(method_.invoke(anyType, nil)));
-            Self.pageContext.getOut().print(result_);
-        except
-            on e: TLicensingException do begin
-            raise e;
-            end;
-            on e: SysUtils.Exception do begin
-            error := 'Failed to search Inventory by keyword';
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'search()', TJava.Box(e));
-            end;
-            try
-                Self.pageContext.getOut().print(error + '<br>');
-                Self.pageContext.getOut().print('Exception: ' + TJava.ToString(e) + '<br>');
-            except
-                on e2: SysUtils.Exception do begin
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().LICENSINGERROR) then begin
-                    Self.logUtil.put('Exception in Exception Handling', TJava.Box(Self), 'search()', TJava.Box(e));
-                end;
-                end;
-            end;
-            end;
-        end;
-end;
-    
-
-// throws LicensingException
-procedure TInventoryTag.viewSummary;
-var
-  anyType: TObject;
-  helperClass: TClass;
-  method_: TMethod;
-  result_: string;
-  error: string;
-begin
-        try
-            anyType := TJava.Box(TInventoryHelperFactory.Create().getInstance(Self.getPropertiesHashMap(), Self.pageContext));
-            helperClass := TJava.ToObject(anyType).ClassType;
-            method_ := helperClass.getMethod('viewSummary', nil);
-            result_ := TJava.UnboxString(TJava.ToObject(method_.invoke(anyType, nil)));
-            Self.pageContext.getOut().print(result_);
-        except
-            on e: TLicensingException do begin
-            raise e;
-            end;
-            on e: SysUtils.Exception do begin
-            error := 'Failed to View Summary';
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'viewSummary()', TJava.Box(e));
-            end;
-            try
-                Self.pageContext.getOut().print(error + '<br>');
-                Self.pageContext.getOut().print('Exception: ' + TJava.ToString(e) + '<br>');
-            except
-                on e2: SysUtils.Exception do begin
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().LICENSINGERROR) then begin
-                    Self.logUtil.put('Exception in Exception Handling', TJava.Box(Self), 'viewSummary())', TJava.Box(e));
-                end;
-                end;
-            end;
-            end;
-        end;
-end;
-    
-
-// throws JspTagException
-function TInventoryTag.doStartTag: Integer;
-begin
-        try
-            if not TJava.IsNull(Self.getCommand()) then begin
-                if (Self.getCommand().compareTo(Torg.allbinary.globals.GLOBALS2.SEARCH)) = (0) then begin
-                    Self.setName('Basic Search Inventory View');
-                    Self.setObjectFile('views.generic.inventory.AutoSearchValidationInventoryView');
-                    Self.search();
-                    Exit(EVAL_BODY_INCLUDE);
-                end else if (Self.getCommand().compareTo(Torg.allbinary.globals.GLOBALS2.VIEWSUMMARY)) = (0) then begin
-                    Self.setName('Basic Inventory View');
-                    Self.setObjectFile('views.generic.inventory.AutoValidationInventoryView');
-                    Self.viewSummary();
-                    Exit(EVAL_BODY_INCLUDE);
-                end else if (Self.getCommand().compareTo(Torg.allbinary.globals.GLOBALS2.VIEW)) = (0) then begin
-                    Self.setName('Basic Inventory View');
-                    Self.setObjectFile('views.generic.inventory.AutoValidationInventoryView');
-                    Exit(inherited doStartTag());
-                end else begin
-                    raise SysUtils.Exception.Create('No Such View Command: ' + TJava.ToString(Self.getCommand()));
-                end;
-            end;
-            raise SysUtils.Exception.Create('Command Null');
-        except
-            on e: TLicensingException do begin
-            TAbResponseHandler.sendJspTagLicensingRedirect(Self.pageContext, e);
-            Exit(SKIP_BODY);
-            end;
-            on e: SysUtils.Exception do begin
-            TAbResponseHandler.sendJspTagRedirect(Self.pageContext, e);
-            Exit(SKIP_BODY);
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass InventoryTag extends StoreValidationTransformTag*)
+TYPE
+  InventoryTag* = POINTER TO RECORD (StoreValidationTransformTag)
+    f_logUtil*: Object
+  END
+VAR
+  InventoryTag__sinit: BOOLEAN
+PROCEDURE InventoryTag__clinit*();
+BEGIN
+    IF InventoryTag__sinit THEN RETURN END
+    InventoryTag__sinit := TRUE
+    StoreValidationTransformTag__clinit()
+END InventoryTag__clinit;
+PROCEDURE InventoryTag__initFields*(this: InventoryTag);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+END InventoryTag__initFields;
+PROCEDURE InventoryTag__init_0__p*(this: InventoryTag);
+BEGIN
+        StoreValidationTransformTag__init_0__h(this)
+        InventoryTag__initFields(this)
+END InventoryTag__init_0__p;
+PROCEDURE InventoryTag__new_0__p*(): Object;
+  VAR this: InventoryTag
+BEGIN
+    InventoryTag__clinit()
+    NEW(this)
+    InventoryTag__init_0__p(this)
+    RETURN this
+END InventoryTag__new_0__p;
+PROCEDURE (this: InventoryTag) m_search_0__p_rV*();
+  VAR
+    l_anyType: Object
+    l_addressHelperClass: Object
+    l_method: Object
+    l_result: Object
+    l_e: Object
+    l_error: Object
+    l_e2: Object
+    jres_N70884: JAny
+    jexc_N70884: Object
+    jtbrk_N70884: BOOLEAN
+    jtcont_N70884: BOOLEAN
+    jres_N71373: JAny
+    jexc_N71373: Object
+    jtbrk_N71373: BOOLEAN
+    jtcont_N71373: BOOLEAN
+  PROCEDURE jtry_N70884();
+  BEGIN
+            l_anyType := jm_getInstance_2__hOU__cInventoryHelperFactory(InventoryHelperFactory__new_0__h(), InventoryTag__u_getPropertiesHashMap_0__h(this), this.f_pageContext)
+            l_addressHelperClass := jr_classOf(l_anyType)
+            l_method := jm_getMethod_2__hTN__cClass(l_addressHelperClass, jr_str("search"), NIL)
+            l_result := jcast_String(jm_invoke_2__hON__cMethod(l_method, l_anyType, NIL))
+            jm_print_1__hT(jm_getOut_0__h(InventoryTag__uget_pageContext(this)), l_result)
+  END jtry_N70884;
+  PROCEDURE jtry_N71373();
+  BEGIN
+                jm_print_1__hT(jm_getOut_0__h(InventoryTag__uget_pageContext(this)), jr_concat(l_error, jr_str("<br>")))
+                jm_print_1__hT(jm_getOut_0__h(InventoryTag__uget_pageContext(this)), jr_concat(jr_concat(jr_str("Exception: "), jr_strO(l_e)), jr_str("<br>")))
+  END jtry_N71373;
+BEGIN
+        jtbrk_N70884 := FALSE; jtcont_N70884 := FALSE
+        PCALL(jres_N70884, jtry_N70884)
+        IF jres_N70884 # NIL THEN
+            jexc_N70884 := jr_excObj(jres_N70884)
+            IF jisa_LicensingException(jexc_N70884) THEN
+                l_e := jexc_N70884
+            jr_throw(l_e)
+            ELSIF jisa_Exception(jexc_N70884) THEN
+                l_e := jexc_N70884
+            l_error := jr_str("Failed to search Inventory by keyword")
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("search()"), l_e)
+            END
+            jtbrk_N71373 := FALSE; jtcont_N71373 := FALSE
+            PCALL(jres_N71373, jtry_N71373)
+            IF jres_N71373 # NIL THEN
+                jexc_N71373 := jr_excObj(jres_N71373)
+            IF jisa_Exception(jexc_N71373) THEN
+                    l_e2 := jexc_N71373
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_LICENSINGERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_str("Exception in Exception Handling"), this, jr_str("search()"), l_e)
+                END
+            ELSE
+                    RAISE(jres_N71373)
+                END
+            END
+            ELSE
+                RAISE(jres_N70884)
+            END
+        END
+END m_search_0__p_rV;
+PROCEDURE (this: InventoryTag) m_viewSummary_0__p_rV*();
+  VAR
+    l_anyType: Object
+    l_helperClass: Object
+    l_method: Object
+    l_result: Object
+    l_e: Object
+    l_error: Object
+    l_e2: Object
+    jres_N71685: JAny
+    jexc_N71685: Object
+    jtbrk_N71685: BOOLEAN
+    jtcont_N71685: BOOLEAN
+    jres_N72174: JAny
+    jexc_N72174: Object
+    jtbrk_N72174: BOOLEAN
+    jtcont_N72174: BOOLEAN
+  PROCEDURE jtry_N71685();
+  BEGIN
+            l_anyType := jm_getInstance_2__hOU__cInventoryHelperFactory(InventoryHelperFactory__new_0__h(), InventoryTag__u_getPropertiesHashMap_0__h(this), this.f_pageContext)
+            l_helperClass := jr_classOf(l_anyType)
+            l_method := jm_getMethod_2__hTN__cClass(l_helperClass, jr_str("viewSummary"), NIL)
+            l_result := jcast_String(jm_invoke_2__hON__cMethod(l_method, l_anyType, NIL))
+            jm_print_1__hT(jm_getOut_0__h(InventoryTag__uget_pageContext(this)), l_result)
+  END jtry_N71685;
+  PROCEDURE jtry_N72174();
+  BEGIN
+                jm_print_1__hT(jm_getOut_0__h(InventoryTag__uget_pageContext(this)), jr_concat(l_error, jr_str("<br>")))
+                jm_print_1__hT(jm_getOut_0__h(InventoryTag__uget_pageContext(this)), jr_concat(jr_concat(jr_str("Exception: "), jr_strO(l_e)), jr_str("<br>")))
+  END jtry_N72174;
+BEGIN
+        jtbrk_N71685 := FALSE; jtcont_N71685 := FALSE
+        PCALL(jres_N71685, jtry_N71685)
+        IF jres_N71685 # NIL THEN
+            jexc_N71685 := jr_excObj(jres_N71685)
+            IF jisa_LicensingException(jexc_N71685) THEN
+                l_e := jexc_N71685
+            jr_throw(l_e)
+            ELSIF jisa_Exception(jexc_N71685) THEN
+                l_e := jexc_N71685
+            l_error := jr_str("Failed to View Summary")
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("viewSummary()"), l_e)
+            END
+            jtbrk_N72174 := FALSE; jtcont_N72174 := FALSE
+            PCALL(jres_N72174, jtry_N72174)
+            IF jres_N72174 # NIL THEN
+                jexc_N72174 := jr_excObj(jres_N72174)
+            IF jisa_Exception(jexc_N72174) THEN
+                    l_e2 := jexc_N72174
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_LICENSINGERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_str("Exception in Exception Handling"), this, jr_str("viewSummary())"), l_e)
+                END
+            ELSE
+                    RAISE(jres_N72174)
+                END
+            END
+            ELSE
+                RAISE(jres_N71685)
+            END
+        END
+END m_viewSummary_0__p_rV;
+PROCEDURE (this: InventoryTag) m_doStartTag_0__p_rI*(): INT32;
+  VAR
+    l_e: Object
+    jres_N72486: JAny
+    jexc_N72486: Object
+    jtbrk_N72486: BOOLEAN
+    jtcont_N72486: BOOLEAN
+    jret: BOOLEAN
+    jretv: INT32
+  PROCEDURE jtry_N72486();
+  BEGIN
+            IF (InventoryTag__u_getCommand_0__h(this) # NIL) THEN
+                IF (jm_compareTo_1__hT__cString(InventoryTag__u_getCommand_0__h(this), GLOBALS2__sget_SEARCH()) = 0) THEN
+                    InventoryTag__u_setName_1__hT(this, jr_str("Basic Search Inventory View"))
+                    InventoryTag__u_setObjectFile_1__hT(this, jr_str("views.generic.inventory.AutoSearchValidationInventoryView"))
+                    InventoryTag__u_search_0__h(this)
+                    jretv := InventoryTag__uget_EVAL_BODY_INCLUDE(this); jret := TRUE; RETURN
+                ELSIF (jm_compareTo_1__hT__cString(InventoryTag__u_getCommand_0__h(this), GLOBALS2__sget_VIEWSUMMARY()) = 0) THEN
+                    InventoryTag__u_setName_1__hT(this, jr_str("Basic Inventory View"))
+                    InventoryTag__u_setObjectFile_1__hT(this, jr_str("views.generic.inventory.AutoValidationInventoryView"))
+                    InventoryTag__u_viewSummary_0__h(this)
+                    jretv := InventoryTag__uget_EVAL_BODY_INCLUDE(this); jret := TRUE; RETURN
+                ELSIF (jm_compareTo_1__hT__cString(InventoryTag__u_getCommand_0__h(this), GLOBALS2__sget_VIEW()) = 0) THEN
+                    InventoryTag__u_setName_1__hT(this, jr_str("Basic Inventory View"))
+                    InventoryTag__u_setObjectFile_1__hT(this, jr_str("views.generic.inventory.AutoValidationInventoryView"))
+                    jretv := InventoryTag__super_doStartTag_0__h(this); jret := TRUE; RETURN
+                ELSE
+                    jr_throw(Exception__new_1__hT(jr_concat(jr_str("No Such View Command: "), jr_strO(InventoryTag__u_getCommand_0__h(this)))))
+                END
+            END
+            jr_throw(Exception__new_1__hT(jr_str("Command Null")))
+  END jtry_N72486;
+BEGIN
+        jtbrk_N72486 := FALSE; jtcont_N72486 := FALSE
+        PCALL(jres_N72486, jtry_N72486)
+        IF jres_N72486 # NIL THEN
+            jexc_N72486 := jr_excObj(jres_N72486)
+            IF jisa_LicensingException(jexc_N72486) THEN
+                l_e := jexc_N72486
+            AbResponseHandler__s_sendJspTagLicensingRedirect_2__hUU(this.f_pageContext, l_e)
+            RETURN InventoryTag__uget_SKIP_BODY(this)
+            ELSIF jisa_Exception(jexc_N72486) THEN
+                l_e := jexc_N72486
+            AbResponseHandler__s_sendJspTagRedirect_2__hUU(this.f_pageContext, l_e)
+            RETURN InventoryTag__uget_SKIP_BODY(this)
+            ELSE
+                RAISE(jres_N72486)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN 0
+END m_doStartTag_0__p_rI;
 

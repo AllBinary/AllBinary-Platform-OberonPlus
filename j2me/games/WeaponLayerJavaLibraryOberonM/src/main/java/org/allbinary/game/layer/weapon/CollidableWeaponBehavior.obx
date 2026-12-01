@@ -1,159 +1,109 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.layer.weapon*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.layer.weapon
-unit CollidableWeaponBehavior;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, CollidableInterfaceCompositeInterface, CollisionHelper, CollisionType, CollidableCompositeLayer, CollidableDestroyableDamageableBehavior, AllBinaryLayer;
-
-type
-  {AB:TYPES}
-  TCollidableWeaponBehavior = class(TCollidableDestroyableDamageableBehavior)
-  public
-    collided: Boolean;
-    collisionHelper: TCollisionHelper;
-    class var NULL_COLLIDABLE_WEAPON_BEHAVIOR: TObject;
-    procedure InitFields;
-        class function getNullInstance: TCollidableWeaponBehavior; static;
-        constructor Create(collidable: Boolean);
-        procedure init(sourceLayerInterface: TAllBinaryLayer); virtual;
-        function isCollision(ownerLayer: TCollidableCompositeLayer; collisionLayer: TCollidableCompositeLayer): Boolean; override;
-        procedure collide(ownerLayer: TCollidableCompositeLayer; collisionLayer: TCollidableCompositeLayer); override;
-        function isCollisionInterface(ownerLayer: TCollidableCompositeLayer; collidableInterfaceCompositeInterface_: ICollidableInterfaceCompositeInterface): Boolean; override;
-        procedure collideInterface(ownerLayer: TCollidableCompositeLayer; collidableInterfaceCompositeInterface_: ICollidableInterfaceCompositeInterface); override;
-        function getCollisionTypeWith(layerInterface: TAllBinaryLayer): TCollisionType; override;
-        function isCollided: Boolean; virtual;
-        procedure setCollided(collided: Boolean);
-  end;
-
-implementation
-uses
-  CollidableHelperFactory, CollisionTypeFactory, DamageableInterface, NullUtil;
-
-
-{AB:CODE}
-
-procedure TCollidableWeaponBehavior.InitFields;
-begin
-  
-  
-end;
-    
-
-class function TCollidableWeaponBehavior.getNullInstance: TCollidableWeaponBehavior;
-begin
-        if (TCollidableWeaponBehavior.NULL_COLLIDABLE_WEAPON_BEHAVIOR) = (TNullUtil.getInstance().NULL_OBJECT) then begin
-            TCollidableWeaponBehavior.NULL_COLLIDABLE_WEAPON_BEHAVIOR := TCollidableWeaponBehavior.Create(False);
-        end;
-        Exit(TCollidableWeaponBehavior(TJava.ToObject(TCollidableWeaponBehavior.NULL_COLLIDABLE_WEAPON_BEHAVIOR)));
-end;
-    
-
-constructor TCollidableWeaponBehavior.Create(collidable: Boolean);
-begin
-        inherited Create(collidable);
-        InitFields;
-        Self.setCollided(False);
-        Self.setCollidable(True);
-        Self.collisionHelper := TCollidableHelperFactory.getInstance();
-end;
-    
-
-procedure TCollidableWeaponBehavior.init(sourceLayerInterface: TAllBinaryLayer);
-begin
-        Self.setCollided(False);
-        Self.collisionHelper.setOwnerLayerInterface(sourceLayerInterface);
-end;
-    
-
-function TCollidableWeaponBehavior.isCollision(ownerLayer: TCollidableCompositeLayer; collisionLayer: TCollidableCompositeLayer): Boolean;
-begin
-        if Self.collisionHelper.isCollidable(collisionLayer) then begin
-            if (ownerLayer.getGroupInterface()[0]) <> (collisionLayer.getGroupInterface()[0]) then begin
-                Exit(inherited isCollision(ownerLayer, collisionLayer));
-            end;
-        end;
-        Exit(False);
-end;
-    
-
-// throws Exception
-procedure TCollidableWeaponBehavior.collide(ownerLayer: TCollidableCompositeLayer; collisionLayer: TCollidableCompositeLayer);
-begin
-        inherited collide(ownerLayer, collisionLayer);
-        Self.collided := True;
-end;
-    
-
-function TCollidableWeaponBehavior.isCollisionInterface(ownerLayer: TCollidableCompositeLayer; collidableInterfaceCompositeInterface_: ICollidableInterfaceCompositeInterface): Boolean;
-var
-  layerInterface: TAllBinaryLayer;
-begin
-        if Self.collisionHelper.isCollidable(TCollidableCompositeLayer(TJava.ToObject(collidableInterfaceCompositeInterface_))) then begin
-            layerInterface := TAllBinaryLayer(TJava.ToObject(collidableInterfaceCompositeInterface_));
-            if (ownerLayer.getGroupInterface()[0]) <> (layerInterface.getGroupInterface()[0]) then begin
-                if Self.layerCollisionUtil.isCollision(ownerLayer, layerInterface) then begin
-                    Exit(True);
-                end;
-            end;
-        end;
-        Exit(False);
-end;
-    
-
-// throws Exception
-procedure TCollidableWeaponBehavior.collideInterface(ownerLayer: TCollidableCompositeLayer; collidableInterfaceCompositeInterface_: ICollidableInterfaceCompositeInterface);
-var
-  ownerDamageableInterface: IDamageableInterface;
-  damageableInterface_: IDamageableInterface;
-begin
-        ownerDamageableInterface := (TJava.ToObject(ownerLayer) as IDamageableInterface);
-        damageableInterface_ := (TJava.ToObject(collidableInterfaceCompositeInterface_) as IDamageableInterface);
-        Self.damageUtil.process(ownerDamageableInterface, damageableInterface_);
-        Self.collided := True;
-end;
-    
-
-function TCollidableWeaponBehavior.getCollisionTypeWith(layerInterface: TAllBinaryLayer): TCollisionType;
-begin
-        Exit(TCollisionTypeFactory.getInstance().COLLISION);
-end;
-    
-
-function TCollidableWeaponBehavior.isCollided: Boolean;
-begin
-        Exit(Self.collided);
-end;
-    
-
-procedure TCollidableWeaponBehavior.setCollided(collided: Boolean);
-begin
-        Self.collided := collided;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TCollidableWeaponBehavior.NULL_COLLIDABLE_WEAPON_BEHAVIOR := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
-  {AB:END}
-
-end.
+(*jclass CollidableWeaponBehavior extends CollidableDestroyableDamageableBehavior*)
+TYPE
+  CollidableWeaponBehavior* = POINTER TO RECORD (CollidableDestroyableDamageableBehavior)
+    f_collided*: BOOLEAN
+    f_collisionHelper*: Object
+  END
+VAR
+  CollidableWeaponBehavior__sinit: BOOLEAN
+  CollidableWeaponBehavior__sv_NULL_COLLIDABLE_WEAPON_BEHAVIOR*: Object
+PROCEDURE CollidableWeaponBehavior__sget_NULL_COLLIDABLE_WEAPON_BEHAVIOR*(): Object; BEGIN CollidableWeaponBehavior__clinit(); RETURN CollidableWeaponBehavior__sv_NULL_COLLIDABLE_WEAPON_BEHAVIOR END CollidableWeaponBehavior__sget_NULL_COLLIDABLE_WEAPON_BEHAVIOR;
+PROCEDURE CollidableWeaponBehavior__sset_NULL_COLLIDABLE_WEAPON_BEHAVIOR*(v: Object): Object; BEGIN CollidableWeaponBehavior__clinit(); CollidableWeaponBehavior__sv_NULL_COLLIDABLE_WEAPON_BEHAVIOR := v; RETURN v END CollidableWeaponBehavior__sset_NULL_COLLIDABLE_WEAPON_BEHAVIOR;
+PROCEDURE CollidableWeaponBehavior__clinit*();
+BEGIN
+    IF CollidableWeaponBehavior__sinit THEN RETURN END
+    CollidableWeaponBehavior__sinit := TRUE
+    CollidableDestroyableDamageableBehavior__clinit()
+    CollidableWeaponBehavior__sv_NULL_COLLIDABLE_WEAPON_BEHAVIOR := jgetf_NULL_OBJECT__cNullUtil(NullUtil__s_getInstance_0__h())
+END CollidableWeaponBehavior__clinit;
+PROCEDURE CollidableWeaponBehavior__initFields*(this: CollidableWeaponBehavior);
+BEGIN
+END CollidableWeaponBehavior__initFields;
+PROCEDURE CollidableWeaponBehavior__s_getNullInstance_0__p*(): Object;
+BEGIN
+    CollidableWeaponBehavior__clinit()
+        IF (CollidableWeaponBehavior__sget_NULL_COLLIDABLE_WEAPON_BEHAVIOR() = jgetf_NULL_OBJECT__cNullUtil(NullUtil__s_getInstance_0__h())) THEN
+            CollidableWeaponBehavior__sget_NULL_COLLIDABLE_WEAPON_BEHAVIOR() := CollidableWeaponBehavior__new_1__hZ(FALSE)
+        END
+        RETURN jcast_CollidableWeaponBehavior(CollidableWeaponBehavior__sget_NULL_COLLIDABLE_WEAPON_BEHAVIOR())
+    RETURN NIL
+END CollidableWeaponBehavior__s_getNullInstance_0__p;
+PROCEDURE CollidableWeaponBehavior__init_1__pZ*(this: CollidableWeaponBehavior; l_collidable: BOOLEAN);
+BEGIN
+        CollidableDestroyableDamageableBehavior__init_1__hZ(this, l_collidable)
+        CollidableWeaponBehavior__initFields(this)
+        CollidableWeaponBehavior__u_setCollided_1__hZ(this, FALSE)
+        CollidableWeaponBehavior__u_setCollidable_1__hZ(this, TRUE)
+        this.f_collisionHelper := CollidableHelperFactory__s_getInstance_0__h()
+END CollidableWeaponBehavior__init_1__pZ;
+PROCEDURE CollidableWeaponBehavior__new_1__pZ*(l_collidable: BOOLEAN): Object;
+  VAR this: CollidableWeaponBehavior
+BEGIN
+    CollidableWeaponBehavior__clinit()
+    NEW(this)
+    CollidableWeaponBehavior__init_1__pZ(this, l_collidable)
+    RETURN this
+END CollidableWeaponBehavior__new_1__pZ;
+PROCEDURE (this: CollidableWeaponBehavior) m_init_1__pO_rV*(l_sourceLayerInterface: Object);
+BEGIN
+        CollidableWeaponBehavior__u_setCollided_1__hZ(this, FALSE)
+        jm_setOwnerLayerInterface_1__hO__cCollisionHelper(this.f_collisionHelper, l_sourceLayerInterface)
+END m_init_1__pO_rV;
+PROCEDURE (this: CollidableWeaponBehavior) m_isCollision_2__pOO_rZ*(l_ownerLayer: Object; l_collisionLayer: Object): BOOLEAN;
+BEGIN
+        IF jm_isCollidable_1__hO__cCollisionHelper(this.f_collisionHelper, l_collisionLayer) THEN
+            IF (jr_elemObjArray(jm_getGroupInterface_0__h__cCollidableCompositeLayer(l_ownerLayer), 0) # jr_elemObjArray(jm_getGroupInterface_0__h__cCollidableCompositeLayer(l_collisionLayer), 0)) THEN
+                RETURN CollidableWeaponBehavior__super_isCollision_2__hOO(this, l_ownerLayer, l_collisionLayer)
+            END
+        END
+        RETURN FALSE
+    RETURN FALSE
+END m_isCollision_2__pOO_rZ;
+PROCEDURE (this: CollidableWeaponBehavior) m_collide_2__pOO_rV*(l_ownerLayer: Object; l_collisionLayer: Object);
+BEGIN
+        CollidableWeaponBehavior__super_collide_2__hOO(this, l_ownerLayer, l_collisionLayer)
+        this.f_collided := TRUE
+END m_collide_2__pOO_rV;
+PROCEDURE (this: CollidableWeaponBehavior) m_isCollisionInterface_2__pOO_rZ*(l_ownerLayer: Object; l_collidableInterfaceCompositeInterface: Object): BOOLEAN;
+  VAR
+    l_layerInterface: Object
+BEGIN
+        IF jm_isCollidable_1__hO__cCollisionHelper(this.f_collisionHelper, jcast_CollidableCompositeLayer(l_collidableInterfaceCompositeInterface)) THEN
+            l_layerInterface := jcast_AllBinaryLayer(l_collidableInterfaceCompositeInterface)
+            IF (jr_elemObjArray(jm_getGroupInterface_0__h__cCollidableCompositeLayer(l_ownerLayer), 0) # jr_elemObjArray(jm_getGroupInterface_0__h__cAllBinaryLayer(l_layerInterface), 0)) THEN
+                IF jm_isCollision_2__hOO__cLayerCollisionUtil(this.f_layerCollisionUtil, l_ownerLayer, l_layerInterface) THEN
+                    RETURN TRUE
+                END
+            END
+        END
+        RETURN FALSE
+    RETURN FALSE
+END m_isCollisionInterface_2__pOO_rZ;
+PROCEDURE (this: CollidableWeaponBehavior) m_collideInterface_2__pOO_rV*(l_ownerLayer: Object; l_collidableInterfaceCompositeInterface: Object);
+  VAR
+    l_ownerDamageableInterface: Object
+    l_damageableInterface: Object
+BEGIN
+        l_ownerDamageableInterface := jcast_DamageableInterface(l_ownerLayer)
+        l_damageableInterface := jcast_DamageableInterface(l_collidableInterfaceCompositeInterface)
+        jm_process_2__hOO__cDamageUtil(this.f_damageUtil, l_ownerDamageableInterface, l_damageableInterface)
+        this.f_collided := TRUE
+END m_collideInterface_2__pOO_rV;
+PROCEDURE (this: CollidableWeaponBehavior) m_getCollisionTypeWith_1__pO_rO*(l_layerInterface: Object): Object;
+BEGIN
+        RETURN jgetf_COLLISION__cCollisionTypeFactory(CollisionTypeFactory__s_getInstance_0__h())
+    RETURN NIL
+END m_getCollisionTypeWith_1__pO_rO;
+PROCEDURE (this: CollidableWeaponBehavior) m_isCollided_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN this.f_collided
+    RETURN FALSE
+END m_isCollided_0__p_rZ;
+PROCEDURE (this: CollidableWeaponBehavior) m_setCollided_1__pZ_rV*(l_collided: BOOLEAN);
+BEGIN
+        this.f_collided := l_collided
+END m_setCollided_1__pZ_rV;
 

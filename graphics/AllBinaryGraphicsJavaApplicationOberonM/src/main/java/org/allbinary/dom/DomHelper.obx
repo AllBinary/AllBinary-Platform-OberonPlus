@@ -1,264 +1,282 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.dom*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.dom
-unit DomHelper;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, BasicArrayList, Document, Node, NodeList;
-
-type
-  {AB:TYPES}
-  TDomHelper = class(TObject)
-  public
-    logUtil: TLogUtil;
-    class var instance: TDomHelper;
-    procedure InitFields;
-        class function getInstance: TDomHelper; static;
-        constructor Create;
-        function createDocument: TDocument; overload; virtual;
-        function createDocument(xmlFile: TFile): TDocument; overload; virtual;
-        function toString(document_: TDocument): string; virtual;
-        procedure save(file_: TFile; document_: TDocument); virtual;
-        function getChildNodeList(nodeName: string; nodeList_: TNodeList): TNodeList; virtual;
-        function getChildrenWithoutTextNodes(nodeName: string; nodeList_: TNodeList): TBasicArrayList; virtual;
-        function getWithoutTextNodes(nodeList_: TNodeList): TBasicArrayList; virtual;
-        function searchNodeList(nodeName: string; nodeList_: TNodeList): TNode; overload; virtual;
-        function searchNodeList(nodeName: string; nodeList_: TBasicArrayList): TNode; overload; virtual;
-  end;
-
-implementation
-uses
-  BasicArrayListD;
-
-
-{AB:CODE}
-
-procedure TDomHelper.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-end;
-    
-
-class function TDomHelper.getInstance: TDomHelper;
-begin
-        Exit(TDomHelper.instance);
-end;
-    
-
-constructor TDomHelper.Create;
-begin
-    inherited Create;
-    InitFields;
-end;
-    
-
-function TDomHelper.createDocument: TDocument;
-var
-  factory: TDocumentBuilderFactory;
-  builder: TDocumentBuilder;
-  document_: TDocument;
-begin
-        try
-            factory := TDocumentBuilderFactory.newInstance();
-            builder := factory.newDocumentBuilder();
-            document_ := builder.newDocument();
-            Exit(document_);
-        except
-            on e: SysUtils.Exception do begin
-            Exit(nil);
-            end;
-        end;
-end;
-    
-
-// throws Exception
-function TDomHelper.createDocument(xmlFile: TFile): TDocument;
-var
-  factory: TDocumentBuilderFactory;
-  builder: TDocumentBuilder;
-  document_: TDocument;
-begin
-        try
-            factory := TDocumentBuilderFactory.newInstance();
-            builder := factory.newDocumentBuilder();
-            document_ := builder.parse(xmlFile);
-            Exit(document_);
-        except
-            on e: SysUtils.Exception do begin
-            raise e;
-            end;
-        end;
-end;
-    
-
-// throws Exception
-function TDomHelper.toString(document_: TDocument): string;
-var
-  domSource_: TDOMSource;
-  byteArrayOutputStream: TByteArrayOutputStream;
-  streamResult_: TStreamResult;
-  copyTransformerFactory: TTransformerFactory;
-  copyTransformer: TTransformer;
-begin
-        try
-            domSource_ := TDOMSource.Create(document_);
-            byteArrayOutputStream := TByteArrayOutputStream.Create;
-            streamResult_ := TStreamResult.Create(byteArrayOutputStream);
-            copyTransformerFactory := TTransformerFactory.newInstance();
-            copyTransformer := copyTransformerFactory.newTransformer();
-            copyTransformer.transform(domSource_, streamResult_);
-            Exit(byteArrayOutputStream.toString());
-        except
-            on e: SysUtils.Exception do begin
-            raise e;
-            end;
-        end;
-end;
-    
-
-// throws Exception
-procedure TDomHelper.save(file_: TFile; document_: TDocument);
-var
-  copyTransformerFactory: TTransformerFactory;
-  copyTransformer: TTransformer;
-  domSource_: TDOMSource;
-  streamResult_: TStreamResult;
-begin
-        try
-            copyTransformerFactory := TTransformerFactory.newInstance();
-            copyTransformer := copyTransformerFactory.newTransformer();
-            domSource_ := TDOMSource.Create(document_);
-            file_.createNewFile();
-            streamResult_ := TStreamResult.Create(file_);
-            copyTransformer.transform(domSource_, streamResult_);
-        except
-            on e: SysUtils.Exception do begin
-            raise e;
-            end;
-        end;
-end;
-    
-
-// throws Exception
-function TDomHelper.getChildNodeList(nodeName: string; nodeList_: TNodeList): TNodeList;
-var
-  numberOfNodes: Integer;
-  node_: TNode;
-  index: Integer;
-begin
-        numberOfNodes := nodeList_.getLength();
-        for index := 0 to numberOfNodes - 1 do begin
-            node_ := nodeList_.item(index);
-            if (node_.getNodeName().compareTo(nodeName)) = (0) then begin
-                Exit(node_.getChildNodes());
-            end;
-        end;
-        raise SysUtils.Exception.Create(nodeName + ' Node Not Found');
-end;
-    
-
-// throws Exception
-function TDomHelper.getChildrenWithoutTextNodes(nodeName: string; nodeList_: TNodeList): TBasicArrayList;
-var
-  list: TBasicArrayList;
-  childNodeList: TNodeList;
-  numberOfChildren: Integer;
-  node_: TNode;
-  index: Integer;
-begin
-        list := TBasicArrayListD.Create();
-        childNodeList := Self.getChildNodeList(nodeName, nodeList_);
-        numberOfChildren := childNodeList.getLength();
-        for index := 0 to numberOfChildren - 1 do begin
-            node_ := childNodeList.item(index);
-            if (node_.getNodeType()) <> (TNode.TEXT_NODE) then begin
-                list.add(TJava.Box(node_));
-            end;
-        end;
-        Exit(list);
-end;
-    
-
-// throws Exception
-function TDomHelper.getWithoutTextNodes(nodeList_: TNodeList): TBasicArrayList;
-var
-  list: TBasicArrayList;
-  numberOfChildren: Integer;
-  node_: TNode;
-  index: Integer;
-begin
-        list := TBasicArrayListD.Create();
-        numberOfChildren := nodeList_.getLength();
-        for index := 0 to numberOfChildren - 1 do begin
-            node_ := nodeList_.item(index);
-            if (node_.getNodeType()) <> (TNode.TEXT_NODE) then begin
-                list.add(TJava.Box(node_));
-            end;
-        end;
-        Exit(list);
-end;
-    
-
-// throws Exception
-function TDomHelper.searchNodeList(nodeName: string; nodeList_: TNodeList): TNode;
-var
-  numberOfNodes: Integer;
-  node_: TNode;
-  index: Integer;
-begin
-        numberOfNodes := nodeList_.getLength();
-        for index := 0 to numberOfNodes - 1 do begin
-            node_ := nodeList_.item(index);
-            Self.logUtil.putF('NodeName: ' + TJava.ToString(node_.getNodeName()), TJava.Box(Self), 'searchNodeList');
-            if (node_.getNodeName().compareTo(nodeName)) = (0) then begin
-                Exit(node_);
-            end;
-        end;
-        raise SysUtils.Exception.Create(nodeName + ' Node Not Found in search');
-end;
-    
-
-// throws Exception
-function TDomHelper.searchNodeList(nodeName: string; nodeList_: TBasicArrayList): TNode;
-var
-  numberOfNodes: Integer;
-  node_: TNode;
-  index: Integer;
-begin
-        numberOfNodes := nodeList_.size();
-        for index := 0 to numberOfNodes - 1 do begin
-            node_ := TNode(TJava.ToObject(nodeList_.get(index)));
-            Self.logUtil.putF('NodeName: ' + TJava.ToString(node_.getNodeName()), TJava.Box(Self), 'searchNodeList');
-            if (node_.getNodeName().compareTo(nodeName)) = (0) then begin
-                Exit(node_);
-            end;
-        end;
-        raise SysUtils.Exception.Create(nodeName + ' Node Not Found in search');
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TDomHelper.instance := TDomHelper.Create();
-  {AB:END}
-
-end.
+(*jclass DomHelper extends Object*)
+TYPE
+  DomHelper* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+  END
+VAR
+  DomHelper__sinit: BOOLEAN
+  DomHelper__sv_instance*: Object
+PROCEDURE DomHelper__sget_instance*(): Object; BEGIN DomHelper__clinit(); RETURN DomHelper__sv_instance END DomHelper__sget_instance;
+PROCEDURE DomHelper__sset_instance*(v: Object): Object; BEGIN DomHelper__clinit(); DomHelper__sv_instance := v; RETURN v END DomHelper__sset_instance;
+PROCEDURE DomHelper__clinit*();
+BEGIN
+    IF DomHelper__sinit THEN RETURN END
+    DomHelper__sinit := TRUE
+    Object__clinit()
+    DomHelper__sv_instance := DomHelper__new_0__h()
+END DomHelper__clinit;
+PROCEDURE DomHelper__initFields*(this: DomHelper);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+END DomHelper__initFields;
+PROCEDURE DomHelper__s_getInstance_0__p*(): Object;
+BEGIN
+    DomHelper__clinit()
+        RETURN DomHelper__sget_instance()
+    RETURN NIL
+END DomHelper__s_getInstance_0__p;
+PROCEDURE DomHelper__init_0__p*(this: DomHelper);
+BEGIN
+    Object__init_0__h(this)
+    DomHelper__initFields(this)
+END DomHelper__init_0__p;
+PROCEDURE DomHelper__new_0__p*(): Object;
+  VAR this: DomHelper
+BEGIN
+    DomHelper__clinit()
+    NEW(this)
+    DomHelper__init_0__p(this)
+    RETURN this
+END DomHelper__new_0__p;
+PROCEDURE (this: DomHelper) m_createDocument_0__p_rO*(): Object;
+  VAR
+    l_factory: Object
+    l_builder: Object
+    l_document: Object
+    l_e: Object
+    jres_N70662: JAny
+    jexc_N70662: Object
+    jtbrk_N70662: BOOLEAN
+    jtcont_N70662: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N70662();
+  BEGIN
+            l_factory := DocumentBuilderFactory__s_newInstance_0__h()
+            l_builder := jm_newDocumentBuilder_0__h__cDocumentBuilderFactory(l_factory)
+            l_document := jm_newDocument_0__h__cDocumentBuilder(l_builder)
+            jretv := l_document; jret := TRUE; RETURN
+  END jtry_N70662;
+BEGIN
+        jtbrk_N70662 := FALSE; jtcont_N70662 := FALSE
+        PCALL(jres_N70662, jtry_N70662)
+        IF jres_N70662 # NIL THEN
+            jexc_N70662 := jr_excObj(jres_N70662)
+            IF jisa_Exception(jexc_N70662) THEN
+                l_e := jexc_N70662
+            RETURN NIL
+            ELSE
+                RAISE(jres_N70662)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_createDocument_0__p_rO;
+PROCEDURE (this: DomHelper) m_createDocument_1__pO_rO*(l_xmlFile: Object): Object;
+  VAR
+    l_factory: Object
+    l_builder: Object
+    l_document: Object
+    l_e: Object
+    jres_N70882: JAny
+    jexc_N70882: Object
+    jtbrk_N70882: BOOLEAN
+    jtcont_N70882: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N70882();
+  BEGIN
+            l_factory := DocumentBuilderFactory__s_newInstance_0__h()
+            l_builder := jm_newDocumentBuilder_0__h__cDocumentBuilderFactory(l_factory)
+            l_document := jm_parse_1__hO__cDocumentBuilder(l_builder, l_xmlFile)
+            jretv := l_document; jret := TRUE; RETURN
+  END jtry_N70882;
+BEGIN
+        jtbrk_N70882 := FALSE; jtcont_N70882 := FALSE
+        PCALL(jres_N70882, jtry_N70882)
+        IF jres_N70882 # NIL THEN
+            jexc_N70882 := jr_excObj(jres_N70882)
+            IF jisa_Exception(jexc_N70882) THEN
+                l_e := jexc_N70882
+            jr_throw(l_e)
+            ELSE
+                RAISE(jres_N70882)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_createDocument_1__pO_rO;
+PROCEDURE (this: DomHelper) m_toString_1__pO_rT*(l_document: Object): Object;
+  VAR
+    l_domSource: Object
+    l_byteArrayOutputStream: Object
+    l_streamResult: Object
+    l_copyTransformerFactory: Object
+    l_copyTransformer: Object
+    l_e: Object
+    jres_N71149: JAny
+    jexc_N71149: Object
+    jtbrk_N71149: BOOLEAN
+    jtcont_N71149: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N71149();
+  BEGIN
+            l_domSource := DOMSource__new_1__hO(l_document)
+            l_byteArrayOutputStream := ByteArrayOutputStream__new_0__h()
+            l_streamResult := StreamResult__new_1__hO(l_byteArrayOutputStream)
+            l_copyTransformerFactory := TransformerFactory__s_newInstance_0__h()
+            l_copyTransformer := jm_newTransformer_0__h__cTransformerFactory(l_copyTransformerFactory)
+            jm_transform_2__hOO__cTransformer(l_copyTransformer, l_domSource, l_streamResult)
+            jretv := jm_toString_0__h__cByteArrayOutputStream(l_byteArrayOutputStream); jret := TRUE; RETURN
+  END jtry_N71149;
+BEGIN
+        jtbrk_N71149 := FALSE; jtcont_N71149 := FALSE
+        PCALL(jres_N71149, jtry_N71149)
+        IF jres_N71149 # NIL THEN
+            jexc_N71149 := jr_excObj(jres_N71149)
+            IF jisa_Exception(jexc_N71149) THEN
+                l_e := jexc_N71149
+            jr_throw(l_e)
+            ELSE
+                RAISE(jres_N71149)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_toString_1__pO_rT;
+PROCEDURE (this: DomHelper) m_save_2__pOO_rV*(l_file: Object; l_document: Object);
+  VAR
+    l_copyTransformerFactory: Object
+    l_copyTransformer: Object
+    l_domSource: Object
+    l_streamResult: Object
+    l_e: Object
+    jres_N71548: JAny
+    jexc_N71548: Object
+    jtbrk_N71548: BOOLEAN
+    jtcont_N71548: BOOLEAN
+  PROCEDURE jtry_N71548();
+  BEGIN
+            l_copyTransformerFactory := TransformerFactory__s_newInstance_0__h()
+            l_copyTransformer := jm_newTransformer_0__h__cTransformerFactory(l_copyTransformerFactory)
+            l_domSource := DOMSource__new_1__hO(l_document)
+            jm_createNewFile_0__h__cFile(l_file)
+            l_streamResult := StreamResult__new_1__hO(l_file)
+            jm_transform_2__hOO__cTransformer(l_copyTransformer, l_domSource, l_streamResult)
+  END jtry_N71548;
+BEGIN
+        jtbrk_N71548 := FALSE; jtcont_N71548 := FALSE
+        PCALL(jres_N71548, jtry_N71548)
+        IF jres_N71548 # NIL THEN
+            jexc_N71548 := jr_excObj(jres_N71548)
+            IF jisa_Exception(jexc_N71548) THEN
+                l_e := jexc_N71548
+            jr_throw(l_e)
+            ELSE
+                RAISE(jres_N71548)
+            END
+        END
+END m_save_2__pOO_rV;
+PROCEDURE (this: DomHelper) m_getChildNodeList_2__pTO_rO*(l_nodeName: Object; l_nodeList: Object): Object;
+  VAR
+    l_numberOfNodes: INT32
+    l_node: Object
+    l_index: INT32
+BEGIN
+        l_numberOfNodes := jm_getLength_0__h__cNodeList(l_nodeList)
+        l_index := 0
+        WHILE (l_index < l_numberOfNodes) DO
+            l_node := jm_item_1__hI__cNodeList(l_nodeList, l_index)
+            IF (jm_compareTo_1__hT(jm_getNodeName_0__h__cNode(l_node), l_nodeName) = 0) THEN
+                RETURN jm_getChildNodes_0__h__cNode(l_node)
+            END
+            l_index := l_index + 1
+        END
+        jr_throw(Exception__new_1__hT(jr_concat(l_nodeName, jr_str(" Node Not Found"))))
+    RETURN NIL
+END m_getChildNodeList_2__pTO_rO;
+PROCEDURE (this: DomHelper) m_getChildrenWithoutTextNodes_2__pTO_rO*(l_nodeName: Object; l_nodeList: Object): Object;
+  VAR
+    l_list: Object
+    l_childNodeList: Object
+    l_numberOfChildren: INT32
+    l_node: Object
+    l_index: INT32
+BEGIN
+        l_list := BasicArrayListD__new_0__h()
+        l_childNodeList := DomHelper__u_getChildNodeList_2__hTO(this, l_nodeName, l_nodeList)
+        l_numberOfChildren := jm_getLength_0__h__cNodeList(l_childNodeList)
+        l_index := 0
+        WHILE (l_index < l_numberOfChildren) DO
+            l_node := jm_item_1__hI__cNodeList(l_childNodeList, l_index)
+            IF (jm_getNodeType_0__h__cNode(l_node) # Node__sget_TEXT_NODE()) THEN
+                jm_add_1__hO__cBasicArrayList(l_list, l_node)
+            END
+            l_index := l_index + 1
+        END
+        RETURN l_list
+    RETURN NIL
+END m_getChildrenWithoutTextNodes_2__pTO_rO;
+PROCEDURE (this: DomHelper) m_getWithoutTextNodes_1__pO_rO*(l_nodeList: Object): Object;
+  VAR
+    l_list: Object
+    l_numberOfChildren: INT32
+    l_node: Object
+    l_index: INT32
+BEGIN
+        l_list := BasicArrayListD__new_0__h()
+        l_numberOfChildren := jm_getLength_0__h__cNodeList(l_nodeList)
+        l_index := 0
+        WHILE (l_index < l_numberOfChildren) DO
+            l_node := jm_item_1__hI__cNodeList(l_nodeList, l_index)
+            IF (jm_getNodeType_0__h__cNode(l_node) # Node__sget_TEXT_NODE()) THEN
+                jm_add_1__hO__cBasicArrayList(l_list, l_node)
+            END
+            l_index := l_index + 1
+        END
+        RETURN l_list
+    RETURN NIL
+END m_getWithoutTextNodes_1__pO_rO;
+PROCEDURE (this: DomHelper) m_searchNodeList_2__pTO_rO*(l_nodeName: Object; l_nodeList: Object): Object;
+  VAR
+    l_numberOfNodes: INT32
+    l_node: Object
+    l_index: INT32
+BEGIN
+        l_numberOfNodes := jm_getLength_0__h__cNodeList(l_nodeList)
+        l_index := 0
+        WHILE (l_index < l_numberOfNodes) DO
+            l_node := jm_item_1__hI__cNodeList(l_nodeList, l_index)
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("NodeName: "), jr_strO(jm_getNodeName_0__h__cNode(l_node))), this, jr_str("searchNodeList"))
+            IF (jm_compareTo_1__hT(jm_getNodeName_0__h__cNode(l_node), l_nodeName) = 0) THEN
+                RETURN l_node
+            END
+            l_index := l_index + 1
+        END
+        jr_throw(Exception__new_1__hT(jr_concat(l_nodeName, jr_str(" Node Not Found in search"))))
+    RETURN NIL
+END m_searchNodeList_2__pTO_rO;
+PROCEDURE (this: DomHelper) m_searchNodeList_2__pTO_rO*(l_nodeName: Object; l_nodeList: Object): Object;
+  VAR
+    l_numberOfNodes: INT32
+    l_node: Object
+    l_index: INT32
+BEGIN
+        l_numberOfNodes := jm_size_0__h__cBasicArrayList(l_nodeList)
+        l_index := 0
+        WHILE (l_index < l_numberOfNodes) DO
+            l_node := jcast_Node(jm_get_1__hI__cBasicArrayList(l_nodeList, l_index))
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("NodeName: "), jr_strO(jm_getNodeName_0__h__cNode(l_node))), this, jr_str("searchNodeList"))
+            IF (jm_compareTo_1__hT(jm_getNodeName_0__h__cNode(l_node), l_nodeName) = 0) THEN
+                RETURN l_node
+            END
+            l_index := l_index + 1
+        END
+        jr_throw(Exception__new_1__hT(jr_concat(l_nodeName, jr_str(" Node Not Found in search"))))
+    RETURN NIL
+END m_searchNodeList_2__pTO_rO;
 

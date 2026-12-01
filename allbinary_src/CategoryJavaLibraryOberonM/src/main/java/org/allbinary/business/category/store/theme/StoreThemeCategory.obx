@@ -1,178 +1,140 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.business.category.store.theme*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.business.category.store.theme
-unit StoreThemeCategory;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicArrayList, Category, CategoryInterface, CategoryPropertiesFactoryInterface, ThemeValidation, TransformInfoInterface, Node, StoreThemeCategoryInterface;
-
-type
-  {AB:TYPES}
-  TStoreThemeCategory = class(TCategory, IStoreThemeCategoryInterface)
-  public
-    transformInfoInterface: ITransformInfoInterface;
-    themeVector: TBasicArrayList;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(transformInfoInterface_: ITransformInfoInterface; categoryPropertiesFactoryInterface_: ICategoryPropertiesFactoryInterface; level: Integer); overload;
-        constructor Create(transformInfoInterface_: ITransformInfoInterface; rootCategoryInterface: ICategoryInterface; parentCategoryInterface: ICategoryInterface; categoryPropertiesFactoryInterface_: ICategoryPropertiesFactoryInterface); overload;
-        constructor Create(transformInfoInterface_: ITransformInfoInterface; node_: TNode; categoryPropertiesFactoryInterface_: ICategoryPropertiesFactoryInterface; level: Integer); overload;
-        constructor Create(transformInfoInterface_: ITransformInfoInterface; node_: TNode; rootCategoryInterface: ICategoryInterface; parentCategoryInterface: ICategoryInterface; categoryPropertiesFactoryInterface_: ICategoryPropertiesFactoryInterface); overload;
-        function getTransformInfoInterface: ITransformInfoInterface; virtual;
-        procedure addThemes(node_: TNode); virtual;
-        procedure addTheme(themeValidation_: TThemeValidation); virtual;
-        function getThemes: TBasicArrayList; virtual;
-        function isValid: Boolean; virtual;
-        function toHashMap: TJavaHashMap<TObject, TObject>; virtual;
-        function toVector: TBasicArrayList; virtual;
-  end;
-
-implementation
-uses
-  BasicArrayListD, DomSearchHelper, StdUtil, ThemeData, ThemesData, NodeList;
-
-
-{AB:CODE}
-
-procedure TStoreThemeCategory.InitFields;
-begin
-  
-  
-end;
-
-function TStoreThemeCategory.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TStoreThemeCategory.Create(transformInfoInterface_: ITransformInfoInterface; categoryPropertiesFactoryInterface_: ICategoryPropertiesFactoryInterface; level: Integer);
-begin
-        inherited Create(categoryPropertiesFactoryInterface_, level);
-        InitFields;
-        Self.transformInfoInterface := transformInfoInterface_;
-        Self.themeVector := TBasicArrayListD.Create();
-end;
-    
-
-constructor TStoreThemeCategory.Create(transformInfoInterface_: ITransformInfoInterface; rootCategoryInterface: ICategoryInterface; parentCategoryInterface: ICategoryInterface; categoryPropertiesFactoryInterface_: ICategoryPropertiesFactoryInterface);
-begin
-        inherited Create(rootCategoryInterface, parentCategoryInterface, categoryPropertiesFactoryInterface_);
-        InitFields;
-        Self.transformInfoInterface := transformInfoInterface_;
-        Self.themeVector := TBasicArrayListD.Create();
-end;
-    
-
-constructor TStoreThemeCategory.Create(transformInfoInterface_: ITransformInfoInterface; node_: TNode; categoryPropertiesFactoryInterface_: ICategoryPropertiesFactoryInterface; level: Integer);
-begin
-        inherited Create(categoryPropertiesFactoryInterface_, level);
-        InitFields;
-        Self.transformInfoInterface := transformInfoInterface_;
-        Self.themeVector := TBasicArrayListD.Create();
-        Self.addThemes(node_);
-end;
-    
-
-constructor TStoreThemeCategory.Create(transformInfoInterface_: ITransformInfoInterface; node_: TNode; rootCategoryInterface: ICategoryInterface; parentCategoryInterface: ICategoryInterface; categoryPropertiesFactoryInterface_: ICategoryPropertiesFactoryInterface);
-begin
-        inherited Create(rootCategoryInterface, parentCategoryInterface, categoryPropertiesFactoryInterface_);
-        InitFields;
-        Self.transformInfoInterface := transformInfoInterface_;
-        Self.themeVector := TBasicArrayListD.Create();
-        Self.addThemes(node_);
-end;
-    
-
-function TStoreThemeCategory.getTransformInfoInterface: ITransformInfoInterface;
-begin
-        Exit(Self.transformInfoInterface);
-end;
-    
-
-// throws Exception
-procedure TStoreThemeCategory.addThemes(node_: TNode);
-var
-  themesNode: TNode;
-  nodeList_: TNodeList;
-  themeNode: TNode;
-  index: Integer;
-begin
-        themesNode := TDomSearchHelper.getNode(TThemesData.getInstance().NAME, node_.getChildNodes());
-        nodeList_ := themesNode.getChildNodes();
-        for index := 0 to nodeList_.getLength() - 1 do begin
-            themeNode := nodeList_.item(index);
-            if (themeNode.getNodeName().compareTo(TThemeData.getInstance().NAME)) = (0) then begin
-                Self.themeVector.add(TJava.Box(TThemeValidation.Create(Self, themeNode)));
-            end;
-        end;
-end;
-    
-
-procedure TStoreThemeCategory.addTheme(themeValidation_: TThemeValidation);
-begin
-        Self.themeVector.add(TJava.Box(themeValidation_));
-end;
-    
-
-function TStoreThemeCategory.getThemes: TBasicArrayList;
-begin
-        Exit(Self.themeVector);
-end;
-    
-
-// throws Exception
-function TStoreThemeCategory.isValid: Boolean;
-begin
-        if not ((inherited isValid())) then begin
-            Exit(False);
-        end;
-        Exit(True);
-end;
-    
-
-// throws Exception
-function TStoreThemeCategory.toHashMap: TJavaHashMap<TObject, TObject>;
-var
-  categoryHashMap: TJavaHashMap<TObject, TObject>;
-begin
-        categoryHashMap := inherited toHashMap();
-        categoryHashMap.put(TJava.Box(TThemesData.getInstance().NAME), TJava.Box(Self.themeVector));
-        Exit(categoryHashMap);
-end;
-    
-
-// throws Exception
-function TStoreThemeCategory.toVector: TBasicArrayList;
-var
-  categoryVector: TBasicArrayList;
-begin
-        categoryVector := inherited toVector();
-        Exit(categoryVector);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass StoreThemeCategory extends Category implements StoreThemeCategoryInterface*)
+TYPE
+  StoreThemeCategory* = POINTER TO RECORD (Category)
+    f_transformInfoInterface*: Object
+    f_themeVector*: Object
+  END
+VAR
+  StoreThemeCategory__sinit: BOOLEAN
+PROCEDURE StoreThemeCategory__clinit*();
+BEGIN
+    IF StoreThemeCategory__sinit THEN RETURN END
+    StoreThemeCategory__sinit := TRUE
+    Category__clinit()
+END StoreThemeCategory__clinit;
+PROCEDURE StoreThemeCategory__initFields*(this: StoreThemeCategory);
+BEGIN
+END StoreThemeCategory__initFields;
+PROCEDURE StoreThemeCategory__init_3__pOOI*(this: StoreThemeCategory; l_transformInfoInterface: Object; l_categoryPropertiesFactoryInterface: Object; l_level: INT32);
+BEGIN
+        Category__init_2__hOI(this, l_categoryPropertiesFactoryInterface, l_level)
+        StoreThemeCategory__initFields(this)
+        this.f_transformInfoInterface := l_transformInfoInterface
+        this.f_themeVector := BasicArrayListD__new_0__h()
+END StoreThemeCategory__init_3__pOOI;
+PROCEDURE StoreThemeCategory__new_3__pOOI*(l_transformInfoInterface: Object; l_categoryPropertiesFactoryInterface: Object; l_level: INT32): Object;
+  VAR this: StoreThemeCategory
+BEGIN
+    StoreThemeCategory__clinit()
+    NEW(this)
+    StoreThemeCategory__init_3__pOOI(this, l_transformInfoInterface, l_categoryPropertiesFactoryInterface, l_level)
+    RETURN this
+END StoreThemeCategory__new_3__pOOI;
+PROCEDURE StoreThemeCategory__init_4__pOOOO*(this: StoreThemeCategory; l_transformInfoInterface: Object; l_rootCategoryInterface: Object; l_parentCategoryInterface: Object; l_categoryPropertiesFactoryInterface: Object);
+BEGIN
+        Category__init_3__hOOO(this, l_rootCategoryInterface, l_parentCategoryInterface, l_categoryPropertiesFactoryInterface)
+        StoreThemeCategory__initFields(this)
+        this.f_transformInfoInterface := l_transformInfoInterface
+        this.f_themeVector := BasicArrayListD__new_0__h()
+END StoreThemeCategory__init_4__pOOOO;
+PROCEDURE StoreThemeCategory__new_4__pOOOO*(l_transformInfoInterface: Object; l_rootCategoryInterface: Object; l_parentCategoryInterface: Object; l_categoryPropertiesFactoryInterface: Object): Object;
+  VAR this: StoreThemeCategory
+BEGIN
+    StoreThemeCategory__clinit()
+    NEW(this)
+    StoreThemeCategory__init_4__pOOOO(this, l_transformInfoInterface, l_rootCategoryInterface, l_parentCategoryInterface, l_categoryPropertiesFactoryInterface)
+    RETURN this
+END StoreThemeCategory__new_4__pOOOO;
+PROCEDURE StoreThemeCategory__init_4__pOOOI*(this: StoreThemeCategory; l_transformInfoInterface: Object; l_node: Object; l_categoryPropertiesFactoryInterface: Object; l_level: INT32);
+BEGIN
+        Category__init_2__hOI(this, l_categoryPropertiesFactoryInterface, l_level)
+        StoreThemeCategory__initFields(this)
+        this.f_transformInfoInterface := l_transformInfoInterface
+        this.f_themeVector := BasicArrayListD__new_0__h()
+        StoreThemeCategory__u_addThemes_1__hO(this, l_node)
+END StoreThemeCategory__init_4__pOOOI;
+PROCEDURE StoreThemeCategory__new_4__pOOOI*(l_transformInfoInterface: Object; l_node: Object; l_categoryPropertiesFactoryInterface: Object; l_level: INT32): Object;
+  VAR this: StoreThemeCategory
+BEGIN
+    StoreThemeCategory__clinit()
+    NEW(this)
+    StoreThemeCategory__init_4__pOOOI(this, l_transformInfoInterface, l_node, l_categoryPropertiesFactoryInterface, l_level)
+    RETURN this
+END StoreThemeCategory__new_4__pOOOI;
+PROCEDURE StoreThemeCategory__init_5__pOOOOO*(this: StoreThemeCategory; l_transformInfoInterface: Object; l_node: Object; l_rootCategoryInterface: Object; l_parentCategoryInterface: Object; l_categoryPropertiesFactoryInterface: Object);
+BEGIN
+        Category__init_3__hOOO(this, l_rootCategoryInterface, l_parentCategoryInterface, l_categoryPropertiesFactoryInterface)
+        StoreThemeCategory__initFields(this)
+        this.f_transformInfoInterface := l_transformInfoInterface
+        this.f_themeVector := BasicArrayListD__new_0__h()
+        StoreThemeCategory__u_addThemes_1__hO(this, l_node)
+END StoreThemeCategory__init_5__pOOOOO;
+PROCEDURE StoreThemeCategory__new_5__pOOOOO*(l_transformInfoInterface: Object; l_node: Object; l_rootCategoryInterface: Object; l_parentCategoryInterface: Object; l_categoryPropertiesFactoryInterface: Object): Object;
+  VAR this: StoreThemeCategory
+BEGIN
+    StoreThemeCategory__clinit()
+    NEW(this)
+    StoreThemeCategory__init_5__pOOOOO(this, l_transformInfoInterface, l_node, l_rootCategoryInterface, l_parentCategoryInterface, l_categoryPropertiesFactoryInterface)
+    RETURN this
+END StoreThemeCategory__new_5__pOOOOO;
+PROCEDURE (this: StoreThemeCategory) m_getTransformInfoInterface_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_transformInfoInterface
+    RETURN NIL
+END m_getTransformInfoInterface_0__p_rO;
+PROCEDURE (this: StoreThemeCategory) m_addThemes_1__pO_rV*(l_node: Object);
+  VAR
+    l_themesNode: Object
+    l_nodeList: Object
+    l_themeNode: Object
+    l_index: INT32
+BEGIN
+        l_themesNode := DomSearchHelper__s_getNode_2__hTU(jgetf_NAME__cThemesData(ThemesData__s_getInstance_0__h()), jm_getChildNodes_0__h__cNode(l_node))
+        l_nodeList := jm_getChildNodes_0__h__cNode(l_themesNode)
+        l_index := 0
+        WHILE (l_index < jm_getLength_0__h__cNodeList(l_nodeList)) DO
+            l_themeNode := jm_item_1__hI__cNodeList(l_nodeList, l_index)
+            IF (jm_compareTo_1__hT(jm_getNodeName_0__h__cNode(l_themeNode), jgetf_NAME__cThemeData(ThemeData__s_getInstance_0__h())) = 0) THEN
+                jm_add_1__hO__cBasicArrayList(this.f_themeVector, ThemeValidation__new_2__hOO(this, l_themeNode))
+            END
+            l_index := l_index + 1
+        END
+END m_addThemes_1__pO_rV;
+PROCEDURE (this: StoreThemeCategory) m_addTheme_1__pO_rV*(l_themeValidation: Object);
+BEGIN
+        jm_add_1__hO__cBasicArrayList(this.f_themeVector, l_themeValidation)
+END m_addTheme_1__pO_rV;
+PROCEDURE (this: StoreThemeCategory) m_getThemes_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_themeVector
+    RETURN NIL
+END m_getThemes_0__p_rO;
+PROCEDURE (this: StoreThemeCategory) m_isValid_0__p_rO*(): Object;
+BEGIN
+        IF (~jm_booleanValue_0__h(StoreThemeCategory__super_isValid_0__h(this))) THEN
+            RETURN FALSE
+        END
+        RETURN TRUE
+    RETURN NIL
+END m_isValid_0__p_rO;
+PROCEDURE (this: StoreThemeCategory) m_toHashMap_0__p_rO*(): Object;
+  VAR
+    l_categoryHashMap: Object
+BEGIN
+        l_categoryHashMap := StoreThemeCategory__super_toHashMap_0__h(this)
+        jm_put_2__hTO__cHashMap(l_categoryHashMap, jgetf_NAME__cThemesData(ThemesData__s_getInstance_0__h()), this.f_themeVector)
+        RETURN l_categoryHashMap
+    RETURN NIL
+END m_toHashMap_0__p_rO;
+PROCEDURE (this: StoreThemeCategory) m_toVector_0__p_rO*(): Object;
+  VAR
+    l_categoryVector: Object
+BEGIN
+        l_categoryVector := StoreThemeCategory__super_toVector_0__h(this)
+        RETURN l_categoryVector
+    RETURN NIL
+END m_toVector_0__p_rO;
 

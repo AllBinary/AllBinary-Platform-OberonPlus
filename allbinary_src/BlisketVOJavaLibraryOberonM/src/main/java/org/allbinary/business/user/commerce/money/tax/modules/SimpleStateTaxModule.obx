@@ -1,198 +1,177 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.business.user.commerce.money.tax.modules*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.business.user.commerce.money.tax.modules
-unit SimpleStateTaxModule;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, StoreFrontInterface, StreetAddress, LogUtil, CommonStrings, Document, TaxModuleInterface;
-
-type
-  {AB:TYPES}
-  TSimpleStateTaxModule = class(TInterfacedObject, ITaxModuleInterface)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    streetAddress: TStreetAddress;
-    storeFrontInterface: IStoreFrontInterface;
-    ALL: string;
-    STATETAXPATH: string;
-    STATETAXFILE: string;
-    document: TDocument;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create;
-        function getTaxRate(streetAddress_: TStreetAddress; storeFrontInterface_: IStoreFrontInterface): Single; virtual;
-        function isValid(streetAddress_: TStreetAddress; storeFrontInterface_: IStoreFrontInterface): Boolean; virtual;
-  end;
-
-implementation
-uses
-  StreetAddressData, TaxData, DomNodeHelper, DomSearchHelper, DomDocumentHelper, XmlDocumentHelper, FREEBLISKET_PATH_GLOBALS, URLGLOBALS, CryptFileReader, AbPath, StringMaker, TransformInfoObjectConfigData, CommonPhoneStrings, Node, NodeList;
-
-
-{AB:CODE}
-
-procedure TSimpleStateTaxModule.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  
-  
-  Self.ALL := TCommonPhoneStrings.getInstance().STAR;
-  Self.STATETAXPATH := '/generic/taxes/';
-  Self.STATETAXFILE := 'stateTaxation.xml';
-  
-end;
-
-function TSimpleStateTaxModule.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TSimpleStateTaxModule.Create;
-begin
-    inherited Create;
-    InitFields;
-end;
-    
-
-// throws Exception
-function TSimpleStateTaxModule.getTaxRate(streetAddress_: TStreetAddress; storeFrontInterface_: IStoreFrontInterface): Single;
-var
-  fileAbPath: TAbPath;
-  data: string;
-  state: string;
-  country: string;
-  nodeList_: TNodeList;
-  node_: TNode;
-  taxNodeChildren: TNodeList;
-  streetAddressNode: TNode;
-  taxableStreetAddress: TStreetAddress;
-  stringValidationUtil_: TObject;
-  rateNode: TNode;
-  taxRate: string;
-  taxRateFloat: Single;
-  index: Integer;
-begin
-        Self.streetAddress := streetAddress_;
-        Self.storeFrontInterface := storeFrontInterface_;
-        fileAbPath := TAbPath.Create(TJava.ToString((TURLGLOBALS.getMainPath()) + (FREEBLISKET_PATH_GLOBALS.getInstance().XSLPATH)) + Self.storeFrontInterface.getName() + Self.STATETAXPATH, Self.STATETAXFILE);
-        data := TCryptFileReader.Create(TTransformInfoObjectConfigData.getInstance().UNCRYPTED_EXTENSION, TTransformInfoObjectConfigData.getInstance().ENCRYPTED_EXTENSION).get(fileAbPath);
-        Self.document := TDomDocumentHelper.create_(data);
-        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().TAX) then begin
-            Self.logUtil.putF('Tax Doc: ' + TXmlDocumentHelper.toString(Self.document), TJava.Box(Self), 'getTaxRate');
-        end;
-        state := Self.streetAddress.getState();
-        country := Self.streetAddress.getCountry();
-        state := UpperCase(state);
-        nodeList_ := Self.document.getElementsByTagName(TTaxData.NAME);
-        for index := 0 to nodeList_.getLength() - 1 do begin
-            node_ := nodeList_.item(index);
-            taxNodeChildren := node_.getChildNodes();
-            streetAddressNode := TDomSearchHelper.getNode(TStreetAddressData.NAME, taxNodeChildren);
-            taxableStreetAddress := TStreetAddress.Create(streetAddressNode);
-            stringValidationUtil_ := nil;
-            if ((not ((country = ''))) and (not ((taxableStreetAddress.getCountry() = '')))) and ((CompareStr(country, taxableStreetAddress.getCountry())) = (0)) then begin
-                if (((state) <> ('')) and (not TJava.IsNull(taxableStreetAddress.getState()))) and ((CompareStr(state, taxableStreetAddress.getState())) = (0)) then begin
-                    rateNode := TDomSearchHelper.getNode(TTaxData.RATE, taxNodeChildren);
-                    taxRate := TDomNodeHelper.getTextNodeValue(rateNode);
-                    taxRateFloat := (taxRate.floatValue()) * (.01);
-                    Exit(taxRateFloat);
-                end;
-            end;
-        end;
-        Exit(0);
-end;
-    
-
-function TSimpleStateTaxModule.isValid(streetAddress_: TStreetAddress; storeFrontInterface_: IStoreFrontInterface): Boolean;
-var
-  fileAbPath: TAbPath;
-  data: string;
-  country: string;
-  rootNode: TNode;
-  nodeList_: TNodeList;
-  node_: TNode;
-  taxNodeChildren: TNodeList;
-  streetAddressNode: TNode;
-  stringBuffer: TStringMaker;
-  taxableStreetAddress: TStreetAddress;
-  stringValidationUtil_: TObject;
-  state: string;
-  index: Integer;
-begin
-        try
-            Self.streetAddress := streetAddress_;
-            Self.storeFrontInterface := storeFrontInterface_;
-            fileAbPath := TAbPath.Create(TJava.ToString((TURLGLOBALS.getMainPath()) + (FREEBLISKET_PATH_GLOBALS.getInstance().XSLPATH)) + Self.storeFrontInterface.getName() + Self.STATETAXPATH, Self.STATETAXFILE);
-            data := TCryptFileReader.Create(TTransformInfoObjectConfigData.getInstance().UNCRYPTED_EXTENSION, TTransformInfoObjectConfigData.getInstance().ENCRYPTED_EXTENSION).get(fileAbPath);
-            Self.document := TDomDocumentHelper.create_(data);
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().TAX) then begin
-                Self.logUtil.putF('Tax Doc: ' + TXmlDocumentHelper.toString(Self.document), TJava.Box(Self), Self.commonStrings.IS_VALID);
-            end;
-            country := Self.streetAddress.getCountry();
-            rootNode := Self.document.getElementsByTagName(TTransformInfoObjectConfigData.getInstance().NAME).item(0);
-            nodeList_ := Self.document.getElementsByTagName(TTaxData.NAME);
-            for index := 0 to nodeList_.getLength() - 1 do begin
-                node_ := nodeList_.item(index);
-                taxNodeChildren := node_.getChildNodes();
-                streetAddressNode := TDomSearchHelper.getNode(TStreetAddressData.NAME, taxNodeChildren);
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().TAX) then begin
-                    stringBuffer := TStringMaker.Create();
-                    stringBuffer.append('StreetAddress Node: ');
-                    stringBuffer.append(streetAddressNode.getNodeName());
-                    stringBuffer.append(' Value: ');
-                    stringBuffer.append(streetAddressNode.getNodeValue());
-                    stringBuffer.append(' Number Of Children: ');
-                    stringBuffer.appendint(Integer(Trunc(streetAddressNode.getChildNodes().getLength())));
-                    Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), Self.commonStrings.IS_VALID);
-                end;
-                taxableStreetAddress := TStreetAddress.Create(streetAddressNode);
-                stringValidationUtil_ := nil;
-                if ((not ((country = ''))) and (not ((taxableStreetAddress.getCountry() = '')))) and ((taxableStreetAddress.getCountry().compareTo(Self.ALL)) = (0)) then begin
-                    Exit(True);
-                end;
-                if ((not ((country = ''))) and (not ((taxableStreetAddress.getCountry() = '')))) and ((CompareStr(country, taxableStreetAddress.getCountry())) = (0)) then begin
-                    state := Self.streetAddress.getState();
-                    if (state) <> ('') then begin
-                        Exit(True);
-                    end;
-                end;
-            end;
-            Exit(False);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEWERROR) then begin
-                Self.logUtil.put('Failed to validate', TJava.Box(Self), Self.commonStrings.IS_VALID, TJava.Box(e));
-            end;
-            Exit(False);
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass SimpleStateTaxModule extends Object implements TaxModuleInterface*)
+TYPE
+  SimpleStateTaxModule* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+    f_streetAddress*: Object
+    f_storeFrontInterface*: Object
+    f_ALL*: Object
+    f_STATETAXPATH*: Object
+    f_STATETAXFILE*: Object
+    f_document*: Object
+  END
+VAR
+  SimpleStateTaxModule__sinit: BOOLEAN
+PROCEDURE SimpleStateTaxModule__clinit*();
+BEGIN
+    IF SimpleStateTaxModule__sinit THEN RETURN END
+    SimpleStateTaxModule__sinit := TRUE
+    Object__clinit()
+END SimpleStateTaxModule__clinit;
+PROCEDURE SimpleStateTaxModule__initFields*(this: SimpleStateTaxModule);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+    this.f_ALL := jgetf_STAR__cCommonPhoneStrings(CommonPhoneStrings__s_getInstance_0__h())
+    this.f_STATETAXPATH := jr_str("/generic/taxes/")
+    this.f_STATETAXFILE := jr_str("stateTaxation.xml")
+END SimpleStateTaxModule__initFields;
+PROCEDURE SimpleStateTaxModule__init_0__p*(this: SimpleStateTaxModule);
+BEGIN
+    Object__init_0__h(this)
+    SimpleStateTaxModule__initFields(this)
+END SimpleStateTaxModule__init_0__p;
+PROCEDURE SimpleStateTaxModule__new_0__p*(): Object;
+  VAR this: SimpleStateTaxModule
+BEGIN
+    SimpleStateTaxModule__clinit()
+    NEW(this)
+    SimpleStateTaxModule__init_0__p(this)
+    RETURN this
+END SimpleStateTaxModule__new_0__p;
+PROCEDURE (this: SimpleStateTaxModule) m_getTaxRate_2__pOO_rO*(l_streetAddress: Object; l_storeFrontInterface: Object): Object;
+  VAR
+    l_fileAbPath: Object
+    l_data: Object
+    l_state: Object
+    l_country: Object
+    l_nodeList: Object
+    l_node: Object
+    l_taxNodeChildren: Object
+    l_streetAddressNode: Object
+    l_taxableStreetAddress: Object
+    l_stringValidationUtil: Object
+    l_rateNode: Object
+    l_taxRate: Object
+    l_taxRateFloat: Object
+    l_index: INT32
+BEGIN
+        this.f_streetAddress := l_streetAddress
+        this.f_storeFrontInterface := l_storeFrontInterface
+        l_fileAbPath := AbPath__new_2__hTT(jr_concat(jr_concat(jr_concat(URLGLOBALS__s_getMainPath_0__h(), jgetf_XSLPATH__cFREEBLISKET_PATH_GLOBALS(FREEBLISKET_PATH_GLOBALS__s_getInstance_0__h())), jm_getName_0__h__cStoreFrontInterface(this.f_storeFrontInterface)), this.f_STATETAXPATH), this.f_STATETAXFILE)
+        l_data := jm_get_1__hO__cCryptFileReader(CryptFileReader__new_2__hTT(jgetf_UNCRYPTED_EXTENSION__cTransformInfoObjectConfigData(TransformInfoObjectConfigData__s_getInstance_0__h()), jgetf_ENCRYPTED_EXTENSION__cTransformInfoObjectConfigData(TransformInfoObjectConfigData__s_getInstance_0__h())), l_fileAbPath)
+        this.f_document := DomDocumentHelper__s_create_1__hT(l_data)
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_TAX__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Tax Doc: "), XmlDocumentHelper__s_toString_1__hO(this.f_document)), this, jr_str("getTaxRate"))
+        END
+        l_state := jm_getState_0__h__cStreetAddress(this.f_streetAddress)
+        l_country := jm_getCountry_0__h__cStreetAddress(this.f_streetAddress)
+        l_state := jm_toUpperCase_0__h__cString(l_state)
+        l_nodeList := jm_getElementsByTagName_1__hT__cDocument(this.f_document, TaxData__sget_NAME())
+        l_index := 0
+        WHILE (l_index < jm_getLength_0__h__cNodeList(l_nodeList)) DO
+            l_node := jm_item_1__hI__cNodeList(l_nodeList, l_index)
+            l_taxNodeChildren := jm_getChildNodes_0__h__cNode(l_node)
+            l_streetAddressNode := DomSearchHelper__s_getNode_2__hTO(StreetAddressData__sget_NAME(), l_taxNodeChildren)
+            l_taxableStreetAddress := StreetAddress__new_1__hO(l_streetAddressNode)
+            l_stringValidationUtil := StringValidationUtil__s_getInstance_0__h()
+            IF (((~jm_isEmpty_1__hT__cStringValidationUtil(l_stringValidationUtil, l_country)) & (~jm_isEmpty_1__hT__cStringValidationUtil(l_stringValidationUtil, jm_getCountry_0__h__cStreetAddress(l_taxableStreetAddress)))) & (jm_compareTo_1__hT__cString(l_country, jm_getCountry_0__h__cStreetAddress(l_taxableStreetAddress)) = 0)) THEN
+                IF (((l_state # NIL) & (jm_getState_0__h__cStreetAddress(l_taxableStreetAddress) # NIL)) & (jm_compareTo_1__hT__cString(l_state, jm_getState_0__h__cStreetAddress(l_taxableStreetAddress)) = 0)) THEN
+                    l_rateNode := DomSearchHelper__s_getNode_2__hTO(TaxData__sget_RATE(), l_taxNodeChildren)
+                    l_taxRate := DomNodeHelper__s_getTextNodeValue_1__hO(l_rateNode)
+                    l_taxRateFloat := Float__new_1__hD((jr_d(jm_floatValue_0__h__cFloat(Float__new_1__hT(l_taxRate))) * 0.01D0))
+                    RETURN l_taxRateFloat
+                END
+            END
+            l_index := l_index + 1
+        END
+        RETURN Float__new_1__hI(0)
+    RETURN NIL
+END m_getTaxRate_2__pOO_rO;
+PROCEDURE (this: SimpleStateTaxModule) m_isValid_2__pOO_rO*(l_streetAddress: Object; l_storeFrontInterface: Object): Object;
+  VAR
+    l_fileAbPath: Object
+    l_data: Object
+    l_country: Object
+    l_rootNode: Object
+    l_nodeList: Object
+    l_node: Object
+    l_taxNodeChildren: Object
+    l_streetAddressNode: Object
+    l_stringBuffer: Object
+    l_taxableStreetAddress: Object
+    l_stringValidationUtil: Object
+    l_state: Object
+    l_index: INT32
+    l_e: Object
+    jres_N75711: JAny
+    jexc_N75711: Object
+    jtbrk_N75711: BOOLEAN
+    jtcont_N75711: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N75711();
+  BEGIN
+            this.f_streetAddress := l_streetAddress
+            this.f_storeFrontInterface := l_storeFrontInterface
+            l_fileAbPath := AbPath__new_2__hTT(jr_concat(jr_concat(jr_concat(URLGLOBALS__s_getMainPath_0__h(), jgetf_XSLPATH__cFREEBLISKET_PATH_GLOBALS(FREEBLISKET_PATH_GLOBALS__s_getInstance_0__h())), jm_getName_0__h__cStoreFrontInterface(this.f_storeFrontInterface)), this.f_STATETAXPATH), this.f_STATETAXFILE)
+            l_data := jm_get_1__hO__cCryptFileReader(CryptFileReader__new_2__hTT(jgetf_UNCRYPTED_EXTENSION__cTransformInfoObjectConfigData(TransformInfoObjectConfigData__s_getInstance_0__h()), jgetf_ENCRYPTED_EXTENSION__cTransformInfoObjectConfigData(TransformInfoObjectConfigData__s_getInstance_0__h())), l_fileAbPath)
+            this.f_document := DomDocumentHelper__s_create_1__hT(l_data)
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_TAX__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Tax Doc: "), XmlDocumentHelper__s_toString_1__hO(this.f_document)), this, jgetf_IS_VALID__cCommonStrings(this.f_commonStrings))
+            END
+            l_country := jm_getCountry_0__h__cStreetAddress(this.f_streetAddress)
+            l_rootNode := jm_item_1__hI(jm_getElementsByTagName_1__hT__cDocument(this.f_document, jgetf_NAME__cTransformInfoObjectConfigData(TransformInfoObjectConfigData__s_getInstance_0__h())), 0)
+            l_nodeList := jm_getElementsByTagName_1__hT__cDocument(this.f_document, TaxData__sget_NAME())
+            l_index := 0
+            WHILE (l_index < jm_getLength_0__h__cNodeList(l_nodeList)) DO
+                l_node := jm_item_1__hI__cNodeList(l_nodeList, l_index)
+                l_taxNodeChildren := jm_getChildNodes_0__h__cNode(l_node)
+                l_streetAddressNode := DomSearchHelper__s_getNode_2__hTO(StreetAddressData__sget_NAME(), l_taxNodeChildren)
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_TAX__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    l_stringBuffer := StringMaker__new_0__h()
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("StreetAddress Node: "))
+                    jm_append_1__hU__cStringMaker(l_stringBuffer, jm_getNodeName_0__h__cNode(l_streetAddressNode))
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" Value: "))
+                    jm_append_1__hU__cStringMaker(l_stringBuffer, jm_getNodeValue_0__h__cNode(l_streetAddressNode))
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" Number Of Children: "))
+                    jm_appendint_1__hU__cStringMaker(l_stringBuffer, jr_l2i(jm_getLength_0__h(jm_getChildNodes_0__h__cNode(l_streetAddressNode))))
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jgetf_IS_VALID__cCommonStrings(this.f_commonStrings))
+                END
+                l_taxableStreetAddress := StreetAddress__new_1__hO(l_streetAddressNode)
+                l_stringValidationUtil := StringValidationUtil__s_getInstance_0__h()
+                IF (((~jm_isEmpty_1__hT__cStringValidationUtil(l_stringValidationUtil, l_country)) & (~jm_isEmpty_1__hT__cStringValidationUtil(l_stringValidationUtil, jm_getCountry_0__h__cStreetAddress(l_taxableStreetAddress)))) & (jm_compareTo_1__hT__cString(jm_getCountry_0__h__cStreetAddress(l_taxableStreetAddress), this.f_ALL) = 0)) THEN
+                    jretv := TRUE; jret := TRUE; RETURN
+                END
+                IF (((~jm_isEmpty_1__hT__cStringValidationUtil(l_stringValidationUtil, l_country)) & (~jm_isEmpty_1__hT__cStringValidationUtil(l_stringValidationUtil, jm_getCountry_0__h__cStreetAddress(l_taxableStreetAddress)))) & (jm_compareTo_1__hT__cString(l_country, jm_getCountry_0__h__cStreetAddress(l_taxableStreetAddress)) = 0)) THEN
+                    l_state := jm_getState_0__h__cStreetAddress(this.f_streetAddress)
+                    IF (l_state # NIL) THEN
+                        jretv := TRUE; jret := TRUE; RETURN
+                    END
+                END
+                l_index := l_index + 1
+            END
+            jretv := FALSE; jret := TRUE; RETURN
+  END jtry_N75711;
+BEGIN
+        jtbrk_N75711 := FALSE; jtcont_N75711 := FALSE
+        PCALL(jres_N75711, jtry_N75711)
+        IF jres_N75711 # NIL THEN
+            jexc_N75711 := jr_excObj(jres_N75711)
+            IF jisa_Exception(jexc_N75711) THEN
+                l_e := jexc_N75711
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEWERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_str("Failed to validate"), this, jgetf_IS_VALID__cCommonStrings(this.f_commonStrings), l_e)
+            END
+            RETURN FALSE
+            ELSE
+                RAISE(jres_N75711)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_isValid_2__pOO_rO;
 

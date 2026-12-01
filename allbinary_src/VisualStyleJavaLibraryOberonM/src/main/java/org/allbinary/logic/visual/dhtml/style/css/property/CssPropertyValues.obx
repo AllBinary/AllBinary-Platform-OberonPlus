@@ -1,160 +1,130 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.logic.visual.dhtml.style.css.property*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.logic.visual.dhtml.style.css.property
-unit CssPropertyValues;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicArrayList, DomNodeInterface, LogUtil, Document, Node;
-
-type
-  {AB:TYPES}
-  TCssPropertyValues = class(TInterfacedObject, IDomNodeInterface)
-  public
-    logUtil: TLogUtil;
-    propertyValueVector: TBasicArrayList;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create; overload;
-        constructor Create(node_: TNode); overload;
-        function toHashMap: TJavaHashMap<TObject, TObject>; virtual;
-        function toXmlNode(document_: TDocument): TNode; virtual;
-  end;
-
-implementation
-uses
-  CssPropertyValueData, CssPropertyData, BasicArrayListD, DomData, DomNodeHelper, DomSearchHelper, ModDomHelper, StdUtil, StringMaker, CommonSeps;
-
-
-{AB:CODE}
-
-procedure TCssPropertyValues.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  
-end;
-
-function TCssPropertyValues.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TCssPropertyValues.Create;
-begin
-    inherited Create;
-    InitFields;
-        Self.propertyValueVector := TBasicArrayListD.Create();
-end;
-    
-
-constructor TCssPropertyValues.Create(node_: TNode);
-var
-  indexPropertyValueHashMap: TJavaHashMap<TObject, TObject>;
-  cssPropertyNodeVector: TBasicArrayList;
-  size: Integer;
-  cssPropertyValueNode: TNode;
-  valueNode: TNode;
-  propertyValue: string;
-  indexNode: TNode;
-  indexValue: string;
-  index: Integer;
-  size2: Integer;
-  indexInt: Integer;
-begin
-    inherited Create;
-    InitFields;
-        indexPropertyValueHashMap := TStdUtil.getInstance().createHashMap();
-        Self.propertyValueVector := TBasicArrayListD.Create();
-        cssPropertyNodeVector := TDomSearchHelper.getAllNodes(TCssPropertyValueData.getInstance().NAME, node_.getChildNodes());
-        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().STYLE) then begin
-            Self.logUtil.putF('Number Of Properties: ' + IntToStr(cssPropertyNodeVector.size()), TJava.Box(Self), 'CssProperties()');
-        end;
-        size := cssPropertyNodeVector.size();
-        for index := 0 to size - 1 do begin
-            cssPropertyValueNode := TNode(TJava.ToObject(cssPropertyNodeVector.get(index)));
-            valueNode := TDomSearchHelper.getNode(TDomData.VALUE, cssPropertyValueNode.getChildNodes());
-            propertyValue := TDomNodeHelper.getTextNodeValue(valueNode);
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().STYLE) then begin
-                Self.logUtil.putF('Property Value: ' + propertyValue, TJava.Box(Self), 'CssProperties()');
-            end;
-            indexNode := TDomSearchHelper.getNode(TDomData.INDEX, cssPropertyValueNode.getChildNodes());
-            indexValue := TDomNodeHelper.getTextNodeValue(indexNode);
-            indexPropertyValueHashMap.put(TJava.Box(indexValue), TJava.Box(propertyValue));
-        end;
-        size2 := indexPropertyValueHashMap.keySet().size();
-        for index := 0 to size2 - 1 do begin
-            indexInt := index;
-            propertyValue := TJava.UnboxString(TJava.ToObject(indexPropertyValueHashMap.get(TJava.Box(indexInt.toString()))));
-            Self.propertyValueVector.add(TJava.Box(propertyValue));
-        end;
-end;
-    
-
-function TCssPropertyValues.toHashMap: TJavaHashMap<TObject, TObject>;
-var
-  commonSeps_: TCommonSeps;
-  cssPropertyValueData_: TCssPropertyValueData;
-  hashMap_: TJavaHashMap<TObject, TObject>;
-  stringBuffer: TStringMaker;
-  size: Integer;
-  value: string;
-  index: Integer;
-begin
-        commonSeps_ := TCommonSeps.getInstance();
-        cssPropertyValueData_ := TCssPropertyValueData.getInstance();
-        hashMap_ := TStdUtil.getInstance().createHashMap();
-        stringBuffer := TStringMaker.Create();
-        size := Self.propertyValueVector.size();
-        index := 0;
-        while (index) < (size) do begin
-            value := TJava.UnboxString(TJava.ToObject(Self.propertyValueVector.get(index)));
-            stringBuffer.delete_(0, stringBuffer.length());
-            stringBuffer.append(cssPropertyValueData_.NAME);
-            stringBuffer.append(commonSeps_.BRACKET_OPEN);
-            stringBuffer.appendint(index);
-            stringBuffer.append(commonSeps_.BRACKET_CLOSE);
-            hashMap_.put(TJava.Box(stringBuffer.toString()), TJava.Box(value));
-            Inc(index);
-            Inc(index);
-        end;
-        Exit(hashMap_);
-end;
-    
-
-// throws Exception
-function TCssPropertyValues.toXmlNode(document_: TDocument): TNode;
-var
-  hashMap_: TJavaHashMap<TObject, TObject>;
-begin
-        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().VIEW) then begin
-            hashMap_ := Self.toHashMap();
-            Self.logUtil.putF('CssPropertyValues HashMap: ' + hashMap_.toString(), TJava.Box(Self), 'toXmlNode()');
-        end;
-        Exit(TModDomHelper.createNameValueIndexNodes(document_, TCssPropertyData.getInstance().VALUES, TCssPropertyValueData.getInstance().NAME, Self.propertyValueVector));
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass CssPropertyValues extends Object implements DomNodeInterface*)
+TYPE
+  CssPropertyValues* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_propertyValueVector*: Object
+  END
+VAR
+  CssPropertyValues__sinit: BOOLEAN
+PROCEDURE CssPropertyValues__clinit*();
+BEGIN
+    IF CssPropertyValues__sinit THEN RETURN END
+    CssPropertyValues__sinit := TRUE
+    Object__clinit()
+END CssPropertyValues__clinit;
+PROCEDURE CssPropertyValues__initFields*(this: CssPropertyValues);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+END CssPropertyValues__initFields;
+PROCEDURE CssPropertyValues__init_0__p*(this: CssPropertyValues);
+BEGIN
+    Object__init_0__h(this)
+    CssPropertyValues__initFields(this)
+        this.f_propertyValueVector := BasicArrayListD__new_0__h()
+END CssPropertyValues__init_0__p;
+PROCEDURE CssPropertyValues__new_0__p*(): Object;
+  VAR this: CssPropertyValues
+BEGIN
+    CssPropertyValues__clinit()
+    NEW(this)
+    CssPropertyValues__init_0__p(this)
+    RETURN this
+END CssPropertyValues__new_0__p;
+PROCEDURE CssPropertyValues__init_1__pO*(this: CssPropertyValues; l_node: Object);
+  VAR
+    l_indexPropertyValueHashMap: Object
+    l_cssPropertyNodeVector: Object
+    l_size: INT32
+    l_cssPropertyValueNode: Object
+    l_valueNode: Object
+    l_propertyValue: Object
+    l_indexNode: Object
+    l_indexValue: Object
+    l_index: INT32
+    l_size2: INT32
+    l_indexInt: Object
+BEGIN
+    Object__init_0__h(this)
+    CssPropertyValues__initFields(this)
+        l_indexPropertyValueHashMap := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+        this.f_propertyValueVector := BasicArrayListD__new_0__h()
+        l_cssPropertyNodeVector := DomSearchHelper__s_getAllNodes_2__hTU(jgetf_NAME__cCssPropertyValueData(CssPropertyValueData__s_getInstance_0__h()), jm_getChildNodes_0__h__cNode(l_node))
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_STYLE__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Number Of Properties: "), jr_strI(jm_size_0__h__cBasicArrayList(l_cssPropertyNodeVector))), this, jr_str("CssProperties()"))
+        END
+        l_size := jm_size_0__h__cBasicArrayList(l_cssPropertyNodeVector)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_cssPropertyValueNode := jcast_Node(jm_get_1__hI__cBasicArrayList(l_cssPropertyNodeVector, l_index))
+            l_valueNode := DomSearchHelper__s_getNode_2__hTU(DomData__sget_VALUE(), jm_getChildNodes_0__h__cNode(l_cssPropertyValueNode))
+            l_propertyValue := DomNodeHelper__s_getTextNodeValue_1__hO(l_valueNode)
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_STYLE__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Property Value: "), l_propertyValue), this, jr_str("CssProperties()"))
+            END
+            l_indexNode := DomSearchHelper__s_getNode_2__hTU(DomData__sget_INDEX(), jm_getChildNodes_0__h__cNode(l_cssPropertyValueNode))
+            l_indexValue := DomNodeHelper__s_getTextNodeValue_1__hO(l_indexNode)
+            jm_put_2__hTT__cHashMap(l_indexPropertyValueHashMap, l_indexValue, l_propertyValue)
+            l_index := l_index + 1
+        END
+        l_size2 := jm_size_0__h__cSet(jm_keySet_0__h__cHashMap(l_indexPropertyValueHashMap))
+        l_index := 0
+        WHILE (l_index < l_size2) DO
+            l_indexInt := Integer__new_1__hI(l_index)
+            l_propertyValue := jcast_String(jm_get_1__hT__cHashMap(l_indexPropertyValueHashMap, jm_toString_0__h__cInteger(l_indexInt)))
+            jm_add_1__hT__cBasicArrayList(this.f_propertyValueVector, l_propertyValue)
+            l_index := l_index + 1
+        END
+END CssPropertyValues__init_1__pO;
+PROCEDURE CssPropertyValues__new_1__pO*(l_node: Object): Object;
+  VAR this: CssPropertyValues
+BEGIN
+    CssPropertyValues__clinit()
+    NEW(this)
+    CssPropertyValues__init_1__pO(this, l_node)
+    RETURN this
+END CssPropertyValues__new_1__pO;
+PROCEDURE (this: CssPropertyValues) m_toHashMap_0__p_rO*(): Object;
+  VAR
+    l_commonSeps: Object
+    l_cssPropertyValueData: Object
+    l_hashMap: Object
+    l_stringBuffer: Object
+    l_size: INT32
+    l_value: Object
+    l_index: INT32
+BEGIN
+        l_commonSeps := CommonSeps__s_getInstance_0__h()
+        l_cssPropertyValueData := CssPropertyValueData__s_getInstance_0__h()
+        l_hashMap := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+        l_stringBuffer := StringMaker__new_0__h()
+        l_size := jm_size_0__h__cBasicArrayList(this.f_propertyValueVector)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_value := jcast_String(jm_get_1__hI__cBasicArrayList(this.f_propertyValueVector, l_index))
+            jm_delete_2__hII__cStringMaker(l_stringBuffer, 0, jm_length_0__h__cStringMaker(l_stringBuffer))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_NAME__cCssPropertyValueData(l_cssPropertyValueData))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_BRACKET_OPEN__cCommonSeps(l_commonSeps))
+            jm_appendint_1__hI__cStringMaker(l_stringBuffer, l_index)
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_BRACKET_CLOSE__cCommonSeps(l_commonSeps))
+            jm_put_2__hTT__cHashMap(l_hashMap, jm_toString_0__h__cStringMaker(l_stringBuffer), l_value)
+            l_index := l_index + 1
+            l_index := l_index + 1
+        END
+        RETURN l_hashMap
+    RETURN NIL
+END m_toHashMap_0__p_rO;
+PROCEDURE (this: CssPropertyValues) m_toXmlNode_1__pO_rO*(l_document: Object): Object;
+  VAR
+    l_hashMap: Object
+BEGIN
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_VIEW__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+            l_hashMap := CssPropertyValues__u_toHashMap_0__h(this)
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("CssPropertyValues HashMap: "), jm_toString_0__h__cHashMap(l_hashMap)), this, jr_str("toXmlNode()"))
+        END
+        RETURN ModDomHelper__s_createNameValueIndexNodes_4__hOTTO(l_document, jgetf_VALUES__cCssPropertyData(CssPropertyData__s_getInstance_0__h()), jgetf_NAME__cCssPropertyValueData(CssPropertyValueData__s_getInstance_0__h()), this.f_propertyValueVector)
+    RETURN NIL
+END m_toXmlNode_1__pO_rO;
 

@@ -1,137 +1,90 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.paint*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.paint
-unit PressStartMenuPaintable;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Graphics, DisplayInfoSingleton, MyFontProcessor, UpdateMyFontInterface, Paintable, TimeDelayHelper;
-
-type
-  {AB:TYPES}
-  TPressStartMenuPaintable = class(TPaintable, IUpdateMyFontInterface)
-  public
-    displayInfo: TDisplayInfoSingleton;
-    PRESS_START: string;
-    KEY_START: string;
-    MENU_START: string;
-    myFontProcessor: TMyFontProcessor;
-    startString: string;
-    timeDelayHelper: TTimeDelayHelper;
-    flash: Boolean;
-    anchor: Integer;
-    beginWidth: Integer;
-    line: Integer;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create;
-        procedure updateMeasurement(graphics_: TGraphics); virtual;
-        procedure paint(graphics_: TGraphics); virtual;
-        procedure setFlash(flash: Boolean);
-        function isFlash: Boolean;
-  end;
-
-implementation
-uses
-  Font, AppletUtil, Anchor, UpdateMyFontProcessor, TouchScreenFactory, StringUtil;
-
-
-{AB:CODE}
-
-procedure TPressStartMenuPaintable.InitFields;
-begin
-  Self.displayInfo := TDisplayInfoSingleton.getInstance();
-  Self.PRESS_START := 'Press Screen To Start';
-  Self.KEY_START := 'Press or Click F2 To Begin';
-  Self.MENU_START := 'Press Start From The Menu To Begin';
-  Self.myFontProcessor := TUpdateMyFontProcessor.Create(Self);
-  Self.startString := TStringUtil.getInstance().EMPTY_STRING;
-  Self.timeDelayHelper := TTimeDelayHelper.Create(1100);
-  
-  Self.anchor := TAnchor.TOP_LEFT;
-  
-  
-end;
-
-function TPressStartMenuPaintable.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TPressStartMenuPaintable.Create;
-begin
-    inherited Create;
-    InitFields;
-        if TTouchScreenFactory.getInstance().isTouch() then begin
-            Self.startString := Self.PRESS_START;
-        end else if TAppletUtil.isAppletLoader(TJava.Box(Self)) then begin
-            Self.startString := Self.KEY_START;
-        end else begin
-            Self.startString := Self.MENU_START;
-        end;
-end;
-    
-
-procedure TPressStartMenuPaintable.updateMeasurement(graphics_: TGraphics);
-var
-  font_: TFont;
-begin
-        font_ := graphics_.getFont();
-        Self.beginWidth := (TJava.SignedRightShift(graphics_.getFont().stringWidth(Self.startString), 1));
-        Self.line := (((4) * (TMyFontProcessor.defaultCharWidth(font_)))) + ((TJava.SignedRightShift(font_.getHeight(), 1)));
-        Self.myFontProcessor := TMyFontProcessor.getInstance();
-end;
-    
-
-procedure TPressStartMenuPaintable.paint(graphics_: TGraphics);
-begin
-        if Self.timeDelayHelper.isTimeTNT() then begin
-            if Self.isFlash() then begin
-                Self.setFlash(False);
-            end else begin
-                Self.setFlash(True);
-            end;
-        end;
-        if Self.isFlash() then begin
-            Self.myFontProcessor.process(graphics_);
-            graphics_.drawString(Self.startString, (Self.displayInfo.getLastHalfWidth()) - (Self.beginWidth), (Self.displayInfo.getLastHeight()) - (Self.line), Self.anchor);
-        end;
-end;
-    
-
-procedure TPressStartMenuPaintable.setFlash(flash: Boolean);
-begin
-        Self.flash := flash;
-end;
-    
-
-function TPressStartMenuPaintable.isFlash: Boolean;
-begin
-        Exit(Self.flash);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass PressStartMenuPaintable extends Paintable implements UpdateMyFontInterface*)
+TYPE
+  PressStartMenuPaintable* = POINTER TO RECORD (Paintable)
+    f_displayInfo*: Object
+    f_PRESS_START*: Object
+    f_KEY_START*: Object
+    f_MENU_START*: Object
+    f_myFontProcessor*: Object
+    f_startString*: Object
+    f_timeDelayHelper*: Object
+    f_flash*: BOOLEAN
+    f_anchor*: INT32
+    f_beginWidth*: INT32
+    f_line*: INT32
+  END
+VAR
+  PressStartMenuPaintable__sinit: BOOLEAN
+PROCEDURE PressStartMenuPaintable__clinit*();
+BEGIN
+    IF PressStartMenuPaintable__sinit THEN RETURN END
+    PressStartMenuPaintable__sinit := TRUE
+    Paintable__clinit()
+END PressStartMenuPaintable__clinit;
+PROCEDURE PressStartMenuPaintable__initFields*(this: PressStartMenuPaintable);
+BEGIN
+    this.f_displayInfo := DisplayInfoSingleton__s_getInstance_0__h()
+    this.f_PRESS_START := jr_str("Press Screen To Start")
+    this.f_KEY_START := jr_str("Press or Click F2 To Begin")
+    this.f_MENU_START := jr_str("Press Start From The Menu To Begin")
+    this.f_myFontProcessor := UpdateMyFontProcessor__new_1__hO(this)
+    this.f_startString := jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h())
+    this.f_timeDelayHelper := TimeDelayHelper__new_1__hI(1100)
+    this.f_anchor := Anchor__sget_TOP_LEFT()
+END PressStartMenuPaintable__initFields;
+PROCEDURE PressStartMenuPaintable__init_0__p*(this: PressStartMenuPaintable);
+BEGIN
+    Paintable__init_0__h(this)
+    PressStartMenuPaintable__initFields(this)
+        IF jm_isTouch_0__h__cTouchScreenFactory(TouchScreenFactory__s_getInstance_0__h()) THEN
+            this.f_startString := this.f_PRESS_START
+        ELSIF AppletUtil__s_isAppletLoader_1__hO(this) THEN
+            this.f_startString := this.f_KEY_START
+        ELSE
+            this.f_startString := this.f_MENU_START
+        END
+END PressStartMenuPaintable__init_0__p;
+PROCEDURE PressStartMenuPaintable__new_0__p*(): Object;
+  VAR this: PressStartMenuPaintable
+BEGIN
+    PressStartMenuPaintable__clinit()
+    NEW(this)
+    PressStartMenuPaintable__init_0__p(this)
+    RETURN this
+END PressStartMenuPaintable__new_0__p;
+PROCEDURE (this: PressStartMenuPaintable) m_updateMeasurement_1__pO_rV*(l_graphics: Object);
+  VAR
+    l_font: Object
+BEGIN
+        l_font := jm_getFont_0__h__cGraphics(l_graphics)
+        this.f_beginWidth := (jr_ishr(jm_stringWidth_1__hT__cFont(jm_getFont_0__h__cGraphics(l_graphics), this.f_startString), 1))
+        this.f_line := (((4 * MyFontProcessor__s_defaultCharWidth_1__hO(l_font))) + (jr_ishr(jm_getHeight_0__h__cFont(l_font), 1)))
+        this.f_myFontProcessor := MyFontProcessor__s_getInstance_0__h()
+END m_updateMeasurement_1__pO_rV;
+PROCEDURE (this: PressStartMenuPaintable) m_paint_1__pO_rV*(l_graphics: Object);
+BEGIN
+        IF jm_isTimeTNT_0__h__cTimeDelayHelper(this.f_timeDelayHelper) THEN
+            IF PressStartMenuPaintable__u_isFlash_0__h(this) THEN
+                PressStartMenuPaintable__u_setFlash_1__hZ(this, FALSE)
+            ELSE
+                PressStartMenuPaintable__u_setFlash_1__hZ(this, TRUE)
+            END
+        END
+        IF PressStartMenuPaintable__u_isFlash_0__h(this) THEN
+            jm_process_1__hO__cMyFontProcessor(this.f_myFontProcessor, l_graphics)
+            jm_drawString_4__hTIII__cGraphics(l_graphics, this.f_startString, (jm_getLastHalfWidth_0__h__cDisplayInfoSingleton(PressStartMenuPaintable__uget_displayInfo(this)) - PressStartMenuPaintable__uget_beginWidth(this)), (jm_getLastHeight_0__h__cDisplayInfoSingleton(PressStartMenuPaintable__uget_displayInfo(this)) - PressStartMenuPaintable__uget_line(this)), this.f_anchor)
+        END
+END m_paint_1__pO_rV;
+PROCEDURE (this: PressStartMenuPaintable) m_setFlash_1__pZ_rV*(l_flash: BOOLEAN);
+BEGIN
+        this.f_flash := l_flash
+END m_setFlash_1__pZ_rV;
+PROCEDURE (this: PressStartMenuPaintable) m_isFlash_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN this.f_flash
+    RETURN FALSE
+END m_isFlash_0__p_rZ;
 

@@ -1,234 +1,200 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.logic.io.path*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.logic.io.path
-unit AbPath;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, CommonSeps, AbPathData, PathUtil;
-
-type
-  {AB:TYPES}
-  TAbPath = class(TObject)
-  public
-    commonSeps: TCommonSeps;
-    abPathData: TAbPathData;
-    abPathUtil: TPathUtil;
-    EMPTY_STRING: string;
-    schema: string;
-    path: string;
-    nameP: string;
-    hasSchemaP: Boolean;
-    numberOfSeps: Integer;
-    class var NETWORK_SEP: string;
-    procedure InitFields;
-        class function createAbPath: TAbPath; static;
-        constructor Create(aPath: string; name: string);
-        procedure init;
-        function getSchema(aPath: string): string; virtual;
-        function hasSchema: Boolean; virtual;
-        function getPathFromPath(aPath: string): string; virtual;
-        procedure setName(name: string); virtual;
-        function getName: string; virtual;
-        function toString: string; virtual;
-        function toFileSystemString: string; virtual;
-        function getPath: string; virtual;
-        procedure setPath(path: string); virtual;
-  end;
-
-implementation
-uses
-  FilePathData, FilePathUtil, StringMaker, StringUtil;
-
-
-{AB:CODE}
-
-procedure TAbPath.InitFields;
-begin
-  Self.commonSeps := TCommonSeps.getInstance();
-  Self.abPathData := TAbPathData.getInstance();
-  Self.abPathUtil := TPathUtil.getInstance();
-  Self.EMPTY_STRING := TStringUtil.getInstance().EMPTY_STRING;
-  Self.schema := Self.EMPTY_STRING;
-  Self.path := Self.EMPTY_STRING;
-  Self.nameP := Self.EMPTY_STRING;
-  Self.hasSchemaP := False;
-  Self.numberOfSeps := 0;
-end;
-    
-
-class function TAbPath.createAbPath: TAbPath;
-var
-  EMPTY_STRING: string;
-begin
-        try
-            EMPTY_STRING := TStringUtil.getInstance().EMPTY_STRING;
-            Exit(TAbPath.Create(EMPTY_STRING, EMPTY_STRING));
-        except
-            on ex: SysUtils.Exception do begin
-            raise SysUtils.Exception.Create('');
-            end;
-        end;
-end;
-    
-
-constructor TAbPath.Create(aPath: string; name: string);
-var
-  stringValidationUtil_: TObject;
-begin
-    inherited Create;
-    InitFields;
-        stringValidationUtil_ := nil;
-        if not ((aPath = '')) then begin
-            Self.schema := Self.getSchema(aPath);
-            Self.nameP := name;
-            Self.path := Self.abPathUtil.adjustEnd(Self.abPathUtil.adjust(Self.getPathFromPath(aPath)));
-        end else begin
-            Self.init();
-            if not ((name = '')) then begin
-                Self.nameP := name;
-            end;
-        end;
-end;
-    
-
-procedure TAbPath.init;
-begin
-        Self.schema := Self.EMPTY_STRING;
-        Self.setPath(Self.abPathData.SEPARATOR);
-        Self.nameP := Self.EMPTY_STRING;
-end;
-    
-
-function TAbPath.getSchema(aPath: string): string;
-var
-  beginIndex: Integer;
-begin
-        beginIndex := (Pos(TJava.ToString(Self.commonSeps.COLON), aPath) - 1);
-        if (beginIndex) >= (0) then begin
-            Self.hasSchemaP := True;
-            Exit(Copy(aPath, (0) + 1, (beginIndex) - (0)));
-        end;
-        Self.hasSchemaP := False;
-        Exit(Self.EMPTY_STRING);
-end;
-    
-
-function TAbPath.hasSchema: Boolean;
-begin
-        Exit(Self.hasSchemaP);
-end;
-    
-
-// throws Exception
-function TAbPath.getPathFromPath(aPath: string): string;
-var
-  filePathData_: TFilePathData;
-  tempPath: string;
-  beginIndex: Integer;
-begin
-        filePathData_ := TFilePathData.getInstance();
-        tempPath := aPath;
-        if not (Self.hasSchema()) then begin
-            tempPath := Self.abPathUtil.adjustStart(tempPath);
-        end else begin
-            beginIndex := (Pos(TJava.ToString(Self.commonSeps.COLON), tempPath) - 1);
-            if (beginIndex) >= (0) then begin
-                Inc(beginIndex);
-                while ((tempPath[(beginIndex) + 1]) = (Self.abPathData.SEPARATORCHAR)) or ((tempPath[(beginIndex) + 1]) = (filePathData_.SEPARATORCHAR)) do begin
-                    Inc(beginIndex);
-                    Inc(Self.numberOfSeps);
-                    if (Self.numberOfSeps) > (2) then begin
-                        raise SysUtils.Exception.Create('Should Not Have More Than Two Seps');
-                    end;
-                end;
-                tempPath := Copy(tempPath, (beginIndex) + 1, (System.Length(tempPath)) - (beginIndex));
-            end;
-        end;
-        Exit(tempPath);
-end;
-    
-
-procedure TAbPath.setName(name: string);
-begin
-        Self.nameP := name;
-end;
-    
-
-function TAbPath.getName: string;
-begin
-        Exit(Self.nameP);
-end;
-    
-
-function TAbPath.toString: string;
-var
-  stringBuffer: TStringMaker;
-begin
-        stringBuffer := TStringMaker.Create();
-        if Self.hasSchema() then begin
-            stringBuffer.append(Self.schema);
-            stringBuffer.append(TAbPath.NETWORK_SEP);
-        end;
-        stringBuffer.append(Self.getPath());
-        stringBuffer.append(Self.nameP);
-        Exit(stringBuffer.toString());
-end;
-    
-
-function TAbPath.toFileSystemString: string;
-var
-  filePathData_: TFilePathData;
-  stringBuffer: TStringMaker;
-begin
-        if Self.hasSchema() then begin
-            filePathData_ := TFilePathData.getInstance();
-            stringBuffer := TStringMaker.Create();
-            stringBuffer.append(Self.schema);
-            stringBuffer.append(Self.commonSeps.COLON);
-            stringBuffer.append(filePathData_.PATH_START);
-            stringBuffer.append(TFilePathUtil.adjust(Self.getPath()));
-            stringBuffer.append(Self.nameP);
-            Exit(stringBuffer.toString());
-        end else begin
-            Exit(TJava.ToString(TFilePathUtil.adjust(Self.getPath())) + Self.nameP);
-        end;
-end;
-    
-
-function TAbPath.getPath: string;
-begin
-        Exit(Self.path);
-end;
-    
-
-procedure TAbPath.setPath(path: string);
-begin
-        Self.path := path;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TAbPath.NETWORK_SEP := ':/';
-  {AB:END}
-
-end.
+(*jclass AbPath extends Object*)
+TYPE
+  AbPath* = POINTER TO RECORD (Object)
+    f_commonSeps*: Object
+    f_abPathData*: Object
+    f_abPathUtil*: Object
+    f_EMPTY_STRING*: Object
+    f_schema*: Object
+    f_path*: Object
+    f_nameP*: Object
+    f_hasSchemaP*: BOOLEAN
+    f_numberOfSeps*: INT32
+  END
+VAR
+  AbPath__sinit: BOOLEAN
+  AbPath__sv_NETWORK_SEP*: Object
+PROCEDURE AbPath__sget_NETWORK_SEP*(): Object; BEGIN AbPath__clinit(); RETURN AbPath__sv_NETWORK_SEP END AbPath__sget_NETWORK_SEP;
+PROCEDURE AbPath__sset_NETWORK_SEP*(v: Object): Object; BEGIN AbPath__clinit(); AbPath__sv_NETWORK_SEP := v; RETURN v END AbPath__sset_NETWORK_SEP;
+PROCEDURE AbPath__clinit*();
+BEGIN
+    IF AbPath__sinit THEN RETURN END
+    AbPath__sinit := TRUE
+    Object__clinit()
+    AbPath__sv_NETWORK_SEP := jr_str(":/")
+END AbPath__clinit;
+PROCEDURE AbPath__initFields*(this: AbPath);
+BEGIN
+    this.f_commonSeps := CommonSeps__s_getInstance_0__h()
+    this.f_abPathData := AbPathData__s_getInstance_0__h()
+    this.f_abPathUtil := PathUtil__s_getInstance_0__h()
+    this.f_EMPTY_STRING := jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h())
+    this.f_schema := this.f_EMPTY_STRING
+    this.f_path := this.f_EMPTY_STRING
+    this.f_nameP := this.f_EMPTY_STRING
+    this.f_hasSchemaP := FALSE
+    this.f_numberOfSeps := 0
+END AbPath__initFields;
+PROCEDURE AbPath__s_createAbPath_0__p*(): Object;
+  VAR
+    l_EMPTY_STRING: Object
+    l_ex: Object
+    jres_N67103: JAny
+    jexc_N67103: Object
+    jtbrk_N67103: BOOLEAN
+    jtcont_N67103: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N67103();
+  BEGIN
+            l_EMPTY_STRING := jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h())
+            jretv := AbPath__new_2__hTT(l_EMPTY_STRING, l_EMPTY_STRING); jret := TRUE; RETURN
+  END jtry_N67103;
+BEGIN
+    AbPath__clinit()
+        jtbrk_N67103 := FALSE; jtcont_N67103 := FALSE
+        PCALL(jres_N67103, jtry_N67103)
+        IF jres_N67103 # NIL THEN
+            jexc_N67103 := jr_excObj(jres_N67103)
+            IF jisa_Exception(jexc_N67103) THEN
+                l_ex := jexc_N67103
+            jr_throw(RuntimeException__new_0__h())
+            ELSE
+                RAISE(jres_N67103)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END AbPath__s_createAbPath_0__p;
+PROCEDURE AbPath__init_2__pTT*(this: AbPath; l_aPath: Object; l_name: Object);
+  VAR
+    l_stringValidationUtil: Object
+BEGIN
+    Object__init_0__h(this)
+    AbPath__initFields(this)
+        l_stringValidationUtil := StringValidationUtil__s_getInstance_0__h()
+        IF (~jm_isEmpty_1__hT__cStringValidationUtil(l_stringValidationUtil, l_aPath)) THEN
+            this.f_schema := AbPath__u_getSchema_1__hT(this, l_aPath)
+            this.f_nameP := l_name
+            this.f_path := jm_adjustEnd_1__hT__cPathUtil(this.f_abPathUtil, jm_adjust_1__hO__cPathUtil(this.f_abPathUtil, AbPath__u_getPathFromPath_1__hT(this, l_aPath)))
+        ELSE
+            AbPath__u_init_0__h(this)
+            IF (~jm_isEmpty_1__hT__cStringValidationUtil(l_stringValidationUtil, l_name)) THEN
+                this.f_nameP := l_name
+            END
+        END
+END AbPath__init_2__pTT;
+PROCEDURE AbPath__new_2__pTT*(l_aPath: Object; l_name: Object): Object;
+  VAR this: AbPath
+BEGIN
+    AbPath__clinit()
+    NEW(this)
+    AbPath__init_2__pTT(this, l_aPath, l_name)
+    RETURN this
+END AbPath__new_2__pTT;
+PROCEDURE (this: AbPath) m_init_0__p_rV*();
+BEGIN
+        this.f_schema := this.f_EMPTY_STRING
+        AbPath__u_setPath_1__hT(this, jgetf_SEPARATOR__cAbPathData(this.f_abPathData))
+        this.f_nameP := this.f_EMPTY_STRING
+END m_init_0__p_rV;
+PROCEDURE (this: AbPath) m_getSchema_1__pT_rT*(l_aPath: Object): Object;
+  VAR
+    l_beginIndex: INT32
+BEGIN
+        l_beginIndex := jm_indexOf_1__hT__cString(l_aPath, jgetf_COLON__cCommonSeps(this.f_commonSeps))
+        IF (l_beginIndex >= 0) THEN
+            this.f_hasSchemaP := TRUE
+            RETURN jm_substring_2__hII__cString(l_aPath, 0, l_beginIndex)
+        END
+        this.f_hasSchemaP := FALSE
+        RETURN this.f_EMPTY_STRING
+    RETURN NIL
+END m_getSchema_1__pT_rT;
+PROCEDURE (this: AbPath) m_hasSchema_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN this.f_hasSchemaP
+    RETURN FALSE
+END m_hasSchema_0__p_rZ;
+PROCEDURE (this: AbPath) m_getPathFromPath_1__pT_rT*(l_aPath: Object): Object;
+  VAR
+    l_filePathData: Object
+    l_tempPath: Object
+    l_beginIndex: INT32
+BEGIN
+        l_filePathData := FilePathData__s_getInstance_0__h()
+        l_tempPath := l_aPath
+        IF (~AbPath__u_hasSchema_0__h(this)) THEN
+            l_tempPath := jm_adjustStart_1__hT__cPathUtil(this.f_abPathUtil, l_tempPath)
+        ELSE
+            l_beginIndex := jm_indexOf_1__hT__cString(l_tempPath, jgetf_COLON__cCommonSeps(this.f_commonSeps))
+            IF (l_beginIndex >= 0) THEN
+                l_beginIndex := l_beginIndex + 1
+                WHILE ((jm_charAt_1__hI__cString(l_tempPath, l_beginIndex) = jgetf_SEPARATORCHAR__cAbPathData(this.f_abPathData)) OR (jm_charAt_1__hI__cString(l_tempPath, l_beginIndex) = jgetf_SEPARATORCHAR__cFilePathData(l_filePathData))) DO
+                    l_beginIndex := l_beginIndex + 1
+                    this.f_numberOfSeps := this.f_numberOfSeps + 1
+                    IF (this.f_numberOfSeps > 2) THEN
+                        jr_throw(Exception__new_1__hT(jr_str("Should Not Have More Than Two Seps")))
+                    END
+                END
+                l_tempPath := jm_substring_2__hII__cString(l_tempPath, l_beginIndex, jm_length_0__h__cString(l_tempPath))
+            END
+        END
+        RETURN l_tempPath
+    RETURN NIL
+END m_getPathFromPath_1__pT_rT;
+PROCEDURE (this: AbPath) m_setName_1__pT_rV*(l_name: Object);
+BEGIN
+        this.f_nameP := l_name
+END m_setName_1__pT_rV;
+PROCEDURE (this: AbPath) m_getName_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_nameP
+    RETURN NIL
+END m_getName_0__p_rT;
+PROCEDURE (this: AbPath) m_toString_0__p_rT*(): Object;
+  VAR
+    l_stringBuffer: Object
+BEGIN
+        l_stringBuffer := StringMaker__new_0__h()
+        IF AbPath__u_hasSchema_0__h(this) THEN
+            jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_schema)
+            jm_append_1__hT__cStringMaker(l_stringBuffer, AbPath__sget_NETWORK_SEP())
+        END
+        jm_append_1__hO__cStringMaker(l_stringBuffer, AbPath__u_getPath_0__h(this))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_nameP)
+        RETURN jm_toString_0__h__cStringMaker(l_stringBuffer)
+    RETURN NIL
+END m_toString_0__p_rT;
+PROCEDURE (this: AbPath) m_toFileSystemString_0__p_rT*(): Object;
+  VAR
+    l_filePathData: Object
+    l_stringBuffer: Object
+BEGIN
+        IF AbPath__u_hasSchema_0__h(this) THEN
+            l_filePathData := FilePathData__s_getInstance_0__h()
+            l_stringBuffer := StringMaker__new_0__h()
+            jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_schema)
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_COLON__cCommonSeps(this.f_commonSeps))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_PATH_START__cFilePathData(l_filePathData))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, FilePathUtil__s_adjust_1__hO(AbPath__u_getPath_0__h(this)))
+            jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_nameP)
+            RETURN jm_toString_0__h__cStringMaker(l_stringBuffer)
+        ELSE
+            RETURN jr_concat(FilePathUtil__s_adjust_1__hO(AbPath__u_getPath_0__h(this)), this.f_nameP)
+        END
+    RETURN NIL
+END m_toFileSystemString_0__p_rT;
+PROCEDURE (this: AbPath) m_getPath_0__p_rT*(): Object;
+BEGIN
+        RETURN this.f_path
+    RETURN NIL
+END m_getPath_0__p_rT;
+PROCEDURE (this: AbPath) m_setPath_1__pT_rV*(l_path: Object);
+BEGIN
+        this.f_path := l_path
+END m_setPath_1__pT_rV;
 

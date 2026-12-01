@@ -1,278 +1,207 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.animation*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.animation
-unit VectorAnimation;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Graphics, BasicColor, CircularIndexUtil, AnimationBehavior, IndexedAnimation, VectorAnimationInterface, AnimationInterface, BasicColorCompositeSetterInterface, ColorCompositeInterface, IndexedAnimationInterface, LocationPaintableInterface, SequenceInterface, SequentialAnimationInterface;
-
-type
-  {AB:TYPES}
-  TVectorAnimation = class(TIndexedAnimation, IVectorAnimationInterface, IAnimationInterface, IBasicColorCompositeSetterInterface, IColorCompositeInterface, IIndexedAnimationInterface, ILocationPaintableInterface, ISequenceInterface, ISequentialAnimationInterface)
-  public
-    currentPoints: TArray<TArray<TArray<Integer>>>;
-    circularIndexUtil: TCircularIndexUtil;
-    procedure InitFields;
-    function JavaObject: TObject;
-        class function createVectorAnimation(currentPoints2: TArray<TArray<Integer>>; basicColor_: TBasicColor; animationBehavior_: TAnimationBehavior): TVectorAnimation; static;
-        constructor Create(currentPoints: TArray<TArray<TArray<Integer>>>; basicColor_: TBasicColor; animationBehavior_: TAnimationBehavior);
-        procedure setBasicColorP(basicColor_: TBasicColor); virtual;
-        procedure changeBasicColor(basicColor_: TBasicColor); virtual;
-        procedure setAlpha(alpha: Integer); virtual;
-        procedure setScale(scaleX: Single; scaleY: Single); virtual;
-        procedure setMaxScale(maxScaleX: Single; maxScaleY: Single); virtual;
-        procedure updateModifiers;
-        function getAnimationSize: Integer; virtual;
-        function getSize: Integer; virtual;
-        procedure setSequence(sequence: TArray<Integer>); virtual;
-        function getSequence: TArray<Integer>; virtual;
-        procedure nextFrame; virtual;
-        procedure previousFrame; virtual;
-        procedure paintVectors(graphics_: TGraphics; x: Integer; y: Integer); virtual;
-        procedure paintXY(graphics_: TGraphics; x: Integer; y: Integer); virtual;
-        function getFrame: Integer; virtual;
-        procedure setFrame(index: Integer); virtual;
-        function getPoints(frame: Integer): TArray<TArray<Integer>>; virtual;
-        procedure setPoints(currentPoints: TArray<TArray<TArray<Integer>>>); virtual;
-        function getBasicColorP: TBasicColor; virtual;
-  end;
-
-implementation
-uses
-  NullImage, NullUtil, PrimitiveIntUtil;
-
-
-{AB:CODE}
-
-procedure TVectorAnimation.InitFields;
-begin
-  Self.currentPoints := TNullUtil.getInstance().NULL_INT_ARRAY_ARRAY_ARRAY;
-  Self.circularIndexUtil := TCircularIndexUtil.createInstance(0);
-end;
-
-function TVectorAnimation.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-class function TVectorAnimation.createVectorAnimation(currentPoints2: TArray<TArray<Integer>>; basicColor_: TBasicColor; animationBehavior_: TAnimationBehavior): TVectorAnimation;
-var
-  currentPoints: TArray<TArray<TArray<Integer>>>;
-  size: Integer;
-  index: Integer;
-begin
-        currentPoints := TJava.NewArray3<Integer>(1, System.Length(currentPoints2), 2);
-        size := System.Length(currentPoints2);
-        for index := 0 to size - 1 do begin
-            currentPoints[0][index][0] := currentPoints2[index][0];
-            currentPoints[0][index][1] := currentPoints2[index][1];
-        end;
-        Exit(TVectorAnimation.Create(currentPoints, basicColor_, animationBehavior_));
-end;
-    
-
-constructor TVectorAnimation.Create(currentPoints: TArray<TArray<TArray<Integer>>>; basicColor_: TBasicColor; animationBehavior_: TAnimationBehavior);
-begin
-        inherited Create(animationBehavior_);
-        InitFields;
-        Self.setPoints(currentPoints);
-        Self.setBasicColorP(basicColor_);
-end;
-    
-
-procedure TVectorAnimation.setBasicColorP(basicColor_: TBasicColor);
-var
-  changed: Boolean;
-begin
-        changed := False;
-        if ((Self.getBasicColorP()) = (nil)) or ((Self.getBasicColorP().intValue()) <> (basicColor_.intValue())) then begin
-            changed := True;
-        end;
-        inherited setBasicColorP(basicColor_);
-        if changed then begin
-            Self.updateModifiers();
-        end;
-end;
-    
-
-procedure TVectorAnimation.changeBasicColor(basicColor_: TBasicColor);
-var
-  changed: Boolean;
-begin
-        changed := False;
-        if (TJava.IsNull(Self.getChangeBasicColor())) or ((Self.getChangeBasicColor().intValue()) <> (basicColor_.intValue())) then begin
-            changed := True;
-        end;
-        inherited changeBasicColor(basicColor_);
-        if changed then begin
-            Self.updateModifiers();
-        end;
-end;
-    
-
-procedure TVectorAnimation.setAlpha(alpha: Integer);
-var
-  changed: Boolean;
-begin
-        changed := False;
-        if (Self.alphaP) <> (alpha) then begin
-            changed := True;
-        end;
-        inherited setAlpha(alpha);
-        if changed then begin
-            Self.updateModifiers();
-        end;
-end;
-    
-
-procedure TVectorAnimation.setScale(scaleX: Single; scaleY: Single);
-begin
-end;
-    
-
-procedure TVectorAnimation.setMaxScale(maxScaleX: Single; maxScaleY: Single);
-begin
-end;
-    
-
-procedure TVectorAnimation.updateModifiers;
-begin
-end;
-    
-
-// throws Exception
-function TVectorAnimation.getAnimationSize: Integer;
-begin
-        Exit(Self.getSize());
-end;
-    
-
-function TVectorAnimation.getSize: Integer;
-begin
-        Exit(System.Length(Self.currentPoints));
-end;
-    
-
-procedure TVectorAnimation.setSequence(sequence: TArray<Integer>);
-begin
-end;
-    
-
-function TVectorAnimation.getSequence: TArray<Integer>;
-begin
-        Exit(TPrimitiveIntUtil.getArrayInstance());
-end;
-    
-
-procedure TVectorAnimation.nextFrame;
-begin
-        Self.circularIndexUtil.next();
-end;
-    
-
-procedure TVectorAnimation.previousFrame;
-begin
-        Self.circularIndexUtil.previous();
-end;
-    
-
-procedure TVectorAnimation.paintVectors(graphics_: TGraphics; x: Integer; y: Integer);
-var
-  nextPointX: Integer;
-  nextPointY: Integer;
-  nextPoint: TArray<Integer>;
-  point: TArray<Integer>;
-  currentPointsFrame: TArray<TArray<Integer>>;
-  size: Integer;
-  index: Integer;
-begin
-        try
-            nextPointX := 0;
-            nextPointY := 0;
+(*jclass VectorAnimation extends IndexedAnimation implements VectorAnimationInterface*)
+TYPE
+  VectorAnimation* = POINTER TO RECORD (IndexedAnimation)
+    f_currentPoints*: JObjArray
+    f_circularIndexUtil*: Object
+  END
+VAR
+  VectorAnimation__sinit: BOOLEAN
+PROCEDURE VectorAnimation__clinit*();
+BEGIN
+    IF VectorAnimation__sinit THEN RETURN END
+    VectorAnimation__sinit := TRUE
+    IndexedAnimation__clinit()
+END VectorAnimation__clinit;
+PROCEDURE VectorAnimation__initFields*(this: VectorAnimation);
+BEGIN
+    this.f_currentPoints := jgetf_NULL_INT_ARRAY_ARRAY_ARRAY__cNullUtil(NullUtil__s_getInstance_0__h())
+    this.f_circularIndexUtil := CircularIndexUtil__s_createInstance_1__hI(0)
+END VectorAnimation__initFields;
+PROCEDURE VectorAnimation__s_createVectorAnimation_3__pAI2OO*(l_currentPoints2: JObjArray; l_basicColor: Object; l_animationBehavior: Object): Object;
+  VAR
+    l_currentPoints: JObjArray
+    l_size: INT32
+    l_index: INT32
+BEGIN
+    VectorAnimation__clinit()
+        l_currentPoints := jr_newIntArray3(1, jr_alen(l_currentPoints2), 2)
+        l_size := jr_alen(l_currentPoints2)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_currentPoints.a[0](JObjArray).a[l_index](JIntArray).a[0] := l_currentPoints2.a[l_index](JIntArray).a[0]
+            l_currentPoints.a[0](JObjArray).a[l_index](JIntArray).a[1] := l_currentPoints2.a[l_index](JIntArray).a[1]
+            l_index := l_index + 1
+        END
+        RETURN VectorAnimation__new_3__hAI3OO(l_currentPoints, l_basicColor, l_animationBehavior)
+    RETURN NIL
+END VectorAnimation__s_createVectorAnimation_3__pAI2OO;
+PROCEDURE VectorAnimation__init_3__pAI3OO*(this: VectorAnimation; l_currentPoints: JObjArray; l_basicColor: Object; l_animationBehavior: Object);
+BEGIN
+        IndexedAnimation__init_1__hO(this, l_animationBehavior)
+        VectorAnimation__initFields(this)
+        VectorAnimation__u_setPoints_1__hAI3(this, l_currentPoints)
+        VectorAnimation__u_setBasicColorP_1__hO(this, l_basicColor)
+END VectorAnimation__init_3__pAI3OO;
+PROCEDURE VectorAnimation__new_3__pAI3OO*(l_currentPoints: JObjArray; l_basicColor: Object; l_animationBehavior: Object): Object;
+  VAR this: VectorAnimation
+BEGIN
+    VectorAnimation__clinit()
+    NEW(this)
+    VectorAnimation__init_3__pAI3OO(this, l_currentPoints, l_basicColor, l_animationBehavior)
+    RETURN this
+END VectorAnimation__new_3__pAI3OO;
+PROCEDURE (this: VectorAnimation) m_setBasicColorP_1__pO_rV*(l_basicColor: Object);
+  VAR
+    l_changed: BOOLEAN
+BEGIN
+        l_changed := FALSE
+        IF ((VectorAnimation__u_getBasicColorP_0__h(this) = NIL) OR (jm_intValue_0__h__cBasicColor(VectorAnimation__u_getBasicColorP_0__h(this)) # jm_intValue_0__h__cBasicColor(l_basicColor))) THEN
+            l_changed := TRUE
+        END
+        VectorAnimation__super_setBasicColorP_1__hO(this, l_basicColor)
+        IF l_changed THEN
+            VectorAnimation__u_updateModifiers_0__h(this)
+        END
+END m_setBasicColorP_1__pO_rV;
+PROCEDURE (this: VectorAnimation) m_changeBasicColor_1__pO_rV*(l_basicColor: Object);
+  VAR
+    l_changed: BOOLEAN
+BEGIN
+        l_changed := FALSE
+        IF ((VectorAnimation__u_getChangeBasicColor_0__h(this) = NIL) OR (jm_intValue_0__h__cBasicColor(VectorAnimation__u_getChangeBasicColor_0__h(this)) # jm_intValue_0__h__cBasicColor(l_basicColor))) THEN
+            l_changed := TRUE
+        END
+        VectorAnimation__super_changeBasicColor_1__hO(this, l_basicColor)
+        IF l_changed THEN
+            VectorAnimation__u_updateModifiers_0__h(this)
+        END
+END m_changeBasicColor_1__pO_rV;
+PROCEDURE (this: VectorAnimation) m_setAlpha_1__pI_rV*(l_alpha: INT32);
+  VAR
+    l_changed: BOOLEAN
+BEGIN
+        l_changed := FALSE
+        IF (this.f_alphaP # l_alpha) THEN
+            l_changed := TRUE
+        END
+        VectorAnimation__super_setAlpha_1__hI(this, l_alpha)
+        IF l_changed THEN
+            VectorAnimation__u_updateModifiers_0__h(this)
+        END
+END m_setAlpha_1__pI_rV;
+PROCEDURE (this: VectorAnimation) m_setScale_2__pFF_rV*(l_scaleX: REAL; l_scaleY: REAL);
+BEGIN
+END m_setScale_2__pFF_rV;
+PROCEDURE (this: VectorAnimation) m_setMaxScale_2__pFF_rV*(l_maxScaleX: REAL; l_maxScaleY: REAL);
+BEGIN
+END m_setMaxScale_2__pFF_rV;
+PROCEDURE (this: VectorAnimation) m_updateModifiers_0__p_rV*();
+BEGIN
+END m_updateModifiers_0__p_rV;
+PROCEDURE (this: VectorAnimation) m_getAnimationSize_0__p_rI*(): INT32;
+BEGIN
+        RETURN VectorAnimation__u_getSize_0__h(this)
+    RETURN 0
+END m_getAnimationSize_0__p_rI;
+PROCEDURE (this: VectorAnimation) m_getSize_0__p_rI*(): INT32;
+BEGIN
+        RETURN jr_alen(this.f_currentPoints)
+    RETURN 0
+END m_getSize_0__p_rI;
+PROCEDURE (this: VectorAnimation) m_setSequence_1__pAI_rV*(l_sequence: JIntArray);
+BEGIN
+END m_setSequence_1__pAI_rV;
+PROCEDURE (this: VectorAnimation) m_getSequence_0__p_rAI*(): JIntArray;
+BEGIN
+        RETURN PrimitiveIntUtil__s_getArrayInstance_0__h()
+    RETURN NIL
+END m_getSequence_0__p_rAI;
+PROCEDURE (this: VectorAnimation) m_nextFrame_0__p_rV*();
+BEGIN
+        jm_next_0__h__cCircularIndexUtil(this.f_circularIndexUtil)
+END m_nextFrame_0__p_rV;
+PROCEDURE (this: VectorAnimation) m_previousFrame_0__p_rV*();
+BEGIN
+        jm_previous_0__h__cCircularIndexUtil(this.f_circularIndexUtil)
+END m_previousFrame_0__p_rV;
+PROCEDURE (this: VectorAnimation) m_paintVectors_3__pOII_rV*(l_graphics: Object; l_x: INT32; l_y: INT32);
+  VAR
+    l_nextPointX: INT32
+    l_nextPointY: INT32
+    l_nextPoint: JIntArray
+    l_point: JIntArray
+    l_currentPointsFrame: JObjArray
+    l_size: INT32
+    l_index: INT32
+    l_e: Object
+    jres_N71195: JAny
+    jexc_N71195: Object
+    jtbrk_N71195: BOOLEAN
+    jtcont_N71195: BOOLEAN
+  PROCEDURE jtry_N71195();
+  BEGIN
+            l_nextPointX := 0
+            l_nextPointY := 0
             
             
-            currentPointsFrame := Self.currentPoints[Self.circularIndexUtil.getIndex()];
-            size := System.Length(currentPointsFrame);
-            index := (size) - (2);
-            while (TJava.PreDec(index)) >= (0) do begin
-                nextPoint := currentPointsFrame[index];
-                point := currentPointsFrame[(index) + (1)];
-                nextPointX := nextPoint[0];
-                nextPointY := nextPoint[1];
-                if (nextPointX) <> (1000) then begin
-                    graphics_.drawLine((point[0]) + (x), (point[1]) + (y), (nextPointX) + (x), (nextPointY) + (y));
-                end else begin
-                    Dec(index);
-                end;
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'paintVectors', TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-procedure TVectorAnimation.paintXY(graphics_: TGraphics; x: Integer; y: Integer);
-begin
-        Self.basicSetColorUtil.setBasicColorP(graphics_, Self.basicColor);
-        Self.paintVectors(graphics_, x, y);
-end;
-    
-
-function TVectorAnimation.getFrame: Integer;
-begin
-        Exit(Self.circularIndexUtil.getIndex());
-end;
-    
-
-procedure TVectorAnimation.setFrame(index: Integer);
-begin
-        Self.circularIndexUtil.setIndex(index);
-end;
-    
-
-function TVectorAnimation.getPoints(frame: Integer): TArray<TArray<Integer>>;
-begin
-        Exit(Self.currentPoints[frame]);
-end;
-    
-
-procedure TVectorAnimation.setPoints(currentPoints: TArray<TArray<TArray<Integer>>>);
-begin
-        Self.currentPoints := currentPoints;
-        Self.circularIndexUtil := TCircularIndexUtil.createInstance(System.Length(currentPoints));
-end;
-    
-
-function TVectorAnimation.getBasicColorP: TBasicColor;
-begin
-        Exit(inherited getBasicColorP());
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+            l_currentPointsFrame := jr_toObjArray(this.f_currentPoints.a[jm_getIndex_0__h__cCircularIndexUtil(this.f_circularIndexUtil)])
+            l_size := jr_alen(l_currentPointsFrame)
+            l_index := (l_size - 2)
+            WHILE (jr_predecI(l_index) >= 0) DO
+                l_nextPoint := jr_toIntArray(l_currentPointsFrame.a[l_index])
+                l_point := jr_toIntArray(l_currentPointsFrame.a[(l_index + 1)])
+                l_nextPointX := l_nextPoint.a[0]
+                l_nextPointY := l_nextPoint.a[1]
+                IF (l_nextPointX # 1000) THEN
+                    jm_drawLine_4__hIIII__cGraphics(l_graphics, (l_point.a[0] + l_x), (l_point.a[1] + l_y), (l_nextPointX + l_x), (l_nextPointY + l_y))
+                ELSE
+                    l_index := l_index - 1
+                END
+            END
+  END jtry_N71195;
+BEGIN
+        jtbrk_N71195 := FALSE; jtcont_N71195 := FALSE
+        PCALL(jres_N71195, jtry_N71195)
+        IF jres_N71195 # NIL THEN
+            jexc_N71195 := jr_excObj(jres_N71195)
+            IF jisa_Exception(jexc_N71195) THEN
+                l_e := jexc_N71195
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("paintVectors"), l_e)
+            ELSE
+                RAISE(jres_N71195)
+            END
+        END
+END m_paintVectors_3__pOII_rV;
+PROCEDURE (this: VectorAnimation) m_paintXY_3__pOII_rV*(l_graphics: Object; l_x: INT32; l_y: INT32);
+BEGIN
+        jm_setBasicColorP_2__hOU__cBasicColorSetUtil(this.f_basicSetColorUtil, l_graphics, this.f_basicColor)
+        VectorAnimation__u_paintVectors_3__hOII(this, l_graphics, l_x, l_y)
+END m_paintXY_3__pOII_rV;
+PROCEDURE (this: VectorAnimation) m_getFrame_0__p_rI*(): INT32;
+BEGIN
+        RETURN jm_getIndex_0__h__cCircularIndexUtil(this.f_circularIndexUtil)
+    RETURN 0
+END m_getFrame_0__p_rI;
+PROCEDURE (this: VectorAnimation) m_setFrame_1__pI_rV*(l_index: INT32);
+BEGIN
+        jm_setIndex_1__hI__cCircularIndexUtil(this.f_circularIndexUtil, l_index)
+END m_setFrame_1__pI_rV;
+PROCEDURE (this: VectorAnimation) m_getPoints_1__pI_rAI2*(l_frame: INT32): JObjArray;
+BEGIN
+        RETURN jr_toObjArray(this.f_currentPoints.a[l_frame])
+    RETURN NIL
+END m_getPoints_1__pI_rAI2;
+PROCEDURE (this: VectorAnimation) m_setPoints_1__pAI3_rV*(l_currentPoints: JObjArray);
+BEGIN
+        this.f_currentPoints := l_currentPoints
+        this.f_circularIndexUtil := CircularIndexUtil__s_createInstance_1__hI(jr_alen(l_currentPoints))
+END m_setPoints_1__pAI3_rV;
+PROCEDURE (this: VectorAnimation) m_getBasicColorP_0__p_rO*(): Object;
+BEGIN
+        RETURN VectorAnimation__super_getBasicColorP_0__h(this)
+    RETURN NIL
+END m_getBasicColorP_0__p_rO;
 

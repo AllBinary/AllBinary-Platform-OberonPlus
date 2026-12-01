@@ -1,190 +1,155 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.score.remote*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-    
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game.score.remote
-unit RemoteHighScores;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, GameInfo, HighScore, HighScores, LogUtil, SoftwareInformation, AbeClientInformationInterface, ABHashtable, EnumerationUtil;
-
-type
-  {AB:TYPES}
-  TRemoteHighScores = class(THighScores)
-  public
-    logUtil: TLogUtil;
-    enumerationUtil: TEnumerationUtil;
-    abeClientInformation: IAbeClientInformationInterface;
-    softwareInformation: TSoftwareInformation;
-    ascending: Boolean;
-    ASCENDING_: string;
-    class var hashTable: TABHashtable<TObject, TObject>;
-    procedure InitFields;
-        constructor Create(abeClientInformation: IAbeClientInformationInterface; softwareInformation_: TSoftwareInformation; gameInfo_: TGameInfo; heading: string; columnTwoHeading: string; ascending: Boolean; preload: Boolean);
-        class function getInstance(abeClientInformation: IAbeClientInformationInterface; softwareInformation_: TSoftwareInformation; gameInfo_: TGameInfo; heading: string; columnTwoHeading: string; isAscending: Boolean): THighScores; static;
-        class function getInstancePreload(abeClientInformation: IAbeClientInformationInterface; softwareInformation_: TSoftwareInformation; gameInfo_: TGameInfo; heading: string; columnTwoHeading: string; isAscending: Boolean; preload: Boolean): THighScores; static;
-        procedure addHighScore(newHighScore: THighScore); virtual;
-        procedure update(hashtable: TABHashtable<TObject, TObject>); virtual;
-        procedure setAscending(ascending: Boolean);
-        function getAscending: Boolean; virtual;
-        function getSoftwareInformation: TSoftwareInformation; virtual;
-  end;
-
-implementation
-uses
-  RemoteHighScoresProcessorFactory, RemoteHighScoresSubmissionProcessorFactory, RemoteHighScoresData, BasicArrayList, RemoteErrorHighScoresSingletonFactory, StdUtil, StringMaker, CommonLabels, CommonStrings;
-
-
-{AB:CODE}
-
-procedure TRemoteHighScores.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.enumerationUtil := TEnumerationUtil.getInstance();
-  
-  
-  
-  Self.ASCENDING_ := 'ASCENDING';
-end;
-    
-
-constructor TRemoteHighScores.Create(abeClientInformation: IAbeClientInformationInterface; softwareInformation_: TSoftwareInformation; gameInfo_: TGameInfo; heading: string; columnTwoHeading: string; ascending: Boolean; preload: Boolean);
-begin
-        inherited Create(gameInfo_.toString(), heading, columnTwoHeading);
-        InitFields;
-        Self.abeClientInformation := abeClientInformation;
-        Self.softwareInformation := softwareInformation_;
-        Self.setAscending(ascending);
-        if preload then begin
-            TRemoteHighScoresProcessorFactory.getInstance().process(Self, Self.abeClientInformation, gameInfo_);
-        end;
-end;
-    
-
-class function TRemoteHighScores.getInstance(abeClientInformation: IAbeClientInformationInterface; softwareInformation_: TSoftwareInformation; gameInfo_: TGameInfo; heading: string; columnTwoHeading: string; isAscending: Boolean): THighScores;
-begin
-    TJava.MonitorEnter(nil);
-    try
-        Exit(TRemoteHighScores.getInstancePreload(abeClientInformation, softwareInformation_, gameInfo_, heading, columnTwoHeading, isAscending, True));
-    finally
-    TJava.MonitorExit(nil);
-    end;
-end;
-    
-
-class function TRemoteHighScores.getInstancePreload(abeClientInformation: IAbeClientInformationInterface; softwareInformation_: TSoftwareInformation; gameInfo_: TGameInfo; heading: string; columnTwoHeading: string; isAscending: Boolean; preload: Boolean): THighScores;
-var
-  logUtil_: TLogUtil;
-  highScores_: THighScores;
-  commonStrings_: TCommonStrings;
-begin
-    TJava.MonitorEnter(nil);
-    try
-        logUtil_ := TLogUtil.getInstance();
-        try
-            highScores_ := THighScores(TJava.ToObject(TRemoteHighScores.hashTable.get(TJava.Box(gameInfo_))));
-            if (highScores_) = (nil) then begin
-                highScores_ := TRemoteHighScores.Create(abeClientInformation, softwareInformation_, gameInfo_, heading, columnTwoHeading, isAscending, preload);
-                TRemoteHighScores.hashTable.put(TJava.Box(gameInfo_), TJava.Box(highScores_));
-            end;
-            Exit(highScores_);
-        except
-            on e: SysUtils.Exception do begin
-            commonStrings_ := TCommonStrings.getInstance();
-            logUtil_.put(commonStrings_.EXCEPTION, TJava.Box(TRemoteErrorHighScoresSingletonFactory.getInstance()), commonStrings_.GET_INSTANCE, TJava.Box(e));
-            Exit(TRemoteErrorHighScoresSingletonFactory.getInstance());
-            end;
-        end;
-    finally
-    TJava.MonitorExit(nil);
-    end;
-end;
-    
-
-procedure TRemoteHighScores.addHighScore(newHighScore: THighScore);
-begin
-        TRemoteHighScoresSubmissionProcessorFactory.getInstance().process(Self, Self.abeClientInformation, newHighScore);
-end;
-    
-
-procedure TRemoteHighScores.update(hashtable: TABHashtable<TObject, TObject>);
-var
-  vector: TBasicArrayList;
-  NEXT_ELEMENT: string;
-  commonStrings_: TCommonStrings;
-  enumeration: TObject;
-  nextElement: TObject;
-  size: Integer;
-  highScoreVector: TBasicArrayList;
-  displayName: string;
-  score: string;
-  longScore: Int64;
-  highScore_: THighScore;
-  index: Integer;
-begin
-        Self.getList().clear();
-        vector := TBasicArrayList(TJava.ToObject(hashtable.get(TJava.Box(TJava.Box(TRemoteHighScoresData.getInstance().HIGH_SCORES)))));
-        if (vector) <> (nil) then begin
-            size := vector.size();
-            for index := 0 to size - 1 do begin
-                highScoreVector := TBasicArrayList(TJava.ToObject(vector.get(index)));
-                displayName := TJava.UnboxString(TJava.ToObject(highScoreVector.get(0)));
-                score := TJava.UnboxString(TJava.ToObject(highScoreVector.get(1)));
-                longScore := StrToInt64(score);
-                highScore_ := THighScore.Create(-1, displayName, nil, longScore);
-                Self.getList().add(TJava.Box(highScore_));
-            end;
-        end else begin
-            NEXT_ELEMENT := TStringMaker.Create().append(TCommonLabels.getInstance().NEXT).append('Element: ').toString();
-            commonStrings_ := TCommonStrings.getInstance();
-            enumeration := hashtable.elements();
+(*jclass RemoteHighScores extends HighScores*)
+TYPE
+  RemoteHighScores* = POINTER TO RECORD (HighScores)
+    f_logUtil*: Object
+    f_enumerationUtil*: Object
+    f_abeClientInformation*: Object
+    f_softwareInformation*: Object
+    f_ascending*: Object
+    f_ASCENDING*: Object
+  END
+VAR
+  RemoteHighScores__sinit: BOOLEAN
+  RemoteHighScores__sv_hashTable*: Object
+PROCEDURE RemoteHighScores__sget_hashTable*(): Object; BEGIN RemoteHighScores__clinit(); RETURN RemoteHighScores__sv_hashTable END RemoteHighScores__sget_hashTable;
+PROCEDURE RemoteHighScores__sset_hashTable*(v: Object): Object; BEGIN RemoteHighScores__clinit(); RemoteHighScores__sv_hashTable := v; RETURN v END RemoteHighScores__sset_hashTable;
+PROCEDURE RemoteHighScores__clinit*();
+BEGIN
+    IF RemoteHighScores__sinit THEN RETURN END
+    RemoteHighScores__sinit := TRUE
+    HighScores__clinit()
+    RemoteHighScores__sv_hashTable := jm_createHashtable_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+END RemoteHighScores__clinit;
+PROCEDURE RemoteHighScores__initFields*(this: RemoteHighScores);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_enumerationUtil := EnumerationUtil__s_getInstance_0__h()
+    this.f_ASCENDING := jr_str("ASCENDING")
+END RemoteHighScores__initFields;
+PROCEDURE RemoteHighScores__init_7__pOOOTTOZ*(this: RemoteHighScores; l_abeClientInformation: Object; l_softwareInformation: Object; l_gameInfo: Object; l_heading: Object; l_columnTwoHeading: Object; l_ascending: Object; l_preload: BOOLEAN);
+BEGIN
+        HighScores__init_3__hTTT(this, jm_toString_0__h__cGameInfo(l_gameInfo), l_heading, l_columnTwoHeading)
+        RemoteHighScores__initFields(this)
+        this.f_abeClientInformation := l_abeClientInformation
+        this.f_softwareInformation := l_softwareInformation
+        RemoteHighScores__u_setAscending_1__hO(this, l_ascending)
+        IF l_preload THEN
+            jm_process_3__hOOO__cRemoteHighScoresProcessorInterface(RemoteHighScoresProcessorFactory__s_getInstance_0__h(), this, this.f_abeClientInformation, l_gameInfo)
+        END
+END RemoteHighScores__init_7__pOOOTTOZ;
+PROCEDURE RemoteHighScores__new_7__pOOOTTOZ*(l_abeClientInformation: Object; l_softwareInformation: Object; l_gameInfo: Object; l_heading: Object; l_columnTwoHeading: Object; l_ascending: Object; l_preload: BOOLEAN): Object;
+  VAR this: RemoteHighScores
+BEGIN
+    RemoteHighScores__clinit()
+    NEW(this)
+    RemoteHighScores__init_7__pOOOTTOZ(this, l_abeClientInformation, l_softwareInformation, l_gameInfo, l_heading, l_columnTwoHeading, l_ascending, l_preload)
+    RETURN this
+END RemoteHighScores__new_7__pOOOTTOZ;
+PROCEDURE RemoteHighScores__s_getInstance_6__pOOOTTO*(l_abeClientInformation: Object; l_softwareInformation: Object; l_gameInfo: Object; l_heading: Object; l_columnTwoHeading: Object; l_isAscending: Object): Object;
+BEGIN
+    RemoteHighScores__clinit()
+        RETURN RemoteHighScores__s_getInstancePreload_7__hOOOTTOZ(l_abeClientInformation, l_softwareInformation, l_gameInfo, l_heading, l_columnTwoHeading, l_isAscending, TRUE)
+    RETURN NIL
+END RemoteHighScores__s_getInstance_6__pOOOTTO;
+PROCEDURE RemoteHighScores__s_getInstancePreload_7__pOOOTTOZ*(l_abeClientInformation: Object; l_softwareInformation: Object; l_gameInfo: Object; l_heading: Object; l_columnTwoHeading: Object; l_isAscending: Object; l_preload: BOOLEAN): Object;
+  VAR
+    l_logUtil: Object
+    l_highScores: Object
+    l_commonStrings: Object
+    l_e: Object
+    jres_N73367: JAny
+    jexc_N73367: Object
+    jtbrk_N73367: BOOLEAN
+    jtcont_N73367: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N73367();
+  BEGIN
+            l_highScores := jcast_HighScores(jm_get_1__hO__cABHashtable(RemoteHighScores__sget_hashTable(), l_gameInfo))
+            IF (l_highScores = NIL) THEN
+                l_highScores := RemoteHighScores__new_7__hOOOTTOZ(l_abeClientInformation, l_softwareInformation, l_gameInfo, l_heading, l_columnTwoHeading, l_isAscending, l_preload)
+                jm_put_2__hOO__cABHashtable(RemoteHighScores__sget_hashTable(), l_gameInfo, l_highScores)
+            END
+            jretv := l_highScores; jret := TRUE; RETURN
+  END jtry_N73367;
+BEGIN
+    RemoteHighScores__clinit()
+        l_logUtil := LogUtil__s_getInstance_0__h()
+        jtbrk_N73367 := FALSE; jtcont_N73367 := FALSE
+        PCALL(jres_N73367, jtry_N73367)
+        IF jres_N73367 # NIL THEN
+            jexc_N73367 := jr_excObj(jres_N73367)
+            IF jisa_Exception(jexc_N73367) THEN
+                l_e := jexc_N73367
+            l_commonStrings := CommonStrings__s_getInstance_0__h()
+            jm_put_4__hTOTU__cLogUtil(l_logUtil, jgetf_EXCEPTION__cCommonStrings(l_commonStrings), RemoteErrorHighScoresSingletonFactory__s_getInstance_0__h(), jgetf_GET_INSTANCE__cCommonStrings(l_commonStrings), l_e)
+            RETURN RemoteErrorHighScoresSingletonFactory__s_getInstance_0__h()
+            ELSE
+                RAISE(jres_N73367)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END RemoteHighScores__s_getInstancePreload_7__pOOOTTOZ;
+PROCEDURE (this: RemoteHighScores) m_addHighScore_1__pO_rV*(l_newHighScore: Object);
+BEGIN
+        jm_process_3__hOOO__cRemoteHighScoresSubmissionProcessorInterface(RemoteHighScoresSubmissionProcessorFactory__s_getInstance_0__h(), this, this.f_abeClientInformation, l_newHighScore)
+END m_addHighScore_1__pO_rV;
+PROCEDURE (this: RemoteHighScores) m_update_1__pO_rV*(l_hashtable: Object);
+  VAR
+    l_vector: Object
+    l_NEXT_ELEMENT: Object
+    l_commonStrings: Object
+    l_enumeration: Object
+    l_nextElement: Object
+    l_size: INT32
+    l_highScoreVector: Object
+    l_displayName: Object
+    l_score: Object
+    l_longScore: INT64
+    l_highScore: Object
+    l_index: INT32
+BEGIN
+        jm_clear_0__h__cBasicArrayList(RemoteHighScores__u_getList_0__h(this))
+        l_vector := jcast_BasicArrayList(jm_get_1__hO__cABHashtable(l_hashtable, jgetf_HIGH_SCORES__cRemoteHighScoresData(RemoteHighScoresData__s_getInstance_0__h())))
+        IF (l_vector # NIL) THEN
+            l_size := jm_size_0__h__cBasicArrayList(l_vector)
+            l_index := 0
+            WHILE (l_index < l_size) DO
+                l_highScoreVector := jcast_BasicArrayList(jm_get_1__hI__cBasicArrayList(l_vector, l_index))
+                l_displayName := jcast_String(jm_get_1__hI__cBasicArrayList(l_highScoreVector, 0))
+                l_score := jcast_String(jm_get_1__hI__cBasicArrayList(l_highScoreVector, 1))
+                l_longScore := Long__s_parseLong_1__hT(l_score)
+                l_highScore := HighScore__new_4__hITNJ((-1), l_displayName, NIL, l_longScore)
+                jm_add_1__hO__cBasicArrayList(RemoteHighScores__u_getList_0__h(this), l_highScore)
+                l_index := l_index + 1
+            END
+        ELSE
+            l_NEXT_ELEMENT := jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jgetf_NEXT__cCommonLabels(CommonLabels__s_getInstance_0__h())), jr_str("Element: ")))
+            l_commonStrings := CommonStrings__s_getInstance_0__h()
+            l_enumeration := jm_elements_0__h__cABHashtable(l_hashtable)
             
-            while Self.enumerationUtil.hasMoreElements(enumeration) do begin
-                nextElement := TJava.Box(Self.enumerationUtil.nextElement(enumeration));
-                Self.logUtil.putF(NEXT_ELEMENT + TJava.ToString(nextElement), TJava.Box(Self), commonStrings_.PROCESS);
-            end;
-        end;
-end;
-    
-
-procedure TRemoteHighScores.setAscending(ascending: Boolean);
-begin
-        Self.ascending := ascending;
-end;
-    
-
-function TRemoteHighScores.getAscending: Boolean;
-begin
-        Exit(Self.ascending);
-end;
-    
-
-function TRemoteHighScores.getSoftwareInformation: TSoftwareInformation;
-begin
-        Exit(Self.softwareInformation);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TRemoteHighScores.hashTable := TStdUtil.getInstance().createHashtable();
-  {AB:END}
-
-end.
+            WHILE jm_hasMoreElements_1__hO__cEnumerationUtil(this.f_enumerationUtil, l_enumeration) DO
+                l_nextElement := jm_nextElement_1__hO__cEnumerationUtil(this.f_enumerationUtil, l_enumeration)
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(l_NEXT_ELEMENT, jr_strO(l_nextElement)), this, jgetf_PROCESS__cCommonStrings(l_commonStrings))
+            END
+        END
+END m_update_1__pO_rV;
+PROCEDURE (this: RemoteHighScores) m_setAscending_1__pO_rV*(l_ascending: Object);
+BEGIN
+        this.f_ascending := l_ascending
+END m_setAscending_1__pO_rV;
+PROCEDURE (this: RemoteHighScores) m_getAscending_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_ascending
+    RETURN NIL
+END m_getAscending_0__p_rO;
+PROCEDURE (this: RemoteHighScores) m_getSoftwareInformation_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_softwareInformation
+    RETURN NIL
+END m_getSoftwareInformation_0__p_rO;
 

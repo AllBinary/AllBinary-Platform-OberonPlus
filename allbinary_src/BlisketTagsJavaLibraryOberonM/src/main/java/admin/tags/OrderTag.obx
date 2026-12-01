@@ -1,173 +1,177 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage admin.tags*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package admin.tags
-unit OrderTag;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, CustomTagSupport;
-
-type
-  {AB:TYPES}
-  TOrderTag = class(TCustomTagSupport)
-  public
-    logUtil: TLogUtil;
-    command: string;
-    storeName: string;
-    propertiesHashMap: TJavaHashMap<TObject, TObject>;
-    procedure InitFields;
-        constructor Create;
-        procedure setCommand(command: string); virtual;
-        procedure setStoreName(value: string); virtual;
-        function process: string;
-        function setPaymentGateway: Boolean;
-        function doStartTag: Integer; virtual;
-  end;
-
-implementation
-uses
-  OrderHelperFactory, StoreFrontData, PaymentGatewayData, StdUtil, AbResponseHandler, LicensingException;
-
-
-{AB:CODE}
-
-procedure TOrderTag.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  
-  
-  
-end;
-    
-
-constructor TOrderTag.Create;
-begin
-    inherited Create;
-    InitFields;
-end;
-    
-
-procedure TOrderTag.setCommand(command: string);
-begin
-        Self.command := command;
-end;
-    
-
-procedure TOrderTag.setStoreName(value: string);
-begin
-        Self.storeName := value;
-end;
-    
-
-// throws LicensingException
-function TOrderTag.process: string;
-var
-  anyType: TObject;
-  helperClass: TClass;
-  method_: TMethod;
-  result_: string;
-  error: string;
-begin
-        try
-            anyType := TJava.Box(TOrderHelperFactory.Create().getInstance(Self.propertiesHashMap, Self.pageContext));
-            helperClass := TJava.ToObject(anyType).ClassType;
-            method_ := helperClass.getMethod(Self.commonStrings.PROCESS, nil);
-            result_ := TJava.UnboxString(TJava.ToObject(method_.invoke(anyType, nil)));
-            Exit(result_);
-        except
-            on e: TLicensingException do begin
-            raise e;
-            end;
-            on e: SysUtils.Exception do begin
-            error := 'Failed to Process Order: ';
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.PROCESS, TJava.Box(e));
-            end;
-            Exit(error);
-            end;
-        end;
-end;
-    
-
-// throws LicensingException
-function TOrderTag.setPaymentGateway: Boolean;
-var
-  anyType: TObject;
-  addressHelperClass: TClass;
-  method_: TMethod;
-  result_: Boolean;
-  error: string;
-begin
-        try
-            anyType := TJava.Box(TOrderHelperFactory.Create().getInstance(Self.propertiesHashMap, Self.pageContext));
-            addressHelperClass := TJava.ToObject(anyType).ClassType;
-            method_ := addressHelperClass.getMethod('setPaymentGateway', nil);
-            result_ := Boolean(method_.invoke(anyType, nil));
-            Exit(result_);
-        except
-            on e: TLicensingException do begin
-            raise e;
-            end;
-            on e: SysUtils.Exception do begin
-            error := 'Failed to setPaymentGateway for Order';
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'setPaymentGateway()', TJava.Box(e));
-            end;
-            Exit(False);
-            end;
-        end;
-end;
-    
-
-// throws JspTagException
-function TOrderTag.doStartTag: Integer;
-begin
-        try
-            if (Self.command) <> ('') then begin
-                Self.propertiesHashMap := TStdUtil.getInstance().createHashMap();
-                Self.propertiesHashMap.put(TJava.Box(TStoreFrontData.getInstance().NAME), TJava.Box(Self.storeName));
-                if (CompareStr(Self.command, Torg.allbinary.globals.GLOBALS2.PROCESS)) = (0) then begin
-                    Self.process();
-                end else if (CompareStr(Self.command, TJava.ToString(TPaymentGatewayData.NAME))) = (0) then begin
-                    if (Self.setPaymentGateway()) = (True) then begin
-                        Exit(TTagSupport.EVAL_BODY_INCLUDE);
-                    end;
-                end;
-            end;
-            Exit(TTagSupport.SKIP_BODY);
-        except
-            on e: TLicensingException do begin
-            TAbResponseHandler.sendJspTagLicensingRedirect(Self.pageContext, e);
-            Exit(SKIP_BODY);
-            end;
-            on e: SysUtils.Exception do begin
-            TAbResponseHandler.sendJspTagRedirect(Self.pageContext, e);
-            Exit(SKIP_BODY);
-            end;
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass OrderTag extends CustomTagSupport*)
+TYPE
+  OrderTag* = POINTER TO RECORD (CustomTagSupport)
+    f_logUtil*: Object
+    f_command*: Object
+    f_storeName*: Object
+    f_propertiesHashMap*: Object
+  END
+VAR
+  OrderTag__sinit: BOOLEAN
+PROCEDURE OrderTag__clinit*();
+BEGIN
+    IF OrderTag__sinit THEN RETURN END
+    OrderTag__sinit := TRUE
+    CustomTagSupport__clinit()
+END OrderTag__clinit;
+PROCEDURE OrderTag__initFields*(this: OrderTag);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+END OrderTag__initFields;
+PROCEDURE OrderTag__init_0__p*(this: OrderTag);
+BEGIN
+    CustomTagSupport__init_0__h(this)
+    OrderTag__initFields(this)
+END OrderTag__init_0__p;
+PROCEDURE OrderTag__new_0__p*(): Object;
+  VAR this: OrderTag
+BEGIN
+    OrderTag__clinit()
+    NEW(this)
+    OrderTag__init_0__p(this)
+    RETURN this
+END OrderTag__new_0__p;
+PROCEDURE (this: OrderTag) m_setCommand_1__pT_rV*(l_command: Object);
+BEGIN
+        this.f_command := l_command
+END m_setCommand_1__pT_rV;
+PROCEDURE (this: OrderTag) m_setStoreName_1__pT_rV*(l_value: Object);
+BEGIN
+        this.f_storeName := l_value
+END m_setStoreName_1__pT_rV;
+PROCEDURE (this: OrderTag) m_process_0__p_rT*(): Object;
+  VAR
+    l_anyType: Object
+    l_helperClass: Object
+    l_method: Object
+    l_result: Object
+    l_e: Object
+    l_error: Object
+    jres_N73390: JAny
+    jexc_N73390: Object
+    jtbrk_N73390: BOOLEAN
+    jtcont_N73390: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N73390();
+  BEGIN
+            l_anyType := jm_getInstance_2__hOU__cOrderHelperFactory(OrderHelperFactory__new_0__h(), this.f_propertiesHashMap, this.f_pageContext)
+            l_helperClass := jr_classOf(l_anyType)
+            l_method := jm_getMethod_2__hTN__cClass(l_helperClass, jgetf_PROCESS__cCommonStrings(OrderTag__uget_commonStrings(this)), NIL)
+            l_result := jcast_String(jm_invoke_2__hON__cMethod(l_method, l_anyType, NIL))
+            jretv := l_result; jret := TRUE; RETURN
+  END jtry_N73390;
+BEGIN
+        jtbrk_N73390 := FALSE; jtcont_N73390 := FALSE
+        PCALL(jres_N73390, jtry_N73390)
+        IF jres_N73390 # NIL THEN
+            jexc_N73390 := jr_excObj(jres_N73390)
+            IF jisa_LicensingException(jexc_N73390) THEN
+                l_e := jexc_N73390
+            jr_throw(l_e)
+            ELSIF jisa_Exception(jexc_N73390) THEN
+                l_e := jexc_N73390
+            l_error := jr_str("Failed to Process Order: ")
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_PROCESS__cCommonStrings(this.f_commonStrings), l_e)
+            END
+            RETURN l_error
+            ELSE
+                RAISE(jres_N73390)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_process_0__p_rT;
+PROCEDURE (this: OrderTag) m_setPaymentGateway_0__p_rO*(): Object;
+  VAR
+    l_anyType: Object
+    l_addressHelperClass: Object
+    l_method: Object
+    l_result: Object
+    l_e: Object
+    l_error: Object
+    jres_N73954: JAny
+    jexc_N73954: Object
+    jtbrk_N73954: BOOLEAN
+    jtcont_N73954: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N73954();
+  BEGIN
+            l_anyType := jm_getInstance_2__hOU__cOrderHelperFactory(OrderHelperFactory__new_0__h(), this.f_propertiesHashMap, this.f_pageContext)
+            l_addressHelperClass := jr_classOf(l_anyType)
+            l_method := jm_getMethod_2__hTN__cClass(l_addressHelperClass, jr_str("setPaymentGateway"), NIL)
+            l_result := jcast_Boolean(jm_invoke_2__hON__cMethod(l_method, l_anyType, NIL))
+            jretv := l_result; jret := TRUE; RETURN
+  END jtry_N73954;
+BEGIN
+        jtbrk_N73954 := FALSE; jtcont_N73954 := FALSE
+        PCALL(jres_N73954, jtry_N73954)
+        IF jres_N73954 # NIL THEN
+            jexc_N73954 := jr_excObj(jres_N73954)
+            IF jisa_LicensingException(jexc_N73954) THEN
+                l_e := jexc_N73954
+            jr_throw(l_e)
+            ELSIF jisa_Exception(jexc_N73954) THEN
+                l_e := jexc_N73954
+            l_error := jr_str("Failed to setPaymentGateway for Order")
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("setPaymentGateway()"), l_e)
+            END
+            RETURN FALSE
+            ELSE
+                RAISE(jres_N73954)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_setPaymentGateway_0__p_rO;
+PROCEDURE (this: OrderTag) m_doStartTag_0__p_rI*(): INT32;
+  VAR
+    l_e: Object
+    jres_N74499: JAny
+    jexc_N74499: Object
+    jtbrk_N74499: BOOLEAN
+    jtcont_N74499: BOOLEAN
+    jret: BOOLEAN
+    jretv: INT32
+  PROCEDURE jtry_N74499();
+  BEGIN
+            IF (this.f_command # NIL) THEN
+                this.f_propertiesHashMap := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+                jm_put_2__hTT__cHashMap(this.f_propertiesHashMap, jgetf_NAME__cStoreFrontData(StoreFrontData__s_getInstance_0__h()), this.f_storeName)
+                IF (jm_compareTo_1__hT__cString(this.f_command, GLOBALS2__sget_PROCESS()) = 0) THEN
+                    OrderTag__u_process_0__h(this)
+                ELSIF (jm_compareTo_1__hT__cString(this.f_command, jm_toString_0__h__cPaymentGatewayData(PaymentGatewayData__sget_NAME())) = 0) THEN
+                    IF (OrderTag__u_setPaymentGateway_0__h(this) = TRUE) THEN
+                        jretv := TagSupport__sget_EVAL_BODY_INCLUDE(); jret := TRUE; RETURN
+                    END
+                END
+            END
+            jretv := TagSupport__sget_SKIP_BODY(); jret := TRUE; RETURN
+  END jtry_N74499;
+BEGIN
+        jtbrk_N74499 := FALSE; jtcont_N74499 := FALSE
+        PCALL(jres_N74499, jtry_N74499)
+        IF jres_N74499 # NIL THEN
+            jexc_N74499 := jr_excObj(jres_N74499)
+            IF jisa_LicensingException(jexc_N74499) THEN
+                l_e := jexc_N74499
+            AbResponseHandler__s_sendJspTagLicensingRedirect_2__hUU(this.f_pageContext, l_e)
+            RETURN OrderTag__uget_SKIP_BODY(this)
+            ELSIF jisa_Exception(jexc_N74499) THEN
+                l_e := jexc_N74499
+            AbResponseHandler__s_sendJspTagRedirect_2__hUU(this.f_pageContext, l_e)
+            RETURN OrderTag__uget_SKIP_BODY(this)
+            ELSE
+                RAISE(jres_N74499)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN 0
+END m_doStartTag_0__p_rI;
 

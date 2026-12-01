@@ -1,231 +1,179 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.input.automation.actions.script.condition.processors.input*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.input.automation.actions.script.condition.processors.input
-unit MouseActionScriptInput;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, Document, Node, Point, MouseActionScriptInputJPanel, BasicProfileActionScriptInput, MouseActionScriptInputInterface;
-
-type
-  {AB:TYPES}
-  TMouseActionScriptInput = class(TBasicProfileActionScriptInput, IMouseActionScriptInputInterface)
-  public
-    logUtil: TLogUtil;
-    point: TPoint;
-    buttons: Integer;
-    mouseActionScriptInputJPanel: TMouseActionScriptInputJPanel;
-    class var NAME: string;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(node_: TNode); overload;
-        constructor Create; overload;
-        procedure setPoint(point_: TPoint); virtual;
-        function getPoint: TPoint; virtual;
-        function getButtonClicks: Integer; virtual;
-        procedure setButtonClicks(buttons: Integer); virtual;
-        procedure showDialog; virtual;
-        function toHashMap: TJavaHashMap<TObject, TObject>; virtual;
-        function toXmlNode(document_: TDocument): TNode; virtual;
-        procedure process(frame: Int64); virtual;
-        procedure log; virtual;
-  end;
-
-implementation
-uses
-  MouseActionScriptInputData, MouseInputAutomationProcessor, DomNodeHelper, DomSearchHelper, ModDomHelper, StdUtil, BooleanFactory, StringMaker, NodeList;
-
-
-{AB:CODE}
-
-procedure TMouseActionScriptInput.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  
-  
-  
-end;
-
-function TMouseActionScriptInput.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TMouseActionScriptInput.Create(node_: TNode);
-var
-  actionNode: TNode;
-  nodeList_: TNodeList;
-  childNode: TNode;
-  mouseXNode: TNode;
-  mouseXString: string;
-  mouseXInteger: Integer;
-  mouseYNode: TNode;
-  mouseYString: string;
-  mouseYInteger: Integer;
-  newPoint: TPoint;
-  buttons: string;
-  index: Integer;
-begin
-        inherited Create(TMouseActionScriptInput.NAME, node_);
-        InitFields;
-        Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), Self.commonStrings.CONSTRUCTOR_);
-        Self.point := TPoint.Create();
-        actionNode := TDomSearchHelper.getNode(TMouseActionScriptInputData.NAME, node_.getChildNodes());
-        if (actionNode) <> (nil) then begin
-            nodeList_ := actionNode.getChildNodes();
-            for index := 0 to nodeList_.getLength() - 1 do begin
-                childNode := nodeList_.item(index);
-                if (childNode.getNodeName().compareTo(TMouseActionScriptInputData.BUTTONS)) = (0) then begin
-                    buttons := TDomNodeHelper.getTextNodeValue(childNode);
-                    Self.setButtonClicks(TJava.IntValueOf(buttons));
-                end else if (childNode.getNodeName().compareTo(TMouseActionScriptInputData.MOVE)) = (0) then begin
-                    mouseXNode := TDomSearchHelper.getNode(TMouseActionScriptInputData.MOVE_X, childNode.getChildNodes());
-                    mouseXString := TDomNodeHelper.getTextNodeValue(mouseXNode);
-                    mouseXInteger := IntToStr(mouseXString);
-                    mouseYNode := TDomSearchHelper.getNode(TMouseActionScriptInputData.MOVE_Y, childNode.getChildNodes());
-                    mouseYString := TDomNodeHelper.getTextNodeValue(mouseYNode);
-                    mouseYInteger := IntToStr(mouseYString);
-                    newPoint := TPoint.Create((mouseXInteger), (mouseYInteger));
-                    Self.setPoint(newPoint);
-                end else begin
-                    raise SysUtils.Exception.Create('Action Script Input Unknown Node');
-                end;
-            end;
-        end else begin
-            raise SysUtils.Exception.Create('Action Script Input Node Null');
-        end;
-        Self.setAllowsChildren(False);
-        Self.mouseActionScriptInputJPanel := TMouseActionScriptInputJPanel.Create(Self);
-end;
-    
-
-constructor TMouseActionScriptInput.Create;
-begin
-        inherited Create(TMouseActionScriptInput.NAME);
-        InitFields;
-        Self.point := TPoint.Create();
-        Self.setAllowsChildren(False);
-        Self.mouseActionScriptInputJPanel := TMouseActionScriptInputJPanel.Create(Self);
-end;
-    
-
-procedure TMouseActionScriptInput.setPoint(point_: TPoint);
-begin
-        Self.point := point_;
-end;
-    
-
-function TMouseActionScriptInput.getPoint: TPoint;
-begin
-        Exit(Self.point);
-end;
-    
-
-function TMouseActionScriptInput.getButtonClicks: Integer;
-begin
-        Exit(Self.buttons);
-end;
-    
-
-procedure TMouseActionScriptInput.setButtonClicks(buttons: Integer);
-begin
-        Self.buttons := buttons;
-end;
-    
-
-procedure TMouseActionScriptInput.showDialog;
-begin
-        Self.mouseActionScriptInputJPanel.getMouseActionJDialog().setVisible(True);
-end;
-    
-
-function TMouseActionScriptInput.toHashMap: TJavaHashMap<TObject, TObject>;
-var
-  hashMap_: TJavaHashMap<TObject, TObject>;
-begin
-        hashMap_ := TStdUtil.getInstance().createHashMap();
-        hashMap_.put(TJava.Box(TMouseActionScriptInputData.BUTTONS), TJava.Box(IntToStr(Self.getButtonClicks())));
-        Self.logUtil.putF('HashMap: ' + hashMap_.toString(), TJava.Box(Self), 'toHashMap()');
-        Exit(hashMap_);
-end;
-    
-
-// throws Exception
-function TMouseActionScriptInput.toXmlNode(document_: TDocument): TNode;
-var
-  node_: TNode;
-  mouseNode: TNode;
-  hashMap_: TJavaHashMap<TObject, TObject>;
-begin
-        node_ := inherited toXmlNode(document_);
-        mouseNode := TModDomHelper.createNodeWithValueNodes(document_, TMouseActionScriptInputData.NAME, Self.toHashMap());
-        node_.appendChild(mouseNode);
-        hashMap_ := TStdUtil.getInstance().createHashMap();
-        hashMap_.put(TJava.Box(TMouseActionScriptInputData.MOVE_X), TJava.Box(IntToStr(Self.getPoint().x)));
-        hashMap_.put(TJava.Box(TMouseActionScriptInputData.MOVE_Y), TJava.Box(IntToStr(Self.getPoint().y)));
-        mouseNode.appendChild(TModDomHelper.createNodeWithValueNodes(document_, TMouseActionScriptInputData.MOVE, hashMap_));
-        Exit(node_);
-end;
-    
-
-// throws Exception
-procedure TMouseActionScriptInput.process(frame: Int64);
-begin
-        TMouseInputAutomationProcessor.process(Self);
-end;
-    
-
-procedure TMouseActionScriptInput.log;
-var
-  buttonStringBuffer: TStringMaker;
-  booleanFactory_: TBooleanFactory;
-begin
-        buttonStringBuffer := TStringMaker.Create();
-        buttonStringBuffer.append('1: ');
-        booleanFactory_ := TBooleanFactory.getInstance();
-        if (((Self.getButtonClicks()) and (TInputEvent.BUTTON1_MASK))) <> (0) then begin
-            buttonStringBuffer.append(booleanFactory_.TRUE_STRING);
-        end else begin
-            buttonStringBuffer.append(booleanFactory_.FALSE_STRING);
-        end;
-        buttonStringBuffer.append(' 2: ');
-        if (((Self.getButtonClicks()) and (TInputEvent.BUTTON2_MASK))) <> (0) then begin
-            buttonStringBuffer.append(booleanFactory_.TRUE_STRING);
-        end else begin
-            buttonStringBuffer.append(booleanFactory_.FALSE_STRING);
-        end;
-        buttonStringBuffer.append(' 3: ');
-        if (((Self.getButtonClicks()) and (TInputEvent.BUTTON3_MASK))) <> (0) then begin
-            buttonStringBuffer.append(booleanFactory_.TRUE_STRING);
-        end else begin
-            buttonStringBuffer.append(booleanFactory_.FALSE_STRING);
-        end;
-        Self.logUtil.putF('Input Type: ' + Self.getInputRobotInterface().getName() + ' Point: ' + TJava.ToString(Self.getPoint()) + ' Buttons Clicked: ' + buttonStringBuffer.toString(), TJava.Box(Self), 'log');
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TMouseActionScriptInput.NAME := 'Mouse';
-  {AB:END}
-
-end.
+(*jclass MouseActionScriptInput extends BasicProfileActionScriptInput implements MouseActionScriptInputInterface*)
+TYPE
+  MouseActionScriptInput* = POINTER TO RECORD (BasicProfileActionScriptInput)
+    f_logUtil*: Object
+    f_point*: Object
+    f_buttons*: INT32
+    f_mouseActionScriptInputJPanel*: Object
+  END
+VAR
+  MouseActionScriptInput__sinit: BOOLEAN
+  MouseActionScriptInput__sv_NAME*: Object
+PROCEDURE MouseActionScriptInput__sget_NAME*(): Object; BEGIN MouseActionScriptInput__clinit(); RETURN MouseActionScriptInput__sv_NAME END MouseActionScriptInput__sget_NAME;
+PROCEDURE MouseActionScriptInput__sset_NAME*(v: Object): Object; BEGIN MouseActionScriptInput__clinit(); MouseActionScriptInput__sv_NAME := v; RETURN v END MouseActionScriptInput__sset_NAME;
+PROCEDURE MouseActionScriptInput__clinit*();
+BEGIN
+    IF MouseActionScriptInput__sinit THEN RETURN END
+    MouseActionScriptInput__sinit := TRUE
+    BasicProfileActionScriptInput__clinit()
+    MouseActionScriptInput__sv_NAME := jr_str("Mouse")
+END MouseActionScriptInput__clinit;
+PROCEDURE MouseActionScriptInput__initFields*(this: MouseActionScriptInput);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+END MouseActionScriptInput__initFields;
+PROCEDURE MouseActionScriptInput__init_1__pO*(this: MouseActionScriptInput; l_node: Object);
+  VAR
+    l_actionNode: Object
+    l_nodeList: Object
+    l_childNode: Object
+    l_mouseXNode: Object
+    l_mouseXString: Object
+    l_mouseXInteger: Object
+    l_mouseYNode: Object
+    l_mouseYString: Object
+    l_mouseYInteger: Object
+    l_newPoint: Object
+    l_buttons: Object
+    l_index: INT32
+BEGIN
+        BasicProfileActionScriptInput__init_2__hTO(this, MouseActionScriptInput__uget_NAME(this), l_node)
+        MouseActionScriptInput__initFields(this)
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jgetf_CONSTRUCTOR__cCommonStrings(this.f_commonStrings))
+        this.f_point := Point__new_0__h()
+        l_actionNode := DomSearchHelper__s_getNode_2__hTU(MouseActionScriptInputData__sget_NAME(), jm_getChildNodes_0__h__cNode(l_node))
+        IF (l_actionNode # NIL) THEN
+            l_nodeList := jm_getChildNodes_0__h__cNode(l_actionNode)
+            l_index := 0
+            WHILE (l_index < jm_getLength_0__h__cNodeList(l_nodeList)) DO
+                l_childNode := jm_item_1__hI__cNodeList(l_nodeList, l_index)
+                IF (jm_compareTo_1__hT(jm_getNodeName_0__h__cNode(l_childNode), MouseActionScriptInputData__sget_BUTTONS()) = 0) THEN
+                    l_buttons := DomNodeHelper__s_getTextNodeValue_1__hO(l_childNode)
+                    MouseActionScriptInput__u_setButtonClicks_1__hI(this, jm_intValue_0__h__cInteger(Integer__s_valueOf_1__hT(l_buttons)))
+                ELSIF (jm_compareTo_1__hT(jm_getNodeName_0__h__cNode(l_childNode), MouseActionScriptInputData__sget_MOVE()) = 0) THEN
+                    l_mouseXNode := DomSearchHelper__s_getNode_2__hTU(MouseActionScriptInputData__sget_MOVE_X(), jm_getChildNodes_0__h__cNode(l_childNode))
+                    l_mouseXString := DomNodeHelper__s_getTextNodeValue_1__hO(l_mouseXNode)
+                    l_mouseXInteger := Integer__s_valueOf_1__hT(l_mouseXString)
+                    l_mouseYNode := DomSearchHelper__s_getNode_2__hTU(MouseActionScriptInputData__sget_MOVE_Y(), jm_getChildNodes_0__h__cNode(l_childNode))
+                    l_mouseYString := DomNodeHelper__s_getTextNodeValue_1__hO(l_mouseYNode)
+                    l_mouseYInteger := Integer__s_valueOf_1__hT(l_mouseYString)
+                    l_newPoint := Point__new_2__hII(jm_intValue_0__h__cInteger(l_mouseXInteger), jm_intValue_0__h__cInteger(l_mouseYInteger))
+                    MouseActionScriptInput__u_setPoint_1__hO(this, l_newPoint)
+                ELSE
+                    jr_throw(Exception__new_1__hT(jr_str("Action Script Input Unknown Node")))
+                END
+                l_index := l_index + 1
+            END
+        ELSE
+            jr_throw(Exception__new_1__hT(jr_str("Action Script Input Node Null")))
+        END
+        MouseActionScriptInput__u_setAllowsChildren_1__hZ(this, FALSE)
+        this.f_mouseActionScriptInputJPanel := MouseActionScriptInputJPanel__new_1__hO(this)
+END MouseActionScriptInput__init_1__pO;
+PROCEDURE MouseActionScriptInput__new_1__pO*(l_node: Object): Object;
+  VAR this: MouseActionScriptInput
+BEGIN
+    MouseActionScriptInput__clinit()
+    NEW(this)
+    MouseActionScriptInput__init_1__pO(this, l_node)
+    RETURN this
+END MouseActionScriptInput__new_1__pO;
+PROCEDURE MouseActionScriptInput__init_0__p*(this: MouseActionScriptInput);
+BEGIN
+        BasicProfileActionScriptInput__init_1__hT(this, MouseActionScriptInput__uget_NAME(this))
+        MouseActionScriptInput__initFields(this)
+        this.f_point := Point__new_0__h()
+        MouseActionScriptInput__u_setAllowsChildren_1__hZ(this, FALSE)
+        this.f_mouseActionScriptInputJPanel := MouseActionScriptInputJPanel__new_1__hO(this)
+END MouseActionScriptInput__init_0__p;
+PROCEDURE MouseActionScriptInput__new_0__p*(): Object;
+  VAR this: MouseActionScriptInput
+BEGIN
+    MouseActionScriptInput__clinit()
+    NEW(this)
+    MouseActionScriptInput__init_0__p(this)
+    RETURN this
+END MouseActionScriptInput__new_0__p;
+PROCEDURE (this: MouseActionScriptInput) m_setPoint_1__pO_rV*(l_point: Object);
+BEGIN
+        this.f_point := l_point
+END m_setPoint_1__pO_rV;
+PROCEDURE (this: MouseActionScriptInput) m_getPoint_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_point
+    RETURN NIL
+END m_getPoint_0__p_rO;
+PROCEDURE (this: MouseActionScriptInput) m_getButtonClicks_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_buttons
+    RETURN 0
+END m_getButtonClicks_0__p_rI;
+PROCEDURE (this: MouseActionScriptInput) m_setButtonClicks_1__pI_rV*(l_buttons: INT32);
+BEGIN
+        this.f_buttons := l_buttons
+END m_setButtonClicks_1__pI_rV;
+PROCEDURE (this: MouseActionScriptInput) m_showDialog_0__p_rV*();
+BEGIN
+        jm_setVisible_1__hZ__cJDialog(jm_getMouseActionJDialog_0__h__cMouseActionScriptInputJPanel(this.f_mouseActionScriptInputJPanel), TRUE)
+END m_showDialog_0__p_rV;
+PROCEDURE (this: MouseActionScriptInput) m_toHashMap_0__p_rO*(): Object;
+  VAR
+    l_hashMap: Object
+BEGIN
+        l_hashMap := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+        jm_put_2__hTT__cHashMap(l_hashMap, MouseActionScriptInputData__sget_BUTTONS(), Integer__s_toString_1__hI(MouseActionScriptInput__u_getButtonClicks_0__h(this)))
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("HashMap: "), jm_toString_0__h__cHashMap(l_hashMap)), this, jr_str("toHashMap()"))
+        RETURN l_hashMap
+    RETURN NIL
+END m_toHashMap_0__p_rO;
+PROCEDURE (this: MouseActionScriptInput) m_toXmlNode_1__pO_rO*(l_document: Object): Object;
+  VAR
+    l_node: Object
+    l_mouseNode: Object
+    l_hashMap: Object
+BEGIN
+        l_node := MouseActionScriptInput__super_toXmlNode_1__hO(this, l_document)
+        l_mouseNode := ModDomHelper__s_createNodeWithValueNodes_3__hOTO(l_document, MouseActionScriptInputData__sget_NAME(), MouseActionScriptInput__u_toHashMap_0__h(this))
+        jm_appendChild_1__hO__cNode(l_node, l_mouseNode)
+        l_hashMap := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+        jm_put_2__hTT__cHashMap(l_hashMap, MouseActionScriptInputData__sget_MOVE_X(), Integer__s_toString_1__hI(jgetf_x__cPoint(MouseActionScriptInput__u_getPoint_0__h(this))))
+        jm_put_2__hTT__cHashMap(l_hashMap, MouseActionScriptInputData__sget_MOVE_Y(), Integer__s_toString_1__hI(jgetf_y__cPoint(MouseActionScriptInput__u_getPoint_0__h(this))))
+        jm_appendChild_1__hO__cNode(l_mouseNode, ModDomHelper__s_createNodeWithValueNodes_3__hOTO(l_document, MouseActionScriptInputData__sget_MOVE(), l_hashMap))
+        RETURN l_node
+    RETURN NIL
+END m_toXmlNode_1__pO_rO;
+PROCEDURE (this: MouseActionScriptInput) m_process_1__pO_rV*(l_frame: Object);
+BEGIN
+        MouseInputAutomationProcessor__s_process_1__hO(this)
+END m_process_1__pO_rV;
+PROCEDURE (this: MouseActionScriptInput) m_log_0__p_rV*();
+  VAR
+    l_buttonStringBuffer: Object
+    l_booleanFactory: Object
+BEGIN
+        l_buttonStringBuffer := StringMaker__new_0__h()
+        jm_append_1__hT__cStringMaker(l_buttonStringBuffer, jr_str("1: "))
+        l_booleanFactory := BooleanFactory__s_getInstance_0__h()
+        IF ((BITAND(MouseActionScriptInput__u_getButtonClicks_0__h(this), InputEvent__sget_BUTTON1_MASK())) # 0) THEN
+            jm_append_1__hT__cStringMaker(l_buttonStringBuffer, jgetf_TRUE_STRING__cBooleanFactory(l_booleanFactory))
+        ELSE
+            jm_append_1__hT__cStringMaker(l_buttonStringBuffer, jgetf_FALSE_STRING__cBooleanFactory(l_booleanFactory))
+        END
+        jm_append_1__hT__cStringMaker(l_buttonStringBuffer, jr_str(" 2: "))
+        IF ((BITAND(MouseActionScriptInput__u_getButtonClicks_0__h(this), InputEvent__sget_BUTTON2_MASK())) # 0) THEN
+            jm_append_1__hT__cStringMaker(l_buttonStringBuffer, jgetf_TRUE_STRING__cBooleanFactory(l_booleanFactory))
+        ELSE
+            jm_append_1__hT__cStringMaker(l_buttonStringBuffer, jgetf_FALSE_STRING__cBooleanFactory(l_booleanFactory))
+        END
+        jm_append_1__hT__cStringMaker(l_buttonStringBuffer, jr_str(" 3: "))
+        IF ((BITAND(MouseActionScriptInput__u_getButtonClicks_0__h(this), InputEvent__sget_BUTTON3_MASK())) # 0) THEN
+            jm_append_1__hT__cStringMaker(l_buttonStringBuffer, jgetf_TRUE_STRING__cBooleanFactory(l_booleanFactory))
+        ELSE
+            jm_append_1__hT__cStringMaker(l_buttonStringBuffer, jgetf_FALSE_STRING__cBooleanFactory(l_booleanFactory))
+        END
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_concat(jr_concat(jr_concat(jr_concat(jr_str("Input Type: "), jm_getName_0__h__cInputRobotInterface(MouseActionScriptInput__u_getInputRobotInterface_0__h(this))), jr_str(" Point: ")), jr_strO(MouseActionScriptInput__u_getPoint_0__h(this))), jr_str(" Buttons Clicked: ")), jm_toString_0__h__cStringMaker(l_buttonStringBuffer)), this, jr_str("log"))
+END m_log_0__p_rV;
 

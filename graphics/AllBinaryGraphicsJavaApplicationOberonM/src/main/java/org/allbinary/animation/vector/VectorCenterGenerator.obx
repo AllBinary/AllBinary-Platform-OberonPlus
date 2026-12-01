@@ -1,220 +1,186 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.animation.vector*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.animation.vector
-unit VectorCenterGenerator;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, CommonStrings, BasicArrayList;
-
-type
-  {AB:TYPES}
-  TVectorCenterGenerator = class(TObject)
-  public
-    logUtil: TLogUtil;
-    commonStrings: TCommonStrings;
-    minX: Integer;
-    minY: Integer;
-    maxX: Integer;
-    maxY: Integer;
-    dx: Integer;
-    dy: Integer;
-    width: Integer;
-    height: Integer;
-    procedure InitFields;
-        constructor Create;
-        procedure calculate(hashMap_: TJavaHashMap<TObject, TObject>); virtual;
-        procedure transform(hashMap_: TJavaHashMap<TObject, TObject>); virtual;
-        procedure getInstance(pointVector: TBasicArrayList);
-        class function translate(list: TBasicArrayList; x: Integer; y: Integer): TBasicArrayList; static;
-        function getWidth: Integer; virtual;
-        procedure setWidth(width: Integer); virtual;
-        function getHeight: Integer; virtual;
-        procedure setHeight(height: Integer); virtual;
-  end;
-
-implementation
-uses
-  GPoint, GraphicItemInterface, LinesGraphicItem, Points, BasicGraphicsPipeline, StringMaker, CommonLabels;
-
-
-{AB:CODE}
-
-procedure TVectorCenterGenerator.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  Self.minX := High(Integer);
-  Self.minY := High(Integer);
-  Self.maxX := Low(Integer);
-  Self.maxY := Low(Integer);
-  Self.dx := 0;
-  Self.dy := 0;
-  
-  
-end;
-    
-
-constructor TVectorCenterGenerator.Create;
-begin
-    inherited Create;
-    InitFields;
-end;
-    
-
-// throws Exception
-procedure TVectorCenterGenerator.calculate(hashMap_: TJavaHashMap<TObject, TObject>);
-var
-  graphicItemArray: TArray<TObject>;
-  size: Integer;
-  item: IGraphicItemInterface;
-  index: Integer;
-  max: Integer;
-  middle: Integer;
-  commonLabels_: TCommonLabels;
-  s: string;
-  currentMiddleX: Integer;
-  currentMiddleY: Integer;
-begin
-        graphicItemArray := hashMap_.keySet().toArray();
-        size := System.Length(graphicItemArray);
-        for index := 0 to size - 1 do begin
-            item := (TJava.ToObject(hashMap_.get(TJava.Box(graphicItemArray[index]))) as IGraphicItemInterface);
-            if TJava.Equals(item.getName(), TLinesGraphicItem.getStaticName()) then begin
-                Self.getInstance(item.getPointsInterface().getPoints());
-            end;
-        end;
-        Self.logUtil.putF('minX: ' + IntToStr(Self.minX) + ' minY: ' + IntToStr(Self.minY) + ' maxX: ' + IntToStr(Self.maxX) + ' maxY: ' + IntToStr(Self.maxY), TJava.Box(Self), Self.commonStrings.GET_INSTANCE);
-        Self.setWidth((Self.maxX) - (Self.minX));
-        Self.setHeight((Self.maxY) - (Self.minY));
-        max := Self.getWidth();
-        if (Self.getHeight()) > (max) then begin
-            max := Self.getHeight();
-        end;
-        middle := (max) div (2);
-        commonLabels_ := TCommonLabels.getInstance();
-        s := TStringMaker.Create().append(commonLabels_.WIDTH_LABEL).appendint(Self.getWidth()).append(commonLabels_.HEIGHT_LABEL).appendint(Self.getHeight()).append(' max: ').appendint(max).append(' middle: ').appendint(middle).toString();
-        Self.logUtil.putF(s, TJava.Box(Self), Self.commonStrings.GET_INSTANCE);
-        currentMiddleX := (Self.minX) + ((Self.getWidth()) div (2));
-        currentMiddleY := (Self.minY) + ((Self.getHeight()) div (2));
-        Self.dx := (middle) - (currentMiddleX);
-        Self.dy := (middle) - (currentMiddleY);
-end;
-    
-
-// throws Exception
-procedure TVectorCenterGenerator.transform(hashMap_: TJavaHashMap<TObject, TObject>);
-var
-  graphicItemArray: TArray<TObject>;
-  size: Integer;
-  item: IGraphicItemInterface;
-  list: TBasicArrayList;
-  newPoints: TPoints;
-  index: Integer;
-begin
-        Self.calculate(hashMap_);
-        Self.logUtil.putF(TStringMaker.Create().append(' dx: ').appendint(Self.dx).append(' dy: ').appendint(Self.dy).toString(), TJava.Box(Self), Self.commonStrings.GET_INSTANCE);
-        graphicItemArray := hashMap_.keySet().toArray();
-        size := System.Length(graphicItemArray);
-        for index := 0 to size - 1 do begin
-            item := (TJava.ToObject(hashMap_.get(TJava.Box(graphicItemArray[index]))) as IGraphicItemInterface);
-            list := TVectorCenterGenerator.translate(item.getPointsInterface().getPoints(), Self.dx, Self.dy);
-            newPoints := TPoints.Create();
-            newPoints.addPoints(list);
-            item.setPointsInterface(newPoints);
-        end;
-end;
-    
-
-// throws Exception
-procedure TVectorCenterGenerator.getInstance(pointVector: TBasicArrayList);
-var
-  size: Integer;
-  point: TGPoint;
-  index: Integer;
-begin
-        try
-            size := pointVector.size();
-            for index := 0 to size - 1 do begin
-                point := TGPoint(TJava.ToObject(pointVector.get(index)));
-                if (point.getX()) < (Self.minX) then begin
-                    Self.minX := point.getX();
-                end;
-                if (point.getX()) > (Self.maxX) then begin
-                    Self.maxX := point.getX();
-                end;
-                if (point.getY()) < (Self.minY) then begin
-                    Self.minY := point.getY();
-                end;
-                if (point.getY()) > (Self.maxY) then begin
-                    Self.maxY := point.getY();
-                end;
-            end;
-        except
-            on e: SysUtils.Exception do begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.GET_INSTANCE, TJava.Box(e));
-            raise e;
-            end;
-        end;
-end;
-    
-
-// throws Exception
-class function TVectorCenterGenerator.translate(list: TBasicArrayList; x: Integer; y: Integer): TBasicArrayList;
-var
-  graphicsPipe: TBasicGraphicsPipeline;
-begin
-        graphicsPipe := TBasicGraphicsPipeline.Create(list);
-        graphicsPipe.createMatrix();
-        graphicsPipe.translate(x, y);
-        Exit(graphicsPipe.getMatrix());
-end;
-    
-
-function TVectorCenterGenerator.getWidth: Integer;
-begin
-        Exit(Self.width);
-end;
-    
-
-procedure TVectorCenterGenerator.setWidth(width: Integer);
-begin
-        Self.width := width;
-end;
-    
-
-function TVectorCenterGenerator.getHeight: Integer;
-begin
-        Exit(Self.height);
-end;
-    
-
-procedure TVectorCenterGenerator.setHeight(height: Integer);
-begin
-        Self.height := height;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass VectorCenterGenerator extends Object*)
+TYPE
+  VectorCenterGenerator* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_commonStrings*: Object
+    f_minX*: INT32
+    f_minY*: INT32
+    f_maxX*: INT32
+    f_maxY*: INT32
+    f_dx*: INT32
+    f_dy*: INT32
+    f_width*: INT32
+    f_height*: INT32
+  END
+VAR
+  VectorCenterGenerator__sinit: BOOLEAN
+PROCEDURE VectorCenterGenerator__clinit*();
+BEGIN
+    IF VectorCenterGenerator__sinit THEN RETURN END
+    VectorCenterGenerator__sinit := TRUE
+    Object__clinit()
+END VectorCenterGenerator__clinit;
+PROCEDURE VectorCenterGenerator__initFields*(this: VectorCenterGenerator);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+    this.f_minX := Integer__sget_MAX_VALUE()
+    this.f_minY := Integer__sget_MAX_VALUE()
+    this.f_maxX := Integer__sget_MIN_VALUE()
+    this.f_maxY := Integer__sget_MIN_VALUE()
+    this.f_dx := 0
+    this.f_dy := 0
+END VectorCenterGenerator__initFields;
+PROCEDURE VectorCenterGenerator__init_0__p*(this: VectorCenterGenerator);
+BEGIN
+    Object__init_0__h(this)
+    VectorCenterGenerator__initFields(this)
+END VectorCenterGenerator__init_0__p;
+PROCEDURE VectorCenterGenerator__new_0__p*(): Object;
+  VAR this: VectorCenterGenerator
+BEGIN
+    VectorCenterGenerator__clinit()
+    NEW(this)
+    VectorCenterGenerator__init_0__p(this)
+    RETURN this
+END VectorCenterGenerator__new_0__p;
+PROCEDURE (this: VectorCenterGenerator) m_calculate_1__pO_rV*(l_hashMap: Object);
+  VAR
+    l_graphicItemArray: JObjArray
+    l_size: INT32
+    l_item: Object
+    l_index: INT32
+    l_max: INT32
+    l_middle: INT32
+    l_commonLabels: Object
+    l_s: Object
+    l_currentMiddleX: INT32
+    l_currentMiddleY: INT32
+BEGIN
+        l_graphicItemArray := jm_toArray_0__h__cSet(jm_keySet_0__h__cHashMap(l_hashMap))
+        l_size := jr_alen(l_graphicItemArray)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_item := jcast_GraphicItemInterface(jm_get_1__hO__cHashMap(l_hashMap, l_graphicItemArray.a[l_index]))
+            IF (jm_getName_0__h__cGraphicItemInterface(l_item) = LinesGraphicItem__s_getStaticName_0__h()) THEN
+                VectorCenterGenerator__u_getInstance_1__hU(this, jm_getPoints_0__h__cPoints(jm_getPointsInterface_0__h__cGraphicItemInterface(l_item)))
+            END
+            l_index := l_index + 1
+        END
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_concat(jr_concat(jr_concat(jr_concat(jr_concat(jr_concat(jr_str("minX: "), jr_strI(this.f_minX)), jr_str(" minY: ")), jr_strI(this.f_minY)), jr_str(" maxX: ")), jr_strI(this.f_maxX)), jr_str(" maxY: ")), jr_strI(this.f_maxY)), this, jgetf_GET_INSTANCE__cCommonStrings(this.f_commonStrings))
+        VectorCenterGenerator__u_setWidth_1__hI(this, (this.f_maxX - this.f_minX))
+        VectorCenterGenerator__u_setHeight_1__hI(this, (this.f_maxY - this.f_minY))
+        l_max := VectorCenterGenerator__u_getWidth_0__h(this)
+        IF (VectorCenterGenerator__u_getHeight_0__h(this) > l_max) THEN
+            l_max := VectorCenterGenerator__u_getHeight_0__h(this)
+        END
+        l_middle := jr_idiv(l_max, 2)
+        l_commonLabels := CommonLabels__s_getInstance_0__h()
+        l_s := jm_toString_0__h__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jgetf_WIDTH_LABEL__cCommonLabels(l_commonLabels)), VectorCenterGenerator__u_getWidth_0__h(this)), jgetf_HEIGHT_LABEL__cCommonLabels(l_commonLabels)), VectorCenterGenerator__u_getHeight_0__h(this)), jr_str(" max: ")), l_max), jr_str(" middle: ")), l_middle))
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, l_s, this, jgetf_GET_INSTANCE__cCommonStrings(this.f_commonStrings))
+        l_currentMiddleX := (this.f_minX + jr_idiv(VectorCenterGenerator__u_getWidth_0__h(this), 2))
+        l_currentMiddleY := (this.f_minY + jr_idiv(VectorCenterGenerator__u_getHeight_0__h(this), 2))
+        this.f_dx := (l_middle - l_currentMiddleX)
+        this.f_dy := (l_middle - l_currentMiddleY)
+END m_calculate_1__pO_rV;
+PROCEDURE (this: VectorCenterGenerator) m_transform_1__pO_rV*(l_hashMap: Object);
+  VAR
+    l_graphicItemArray: JObjArray
+    l_size: INT32
+    l_item: Object
+    l_list: Object
+    l_newPoints: Object
+    l_index: INT32
+BEGIN
+        VectorCenterGenerator__u_calculate_1__hO(this, l_hashMap)
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jr_str(" dx: ")), this.f_dx), jr_str(" dy: ")), this.f_dy)), this, jgetf_GET_INSTANCE__cCommonStrings(this.f_commonStrings))
+        l_graphicItemArray := jm_toArray_0__h__cSet(jm_keySet_0__h__cHashMap(l_hashMap))
+        l_size := jr_alen(l_graphicItemArray)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_item := jcast_GraphicItemInterface(jm_get_1__hO__cHashMap(l_hashMap, l_graphicItemArray.a[l_index]))
+            l_list := VectorCenterGenerator__s_translate_3__hUII(jm_getPoints_0__h__cPoints(jm_getPointsInterface_0__h__cGraphicItemInterface(l_item)), VectorCenterGenerator__uget_dx(this), VectorCenterGenerator__uget_dy(this))
+            l_newPoints := Points__new_0__h()
+            jm_addPoints_1__hO__cPoints(l_newPoints, l_list)
+            jm_setPointsInterface_1__hO__cGraphicItemInterface(l_item, l_newPoints)
+            l_index := l_index + 1
+        END
+END m_transform_1__pO_rV;
+PROCEDURE (this: VectorCenterGenerator) m_getInstance_1__pO_rV*(l_pointVector: Object);
+  VAR
+    l_size: INT32
+    l_point: Object
+    l_index: INT32
+    l_e: Object
+    jres_N72460: JAny
+    jexc_N72460: Object
+    jtbrk_N72460: BOOLEAN
+    jtcont_N72460: BOOLEAN
+  PROCEDURE jtry_N72460();
+  BEGIN
+            l_size := jm_size_0__h__cBasicArrayList(l_pointVector)
+            l_index := 0
+            WHILE (l_index < l_size) DO
+                l_point := jcast_GPoint(jm_get_1__hI__cBasicArrayList(l_pointVector, l_index))
+                IF (jm_getX_0__h__cGPoint(l_point) < this.f_minX) THEN
+                    this.f_minX := jm_getX_0__h__cGPoint(l_point)
+                END
+                IF (jm_getX_0__h__cGPoint(l_point) > this.f_maxX) THEN
+                    this.f_maxX := jm_getX_0__h__cGPoint(l_point)
+                END
+                IF (jm_getY_0__h__cGPoint(l_point) < this.f_minY) THEN
+                    this.f_minY := jm_getY_0__h__cGPoint(l_point)
+                END
+                IF (jm_getY_0__h__cGPoint(l_point) > this.f_maxY) THEN
+                    this.f_maxY := jm_getY_0__h__cGPoint(l_point)
+                END
+                l_index := l_index + 1
+            END
+  END jtry_N72460;
+BEGIN
+        jtbrk_N72460 := FALSE; jtcont_N72460 := FALSE
+        PCALL(jres_N72460, jtry_N72460)
+        IF jres_N72460 # NIL THEN
+            jexc_N72460 := jr_excObj(jres_N72460)
+            IF jisa_Exception(jexc_N72460) THEN
+                l_e := jexc_N72460
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_GET_INSTANCE__cCommonStrings(this.f_commonStrings), l_e)
+            jr_throw(l_e)
+            ELSE
+                RAISE(jres_N72460)
+            END
+        END
+END m_getInstance_1__pO_rV;
+PROCEDURE VectorCenterGenerator__s_translate_3__pOII*(l_list: Object; l_x: INT32; l_y: INT32): Object;
+  VAR
+    l_graphicsPipe: Object
+BEGIN
+    VectorCenterGenerator__clinit()
+        l_graphicsPipe := BasicGraphicsPipeline__new_1__hO(l_list)
+        jm_createMatrix_0__h__cBasicGraphicsPipeline(l_graphicsPipe)
+        jm_translate_2__hII__cBasicGraphicsPipeline(l_graphicsPipe, l_x, l_y)
+        RETURN jm_getMatrix_0__h__cBasicGraphicsPipeline(l_graphicsPipe)
+    RETURN NIL
+END VectorCenterGenerator__s_translate_3__pOII;
+PROCEDURE (this: VectorCenterGenerator) m_getWidth_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_width
+    RETURN 0
+END m_getWidth_0__p_rI;
+PROCEDURE (this: VectorCenterGenerator) m_setWidth_1__pI_rV*(l_width: INT32);
+BEGIN
+        this.f_width := l_width
+END m_setWidth_1__pI_rV;
+PROCEDURE (this: VectorCenterGenerator) m_getHeight_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_height
+    RETURN 0
+END m_getHeight_0__p_rI;
+PROCEDURE (this: VectorCenterGenerator) m_setHeight_1__pI_rV*(l_height: INT32);
+BEGIN
+        this.f_height := l_height
+END m_setHeight_1__pI_rV;
 

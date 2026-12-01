@@ -1,108 +1,82 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.content*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.content
-unit NotificationUtil;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Command, NotificationManager, LogUtil, NotificationBuilder;
-
-type
-  {AB:TYPES}
-  TNotificationUtil = class(TObject)
-  public
-    logUtil: TLogUtil;
-    notificationManager: TNotificationManager;
-    notificationBuilder: TNotificationBuilder;
-    class var SINGLETON: TNotificationUtil;
-    procedure InitFields;
-        class function getInstance: TNotificationUtil; static;
-        constructor Create;
-        procedure notify(command_: TCommand; resource: string; message: string); virtual;
-  end;
-
-implementation
-uses
-  NotificationBuilderAPI23, CommandUriAction, Notification, PendingIntent, Context, Intent, AndroidInfoFactory, ResourceUtil, CommonStrings;
-
-
-{AB:CODE}
-
-procedure TNotificationUtil.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.notificationManager := TNotificationManager(TJava.ToObject(TResourceUtil.getInstance().getContext().getSystemService(TContext.NOTIFICATION_SERVICE)));
-  
-end;
-    
-
-class function TNotificationUtil.getInstance: TNotificationUtil;
-begin
-        Exit(TNotificationUtil.SINGLETON);
-end;
-    
-
-constructor TNotificationUtil.Create;
-var
-  SDK_VERSION: Integer;
-begin
-    inherited Create;
-    InitFields;
-        SDK_VERSION := TAndroidInfoFactory.getInstance().getVersion();
-        if (SDK_VERSION) > (22) then begin
-            Self.notificationBuilder := TNotificationBuilderAPI23.Create();
-        end else begin
-            Self.notificationBuilder := TNotificationBuilder.NULL_NOTIFICATION_BUILDER;
-        end;
-end;
-    
-
-procedure TNotificationUtil.notify(command_: TCommand; resource: string; message: string);
-var
-  context_: TContext;
-  intent_: TIntent;
-  integer_: Integer;
-  FLAG_IMMUTABLE: Integer;
-  SDK_VERSION: Integer;
-  pendingIntent_: TPendingIntent;
-  commonStrings_: TCommonStrings;
-begin
-        context_ := TResourceUtil.getInstance().getContext();
-        intent_ := TCommandUriAction.getInstance().getIntent(command_);
-        integer_ := TResourceUtil.getInstance().getResourceId(resource);
-        FLAG_IMMUTABLE := (1) shl (26);
-        SDK_VERSION := TAndroidInfoFactory.getInstance().getVersion();
-        pendingIntent_ := TPendingIntent.getActivity(context_, 0, intent_, TJava.IfThen<Variant>((SDK_VERSION) > (22), FLAG_IMMUTABLE, 0));
-        if (Self.notificationBuilder) = (nil) then begin
-            commonStrings_ := TCommonStrings.getInstance();
-            Self.logUtil.putF(commonStrings_.EXCEPTION, TJava.Box(Self), commonStrings_.NOT_IMPLEMENTED);
-            Exit;
-        end;
-        Self.notificationBuilder.build(context_, command_, message, integer_, pendingIntent_);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TNotificationUtil.SINGLETON := TNotificationUtil.Create();
-  {AB:END}
-
-end.
+(*jclass NotificationUtil extends Object*)
+TYPE
+  NotificationUtil* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_notificationManager*: Object
+    f_notificationBuilder*: Object
+  END
+VAR
+  NotificationUtil__sinit: BOOLEAN
+  NotificationUtil__sv_SINGLETON*: Object
+PROCEDURE NotificationUtil__sget_SINGLETON*(): Object; BEGIN NotificationUtil__clinit(); RETURN NotificationUtil__sv_SINGLETON END NotificationUtil__sget_SINGLETON;
+PROCEDURE NotificationUtil__sset_SINGLETON*(v: Object): Object; BEGIN NotificationUtil__clinit(); NotificationUtil__sv_SINGLETON := v; RETURN v END NotificationUtil__sset_SINGLETON;
+PROCEDURE NotificationUtil__clinit*();
+BEGIN
+    IF NotificationUtil__sinit THEN RETURN END
+    NotificationUtil__sinit := TRUE
+    Object__clinit()
+    NotificationUtil__sv_SINGLETON := NotificationUtil__new_0__h()
+END NotificationUtil__clinit;
+PROCEDURE NotificationUtil__initFields*(this: NotificationUtil);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_notificationManager := jcast_NotificationManager(jm_getSystemService_1__hU__cContext(jm_getContext_0__h__cResourceUtil(ResourceUtil__s_getInstance_0__h()), Context__sget_NOTIFICATION_SERVICE()))
+END NotificationUtil__initFields;
+PROCEDURE NotificationUtil__s_getInstance_0__p*(): Object;
+BEGIN
+    NotificationUtil__clinit()
+        RETURN NotificationUtil__sget_SINGLETON()
+    RETURN NIL
+END NotificationUtil__s_getInstance_0__p;
+PROCEDURE NotificationUtil__init_0__p*(this: NotificationUtil);
+  VAR
+    l_SDK_VERSION: INT32
+BEGIN
+    Object__init_0__h(this)
+    NotificationUtil__initFields(this)
+        l_SDK_VERSION := jm_getVersion_0__h__cAndroidInfoFactory(AndroidInfoFactory__s_getInstance_0__h())
+        IF (l_SDK_VERSION > 22) THEN
+            this.f_notificationBuilder := NotificationBuilderAPI23__new_0__h()
+        ELSE
+            this.f_notificationBuilder := NotificationBuilder__sget_NULL_NOTIFICATION_BUILDER()
+        END
+END NotificationUtil__init_0__p;
+PROCEDURE NotificationUtil__new_0__p*(): Object;
+  VAR this: NotificationUtil
+BEGIN
+    NotificationUtil__clinit()
+    NEW(this)
+    NotificationUtil__init_0__p(this)
+    RETURN this
+END NotificationUtil__new_0__p;
+PROCEDURE (this: NotificationUtil) m_notify_3__pOTT_rV*(l_command: Object; l_resource: Object; l_message: Object);
+  VAR
+    l_context: Object
+    l_intent: Object
+    l_integer: Object
+    l_FLAG_IMMUTABLE: INT32
+    l_SDK_VERSION: INT32
+    l_pendingIntent: Object
+    l_commonStrings: Object
+  PROCEDURE jif_N71459(): INT32;
+  BEGIN
+    IF (l_SDK_VERSION > 22) THEN RETURN l_FLAG_IMMUTABLE ELSE RETURN 0 END
+  END jif_N71459;
+BEGIN
+        l_context := jm_getContext_0__h__cResourceUtil(ResourceUtil__s_getInstance_0__h())
+        l_intent := jm_getIntent_1__hO__cCommandUriAction(CommandUriAction__s_getInstance_0__h(), l_command)
+        l_integer := jm_getResourceId_1__hT__cResourceUtil(ResourceUtil__s_getInstance_0__h(), l_resource)
+        l_FLAG_IMMUTABLE := jr_ishl(1, 26)
+        l_SDK_VERSION := jm_getVersion_0__h__cAndroidInfoFactory(AndroidInfoFactory__s_getInstance_0__h())
+        l_pendingIntent := PendingIntent__s_getActivity_4__hOIOI(l_context, 0, l_intent, jif_N71459())
+        IF (this.f_notificationBuilder = NIL) THEN
+            l_commonStrings := CommonStrings__s_getInstance_0__h()
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(l_commonStrings), this, jgetf_NOT_IMPLEMENTED__cCommonStrings(l_commonStrings))
+            RETURN
+        END
+        jm_build_5__hOOTOO__cNotificationBuilder(this.f_notificationBuilder, l_context, l_command, l_message, l_integer, l_pendingIntent)
+END m_notify_3__pOTT_rV;
 

@@ -1,195 +1,142 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.input.automation.module*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.input.automation.module
-unit ImageComparatorConstraints;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicArrayList, GPoint, LogUtil, ImageComparatorConstraintsInterface;
-
-type
-  {AB:TYPES}
-  TImageComparatorConstraints = class(TInterfacedObject, IImageComparatorConstraintsInterface)
-  public
-    logUtil: TLogUtil;
-    avoidVector: TBasicArrayList;
-    maxNonMatchingPixelDeltas: Integer;
-    doImageComparisonEveryNthFrame: Integer;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create(doImageComparisonEveryNthFrame: Integer);
-        function getAvoidVector: TBasicArrayList; virtual;
-        function isColorAllowed(frame: Integer; point: TGPoint; color_: TColor): Boolean; virtual;
-        function isCollisionWithAvoidRectangles(rectangle_: TRectangle): Boolean; overload; virtual;
-        function isCollisionWithAvoidRectangles(point: TGPoint): Boolean; overload; virtual;
-        procedure setAvoidVector(avoidVector: TBasicArrayList); virtual;
-        function getMaxNonMatchingPixelDeltas: Integer; virtual;
-        procedure setMaxNonMatchingPixelDeltas(maxNonMatchingPixelDeltas: Integer); virtual;
-        function isFrameAllowed(frame: Integer): Boolean; virtual;
-        function isImageValid(bufferedImage_: TBufferedImage): Boolean; virtual;
-        procedure log; virtual;
-  end;
-
-implementation
-uses
-  BasicArrayListD, RectangleCollisionUtil;
-
-
-{AB:CODE}
-
-procedure TImageComparatorConstraints.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  
-  
-  
-end;
-
-function TImageComparatorConstraints.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TImageComparatorConstraints.Create(doImageComparisonEveryNthFrame: Integer);
-begin
-    inherited Create;
-    InitFields;
-        Self.doImageComparisonEveryNthFrame := doImageComparisonEveryNthFrame;
-        Self.setAvoidVector(TBasicArrayListD.Create());
-end;
-    
-
-function TImageComparatorConstraints.getAvoidVector: TBasicArrayList;
-begin
-        Exit(Self.avoidVector);
-end;
-    
-
-function TImageComparatorConstraints.isColorAllowed(frame: Integer; point: TGPoint; color_: TColor): Boolean;
-begin
-        raise SysUtils.Exception.Create('');
-end;
-    
-
-function TImageComparatorConstraints.isCollisionWithAvoidRectangles(rectangle_: TRectangle): Boolean;
-var
-  isCollsionWithAvoidRectangles: Boolean;
-  avoidVector: TBasicArrayList;
-  size: Integer;
-  avoidRectangle: TRectangle;
-  index: Integer;
-begin
-        isCollsionWithAvoidRectangles := False;
-        avoidVector := Self.getAvoidVector();
-        size := avoidVector.size();
-        for index := 0 to size - 1 do begin
-            avoidRectangle := TRectangle(TJava.ToObject(avoidVector.get(index)));
-            if TRectangleCollisionUtil.isCollision(avoidRectangle, rectangle_) then begin
-                isCollsionWithAvoidRectangles := True;
-            end;
-        end;
-        Exit(isCollsionWithAvoidRectangles);
-end;
-    
-
-function TImageComparatorConstraints.isCollisionWithAvoidRectangles(point: TGPoint): Boolean;
-var
-  isCollsionWithAvoidRectangles: Boolean;
-  avoidVector: TBasicArrayList;
-  size: Integer;
-  avoidRectangle: TRectangle;
-  index: Integer;
-begin
-        isCollsionWithAvoidRectangles := False;
-        avoidVector := Self.getAvoidVector();
-        size := avoidVector.size();
-        for index := 0 to size - 1 do begin
-            avoidRectangle := TRectangle(TJava.ToObject(avoidVector.get(index)));
-            if TRectangleCollisionUtil.isCollision(avoidRectangle, point) then begin
-                isCollsionWithAvoidRectangles := True;
-                Break;
-            end;
-        end;
-        Exit(isCollsionWithAvoidRectangles);
-end;
-    
-
-procedure TImageComparatorConstraints.setAvoidVector(avoidVector: TBasicArrayList);
-begin
-        Self.avoidVector := avoidVector;
-end;
-    
-
-function TImageComparatorConstraints.getMaxNonMatchingPixelDeltas: Integer;
-begin
-        Exit(Self.maxNonMatchingPixelDeltas);
-end;
-    
-
-procedure TImageComparatorConstraints.setMaxNonMatchingPixelDeltas(maxNonMatchingPixelDeltas: Integer);
-begin
-        Self.maxNonMatchingPixelDeltas := maxNonMatchingPixelDeltas;
-end;
-    
-
-function TImageComparatorConstraints.isFrameAllowed(frame: Integer): Boolean;
-var
-  remainder: Integer;
-begin
-        remainder := ((((frame) + (1))) mod (Self.doImageComparisonEveryNthFrame));
-        Self.logUtil.putF(' Frame: ' + IntToStr(frame) + ' remainder: ' + IntToStr(remainder) + ' this.doImageComparisonEveryNthFrame: ' + IntToStr(Self.doImageComparisonEveryNthFrame), TJava.Box(Self), 'isCollisionWithAvoidRectangles');
-        if (remainder) = (0) then begin
-            Exit(True);
-        end else begin
-            Exit(False);
-        end;
-end;
-    
-
-// throws Exception
-function TImageComparatorConstraints.isImageValid(bufferedImage_: TBufferedImage): Boolean;
-begin
-        raise SysUtils.Exception.Create('');
-end;
-    
-
-procedure TImageComparatorConstraints.log;
-var
-  avoidVector: TBasicArrayList;
-  size: Integer;
-  avoidRectangle: TRectangle;
-  index: Integer;
-begin
-        avoidVector := Self.getAvoidVector();
-        size := avoidVector.size();
-        for index := 0 to size - 1 do begin
-            avoidRectangle := TRectangle(TJava.ToObject(avoidVector.get(index)));
-            Self.logUtil.putF('Avoid Rectangle: ' + TJava.ToString(avoidRectangle), TJava.Box(Self), 'log');
-        end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass ImageComparatorConstraints extends Object implements ImageComparatorConstraintsInterface*)
+TYPE
+  ImageComparatorConstraints* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_avoidVector*: Object
+    f_maxNonMatchingPixelDeltas*: INT32
+    f_doImageComparisonEveryNthFrame*: INT32
+  END
+VAR
+  ImageComparatorConstraints__sinit: BOOLEAN
+PROCEDURE ImageComparatorConstraints__clinit*();
+BEGIN
+    IF ImageComparatorConstraints__sinit THEN RETURN END
+    ImageComparatorConstraints__sinit := TRUE
+    Object__clinit()
+END ImageComparatorConstraints__clinit;
+PROCEDURE ImageComparatorConstraints__initFields*(this: ImageComparatorConstraints);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+END ImageComparatorConstraints__initFields;
+PROCEDURE ImageComparatorConstraints__init_1__pI*(this: ImageComparatorConstraints; l_doImageComparisonEveryNthFrame: INT32);
+BEGIN
+    Object__init_0__h(this)
+    ImageComparatorConstraints__initFields(this)
+        this.f_doImageComparisonEveryNthFrame := l_doImageComparisonEveryNthFrame
+        ImageComparatorConstraints__u_setAvoidVector_1__hO(this, BasicArrayListD__new_0__h())
+END ImageComparatorConstraints__init_1__pI;
+PROCEDURE ImageComparatorConstraints__new_1__pI*(l_doImageComparisonEveryNthFrame: INT32): Object;
+  VAR this: ImageComparatorConstraints
+BEGIN
+    ImageComparatorConstraints__clinit()
+    NEW(this)
+    ImageComparatorConstraints__init_1__pI(this, l_doImageComparisonEveryNthFrame)
+    RETURN this
+END ImageComparatorConstraints__new_1__pI;
+PROCEDURE (this: ImageComparatorConstraints) m_getAvoidVector_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_avoidVector
+    RETURN NIL
+END m_getAvoidVector_0__p_rO;
+PROCEDURE (this: ImageComparatorConstraints) m_isColorAllowed_3__pIOO_rZ*(l_frame: INT32; l_point: Object; l_color: Object): BOOLEAN;
+BEGIN
+        jr_throw(RuntimeException__new_0__h())
+    RETURN FALSE
+END m_isColorAllowed_3__pIOO_rZ;
+PROCEDURE (this: ImageComparatorConstraints) m_isCollisionWithAvoidRectangles_1__pO_rZ*(l_rectangle: Object): BOOLEAN;
+  VAR
+    l_isCollsionWithAvoidRectangles: BOOLEAN
+    l_avoidVector: Object
+    l_size: INT32
+    l_avoidRectangle: Object
+    l_index: INT32
+BEGIN
+        l_isCollsionWithAvoidRectangles := FALSE
+        l_avoidVector := ImageComparatorConstraints__u_getAvoidVector_0__h(this)
+        l_size := jm_size_0__h__cBasicArrayList(l_avoidVector)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_avoidRectangle := jcast_Rectangle(jm_get_1__hI__cBasicArrayList(l_avoidVector, l_index))
+            IF RectangleCollisionUtil__s_isCollision_2__hOO(l_avoidRectangle, l_rectangle) THEN
+                l_isCollsionWithAvoidRectangles := TRUE
+            END
+            l_index := l_index + 1
+        END
+        RETURN l_isCollsionWithAvoidRectangles
+    RETURN FALSE
+END m_isCollisionWithAvoidRectangles_1__pO_rZ;
+PROCEDURE (this: ImageComparatorConstraints) m_isCollisionWithAvoidRectangles_1__pO_rZ*(l_point: Object): BOOLEAN;
+  VAR
+    l_isCollsionWithAvoidRectangles: BOOLEAN
+    l_avoidVector: Object
+    l_size: INT32
+    l_avoidRectangle: Object
+    l_index: INT32
+BEGIN
+        l_isCollsionWithAvoidRectangles := FALSE
+        l_avoidVector := ImageComparatorConstraints__u_getAvoidVector_0__h(this)
+        l_size := jm_size_0__h__cBasicArrayList(l_avoidVector)
+        l_index := 0
+        LOOP
+            IF ~((l_index < l_size)) THEN EXIT END
+            l_avoidRectangle := jcast_Rectangle(jm_get_1__hI__cBasicArrayList(l_avoidVector, l_index))
+            IF RectangleCollisionUtil__s_isCollision_2__hOO(l_avoidRectangle, l_point) THEN
+                l_isCollsionWithAvoidRectangles := TRUE
+                EXIT
+            END
+            l_index := l_index + 1
+        END
+        RETURN l_isCollsionWithAvoidRectangles
+    RETURN FALSE
+END m_isCollisionWithAvoidRectangles_1__pO_rZ;
+PROCEDURE (this: ImageComparatorConstraints) m_setAvoidVector_1__pO_rV*(l_avoidVector: Object);
+BEGIN
+        this.f_avoidVector := l_avoidVector
+END m_setAvoidVector_1__pO_rV;
+PROCEDURE (this: ImageComparatorConstraints) m_getMaxNonMatchingPixelDeltas_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_maxNonMatchingPixelDeltas
+    RETURN 0
+END m_getMaxNonMatchingPixelDeltas_0__p_rI;
+PROCEDURE (this: ImageComparatorConstraints) m_setMaxNonMatchingPixelDeltas_1__pI_rV*(l_maxNonMatchingPixelDeltas: INT32);
+BEGIN
+        this.f_maxNonMatchingPixelDeltas := l_maxNonMatchingPixelDeltas
+END m_setMaxNonMatchingPixelDeltas_1__pI_rV;
+PROCEDURE (this: ImageComparatorConstraints) m_isFrameAllowed_1__pI_rZ*(l_frame: INT32): BOOLEAN;
+  VAR
+    l_remainder: INT32
+BEGIN
+        l_remainder := (jr_irem(((l_frame + 1)), this.f_doImageComparisonEveryNthFrame))
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_concat(jr_concat(jr_concat(jr_concat(jr_str(" Frame: "), jr_strI(l_frame)), jr_str(" remainder: ")), jr_strI(l_remainder)), jr_str(" this.doImageComparisonEveryNthFrame: ")), jr_strI(this.f_doImageComparisonEveryNthFrame)), this, jr_str("isCollisionWithAvoidRectangles"))
+        IF (l_remainder = 0) THEN
+            RETURN TRUE
+        ELSE
+            RETURN FALSE
+        END
+    RETURN FALSE
+END m_isFrameAllowed_1__pI_rZ;
+PROCEDURE (this: ImageComparatorConstraints) m_isImageValid_1__pO_rZ*(l_bufferedImage: Object): BOOLEAN;
+BEGIN
+        jr_throw(RuntimeException__new_0__h())
+    RETURN FALSE
+END m_isImageValid_1__pO_rZ;
+PROCEDURE (this: ImageComparatorConstraints) m_log_0__p_rV*();
+  VAR
+    l_avoidVector: Object
+    l_size: INT32
+    l_avoidRectangle: Object
+    l_index: INT32
+BEGIN
+        l_avoidVector := ImageComparatorConstraints__u_getAvoidVector_0__h(this)
+        l_size := jm_size_0__h__cBasicArrayList(l_avoidVector)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            l_avoidRectangle := jcast_Rectangle(jm_get_1__hI__cBasicArrayList(l_avoidVector, l_index))
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_str("Avoid Rectangle: "), jr_strO(l_avoidRectangle)), this, jr_str("log"))
+            l_index := l_index + 1
+        END
+END m_log_0__p_rV;
 

@@ -1,192 +1,153 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.logic.visual.dhtml.style.color*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.logic.visual.dhtml.style.color
-unit ColorsView;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, DomNodeInterface, CommonPhoneStrings, Document, Node;
-
-type
-  {AB:TYPES}
-  TColorsView = class(TInterfacedObject, IDomNodeInterface)
-  public
-    commonPhoneStrings: TCommonPhoneStrings;
-    HEXRADIX: Integer;
-    MAX: Integer;
-    delta: Integer;
-    procedure InitFields;
-    function JavaObject: TObject;
-        constructor Create;
-        function getColorNode(document_: TDocument; redIndex: Integer; greenIndex: Integer; blueIndex: Integer): TNode; virtual;
-        function toXmlNode(document_: TDocument): TNode; virtual;
-  end;
-
-implementation
-uses
-  ColorData, ColorsData, ModDomHelper, StringMaker;
-
-
-{AB:CODE}
-
-procedure TColorsView.InitFields;
-begin
-  Self.commonPhoneStrings := TCommonPhoneStrings.getInstance();
-  Self.HEXRADIX := 16;
-  Self.MAX := 255;
-  Self.delta := 20;
-end;
-
-function TColorsView.JavaObject: TObject;
-begin
-  Result := Self;
-end;
-    
-
-constructor TColorsView.Create;
-begin
-    inherited Create;
-    InitFields;
-end;
-    
-
-// throws Exception
-function TColorsView.getColorNode(document_: TDocument; redIndex: Integer; greenIndex: Integer; blueIndex: Integer): TNode;
-var
-  hexColorStringBuffer: TStringMaker;
-  colorNode: TNode;
-begin
-        hexColorStringBuffer := TStringMaker.Create();
-        if (redIndex) < (Self.HEXRADIX) then begin
-            hexColorStringBuffer.append(Self.commonPhoneStrings.ZERO);
-        end;
-        hexColorStringBuffer.append(TInteger.toString(redIndex, Self.HEXRADIX));
-        if (greenIndex) < (Self.HEXRADIX) then begin
-            hexColorStringBuffer.append(Self.commonPhoneStrings.ZERO);
-        end;
-        hexColorStringBuffer.append(TInteger.toString(greenIndex, Self.HEXRADIX));
-        if (blueIndex) < (Self.HEXRADIX) then begin
-            hexColorStringBuffer.append(Self.commonPhoneStrings.ZERO);
-        end;
-        hexColorStringBuffer.append(TInteger.toString(blueIndex, Self.HEXRADIX));
-        colorNode := TModDomHelper.createNameValueNodes(document_, TColorData.getInstance().NAME, hexColorStringBuffer.toString());
-        Exit(colorNode);
-end;
-    
-
-// throws Exception
-function TColorsView.toXmlNode(document_: TDocument): TNode;
-var
-  node_: TNode;
-  blackNode: TNode;
-  hexColorStringBuffer: TStringMaker;
-  colorNode: TNode;
-  index: Integer;
-  whiteNode: TNode;
-  redIndex: Integer;
-  greenIndex: Integer;
-  blueIndex: Integer;
-begin
-        node_ := TModDomHelper.createNameValueNodes(document_, TColorsData.getInstance().NAME, 'RGB Colors In Hex');
-        blackNode := TModDomHelper.createNameValueNodes(document_, TColorData.getInstance().NAME, '000000');
-        node_.appendChild(blackNode);
-        index := 0;
-        while (index) < (Self.MAX) do begin
-            hexColorStringBuffer := TStringMaker.Create();
-            if (index) < (Self.HEXRADIX) then begin
-                hexColorStringBuffer.append(Self.commonPhoneStrings.ZERO);
-            end;
-            hexColorStringBuffer.append(TInteger.toString(index, Self.HEXRADIX));
-            if (index) < (Self.HEXRADIX) then begin
-                hexColorStringBuffer.append(Self.commonPhoneStrings.ZERO);
-            end;
-            hexColorStringBuffer.append(TInteger.toString(index, Self.HEXRADIX));
-            if (index) < (Self.HEXRADIX) then begin
-                hexColorStringBuffer.append(Self.commonPhoneStrings.ZERO);
-            end;
-            hexColorStringBuffer.append(TInteger.toString(index, Self.HEXRADIX));
-            colorNode := TModDomHelper.createNameValueNodes(document_, TColorData.getInstance().NAME, hexColorStringBuffer.toString());
-            node_.appendChild(colorNode);
-            index := (index) + (Self.delta);
-        end;
-        whiteNode := TModDomHelper.createNameValueNodes(document_, TColorData.getInstance().NAME, 'FFFFFF');
-        node_.appendChild(whiteNode);
-        blueIndex := (Self.MAX) div (2);
-        while (blueIndex) < (Self.MAX) do begin
-            greenIndex := 0;
-            while (greenIndex) < ((Self.MAX) div (2)) do begin
-                redIndex := 0;
-                while (redIndex) < ((Self.MAX) div (2)) do begin
-                    node_.appendChild(Self.getColorNode(document_, redIndex, greenIndex, blueIndex));
-                    redIndex := (redIndex) + (Self.delta);
-                end;
-                greenIndex := (greenIndex) + (Self.delta);
-            end;
-            blueIndex := (blueIndex) + (Self.delta);
-        end;
-        redIndex := (Self.MAX) div (2);
-        while (redIndex) < (Self.MAX) do begin
-            greenIndex := 0;
-            while (greenIndex) < ((Self.MAX) div (2)) do begin
-                blueIndex := 0;
-                while (blueIndex) < ((Self.MAX) div (2)) do begin
-                    node_.appendChild(Self.getColorNode(document_, redIndex, greenIndex, blueIndex));
-                    blueIndex := (blueIndex) + (Self.delta);
-                end;
-                greenIndex := (greenIndex) + (Self.delta);
-            end;
-            redIndex := (redIndex) + (Self.delta);
-        end;
-        greenIndex := (Self.MAX) div (2);
-        while (greenIndex) < (Self.MAX) do begin
-            redIndex := 0;
-            while (redIndex) < ((Self.MAX) div (2)) do begin
-                blueIndex := 0;
-                while (blueIndex) < ((Self.MAX) div (2)) do begin
-                    node_.appendChild(Self.getColorNode(document_, redIndex, greenIndex, blueIndex));
-                    blueIndex := (blueIndex) + (Self.delta);
-                end;
-                redIndex := (redIndex) + (Self.delta);
-            end;
-            greenIndex := (greenIndex) + (Self.delta);
-        end;
-        greenIndex := 0;
-        while (greenIndex) < (Self.MAX) do begin
-            redIndex := 0;
-            while (redIndex) < (Self.MAX) do begin
-                blueIndex := 0;
-                while (blueIndex) < (Self.MAX) do begin
-                    node_.appendChild(Self.getColorNode(document_, redIndex, greenIndex, blueIndex));
-                    blueIndex := (blueIndex) + ((2) * (Self.delta));
-                end;
-                redIndex := (redIndex) + ((2) * (Self.delta));
-            end;
-            greenIndex := (greenIndex) + ((2) * (Self.delta));
-        end;
-        Exit(node_);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass ColorsView extends Object implements DomNodeInterface*)
+TYPE
+  ColorsView* = POINTER TO RECORD (Object)
+    f_commonPhoneStrings*: Object
+    f_HEXRADIX*: INT32
+    f_MAX*: INT32
+    f_delta*: INT32
+  END
+VAR
+  ColorsView__sinit: BOOLEAN
+PROCEDURE ColorsView__clinit*();
+BEGIN
+    IF ColorsView__sinit THEN RETURN END
+    ColorsView__sinit := TRUE
+    Object__clinit()
+END ColorsView__clinit;
+PROCEDURE ColorsView__initFields*(this: ColorsView);
+BEGIN
+    this.f_commonPhoneStrings := CommonPhoneStrings__s_getInstance_0__h()
+    this.f_HEXRADIX := 16
+    this.f_MAX := 255
+    this.f_delta := 20
+END ColorsView__initFields;
+PROCEDURE ColorsView__init_0__p*(this: ColorsView);
+BEGIN
+    Object__init_0__h(this)
+    ColorsView__initFields(this)
+END ColorsView__init_0__p;
+PROCEDURE ColorsView__new_0__p*(): Object;
+  VAR this: ColorsView
+BEGIN
+    ColorsView__clinit()
+    NEW(this)
+    ColorsView__init_0__p(this)
+    RETURN this
+END ColorsView__new_0__p;
+PROCEDURE (this: ColorsView) m_getColorNode_4__pOIII_rO*(l_document: Object; l_redIndex: INT32; l_greenIndex: INT32; l_blueIndex: INT32): Object;
+  VAR
+    l_hexColorStringBuffer: Object
+    l_colorNode: Object
+BEGIN
+        l_hexColorStringBuffer := StringMaker__new_0__h()
+        IF (l_redIndex < this.f_HEXRADIX) THEN
+            jm_append_1__hT__cStringMaker(l_hexColorStringBuffer, jgetf_ZERO__cCommonPhoneStrings(this.f_commonPhoneStrings))
+        END
+        jm_append_1__hT__cStringMaker(l_hexColorStringBuffer, Integer__s_toString_2__hII(l_redIndex, ColorsView__uget_HEXRADIX(this)))
+        IF (l_greenIndex < this.f_HEXRADIX) THEN
+            jm_append_1__hT__cStringMaker(l_hexColorStringBuffer, jgetf_ZERO__cCommonPhoneStrings(this.f_commonPhoneStrings))
+        END
+        jm_append_1__hT__cStringMaker(l_hexColorStringBuffer, Integer__s_toString_2__hII(l_greenIndex, ColorsView__uget_HEXRADIX(this)))
+        IF (l_blueIndex < this.f_HEXRADIX) THEN
+            jm_append_1__hT__cStringMaker(l_hexColorStringBuffer, jgetf_ZERO__cCommonPhoneStrings(this.f_commonPhoneStrings))
+        END
+        jm_append_1__hT__cStringMaker(l_hexColorStringBuffer, Integer__s_toString_2__hII(l_blueIndex, ColorsView__uget_HEXRADIX(this)))
+        l_colorNode := ModDomHelper__s_createNameValueNodes_3__hOTT(l_document, jgetf_NAME__cColorData(ColorData__s_getInstance_0__h()), jm_toString_0__h__cStringMaker(l_hexColorStringBuffer))
+        RETURN l_colorNode
+    RETURN NIL
+END m_getColorNode_4__pOIII_rO;
+PROCEDURE (this: ColorsView) m_toXmlNode_1__pO_rO*(l_document: Object): Object;
+  VAR
+    l_node: Object
+    l_blackNode: Object
+    l_hexColorStringBuffer: Object
+    l_colorNode: Object
+    l_index: INT32
+    l_whiteNode: Object
+    l_redIndex: INT32
+    l_greenIndex: INT32
+    l_blueIndex: INT32
+BEGIN
+        l_node := ModDomHelper__s_createNameValueNodes_3__hOTT(l_document, jgetf_NAME__cColorsData(ColorsData__s_getInstance_0__h()), jr_str("RGB Colors In Hex"))
+        l_blackNode := ModDomHelper__s_createNameValueNodes_3__hOTT(l_document, jgetf_NAME__cColorData(ColorData__s_getInstance_0__h()), jr_str("000000"))
+        jm_appendChild_1__hO__cNode(l_node, l_blackNode)
+        l_index := 0
+        WHILE (l_index < this.f_MAX) DO
+            l_hexColorStringBuffer := StringMaker__new_0__h()
+            IF (l_index < this.f_HEXRADIX) THEN
+                jm_append_1__hT__cStringMaker(l_hexColorStringBuffer, jgetf_ZERO__cCommonPhoneStrings(this.f_commonPhoneStrings))
+            END
+            jm_append_1__hT__cStringMaker(l_hexColorStringBuffer, Integer__s_toString_2__hII(l_index, ColorsView__uget_HEXRADIX(this)))
+            IF (l_index < this.f_HEXRADIX) THEN
+                jm_append_1__hT__cStringMaker(l_hexColorStringBuffer, jgetf_ZERO__cCommonPhoneStrings(this.f_commonPhoneStrings))
+            END
+            jm_append_1__hT__cStringMaker(l_hexColorStringBuffer, Integer__s_toString_2__hII(l_index, ColorsView__uget_HEXRADIX(this)))
+            IF (l_index < this.f_HEXRADIX) THEN
+                jm_append_1__hT__cStringMaker(l_hexColorStringBuffer, jgetf_ZERO__cCommonPhoneStrings(this.f_commonPhoneStrings))
+            END
+            jm_append_1__hT__cStringMaker(l_hexColorStringBuffer, Integer__s_toString_2__hII(l_index, ColorsView__uget_HEXRADIX(this)))
+            l_colorNode := ModDomHelper__s_createNameValueNodes_3__hOTT(l_document, jgetf_NAME__cColorData(ColorData__s_getInstance_0__h()), jm_toString_0__h__cStringMaker(l_hexColorStringBuffer))
+            jm_appendChild_1__hO__cNode(l_node, l_colorNode)
+            l_index := (l_index + this.f_delta)
+        END
+        l_whiteNode := ModDomHelper__s_createNameValueNodes_3__hOTT(l_document, jgetf_NAME__cColorData(ColorData__s_getInstance_0__h()), jr_str("FFFFFF"))
+        jm_appendChild_1__hO__cNode(l_node, l_whiteNode)
+        l_blueIndex := jr_idiv(this.f_MAX, 2)
+        WHILE (l_blueIndex < this.f_MAX) DO
+            l_greenIndex := 0
+        WHILE (l_greenIndex < jr_idiv(this.f_MAX, 2)) DO
+                l_redIndex := 0
+        WHILE (l_redIndex < jr_idiv(this.f_MAX, 2)) DO
+                    jm_appendChild_1__hO__cNode(l_node, ColorsView__u_getColorNode_4__hOIII(this, l_document, l_redIndex, l_greenIndex, l_blueIndex))
+            l_redIndex := (l_redIndex + this.f_delta)
+                END
+            l_greenIndex := (l_greenIndex + this.f_delta)
+            END
+            l_blueIndex := (l_blueIndex + this.f_delta)
+        END
+        l_redIndex := jr_idiv(this.f_MAX, 2)
+        WHILE (l_redIndex < this.f_MAX) DO
+            l_greenIndex := 0
+        WHILE (l_greenIndex < jr_idiv(this.f_MAX, 2)) DO
+                l_blueIndex := 0
+        WHILE (l_blueIndex < jr_idiv(this.f_MAX, 2)) DO
+                    jm_appendChild_1__hO__cNode(l_node, ColorsView__u_getColorNode_4__hOIII(this, l_document, l_redIndex, l_greenIndex, l_blueIndex))
+            l_blueIndex := (l_blueIndex + this.f_delta)
+                END
+            l_greenIndex := (l_greenIndex + this.f_delta)
+            END
+            l_redIndex := (l_redIndex + this.f_delta)
+        END
+        l_greenIndex := jr_idiv(this.f_MAX, 2)
+        WHILE (l_greenIndex < this.f_MAX) DO
+            l_redIndex := 0
+        WHILE (l_redIndex < jr_idiv(this.f_MAX, 2)) DO
+                l_blueIndex := 0
+        WHILE (l_blueIndex < jr_idiv(this.f_MAX, 2)) DO
+                    jm_appendChild_1__hO__cNode(l_node, ColorsView__u_getColorNode_4__hOIII(this, l_document, l_redIndex, l_greenIndex, l_blueIndex))
+            l_blueIndex := (l_blueIndex + this.f_delta)
+                END
+            l_redIndex := (l_redIndex + this.f_delta)
+            END
+            l_greenIndex := (l_greenIndex + this.f_delta)
+        END
+        l_greenIndex := 0
+        WHILE (l_greenIndex < this.f_MAX) DO
+            l_redIndex := 0
+        WHILE (l_redIndex < this.f_MAX) DO
+                l_blueIndex := 0
+        WHILE (l_blueIndex < this.f_MAX) DO
+                    jm_appendChild_1__hO__cNode(l_node, ColorsView__u_getColorNode_4__hOIII(this, l_document, l_redIndex, l_greenIndex, l_blueIndex))
+            l_blueIndex := (l_blueIndex + (2 * this.f_delta))
+                END
+            l_redIndex := (l_redIndex + (2 * this.f_delta))
+            END
+            l_greenIndex := (l_greenIndex + (2 * this.f_delta))
+        END
+        RETURN l_node
+    RETURN NIL
+END m_toXmlNode_1__pO_rO;
 

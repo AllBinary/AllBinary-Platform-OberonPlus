@@ -1,214 +1,158 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.game
-unit GameInfo;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, ABHashtable, GameInfoData, GameType, GameMode, PlayerType;
-
-type
-  {AB:TYPES}
-  TGameInfo = class(TObject)
-  public
-    logUtil: TLogUtil;
-    gameInfoData: TGameInfoData;
-    gameType: TGameType;
-    gameMode: TGameMode;
-    playerType: TPlayerType;
-    highestLevel: Integer;
-    currentLevel: Integer;
-    NEW_LEVEL: string;
-    SET_CURRENT_LEVEL: string;
-    NEXT_GAME_LEVEL: string;
-    class var NONE: TGameInfo;
-    class var LEVEL_NAME: string;
-    procedure InitFields;
-        constructor Create(gameType_: TGameType; gameMode_: TGameMode; playerType_: TPlayerType; highestLevel: Integer; currentLevel: Integer);
-        function getGameType: TGameType; virtual;
-        function getGameMode: TGameMode; virtual;
-        function getPlayerType: TPlayerType; virtual;
-        function getHighestLevel: Integer; virtual;
-        procedure setHighestLevel(highestLevel: Integer); virtual;
-        function getCurrentLevel: Integer; virtual;
-        procedure setCurrentLevel(currentLevel: Integer); virtual;
-        procedure nextGameLevel; virtual;
-        procedure previousGameLevel; virtual;
-        function isLastLevel: Boolean; virtual;
-        function toHashtable: TABHashtable<TObject, TObject>; virtual;
-        function toString: string; virtual;
-  end;
-
-implementation
-uses
-  GameTypeFactory, PlayerTypesFactory, StringMaker, StringUtil, CommonSeps, StdUtil, CommonLabels;
-
-
-{AB:CODE}
-
-procedure TGameInfo.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.gameInfoData := TGameInfoData.getInstance();
-  
-  
-  
-  
-  
-  Self.NEW_LEVEL := 'New Level: ';
-  Self.SET_CURRENT_LEVEL := 'setCurrentLevel';
-  Self.NEXT_GAME_LEVEL := 'nextGameLevel';
-end;
-    
-
-constructor TGameInfo.Create(gameType_: TGameType; gameMode_: TGameMode; playerType_: TPlayerType; highestLevel: Integer; currentLevel: Integer);
-begin
-    inherited Create;
-    InitFields;
-        Self.gameType := gameType_;
-        Self.gameMode := gameMode_;
-        Self.setHighestLevel(highestLevel);
-        Self.currentLevel := currentLevel;
-        Self.playerType := playerType_;
-end;
-    
-
-function TGameInfo.getGameType: TGameType;
-begin
-        Exit(Self.gameType);
-end;
-    
-
-function TGameInfo.getGameMode: TGameMode;
-begin
-        Exit(Self.gameMode);
-end;
-    
-
-function TGameInfo.getPlayerType: TPlayerType;
-begin
-        Exit(Self.playerType);
-end;
-    
-
-function TGameInfo.getHighestLevel: Integer;
-begin
-        Exit(Self.highestLevel);
-end;
-    
-
-procedure TGameInfo.setHighestLevel(highestLevel: Integer);
-begin
-        Self.highestLevel := highestLevel;
-end;
-    
-
-function TGameInfo.getCurrentLevel: Integer;
-begin
-        Exit(Self.currentLevel);
-end;
-    
-
-procedure TGameInfo.setCurrentLevel(currentLevel: Integer);
-begin
-        Self.currentLevel := currentLevel;
-        Self.logUtil.putF(TStringMaker.Create().append(Self.NEW_LEVEL).appendint(Self.getCurrentLevel()).toString(), TJava.Box(Self), Self.SET_CURRENT_LEVEL);
-end;
-    
-
-procedure TGameInfo.nextGameLevel;
-begin
-        if (Self.getCurrentLevel()) < (Self.getHighestLevel()) then begin
-            Inc(Self.currentLevel);
-        end;
-        Self.logUtil.putF(TStringMaker.Create().append(TCommonLabels.getInstance().NEXT).append(TCommonSeps.getInstance().SPACE).append(Self.NEW_LEVEL).appendint(Self.getCurrentLevel()).toString(), TJava.Box(Self), Self.NEXT_GAME_LEVEL);
-end;
-    
-
-procedure TGameInfo.previousGameLevel;
-begin
-        if (Self.getCurrentLevel()) > (1) then begin
-            Dec(Self.currentLevel);
-        end;
-end;
-    
-
-function TGameInfo.isLastLevel: Boolean;
-begin
-        if (Self.getCurrentLevel()) >= (Self.getHighestLevel()) then begin
-            Exit(True);
-        end else begin
-            Exit(False);
-        end;
-end;
-    
-
-function TGameInfo.toHashtable: TABHashtable<TObject, TObject>;
-var
-  hashtable: TABHashtable<TObject, TObject>;
-begin
-        hashtable := TStdUtil.getInstance().createHashtable();
-        hashtable.put(TJava.Box(Self.gameInfoData.GAME_TYPE), TJava.Box(Self.getGameType().toString()));
-        hashtable.put(TJava.Box(Self.gameInfoData.GAME_MODE), TJava.Box(Self.gameMode.toString()));
-        hashtable.put(TJava.Box(Self.gameInfoData.PLAYER_TYPE), TJava.Box(Self.playerType.toString()));
-        hashtable.put(TJava.Box(Self.gameInfoData.HIGHEST_LEVEL), TJava.Box(IntToStr(Self.getHighestLevel())));
-        hashtable.put(TJava.Box(Self.gameInfoData.CURRENT_LEVEL), TJava.Box(IntToStr(Self.currentLevel)));
-        Exit(hashtable);
-end;
-    
-
-function TGameInfo.toString: string;
-var
-  stringBuffer: TStringMaker;
-  commonSeps_: TCommonSeps;
-begin
-        stringBuffer := TStringMaker.Create();
-        commonSeps_ := TCommonSeps.getInstance();
-        stringBuffer.append(Self.gameInfoData.GAME_TYPE);
-        stringBuffer.append(commonSeps_.EQUALS);
-        stringBuffer.append(Self.getGameType().toString());
-        stringBuffer.append(commonSeps_.COMMA_SEP);
-        stringBuffer.append(Self.gameInfoData.GAME_MODE);
-        stringBuffer.append(commonSeps_.EQUALS);
-        stringBuffer.append(Self.gameMode.toString());
-        stringBuffer.append(commonSeps_.COMMA_SEP);
-        stringBuffer.append(Self.gameInfoData.PLAYER_TYPE);
-        stringBuffer.append(commonSeps_.EQUALS);
-        stringBuffer.append(TStringUtil.getInstance().toString(Self.playerType));
-        stringBuffer.append(commonSeps_.COMMA_SEP);
-        stringBuffer.append(Self.gameInfoData.HIGHEST_LEVEL);
-        stringBuffer.append(commonSeps_.EQUALS);
-        stringBuffer.appendint(Self.getHighestLevel());
-        stringBuffer.append(commonSeps_.COMMA_SEP);
-        stringBuffer.append(Self.gameInfoData.CURRENT_LEVEL);
-        stringBuffer.append(commonSeps_.EQUALS);
-        stringBuffer.appendint(Self.currentLevel);
-        Exit(stringBuffer.toString());
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TGameInfo.NONE := TGameInfo.Create(TGameTypeFactory.getInstance().NONE, TGameMode.NONE, TPlayerTypesFactory.getInstance().PLAYER_TYPE_ONE, -1, -1);
-  TGameInfo.LEVEL_NAME := 'LEVEL';
-  {AB:END}
-
-end.
+(*jclass GameInfo extends Object*)
+TYPE
+  GameInfo* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_gameInfoData*: Object
+    f_gameType*: Object
+    f_gameMode*: Object
+    f_playerType*: Object
+    f_highestLevel*: INT32
+    f_currentLevel*: INT32
+    f_NEW_LEVEL*: Object
+    f_SET_CURRENT_LEVEL*: Object
+    f_NEXT_GAME_LEVEL*: Object
+  END
+VAR
+  GameInfo__sinit: BOOLEAN
+  GameInfo__sv_NONE*: Object
+  GameInfo__sv_LEVEL_NAME*: Object
+PROCEDURE GameInfo__sget_NONE*(): Object; BEGIN GameInfo__clinit(); RETURN GameInfo__sv_NONE END GameInfo__sget_NONE;
+PROCEDURE GameInfo__sset_NONE*(v: Object): Object; BEGIN GameInfo__clinit(); GameInfo__sv_NONE := v; RETURN v END GameInfo__sset_NONE;
+PROCEDURE GameInfo__sget_LEVEL_NAME*(): Object; BEGIN GameInfo__clinit(); RETURN GameInfo__sv_LEVEL_NAME END GameInfo__sget_LEVEL_NAME;
+PROCEDURE GameInfo__sset_LEVEL_NAME*(v: Object): Object; BEGIN GameInfo__clinit(); GameInfo__sv_LEVEL_NAME := v; RETURN v END GameInfo__sset_LEVEL_NAME;
+PROCEDURE GameInfo__clinit*();
+BEGIN
+    IF GameInfo__sinit THEN RETURN END
+    GameInfo__sinit := TRUE
+    Object__clinit()
+    GameInfo__sv_NONE := GameInfo__new_5__hOOOII(jgetf_NONE__cGameTypeFactory(GameTypeFactory__s_getInstance_0__h()), GameMode__sget_NONE(), jgetf_PLAYER_TYPE_ONE__cPlayerTypesFactory(PlayerTypesFactory__s_getInstance_0__h()), (-1), (-1))
+    GameInfo__sv_LEVEL_NAME := jr_str("LEVEL")
+END GameInfo__clinit;
+PROCEDURE GameInfo__initFields*(this: GameInfo);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_gameInfoData := GameInfoData__s_getInstance_0__h()
+    this.f_NEW_LEVEL := jr_str("New Level: ")
+    this.f_SET_CURRENT_LEVEL := jr_str("setCurrentLevel")
+    this.f_NEXT_GAME_LEVEL := jr_str("nextGameLevel")
+END GameInfo__initFields;
+PROCEDURE GameInfo__init_5__pOOOII*(this: GameInfo; l_gameType: Object; l_gameMode: Object; l_playerType: Object; l_highestLevel: INT32; l_currentLevel: INT32);
+BEGIN
+    Object__init_0__h(this)
+    GameInfo__initFields(this)
+        this.f_gameType := l_gameType
+        this.f_gameMode := l_gameMode
+        GameInfo__u_setHighestLevel_1__hI(this, l_highestLevel)
+        this.f_currentLevel := l_currentLevel
+        this.f_playerType := l_playerType
+END GameInfo__init_5__pOOOII;
+PROCEDURE GameInfo__new_5__pOOOII*(l_gameType: Object; l_gameMode: Object; l_playerType: Object; l_highestLevel: INT32; l_currentLevel: INT32): Object;
+  VAR this: GameInfo
+BEGIN
+    GameInfo__clinit()
+    NEW(this)
+    GameInfo__init_5__pOOOII(this, l_gameType, l_gameMode, l_playerType, l_highestLevel, l_currentLevel)
+    RETURN this
+END GameInfo__new_5__pOOOII;
+PROCEDURE (this: GameInfo) m_getGameType_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_gameType
+    RETURN NIL
+END m_getGameType_0__p_rO;
+PROCEDURE (this: GameInfo) m_getGameMode_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_gameMode
+    RETURN NIL
+END m_getGameMode_0__p_rO;
+PROCEDURE (this: GameInfo) m_getPlayerType_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_playerType
+    RETURN NIL
+END m_getPlayerType_0__p_rO;
+PROCEDURE (this: GameInfo) m_getHighestLevel_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_highestLevel
+    RETURN 0
+END m_getHighestLevel_0__p_rI;
+PROCEDURE (this: GameInfo) m_setHighestLevel_1__pI_rV*(l_highestLevel: INT32);
+BEGIN
+        this.f_highestLevel := l_highestLevel
+END m_setHighestLevel_1__pI_rV;
+PROCEDURE (this: GameInfo) m_getCurrentLevel_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_currentLevel
+    RETURN 0
+END m_getCurrentLevel_0__p_rI;
+PROCEDURE (this: GameInfo) m_setCurrentLevel_1__pI_rV*(l_currentLevel: INT32);
+BEGIN
+        this.f_currentLevel := l_currentLevel
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), this.f_NEW_LEVEL), GameInfo__u_getCurrentLevel_0__h(this))), this, this.f_SET_CURRENT_LEVEL)
+END m_setCurrentLevel_1__pI_rV;
+PROCEDURE (this: GameInfo) m_nextGameLevel_0__p_rV*();
+BEGIN
+        IF (GameInfo__u_getCurrentLevel_0__h(this) < GameInfo__u_getHighestLevel_0__h(this)) THEN
+            this.f_currentLevel := this.f_currentLevel + 1
+        END
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jgetf_NEXT__cCommonLabels(CommonLabels__s_getInstance_0__h())), jgetf_SPACE__cCommonSeps(CommonSeps__s_getInstance_0__h())), this.f_NEW_LEVEL), GameInfo__u_getCurrentLevel_0__h(this))), this, this.f_NEXT_GAME_LEVEL)
+END m_nextGameLevel_0__p_rV;
+PROCEDURE (this: GameInfo) m_previousGameLevel_0__p_rV*();
+BEGIN
+        IF (GameInfo__u_getCurrentLevel_0__h(this) > 1) THEN
+            this.f_currentLevel := this.f_currentLevel - 1
+        END
+END m_previousGameLevel_0__p_rV;
+PROCEDURE (this: GameInfo) m_isLastLevel_0__p_rZ*(): BOOLEAN;
+BEGIN
+        IF (GameInfo__u_getCurrentLevel_0__h(this) >= GameInfo__u_getHighestLevel_0__h(this)) THEN
+            RETURN TRUE
+        ELSE
+            RETURN FALSE
+        END
+    RETURN FALSE
+END m_isLastLevel_0__p_rZ;
+PROCEDURE (this: GameInfo) m_toHashtable_0__p_rO*(): Object;
+  VAR
+    l_hashtable: Object
+BEGIN
+        l_hashtable := jm_createHashtable_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+        jm_put_2__hTT__cABHashtable(l_hashtable, jgetf_GAME_TYPE__cGameInfoData(this.f_gameInfoData), jm_toString_0__h__cGameType(GameInfo__u_getGameType_0__h(this)))
+        jm_put_2__hTT__cABHashtable(l_hashtable, jgetf_GAME_MODE__cGameInfoData(this.f_gameInfoData), jm_toString_0__h__cGameMode(this.f_gameMode))
+        jm_put_2__hTT__cABHashtable(l_hashtable, jgetf_PLAYER_TYPE__cGameInfoData(this.f_gameInfoData), jm_toString_0__h__cPlayerType(this.f_playerType))
+        jm_put_2__hTT__cABHashtable(l_hashtable, jgetf_HIGHEST_LEVEL__cGameInfoData(this.f_gameInfoData), Integer__s_toString_1__hI(GameInfo__u_getHighestLevel_0__h(this)))
+        jm_put_2__hTT__cABHashtable(l_hashtable, jgetf_CURRENT_LEVEL__cGameInfoData(this.f_gameInfoData), Integer__s_toString_1__hI(this.f_currentLevel))
+        RETURN l_hashtable
+    RETURN NIL
+END m_toHashtable_0__p_rO;
+PROCEDURE (this: GameInfo) m_toString_0__p_rT*(): Object;
+  VAR
+    l_stringBuffer: Object
+    l_commonSeps: Object
+BEGIN
+        l_stringBuffer := StringMaker__new_0__h()
+        l_commonSeps := CommonSeps__s_getInstance_0__h()
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_GAME_TYPE__cGameInfoData(this.f_gameInfoData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_EQUALS__cCommonSeps(l_commonSeps))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cGameType(GameInfo__u_getGameType_0__h(this)))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_COMMA_SEP__cCommonSeps(l_commonSeps))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_GAME_MODE__cGameInfoData(this.f_gameInfoData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_EQUALS__cCommonSeps(l_commonSeps))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_0__h__cGameMode(this.f_gameMode))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_COMMA_SEP__cCommonSeps(l_commonSeps))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_PLAYER_TYPE__cGameInfoData(this.f_gameInfoData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_EQUALS__cCommonSeps(l_commonSeps))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jm_toString_1__hO__cStringUtil(StringUtil__s_getInstance_0__h(), this.f_playerType))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_COMMA_SEP__cCommonSeps(l_commonSeps))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_HIGHEST_LEVEL__cGameInfoData(this.f_gameInfoData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_EQUALS__cCommonSeps(l_commonSeps))
+        jm_appendint_1__hI__cStringMaker(l_stringBuffer, GameInfo__u_getHighestLevel_0__h(this))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_COMMA_SEP__cCommonSeps(l_commonSeps))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_CURRENT_LEVEL__cGameInfoData(this.f_gameInfoData))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_EQUALS__cCommonSeps(l_commonSeps))
+        jm_appendint_1__hI__cStringMaker(l_stringBuffer, this.f_currentLevel)
+        RETURN jm_toString_0__h__cStringMaker(l_stringBuffer)
+    RETURN NIL
+END m_toString_0__p_rT;
 

@@ -1,205 +1,207 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage tags*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package tags
-unit ValidationTransformTag;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, TransformTag;
-
-type
-  {AB:TYPES}
-  TValidationTransformTag = class(TTransformTag)
-  public
-    logUtil: TLogUtil;
-    xslFile: string;
-    logic: Boolean;
-    procedure InitFields;
-        constructor Create;
-        procedure setXsl(value: string); virtual;
-        procedure setLogic(logic: Boolean); virtual;
-        function isValid: Boolean;
-        function validationInfo: string;
-        function doStartTag: Integer; virtual;
-        function doEndTag: Integer; virtual;
-  end;
-
-implementation
-uses
-  AbResponseHandler, StringMaker, LicensingException, ValidatedViewHelperFactory;
-
-
-{AB:CODE}
-
-procedure TValidationTransformTag.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  
-  
-end;
-    
-
-constructor TValidationTransformTag.Create;
-begin
-        inherited Create(TValidatedViewHelperFactory.Create());
-        InitFields;
-        Self.logic := True;
-end;
-    
-
-procedure TValidationTransformTag.setXsl(value: string);
-begin
-        Self.xslFile := value;
-        Self.setTemplateFile(Self.xslFile);
-end;
-    
-
-procedure TValidationTransformTag.setLogic(logic: Boolean);
-begin
-        Self.logic := logic;
-end;
-    
-
-// throws Exception
-function TValidationTransformTag.isValid: Boolean;
-var
-  helperClass: TClass;
-  method_: TMethod;
-  result_: Boolean;
-begin
-        try
-            helperClass := TJava.ToObject(Self.getHelper()).ClassType;
-            method_ := helperClass.getMethod(Self.commonStrings.IS_VALID, nil);
-            result_ := Boolean(method_.invoke(Self.getHelper(), nil));
-            Exit((result_));
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.IS_VALID, TJava.Box(e));
-            end;
-            raise e;
-            end;
-        end;
-end;
-    
-
-// throws Exception
-function TValidationTransformTag.validationInfo: string;
-var
-  addressHelperClass: TClass;
-  method_: TMethod;
-  result_: string;
-begin
-        try
-            addressHelperClass := TJava.ToObject(Self.getHelper()).ClassType;
-            method_ := addressHelperClass.getMethod('validationInfo', nil);
-            result_ := TJava.UnboxString(TJava.ToObject(method_.invoke(Self.getHelper(), nil)));
-            Exit(result_);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().SQLTAGSERROR) then begin
-                Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'validationInfo()', TJava.Box(e));
-            end;
-            raise e;
-            end;
-        end;
-end;
-    
-
-// throws JspTagException
-function TValidationTransformTag.doStartTag: Integer;
-var
-  stringBuffer: TStringMaker;
-  request: THttpServletRequest;
-begin
-        try
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().JSPTAG) then begin
-                stringBuffer := TStringMaker.Create();
-                request := THttpServletRequest(TJava.ToObject(Self.pageContext.getRequest()));
-                stringBuffer.append('ValidationViewTag Start For: ');
-                stringBuffer.append(Self.getName());
-                stringBuffer.append(''#10'View FIle: ');
-                stringBuffer.append(Self.getObjectFile());
-                stringBuffer.append(''#10'Request URI: ');
-                stringBuffer.append(request.getRequestURI());
-                Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), Self.tagStrings.DO_START_TAG);
-            end;
-            Self.setHelper();
-            if Self.isValid() then begin
-                inherited doStartTag();
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().JSPTAG) then begin
-                    stringBuffer := TStringMaker.Create();
-                    stringBuffer.append('View File: ');
-                    stringBuffer.append(Self.getObjectFile());
-                    stringBuffer.append(''#10'Logic includes body if true=');
-                    stringBuffer.appendboolean(Self.logic);
-                    Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), Self.tagStrings.DO_START_TAG);
-                end;
-                if Self.logic then begin
-                    Exit(EVAL_BODY_INCLUDE);
-                end else begin
-                    Exit(SKIP_BODY);
-                end;
-            end else begin
-                Self.pageContext.getOut().print(Self.validationInfo());
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().JSPTAG) then begin
-                    stringBuffer := TStringMaker.Create();
-                    stringBuffer.append('View File: ');
-                    stringBuffer.append(Self.getObjectFile());
-                    stringBuffer.append(''#10'isValid()=false');
-                    stringBuffer.append(''#10'Logic skips body if true=');
-                    stringBuffer.appendboolean(Self.logic);
-                    Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), Self.tagStrings.DO_START_TAG);
-                end;
-                if Self.logic then begin
-                    Exit(SKIP_BODY);
-                end else begin
-                    Exit(EVAL_BODY_INCLUDE);
-                end;
-            end;
-        except
-            on e: TLicensingException do begin
-            TAbResponseHandler.sendJspTagLicensingRedirect(Self.pageContext, e);
-            Exit(SKIP_BODY);
-            end;
-            on e: SysUtils.Exception do begin
-            TAbResponseHandler.sendJspTagRedirect(Self.pageContext, e);
-            Exit(SKIP_BODY);
-            end;
-        end;
-end;
-    
-
-function TValidationTransformTag.doEndTag: Integer;
-begin
-        if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().JSPTAG) then begin
-            Self.logUtil.putF('Tag Ended', TJava.Box(Self), 'doEndTag');
-        end;
-        Self.logic := True;
-        Exit(inherited doEndTag());
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass ValidationTransformTag extends TransformTag*)
+TYPE
+  ValidationTransformTag* = POINTER TO RECORD (TransformTag)
+    f_logUtil*: Object
+    f_xslFile*: Object
+    f_logic*: BOOLEAN
+  END
+VAR
+  ValidationTransformTag__sinit: BOOLEAN
+PROCEDURE ValidationTransformTag__clinit*();
+BEGIN
+    IF ValidationTransformTag__sinit THEN RETURN END
+    ValidationTransformTag__sinit := TRUE
+    TransformTag__clinit()
+END ValidationTransformTag__clinit;
+PROCEDURE ValidationTransformTag__initFields*(this: ValidationTransformTag);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+END ValidationTransformTag__initFields;
+PROCEDURE ValidationTransformTag__init_0__p*(this: ValidationTransformTag);
+BEGIN
+        TransformTag__init_1__hO(this, ValidatedViewHelperFactory__new_0__h())
+        ValidationTransformTag__initFields(this)
+        this.f_logic := TRUE
+END ValidationTransformTag__init_0__p;
+PROCEDURE ValidationTransformTag__new_0__p*(): Object;
+  VAR this: ValidationTransformTag
+BEGIN
+    ValidationTransformTag__clinit()
+    NEW(this)
+    ValidationTransformTag__init_0__p(this)
+    RETURN this
+END ValidationTransformTag__new_0__p;
+PROCEDURE (this: ValidationTransformTag) m_setXsl_1__pT_rV*(l_value: Object);
+BEGIN
+        this.f_xslFile := l_value
+        ValidationTransformTag__u_setTemplateFile_1__hT(this, this.f_xslFile)
+END m_setXsl_1__pT_rV;
+PROCEDURE (this: ValidationTransformTag) m_setLogic_1__pZ_rV*(l_logic: BOOLEAN);
+BEGIN
+        this.f_logic := l_logic
+END m_setLogic_1__pZ_rV;
+PROCEDURE (this: ValidationTransformTag) m_isValid_0__p_rZ*(): BOOLEAN;
+  VAR
+    l_helperClass: Object
+    l_method: Object
+    l_result: Object
+    l_e: Object
+    jres_N70474: JAny
+    jexc_N70474: Object
+    jtbrk_N70474: BOOLEAN
+    jtcont_N70474: BOOLEAN
+    jret: BOOLEAN
+    jretv: BOOLEAN
+  PROCEDURE jtry_N70474();
+  BEGIN
+            l_helperClass := jr_classOf(ValidationTransformTag__u_getHelper_0__h(this))
+            l_method := jm_getMethod_2__hTN__cClass(l_helperClass, jgetf_IS_VALID__cCommonStrings(ValidationTransformTag__uget_commonStrings(this)), NIL)
+            l_result := jcast_Boolean(jm_invoke_2__hON__cMethod(l_method, ValidationTransformTag__u_getHelper_0__h(this), NIL))
+            jretv := jm_booleanValue_0__h__cBoolean(l_result); jret := TRUE; RETURN
+  END jtry_N70474;
+BEGIN
+        jtbrk_N70474 := FALSE; jtcont_N70474 := FALSE
+        PCALL(jres_N70474, jtry_N70474)
+        IF jres_N70474 # NIL THEN
+            jexc_N70474 := jr_excObj(jres_N70474)
+            IF jisa_Exception(jexc_N70474) THEN
+                l_e := jexc_N70474
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_IS_VALID__cCommonStrings(this.f_commonStrings), l_e)
+            END
+            jr_throw(l_e)
+            ELSE
+                RAISE(jres_N70474)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN FALSE
+END m_isValid_0__p_rZ;
+PROCEDURE (this: ValidationTransformTag) m_validationInfo_0__p_rT*(): Object;
+  VAR
+    l_addressHelperClass: Object
+    l_method: Object
+    l_result: Object
+    l_e: Object
+    jres_N70905: JAny
+    jexc_N70905: Object
+    jtbrk_N70905: BOOLEAN
+    jtcont_N70905: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N70905();
+  BEGIN
+            l_addressHelperClass := jr_classOf(ValidationTransformTag__u_getHelper_0__h(this))
+            l_method := jm_getMethod_2__hTN__cClass(l_addressHelperClass, jr_str("validationInfo"), NIL)
+            l_result := jcast_String(jm_invoke_2__hON__cMethod(l_method, ValidationTransformTag__u_getHelper_0__h(this), NIL))
+            jretv := l_result; jret := TRUE; RETURN
+  END jtry_N70905;
+BEGIN
+        jtbrk_N70905 := FALSE; jtcont_N70905 := FALSE
+        PCALL(jres_N70905, jtry_N70905)
+        IF jres_N70905 # NIL THEN
+            jexc_N70905 := jr_excObj(jres_N70905)
+            IF jisa_Exception(jexc_N70905) THEN
+                l_e := jexc_N70905
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_SQLTAGSERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("validationInfo()"), l_e)
+            END
+            jr_throw(l_e)
+            ELSE
+                RAISE(jres_N70905)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_validationInfo_0__p_rT;
+PROCEDURE (this: ValidationTransformTag) m_doStartTag_0__p_rI*(): INT32;
+  VAR
+    l_stringBuffer: Object
+    l_request: Object
+    l_e: Object
+    jres_N71305: JAny
+    jexc_N71305: Object
+    jtbrk_N71305: BOOLEAN
+    jtcont_N71305: BOOLEAN
+    jret: BOOLEAN
+    jretv: INT32
+  PROCEDURE jtry_N71305();
+  BEGIN
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_JSPTAG__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                l_stringBuffer := StringMaker__new_0__h()
+                l_request := jcast_HttpServletRequest(jm_getRequest_0__h(this.f_pageContext))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("ValidationViewTag Start For: "))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, ValidationTransformTag__u_getName_0__h(this))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_strx("\nView FIle: "))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, ValidationTransformTag__u_getObjectFile_0__h(this))
+                jm_append_1__hT__cStringMaker(l_stringBuffer, jr_strx("\nRequest URI: "))
+                jm_append_1__hU__cStringMaker(l_stringBuffer, jm_getRequestURI_0__h__cHttpServletRequest(l_request))
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jgetf_DO_START_TAG__cTagStrings(ValidationTransformTag__uget_tagStrings(this)))
+            END
+            ValidationTransformTag__u_setHelper_0__h(this)
+            IF ValidationTransformTag__u_isValid_0__h(this) THEN
+                ValidationTransformTag__super_doStartTag_0__h(this)
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_JSPTAG__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    l_stringBuffer := StringMaker__new_0__h()
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("View File: "))
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, ValidationTransformTag__u_getObjectFile_0__h(this))
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jr_strx("\nLogic includes body if true="))
+                    jm_appendboolean_1__hZ__cStringMaker(l_stringBuffer, this.f_logic)
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jgetf_DO_START_TAG__cTagStrings(ValidationTransformTag__uget_tagStrings(this)))
+                END
+                IF this.f_logic THEN
+                    jretv := ValidationTransformTag__uget_EVAL_BODY_INCLUDE(this); jret := TRUE; RETURN
+                ELSE
+                    jretv := ValidationTransformTag__uget_SKIP_BODY(this); jret := TRUE; RETURN
+                END
+            ELSE
+                jm_print_1__hO(jm_getOut_0__h(ValidationTransformTag__uget_pageContext(this)), ValidationTransformTag__u_validationInfo_0__h(this))
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_JSPTAG__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    l_stringBuffer := StringMaker__new_0__h()
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str("View File: "))
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, ValidationTransformTag__u_getObjectFile_0__h(this))
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jr_strx("\nisValid()=false"))
+                    jm_append_1__hT__cStringMaker(l_stringBuffer, jr_strx("\nLogic skips body if true="))
+                    jm_appendboolean_1__hZ__cStringMaker(l_stringBuffer, this.f_logic)
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(l_stringBuffer), this, jgetf_DO_START_TAG__cTagStrings(ValidationTransformTag__uget_tagStrings(this)))
+                END
+                IF this.f_logic THEN
+                    jretv := ValidationTransformTag__uget_SKIP_BODY(this); jret := TRUE; RETURN
+                ELSE
+                    jretv := ValidationTransformTag__uget_EVAL_BODY_INCLUDE(this); jret := TRUE; RETURN
+                END
+            END
+  END jtry_N71305;
+BEGIN
+        jtbrk_N71305 := FALSE; jtcont_N71305 := FALSE
+        PCALL(jres_N71305, jtry_N71305)
+        IF jres_N71305 # NIL THEN
+            jexc_N71305 := jr_excObj(jres_N71305)
+            IF jisa_LicensingException(jexc_N71305) THEN
+                l_e := jexc_N71305
+            AbResponseHandler__s_sendJspTagLicensingRedirect_2__hUU(this.f_pageContext, l_e)
+            RETURN ValidationTransformTag__uget_SKIP_BODY(this)
+            ELSIF jisa_Exception(jexc_N71305) THEN
+                l_e := jexc_N71305
+            AbResponseHandler__s_sendJspTagRedirect_2__hUU(this.f_pageContext, l_e)
+            RETURN ValidationTransformTag__uget_SKIP_BODY(this)
+            ELSE
+                RAISE(jres_N71305)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN 0
+END m_doStartTag_0__p_rI;
+PROCEDURE (this: ValidationTransformTag) m_doEndTag_0__p_rI*(): INT32;
+BEGIN
+        IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_JSPTAG__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_str("Tag Ended"), this, jr_str("doEndTag"))
+        END
+        this.f_logic := TRUE
+        RETURN ValidationTransformTag__super_doEndTag_0__h(this)
+    RETURN 0
+END m_doEndTag_0__p_rI;
 

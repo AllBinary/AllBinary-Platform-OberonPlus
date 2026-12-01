@@ -1,251 +1,215 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.input.motion.gesture*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.input.motion.gesture
-unit MotionGestureRecognizer;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, GPoint, Line, BasicMotionGesturesHandler, MotionEventCircularPool, LogUtil, J2SEMath, BasicEventHandler;
-
-type
-  {AB:TYPES}
-  TMotionGestureRecognizer = class(TObject)
-  public
-    logUtil: TLogUtil;
-    j2seMath: TJ2SEMath;
-    origin: TGPoint;
-    previous: TGPoint;
-    intermediate: TGPoint;
-    line: TLine;
-    motionGesturesHandler: TBasicMotionGesturesHandler;
-    movedMotionGesturesHandler: TBasicEventHandler;
-    scrolledMotionGesturesHandler: TBasicEventHandler;
-    motionEventCircularPool: TMotionEventCircularPool;
-    procedure InitFields;
-        constructor Create(id: Integer);
-        function processPressedMotionEvent(current: TGPoint; deviceId: Integer; button: Integer): Boolean; virtual;
-        function processReleasedMotionEvent(current: TGPoint; deviceId: Integer; button: Integer): Boolean; virtual;
-        procedure processDraggedMotionEvent(current: TGPoint; deviceId: Integer; buttonMask: Integer); virtual;
-        function processMovedMotionEvent(current: TGPoint; deviceId: Integer; button: Integer): Boolean; virtual;
-        function processScrolledMotionEvent(current: TGPoint; deviceId: Integer; button: Integer): Boolean; virtual;
-        function getMotionGesturesHandler: TBasicMotionGesturesHandler; virtual;
-  end;
-
-implementation
-uses
-  TouchMotionGestureFactory, MotionGestureInput, PointFactory, MotionGestureConfiguration, MotionGestureConfigurationFactory, MotionGestureEvent, MovedMotionGesturesHandler, ScrolledMotionGesturesHandler, CommonStrings;
-
-
-{AB:CODE}
-
-procedure TMotionGestureRecognizer.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.j2seMath := TJ2SEMath.getInstance();
-  Self.origin := TPointFactory.getInstance().ZERO_ZERO;
-  Self.previous := Self.origin;
-  Self.intermediate := Self.origin;
-  Self.line := TLine.Create(Self.origin, Self.origin);
-  
-  
-  
-  
-end;
-    
-
-constructor TMotionGestureRecognizer.Create(id: Integer);
-var
-  motionGesturesHandler: TBasicEventHandler;
-  movedMotionGesturesHandler_: TBasicEventHandler;
-  scrolledMotionGesturesHandler_: TBasicEventHandler;
-  commonStrings_: TCommonStrings;
-begin
-    inherited Create;
-    InitFields;
-        Self.motionEventCircularPool := TMotionEventCircularPool.createPool(id);
-        motionGesturesHandler := TBasicEventHandler.Create();
-        movedMotionGesturesHandler_ := motionGesturesHandler;
-        scrolledMotionGesturesHandler_ := motionGesturesHandler;
-        try
-            motionGesturesHandler := TBasicMotionGesturesHandler.getInstance();
-            movedMotionGesturesHandler_ := TMovedMotionGesturesHandler.getInstance();
-            scrolledMotionGesturesHandler_ := TScrolledMotionGesturesHandler.getInstance();
-        except
-            on e: SysUtils.Exception do begin
-            commonStrings_ := TCommonStrings.getInstance();
-            Self.logUtil.put(commonStrings_.EXCEPTION, TJava.Box(Self), commonStrings_.CONSTRUCTOR_, TJava.Box(e));
-            end;
-        end;
-        Self.motionGesturesHandler := TBasicMotionGesturesHandler(TJava.ToObject(motionGesturesHandler));
-        Self.movedMotionGesturesHandler := movedMotionGesturesHandler_;
-        Self.scrolledMotionGesturesHandler := scrolledMotionGesturesHandler_;
-end;
-    
-
-// throws Exception
-function TMotionGestureRecognizer.processPressedMotionEvent(current: TGPoint; deviceId: Integer; button: Integer): Boolean;
-var
-  event: TMotionGestureEvent;
-begin
-        Self.intermediate := Self.origin;
-        Self.previous := Self.origin;
-        event := Self.motionEventCircularPool.getInstance(TTouchMotionGestureFactory.getInstance().PRESSED);
-        event.setPreviousPoint(Self.previous);
-        event.setCurrentPoint(current);
-        Self.motionGesturesHandler.fireEvent(event);
-        Exit(True);
-end;
-    
-
-// throws Exception
-function TMotionGestureRecognizer.processReleasedMotionEvent(current: TGPoint; deviceId: Integer; button: Integer): Boolean;
-var
-  event: TMotionGestureEvent;
-begin
-        event := Self.motionEventCircularPool.getInstance(TTouchMotionGestureFactory.getInstance().RELEASED);
-        event.setPreviousPoint(Self.previous);
-        event.setCurrentPoint(current);
-        Self.motionGesturesHandler.fireEvent(event);
-        Exit(True);
-end;
-    
-
-// throws Exception
-procedure TMotionGestureRecognizer.processDraggedMotionEvent(current: TGPoint; deviceId: Integer; buttonMask: Integer);
-var
-  minimumMotionGesture: Integer;
-  gradient: Double;
-  absGradient: Double;
-  conf: TMotionGestureConfiguration;
-  touchMotionGestureFactory_: TTouchMotionGestureFactory;
-  newMotionGesture: TMotionGestureInput;
-  diagonalToleranceHigher: Double;
-  diagonalToleranceLower: Double;
-  event: TMotionGestureEvent;
-begin
-        if ((Self.previous) = (Self.origin)) or ((Self.intermediate) = (Self.origin)) then begin
-            Self.previous := current;
-            Self.intermediate := current;
-            Exit;
-        end;
-        Self.line.setP1(Self.previous);
-        Self.line.setP2(current);
-        minimumMotionGesture := TMotionGestureConfigurationFactory.getInstance().getMinimumMotionGesture();
-        if ((Self.j2seMath.abs((1.0 * (Self.line.getDeltaX())))) < (minimumMotionGesture)) and ((Self.j2seMath.abs((1.0 * (Self.line.getDeltaY())))) < (minimumMotionGesture)) then begin
-            Self.intermediate := current;
-            Exit;
-        end;
-        gradient := Self.line.getGradient();
-        absGradient := (1.0 * (Self.j2seMath.abs(TJava.ToFloat(gradient))));
-        conf := TMotionGestureConfigurationFactory.getInstance();
-        touchMotionGestureFactory_ := TTouchMotionGestureFactory.getInstance();
-        newMotionGesture := touchMotionGestureFactory_.NO_MOTION;
-        diagonalToleranceHigher := 12.0;
-        diagonalToleranceLower := 12.0;
-        if conf.isDiagonalMotionGestureAllowed() then begin
-            diagonalToleranceHigher := (1.0 * (((90) - (conf.getDiagonalTolerance()))));
-            diagonalToleranceLower := (1.0 * (conf.getDiagonalTolerance()));
-        end;
-        if (absGradient) > (Tan(DegToRad(diagonalToleranceHigher))) then begin
-            if (Self.line.getDeltaY()) > (0) then begin
-                newMotionGesture := touchMotionGestureFactory_.UP;
-            end else begin
-                newMotionGesture := touchMotionGestureFactory_.DOWN;
-            end;
-        end else begin
-            if (absGradient) < (Tan(DegToRad(diagonalToleranceLower))) then begin
-                if (Self.line.getDeltaX()) > (0) then begin
-                    newMotionGesture := touchMotionGestureFactory_.LEFT;
-                end else begin
-                    newMotionGesture := touchMotionGestureFactory_.RIGHT;
-                end;
-            end else begin
-                if (gradient) > (0.0) then begin
-                    if (Self.line.getDeltaX()) > (0) then begin
-                        newMotionGesture := touchMotionGestureFactory_.DIAGONAL_UP_LEFT;
-                    end else begin
-                        newMotionGesture := touchMotionGestureFactory_.DIAGONAL_DOWN_RIGHT;
-                    end;
-                end else begin
-                    if (Self.line.getDeltaX()) > (0) then begin
-                        newMotionGesture := touchMotionGestureFactory_.DIAGONAL_DOWN_LEFT;
-                    end else begin
-                        newMotionGesture := touchMotionGestureFactory_.DIAGONAL_UP_RIGHT;
-                    end;
-                end;
-            end;
-        end;
-        Self.previous := current;
-        Self.intermediate := current;
-        event := Self.motionEventCircularPool.getInstance(newMotionGesture);
-        event.setPreviousPoint(Self.previous);
-        event.setCurrentPoint(current);
-        Self.motionGesturesHandler.fireEvent(event);
-        Exit;
-end;
-    
-
-// throws Exception
-function TMotionGestureRecognizer.processMovedMotionEvent(current: TGPoint; deviceId: Integer; button: Integer): Boolean;
-var
-  event: TMotionGestureEvent;
-begin
-        event := Self.motionEventCircularPool.getInstance(TTouchMotionGestureFactory.getInstance().NO_MOTION);
-        event.setPreviousPoint(Self.previous);
-        event.setCurrentPoint(current);
-        Self.movedMotionGesturesHandler.fireEvent(event);
-        Exit(True);
-end;
-    
-
-// throws Exception
-function TMotionGestureRecognizer.processScrolledMotionEvent(current: TGPoint; deviceId: Integer; button: Integer): Boolean;
-var
-  touchMotionGestureFactory_: TTouchMotionGestureFactory;
-  newMotionGesture: TMotionGestureInput;
-  event: TMotionGestureEvent;
-begin
-        touchMotionGestureFactory_ := TTouchMotionGestureFactory.getInstance();
-        newMotionGesture := touchMotionGestureFactory_.NO_MOTION;
-        if (button) > (0) then begin
-            newMotionGesture := touchMotionGestureFactory_.SCROLL_UP;
-        end else if (button) < (0) then begin
-            newMotionGesture := touchMotionGestureFactory_.SCROLL_DOWN;
-        end;
-        event := Self.motionEventCircularPool.getInstance(newMotionGesture);
-        event.setPreviousPoint(Self.previous);
-        event.setCurrentPoint(current);
-        Self.scrolledMotionGesturesHandler.fireEvent(event);
-        Exit(True);
-end;
-    
-
-function TMotionGestureRecognizer.getMotionGesturesHandler: TBasicMotionGesturesHandler;
-begin
-        Exit(Self.motionGesturesHandler);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  {AB:END}
-
-end.
+(*jclass MotionGestureRecognizer extends Object*)
+TYPE
+  MotionGestureRecognizer* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_j2seMath*: Object
+    f_origin*: Object
+    f_previous*: Object
+    f_intermediate*: Object
+    f_line*: Object
+    f_motionGesturesHandler*: Object
+    f_movedMotionGesturesHandler*: Object
+    f_scrolledMotionGesturesHandler*: Object
+    f_motionEventCircularPool*: Object
+  END
+VAR
+  MotionGestureRecognizer__sinit: BOOLEAN
+PROCEDURE MotionGestureRecognizer__clinit*();
+BEGIN
+    IF MotionGestureRecognizer__sinit THEN RETURN END
+    MotionGestureRecognizer__sinit := TRUE
+    Object__clinit()
+END MotionGestureRecognizer__clinit;
+PROCEDURE MotionGestureRecognizer__initFields*(this: MotionGestureRecognizer);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_j2seMath := J2SEMath__s_getInstance_0__h()
+    this.f_origin := jgetf_ZERO_ZERO__cPointFactory(PointFactory__s_getInstance_0__h())
+    this.f_previous := this.f_origin
+    this.f_intermediate := this.f_origin
+    this.f_line := Line__new_2__hOO(this.f_origin, this.f_origin)
+END MotionGestureRecognizer__initFields;
+PROCEDURE MotionGestureRecognizer__init_1__pI*(this: MotionGestureRecognizer; l_id: INT32);
+  VAR
+    l_motionGesturesHandler: Object
+    l_movedMotionGesturesHandler: Object
+    l_scrolledMotionGesturesHandler: Object
+    l_commonStrings: Object
+    l_e: Object
+    jres_N70350: JAny
+    jexc_N70350: Object
+    jtbrk_N70350: BOOLEAN
+    jtcont_N70350: BOOLEAN
+  PROCEDURE jtry_N70350();
+  BEGIN
+            l_motionGesturesHandler := BasicMotionGesturesHandler__s_getInstance_0__h()
+            l_movedMotionGesturesHandler := MovedMotionGesturesHandler__s_getInstance_0__h()
+            l_scrolledMotionGesturesHandler := ScrolledMotionGesturesHandler__s_getInstance_0__h()
+  END jtry_N70350;
+BEGIN
+    Object__init_0__h(this)
+    MotionGestureRecognizer__initFields(this)
+        this.f_motionEventCircularPool := MotionEventCircularPool__s_createPool_1__hI(l_id)
+        l_motionGesturesHandler := BasicEventHandler__new_0__h()
+        l_movedMotionGesturesHandler := l_motionGesturesHandler
+        l_scrolledMotionGesturesHandler := l_motionGesturesHandler
+        jtbrk_N70350 := FALSE; jtcont_N70350 := FALSE
+        PCALL(jres_N70350, jtry_N70350)
+        IF jres_N70350 # NIL THEN
+            jexc_N70350 := jr_excObj(jres_N70350)
+            IF jisa_Exception(jexc_N70350) THEN
+                l_e := jexc_N70350
+            l_commonStrings := CommonStrings__s_getInstance_0__h()
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(l_commonStrings), this, jgetf_CONSTRUCTOR__cCommonStrings(l_commonStrings), l_e)
+            ELSE
+                RAISE(jres_N70350)
+            END
+        END
+        this.f_motionGesturesHandler := jcast_BasicMotionGesturesHandler(l_motionGesturesHandler)
+        this.f_movedMotionGesturesHandler := l_movedMotionGesturesHandler
+        this.f_scrolledMotionGesturesHandler := l_scrolledMotionGesturesHandler
+END MotionGestureRecognizer__init_1__pI;
+PROCEDURE MotionGestureRecognizer__new_1__pI*(l_id: INT32): Object;
+  VAR this: MotionGestureRecognizer
+BEGIN
+    MotionGestureRecognizer__clinit()
+    NEW(this)
+    MotionGestureRecognizer__init_1__pI(this, l_id)
+    RETURN this
+END MotionGestureRecognizer__new_1__pI;
+PROCEDURE (this: MotionGestureRecognizer) m_processPressedMotionEvent_3__pOII_rZ*(l_current: Object; l_deviceId: INT32; l_button: INT32): BOOLEAN;
+  VAR
+    l_event: Object
+BEGIN
+        this.f_intermediate := this.f_origin
+        this.f_previous := this.f_origin
+        l_event := jm_getInstance_1__hO__cMotionEventCircularPool(this.f_motionEventCircularPool, jgetf_PRESSED__cTouchMotionGestureFactory(TouchMotionGestureFactory__s_getInstance_0__h()))
+        jm_setPreviousPoint_1__hO__cMotionGestureEvent(l_event, this.f_previous)
+        jm_setCurrentPoint_1__hO__cMotionGestureEvent(l_event, l_current)
+        jm_fireEvent_1__hO__cBasicMotionGesturesHandler(this.f_motionGesturesHandler, l_event)
+        RETURN TRUE
+    RETURN FALSE
+END m_processPressedMotionEvent_3__pOII_rZ;
+PROCEDURE (this: MotionGestureRecognizer) m_processReleasedMotionEvent_3__pOII_rZ*(l_current: Object; l_deviceId: INT32; l_button: INT32): BOOLEAN;
+  VAR
+    l_event: Object
+BEGIN
+        l_event := jm_getInstance_1__hO__cMotionEventCircularPool(this.f_motionEventCircularPool, jgetf_RELEASED__cTouchMotionGestureFactory(TouchMotionGestureFactory__s_getInstance_0__h()))
+        jm_setPreviousPoint_1__hO__cMotionGestureEvent(l_event, this.f_previous)
+        jm_setCurrentPoint_1__hO__cMotionGestureEvent(l_event, l_current)
+        jm_fireEvent_1__hO__cBasicMotionGesturesHandler(this.f_motionGesturesHandler, l_event)
+        RETURN TRUE
+    RETURN FALSE
+END m_processReleasedMotionEvent_3__pOII_rZ;
+PROCEDURE (this: MotionGestureRecognizer) m_processDraggedMotionEvent_3__pOII_rV*(l_current: Object; l_deviceId: INT32; l_buttonMask: INT32);
+  VAR
+    l_minimumMotionGesture: INT32
+    l_gradient: LONGREAL
+    l_absGradient: LONGREAL
+    l_conf: Object
+    l_touchMotionGestureFactory: Object
+    l_newMotionGesture: Object
+    l_diagonalToleranceHigher: LONGREAL
+    l_diagonalToleranceLower: LONGREAL
+    l_event: Object
+BEGIN
+        IF ((this.f_previous = this.f_origin) OR (this.f_intermediate = this.f_origin)) THEN
+            this.f_previous := l_current
+            this.f_intermediate := l_current
+            RETURN
+        END
+        jm_setP1_1__hO__cLine(this.f_line, this.f_previous)
+        jm_setP2_1__hO__cLine(this.f_line, l_current)
+        l_minimumMotionGesture := jm_getMinimumMotionGesture_0__h__cMotionGestureConfiguration(MotionGestureConfigurationFactory__s_getInstance_0__h())
+        IF ((jm_abs_1__hF__cJ2SEMath(this.f_j2seMath, jr_d2f(jm_getDeltaX_0__h__cLine(this.f_line))) < l_minimumMotionGesture) & (jm_abs_1__hF__cJ2SEMath(this.f_j2seMath, jr_d2f(jm_getDeltaY_0__h__cLine(this.f_line))) < l_minimumMotionGesture)) THEN
+            this.f_intermediate := l_current
+            RETURN
+        END
+        l_gradient := jm_getGradient_0__h__cLine(this.f_line)
+        l_absGradient := jr_d(jm_abs_1__hF__cJ2SEMath(this.f_j2seMath, jr_d2f(l_gradient)))
+        l_conf := MotionGestureConfigurationFactory__s_getInstance_0__h()
+        l_touchMotionGestureFactory := TouchMotionGestureFactory__s_getInstance_0__h()
+        l_newMotionGesture := jgetf_NO_MOTION__cTouchMotionGestureFactory(l_touchMotionGestureFactory)
+        l_diagonalToleranceHigher := 12.0D0
+        l_diagonalToleranceLower := 12.0D0
+        IF jm_isDiagonalMotionGestureAllowed_0__h__cMotionGestureConfiguration(l_conf) THEN
+            l_diagonalToleranceHigher := jr_d(((90 - jm_getDiagonalTolerance_0__h__cMotionGestureConfiguration(l_conf))))
+            l_diagonalToleranceLower := jr_d(jm_getDiagonalTolerance_0__h__cMotionGestureConfiguration(l_conf))
+        END
+        IF (l_absGradient > Math__s_tan_1__hD(Math__s_toRadians_1__hD(l_diagonalToleranceHigher))) THEN
+            IF (jm_getDeltaY_0__h__cLine(this.f_line) > 0.0D0) THEN
+                l_newMotionGesture := jgetf_UP__cTouchMotionGestureFactory(l_touchMotionGestureFactory)
+            ELSE
+                l_newMotionGesture := jgetf_DOWN__cTouchMotionGestureFactory(l_touchMotionGestureFactory)
+            END
+        ELSE
+            IF (l_absGradient < Math__s_tan_1__hD(Math__s_toRadians_1__hD(l_diagonalToleranceLower))) THEN
+                IF (jm_getDeltaX_0__h__cLine(this.f_line) > 0.0D0) THEN
+                    l_newMotionGesture := jgetf_LEFT__cTouchMotionGestureFactory(l_touchMotionGestureFactory)
+                ELSE
+                    l_newMotionGesture := jgetf_RIGHT__cTouchMotionGestureFactory(l_touchMotionGestureFactory)
+                END
+            ELSE
+                IF (l_gradient > 0.0D0) THEN
+                    IF (jm_getDeltaX_0__h__cLine(this.f_line) > 0.0D0) THEN
+                        l_newMotionGesture := jgetf_DIAGONAL_UP_LEFT__cTouchMotionGestureFactory(l_touchMotionGestureFactory)
+                    ELSE
+                        l_newMotionGesture := jgetf_DIAGONAL_DOWN_RIGHT__cTouchMotionGestureFactory(l_touchMotionGestureFactory)
+                    END
+                ELSE
+                    IF (jm_getDeltaX_0__h__cLine(this.f_line) > 0.0D0) THEN
+                        l_newMotionGesture := jgetf_DIAGONAL_DOWN_LEFT__cTouchMotionGestureFactory(l_touchMotionGestureFactory)
+                    ELSE
+                        l_newMotionGesture := jgetf_DIAGONAL_UP_RIGHT__cTouchMotionGestureFactory(l_touchMotionGestureFactory)
+                    END
+                END
+            END
+        END
+        this.f_previous := l_current
+        this.f_intermediate := l_current
+        l_event := jm_getInstance_1__hO__cMotionEventCircularPool(this.f_motionEventCircularPool, l_newMotionGesture)
+        jm_setPreviousPoint_1__hO__cMotionGestureEvent(l_event, this.f_previous)
+        jm_setCurrentPoint_1__hO__cMotionGestureEvent(l_event, l_current)
+        jm_fireEvent_1__hO__cBasicMotionGesturesHandler(this.f_motionGesturesHandler, l_event)
+        RETURN
+END m_processDraggedMotionEvent_3__pOII_rV;
+PROCEDURE (this: MotionGestureRecognizer) m_processMovedMotionEvent_3__pOII_rZ*(l_current: Object; l_deviceId: INT32; l_button: INT32): BOOLEAN;
+  VAR
+    l_event: Object
+BEGIN
+        l_event := jm_getInstance_1__hO__cMotionEventCircularPool(this.f_motionEventCircularPool, jgetf_NO_MOTION__cTouchMotionGestureFactory(TouchMotionGestureFactory__s_getInstance_0__h()))
+        jm_setPreviousPoint_1__hO__cMotionGestureEvent(l_event, this.f_previous)
+        jm_setCurrentPoint_1__hO__cMotionGestureEvent(l_event, l_current)
+        jm_fireEvent_1__hO__cBasicEventHandler(this.f_movedMotionGesturesHandler, l_event)
+        RETURN TRUE
+    RETURN FALSE
+END m_processMovedMotionEvent_3__pOII_rZ;
+PROCEDURE (this: MotionGestureRecognizer) m_processScrolledMotionEvent_3__pOII_rZ*(l_current: Object; l_deviceId: INT32; l_button: INT32): BOOLEAN;
+  VAR
+    l_touchMotionGestureFactory: Object
+    l_newMotionGesture: Object
+    l_event: Object
+BEGIN
+        l_touchMotionGestureFactory := TouchMotionGestureFactory__s_getInstance_0__h()
+        l_newMotionGesture := jgetf_NO_MOTION__cTouchMotionGestureFactory(l_touchMotionGestureFactory)
+        IF (l_button > 0) THEN
+            l_newMotionGesture := jgetf_SCROLL_UP__cTouchMotionGestureFactory(l_touchMotionGestureFactory)
+        ELSIF (l_button < 0) THEN
+            l_newMotionGesture := jgetf_SCROLL_DOWN__cTouchMotionGestureFactory(l_touchMotionGestureFactory)
+        END
+        l_event := jm_getInstance_1__hO__cMotionEventCircularPool(this.f_motionEventCircularPool, l_newMotionGesture)
+        jm_setPreviousPoint_1__hO__cMotionGestureEvent(l_event, this.f_previous)
+        jm_setCurrentPoint_1__hO__cMotionGestureEvent(l_event, l_current)
+        jm_fireEvent_1__hO__cBasicEventHandler(this.f_scrolledMotionGesturesHandler, l_event)
+        RETURN TRUE
+    RETURN FALSE
+END m_processScrolledMotionEvent_3__pOII_rZ;
+PROCEDURE (this: MotionGestureRecognizer) m_getMotionGesturesHandler_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_motionGesturesHandler
+    RETURN NIL
+END m_getMotionGesturesHandler_0__p_rO;
 

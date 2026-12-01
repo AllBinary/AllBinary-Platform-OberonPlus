@@ -1,266 +1,287 @@
-{
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.logic.system.loader*)
 
-  AllBinary Open License Version 1
-  Copyright (c) 2011 AllBinary
-  
-  By agreeing to this license you and any business entity you represent are
-  legally bound to the AllBinary Open License Version 1 legal agreement.
-  
-  You may obtain the AllBinary Open License Version 1 legal agreement from
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository.
-  
-  Created By: Travis Berthelot
-   
-}
-// Generated Code Do Not Modify
-// package org.allbinary.logic.system.loader
-unit AbeClassLoader;
-
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, AbCryptUtil;
-
-type
-  {AB:TYPES}
-  TAbeClassLoader = class(TClassLoader)
-  public
-    logUtil: TLogUtil;
-    abCryptUtil: TAbCryptUtil;
-    LOAD_CLASS: string;
-    ENCRYPTED_EXTENSION: string;
-    key: string;
-    class var classes: IMap;
-    class var PATH: string;
-    procedure InitFields;
-        constructor Create(parent: TClassLoader; key: string);
-        function findLoadedClass1(name: string): TClass; virtual;
-        function loadClass(name: string): TClass; overload; virtual;
-        function loadClass(name: string; resolve: Boolean): TClass; overload; virtual;
-        function loadClassBytesFromFile(name: string): TArray<ShortInt>;
-        function oldLoadClass(name: string; resolve: Boolean): TClass; virtual;
-  end;
-
-implementation
-uses
-  NoClassDefFoundError, StdUtil, LogBuffer, LogFactory, StreamUtil, AbPathData, StringUtil;
-
-
-{AB:CODE}
-
-procedure TAbeClassLoader.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.abCryptUtil := TAbCryptUtil.getInstance();
-  Self.LOAD_CLASS := 'loadClass';
-  Self.ENCRYPTED_EXTENSION := TJava.ToString(TAbPathData.getInstance().EXTENSION_SEP) + 'abc';
-  
-end;
-    
-
-constructor TAbeClassLoader.Create(parent: TClassLoader; key: string);
-begin
-        inherited Create(parent);
-        InitFields;
-        Self.key := key;
-        TAbeClassLoader.PATH := TJava.ToString(Torg.allbinary.globals.URLGLOBALS.getWebappPath()) + 'WEB-INF/classes/';
-end;
-    
-
-function TAbeClassLoader.findLoadedClass1(name: string): TClass;
-begin
-        Exit(TClass(TJava.ToObject(TAbeClassLoader.classes.get(TJava.Box(name)))));
-end;
-    
-
-// throws ClassNotFoundException
-function TAbeClassLoader.loadClass(name: string): TClass;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        Exit(Self.loadClass(name, False));
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-// throws ClassNotFoundException
-function TAbeClassLoader.loadClass(name: string; resolve: Boolean): TClass;
-var
-  loadedWith: string;
-  logBuffer_: TLogBuffer;
-  myClass: TClass;
-  normalClass: TClass;
-  classBytes: TArray<ShortInt>;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        loadedWith := 'findLoadedClass1';
-        logBuffer_ := TLogBuffer.Create();
-        try
-            myClass := Self.findLoadedClass1(name);
-            if (myClass) = (nil) then begin
-                try
-                    loadedWith := 'super.loadClass';
-                    normalClass := inherited loadClass(name, resolve);
-                    if (normalClass) <> (nil) then begin
-                        Exit(normalClass);
-                    end;
-                except
-                    on e: TClassNotFoundException do begin
-                    logBuffer_.add(TLogFactory.getInstance('Failed to Load Class: ' + name + ''#10'with: ' + loadedWith, Self, Self.LOAD_CLASS, e));
-                    end;
-                    on e: SysUtils.Exception do begin
-                    logBuffer_.add(TLogFactory.getInstance('Failed to Load Class: ' + name + ''#10'with: ' + loadedWith, Self, Self.LOAD_CLASS, e));
-                    end;
-                    on e: TNoClassDefFoundError do begin
-                    logBuffer_.add(TLogFactory.getInstanceF('NoClassDefFoundError Failed Loaded Class: ' + name + ''#10'with: ' + loadedWith, TJava.Box(Self), Self.LOAD_CLASS));
-                    end;
-                end;
-                classBytes := Self.loadClassBytesFromFile(name);
-                if (classBytes) = (nil) then begin
-                    raise TClassNotFoundException.Create('My Bytes not loaded for: ' + name + ''#10'with: ' + 'loadClassBytes');
-                end;
-                myClass := Self.defineClass(name, classBytes, 0, System.Length(classBytes));
-                if (myClass) = (nil) then begin
-                    raise TClassNotFoundException.Create('My Class Not Defineable for: ' + name + ''#10'with: ' + 'loadClassBytes');
-                end;
-                TAbeClassLoader.classes.put(TJava.Box(name), TJava.Box(myClass));
-            end else begin
-                logBuffer_.add(TLogFactory.getInstanceF('Already Loaded: ' + name + ''#10'with: ' + loadedWith, TJava.Box(Self), Self.LOAD_CLASS));
-            end;
-            Self.resolveClass(myClass);
-            Exit(myClass);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().LOADERERROR) then begin
-                logBuffer_.logAll();
-                Self.logUtil.put('Failure loading: ' + name + ''#10'with: ' + loadedWith, TJava.Box(Self), Self.LOAD_CLASS, TJava.Box(e));
-            end;
-            Exit(nil);
-            end;
-        end;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-    
-
-function TAbeClassLoader.loadClassBytesFromFile(name: string): TArray<ShortInt>;
-var
-  in_: TFileInputStream;
-  cname: string;
-  decrypted: TArray<ShortInt>;
-  loadedWith: string;
-begin
-        in_ := nil;
-        cname := TStringUtil.getInstance().EMPTY_STRING;
-        try
-            cname := TJava.ToString(TAbeClassLoader.PATH) + StringReplace(name, '.', TAbPathData.getInstance().SEPARATORCHAR, [rfReplaceAll]) + Self.ENCRYPTED_EXTENSION;
-            in_ := TFileInputStream.Create(cname);
-            decrypted := Self.abCryptUtil.decrypt(in_, Self.key);
-            Exit(decrypted);
-        except
-            on e: TIOException do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().LOADERERROR) then begin
-                Self.logUtil.put('(Before LogBuffer Output) Failure loading Encrypted: ' + name + ' File: ' + cname, TJava.Box('AbeClassLoader'), 'loadClassBytes', TJava.Box(e));
-            end;
-            TStreamUtil.getInstance().close(in_);
-            end;
-            on e: SysUtils.Exception do begin
-            loadedWith := 'loadClassBytes';
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().LOADERERROR) then begin
-                Self.logUtil.put('(Before LogBuffer Output) Failed to Loaded Class: ' + name + ' File: ' + cname + ''#10'with: ' + loadedWith, TJava.Box(Self), 'loadClassBytes', TJava.Box(e));
-            end;
-            end;
-            on e: TNoClassDefFoundError do begin
-            loadedWith := 'loadClassBytes';
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().LOADERERROR) then begin
-                Self.logUtil.putF('(Before LogBuffer Output) NoClassDefFoundError Failed Loaded Class: ' + name + ' File: ' + cname + ''#10'with: ' + loadedWith, TJava.Box(Self), 'loadClassBytes');
-            end;
-            end;
-        end;
-        Exit(nil);
-end;
-    
-
-// throws ClassNotFoundException
-function TAbeClassLoader.oldLoadClass(name: string; resolve: Boolean): TClass;
-var
-  loadedWith: string;
-  myClass: TClass;
-  normalClass: TClass;
-  classBytes: TArray<ShortInt>;
-begin
-    TJava.MonitorEnter(Self);
-    try
-        loadedWith := 'findLoadedClass1';
-        try
-            myClass := Self.findLoadedClass1(name);
-            if (myClass) = (nil) then begin
-                try
-                    loadedWith := 'super.loadClass';
-                    normalClass := inherited loadClass(name, resolve);
-                    if (normalClass) <> (nil) then begin
-                        Exit(normalClass);
-                    end;
-                except
-                    on e: TClassNotFoundException do begin
-                    if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().LOADER) then begin
-                        Self.logUtil.putF('Failed Loaded Class: ' + name + ' with: ' + loadedWith, TJava.Box(Self), Self.LOAD_CLASS);
-                    end;
-                    end;
-                    on e: SysUtils.Exception do begin
-                    if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().LOADER) then begin
-                        Self.logUtil.putF('Failed Loaded Class: ' + name + ' with: ' + loadedWith, TJava.Box(Self), Self.LOAD_CLASS);
-                    end;
-                    end;
-                    on e: TNoClassDefFoundError do begin
-                    if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().LOADER) then begin
-                        Self.logUtil.putF('Failed Loaded Class: ' + name + ' with: ' + loadedWith, TJava.Box(Self), Self.LOAD_CLASS);
-                    end;
-                    end;
-                end;
-                loadedWith := 'loadClassBytes';
-                classBytes := Self.loadClassBytesFromFile(name);
-                if (classBytes) = (nil) then begin
-                    raise TClassNotFoundException.Create('Bytes not loaded for: ' + name);
-                end;
-                myClass := Self.defineClass(name, classBytes, 0, System.Length(classBytes));
-                if (myClass) = (nil) then begin
-                    raise TClassNotFoundException.Create('Class Not Defineable for: ' + name);
-                end;
-                TAbeClassLoader.classes.put(TJava.Box(name), TJava.Box(myClass));
-            end else begin
-                if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().LOADER) then begin
-                    Self.logUtil.putF('Already Loaded: ' + name + ' with: ' + loadedWith, TJava.Box(Self), Self.LOAD_CLASS);
-                end;
-            end;
-            Self.resolveClass(myClass);
-            Exit(myClass);
-        except
-            on e: SysUtils.Exception do begin
-            if Torg.allbinary.logic.communication.log.config.type_.LogConfigTypes.LOGGING.contains(Torg.allbinary.logic.communication.log.config.type_.LogConfigTypeFactory.getInstance().LOADERERROR) then begin
-                Self.logUtil.put('Failure loading: ' + name, TJava.Box('AbeClassLoader'), Self.LOAD_CLASS, TJava.Box(e));
-            end;
-            Exit(nil);
-            end;
-        end;
-    finally
-    TJava.MonitorExit(Self);
-    end;
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TAbeClassLoader.classes := TStdUtil.getInstance().createHashMap();
-  
-  {AB:END}
-
-end.
+(*jclass AbeClassLoader extends ClassLoader*)
+TYPE
+  AbeClassLoader* = POINTER TO RECORD (ClassLoader)
+    f_logUtil*: Object
+    f_abCryptUtil*: Object
+    f_LOAD_CLASS*: Object
+    f_ENCRYPTED_EXTENSION*: Object
+    f_key*: Object
+  END
+VAR
+  AbeClassLoader__sinit: BOOLEAN
+  AbeClassLoader__sv_classes*: Object
+  AbeClassLoader__sv_PATH*: Object
+PROCEDURE AbeClassLoader__sget_classes*(): Object; BEGIN AbeClassLoader__clinit(); RETURN AbeClassLoader__sv_classes END AbeClassLoader__sget_classes;
+PROCEDURE AbeClassLoader__sset_classes*(v: Object): Object; BEGIN AbeClassLoader__clinit(); AbeClassLoader__sv_classes := v; RETURN v END AbeClassLoader__sset_classes;
+PROCEDURE AbeClassLoader__sget_PATH*(): Object; BEGIN AbeClassLoader__clinit(); RETURN AbeClassLoader__sv_PATH END AbeClassLoader__sget_PATH;
+PROCEDURE AbeClassLoader__sset_PATH*(v: Object): Object; BEGIN AbeClassLoader__clinit(); AbeClassLoader__sv_PATH := v; RETURN v END AbeClassLoader__sset_PATH;
+PROCEDURE AbeClassLoader__clinit*();
+BEGIN
+    IF AbeClassLoader__sinit THEN RETURN END
+    AbeClassLoader__sinit := TRUE
+    ClassLoader__clinit()
+    AbeClassLoader__sv_classes := jm_createHashMap_0__h__cStdUtil(StdUtil__s_getInstance_0__h())
+END AbeClassLoader__clinit;
+PROCEDURE AbeClassLoader__initFields*(this: AbeClassLoader);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_abCryptUtil := AbCryptUtil__s_getInstance_0__h()
+    this.f_LOAD_CLASS := jr_str("loadClass")
+    this.f_ENCRYPTED_EXTENSION := jr_concat(jgetf_EXTENSION_SEP__cAbPathData(AbPathData__s_getInstance_0__h()), jr_str("abc"))
+END AbeClassLoader__initFields;
+PROCEDURE AbeClassLoader__init_2__pOT*(this: AbeClassLoader; l_parent: Object; l_key: Object);
+BEGIN
+        ClassLoader__init_1__hO(this, l_parent)
+        AbeClassLoader__initFields(this)
+        this.f_key := l_key
+        AbeClassLoader__sget_PATH() := jr_concat(URLGLOBALS__s_getWebappPath_0__h(), jr_str("WEB-INF/classes/"))
+END AbeClassLoader__init_2__pOT;
+PROCEDURE AbeClassLoader__new_2__pOT*(l_parent: Object; l_key: Object): Object;
+  VAR this: AbeClassLoader
+BEGIN
+    AbeClassLoader__clinit()
+    NEW(this)
+    AbeClassLoader__init_2__pOT(this, l_parent, l_key)
+    RETURN this
+END AbeClassLoader__new_2__pOT;
+PROCEDURE (this: AbeClassLoader) m_findLoadedClass1_1__pT_rO*(l_name: Object): Object;
+BEGIN
+        RETURN jcast_Class(jm_get_1__hT__cMap(AbeClassLoader__sget_classes(), l_name))
+    RETURN NIL
+END m_findLoadedClass1_1__pT_rO;
+PROCEDURE (this: AbeClassLoader) m_loadClass_1__pT_rO*(l_name: Object): Object;
+BEGIN
+        RETURN AbeClassLoader__u_loadClass_2__hTZ(this, l_name, FALSE)
+    RETURN NIL
+END m_loadClass_1__pT_rO;
+PROCEDURE (this: AbeClassLoader) m_loadClass_2__pTZ_rO*(l_name: Object; l_resolve: BOOLEAN): Object;
+  VAR
+    l_loadedWith: Object
+    l_logBuffer: Object
+    l_myClass: Object
+    l_normalClass: Object
+    l_e: Object
+    l_classBytes: JIntArray
+    jres_N72827: JAny
+    jexc_N72827: Object
+    jtbrk_N72827: BOOLEAN
+    jtcont_N72827: BOOLEAN
+    jres_N73014: JAny
+    jexc_N73014: Object
+    jtbrk_N73014: BOOLEAN
+    jtcont_N73014: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N72827();
+  BEGIN
+            l_myClass := AbeClassLoader__u_findLoadedClass1_1__hT(this, l_name)
+            IF (l_myClass = NIL) THEN
+                jtbrk_N73014 := FALSE; jtcont_N73014 := FALSE
+                PCALL(jres_N73014, jtry_N73014)
+                IF jres_N73014 # NIL THEN
+                    jexc_N73014 := jr_excObj(jres_N73014)
+            IF jisa_ClassNotFoundException(jexc_N73014) THEN
+                        l_e := jexc_N73014
+                    jm_add_1__hO__cLogBuffer(l_logBuffer, LogFactory__s_getInstance_4__hTOTU(jr_concat(jr_concat(jr_concat(jr_str("Failed to Load Class: "), l_name), jr_strx("\nwith: ")), l_loadedWith), this, this.f_LOAD_CLASS, l_e))
+            ELSIF jisa_Exception(jexc_N73014) THEN
+                        l_e := jexc_N73014
+                    jm_add_1__hO__cLogBuffer(l_logBuffer, LogFactory__s_getInstance_4__hTOTU(jr_concat(jr_concat(jr_concat(jr_str("Failed to Load Class: "), l_name), jr_strx("\nwith: ")), l_loadedWith), this, this.f_LOAD_CLASS, l_e))
+            ELSIF jisa_NoClassDefFoundError(jexc_N73014) THEN
+                        l_e := jexc_N73014
+                    jm_add_1__hO__cLogBuffer(l_logBuffer, LogFactory__s_getInstanceF_3__hTOT(jr_concat(jr_concat(jr_concat(jr_str("NoClassDefFoundError Failed Loaded Class: "), l_name), jr_strx("\nwith: ")), l_loadedWith), this, this.f_LOAD_CLASS))
+            ELSE
+                        RAISE(jres_N73014)
+                    END
+                END
+                IF jret THEN RETURN END
+                l_classBytes := AbeClassLoader__u_loadClassBytesFromFile_1__hT(this, l_name)
+                IF (l_classBytes = NIL) THEN
+                    jr_throw(ClassNotFoundException__new_1__hT(jr_concat(jr_concat(jr_concat(jr_str("My Bytes not loaded for: "), l_name), jr_strx("\nwith: ")), jr_str("loadClassBytes"))))
+                END
+                l_myClass := AbeClassLoader__u_defineClass_4__hTABII(this, l_name, l_classBytes, 0, jr_alen(l_classBytes))
+                IF (l_myClass = NIL) THEN
+                    jr_throw(ClassNotFoundException__new_1__hT(jr_concat(jr_concat(jr_concat(jr_str("My Class Not Defineable for: "), l_name), jr_strx("\nwith: ")), jr_str("loadClassBytes"))))
+                END
+                jm_put_2__hTO__cMap(AbeClassLoader__sget_classes(), l_name, l_myClass)
+            ELSE
+                jm_add_1__hO__cLogBuffer(l_logBuffer, LogFactory__s_getInstanceF_3__hTOT(jr_concat(jr_concat(jr_concat(jr_str("Already Loaded: "), l_name), jr_strx("\nwith: ")), l_loadedWith), this, this.f_LOAD_CLASS))
+            END
+            AbeClassLoader__u_resolveClass_1__hO(this, l_myClass)
+            jretv := l_myClass; jret := TRUE; RETURN
+  END jtry_N72827;
+  PROCEDURE jtry_N73014();
+  BEGIN
+                    l_loadedWith := jr_str("super.loadClass")
+                    l_normalClass := AbeClassLoader__super_loadClass_2__hTZ(this, l_name, l_resolve)
+                    IF (l_normalClass # NIL) THEN
+                        jretv := l_normalClass; jret := TRUE; RETURN
+                    END
+  END jtry_N73014;
+BEGIN
+        l_loadedWith := jr_str("findLoadedClass1")
+        l_logBuffer := LogBuffer__new_0__h()
+        jtbrk_N72827 := FALSE; jtcont_N72827 := FALSE
+        PCALL(jres_N72827, jtry_N72827)
+        IF jres_N72827 # NIL THEN
+            jexc_N72827 := jr_excObj(jres_N72827)
+            IF jisa_Exception(jexc_N72827) THEN
+                l_e := jexc_N72827
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_LOADERERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_logAll_0__h__cLogBuffer(l_logBuffer)
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_concat(jr_concat(jr_concat(jr_str("Failure loading: "), l_name), jr_strx("\nwith: ")), l_loadedWith), this, this.f_LOAD_CLASS, l_e)
+            END
+            RETURN NIL
+            ELSE
+                RAISE(jres_N72827)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_loadClass_2__pTZ_rO;
+PROCEDURE (this: AbeClassLoader) m_loadClassBytesFromFile_1__pT_rAB*(l_name: Object): JIntArray;
+  VAR
+    l_in: Object
+    l_cname: Object
+    l_decrypted: JIntArray
+    l_e: Object
+    l_loadedWith: Object
+    jres_N74280: JAny
+    jexc_N74280: Object
+    jtbrk_N74280: BOOLEAN
+    jtcont_N74280: BOOLEAN
+    jret: BOOLEAN
+    jretv: JIntArray
+  PROCEDURE jtry_N74280();
+  BEGIN
+            l_cname := jr_concat(jr_concat(AbeClassLoader__sget_PATH(), jm_replace_2__hCC__cString(l_name, 46, jgetf_SEPARATORCHAR__cAbPathData(AbPathData__s_getInstance_0__h()))), this.f_ENCRYPTED_EXTENSION)
+            l_in := FileInputStream__new_1__hT(l_cname)
+            l_decrypted := jm_decrypt_2__hOT__cAbCryptUtil(this.f_abCryptUtil, l_in, this.f_key)
+            jretv := l_decrypted; jret := TRUE; RETURN
+  END jtry_N74280;
+BEGIN
+        l_in := NIL
+        l_cname := jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h())
+        jtbrk_N74280 := FALSE; jtcont_N74280 := FALSE
+        PCALL(jres_N74280, jtry_N74280)
+        IF jres_N74280 # NIL THEN
+            jexc_N74280 := jr_excObj(jres_N74280)
+            IF jisa_IOException(jexc_N74280) THEN
+                l_e := jexc_N74280
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_LOADERERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTTTU__cLogUtil(this.f_logUtil, jr_concat(jr_concat(jr_concat(jr_str("(Before LogBuffer Output) Failure loading Encrypted: "), l_name), jr_str(" File: ")), l_cname), jr_str("AbeClassLoader"), jr_str("loadClassBytes"), l_e)
+            END
+            jm_close_1__hO__cStreamUtil(StreamUtil__s_getInstance_0__h(), l_in)
+            ELSIF jisa_Exception(jexc_N74280) THEN
+                l_e := jexc_N74280
+            l_loadedWith := jr_str("loadClassBytes")
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_LOADERERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_concat(jr_concat(jr_concat(jr_concat(jr_concat(jr_str("(Before LogBuffer Output) Failed to Loaded Class: "), l_name), jr_str(" File: ")), l_cname), jr_strx("\nwith: ")), l_loadedWith), this, jr_str("loadClassBytes"), l_e)
+            END
+            ELSIF jisa_NoClassDefFoundError(jexc_N74280) THEN
+                l_e := jexc_N74280
+            l_loadedWith := jr_str("loadClassBytes")
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_LOADERERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_concat(jr_concat(jr_concat(jr_concat(jr_str("(Before LogBuffer Output) NoClassDefFoundError Failed Loaded Class: "), l_name), jr_str(" File: ")), l_cname), jr_strx("\nwith: ")), l_loadedWith), this, jr_str("loadClassBytes"))
+            END
+            ELSE
+                RAISE(jres_N74280)
+            END
+        END
+        IF jret THEN RETURN jretv END
+        RETURN NIL
+    RETURN NIL
+END m_loadClassBytesFromFile_1__pT_rAB;
+PROCEDURE (this: AbeClassLoader) m_oldLoadClass_2__pTZ_rO*(l_name: Object; l_resolve: BOOLEAN): Object;
+  VAR
+    l_loadedWith: Object
+    l_myClass: Object
+    l_normalClass: Object
+    l_e: Object
+    l_classBytes: JIntArray
+    jres_N75282: JAny
+    jexc_N75282: Object
+    jtbrk_N75282: BOOLEAN
+    jtcont_N75282: BOOLEAN
+    jres_N75515: JAny
+    jexc_N75515: Object
+    jtbrk_N75515: BOOLEAN
+    jtcont_N75515: BOOLEAN
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jtry_N75282();
+  BEGIN
+            l_myClass := AbeClassLoader__u_findLoadedClass1_1__hT(this, l_name)
+            IF (l_myClass = NIL) THEN
+                jtbrk_N75515 := FALSE; jtcont_N75515 := FALSE
+                PCALL(jres_N75515, jtry_N75515)
+                IF jres_N75515 # NIL THEN
+                    jexc_N75515 := jr_excObj(jres_N75515)
+            IF jisa_ClassNotFoundException(jexc_N75515) THEN
+                        l_e := jexc_N75515
+                    IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_LOADER__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_concat(jr_concat(jr_str("Failed Loaded Class: "), l_name), jr_str(" with: ")), l_loadedWith), this, this.f_LOAD_CLASS)
+                    END
+            ELSIF jisa_Exception(jexc_N75515) THEN
+                        l_e := jexc_N75515
+                    IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_LOADER__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_concat(jr_concat(jr_str("Failed Loaded Class: "), l_name), jr_str(" with: ")), l_loadedWith), this, this.f_LOAD_CLASS)
+                    END
+            ELSIF jisa_NoClassDefFoundError(jexc_N75515) THEN
+                        l_e := jexc_N75515
+                    IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_LOADER__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_concat(jr_concat(jr_str("Failed Loaded Class: "), l_name), jr_str(" with: ")), l_loadedWith), this, this.f_LOAD_CLASS)
+                    END
+            ELSE
+                        RAISE(jres_N75515)
+                    END
+                END
+                IF jret THEN RETURN END
+                l_loadedWith := jr_str("loadClassBytes")
+                l_classBytes := AbeClassLoader__u_loadClassBytesFromFile_1__hT(this, l_name)
+                IF (l_classBytes = NIL) THEN
+                    jr_throw(ClassNotFoundException__new_1__hT(jr_concat(jr_str("Bytes not loaded for: "), l_name)))
+                END
+                l_myClass := AbeClassLoader__u_defineClass_4__hTABII(this, l_name, l_classBytes, 0, jr_alen(l_classBytes))
+                IF (l_myClass = NIL) THEN
+                    jr_throw(ClassNotFoundException__new_1__hT(jr_concat(jr_str("Class Not Defineable for: "), l_name)))
+                END
+                jm_put_2__hTO__cMap(AbeClassLoader__sget_classes(), l_name, l_myClass)
+            ELSE
+                IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_LOADER__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jr_concat(jr_concat(jr_concat(jr_str("Already Loaded: "), l_name), jr_str(" with: ")), l_loadedWith), this, this.f_LOAD_CLASS)
+                END
+            END
+            AbeClassLoader__u_resolveClass_1__hO(this, l_myClass)
+            jretv := l_myClass; jret := TRUE; RETURN
+  END jtry_N75282;
+  PROCEDURE jtry_N75515();
+  BEGIN
+                    l_loadedWith := jr_str("super.loadClass")
+                    l_normalClass := AbeClassLoader__super_loadClass_2__hTZ(this, l_name, l_resolve)
+                    IF (l_normalClass # NIL) THEN
+                        jretv := l_normalClass; jret := TRUE; RETURN
+                    END
+  END jtry_N75515;
+BEGIN
+        l_loadedWith := jr_str("findLoadedClass1")
+        jtbrk_N75282 := FALSE; jtcont_N75282 := FALSE
+        PCALL(jres_N75282, jtry_N75282)
+        IF jres_N75282 # NIL THEN
+            jexc_N75282 := jr_excObj(jres_N75282)
+            IF jisa_Exception(jexc_N75282) THEN
+                l_e := jexc_N75282
+            IF jm_contains_1__hO__cBasicArrayList(LogConfigTypes__sget_LOGGING(), jgetf_LOADERERROR__cLogConfigTypeFactory(LogConfigTypeFactory__s_getInstance_0__h())) THEN
+                jm_put_4__hTTTU__cLogUtil(this.f_logUtil, jr_concat(jr_str("Failure loading: "), l_name), jr_str("AbeClassLoader"), this.f_LOAD_CLASS, l_e)
+            END
+            RETURN NIL
+            ELSE
+                RAISE(jres_N75282)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_oldLoadClass_2__pTZ_rO;
 

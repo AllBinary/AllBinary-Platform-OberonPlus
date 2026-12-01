@@ -1,582 +1,507 @@
-{
- 
-  AllBinary Open License Version 1 
-  Copyright (c) 2011 AllBinary 
-   
-  By agreeing to this license you and any business entity you represent are 
-  legally bound to the AllBinary Open License Version 1 legal agreement. 
-   
-  You may obtain the AllBinary Open License Version 1 legal agreement from 
-  AllBinary or the root directory of AllBinary's AllBinary Platform repository. 
-   
-  Created By: Travis Berthelot 
-    
-}
-// Generated Code Do Not Modify
-// package org.allbinary.graphics.displayable
-unit DisplayInfoSingleton;
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.graphics.displayable*)
 
-{$mode delphi}{$H+}
-{$interfaces corba}
-{$modeswitch typehelpers}
-
-interface
-
-uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Displayable, DisplayChangeEvent, LogUtil, StringMaker, CommonLabels, CommonSeps, CommonStrings, BasicArrayList, BaseScalable, ScalableListener;
-
-type
-  {AB:TYPES}
-  TDisplayInfoSingleton = class(TObject)
-  public
-    logUtil: TLogUtil;
-    commonLabels: TCommonLabels;
-    commonSeps: TCommonSeps;
-    commonStrings: TCommonStrings;
-    ORIENTATION: string;
-    ADJUSTING_FOR_SCALING_IN_PORTRAIT: string;
-    ADJUSTING_FOR_SCALING_IN_LANDSCAPE: string;
-    last: TArray<Integer>;
-    lastHalf: TArray<Integer>;
-    full: TArray<Integer>;
-    top: Integer;
-    left: Integer;
-    xOffset: Integer;
-    yOffset: Integer;
-    scaleLargestTo: Single;
-    WIDTH: Integer;
-    HEIGHT: Integer;
-    CUSTOM_WIDTH: Integer;
-    CUSTOM_HEIGHT: Integer;
-    scalableListener: TBaseScalable;
-    displayRatio: Single;
-    ratio: Single;
-    SET_LAST_SIZE_METHOD_NAME: string;
-    FULL_WIDTH: string;
-    FULL_HEIGHT: string;
-    LAST_WIDTH: string;
-    LAST_HEIGHT: string;
-    PORTRAIT: string;
-    LANDSCAPE: string;
-    displayChangeEvent: TDisplayChangeEvent;
-    FIRE_METHOD_NAME: string;
-    REASON: string;
-    UPDATE_FROM_ORIENTATION_CHANGE: string;
-    list: TBasicArrayList;
-    DISPLAY_INFO: string;
-    FULL_: string;
-    LAST_: string;
-    LAST_HALF: string;
-    class var SINGLETON: TDisplayInfoSingleton;
-    procedure InitFields;
-        class function getInstance: TDisplayInfoSingleton; static;
-        constructor Create;
-        function getLastHalf: TArray<Integer>; virtual;
-        function getLast: TArray<Integer>; virtual;
-        function getFull: TArray<Integer>; virtual;
-        function getScaleLargestTo: Single; virtual;
-        procedure setScaleLargestTo(scaleLargestTo: Integer); virtual;
-        procedure setLastSize(aLastWidth: Integer; aLastHeight: Integer; reason: string); virtual;
-        procedure setLastSizeForce(aLastWidth: Integer; aLastHeight: Integer; reason: string);
-        function isPortraitWH(lastWidth: Integer; lastHeight: Integer): Boolean; virtual;
-        function isPortrait: Boolean; virtual;
-        procedure add(reason: string); virtual;
-        procedure process; virtual;
-        procedure processForced; virtual;
-        procedure update(displayable_: TDisplayable; reason: string); virtual;
-        function toString: string; virtual;
-        function toStringAppend(stringBuffer: TStringMaker): string; virtual;
-        function getTop: Integer; virtual;
-        function getLeft: Integer; virtual;
-        function getLastWidth: Integer; virtual;
-        function getLastHeight: Integer; virtual;
-        function getLastHalfWidth: Integer; virtual;
-        function getLastHalfHeight: Integer; virtual;
-        function getCustomLastWidth: Integer; virtual;
-        function getCustomLastHeight: Integer; virtual;
-        function getRawLastWidth: Integer; virtual;
-        function getRawLastHeight: Integer; virtual;
-        procedure setCustom(width: Integer; height: Integer); virtual;
-        procedure setScalableListener(scalableListener_: TBaseScalable); virtual;
-        function getScalableListener: IScalableListener; virtual;
-        function getRatio: Single; virtual;
-        function getDisplayRatio: Single; virtual;
-        procedure setOffset(left: Integer; top: Integer); virtual;
-        function getxOffset: Integer; virtual;
-        function getyOffset: Integer; virtual;
-  end;
-
-implementation
-uses
-  AndroidUtil, Features, DisplayChangeEventHandler, LastDisplayChangeEventHandler, OpenGLFeatureFactory, SWTJOGLProcessor, PreLogUtil, GenericOperatingSystem, OperatingSystemFactory, BasicArrayListD;
-
-
-{AB:CODE}
-
-procedure TDisplayInfoSingleton.InitFields;
-begin
-  Self.logUtil := TLogUtil.getInstance();
-  Self.commonLabels := TCommonLabels.getInstance();
-  Self.commonSeps := TCommonSeps.getInstance();
-  Self.commonStrings := TCommonStrings.getInstance();
-  Self.ORIENTATION := 'ORIENTATION';
-  Self.ADJUSTING_FOR_SCALING_IN_PORTRAIT := 'Adjusting for Scaling in portrait display ratio: ';
-  Self.ADJUSTING_FOR_SCALING_IN_LANDSCAPE := 'Adjusting for Scaling in landscape display ratio: ';
-  Self.last := TJava.NewArray<Integer>(4);
-  Self.lastHalf := TJava.NewArray<Integer>(4);
-  Self.full := TJava.NewArray<Integer>(4);
-  
-  
-  
-  
-  
-  Self.WIDTH := 0;
-  Self.HEIGHT := 1;
-  Self.CUSTOM_WIDTH := 2;
-  Self.CUSTOM_HEIGHT := 3;
-  Self.scalableListener := TBaseScalable.Create();
-  
-  Self.ratio := 1.0;
-  Self.SET_LAST_SIZE_METHOD_NAME := 'setLastSize';
-  Self.FULL_WIDTH := ' FullWidth: ';
-  Self.FULL_HEIGHT := ' FullHeight: ';
-  Self.LAST_WIDTH := 'LastWidth: ';
-  Self.LAST_HEIGHT := ' LastHeight: ';
-  Self.PORTRAIT := 'Portrait';
-  Self.LANDSCAPE := 'Landscape';
-  Self.displayChangeEvent := TDisplayChangeEvent.Create(TJava.Box(Self));
-  Self.FIRE_METHOD_NAME := 'fire';
-  Self.REASON := 'reason: ';
-  Self.UPDATE_FROM_ORIENTATION_CHANGE := 'Updating from Orientation Change ';
-  Self.list := TBasicArrayListD.Create();
-  Self.DISPLAY_INFO := 'Display Info: ';
-  Self.FULL_ := 'full';
-  Self.LAST_ := 'last';
-  Self.LAST_HALF := 'lastHalf';
-end;
-    
-
-class function TDisplayInfoSingleton.getInstance: TDisplayInfoSingleton;
-begin
-        Exit(TDisplayInfoSingleton.SINGLETON);
-end;
-    
-
-constructor TDisplayInfoSingleton.Create;
-var
-  size: Integer;
-  index: Integer;
-begin
-    inherited Create;
-    InitFields;
-        size := System.Length(Self.last);
-        for index := 0 to size - 1 do begin
-            Self.last[index] := 0;
-            Self.lastHalf[index] := 0;
-            Self.full[index] := 0;
-        end;
-        if TAndroidUtil.isAndroid() then begin
-            Self.scaleLargestTo := 640.0;
-        end else begin
-            Self.scaleLargestTo := 1080.0;
-        end;
-end;
-    
-
-function TDisplayInfoSingleton.getLastHalf: TArray<Integer>;
-begin
-        Exit(Self.lastHalf);
-end;
-    
-
-function TDisplayInfoSingleton.getLast: TArray<Integer>;
-begin
-        Exit(Self.last);
-end;
-    
-
-function TDisplayInfoSingleton.getFull: TArray<Integer>;
-begin
-        Exit(Self.full);
-end;
-    
-
-function TDisplayInfoSingleton.getScaleLargestTo: Single;
-begin
-        Exit(Self.scaleLargestTo);
-end;
-    
-
-procedure TDisplayInfoSingleton.setScaleLargestTo(scaleLargestTo: Integer);
-begin
-        Self.scaleLargestTo := scaleLargestTo;
-end;
-    
-
-procedure TDisplayInfoSingleton.setLastSize(aLastWidth: Integer; aLastHeight: Integer; reason: string);
-begin
-        if ((Self.full[Self.WIDTH]) <> (aLastWidth)) or ((Self.full[Self.HEIGHT]) <> (aLastHeight)) then begin
-            Self.setLastSizeForce(aLastWidth, aLastHeight, reason);
-        end;
-end;
-    
-
-procedure TDisplayInfoSingleton.setLastSizeForce(aLastWidth: Integer; aLastHeight: Integer; reason: string);
-var
-  stringMaker_: TStringMaker;
-  aFullWidth: Integer;
-  aFullHeight: Integer;
-  operatingSystemInterface: TGenericOperatingSystem;
-begin
-        stringMaker_ := TStringMaker.Create();
-        Self.logUtil.putF(stringMaker_.append(TCommonLabels.getInstance().START_LABEL).append(reason).toString(), TJava.Box(Self), Self.SET_LAST_SIZE_METHOD_NAME);
-        aFullWidth := aLastWidth;
-        aFullHeight := aLastHeight;
-        stringMaker_.delete_(0, stringMaker_.length());
-        Self.logUtil.putF(stringMaker_.append(Self.FULL_WIDTH).appendint(aFullWidth).append(Self.FULL_HEIGHT).appendint(aFullHeight).append(Self.toString()).toString(), TJava.Box(Self), Self.SET_LAST_SIZE_METHOD_NAME);
-        operatingSystemInterface := TOperatingSystemFactory.getInstance().getOperatingSystemInstance();
-        if operatingSystemInterface.isOverScan() then begin
-            aLastWidth := TJava.Divide((aLastWidth) * (operatingSystemInterface.getOverScanXPercent()), 100);
-            aLastHeight := TJava.Divide((aLastHeight) * (operatingSystemInterface.getOverScanYPercent()), 100);
-        end;
-        if operatingSystemInterface.isScalable() then begin
-            if Self.isPortraitWH(aLastWidth, aLastHeight) then begin
-                if (aLastHeight) > (Self.scaleLargestTo) then begin
-                    Self.displayRatio := (Self.scaleLargestTo) / (aLastHeight);
-                    Self.ratio := (aLastHeight) / (Self.scaleLargestTo);
-                    stringMaker_.delete_(0, stringMaker_.length());
-                    Self.logUtil.putF(stringMaker_.append(Self.ADJUSTING_FOR_SCALING_IN_PORTRAIT).appendfloat(Self.displayRatio).toString(), TJava.Box(Self), Self.SET_LAST_SIZE_METHOD_NAME);
-                    aLastWidth := Integer(Trunc(((aLastWidth) * (Self.displayRatio))));
-                    aLastHeight := Integer(Trunc(((aLastHeight) * (Self.displayRatio))));
-                    Self.scalableListener.scale(Self.ratio);
-                end else begin
-                    Self.ratio := 1.0;
-                    Self.scalableListener.scale(Self.ratio);
-                end;
-            end else begin
-                if (aLastWidth) > (Self.scaleLargestTo) then begin
-                    Self.displayRatio := (Self.scaleLargestTo) / (aLastWidth);
-                    Self.ratio := (aLastWidth) / (Self.scaleLargestTo);
-                    stringMaker_.delete_(0, stringMaker_.length());
-                    Self.logUtil.putF(stringMaker_.append(Self.ADJUSTING_FOR_SCALING_IN_LANDSCAPE).appendfloat(Self.displayRatio).toString(), TJava.Box(Self), Self.SET_LAST_SIZE_METHOD_NAME);
-                    aLastWidth := Integer(Trunc(((aLastWidth) * (Self.displayRatio))));
-                    aLastHeight := Integer(Trunc(((aLastHeight) * (Self.displayRatio))));
-                    Self.scalableListener.scale(Self.ratio);
-                end else begin
-                    Self.ratio := 1.0;
-                    Self.scalableListener.scale(Self.ratio);
-                end;
-            end;
-        end;
-        stringMaker_.delete_(0, stringMaker_.length());
-        Self.logUtil.putF(stringMaker_.append(Self.LAST_WIDTH).appendint(aLastWidth).append(Self.LAST_HEIGHT).appendint(aLastHeight).toString(), TJava.Box(Self), Self.SET_LAST_SIZE_METHOD_NAME);
-        Self.xOffset := (aFullWidth) - (aLastWidth);
-        Self.yOffset := (aFullHeight) - (aLastHeight);
-        Self.left := Self.scalableListener.getLeft(Self.xOffset);
-        Self.top := Self.scalableListener.getTop(Self.yOffset);
-        Self.full[Self.WIDTH] := aFullWidth;
-        Self.full[Self.HEIGHT] := aFullHeight;
-        Self.last[Self.WIDTH] := aLastWidth;
-        Self.lastHalf[Self.WIDTH] := (TJava.SignedRightShift(Self.last[Self.WIDTH], 1));
-        Self.last[Self.HEIGHT] := aLastHeight;
-        Self.lastHalf[Self.HEIGHT] := (TJava.SignedRightShift(Self.last[Self.HEIGHT], 1));
-        TSWTJOGLProcessor.getInstance().setCustom(aLastWidth, aLastHeight, Self.ratio);
-        Self.add(Self.SET_LAST_SIZE_METHOD_NAME);
-end;
-    
-
-function TDisplayInfoSingleton.isPortraitWH(lastWidth: Integer; lastHeight: Integer): Boolean;
-begin
-        if (lastHeight) > (lastWidth) then begin
-            Exit(True);
-        end else begin
-            Exit(False);
-        end;
-end;
-    
-
-function TDisplayInfoSingleton.isPortrait: Boolean;
-begin
-        Exit(Self.isPortraitWH(Self.last[Self.WIDTH], Self.last[Self.HEIGHT]));
-end;
-    
-
-procedure TDisplayInfoSingleton.add(reason: string);
-var
-  stringMaker_: TStringMaker;
-begin
-        stringMaker_ := TStringMaker.Create();
-        Self.logUtil.putF(stringMaker_.append(Self.REASON).append(reason).toString(), TJava.Box(Self), Self.FIRE_METHOD_NAME);
-        stringMaker_.delete_(0, stringMaker_.length());
-        Self.logUtil.putF(Self.toStringAppend(stringMaker_), TJava.Box(Self), Self.FIRE_METHOD_NAME);
-        Self.list.add(TJava.Box(reason));
-end;
-    
-
-procedure TDisplayInfoSingleton.process;
-begin
-        try
-            if (Self.list.size()) > (0) then begin
-                Self.processForced();
-            end;
-            Self.list.clear();
-        except
-            on e: SysUtils.Exception do begin
-            TPreLogUtil.putOE(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.FIRE_METHOD_NAME, TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-procedure TDisplayInfoSingleton.processForced;
-var
-  swtJOGLProcessor_: TSWTJOGLProcessor;
-begin
-        try
-            swtJOGLProcessor_ := TSWTJOGLProcessor.getInstance();
-            swtJOGLProcessor_.clear();
-            TDisplayChangeEventHandler.getInstance().fireEvent(Self.displayChangeEvent);
-            TLastDisplayChangeEventHandler.getInstance().fireEvent(Self.displayChangeEvent);
-            swtJOGLProcessor_.onSurfaceChanged();
-        except
-            on e: SysUtils.Exception do begin
-            TPreLogUtil.putOE(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.FIRE_METHOD_NAME, TJava.Box(e));
-            end;
-        end;
-end;
-    
-
-procedure TDisplayInfoSingleton.update(displayable_: TDisplayable; reason: string);
-var
-  aLastWidth: Integer;
-  aLastHeight: Integer;
-  aFullWidth: Integer;
-  aFullHeight: Integer;
-  stringMaker_: TStringMaker;
-  features_: TFeatures;
-  openGLFeatureFactory_: TOpenGLFeatureFactory;
-  operatingSystemInterface: TGenericOperatingSystem;
-begin
-        aLastWidth := displayable_.getWidth();
-        aLastHeight := displayable_.getHeight();
-        aFullWidth := aLastWidth;
-        aFullHeight := aLastHeight;
-        stringMaker_ := TStringMaker.Create();
-        Self.logUtil.putF(stringMaker_.append(TCommonLabels.getInstance().START_LABEL).append(reason).append(Self.LAST_WIDTH).appendint(aLastWidth).append(Self.LAST_HEIGHT).appendint(aLastHeight).append(Self.commonSeps.SPACE).append(Self.toString()).toString(), TJava.Box(Self), Self.commonStrings.UPDATE);
-        if ((aLastWidth) > (0)) and ((aLastHeight) > (0)) then begin
-            features_ := TFeatures.getInstance();
-            openGLFeatureFactory_ := TOpenGLFeatureFactory.getInstance();
-            if ((not (features_.isDefault(openGLFeatureFactory_.OPENGL))) or ((Self.last[Self.WIDTH]) <> (aLastWidth))) or ((Self.last[Self.HEIGHT]) <> (aLastHeight)) then begin
-                stringMaker_.delete_(0, stringMaker_.length());
-                Self.logUtil.putF(stringMaker_.append(Self.UPDATE_FROM_ORIENTATION_CHANGE).toString(), TJava.Box(Self), Self.commonStrings.UPDATE);
-                operatingSystemInterface := TOperatingSystemFactory.getInstance().getOperatingSystemInstance();
-                if operatingSystemInterface.isOverScan() then begin
-                    aLastWidth := TJava.Divide((aLastWidth) * (operatingSystemInterface.getOverScanXPercent()), 100);
-                    aLastHeight := TJava.Divide((aLastHeight) * (operatingSystemInterface.getOverScanYPercent()), 100);
-                end;
-                if operatingSystemInterface.isScalable() then begin
-                    if Self.isPortraitWH(aLastWidth, aLastHeight) then begin
-                        if (aLastHeight) > (Self.scaleLargestTo) then begin
-                            Self.displayRatio := (Self.scaleLargestTo) / (aLastHeight);
-                            Self.ratio := (aLastHeight) / (Self.scaleLargestTo);
-                            stringMaker_.delete_(0, stringMaker_.length());
-                            Self.logUtil.putF(stringMaker_.append(Self.ADJUSTING_FOR_SCALING_IN_PORTRAIT).appendfloat(Self.displayRatio).toString(), TJava.Box(Self), Self.commonStrings.UPDATE);
-                            aLastWidth := Integer(Trunc(((aLastWidth) * (Self.displayRatio))));
-                            aLastHeight := Integer(Trunc(((aLastHeight) * (Self.displayRatio))));
-                            Self.scalableListener.scale(Self.ratio);
-                        end else begin
-                            Self.ratio := 1.0;
-                            Self.scalableListener.scale(Self.ratio);
-                        end;
-                    end else begin
-                        if (aLastWidth) > (Self.scaleLargestTo) then begin
-                            Self.displayRatio := (Self.scaleLargestTo) / (aLastWidth);
-                            Self.ratio := (aLastWidth) / (Self.scaleLargestTo);
-                            stringMaker_.delete_(0, stringMaker_.length());
-                            Self.logUtil.putF(stringMaker_.append(Self.ADJUSTING_FOR_SCALING_IN_LANDSCAPE).appendfloat(Self.displayRatio).toString(), TJava.Box(Self), Self.commonStrings.UPDATE);
-                            aLastWidth := Integer(Trunc(((aLastWidth) * (Self.displayRatio))));
-                            aLastHeight := Integer(Trunc(((aLastHeight) * (Self.displayRatio))));
-                            Self.scalableListener.scale(Self.ratio);
-                        end else begin
-                            Self.ratio := 1.0;
-                            Self.scalableListener.scale(Self.ratio);
-                        end;
-                    end;
-                end;
-                stringMaker_.delete_(0, stringMaker_.length());
-                Self.logUtil.putF(stringMaker_.append(Self.UPDATE_FROM_ORIENTATION_CHANGE).append(Self.LAST_WIDTH).appendint(aLastWidth).append(Self.LAST_HEIGHT).appendint(aLastHeight).toString(), TJava.Box(Self), Self.commonStrings.UPDATE);
-                Self.xOffset := (aFullWidth) - (aLastWidth);
-                Self.yOffset := (aFullHeight) - (aLastHeight);
-                Self.left := Self.scalableListener.getLeft(Self.xOffset);
-                Self.top := Self.scalableListener.getTop(Self.yOffset);
-                Self.full[Self.WIDTH] := aFullWidth;
-                Self.full[Self.HEIGHT] := aFullHeight;
-                Self.last[Self.WIDTH] := aLastWidth;
-                Self.lastHalf[Self.WIDTH] := (TJava.SignedRightShift(Self.last[Self.WIDTH], 1));
-                Self.last[Self.HEIGHT] := aLastHeight;
-                Self.lastHalf[Self.HEIGHT] := (TJava.SignedRightShift(Self.last[Self.HEIGHT], 1));
-                TSWTJOGLProcessor.getInstance().setCustom(aLastWidth, aLastHeight, Self.ratio);
-                Self.add(Self.commonStrings.UPDATE);
-            end;
-        end;
-end;
-    
-
-function TDisplayInfoSingleton.toString: string;
-var
-  stringBuffer: TStringMaker;
-begin
-        stringBuffer := TStringMaker.Create();
-        Exit(Self.toStringAppend(stringBuffer));
-end;
-    
-
-function TDisplayInfoSingleton.toStringAppend(stringBuffer: TStringMaker): string;
-begin
-        stringBuffer.append(Self.DISPLAY_INFO);
-        stringBuffer.append(Self.FULL_);
-        stringBuffer.append(Self.commonLabels.WIDTH_LABEL);
-        stringBuffer.appendint(Self.full[Self.WIDTH]);
-        stringBuffer.append(Self.commonSeps.SPACE);
-        stringBuffer.append(Self.FULL_);
-        stringBuffer.append(Self.commonLabels.HEIGHT_LABEL);
-        stringBuffer.appendint(Self.full[Self.HEIGHT]);
-        stringBuffer.append(Self.commonSeps.SPACE);
-        stringBuffer.append(Self.LAST_);
-        stringBuffer.append(Self.commonLabels.WIDTH_LABEL);
-        stringBuffer.appendint(Self.last[Self.WIDTH]);
-        stringBuffer.append(Self.commonSeps.SPACE);
-        stringBuffer.append(Self.LAST_);
-        stringBuffer.append(Self.commonLabels.HEIGHT_LABEL);
-        stringBuffer.appendint(Self.last[Self.HEIGHT]);
-        stringBuffer.append(Self.commonSeps.SPACE);
-        stringBuffer.append(Self.LAST_HALF);
-        stringBuffer.append(Self.commonLabels.WIDTH_LABEL);
-        stringBuffer.appendint(Self.lastHalf[Self.WIDTH]);
-        stringBuffer.append(Self.commonSeps.SPACE);
-        stringBuffer.append(Self.LAST_HALF);
-        stringBuffer.append(Self.commonLabels.HEIGHT_LABEL);
-        stringBuffer.appendint(Self.lastHalf[Self.HEIGHT]);
-        stringBuffer.append(Self.commonSeps.SPACE);
-        stringBuffer.append(TJava.IfThen<Variant>(Self.isPortrait(), Self.PORTRAIT, Self.LANDSCAPE));
-        Exit(stringBuffer.toString());
-end;
-    
-
-function TDisplayInfoSingleton.getTop: Integer;
-begin
-        Exit(Self.top);
-end;
-    
-
-function TDisplayInfoSingleton.getLeft: Integer;
-begin
-        Exit(Self.left);
-end;
-    
-
-function TDisplayInfoSingleton.getLastWidth: Integer;
-begin
-        Exit(Self.last[Self.WIDTH]);
-end;
-    
-
-function TDisplayInfoSingleton.getLastHeight: Integer;
-begin
-        Exit(Self.last[Self.HEIGHT]);
-end;
-    
-
-function TDisplayInfoSingleton.getLastHalfWidth: Integer;
-begin
-        Exit(Self.lastHalf[Self.WIDTH]);
-end;
-    
-
-function TDisplayInfoSingleton.getLastHalfHeight: Integer;
-begin
-        Exit(Self.lastHalf[Self.HEIGHT]);
-end;
-    
-
-function TDisplayInfoSingleton.getCustomLastWidth: Integer;
-begin
-        Exit(Self.last[Self.CUSTOM_WIDTH]);
-end;
-    
-
-function TDisplayInfoSingleton.getCustomLastHeight: Integer;
-begin
-        Exit(Self.last[Self.CUSTOM_HEIGHT]);
-end;
-    
-
-function TDisplayInfoSingleton.getRawLastWidth: Integer;
-begin
-        Exit(Self.last[Self.WIDTH]);
-end;
-    
-
-function TDisplayInfoSingleton.getRawLastHeight: Integer;
-begin
-        Exit(Self.last[Self.HEIGHT]);
-end;
-    
-
-procedure TDisplayInfoSingleton.setCustom(width: Integer; height: Integer);
-begin
-        Self.last[Self.CUSTOM_WIDTH] := width;
-        Self.lastHalf[Self.CUSTOM_WIDTH] := (TJava.SignedRightShift(Self.last[Self.CUSTOM_WIDTH], 1));
-        Self.last[Self.CUSTOM_HEIGHT] := height;
-        Self.lastHalf[Self.CUSTOM_HEIGHT] := (TJava.SignedRightShift(Self.last[Self.CUSTOM_HEIGHT], 1));
-end;
-    
-
-procedure TDisplayInfoSingleton.setScalableListener(scalableListener_: TBaseScalable);
-begin
-        Self.scalableListener := scalableListener_;
-end;
-    
-
-function TDisplayInfoSingleton.getScalableListener: IScalableListener;
-begin
-        Exit(Self.scalableListener);
-end;
-    
-
-function TDisplayInfoSingleton.getRatio: Single;
-begin
-        Exit(Self.ratio);
-end;
-    
-
-function TDisplayInfoSingleton.getDisplayRatio: Single;
-begin
-        Exit(Self.displayRatio);
-end;
-    
-
-procedure TDisplayInfoSingleton.setOffset(left: Integer; top: Integer);
-begin
-        Self.left := left;
-end;
-    
-
-function TDisplayInfoSingleton.getxOffset: Integer;
-begin
-        Exit(Self.xOffset);
-end;
-    
-
-function TDisplayInfoSingleton.getyOffset: Integer;
-begin
-        Exit(Self.yOffset);
-end;
-
-initialization
-  {AB:INITIALIZATION}
-  TDisplayInfoSingleton.SINGLETON := TDisplayInfoSingleton.Create();
-  {AB:END}
-
-end.
+(*jclass DisplayInfoSingleton extends Object*)
+TYPE
+  DisplayInfoSingleton* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_commonLabels*: Object
+    f_commonSeps*: Object
+    f_commonStrings*: Object
+    f_ORIENTATION*: Object
+    f_ADJUSTING_FOR_SCALING_IN_PORTRAIT*: Object
+    f_ADJUSTING_FOR_SCALING_IN_LANDSCAPE*: Object
+    f_last*: JIntArray
+    f_lastHalf*: JIntArray
+    f_full*: JIntArray
+    f_top*: INT32
+    f_left*: INT32
+    f_xOffset*: INT32
+    f_yOffset*: INT32
+    f_scaleLargestTo*: REAL
+    f_WIDTH*: INT32
+    f_HEIGHT*: INT32
+    f_CUSTOM_WIDTH*: INT32
+    f_CUSTOM_HEIGHT*: INT32
+    f_scalableListener*: Object
+    f_displayRatio*: REAL
+    f_ratio*: REAL
+    f_SET_LAST_SIZE_METHOD_NAME*: Object
+    f_FULL_WIDTH*: Object
+    f_FULL_HEIGHT*: Object
+    f_LAST_WIDTH*: Object
+    f_LAST_HEIGHT*: Object
+    f_PORTRAIT*: Object
+    f_LANDSCAPE*: Object
+    f_displayChangeEvent*: Object
+    f_FIRE_METHOD_NAME*: Object
+    f_REASON*: Object
+    f_UPDATE_FROM_ORIENTATION_CHANGE*: Object
+    f_list*: Object
+    f_DISPLAY_INFO*: Object
+    f_FULL*: Object
+    f_LAST*: Object
+    f_LAST_HALF*: Object
+  END
+VAR
+  DisplayInfoSingleton__sinit: BOOLEAN
+  DisplayInfoSingleton__sv_SINGLETON*: Object
+PROCEDURE DisplayInfoSingleton__sget_SINGLETON*(): Object; BEGIN DisplayInfoSingleton__clinit(); RETURN DisplayInfoSingleton__sv_SINGLETON END DisplayInfoSingleton__sget_SINGLETON;
+PROCEDURE DisplayInfoSingleton__sset_SINGLETON*(v: Object): Object; BEGIN DisplayInfoSingleton__clinit(); DisplayInfoSingleton__sv_SINGLETON := v; RETURN v END DisplayInfoSingleton__sset_SINGLETON;
+PROCEDURE DisplayInfoSingleton__clinit*();
+BEGIN
+    IF DisplayInfoSingleton__sinit THEN RETURN END
+    DisplayInfoSingleton__sinit := TRUE
+    Object__clinit()
+    DisplayInfoSingleton__sv_SINGLETON := DisplayInfoSingleton__new_0__h()
+END DisplayInfoSingleton__clinit;
+PROCEDURE DisplayInfoSingleton__initFields*(this: DisplayInfoSingleton);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_commonLabels := CommonLabels__s_getInstance_0__h()
+    this.f_commonSeps := CommonSeps__s_getInstance_0__h()
+    this.f_commonStrings := CommonStrings__s_getInstance_0__h()
+    this.f_ORIENTATION := jr_str("ORIENTATION")
+    this.f_ADJUSTING_FOR_SCALING_IN_PORTRAIT := jr_str("Adjusting for Scaling in portrait display ratio: ")
+    this.f_ADJUSTING_FOR_SCALING_IN_LANDSCAPE := jr_str("Adjusting for Scaling in landscape display ratio: ")
+    this.f_last := jr_newIntArray(4)
+    this.f_lastHalf := jr_newIntArray(4)
+    this.f_full := jr_newIntArray(4)
+    this.f_WIDTH := 0
+    this.f_HEIGHT := 1
+    this.f_CUSTOM_WIDTH := 2
+    this.f_CUSTOM_HEIGHT := 3
+    this.f_scalableListener := BaseScalable__new_0__h()
+    this.f_ratio := 1.0S0
+    this.f_SET_LAST_SIZE_METHOD_NAME := jr_str("setLastSize")
+    this.f_FULL_WIDTH := jr_str(" FullWidth: ")
+    this.f_FULL_HEIGHT := jr_str(" FullHeight: ")
+    this.f_LAST_WIDTH := jr_str("LastWidth: ")
+    this.f_LAST_HEIGHT := jr_str(" LastHeight: ")
+    this.f_PORTRAIT := jr_str("Portrait")
+    this.f_LANDSCAPE := jr_str("Landscape")
+    this.f_displayChangeEvent := DisplayChangeEvent__new_1__hO(this)
+    this.f_FIRE_METHOD_NAME := jr_str("fire")
+    this.f_REASON := jr_str("reason: ")
+    this.f_UPDATE_FROM_ORIENTATION_CHANGE := jr_str("Updating from Orientation Change ")
+    this.f_list := BasicArrayListD__new_0__h()
+    this.f_DISPLAY_INFO := jr_str("Display Info: ")
+    this.f_FULL := jr_str("full")
+    this.f_LAST := jr_str("last")
+    this.f_LAST_HALF := jr_str("lastHalf")
+END DisplayInfoSingleton__initFields;
+PROCEDURE DisplayInfoSingleton__s_getInstance_0__p*(): Object;
+BEGIN
+    DisplayInfoSingleton__clinit()
+        RETURN DisplayInfoSingleton__sget_SINGLETON()
+    RETURN NIL
+END DisplayInfoSingleton__s_getInstance_0__p;
+PROCEDURE DisplayInfoSingleton__init_0__p*(this: DisplayInfoSingleton);
+  VAR
+    l_size: INT32
+    l_index: INT32
+BEGIN
+    Object__init_0__h(this)
+    DisplayInfoSingleton__initFields(this)
+        l_size := jr_alen(this.f_last)
+        l_index := 0
+        WHILE (l_index < l_size) DO
+            this.f_last.a[l_index] := 0
+            this.f_lastHalf.a[l_index] := 0
+            this.f_full.a[l_index] := 0
+            l_index := l_index + 1
+        END
+        IF AndroidUtil__s_isAndroid_0__h() THEN
+            this.f_scaleLargestTo := 640.0S0
+        ELSE
+            this.f_scaleLargestTo := 1080.0S0
+        END
+END DisplayInfoSingleton__init_0__p;
+PROCEDURE DisplayInfoSingleton__new_0__p*(): Object;
+  VAR this: DisplayInfoSingleton
+BEGIN
+    DisplayInfoSingleton__clinit()
+    NEW(this)
+    DisplayInfoSingleton__init_0__p(this)
+    RETURN this
+END DisplayInfoSingleton__new_0__p;
+PROCEDURE (this: DisplayInfoSingleton) m_getLastHalf_0__p_rAI*(): JIntArray;
+BEGIN
+        RETURN this.f_lastHalf
+    RETURN NIL
+END m_getLastHalf_0__p_rAI;
+PROCEDURE (this: DisplayInfoSingleton) m_getLast_0__p_rAI*(): JIntArray;
+BEGIN
+        RETURN this.f_last
+    RETURN NIL
+END m_getLast_0__p_rAI;
+PROCEDURE (this: DisplayInfoSingleton) m_getFull_0__p_rAI*(): JIntArray;
+BEGIN
+        RETURN this.f_full
+    RETURN NIL
+END m_getFull_0__p_rAI;
+PROCEDURE (this: DisplayInfoSingleton) m_getScaleLargestTo_0__p_rF*(): REAL;
+BEGIN
+        RETURN this.f_scaleLargestTo
+    RETURN 0.0S0
+END m_getScaleLargestTo_0__p_rF;
+PROCEDURE (this: DisplayInfoSingleton) m_setScaleLargestTo_1__pI_rV*(l_scaleLargestTo: INT32);
+BEGIN
+        this.f_scaleLargestTo := jr_d2f(l_scaleLargestTo)
+END m_setScaleLargestTo_1__pI_rV;
+PROCEDURE (this: DisplayInfoSingleton) m_setLastSize_3__pIIT_rV*(l_aLastWidth: INT32; l_aLastHeight: INT32; l_reason: Object);
+BEGIN
+        IF ((this.f_full.a[this.f_WIDTH] # l_aLastWidth) OR (this.f_full.a[this.f_HEIGHT] # l_aLastHeight)) THEN
+            DisplayInfoSingleton__u_setLastSizeForce_3__hIIT(this, l_aLastWidth, l_aLastHeight, l_reason)
+        END
+END m_setLastSize_3__pIIT_rV;
+PROCEDURE (this: DisplayInfoSingleton) m_setLastSizeForce_3__pIIT_rV*(l_aLastWidth: INT32; l_aLastHeight: INT32; l_reason: Object);
+  VAR
+    l_stringMaker: Object
+    l_aFullWidth: INT32
+    l_aFullHeight: INT32
+    l_operatingSystemInterface: Object
+BEGIN
+        l_stringMaker := StringMaker__new_0__h()
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(l_stringMaker, jgetf_START_LABEL__cCommonLabels(CommonLabels__s_getInstance_0__h())), l_reason)), this, this.f_SET_LAST_SIZE_METHOD_NAME)
+        l_aFullWidth := l_aLastWidth
+        l_aFullHeight := l_aLastHeight
+        jm_delete_2__hII__cStringMaker(l_stringMaker, 0, jm_length_0__h__cStringMaker(l_stringMaker))
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(l_stringMaker, this.f_FULL_WIDTH), l_aFullWidth), this.f_FULL_HEIGHT), l_aFullHeight), DisplayInfoSingleton__u_toString_0__h(this))), this, this.f_SET_LAST_SIZE_METHOD_NAME)
+        l_operatingSystemInterface := jm_getOperatingSystemInstance_0__h__cOperatingSystemFactory(OperatingSystemFactory__s_getInstance_0__h())
+        IF jm_isOverScan_0__h__cGenericOperatingSystem(l_operatingSystemInterface) THEN
+            l_aLastWidth := jr_idiv((l_aLastWidth * jm_getOverScanXPercent_0__h__cGenericOperatingSystem(l_operatingSystemInterface)), 100)
+            l_aLastHeight := jr_idiv((l_aLastHeight * jm_getOverScanYPercent_0__h__cGenericOperatingSystem(l_operatingSystemInterface)), 100)
+        END
+        IF jm_isScalable_0__h__cGenericOperatingSystem(l_operatingSystemInterface) THEN
+            IF DisplayInfoSingleton__u_isPortraitWH_2__hII(this, l_aLastWidth, l_aLastHeight) THEN
+                IF (jr_d2f(l_aLastHeight) > this.f_scaleLargestTo) THEN
+                    this.f_displayRatio := (this.f_scaleLargestTo / jr_d2f(l_aLastHeight))
+                    this.f_ratio := (jr_d2f(l_aLastHeight) / this.f_scaleLargestTo)
+                    jm_delete_2__hII__cStringMaker(l_stringMaker, 0, jm_length_0__h__cStringMaker(l_stringMaker))
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_appendfloat_1__hF__cStringMaker(jm_append_1__hT__cStringMaker(l_stringMaker, this.f_ADJUSTING_FOR_SCALING_IN_PORTRAIT), this.f_displayRatio)), this, this.f_SET_LAST_SIZE_METHOD_NAME)
+                    l_aLastWidth := jr_d2i(((jr_d2f(l_aLastWidth) * this.f_displayRatio)))
+                    l_aLastHeight := jr_d2i(((jr_d2f(l_aLastHeight) * this.f_displayRatio)))
+                    jm_scale_1__hF__cBaseScalable(this.f_scalableListener, this.f_ratio)
+                ELSE
+                    this.f_ratio := 1.0S0
+                    jm_scale_1__hF__cBaseScalable(this.f_scalableListener, this.f_ratio)
+                END
+            ELSE
+                IF (jr_d2f(l_aLastWidth) > this.f_scaleLargestTo) THEN
+                    this.f_displayRatio := (this.f_scaleLargestTo / jr_d2f(l_aLastWidth))
+                    this.f_ratio := (jr_d2f(l_aLastWidth) / this.f_scaleLargestTo)
+                    jm_delete_2__hII__cStringMaker(l_stringMaker, 0, jm_length_0__h__cStringMaker(l_stringMaker))
+                    jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_appendfloat_1__hF__cStringMaker(jm_append_1__hT__cStringMaker(l_stringMaker, this.f_ADJUSTING_FOR_SCALING_IN_LANDSCAPE), this.f_displayRatio)), this, this.f_SET_LAST_SIZE_METHOD_NAME)
+                    l_aLastWidth := jr_d2i(((jr_d2f(l_aLastWidth) * this.f_displayRatio)))
+                    l_aLastHeight := jr_d2i(((jr_d2f(l_aLastHeight) * this.f_displayRatio)))
+                    jm_scale_1__hF__cBaseScalable(this.f_scalableListener, this.f_ratio)
+                ELSE
+                    this.f_ratio := 1.0S0
+                    jm_scale_1__hF__cBaseScalable(this.f_scalableListener, this.f_ratio)
+                END
+            END
+        END
+        jm_delete_2__hII__cStringMaker(l_stringMaker, 0, jm_length_0__h__cStringMaker(l_stringMaker))
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(l_stringMaker, this.f_LAST_WIDTH), l_aLastWidth), this.f_LAST_HEIGHT), l_aLastHeight)), this, this.f_SET_LAST_SIZE_METHOD_NAME)
+        this.f_xOffset := (l_aFullWidth - l_aLastWidth)
+        this.f_yOffset := (l_aFullHeight - l_aLastHeight)
+        this.f_left := jm_getLeft_1__hI__cBaseScalable(this.f_scalableListener, this.f_xOffset)
+        this.f_top := jm_getTop_1__hI__cBaseScalable(this.f_scalableListener, this.f_yOffset)
+        this.f_full.a[this.f_WIDTH] := l_aFullWidth
+        this.f_full.a[this.f_HEIGHT] := l_aFullHeight
+        this.f_last.a[this.f_WIDTH] := l_aLastWidth
+        this.f_lastHalf.a[this.f_WIDTH] := (jr_ishr(this.f_last.a[this.f_WIDTH], 1))
+        this.f_last.a[this.f_HEIGHT] := l_aLastHeight
+        this.f_lastHalf.a[this.f_HEIGHT] := (jr_ishr(this.f_last.a[this.f_HEIGHT], 1))
+        jm_setCustom_3__hIIF__cSWTJOGLProcessor(SWTJOGLProcessor__s_getInstance_0__h(), l_aLastWidth, l_aLastHeight, this.f_ratio)
+        DisplayInfoSingleton__u_add_1__hT(this, this.f_SET_LAST_SIZE_METHOD_NAME)
+END m_setLastSizeForce_3__pIIT_rV;
+PROCEDURE (this: DisplayInfoSingleton) m_isPortraitWH_2__pII_rZ*(l_lastWidth: INT32; l_lastHeight: INT32): BOOLEAN;
+BEGIN
+        IF (l_lastHeight > l_lastWidth) THEN
+            RETURN TRUE
+        ELSE
+            RETURN FALSE
+        END
+    RETURN FALSE
+END m_isPortraitWH_2__pII_rZ;
+PROCEDURE (this: DisplayInfoSingleton) m_isPortrait_0__p_rZ*(): BOOLEAN;
+BEGIN
+        RETURN DisplayInfoSingleton__u_isPortraitWH_2__hII(this, this.f_last.a[this.f_WIDTH], this.f_last.a[this.f_HEIGHT])
+    RETURN FALSE
+END m_isPortrait_0__p_rZ;
+PROCEDURE (this: DisplayInfoSingleton) m_add_1__pT_rV*(l_reason: Object);
+  VAR
+    l_stringMaker: Object
+BEGIN
+        l_stringMaker := StringMaker__new_0__h()
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(l_stringMaker, this.f_REASON), l_reason)), this, this.f_FIRE_METHOD_NAME)
+        jm_delete_2__hII__cStringMaker(l_stringMaker, 0, jm_length_0__h__cStringMaker(l_stringMaker))
+        jm_putF_3__hOOT__cLogUtil(this.f_logUtil, DisplayInfoSingleton__u_toStringAppend_1__hO(this, l_stringMaker), this, this.f_FIRE_METHOD_NAME)
+        jm_add_1__hT__cBasicArrayList(this.f_list, l_reason)
+END m_add_1__pT_rV;
+PROCEDURE (this: DisplayInfoSingleton) m_process_0__p_rV*();
+  VAR
+    l_e: Object
+    jres_N84500: JAny
+    jexc_N84500: Object
+    jtbrk_N84500: BOOLEAN
+    jtcont_N84500: BOOLEAN
+  PROCEDURE jtry_N84500();
+  BEGIN
+            IF (jm_size_0__h__cBasicArrayList(this.f_list) > 0) THEN
+                DisplayInfoSingleton__u_processForced_0__h(this)
+            END
+            jm_clear_0__h__cBasicArrayList(this.f_list)
+  END jtry_N84500;
+BEGIN
+        jtbrk_N84500 := FALSE; jtcont_N84500 := FALSE
+        PCALL(jres_N84500, jtry_N84500)
+        IF jres_N84500 # NIL THEN
+            jexc_N84500 := jr_excObj(jres_N84500)
+            IF jisa_Exception(jexc_N84500) THEN
+                l_e := jexc_N84500
+            PreLogUtil__s_putOE_4__hTOTU(jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, this.f_FIRE_METHOD_NAME, l_e)
+            ELSE
+                RAISE(jres_N84500)
+            END
+        END
+END m_process_0__p_rV;
+PROCEDURE (this: DisplayInfoSingleton) m_processForced_0__p_rV*();
+  VAR
+    l_swtJOGLProcessor: Object
+    l_e: Object
+    jres_N84708: JAny
+    jexc_N84708: Object
+    jtbrk_N84708: BOOLEAN
+    jtcont_N84708: BOOLEAN
+  PROCEDURE jtry_N84708();
+  BEGIN
+            l_swtJOGLProcessor := SWTJOGLProcessor__s_getInstance_0__h()
+            jm_clear_0__h__cSWTJOGLProcessor(l_swtJOGLProcessor)
+            jm_fireEvent_1__hO__cDisplayChangeEventHandler(DisplayChangeEventHandler__s_getInstance_0__h(), this.f_displayChangeEvent)
+            jm_fireEvent_1__hO__cLastDisplayChangeEventHandler(LastDisplayChangeEventHandler__s_getInstance_0__h(), this.f_displayChangeEvent)
+            jm_onSurfaceChanged_0__h__cSWTJOGLProcessor(l_swtJOGLProcessor)
+  END jtry_N84708;
+BEGIN
+        jtbrk_N84708 := FALSE; jtcont_N84708 := FALSE
+        PCALL(jres_N84708, jtry_N84708)
+        IF jres_N84708 # NIL THEN
+            jexc_N84708 := jr_excObj(jres_N84708)
+            IF jisa_Exception(jexc_N84708) THEN
+                l_e := jexc_N84708
+            PreLogUtil__s_putOE_4__hTOTU(jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, this.f_FIRE_METHOD_NAME, l_e)
+            ELSE
+                RAISE(jres_N84708)
+            END
+        END
+END m_processForced_0__p_rV;
+PROCEDURE (this: DisplayInfoSingleton) m_update_2__pOT_rV*(l_displayable: Object; l_reason: Object);
+  VAR
+    l_aLastWidth: INT32
+    l_aLastHeight: INT32
+    l_aFullWidth: INT32
+    l_aFullHeight: INT32
+    l_stringMaker: Object
+    l_features: Object
+    l_openGLFeatureFactory: Object
+    l_operatingSystemInterface: Object
+BEGIN
+        l_aLastWidth := jm_getWidth_0__h__cDisplayable(l_displayable)
+        l_aLastHeight := jm_getHeight_0__h__cDisplayable(l_displayable)
+        l_aFullWidth := l_aLastWidth
+        l_aFullHeight := l_aLastHeight
+        l_stringMaker := StringMaker__new_0__h()
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(l_stringMaker, jgetf_START_LABEL__cCommonLabels(CommonLabels__s_getInstance_0__h())), l_reason), this.f_LAST_WIDTH), l_aLastWidth), this.f_LAST_HEIGHT), l_aLastHeight), jgetf_SPACE__cCommonSeps(this.f_commonSeps)), DisplayInfoSingleton__u_toString_0__h(this))), this, jgetf_UPDATE__cCommonStrings(this.f_commonStrings))
+        IF ((l_aLastWidth > 0) & (l_aLastHeight > 0)) THEN
+            l_features := Features__s_getInstance_0__h()
+            l_openGLFeatureFactory := OpenGLFeatureFactory__s_getInstance_0__h()
+            IF (((~jm_isDefault_1__hO__cFeatures(l_features, jgetf_OPENGL__cOpenGLFeatureFactory(l_openGLFeatureFactory))) OR (this.f_last.a[this.f_WIDTH] # l_aLastWidth)) OR (this.f_last.a[this.f_HEIGHT] # l_aLastHeight)) THEN
+                jm_delete_2__hII__cStringMaker(l_stringMaker, 0, jm_length_0__h__cStringMaker(l_stringMaker))
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(l_stringMaker, this.f_UPDATE_FROM_ORIENTATION_CHANGE)), this, jgetf_UPDATE__cCommonStrings(this.f_commonStrings))
+                l_operatingSystemInterface := jm_getOperatingSystemInstance_0__h__cOperatingSystemFactory(OperatingSystemFactory__s_getInstance_0__h())
+                IF jm_isOverScan_0__h__cGenericOperatingSystem(l_operatingSystemInterface) THEN
+                    l_aLastWidth := jr_idiv((l_aLastWidth * jm_getOverScanXPercent_0__h__cGenericOperatingSystem(l_operatingSystemInterface)), 100)
+                    l_aLastHeight := jr_idiv((l_aLastHeight * jm_getOverScanYPercent_0__h__cGenericOperatingSystem(l_operatingSystemInterface)), 100)
+                END
+                IF jm_isScalable_0__h__cGenericOperatingSystem(l_operatingSystemInterface) THEN
+                    IF DisplayInfoSingleton__u_isPortraitWH_2__hII(this, l_aLastWidth, l_aLastHeight) THEN
+                        IF (jr_d2f(l_aLastHeight) > this.f_scaleLargestTo) THEN
+                            this.f_displayRatio := (this.f_scaleLargestTo / jr_d2f(l_aLastHeight))
+                            this.f_ratio := (jr_d2f(l_aLastHeight) / this.f_scaleLargestTo)
+                            jm_delete_2__hII__cStringMaker(l_stringMaker, 0, jm_length_0__h__cStringMaker(l_stringMaker))
+                            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_appendfloat_1__hF__cStringMaker(jm_append_1__hT__cStringMaker(l_stringMaker, this.f_ADJUSTING_FOR_SCALING_IN_PORTRAIT), this.f_displayRatio)), this, jgetf_UPDATE__cCommonStrings(this.f_commonStrings))
+                            l_aLastWidth := jr_d2i(((jr_d2f(l_aLastWidth) * this.f_displayRatio)))
+                            l_aLastHeight := jr_d2i(((jr_d2f(l_aLastHeight) * this.f_displayRatio)))
+                            jm_scale_1__hF__cBaseScalable(this.f_scalableListener, this.f_ratio)
+                        ELSE
+                            this.f_ratio := 1.0S0
+                            jm_scale_1__hF__cBaseScalable(this.f_scalableListener, this.f_ratio)
+                        END
+                    ELSE
+                        IF (jr_d2f(l_aLastWidth) > this.f_scaleLargestTo) THEN
+                            this.f_displayRatio := (this.f_scaleLargestTo / jr_d2f(l_aLastWidth))
+                            this.f_ratio := (jr_d2f(l_aLastWidth) / this.f_scaleLargestTo)
+                            jm_delete_2__hII__cStringMaker(l_stringMaker, 0, jm_length_0__h__cStringMaker(l_stringMaker))
+                            jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_appendfloat_1__hF__cStringMaker(jm_append_1__hT__cStringMaker(l_stringMaker, this.f_ADJUSTING_FOR_SCALING_IN_LANDSCAPE), this.f_displayRatio)), this, jgetf_UPDATE__cCommonStrings(this.f_commonStrings))
+                            l_aLastWidth := jr_d2i(((jr_d2f(l_aLastWidth) * this.f_displayRatio)))
+                            l_aLastHeight := jr_d2i(((jr_d2f(l_aLastHeight) * this.f_displayRatio)))
+                            jm_scale_1__hF__cBaseScalable(this.f_scalableListener, this.f_ratio)
+                        ELSE
+                            this.f_ratio := 1.0S0
+                            jm_scale_1__hF__cBaseScalable(this.f_scalableListener, this.f_ratio)
+                        END
+                    END
+                END
+                jm_delete_2__hII__cStringMaker(l_stringMaker, 0, jm_length_0__h__cStringMaker(l_stringMaker))
+                jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(l_stringMaker, this.f_UPDATE_FROM_ORIENTATION_CHANGE), this.f_LAST_WIDTH), l_aLastWidth), this.f_LAST_HEIGHT), l_aLastHeight)), this, jgetf_UPDATE__cCommonStrings(this.f_commonStrings))
+                this.f_xOffset := (l_aFullWidth - l_aLastWidth)
+                this.f_yOffset := (l_aFullHeight - l_aLastHeight)
+                this.f_left := jm_getLeft_1__hI__cBaseScalable(this.f_scalableListener, this.f_xOffset)
+                this.f_top := jm_getTop_1__hI__cBaseScalable(this.f_scalableListener, this.f_yOffset)
+                this.f_full.a[this.f_WIDTH] := l_aFullWidth
+                this.f_full.a[this.f_HEIGHT] := l_aFullHeight
+                this.f_last.a[this.f_WIDTH] := l_aLastWidth
+                this.f_lastHalf.a[this.f_WIDTH] := (jr_ishr(this.f_last.a[this.f_WIDTH], 1))
+                this.f_last.a[this.f_HEIGHT] := l_aLastHeight
+                this.f_lastHalf.a[this.f_HEIGHT] := (jr_ishr(this.f_last.a[this.f_HEIGHT], 1))
+                jm_setCustom_3__hIIF__cSWTJOGLProcessor(SWTJOGLProcessor__s_getInstance_0__h(), l_aLastWidth, l_aLastHeight, this.f_ratio)
+                DisplayInfoSingleton__u_add_1__hT(this, jgetf_UPDATE__cCommonStrings(this.f_commonStrings))
+            END
+        END
+END m_update_2__pOT_rV;
+PROCEDURE (this: DisplayInfoSingleton) m_toString_0__p_rT*(): Object;
+  VAR
+    l_stringBuffer: Object
+BEGIN
+        l_stringBuffer := StringMaker__new_0__h()
+        RETURN DisplayInfoSingleton__u_toStringAppend_1__hO(this, l_stringBuffer)
+    RETURN NIL
+END m_toString_0__p_rT;
+PROCEDURE (this: DisplayInfoSingleton) m_toStringAppend_1__pO_rT*(l_stringBuffer: Object): Object;
+  PROCEDURE jif_N89387(): Object;
+  BEGIN
+    IF DisplayInfoSingleton__u_isPortrait_0__h(this) THEN RETURN this.f_PORTRAIT ELSE RETURN this.f_LANDSCAPE END
+  END jif_N89387;
+BEGIN
+        jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_DISPLAY_INFO)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_FULL)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_WIDTH_LABEL__cCommonLabels(this.f_commonLabels))
+        jm_appendint_1__hI__cStringMaker(l_stringBuffer, this.f_full.a[this.f_WIDTH])
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_SPACE__cCommonSeps(this.f_commonSeps))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_FULL)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_HEIGHT_LABEL__cCommonLabels(this.f_commonLabels))
+        jm_appendint_1__hI__cStringMaker(l_stringBuffer, this.f_full.a[this.f_HEIGHT])
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_SPACE__cCommonSeps(this.f_commonSeps))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_LAST)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_WIDTH_LABEL__cCommonLabels(this.f_commonLabels))
+        jm_appendint_1__hI__cStringMaker(l_stringBuffer, this.f_last.a[this.f_WIDTH])
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_SPACE__cCommonSeps(this.f_commonSeps))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_LAST)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_HEIGHT_LABEL__cCommonLabels(this.f_commonLabels))
+        jm_appendint_1__hI__cStringMaker(l_stringBuffer, this.f_last.a[this.f_HEIGHT])
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_SPACE__cCommonSeps(this.f_commonSeps))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_LAST_HALF)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_WIDTH_LABEL__cCommonLabels(this.f_commonLabels))
+        jm_appendint_1__hI__cStringMaker(l_stringBuffer, this.f_lastHalf.a[this.f_WIDTH])
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_SPACE__cCommonSeps(this.f_commonSeps))
+        jm_append_1__hT__cStringMaker(l_stringBuffer, this.f_LAST_HALF)
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_HEIGHT_LABEL__cCommonLabels(this.f_commonLabels))
+        jm_appendint_1__hI__cStringMaker(l_stringBuffer, this.f_lastHalf.a[this.f_HEIGHT])
+        jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_SPACE__cCommonSeps(this.f_commonSeps))
+        jm_append_1__hO__cStringMaker(l_stringBuffer, jif_N89387())
+        RETURN jm_toString_0__h__cStringMaker(l_stringBuffer)
+    RETURN NIL
+END m_toStringAppend_1__pO_rT;
+PROCEDURE (this: DisplayInfoSingleton) m_getTop_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_top
+    RETURN 0
+END m_getTop_0__p_rI;
+PROCEDURE (this: DisplayInfoSingleton) m_getLeft_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_left
+    RETURN 0
+END m_getLeft_0__p_rI;
+PROCEDURE (this: DisplayInfoSingleton) m_getLastWidth_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_last.a[this.f_WIDTH]
+    RETURN 0
+END m_getLastWidth_0__p_rI;
+PROCEDURE (this: DisplayInfoSingleton) m_getLastHeight_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_last.a[this.f_HEIGHT]
+    RETURN 0
+END m_getLastHeight_0__p_rI;
+PROCEDURE (this: DisplayInfoSingleton) m_getLastHalfWidth_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_lastHalf.a[this.f_WIDTH]
+    RETURN 0
+END m_getLastHalfWidth_0__p_rI;
+PROCEDURE (this: DisplayInfoSingleton) m_getLastHalfHeight_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_lastHalf.a[this.f_HEIGHT]
+    RETURN 0
+END m_getLastHalfHeight_0__p_rI;
+PROCEDURE (this: DisplayInfoSingleton) m_getCustomLastWidth_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_last.a[this.f_CUSTOM_WIDTH]
+    RETURN 0
+END m_getCustomLastWidth_0__p_rI;
+PROCEDURE (this: DisplayInfoSingleton) m_getCustomLastHeight_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_last.a[this.f_CUSTOM_HEIGHT]
+    RETURN 0
+END m_getCustomLastHeight_0__p_rI;
+PROCEDURE (this: DisplayInfoSingleton) m_getRawLastWidth_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_last.a[this.f_WIDTH]
+    RETURN 0
+END m_getRawLastWidth_0__p_rI;
+PROCEDURE (this: DisplayInfoSingleton) m_getRawLastHeight_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_last.a[this.f_HEIGHT]
+    RETURN 0
+END m_getRawLastHeight_0__p_rI;
+PROCEDURE (this: DisplayInfoSingleton) m_setCustom_2__pII_rV*(l_width: INT32; l_height: INT32);
+BEGIN
+        this.f_last.a[this.f_CUSTOM_WIDTH] := l_width
+        this.f_lastHalf.a[this.f_CUSTOM_WIDTH] := (jr_ishr(this.f_last.a[this.f_CUSTOM_WIDTH], 1))
+        this.f_last.a[this.f_CUSTOM_HEIGHT] := l_height
+        this.f_lastHalf.a[this.f_CUSTOM_HEIGHT] := (jr_ishr(this.f_last.a[this.f_CUSTOM_HEIGHT], 1))
+END m_setCustom_2__pII_rV;
+PROCEDURE (this: DisplayInfoSingleton) m_setScalableListener_1__pO_rV*(l_scalableListener: Object);
+BEGIN
+        this.f_scalableListener := l_scalableListener
+END m_setScalableListener_1__pO_rV;
+PROCEDURE (this: DisplayInfoSingleton) m_getScalableListener_0__p_rO*(): Object;
+BEGIN
+        RETURN this.f_scalableListener
+    RETURN NIL
+END m_getScalableListener_0__p_rO;
+PROCEDURE (this: DisplayInfoSingleton) m_getRatio_0__p_rF*(): REAL;
+BEGIN
+        RETURN this.f_ratio
+    RETURN 0.0S0
+END m_getRatio_0__p_rF;
+PROCEDURE (this: DisplayInfoSingleton) m_getDisplayRatio_0__p_rF*(): REAL;
+BEGIN
+        RETURN this.f_displayRatio
+    RETURN 0.0S0
+END m_getDisplayRatio_0__p_rF;
+PROCEDURE (this: DisplayInfoSingleton) m_setOffset_2__pII_rV*(l_left: INT32; l_top: INT32);
+BEGIN
+        this.f_left := l_left
+END m_setOffset_2__pII_rV;
+PROCEDURE (this: DisplayInfoSingleton) m_getxOffset_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_xOffset
+    RETURN 0
+END m_getxOffset_0__p_rI;
+PROCEDURE (this: DisplayInfoSingleton) m_getyOffset_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_yOffset
+    RETURN 0
+END m_getyOffset_0__p_rI;
 
