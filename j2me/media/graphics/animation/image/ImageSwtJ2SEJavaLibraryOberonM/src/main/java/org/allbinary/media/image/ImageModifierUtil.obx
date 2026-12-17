@@ -45,13 +45,16 @@ BEGIN
         RETURN ImageModifierUtil__sget_instance()
     RETURN NIL
 END ImageModifierUtil__s_getInstanceOrCreate_0__p;
+(*jparams ImageModifierUtil__m_setBasicColorP_1__pO_rV BasicColor*)
 PROCEDURE (this: ImageModifierUtil) m_setBasicColorP_1__pO_rV*(l_basicColor: Object);
 BEGIN
 END m_setBasicColorP_1__pO_rV;
+(*jparams ImageModifierUtil__m_setColor_4__pOOIO_rV Image,Image,_,BasicColor*)
 PROCEDURE (this: ImageModifierUtil) m_setColor_4__pOOIO_rV*(l_unusedOriginalImage: Object; l_image: Object; l_imageIndex: INT32; l_basicColor: Object);
   VAR
     l_newBufferedImage: Object
     l_swtImage: Object
+    l_swtImage_j1: Object
     l_r: INT32
     l_g: INT32
     l_b: INT32
@@ -67,18 +70,18 @@ PROCEDURE (this: ImageModifierUtil) m_setColor_4__pOOIO_rV*(l_unusedOriginalImag
 BEGIN
         
         IF jm_isMutable_0__h__cImage(l_image) THEN
-            l_swtImage := jcast_SwtMutableImage(l_image)
-            l_newBufferedImage := jcast_Image(jm_getImage_0__h__cSwtMutableImage(l_swtImage))
+            l_swtImage_j1 := jcast_SwtMutableImage(l_image)
+            l_newBufferedImage := jcast_SwtGraphicsImage(jm_getImage_0__h__cSwtMutableImage(l_swtImage_j1))
         ELSE
             l_swtImage := jcast_SwtImmutableImage(l_image)
-            l_newBufferedImage := jcast_Image(jm_getImage_0__h__cSwtImmutableImage(l_swtImage))
+            l_newBufferedImage := jcast_SwtGraphicsImage(jm_getImage_0__h__cSwtImmutableImage(l_swtImage))
         END
         l_r := jgetf_red__cBasicColor(l_basicColor)
         l_g := jgetf_green__cBasicColor(l_basicColor)
         l_b := jgetf_blue__cBasicColor(l_basicColor)
         l_width := jm_getWidth_0__h__cImage(l_image)
         l_height := jm_getHeight_0__h__cImage(l_image)
-        l_imageData := jm_getImageData_0__h__cImage(l_newBufferedImage)
+        l_imageData := jm_getImageData_0__h__cSwtGraphicsImage(l_newBufferedImage)
         IF (jgetf_depth__cImageData(l_imageData) = 24) THEN
             
             
@@ -103,15 +106,17 @@ BEGIN
             END
         END
 END m_setColor_4__pOOIO_rV;
+(*jparams ImageModifierUtil__m_changeColor_4__pOOIO_rV Image,Image,_,BasicColor*)
 PROCEDURE (this: ImageModifierUtil) m_changeColor_4__pOOIO_rV*(l_unusedOriginalImage: Object; l_image: Object; l_imageIndex: INT32; l_basicColor: Object);
   VAR
     l_openGLESImage: Object
     l_newBufferedImage: Object
     l_swtImage: Object
+    l_swtImage_j1: Object
     l_MAX: REAL
-    l_r: REAL
-    l_g: REAL
-    l_b: REAL
+    l_r_j1: REAL
+    l_g_j1: REAL
+    l_b_j1: REAL
     l_rx: INT32
     l_gx: INT32
     l_bx: INT32
@@ -131,20 +136,20 @@ BEGIN
         END
         
         IF jm_isMutable_0__h__cImage(l_image) THEN
-            l_swtImage := jcast_SwtMutableImage(l_image)
-            l_newBufferedImage := jcast_Image(jm_getImage_0__h__cSwtMutableImage(l_swtImage))
+            l_swtImage_j1 := jcast_SwtMutableImage(l_image)
+            l_newBufferedImage := jcast_SwtGraphicsImage(jm_getImage_0__h__cSwtMutableImage(l_swtImage_j1))
         ELSE
             l_swtImage := jcast_SwtImmutableImage(l_image)
-            l_newBufferedImage := jcast_Image(jm_getImage_0__h__cSwtImmutableImage(l_swtImage))
+            l_newBufferedImage := jcast_SwtGraphicsImage(jm_getImage_0__h__cSwtImmutableImage(l_swtImage))
         END
         l_MAX := 255.0S0
-        l_r := ((jr_d2f(jgetf_red__cBasicColor(l_basicColor))) / l_MAX)
-        l_g := ((jr_d2f(jgetf_green__cBasicColor(l_basicColor))) / l_MAX)
-        l_b := ((jr_d2f(jgetf_blue__cBasicColor(l_basicColor))) / l_MAX)
+        l_r_j1 := ((jr_d2f(jgetf_red__cBasicColor(l_basicColor))) / l_MAX)
+        l_g_j1 := ((jr_d2f(jgetf_green__cBasicColor(l_basicColor))) / l_MAX)
+        l_b_j1 := ((jr_d2f(jgetf_blue__cBasicColor(l_basicColor))) / l_MAX)
         
         
         
-        l_imageData := jm_getImageData_0__h__cImage(l_newBufferedImage)
+        l_imageData := jm_getImageData_0__h__cSwtGraphicsImage(l_newBufferedImage)
         IF (jgetf_depth__cImageData(l_imageData) = 24) THEN
             l_size := jr_alen(jgetf_data__cImageData(l_imageData))
             l_index := 0
@@ -152,9 +157,9 @@ BEGIN
                 l_rx := jr_ishl((BITAND(jr_elemIntArray(jgetf_data__cImageData(l_imageData), l_index), 255)), 16)
                 l_gx := jr_ishl((BITAND(jr_elemIntArray(jgetf_data__cImageData(l_imageData), (l_index + 1)), 255)), 8)
                 l_bx := (BITAND(jr_elemIntArray(jgetf_data__cImageData(l_imageData), (l_index + 2)), 255))
-                l_rx := jr_d2i((l_rx * l_r))
-                l_gx := jr_d2i((l_gx * l_g))
-                l_bx := jr_d2i((l_bx * l_b))
+                l_rx := jr_d2i((jr_d2f(jr_d(l_rx)) * l_r_j1))
+                l_gx := jr_d2i((jr_d2f(jr_d(l_gx)) * l_g_j1))
+                l_bx := jr_d2i((jr_d2f(jr_d(l_bx)) * l_b_j1))
                 jr_asetIntArray(jgetf_data__cImageData(l_imageData), l_index, jr_i8(l_rx))
                 jr_asetIntArray(jgetf_data__cImageData(l_imageData), (l_index + 1), jr_i8(l_gx))
                 jr_asetIntArray(jgetf_data__cImageData(l_imageData), (l_index + 2), jr_i8(l_bx))
@@ -162,6 +167,7 @@ BEGIN
             END
         END
 END m_changeColor_4__pOOIO_rV;
+(*jparams ImageModifierUtil__m_setAlpha_4__pOOII_rV Image,Image,_,_*)
 PROCEDURE (this: ImageModifierUtil) m_setAlpha_4__pOOII_rV*(l_unusedOriginalImage: Object; l_image: Object; l_imageIndex: INT32; l_alphaInt: INT32);
   VAR
     l_openGLESImage: Object
@@ -176,22 +182,24 @@ BEGIN
         END
         ImageModifierUtil__u_setAlphaSWT_2__hOI(this, l_image, l_alphaInt)
 END m_setAlpha_4__pOOII_rV;
+(*jparams ImageModifierUtil__m_setAlphaSWT_2__pOI_rV Image,_*)
 PROCEDURE (this: ImageModifierUtil) m_setAlphaSWT_2__pOI_rV*(l_image: Object; l_alphaInt: INT32);
   VAR
     l_alpha: INT32
     l_newBufferedImage: Object
     l_swtImage: Object
+    l_swtImage_j1: Object
 BEGIN
         l_alpha := jr_i8(l_alphaInt)
         
         IF jm_isMutable_0__h__cImage(l_image) THEN
-            l_swtImage := jcast_SwtMutableImage(l_image)
-            l_newBufferedImage := jcast_Image(jm_getImage_0__h__cSwtMutableImage(l_swtImage))
+            l_swtImage_j1 := jcast_SwtMutableImage(l_image)
+            l_newBufferedImage := jcast_SwtGraphicsImage(jm_getImage_0__h__cSwtMutableImage(l_swtImage_j1))
         ELSE
             l_swtImage := jcast_SwtImmutableImage(l_image)
-            l_newBufferedImage := jcast_Image(jm_getImage_0__h__cSwtImmutableImage(l_swtImage))
+            l_newBufferedImage := jcast_SwtGraphicsImage(jm_getImage_0__h__cSwtImmutableImage(l_swtImage))
         END
-        jgetf_alpha(jm_getImageData_0__h__cImage(l_newBufferedImage)) := l_alpha
+        jgetf_alpha__cImageData(jm_getImageData_0__h__cSwtGraphicsImage(l_newBufferedImage)) := l_alpha
 END m_setAlphaSWT_2__pOI_rV;
 PROCEDURE (this: ImageModifierUtil) m_getImageArray_1__pAO_rAO*(l_originalImageArray: JObjArray): JObjArray;
   VAR
@@ -202,13 +210,13 @@ PROCEDURE (this: ImageModifierUtil) m_getImageArray_1__pAO_rAO*(l_originalImageA
     l_index: INT32
     l_commonStrings: Object
     l_e: Object
-    jres_N78506: JAny
-    jexc_N78506: Object
-    jtbrk_N78506: BOOLEAN
-    jtcont_N78506: BOOLEAN
+    jres_N78764: JAny
+    jexc_N78764: Object
+    jtbrk_N78764: BOOLEAN
+    jtcont_N78764: BOOLEAN
     jret: BOOLEAN
     jretv: JObjArray
-  PROCEDURE jtry_N78506();
+  PROCEDURE jtry_N78764();
   BEGIN
             l_newImageArray := jr_newObjArray(jr_alen(l_originalImageArray))
             l_size := jr_alen(l_newImageArray)
@@ -221,24 +229,25 @@ PROCEDURE (this: ImageModifierUtil) m_getImageArray_1__pAO_rAO*(l_originalImageA
                 l_index := l_index + 1
             END
             jretv := l_newImageArray; jret := TRUE; RETURN
-  END jtry_N78506;
+  END jtry_N78764;
 BEGIN
-        jtbrk_N78506 := FALSE; jtcont_N78506 := FALSE; jres_N78506 := NIL
-        PCALL(jres_N78506, jtry_N78506)
-        IF jres_N78506 # NIL THEN
-            jexc_N78506 := jr_excObj(jres_N78506)
-            IF jisa_Exception(jexc_N78506) THEN
-                l_e := jexc_N78506
+        jtbrk_N78764 := FALSE; jtcont_N78764 := FALSE; jres_N78764 := NIL
+        PCALL(jres_N78764, jtry_N78764)
+        IF jres_N78764 # NIL THEN
+            jexc_N78764 := jr_excObj(jres_N78764)
+            IF jisa_Exception(jexc_N78764) THEN
+                l_e := jexc_N78764
             l_commonStrings := CommonStrings__s_getInstance_0__h()
             PreLogUtil__s_putOE_4__hTOTU(jgetf_EXCEPTION__cCommonStrings(l_commonStrings), this, jr_str("getImageArray"), l_e)
             RETURN l_originalImageArray
             ELSE
-                RAISE(jres_N78506)
+                RAISE(jres_N78764)
             END
         END
         IF jret THEN RETURN jretv END
     RETURN NIL
 END m_getImageArray_1__pAO_rAO;
+(*jparams ImageModifierUtil__m_handleImage_3__pAOIO_rV _,_,Image*)
 PROCEDURE (this: ImageModifierUtil) m_handleImage_3__pAOIO_rV*(l_imageArray: JObjArray; l_index: INT32; l_image: Object);
 BEGIN
 END m_handleImage_3__pAOIO_rV;

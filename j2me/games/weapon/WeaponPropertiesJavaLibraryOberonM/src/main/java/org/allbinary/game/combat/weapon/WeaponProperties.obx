@@ -44,7 +44,7 @@ BEGIN
     this.f_MAX := 10240L
     this.f_ZERO := 0
 END WeaponProperties__initFields;
-PROCEDURE WeaponProperties__init_5__pJJJII*(this: WeaponProperties; l_reloadTime: INT64; l_targetingTime: INT64; l_speed: INT64; l_damage: INT32; l_dissipation: INT32);
+PROCEDURE WeaponProperties__init_5__pJJJII*(this: WeaponProperties; l_reloadTime: INT64; l_targetingTime: INT64; l_speed_j1: INT64; l_damage: INT32; l_dissipation: INT32);
   VAR
     l_MESSAGE: Object
     l_commonStrings: Object
@@ -54,17 +54,17 @@ PROCEDURE WeaponProperties__init_5__pJJJII*(this: WeaponProperties; l_reloadTime
 BEGIN
     SimpleWeaponProperties__init_0__h(this)
     WeaponProperties__initFields(this)
-        IF (((l_speed < this.f_MAX) & (l_speed # 0L)) & (~WeaponProperties__sget_messageSent())) THEN
+        IF (((l_speed_j1 < this.f_MAX) & (l_speed_j1 # 0L)) & (~WeaponProperties__sget_messageSent())) THEN
             l_MESSAGE := jr_str("Danger Danger Danger: Speed probably to slow if using 1 degree calculations as velocity for a single axis could be below 1024: ")
             l_commonStrings := CommonStrings__s_getInstance_0__h()
-            PreLogUtil__s_put_3__hTOT(jm_toString_0__h__cStringMaker(jm_appendlong_1__hJ__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), l_MESSAGE), l_speed)), this, jgetf_CONSTRUCTOR__cCommonStrings(l_commonStrings))
+            PreLogUtil__s_put_3__hTOT(jm_toString_0__h__cStringMaker(jm_appendlong_1__hJ__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), l_MESSAGE), l_speed_j1)), this, jgetf_CONSTRUCTOR__cCommonStrings(l_commonStrings))
             WeaponProperties__sget_messageSent() := TRUE
         END
         WeaponProperties__u_setReloadTime_1__hJ(this, l_reloadTime)
         WeaponProperties__u_setTargetingTime_1__hJ(this, l_targetingTime)
         WeaponProperties__u_setDamage_1__hI(this, l_damage)
         WeaponProperties__u_setDissipation_1__hI(this, l_dissipation)
-        WeaponProperties__u_setSpeed_1__hO(this, BasicDecimal__new_1__hJ(l_speed))
+        WeaponProperties__u_setSpeed_1__hO(this, BasicDecimal__new_1__hJ(l_speed_j1))
         IF (l_dissipation # this.f_ZERO) THEN
             l_unscaledDamage := (jm_getUnscaled_0__h__cBasicDecimal(this.f_speed) * l_damage)
             l_scaledDissipation := (l_dissipation * jm_getScaledFactorValue_0__h__cBasicDecimal(this.f_speed))
@@ -72,12 +72,12 @@ BEGIN
             WeaponProperties__u_setRange_1__hI(this, jr_idiv(jr_l2i(((l_value * 9))), 10))
         END
 END WeaponProperties__init_5__pJJJII;
-PROCEDURE WeaponProperties__new_5__pJJJII*(l_reloadTime: INT64; l_targetingTime: INT64; l_speed: INT64; l_damage: INT32; l_dissipation: INT32): Object;
+PROCEDURE WeaponProperties__new_5__pJJJII*(l_reloadTime: INT64; l_targetingTime: INT64; l_speed_j1: INT64; l_damage: INT32; l_dissipation: INT32): Object;
   VAR this: WeaponProperties
 BEGIN
     WeaponProperties__clinit()
     NEW(this)
-    WeaponProperties__init_5__pJJJII(this, l_reloadTime, l_targetingTime, l_speed, l_damage, l_dissipation)
+    WeaponProperties__init_5__pJJJII(this, l_reloadTime, l_targetingTime, l_speed_j1, l_damage, l_dissipation)
     RETURN this
 END WeaponProperties__new_5__pJJJII;
 PROCEDURE (this: WeaponProperties) m_setReloadTime_1__pJ_rV*(l_reloadTime: INT64);
@@ -103,6 +103,7 @@ BEGIN
         RETURN this.f_speed
     RETURN NIL
 END m_getSpeed_0__p_rO;
+(*jparams WeaponProperties__m_setSpeed_1__pO_rV BasicDecimal*)
 PROCEDURE (this: WeaponProperties) m_setSpeed_1__pO_rV*(l_speed: Object);
 BEGIN
         this.f_speed := l_speed

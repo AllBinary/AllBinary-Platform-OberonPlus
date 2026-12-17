@@ -53,6 +53,7 @@ BEGIN
         RETURN TRUE
     RETURN FALSE
 END AllBinaryMediaManager__s_update_0__p;
+(*jparams AllBinaryMediaManager__s_init_1__pO SoundsFactoryInterface*)
 PROCEDURE AllBinaryMediaManager__s_init_1__pO*(l_soundsFactoryInterface: Object);
   VAR
     l_logUtil: Object
@@ -65,6 +66,7 @@ BEGIN
         jm_addNormalPortion_2__hIT__cProgressCanvas(ProgressCanvasFactory__s_getInstance_0__h(), 50, jr_str("Media Manager"))
         jm_init_0__h__cSounds(Sounds__new_1__hO(l_soundsFactoryInterface))
 END AllBinaryMediaManager__s_init_1__pO;
+(*jparams AllBinaryMediaManager__s_shutdown_1__pO SoundsFactoryInterface*)
 PROCEDURE AllBinaryMediaManager__s_shutdown_1__pO*(l_soundsFactoryInterface: Object);
 BEGIN
     AllBinaryMediaManager__clinit()
@@ -72,6 +74,7 @@ BEGIN
         jm_closeAll_0__h__cSounds(Sounds__new_1__hO(l_soundsFactoryInterface))
         jm_gc_0__h__cTsUtil(TsUtil__s_getInstance_0__h())
 END AllBinaryMediaManager__s_shutdown_1__pO;
+(*jparams AllBinaryMediaManager__s_createPlayer_1__pT String*)
 PROCEDURE AllBinaryMediaManager__s_createPlayer_1__pT*(l_resource: Object): Object;
   VAR
     l_inputStream: Object
@@ -79,35 +82,35 @@ PROCEDURE AllBinaryMediaManager__s_createPlayer_1__pT*(l_resource: Object): Obje
     l_logUtil: Object
     l_commonString: Object
     l_e: Object
-    jres_N78355: JAny
-    jexc_N78355: Object
-    jtbrk_N78355: BOOLEAN
-    jtcont_N78355: BOOLEAN
+    jres_N79163: JAny
+    jexc_N79163: Object
+    jtbrk_N79163: BOOLEAN
+    jtcont_N79163: BOOLEAN
     jret: BOOLEAN
     jretv: Object
-  PROCEDURE jtry_N78355();
+  PROCEDURE jtry_N79163();
   BEGIN
                 l_inputStream := jm_getResourceAsStream_1__hT__cResourceUtil(ResourceUtil__s_getInstance_0__h(), l_resource)
                 l_bufferedInputStream := BufferedInputStream__new_1__hO(l_inputStream)
                 jretv := PCClipWavPlayer__new_1__hO(l_bufferedInputStream); jret := TRUE; RETURN
-  END jtry_N78355;
+  END jtry_N79163;
 BEGIN
     AllBinaryMediaManager__clinit()
-        IF jm_startsWith_1__hT__cString(l_resource, Manager__sget_TONE_DEVICE_LOCATOR()) THEN
+        IF (((l_resource # NIL) & (Manager__sget_TONE_DEVICE_LOCATOR() # NIL)) & jm_startsWith_1__hT__cString(l_resource, Manager__sget_TONE_DEVICE_LOCATOR())) THEN
             RETURN AllBinaryMediaManager__s_createPlayerFromInputStream_2__hOT(ByteArrayInputStream__new_1__hAB(jgetf_NULL_BYTE_ARRAY__cNullUtil(NullUtil__s_getInstance_0__h())), jm_getName_0__h__cAudioContentTypeData(jgetf_MIME_AUDIO_TONE__cAudioContentTypeDataFactory(AudioContentTypeDataFactory__s_getInstance_0__h())))
         ELSIF jm_isFeature_1__hO__cFeatures(Features__s_getInstance_0__h(), jgetf_SOUND__cGameFeatureFactory(GameFeatureFactory__s_getInstance_0__h())) THEN
-            jtbrk_N78355 := FALSE; jtcont_N78355 := FALSE; jres_N78355 := NIL
-            PCALL(jres_N78355, jtry_N78355)
-            IF jres_N78355 # NIL THEN
-                jexc_N78355 := jr_excObj(jres_N78355)
-                IF jisa_Exception(jexc_N78355) THEN
-                    l_e := jexc_N78355
+            jtbrk_N79163 := FALSE; jtcont_N79163 := FALSE; jres_N79163 := NIL
+            PCALL(jres_N79163, jtry_N79163)
+            IF jres_N79163 # NIL THEN
+                jexc_N79163 := jr_excObj(jres_N79163)
+                IF jisa_Exception(jexc_N79163) THEN
+                    l_e := jexc_N79163
                 l_logUtil := LogUtil__s_getInstance_0__h()
                 l_commonString := CommonStrings__s_getInstance_0__h()
                 jm_put_4__hTTTU__cLogUtil(l_logUtil, jgetf_EXCEPTION__cCommonStrings(l_commonString), AllBinaryMediaManager__sget_THIS(), AllBinaryMediaManager__uget_CREATE_PLAYER(NIL), l_e)
                 RETURN NoPlayer__sget_NO_PLAYER()
                 ELSE
-                    RAISE(jres_N78355)
+                    RAISE(jres_N79163)
                 END
             END
             IF jret THEN RETURN jretv END
@@ -116,6 +119,7 @@ BEGIN
         END
     RETURN NIL
 END AllBinaryMediaManager__s_createPlayer_1__pT;
+(*jparams AllBinaryMediaManager__s_createPlayerFromInputStream_2__pOT InputStream,String*)
 PROCEDURE AllBinaryMediaManager__s_createPlayerFromInputStream_2__pOT*(l_stream: Object; l_type: Object): Object;
 BEGIN
     AllBinaryMediaManager__clinit()

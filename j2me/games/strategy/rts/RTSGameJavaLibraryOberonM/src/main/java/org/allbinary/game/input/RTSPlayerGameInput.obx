@@ -62,6 +62,7 @@ BEGIN
     RTSPlayerGameInput__init_7__pOOIOOOO(this, l_gameCanvas, l_inputList, l_playerInputId, l_towerInfoPaintable, l_rtsPlayerLayerInterface, l_layerPositionFinderInterface, l_selectRTSLayerVisitorFactoryInterface)
     RETURN this
 END RTSPlayerGameInput__new_7__pOOIOOOO;
+(*jparams RTSPlayerGameInput__m_setAllBinaryGameLayerManager_1__pO_rV AllBinaryGameLayerManager*)
 PROCEDURE (this: RTSPlayerGameInput) m_setAllBinaryGameLayerManager_1__pO_rV*(l_allBinaryGameLayerManager: Object);
 BEGIN
         jm_setAllBinaryGameLayerManager_1__hO__cSelectedRTSLayersPlayerGameInput(this.f_selectedRTSLayerPlayerGameInput, l_allBinaryGameLayerManager)
@@ -69,28 +70,29 @@ BEGIN
             jm_setAllBinaryGameLayerManager_1__hO__cRTSFormInput(this.f_selectedRtsFormInput, l_allBinaryGameLayerManager)
         END
 END m_setAllBinaryGameLayerManager_1__pO_rV;
+(*jparams RTSPlayerGameInput__m_onDisplayChangeEvent_1__pO_rV DisplayChangeEvent*)
 PROCEDURE (this: RTSPlayerGameInput) m_onDisplayChangeEvent_1__pO_rV*(l_displayChangeEvent: Object);
   VAR
     l_e: Object
-    jres_N97848: JAny
-    jexc_N97848: Object
-    jtbrk_N97848: BOOLEAN
-    jtcont_N97848: BOOLEAN
-  PROCEDURE jtry_N97848();
+    jres_N98009: JAny
+    jexc_N98009: Object
+    jtbrk_N98009: BOOLEAN
+    jtcont_N98009: BOOLEAN
+  PROCEDURE jtry_N98009();
   BEGIN
             jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jr_str("onDisplayChangeEvent"))
             jm_update_0__h__cRTSLayerInfoPaintable(RTSPlayerGameInput__u_getRTSLayerInfoPaintable_0__h(this))
-  END jtry_N97848;
+  END jtry_N98009;
 BEGIN
-        jtbrk_N97848 := FALSE; jtcont_N97848 := FALSE; jres_N97848 := NIL
-        PCALL(jres_N97848, jtry_N97848)
-        IF jres_N97848 # NIL THEN
-            jexc_N97848 := jr_excObj(jres_N97848)
-            IF jisa_Exception(jexc_N97848) THEN
-                l_e := jexc_N97848
+        jtbrk_N98009 := FALSE; jtcont_N98009 := FALSE; jres_N98009 := NIL
+        PCALL(jres_N98009, jtry_N98009)
+        IF jres_N98009 # NIL THEN
+            jexc_N98009 := jr_excObj(jres_N98009)
+            IF jisa_Exception(jexc_N98009) THEN
+                l_e := jexc_N98009
             jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jr_str("onDisplayChangeEvent"), l_e)
             ELSE
-                RAISE(jres_N97848)
+                RAISE(jres_N98009)
             END
         END
 END m_onDisplayChangeEvent_1__pO_rV;
@@ -118,6 +120,7 @@ BEGIN
         GameInputProcessorUtil__s_init_1__hAO(this.f_inputProcessorArray)
         GameInputProcessorUtil__s_init_1__hAO(this.f_removeInputProcessorArray)
 END m_initInputProcessors_0__p_rV;
+(*jparams RTSPlayerGameInput__m_processInput_1__pO_rV AllBinaryLayerManager*)
 PROCEDURE (this: RTSPlayerGameInput) m_processInput_1__pO_rV*(l_layerManager: Object);
   VAR
     l_size: INT32
@@ -125,11 +128,11 @@ PROCEDURE (this: RTSPlayerGameInput) m_processInput_1__pO_rV*(l_layerManager: Ob
     l_gameKeyEvent: Object
     l_index: INT32
     l_e: Object
-    jres_N99077: JAny
-    jexc_N99077: Object
-    jtbrk_N99077: BOOLEAN
-    jtcont_N99077: BOOLEAN
-  PROCEDURE jtry_N99077();
+    jres_N99238: JAny
+    jexc_N99238: Object
+    jtbrk_N99238: BOOLEAN
+    jtcont_N99238: BOOLEAN
+  PROCEDURE jtry_N99238();
   BEGIN
             RTSPlayerGameInput__u_processMotionInput_1__hO(this, l_layerManager)
             l_size := jm_size_0__h__cBasicArrayList(this.f_inputList)
@@ -140,8 +143,8 @@ PROCEDURE (this: RTSPlayerGameInput) m_processInput_1__pO_rV*(l_layerManager: Ob
                 l_key := jm_getKey_0__h__cGameKeyEvent(l_gameKeyEvent)
                 jm_processInputKey_1__hI__cScrollMapPlayerGameInput(RTSPlayerGameInput__u_getScrollPlayerGameInput_0__h(this), l_key)
                 jm_processInputKey_1__hI__cSelectedRTSLayersPlayerGameInput(RTSPlayerGameInput__u_getSelectedBuildingPlayerGameInput_0__h(this), l_key)
-                jm_processEvent_2__hOO(this.f_inputProcessorArray.a[l_key], l_layerManager, l_gameKeyEvent)
-                jm_processEvent_2__hOO(this.f_removeInputProcessorArray.a[l_key], l_layerManager, l_gameKeyEvent)
+                jm_processEvent_2__hOO__cGameInputProcessor(this.f_inputProcessorArray.a[l_key], l_layerManager, l_gameKeyEvent)
+                jm_processEvent_2__hOO__cGameInputProcessor(this.f_removeInputProcessorArray.a[l_key], l_layerManager, l_gameKeyEvent)
                 l_index := l_index + 1
             END
             IF RTSPlayerGameInput__u_isIsSingleKeyProcessing_0__h(this) THEN
@@ -149,23 +152,25 @@ PROCEDURE (this: RTSPlayerGameInput) m_processInput_1__pO_rV*(l_layerManager: Ob
             ELSE
                 RTSPlayerGameInput__u_update_0__h(this)
             END
-  END jtry_N99077;
+  END jtry_N99238;
 BEGIN
-        jtbrk_N99077 := FALSE; jtcont_N99077 := FALSE; jres_N99077 := NIL
-        PCALL(jres_N99077, jtry_N99077)
-        IF jres_N99077 # NIL THEN
-            jexc_N99077 := jr_excObj(jres_N99077)
-            IF jisa_Exception(jexc_N99077) THEN
-                l_e := jexc_N99077
+        jtbrk_N99238 := FALSE; jtcont_N99238 := FALSE; jres_N99238 := NIL
+        PCALL(jres_N99238, jtry_N99238)
+        IF jres_N99238 # NIL THEN
+            jexc_N99238 := jr_excObj(jres_N99238)
+            IF jisa_Exception(jexc_N99238) THEN
+                l_e := jexc_N99238
             jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_PROCESS_INPUT__cGameInputStrings(this.f_gameInputStrings), l_e)
             ELSE
-                RAISE(jres_N99077)
+                RAISE(jres_N99238)
             END
         END
 END m_processInput_1__pO_rV;
+(*jparams RTSPlayerGameInput__m_processMotionInput_1__pO_rV AllBinaryLayerManager*)
 PROCEDURE (this: RTSPlayerGameInput) m_processMotionInput_1__pO_rV*(l_layerManager: Object);
 BEGIN
 END m_processMotionInput_1__pO_rV;
+(*jparams RTSPlayerGameInput__m_select_1__pO_rV MotionGestureEvent*)
 PROCEDURE (this: RTSPlayerGameInput) m_select_1__pO_rV*(l_motionGestureEvent: Object);
   VAR
     l_point: Object
@@ -201,10 +206,12 @@ BEGIN
             jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jr_str("Off Of Map -")), jgetf_WIDTH_LABEL__cCommonLabels(l_commonLabels)), jm_getWidth_0__h__cAllBinaryTiledLayer(l_allBinaryTiledLayer)), jgetf_HEIGHT_LABEL__cCommonLabels(l_commonLabels)), jm_getHeight_0__h__cAllBinaryTiledLayer(l_allBinaryTiledLayer))), this, jr_str("select"))
         END
 END m_select_1__pO_rV;
+(*jparams RTSPlayerGameInput__m_setSelectedRTSLayer_2__pOO_rV CollidableDestroyableDamageableLayer,GeographicMapCellPosition*)
 PROCEDURE (this: RTSPlayerGameInput) m_setSelectedRTSLayer_2__pOO_rV*(l_rtsLayer: Object; l_geographicMapCellPosition: Object);
 BEGIN
         jm_setSelectedRTSLayer_1__hO__cSelectedRTSLayersPlayerGameInput(RTSPlayerGameInput__u_getSelectedBuildingPlayerGameInput_0__h(this), l_rtsLayer)
 END m_setSelectedRTSLayer_2__pOO_rV;
+(*jparams RTSPlayerGameInput__m_paint_1__pO_rV Graphics*)
 PROCEDURE (this: RTSPlayerGameInput) m_paint_1__pO_rV*(l_graphics: Object);
   VAR
     l_geographicMapCellPosition: Object
@@ -215,7 +222,7 @@ PROCEDURE (this: RTSPlayerGameInput) m_paint_1__pO_rV*(l_graphics: Object);
     l_width: INT32
     l_height: INT32
     l_point: Object
-    l_rtsLayer: Object
+    l_rtsLayer_j1: Object
     l_index: INT32
 BEGIN
         l_geographicMapCellPosition := jm_getSelectedGeographicCellPosition_0__h__cRTSFormInput(RTSPlayerGameInput__u_getSelectedRtsFormInput_0__h(this))
@@ -229,10 +236,10 @@ BEGIN
         IF (jm_size_0__h__cBasicArrayList(l_list) > 0) THEN
             l_index := (jm_size_0__h__cBasicArrayList(l_list) - 1)
             WHILE (l_index >= 0) DO
-                l_rtsLayer := jcast_RTSLayer(jm_get_1__hI__cBasicArrayList(l_list, l_index))
-                l_width := jm_getWidth_0__h__cRTSLayer(l_rtsLayer)
-                l_height := jm_getHeight_0__h__cRTSLayer(l_rtsLayer)
-                jm_drawRect_4__hIIII__cGraphics(l_graphics, (jm_getXP_0__h__cRTSLayer(l_rtsLayer) - jm_getXP_0__h__cAllBinaryTiledLayer(l_allBinaryTiledLayer)), (jm_getYP_0__h__cRTSLayer(l_rtsLayer) - jm_getYP_0__h__cAllBinaryTiledLayer(l_allBinaryTiledLayer)), l_width, l_height)
+                l_rtsLayer_j1 := jcast_RTSLayer(jm_get_1__hI__cBasicArrayList(l_list, l_index))
+                l_width := jm_getWidth_0__h__cRTSLayer(l_rtsLayer_j1)
+                l_height := jm_getHeight_0__h__cRTSLayer(l_rtsLayer_j1)
+                jm_drawRect_4__hIIII__cGraphics(l_graphics, (jm_getXP_0__h__cRTSLayer(l_rtsLayer_j1) - jm_getXP_0__h__cAllBinaryTiledLayer(l_allBinaryTiledLayer)), (jm_getYP_0__h__cRTSLayer(l_rtsLayer_j1) - jm_getYP_0__h__cAllBinaryTiledLayer(l_allBinaryTiledLayer)), l_width, l_height)
                 l_index := l_index - 1
             END
         ELSIF (l_geographicMapCellPosition # SimpleGeographicMapCellPositionFactory__sget_NULL_GEOGRAPHIC_MAP_CELL_POSITION()) THEN
@@ -255,6 +262,7 @@ BEGIN
         RETURN this.f_selectedRtsFormInput
     RETURN NIL
 END m_getSelectedRtsFormInput_0__p_rO;
+(*jparams RTSPlayerGameInput__m_setSelectedRtsFormInput_1__pO_rV RTSFormInput*)
 PROCEDURE (this: RTSPlayerGameInput) m_setSelectedRtsFormInput_1__pO_rV*(l_selectedRtsFormInput: Object);
 BEGIN
         jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jr_str("RTSFormInput: ")), jm_toString_1__hO__cStringUtil(StringUtil__s_getInstance_0__h(), l_selectedRtsFormInput))), this, jr_str("setSelectedRtsFormInput"))

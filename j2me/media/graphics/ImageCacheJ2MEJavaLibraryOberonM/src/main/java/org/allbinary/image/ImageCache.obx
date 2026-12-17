@@ -37,9 +37,11 @@ BEGIN
     ImageCache__init_0__p(this)
     RETURN this
 END ImageCache__new_0__p;
+(*jparams ImageCache__m_addListener_1__pO_rV Object*)
 PROCEDURE (this: ImageCache) m_addListener_1__pO_rV*(l_renderer: Object);
 BEGIN
 END m_addListener_1__pO_rV;
+(*jparams ImageCache__m_getIndex_1__pO_rI Object*)
 PROCEDURE (this: ImageCache) m_getIndex_1__pO_rI*(l_key: Object): INT32;
   VAR
     l_gdResources: Object
@@ -61,6 +63,7 @@ BEGIN
         jr_throw(RuntimeException__new_0__h())
     RETURN 0
 END m_getIndex_1__pO_rI;
+(*jparams ImageCache__m_get_3__pTII_rO String,_,_*)
 PROCEDURE (this: ImageCache) m_get_3__pTII_rO*(l_caller: Object; l_width: INT32; l_height: INT32): Object;
   VAR
     l_foundIndex: INT32
@@ -84,26 +87,27 @@ BEGIN
                     this.f_heights.a[this.f_nextIndex] := l_height
                     this.f_nextIndex := this.f_nextIndex + 1
                 END
-                jm_add_1__hO(this.f_listOfList.a[l_foundIndex], l_image)
+                jm_add_1__hO__cBasicArrayList(this.f_listOfList.a[l_foundIndex], l_image)
             END
         END
         RETURN l_image
     RETURN NIL
 END m_get_3__pTII_rO;
+(*jparams ImageCache__m_getWithKey_1__pO_rO Object*)
 PROCEDURE (this: ImageCache) m_getWithKey_1__pO_rO*(l_key: Object): Object;
   VAR
     l_image: Object
     l_resourceUtil: Object
     l_resourceInputStream: Object
     l_e: Object
-    jres_N77441: JAny
-    jexc_N77441: Object
-    jtbrk_N77441: BOOLEAN
-    jtcont_N77441: BOOLEAN
-  PROCEDURE jtry_N77441();
+    jres_N77847: JAny
+    jexc_N77847: Object
+    jtbrk_N77847: BOOLEAN
+    jtcont_N77847: BOOLEAN
+  PROCEDURE jtry_N77847();
   BEGIN
                 l_image := ImageCache__u_createImageFromInputStream_2__hOO(this, l_key, l_resourceInputStream)
-  END jtry_N77441;
+  END jtry_N77847;
 BEGIN
         l_image := ImageCache__u_getImage_1__hO(this, l_key)
         IF (l_image = NullImage__sget_NULL_IMAGE()) THEN
@@ -112,12 +116,12 @@ BEGIN
             IF (l_resourceInputStream = NIL) THEN
                 jr_throw(RuntimeException__new_1__hT(jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jr_str("Image resource is not available for key: ")), jm_toString_1__hO__cStringUtil(StringUtil__s_getInstance_0__h(), l_key)))))
             END
-            jtbrk_N77441 := FALSE; jtcont_N77441 := FALSE; jres_N77441 := NIL
-            PCALL(jres_N77441, jtry_N77441)
-            IF jres_N77441 # NIL THEN
-                jexc_N77441 := jr_excObj(jres_N77441)
-                IF jisa_Exception(jexc_N77441) THEN
-                    l_e := jexc_N77441
+            jtbrk_N77847 := FALSE; jtcont_N77847 := FALSE; jres_N77847 := NIL
+            PCALL(jres_N77847, jtry_N77847)
+            IF jres_N77847 # NIL THEN
+                jexc_N77847 := jr_excObj(jres_N77847)
+                IF jisa_Exception(jexc_N77847) THEN
+                    l_e := jexc_N77847
                 jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jr_str("Exception: Trying Again After GC"), this, jgetf_GET__cCommonStrings(this.f_commonStrings), l_e)
                 jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jr_str("InputStream: ")), jm_toString_1__hO__cStringUtil(StringUtil__s_getInstance_0__h(), l_resourceInputStream))), this, jgetf_GET__cCommonStrings(this.f_commonStrings))
                 jm_gc_0__h__cTsUtil(this.f_tsUtil)
@@ -126,7 +130,7 @@ BEGIN
                 Thread__s_sleep_1__hI(100)
                 l_image := ImageCache__u_createImageFromInputStream_2__hOO(this, l_key, l_resourceInputStream)
                 ELSE
-                    RAISE(jres_N77441)
+                    RAISE(jres_N77847)
                 END
             END
             IF J2MEUtil__s_isHTML_0__h() THEN

@@ -61,6 +61,7 @@ BEGIN
     ImageCacheBase__init_0__p(this)
     RETURN this
 END ImageCacheBase__new_0__p;
+(*jparams ImageCacheBase__m_getImage_1__pO_rO Object*)
 PROCEDURE (this: ImageCacheBase) m_getImage_1__pO_rO*(l_resourceId: Object): Object;
   VAR
     l_imageCanBeNull: Object
@@ -78,8 +79,8 @@ PROCEDURE (this: ImageCacheBase) m_releaseAll_0__p_rV*();
 BEGIN
         l_index := (jr_alen(this.f_listOfList) - 1)
         WHILE (l_index >= 0) DO
-            jm_clear_0__h(this.f_availableListOfList.a[l_index])
-            jm_addAllList_1__hO(this.f_availableListOfList.a[l_index], this.f_listOfList.a[l_index])
+            jm_clear_0__h__cBasicArrayList(this.f_availableListOfList.a[l_index])
+            jm_addAllList_1__hO__cBasicArrayList(this.f_availableListOfList.a[l_index], this.f_listOfList.a[l_index])
             l_index := l_index - 1
         END
         jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jr_str("ImageCache: ")), ImageCacheBase__u_toString_0__h(this))), this, jr_str("releaseAll"))
@@ -108,7 +109,7 @@ PROCEDURE (this: ImageCacheBase) m_getFromAvailable_3__pIII_rO*(l_foundIndex: IN
     l_list: Object
 BEGIN
         IF (l_foundIndex # (-1)) THEN
-            IF (jm_size_0__h(this.f_availableListOfList.a[l_foundIndex]) > 0) THEN
+            IF (jm_size_0__h__cBasicArrayList(this.f_availableListOfList.a[l_foundIndex]) > 0) THEN
                 l_list := this.f_availableListOfList.a[l_foundIndex]
                 RETURN jcast_Image(jm_removeAt_1__hI__cBasicArrayList(l_list, (jm_size_0__h__cBasicArrayList(l_list) - 1)))
             END
@@ -116,21 +117,25 @@ BEGIN
         RETURN NullImage__sget_NULL_IMAGE()
     RETURN NIL
 END m_getFromAvailable_3__pIII_rO;
+(*jparams ImageCacheBase__m_get_3__pTII_rO String,_,_*)
 PROCEDURE (this: ImageCacheBase) m_get_3__pTII_rO*(l_caller: Object; l_width: INT32; l_height: INT32): Object;
 BEGIN
         jr_throw(RuntimeException__new_0__h())
     RETURN NIL
 END m_get_3__pTII_rO;
+(*jparams ImageCacheBase__m_getWithKey_1__pO_rO Object*)
 PROCEDURE (this: ImageCacheBase) m_getWithKey_1__pO_rO*(l_key: Object): Object;
 BEGIN
         jr_throw(RuntimeException__new_0__h())
     RETURN NIL
 END m_getWithKey_1__pO_rO;
+(*jparams ImageCacheBase__m_createImage_3__pTII_rO String,_,_*)
 PROCEDURE (this: ImageCacheBase) m_createImage_3__pTII_rO*(l_caller: Object; l_width: INT32; l_height: INT32): Object;
 BEGIN
         RETURN jm_createImage_3__hTII__cImageFactory(this.f_imageFactory, l_caller, l_width, l_height)
     RETURN NIL
 END m_createImage_3__pTII_rO;
+(*jparams ImageCacheBase__m_createImageFromInputStream_2__pOO_rO Object,InputStream*)
 PROCEDURE (this: ImageCacheBase) m_createImageFromInputStream_2__pOO_rO*(l_key: Object; l_inputStream: Object): Object;
 BEGIN
         RETURN jm_createImageFromInputStream_2__hOO__cImageFactory(this.f_imageFactory, l_key, l_inputStream)
@@ -150,8 +155,8 @@ BEGIN
         WHILE (l_index >= 0) DO
             l_width := this.f_widths.a[l_index]
             l_height := this.f_heights.a[l_index]
-            l_total := jm_size_0__h(this.f_listOfList.a[l_index])
-            l_totalAvailable := jm_size_0__h(this.f_availableListOfList.a[l_index])
+            l_total := jm_size_0__h__cBasicArrayList(this.f_listOfList.a[l_index])
+            l_totalAvailable := jm_size_0__h__cBasicArrayList(this.f_availableListOfList.a[l_index])
             jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" w: "))
             jm_appendint_1__hI__cStringMaker(l_stringBuffer, l_width)
             jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" h: "))
@@ -171,6 +176,7 @@ BEGIN
         RETURN this.f_hashtable
     RETURN NIL
 END m_getHashtableP_0__p_rO;
+(*jparams ImageCacheBase__m_init_1__pO_rV Image*)
 PROCEDURE (this: ImageCacheBase) m_init_1__pO_rV*(l_image: Object);
 BEGIN
 END m_init_1__pO_rV;

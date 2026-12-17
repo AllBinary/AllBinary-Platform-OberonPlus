@@ -51,6 +51,7 @@ BEGIN
     ImageSwtRotationUtil__init_0__p(this)
     RETURN this
 END ImageSwtRotationUtil__new_0__p;
+(*jparams ImageSwtRotationUtil__m_getRotatedImage_2__pOI_rO SwtGraphicsImage,_*)
 PROCEDURE (this: ImageSwtRotationUtil) m_getRotatedImage_2__pOI_rO*(l_bufferedImage: Object; l_totalAngle: INT32): Object;
 BEGIN
         IF (~jm_isFeature_1__hO__cFeatures(this.f_features, jgetf_POST_IMAGE_LOADING_MODIFICATION__cGameFeatureFactory(this.f_gameFeatureFactory))) THEN
@@ -60,6 +61,7 @@ BEGIN
         RETURN l_bufferedImage
     RETURN NIL
 END m_getRotatedImage_2__pOI_rO;
+(*jparams ImageSwtRotationUtil__m_getRotatedImage2_4__pOOOF_rO SwtGraphicsImage,SwtGraphicsImage,GC,_*)
 PROCEDURE (this: ImageSwtRotationUtil) m_getRotatedImage2_4__pOOOF_rO*(l_bufferedImage: Object; l_newBufferedImage: Object; l_gc: Object; l_angle: REAL): Object;
 BEGIN
         IF (~jm_isFeature_1__hO__cFeatures(this.f_features, jgetf_POST_IMAGE_LOADING_MODIFICATION__cGameFeatureFactory(this.f_gameFeatureFactory))) THEN
@@ -69,20 +71,23 @@ BEGIN
         RETURN l_bufferedImage
     RETURN NIL
 END m_getRotatedImage2_4__pOOOF_rO;
+(*jparams ImageSwtRotationUtil__m_rotateImage_4__pOOOI_rO SwtGraphicsImage,SwtGraphicsImage,GC,_*)
 PROCEDURE (this: ImageSwtRotationUtil) m_rotateImage_4__pOOOI_rO*(l_originalSwtImage: Object; l_newSwtImage: Object; l_gc: Object; l_totalAngle: INT32): Object;
 BEGIN
         RETURN ImageSwtRotationUtil__u_getRotatedImage2_4__hOOOI(this, l_originalSwtImage, l_newSwtImage, l_gc, l_totalAngle)
     RETURN NIL
 END m_rotateImage_4__pOOOI_rO;
+(*jparams ImageSwtRotationUtil__m_getRotatedImageSWT_4__pOOOI_rO SwtGraphicsImage,SwtGraphicsImage,GC,_*)
 PROCEDURE (this: ImageSwtRotationUtil) m_getRotatedImageSWT_4__pOOOI_rO*(l_bufferedImage: Object; l_newSwtImage: Object; l_gc: Object; l_totalAngle: INT32): Object;
 BEGIN
         RETURN ImageSwtRotationUtil__u_getRotatedImage2_4__hOOOI(this, l_bufferedImage, l_newSwtImage, l_gc, l_totalAngle)
     RETURN NIL
 END m_getRotatedImageSWT_4__pOOOI_rO;
+(*jparams ImageSwtRotationUtil__m_getRotatedImages_3__pOII_rAO SwtGraphicsImage,_,_*)
 PROCEDURE (this: ImageSwtRotationUtil) m_getRotatedImages_3__pOII_rAO*(l_bufferedImage: Object; l_numberOfFrames: INT32; l_totalAngle: INT32): JObjArray;
   VAR
     l_bufferedImageArray: JObjArray
-    l_angle: INT32
+    l_angle_j1: INT32
     l_size: INT32
     l_index: INT32
 BEGIN
@@ -91,8 +96,8 @@ BEGIN
         l_size := jr_alen(l_bufferedImageArray)
         l_index := 0
         WHILE (l_index < l_size) DO
-            l_angle := ((jr_idiv(l_totalAngle, l_size)) * l_index)
-            l_bufferedImageArray.a[l_index] := ImageSwtRotationUtil__u_getRotatedImage_2__hOI(this, l_bufferedImage, l_angle)
+            l_angle_j1 := ((jr_idiv(l_totalAngle, l_size)) * l_index)
+            l_bufferedImageArray.a[l_index] := ImageSwtRotationUtil__u_getRotatedImage_2__hOI(this, l_bufferedImage, l_angle_j1)
             l_index := l_index + 1
         END
         RETURN l_bufferedImageArray
@@ -123,7 +128,7 @@ BEGIN
             l_rows := l_rows + 1
         END
         l_firstBufferedImage := l_bufferedImageArray.a[0]
-        l_imageData := jm_getImageData_0__h__cImage(l_firstBufferedImage)
+        l_imageData := jm_getImageData_0__h__cSwtGraphicsImage(l_firstBufferedImage)
         l_bufferedImage := jm_create_2__hII__cImageUtil(this.f_imageUtil, (jgetf_width__cImageData(l_imageData) * l_columns), (jgetf_height__cImageData(l_imageData) * l_rows))
         l_gc := GC__new_1__hO(l_bufferedImage)
         jm_setAntialias_1__hI__cGC(l_gc, SWT__sget_ON())
@@ -138,8 +143,8 @@ BEGIN
                 l_columnIndex := 0
             END
             l_nextBufferedImage := l_bufferedImageArray.a[l_index]
-            l_imageData := jm_getImageData_0__h__cImage(l_nextBufferedImage)
-            jm_drawImage_9__hOIIUIIIII__cGC(l_gc, l_bufferedImage, 0, 0, jgetf_width__cRectangle(jm_getBounds_0__h__cImage(l_bufferedImage)), jgetf_height__cRectangle(jm_getBounds_0__h__cImage(l_bufferedImage)), (jgetf_width__cImageData(l_imageData) * l_columnIndex), (jgetf_height__cImageData(l_imageData) * l_rowIndex), jgetf_width__cImageData(l_imageData), jgetf_height__cImageData(l_imageData))
+            l_imageData := jm_getImageData_0__h__cSwtGraphicsImage(l_nextBufferedImage)
+            jm_drawImage_9__hOIIIIIIII__cGC(l_gc, l_bufferedImage, 0, 0, jgetf_width__cRectangle(jm_getBounds_0__h__cSwtGraphicsImage(l_bufferedImage)), jgetf_height__cRectangle(jm_getBounds_0__h__cSwtGraphicsImage(l_bufferedImage)), (jgetf_width__cImageData(l_imageData) * l_columnIndex), (jgetf_height__cImageData(l_imageData) * l_rowIndex), jgetf_width__cImageData(l_imageData), jgetf_height__cImageData(l_imageData))
             l_columnIndex := l_columnIndex + 1
             l_index := l_index + 1
         END

@@ -39,26 +39,26 @@ END ImageUtil__s_getInstance_0__p;
 PROCEDURE ImageUtil__init_0__p*(this: ImageUtil);
   VAR
     l_e: Object
-    jres_N91774: JAny
-    jexc_N91774: Object
-    jtbrk_N91774: BOOLEAN
-    jtcont_N91774: BOOLEAN
-  PROCEDURE jtry_N91774();
+    jres_N97807: JAny
+    jexc_N97807: Object
+    jtbrk_N97807: BOOLEAN
+    jtcont_N97807: BOOLEAN
+  PROCEDURE jtry_N97807();
   BEGIN
             jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jgetf_START__cCommonStrings(this.f_commonStrings), this, jgetf_CONSTRUCTOR__cCommonStrings(this.f_commonStrings))
-  END jtry_N91774;
+  END jtry_N97807;
 BEGIN
     Object__init_0__h(this)
     ImageUtil__initFields(this)
-        jtbrk_N91774 := FALSE; jtcont_N91774 := FALSE; jres_N91774 := NIL
-        PCALL(jres_N91774, jtry_N91774)
-        IF jres_N91774 # NIL THEN
-            jexc_N91774 := jr_excObj(jres_N91774)
-            IF jisa_Exception(jexc_N91774) THEN
-                l_e := jexc_N91774
+        jtbrk_N97807 := FALSE; jtcont_N97807 := FALSE; jres_N97807 := NIL
+        PCALL(jres_N97807, jtry_N97807)
+        IF jres_N97807 # NIL THEN
+            jexc_N97807 := jr_excObj(jres_N97807)
+            IF jisa_Exception(jexc_N97807) THEN
+                l_e := jexc_N97807
             jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_CONSTRUCTOR__cCommonStrings(this.f_commonStrings), l_e)
             ELSE
-                RAISE(jres_N91774)
+                RAISE(jres_N97807)
             END
         END
 END ImageUtil__init_0__p;
@@ -75,7 +75,7 @@ PROCEDURE (this: ImageUtil) m_create_2__pII_rO*(l_width: INT32; l_height: INT32)
     l_display: Object
 BEGIN
         l_display := jm_getDisplay_0__h__cShell(BareMain__sget_shell())
-        RETURN Image__new_3__hOII(l_display, l_width, l_height)
+        RETURN SwtGraphicsImage__new_3__hOII(l_display, l_width, l_height)
     RETURN NIL
 END m_create_2__pII_rO;
 PROCEDURE (this: ImageUtil) m_createBufferedImage_3__pAOIZ_rAO*(l_bufferedImageArray: JObjArray; l_percent: INT32; l_scale: BOOLEAN): JObjArray;
@@ -95,7 +95,7 @@ BEGIN
         l_index := 0
         WHILE (l_index < l_size) DO
             l_bufferedImage := l_bufferedImageArray.a[l_index]
-            l_imageData := jm_getImageData_0__h__cImage(l_bufferedImage)
+            l_imageData := jm_getImageData_0__h__cSwtGraphicsImage(l_bufferedImage)
             l_newWidth := (jr_idiv((jgetf_width__cImageData(l_imageData) * l_percent), 100))
             l_newHeight := (jr_idiv((jgetf_height__cImageData(l_imageData) * l_percent), 100))
             l_scaledBufferedImageArray.a[l_index] := ImageUtil__u_createBufferedImage5_4__hOIIZ(this, l_bufferedImage, l_newWidth, l_newHeight, l_scale)
@@ -104,7 +104,7 @@ BEGIN
         RETURN l_scaledBufferedImageArray
     RETURN NIL
 END m_createBufferedImage_3__pAOIZ_rAO;
-PROCEDURE (this: ImageUtil) m_createBufferedImage2_3__pAOFZ_rAO*(l_bufferedImageArray: JObjArray; l_percent: REAL; l_scale: BOOLEAN): JObjArray;
+PROCEDURE (this: ImageUtil) m_createBufferedImage2_3__pAOFZ_rAO*(l_bufferedImageArray: JObjArray; l_percent_j1: REAL; l_scale: BOOLEAN): JObjArray;
   VAR
     l_size: INT32
     l_scaledBufferedImageArray: JObjArray
@@ -121,9 +121,9 @@ BEGIN
         l_index := 0
         WHILE (l_index < l_size) DO
             l_bufferedImage := l_bufferedImageArray.a[l_index]
-            l_imageData := jm_getImageData_0__h__cImage(l_bufferedImage)
-            l_newWidth := jr_d2i(((jr_d2f(jgetf_width__cImageData(l_imageData)) * l_percent)))
-            l_newHeight := jr_d2i(((jr_d2f(jgetf_height__cImageData(l_imageData)) * l_percent)))
+            l_imageData := jm_getImageData_0__h__cSwtGraphicsImage(l_bufferedImage)
+            l_newWidth := jr_d2i(((jr_d2f(jr_d(jr_d2f(jgetf_width__cImageData(l_imageData)))) * l_percent_j1)))
+            l_newHeight := jr_d2i(((jr_d2f(jr_d(jr_d2f(jgetf_height__cImageData(l_imageData)))) * l_percent_j1)))
             l_scaledBufferedImageArray.a[l_index] := ImageUtil__u_createBufferedImage5_4__hOIIZ(this, l_bufferedImage, l_newWidth, l_newHeight, l_scale)
             l_index := l_index + 1
         END
@@ -146,21 +146,24 @@ BEGIN
         RETURN l_scaledBufferedImageArray
     RETURN NIL
 END m_createBufferedImage3_4__pAOIIZ_rAO;
+(*jparams ImageUtil__m_createBufferedImage4_3__pOII_rO SwtGraphicsImage,_,_*)
 PROCEDURE (this: ImageUtil) m_createBufferedImage4_3__pOII_rO*(l_bufferedImage: Object; l_newWidth: INT32; l_newHeight: INT32): Object;
 BEGIN
         RETURN ImageUtil__u_createBufferedImage5_4__hOIIZ(this, l_bufferedImage, l_newWidth, l_newHeight, TRUE)
     RETURN NIL
 END m_createBufferedImage4_3__pOII_rO;
+(*jparams ImageUtil__m_createBufferedImage5_4__pOIIZ_rO SwtGraphicsImage,_,_,_*)
 PROCEDURE (this: ImageUtil) m_createBufferedImage5_4__pOIIZ_rO*(l_bufferedImage: Object; l_newWidth: INT32; l_newHeight: INT32; l_scale: BOOLEAN): Object;
 BEGIN
         RETURN ImageUtil__u_createBufferedImage6_5__hOIIZZ(this, l_bufferedImage, l_newWidth, l_newHeight, l_scale, FALSE)
     RETURN NIL
 END m_createBufferedImage5_4__pOIIZ_rO;
+(*jparams ImageUtil__m_createBufferedImage6_5__pOIIZZ_rO SwtGraphicsImage,_,_,_,_*)
 PROCEDURE (this: ImageUtil) m_createBufferedImage6_5__pOIIZZ_rO*(l_bufferedImage: Object; l_newWidth: INT32; l_newHeight: INT32; l_scale: BOOLEAN; l_allowTranslate: BOOLEAN): Object;
   VAR
     l_imageData: Object
-    l_width: REAL
-    l_height: REAL
+    l_width_j1: REAL
+    l_height_j1: REAL
     l_d_newWidth: REAL
     l_d_newHeight: REAL
     l_widthRatio: REAL
@@ -173,28 +176,28 @@ PROCEDURE (this: ImageUtil) m_createBufferedImage6_5__pOIIZZ_rO*(l_bufferedImage
     l_gc: Object
     l_affineTransform: Object
 BEGIN
-        l_imageData := jm_getImageData_0__h__cImage(l_bufferedImage)
-        l_width := jr_d2f(jgetf_width__cImageData(l_imageData))
-        l_height := jr_d2f(jgetf_height__cImageData(l_imageData))
+        l_imageData := jm_getImageData_0__h__cSwtGraphicsImage(l_bufferedImage)
+        l_width_j1 := jr_d2f(jgetf_width__cImageData(l_imageData))
+        l_height_j1 := jr_d2f(jgetf_height__cImageData(l_imageData))
         l_d_newWidth := jr_d2f(l_newWidth)
         l_d_newHeight := jr_d2f(l_newHeight)
-        l_widthRatio := (l_d_newWidth / l_width)
-        l_heightRatio := (l_d_newHeight / l_height)
+        l_widthRatio := (l_d_newWidth / l_width_j1)
+        l_heightRatio := (l_d_newHeight / l_height_j1)
         l_ratioX := 1.0S0
         l_ratioY := 1.0S0
         IF l_scale THEN
             l_ratioX := l_widthRatio
             l_ratioY := l_heightRatio
         END
-        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_appendfloat_1__hF__cStringMaker(jm_append_1__hT__cStringMaker(jm_appendfloat_1__hF__cStringMaker(jm_append_1__hT__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(jm_appendfloat_1__hF__cStringMaker(jm_append_1__hT__cStringMaker(jm_appendfloat_1__hF__cStringMaker(StringMaker__new_0__h(), l_width), jgetf_FORWARD_SLASH__cCommonSeps(this.f_commonSeps)), l_height), jgetf_COLON__cCommonSeps(this.f_commonSeps)), l_newWidth), jgetf_FORWARD_SLASH__cCommonSeps(this.f_commonSeps)), l_newHeight), jgetf_COLON__cCommonSeps(this.f_commonSeps)), l_widthRatio), jgetf_FORWARD_SLASH__cCommonSeps(this.f_commonSeps)), l_heightRatio)), this, this.f_CREATE_BUFFERED_IMAGE)
+        jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_appendfloat_1__hF__cStringMaker(jm_append_1__hT__cStringMaker(jm_appendfloat_1__hF__cStringMaker(jm_append_1__hT__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(jm_appendfloat_1__hF__cStringMaker(jm_append_1__hT__cStringMaker(jm_appendfloat_1__hF__cStringMaker(StringMaker__new_0__h(), l_width_j1), jgetf_FORWARD_SLASH__cCommonSeps(this.f_commonSeps)), l_height_j1), jgetf_COLON__cCommonSeps(this.f_commonSeps)), l_newWidth), jgetf_FORWARD_SLASH__cCommonSeps(this.f_commonSeps)), l_newHeight), jgetf_COLON__cCommonSeps(this.f_commonSeps)), l_widthRatio), jgetf_FORWARD_SLASH__cCommonSeps(this.f_commonSeps)), l_heightRatio)), this, this.f_CREATE_BUFFERED_IMAGE)
         l_dx := 0.0S0
         l_dy := 0.0S0
         IF ((~l_scale) & l_allowTranslate) THEN
-            l_dx := (((jr_d2f(l_newWidth) - l_width)) / 2.0S0)
-            l_dy := (((jr_d2f(l_newHeight) - l_height)) / 2.0S0)
+            l_dx := (((jr_d2f(jr_d(jr_d2f(l_newWidth))) - l_width_j1)) / jr_d2f(jr_d(2.0S0)))
+            l_dy := (((jr_d2f(jr_d(jr_d2f(l_newHeight))) - l_height_j1)) / jr_d2f(jr_d(2.0S0)))
             jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_appendfloat_1__hF__cStringMaker(jm_append_1__hT__cStringMaker(jm_appendfloat_1__hF__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jr_str("Translate dx: ")), l_dx), jr_str(" dy: ")), l_dy)), this, this.f_CREATE_BUFFERED_IMAGE)
         END
-        l_newBufferedImage := Image__new_3__hUII(jm_getDisplay_0__h__cShell(BareMain__sget_shell()), l_newWidth, l_newHeight)
+        l_newBufferedImage := SwtGraphicsImage__new_3__hUII(jm_getDisplay_0__h__cShell(BareMain__sget_shell()), l_newWidth, l_newHeight)
         l_gc := GC__new_1__hO(l_newBufferedImage)
         l_affineTransform := Transform__new_1__hO(jm_getDevice_0__h__cGC(l_gc))
         jm_scale_2__hFF__cTransform(l_affineTransform, l_ratioX, l_ratioY)
@@ -202,20 +205,22 @@ BEGIN
         jm_setTransform_1__hO__cGC(l_gc, l_affineTransform)
         jm_setAntialias_1__hI__cGC(l_gc, SWT__sget_ON())
         jm_setInterpolation_1__hI__cGC(l_gc, SWT__sget_HIGH())
-        jm_drawImage_9__hOIIUIIIII__cGC(l_gc, l_bufferedImage, 0, 0, jgetf_width__cRectangle(jm_getBounds_0__h__cImage(l_bufferedImage)), jgetf_height__cRectangle(jm_getBounds_0__h__cImage(l_bufferedImage)), 0, 0, l_newWidth, l_newHeight)
+        jm_drawImage_9__hOIIIIIIII__cGC(l_gc, l_bufferedImage, 0, 0, jgetf_width__cRectangle(jm_getBounds_0__h__cSwtGraphicsImage(l_bufferedImage)), jgetf_height__cRectangle(jm_getBounds_0__h__cSwtGraphicsImage(l_bufferedImage)), 0, 0, l_newWidth, l_newHeight)
         jm_dispose_0__h__cGC(l_gc)
         RETURN l_newBufferedImage
     RETURN NIL
 END m_createBufferedImage6_5__pOIIZZ_rO;
-PROCEDURE (this: ImageUtil) m_drawTransformedImage_6__pOOIIII_rO*(l_image: Object; l_parent: Object; l_dx: INT32; l_dy: INT32; l_width: INT32; l_height: INT32): Object;
+(*jparams ImageUtil__m_drawTransformedImage_6__pOOIIII_rO SwtGraphicsImage,Composite,_,_,_,_*)
+PROCEDURE (this: ImageUtil) m_drawTransformedImage_6__pOOIIII_rO*(l_image: Object; l_parent: Object; l_dx_j1: INT32; l_dy_j1: INT32; l_width: INT32; l_height: INT32): Object;
   VAR
     l_imageCanvas: Object
 BEGIN
-        l_imageCanvas := Canvas__new_2__hOI(l_parent, SWT__sget_NONE())
-        jm_addPaintListener_1__hO__cCanvas(l_imageCanvas, ImageUtil_1__anew(this, l_dx, l_dy, l_image, l_width, l_height))
+        l_imageCanvas := SwtWidgetsCanvas__new_2__hOI(l_parent, SWT__sget_NONE())
+        jm_addPaintListener_1__hO__cSwtWidgetsCanvas(l_imageCanvas, ImageUtil_1__anew(this, l_dx_j1, l_dy_j1, l_image, l_width, l_height))
         RETURN l_imageCanvas
     RETURN NIL
 END m_drawTransformedImage_6__pOOIIII_rO;
+(*jparams ImageUtil__m_toString_1__pO_rT SwtGraphicsImage*)
 PROCEDURE (this: ImageUtil) m_toString_1__pO_rT*(l_bufferedImage: Object): Object;
   VAR
     l_commonLabels: Object
@@ -224,7 +229,7 @@ PROCEDURE (this: ImageUtil) m_toString_1__pO_rT*(l_bufferedImage: Object): Objec
 BEGIN
         l_commonLabels := CommonLabels__s_getInstance_0__h()
         l_stringBuffer := StringMaker__new_0__h()
-        l_imageData := jm_getImageData_0__h__cImage(l_bufferedImage)
+        l_imageData := jm_getImageData_0__h__cSwtGraphicsImage(l_bufferedImage)
         jm_append_1__hT__cStringMaker(l_stringBuffer, jr_str(" org.eclipse.swt.graphics.Image: "))
         jm_append_1__hT__cStringMaker(l_stringBuffer, jgetf_WIDTH_LABEL__cCommonLabels(l_commonLabels))
         jm_appendint_1__hI__cStringMaker(l_stringBuffer, jgetf_width__cImageData(l_imageData))
@@ -241,8 +246,8 @@ END m_toString_1__pO_rT;
 TYPE
   ImageUtil_1* = POINTER TO RECORD (PaintListener)
     f_jouter_ImageUtil_1*: Object
-    f_c_dx*: INT32
-    f_c_dy*: INT32
+    f_c_dx_j1*: INT32
+    f_c_dy_j1*: INT32
     f_c_image*: Object
     f_c_width*: INT32
     f_c_height*: INT32
@@ -253,13 +258,13 @@ PROCEDURE ImageUtil_1__clinit*(); BEGIN END ImageUtil_1__clinit;
 PROCEDURE ImageUtil_1__initFields*(this: ImageUtil_1);
 BEGIN
 END ImageUtil_1__initFields;
-PROCEDURE ImageUtil_1__anew*(l_jouter: Object; c_dx: INT32; c_dy: INT32; c_image: Object; c_width: INT32; c_height: INT32): Object;
+PROCEDURE ImageUtil_1__anew*(l_jouter: Object; c_dx_j1: INT32; c_dy_j1: INT32; c_image: Object; c_width: INT32; c_height: INT32): Object;
   VAR this: ImageUtil_1
 BEGIN
     NEW(this)
     this.f_jouter_ImageUtil_1 := l_jouter
-    this.f_c_dx := c_dx
-    this.f_c_dy := c_dy
+    this.f_c_dx_j1 := c_dx_j1
+    this.f_c_dy_j1 := c_dy_j1
     this.f_c_image := c_image
     this.f_c_width := c_width
     this.f_c_height := c_height
@@ -267,6 +272,7 @@ BEGIN
     ImageUtil_1__initFields(this)
     RETURN this
 END ImageUtil_1__anew;
+(*jparams ImageUtil_1__m_paintControl_1__pO_rV PaintEvent*)
 PROCEDURE (this: ImageUtil_1) m_paintControl_1__pO_rV*(l_event: Object);
   VAR
     l_gc: Object
@@ -274,9 +280,9 @@ PROCEDURE (this: ImageUtil_1) m_paintControl_1__pO_rV*(l_event: Object);
 BEGIN
                 l_gc := jgetf_gc__cPaintEvent(l_event)
                 l_affineTransform := Transform__new_1__hO(jm_getDevice_0__h__cGC(l_gc))
-                jm_translate_2__hII__cTransform(l_affineTransform, this.f_c_dx, this.f_c_dy)
+                jm_translate_2__hII__cTransform(l_affineTransform, this.f_c_dx_j1, this.f_c_dy_j1)
                 jm_setAntialias_1__hI__cGC(l_gc, SWT__sget_ON())
                 jm_setInterpolation_1__hI__cGC(l_gc, SWT__sget_HIGH())
-                jm_drawImage_9__hOIIUIIIII__cGC(l_gc, this.f_c_image, 0, 0, jgetf_width__cRectangle(jm_getBounds_0__h__cImage(this.f_c_image)), jgetf_height__cRectangle(jm_getBounds_0__h__cImage(this.f_c_image)), 0, 0, this.f_c_width, this.f_c_height)
+                jm_drawImage_9__hOIIIIIIII__cGC(l_gc, this.f_c_image, 0, 0, jgetf_width__cRectangle(jm_getBounds_0__h__cSwtGraphicsImage(this.f_c_image)), jgetf_height__cRectangle(jm_getBounds_0__h__cSwtGraphicsImage(this.f_c_image)), 0, 0, this.f_c_width, this.f_c_height)
 END m_paintControl_1__pO_rV;
 

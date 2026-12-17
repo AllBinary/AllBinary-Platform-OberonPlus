@@ -57,6 +57,7 @@ PROCEDURE (this: HighScoreNamePersistanceSingleton) m_clear_0__p_rV*();
 BEGIN
         this.f_name := jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h())
 END m_clear_0__p_rV;
+(*jparams HighScoreNamePersistanceSingleton__m_deleteAll_2__pOO_rV AbeClientInformationInterface,GameInfo*)
 PROCEDURE (this: HighScoreNamePersistanceSingleton) m_deleteAll_2__pOO_rV*(l_abeClientInformation: Object; l_gameInfo: Object);
   VAR
     l_size: INT32
@@ -72,40 +73,42 @@ BEGIN
         END
         HighScoreNamePersistanceSingleton__u_clear_0__h(this)
 END m_deleteAll_2__pOO_rV;
+(*jparams HighScoreNamePersistanceSingleton__m_getRecordId_1__pO_rT AbeClientInformationInterface*)
 PROCEDURE (this: HighScoreNamePersistanceSingleton) m_getRecordId_1__pO_rT*(l_abeClientInformation: Object): Object;
 BEGIN
         RETURN jm_getRecordId_2__hOT__cPlatformRecordIdUtil(this.f_platformRecordIdUtil, l_abeClientInformation, this.f_RECORD_ID)
     RETURN NIL
 END m_getRecordId_1__pO_rT;
+(*jparams HighScoreNamePersistanceSingleton__m_delete_3__pOOI_rV AbeClientInformationInterface,GameInfo,_*)
 PROCEDURE (this: HighScoreNamePersistanceSingleton) m_delete_3__pOOI_rV*(l_abeClientInformation: Object; l_gameInfo: Object; l_deleteId: INT32);
   VAR
     l_recordStore: Object
     l_e: Object
-    jres_N73642: JAny
-    jexc_N73642: Object
-    jtbrk_N73642: BOOLEAN
-    jtcont_N73642: BOOLEAN
-  PROCEDURE jtry_N73642();
+    jres_N73912: JAny
+    jexc_N73912: Object
+    jtbrk_N73912: BOOLEAN
+    jtcont_N73912: BOOLEAN
+  PROCEDURE jtry_N73912();
   BEGIN
             jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jr_str("Deleting: ")), l_deleteId)), this, jgetf_delete__cCommonStrings(this.f_commonStrings))
             l_recordStore := RecordStore__s_openRecordStore_2__hOZ(HighScoreNamePersistanceSingleton__u_getRecordId_1__hO(this, l_abeClientInformation), TRUE)
             jm_deleteRecord_1__hI__cRecordStore(l_recordStore, l_deleteId)
-  END jtry_N73642;
+  END jtry_N73912;
 BEGIN
         l_recordStore := NullRecordStore__sget_NULL_RECORD_STORE()
-        jtbrk_N73642 := FALSE; jtcont_N73642 := FALSE; jres_N73642 := NIL
-        PCALL(jres_N73642, jtry_N73642)
-        IF jres_N73642 # NIL THEN
-            jexc_N73642 := jr_excObj(jres_N73642)
-            IF jisa_Exception(jexc_N73642) THEN
-                l_e := jexc_N73642
+        jtbrk_N73912 := FALSE; jtcont_N73912 := FALSE; jres_N73912 := NIL
+        PCALL(jres_N73912, jtry_N73912)
+        IF jres_N73912 # NIL THEN
+            jexc_N73912 := jr_excObj(jres_N73912)
+            IF jisa_Exception(jexc_N73912) THEN
+                l_e := jexc_N73912
             jr_throw(l_e)
             ELSE
             IF (l_recordStore # NIL) THEN
                 PreLogUtil__s_put_3__hTOT(jr_str("Closing RecordStore"), this, jgetf_delete__cCommonStrings(this.f_commonStrings))
                 jm_closeRecordStore_0__h__cRecordStore(l_recordStore)
             END
-                RAISE(jres_N73642)
+                RAISE(jres_N73912)
             END
         END
             IF (l_recordStore # NIL) THEN
@@ -118,10 +121,11 @@ BEGIN
         RETURN this.f_nameBasicArrayList
     RETURN NIL
 END m_getIds_0__p_rO;
+(*jparams HighScoreNamePersistanceSingleton__m_load_2__pOO_rT AbeClientInformationInterface,GameInfo*)
 PROCEDURE (this: HighScoreNamePersistanceSingleton) m_load_2__pOO_rT*(l_abeClientInformation: Object; l_gameInfo: Object): Object;
   VAR
     l_recordStore: Object
-    l_e: Object
+    l_e_j1: Object
     l_LOADING_ID: Object
     l_recordEnum: Object
     l_smallIntegerSingletonFactory: Object
@@ -129,15 +133,16 @@ PROCEDURE (this: HighScoreNamePersistanceSingleton) m_load_2__pOO_rT*(l_abeClien
     l_byteArrayInputStream: Object
     l_inputStream: Object
     l_id: INT32
-    jres_N74189: JAny
-    jexc_N74189: Object
-    jtbrk_N74189: BOOLEAN
-    jtcont_N74189: BOOLEAN
-    jres_N74197: JAny
-    jexc_N74197: Object
-    jtbrk_N74197: BOOLEAN
-    jtcont_N74197: BOOLEAN
-  PROCEDURE jtry_N74189();
+    l_e: Object
+    jres_N74459: JAny
+    jexc_N74459: Object
+    jtbrk_N74459: BOOLEAN
+    jtcont_N74459: BOOLEAN
+    jres_N74467: JAny
+    jexc_N74467: Object
+    jtbrk_N74467: BOOLEAN
+    jtcont_N74467: BOOLEAN
+  PROCEDURE jtry_N74459();
   BEGIN
             IF (this.f_name = jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h())) THEN
                 l_LOADING_ID := jr_str("Loading id: ")
@@ -159,69 +164,71 @@ PROCEDURE (this: HighScoreNamePersistanceSingleton) m_load_2__pOO_rT*(l_abeClien
                     jm_add_1__hO__cBasicArrayList(this.f_nameBasicArrayList, jm_getAt_1__hI__cSmallIntegerSingletonFactory(l_smallIntegerSingletonFactory, l_id))
                 END
             END
-  END jtry_N74189;
-  PROCEDURE jtry_N74197();
+  END jtry_N74459;
+  PROCEDURE jtry_N74467();
   BEGIN
                 IF (l_recordStore # NIL) THEN
                     PreLogUtil__s_put_3__hTOT(jr_str("Closing RecordStore"), this, jgetf_LOAD__cCommonStrings(this.f_commonStrings))
                     jm_closeRecordStore_0__h__cRecordStore(l_recordStore)
                 END
-  END jtry_N74197;
+  END jtry_N74467;
 BEGIN
         l_recordStore := NullRecordStore__sget_NULL_RECORD_STORE()
-        jtbrk_N74189 := FALSE; jtcont_N74189 := FALSE; jres_N74189 := NIL
-        PCALL(jres_N74189, jtry_N74189)
-        IF jres_N74189 # NIL THEN
-            jexc_N74189 := jr_excObj(jres_N74189)
-            IF jisa_Exception(jexc_N74189) THEN
-                l_e := jexc_N74189
+        jtbrk_N74459 := FALSE; jtcont_N74459 := FALSE; jres_N74459 := NIL
+        PCALL(jres_N74459, jtry_N74459)
+        IF jres_N74459 # NIL THEN
+            jexc_N74459 := jr_excObj(jres_N74459)
+            IF jisa_Exception(jexc_N74459) THEN
+                l_e := jexc_N74459
             HighScoreNamePersistanceSingleton__u_save_3__hOOT(this, l_abeClientInformation, l_gameInfo, this.f_name)
             jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jgetf_EXCEPTION_LABEL__cCommonStrings(this.f_commonStrings)), jm_getStackTrace_1__hU__cExceptionUtil(ExceptionUtil__s_getInstance_0__h(), l_e))), this, jgetf_LOAD__cCommonStrings(this.f_commonStrings))
             ELSE
-            jtbrk_N74197 := FALSE; jtcont_N74197 := FALSE; jres_N74197 := NIL
-            PCALL(jres_N74197, jtry_N74197)
-            IF jres_N74197 # NIL THEN
-                jexc_N74197 := jr_excObj(jres_N74197)
-            IF jisa_RecordStoreException(jexc_N74197) THEN
-                    l_e := jexc_N74197
-                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_LOAD__cCommonStrings(this.f_commonStrings), l_e)
+            jtbrk_N74467 := FALSE; jtcont_N74467 := FALSE; jres_N74467 := NIL
+            PCALL(jres_N74467, jtry_N74467)
+            IF jres_N74467 # NIL THEN
+                jexc_N74467 := jr_excObj(jres_N74467)
+            IF jisa_RecordStoreException(jexc_N74467) THEN
+                    l_e_j1 := jexc_N74467
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_LOAD__cCommonStrings(this.f_commonStrings), l_e_j1)
             ELSE
-                    RAISE(jres_N74197)
+                    RAISE(jres_N74467)
                 END
             END
-                RAISE(jres_N74189)
+                RAISE(jres_N74459)
             END
         END
-            jtbrk_N74197 := FALSE; jtcont_N74197 := FALSE; jres_N74197 := NIL
-            PCALL(jres_N74197, jtry_N74197)
-            IF jres_N74197 # NIL THEN
-                jexc_N74197 := jr_excObj(jres_N74197)
-            IF jisa_RecordStoreException(jexc_N74197) THEN
-                    l_e := jexc_N74197
-                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_LOAD__cCommonStrings(this.f_commonStrings), l_e)
+            jtbrk_N74467 := FALSE; jtcont_N74467 := FALSE; jres_N74467 := NIL
+            PCALL(jres_N74467, jtry_N74467)
+            IF jres_N74467 # NIL THEN
+                jexc_N74467 := jr_excObj(jres_N74467)
+            IF jisa_RecordStoreException(jexc_N74467) THEN
+                    l_e_j1 := jexc_N74467
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_LOAD__cCommonStrings(this.f_commonStrings), l_e_j1)
             ELSE
-                    RAISE(jres_N74197)
+                    RAISE(jres_N74467)
                 END
             END
         RETURN this.f_name
     RETURN NIL
 END m_load_2__pOO_rT;
+(*jparams HighScoreNamePersistanceSingleton__m_save_3__pOOT_rV AbeClientInformationInterface,GameInfo,String*)
 PROCEDURE (this: HighScoreNamePersistanceSingleton) m_save_3__pOOT_rV*(l_abeClientInformation: Object; l_gameInfo: Object; l_name: Object);
   VAR
     l_recordStore: Object
-    l_e: Object
+    l_e_j1: Object
     l_byteArrayOutputStream: Object
     l_outputStream: Object
     l_savedGameBytes: JIntArray
-    jres_N75598: JAny
-    jexc_N75598: Object
-    jtbrk_N75598: BOOLEAN
-    jtcont_N75598: BOOLEAN
-    jres_N75606: JAny
-    jexc_N75606: Object
-    jtbrk_N75606: BOOLEAN
-    jtcont_N75606: BOOLEAN
-  PROCEDURE jtry_N75598();
+    l_e: Object
+    jres_N75868: JAny
+    jexc_N75868: Object
+    jtbrk_N75868: BOOLEAN
+    jtcont_N75868: BOOLEAN
+    jres_N75876: JAny
+    jexc_N75876: Object
+    jtbrk_N75876: BOOLEAN
+    jtcont_N75876: BOOLEAN
+  PROCEDURE jtry_N75868();
   BEGIN
             jm_putF_3__hTOT__cLogUtil(this.f_logUtil, jm_toString_0__h__cStringMaker(jm_append_1__hT__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jr_str("Saving: ")), l_name)), this, jgetf_SAVE__cCommonStrings(this.f_commonStrings))
             l_recordStore := RecordStore__s_openRecordStore_2__hOZ(HighScoreNamePersistanceSingleton__u_getRecordId_1__hO(this, l_abeClientInformation), TRUE)
@@ -231,47 +238,47 @@ PROCEDURE (this: HighScoreNamePersistanceSingleton) m_save_3__pOOT_rV*(l_abeClie
             l_savedGameBytes := jm_toByteArray_0__h__cByteArrayOutputStream(l_byteArrayOutputStream)
             jm_addRecord_3__hABII__cRecordStore(l_recordStore, l_savedGameBytes, 0, jr_alen(l_savedGameBytes))
             this.f_name := l_name
-  END jtry_N75598;
-  PROCEDURE jtry_N75606();
+  END jtry_N75868;
+  PROCEDURE jtry_N75876();
   BEGIN
                 IF (l_recordStore # NIL) THEN
                     PreLogUtil__s_put_3__hTOT(jr_str("Closing RecordStore"), this, jgetf_SAVE__cCommonStrings(this.f_commonStrings))
                     jm_closeRecordStore_0__h__cRecordStore(l_recordStore)
                 END
-  END jtry_N75606;
+  END jtry_N75876;
 BEGIN
         l_recordStore := NullRecordStore__sget_NULL_RECORD_STORE()
-        jtbrk_N75598 := FALSE; jtcont_N75598 := FALSE; jres_N75598 := NIL
-        PCALL(jres_N75598, jtry_N75598)
-        IF jres_N75598 # NIL THEN
-            jexc_N75598 := jr_excObj(jres_N75598)
-            IF jisa_Exception(jexc_N75598) THEN
-                l_e := jexc_N75598
+        jtbrk_N75868 := FALSE; jtcont_N75868 := FALSE; jres_N75868 := NIL
+        PCALL(jres_N75868, jtry_N75868)
+        IF jres_N75868 # NIL THEN
+            jexc_N75868 := jr_excObj(jres_N75868)
+            IF jisa_Exception(jexc_N75868) THEN
+                l_e := jexc_N75868
             jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_SAVE__cCommonStrings(this.f_commonStrings), l_e)
             ELSE
-            jtbrk_N75606 := FALSE; jtcont_N75606 := FALSE; jres_N75606 := NIL
-            PCALL(jres_N75606, jtry_N75606)
-            IF jres_N75606 # NIL THEN
-                jexc_N75606 := jr_excObj(jres_N75606)
-            IF jisa_RecordStoreException(jexc_N75606) THEN
-                    l_e := jexc_N75606
-                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_SAVE__cCommonStrings(this.f_commonStrings), l_e)
+            jtbrk_N75876 := FALSE; jtcont_N75876 := FALSE; jres_N75876 := NIL
+            PCALL(jres_N75876, jtry_N75876)
+            IF jres_N75876 # NIL THEN
+                jexc_N75876 := jr_excObj(jres_N75876)
+            IF jisa_RecordStoreException(jexc_N75876) THEN
+                    l_e_j1 := jexc_N75876
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_SAVE__cCommonStrings(this.f_commonStrings), l_e_j1)
             ELSE
-                    RAISE(jres_N75606)
+                    RAISE(jres_N75876)
                 END
             END
-                RAISE(jres_N75598)
+                RAISE(jres_N75868)
             END
         END
-            jtbrk_N75606 := FALSE; jtcont_N75606 := FALSE; jres_N75606 := NIL
-            PCALL(jres_N75606, jtry_N75606)
-            IF jres_N75606 # NIL THEN
-                jexc_N75606 := jr_excObj(jres_N75606)
-            IF jisa_RecordStoreException(jexc_N75606) THEN
-                    l_e := jexc_N75606
-                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_SAVE__cCommonStrings(this.f_commonStrings), l_e)
+            jtbrk_N75876 := FALSE; jtcont_N75876 := FALSE; jres_N75876 := NIL
+            PCALL(jres_N75876, jtry_N75876)
+            IF jres_N75876 # NIL THEN
+                jexc_N75876 := jr_excObj(jres_N75876)
+            IF jisa_RecordStoreException(jexc_N75876) THEN
+                    l_e_j1 := jexc_N75876
+                jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_SAVE__cCommonStrings(this.f_commonStrings), l_e_j1)
             ELSE
-                    RAISE(jres_N75606)
+                    RAISE(jres_N75876)
                 END
             END
 END m_save_3__pOOT_rV;
