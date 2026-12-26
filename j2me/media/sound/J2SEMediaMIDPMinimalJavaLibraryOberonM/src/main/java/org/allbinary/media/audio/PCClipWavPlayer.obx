@@ -1,61 +1,109 @@
 (* Generated Code Do Not Modify *)
 (*jpackage org.allbinary.media.audio*)
 
-(*jclass PCClipWavPlayer extends BasicPlayer implements LineListener*)
+(*jclass PCClipWavPlayer extends BasicPlayer implements LineListener RateControl*)
 TYPE
   PCClipWavPlayer* = POINTER TO RECORD (BasicPlayer)
     f_logUtil*: Object
-    f_audioInputStream*: Object
     f_clip*: Object
+    f_sourceFormat*: Object
+    f_samples*: JIntArray
+    f_rate*: INT32
+    f_nextStartMicros*: INT64
+    f_request*: INT64
   END
 VAR
   PCClipWavPlayer__sinit: BOOLEAN
+  PCClipWavPlayer__sv_NORMAL_RATE*: INT32
+PROCEDURE PCClipWavPlayer__sget_NORMAL_RATE*(): INT32; BEGIN PCClipWavPlayer__clinit(); RETURN PCClipWavPlayer__sv_NORMAL_RATE END PCClipWavPlayer__sget_NORMAL_RATE;
+PROCEDURE PCClipWavPlayer__sset_NORMAL_RATE*(v: INT32): INT32; BEGIN PCClipWavPlayer__clinit(); PCClipWavPlayer__sv_NORMAL_RATE := v; RETURN v END PCClipWavPlayer__sset_NORMAL_RATE;
 PROCEDURE PCClipWavPlayer__clinit*();
 BEGIN
     IF PCClipWavPlayer__sinit THEN RETURN END
     PCClipWavPlayer__sinit := TRUE
     BasicPlayer__clinit()
+    PCClipWavPlayer__sv_NORMAL_RATE := 100000
 END PCClipWavPlayer__clinit;
 PROCEDURE PCClipWavPlayer__initFields*(this: PCClipWavPlayer);
 BEGIN
     this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_clip := NullClip__new_0__h()
+    this.f_sourceFormat := NullAudioFormat__sget_NULL_AUDIO_FORMAT()
+    this.f_samples := jgetf_NULL_BYTE_ARRAY__cNullUtil(NullUtil__s_getInstance_0__h())
+    this.f_rate := PCClipWavPlayer__sget_NORMAL_RATE()
 END PCClipWavPlayer__initFields;
+PROCEDURE (this: PCClipWavPlayer) m_getMediaTime_0__p_rJ*(): INT64;
+  VAR
+    l_position: INT64
+    l_duration: INT64
+    l_offset: INT64
+  PROCEDURE jif_N83537(): INT64;
+  BEGIN
+    IF ((PCClipWavPlayer__u_getLoopCount_0__h(this) < 0) & (l_duration > 0)) THEN RETURN jr_lrem(l_position, l_duration) ELSE RETURN l_position END
+  END jif_N83537;
+BEGIN
+        l_position := jm_getMicrosecondPosition_0__h__cClip(this.f_clip)
+        l_duration := jm_getMicrosecondLength_0__h__cClip(this.f_clip)
+        l_offset := jif_N83537()
+        RETURN Math__s_round_1__hD(((jr_d(jr_d(l_offset)) * jr_d(this.f_rate)) / jr_d(jr_d(PCClipWavPlayer__sget_NORMAL_RATE()))))
+    RETURN 0
+END m_getMediaTime_0__p_rJ;
+PROCEDURE (this: PCClipWavPlayer) m_setMediaTime_1__pJ_rJ*(l_micros: INT64): INT64;
+  VAR
+    l_position: INT64
+BEGIN
+        l_position := Math__s_max_2__hJU(0L, Math__s_min_2__hUJ(Math__s_round_1__hD(((jr_d(jr_d(l_micros)) * jr_d(PCClipWavPlayer__sget_NORMAL_RATE())) / jr_d(jr_d(this.f_rate)))), jm_getMicrosecondLength_0__h__cClip(this.f_clip)))
+        jm_setMicrosecondPosition_1__hJ__cClip(this.f_clip, l_position)
+        IF (~jm_isRunning_0__h__cClip(this.f_clip)) THEN
+            this.f_nextStartMicros := l_position
+        END
+        RETURN PCClipWavPlayer__u_getMediaTime_0__h(this)
+    RETURN 0
+END m_setMediaTime_1__pJ_rJ;
 PROCEDURE PCClipWavPlayer__init_1__pO*(this: PCClipWavPlayer; l_inputStream: Object);
   VAR
-    l_audioInputStream: Object
-    l_clip: Object
-    l_e: Object
-    jres_N85092: JAny
-    jexc_N85092: Object
-    jtbrk_N85092: BOOLEAN
-    jtcont_N85092: BOOLEAN
-  PROCEDURE jtry_N85092();
+    l_bytes: Object
+    l_buffer: JIntArray
+    l_count: INT32
+    l_failure: Object
+    l_audio: Object
+    jres_N84091: JAny
+    jexc_N84091: Object
+    jtbrk_N84091: BOOLEAN
+    jtcont_N84091: BOOLEAN
+    jrsc_N84091: JAny
+  PROCEDURE jtry_N84091();
   BEGIN
-            l_audioInputStream := AudioSystem__s_getAudioInputStream_1__hO(l_inputStream)
-            l_clip := PCClipWavPlayer__u_create_1__hO(this, l_audioInputStream)
-            IF (l_clip = NIL) THEN
-                jm_put_4__hTOTO__cLogUtil(this.f_logUtil, jr_str("Clip was null"), this, jgetf_CONSTRUCTOR__cCommonStrings(this.f_commonStrings), Exception__new_0__h())
-                jr_throw(RuntimeException__new_0__h())
+            l_audio := AudioSystem__s_getAudioInputStream_1__hO(l_inputStream)
+            this.f_sourceFormat := jm_getFormat_0__h__cAudioInputStream(l_audio)
+            l_bytes := ByteArrayOutputStream__new_0__h()
+            l_buffer := jr_newIntArray(8192)
+            
+            WHILE ((jr_setI(l_count, jm_read_1__hAB__cAudioInputStream(l_audio, l_buffer))) # (-1)) DO
+                jm_write_3__hABII__cByteArrayOutputStream(l_bytes, l_buffer, 0, l_count)
             END
-  END jtry_N85092;
+            this.f_samples := jm_toByteArray_0__h__cByteArrayOutputStream(l_bytes)
+            this.f_clip := PCClipWavPlayer__u_open_1__hI(this, PCClipWavPlayer__sget_NORMAL_RATE())
+  END jtry_N84091;
+  PROCEDURE jtrc_N84091();
+  BEGIN
+    IF l_audio # NIL THEN jm_close_0__h__cAudioInputStream(l_audio) END
+  END jtrc_N84091;
 BEGIN
     BasicPlayer__init_0__h(this)
     PCClipWavPlayer__initFields(this)
-        l_audioInputStream := AudioInputStream__new_3__hOOI(ByteArrayInputStream__new_1__hAB(jgetf_NULL_BYTE_ARRAY__cNullUtil(NullUtil__s_getInstance_0__h())), NullAudioFormat__sget_NULL_AUDIO_FORMAT(), 0)
-        l_clip := NullClip__new_0__h()
-        jtbrk_N85092 := FALSE; jtcont_N85092 := FALSE; jres_N85092 := NIL
-        PCALL(jres_N85092, jtry_N85092)
-        IF jres_N85092 # NIL THEN
-            jexc_N85092 := jr_excObj(jres_N85092)
-            IF jisa_Exception(jexc_N85092) THEN
-                l_e := jexc_N85092
-            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_CONSTRUCTOR__cCommonStrings(this.f_commonStrings), l_e)
+        jtbrk_N84091 := FALSE; jtcont_N84091 := FALSE; jres_N84091 := NIL; l_audio := NIL
+        PCALL(jres_N84091, jtry_N84091)
+        IF jres_N84091 = NIL THEN PCALL(jres_N84091, jtrc_N84091) ELSE jrsc_N84091 := NIL; PCALL(jrsc_N84091, jtrc_N84091) END
+        IF jres_N84091 # NIL THEN
+            jexc_N84091 := jr_excObj(jres_N84091)
+            IF jisa_Exception(jexc_N84091) THEN
+                l_failure := jexc_N84091
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_CONSTRUCTOR__cCommonStrings(this.f_commonStrings), l_failure)
             ELSE
-                RAISE(jres_N85092)
+                RAISE(jres_N84091)
             END
         END
-        this.f_audioInputStream := l_audioInputStream
-        this.f_clip := l_clip
 END PCClipWavPlayer__init_1__pO;
 PROCEDURE PCClipWavPlayer__new_1__pO*(l_inputStream: Object): Object;
   VAR this: PCClipWavPlayer
@@ -65,84 +113,240 @@ BEGIN
     PCClipWavPlayer__init_1__pO(this, l_inputStream)
     RETURN this
 END PCClipWavPlayer__new_1__pO;
+PROCEDURE (this: PCClipWavPlayer) m_open_1__pI_rO*(l_newRate: INT32): Object;
+  VAR
+    l_frequency: REAL
+    l_playback: Object
+    l_raw: Object
+    l_output: Object
+    l_opened: Object
+    l_failure: Object
+    l_stream: Object
+    jres_N85314: JAny
+    jexc_N85314: Object
+    jtbrk_N85314: BOOLEAN
+    jtcont_N85314: BOOLEAN
+    jrsc_N85314: JAny
+    jret: BOOLEAN
+    jretv: Object
+  PROCEDURE jif_N85065(): Object;
+  BEGIN
+    IF ((jm_getChannels_0__h__cAudioFormat(this.f_sourceFormat) = 1) & (jm_getSampleSizeInBits_0__h__cAudioFormat(this.f_sourceFormat) = 16)) THEN RETURN AudioFormat__new_7__hOFIIIFZ(jm_getEncoding_0__h__cAudioFormat(this.f_sourceFormat), jm_getSampleRate_0__h__cAudioFormat(this.f_sourceFormat), 16, 2, 4, jm_getFrameRate_0__h__cAudioFormat(this.f_sourceFormat), jm_isBigEndian_0__h__cAudioFormat(this.f_sourceFormat)) ELSE RETURN this.f_sourceFormat END
+  END jif_N85065;
+  PROCEDURE jif_N85662(): Object;
+  BEGIN
+    IF ((l_newRate = PCClipWavPlayer__sget_NORMAL_RATE()) & (l_output = this.f_sourceFormat)) THEN RETURN l_raw ELSE RETURN AudioSystem__s_getAudioInputStream_2__hOO(l_output, l_raw) END
+  END jif_N85662;
+  PROCEDURE jtry_N85314();
+  BEGIN
+            l_stream := jif_N85662()
+            jm_open_1__hO__cClip(l_opened, l_stream)
+            IF Boolean__s_getBoolean_1__hT(jr_str("allbinary.test.mute")) THEN
+                IF (~jm_isControlSupported_1__hO__cClip(l_opened, BooleanControl_Type__sget_MUTE())) THEN
+                    jr_throw(IllegalStateException__new_1__hT(jr_str("The test requires a mute-capable mixer")))
+                END
+                jm_setValue_1__hZ__cBooleanControl((jcast_BooleanControl(jm_getControl_1__hO__cClip(l_opened, BooleanControl_Type__sget_MUTE()))), TRUE)
+            END
+            jm_addLineListener_1__hO__cClip(l_opened, this)
+            jretv := l_opened; jret := TRUE; RETURN
+  END jtry_N85314;
+  PROCEDURE jtrc_N85314();
+  BEGIN
+    IF l_stream # NIL THEN jm_close_0__h__cAudioInputStream(l_stream) END
+  END jtrc_N85314;
+BEGIN
+        l_frequency := ((jm_getSampleRate_0__h__cAudioFormat(this.f_sourceFormat) * jr_d2f(jr_d(jr_d2f(l_newRate)))) / jr_d2f(jr_d(jr_d2f(PCClipWavPlayer__sget_NORMAL_RATE()))))
+        l_playback := AudioFormat__new_7__hOFIIIFZ(jm_getEncoding_0__h__cAudioFormat(this.f_sourceFormat), l_frequency, jm_getSampleSizeInBits_0__h__cAudioFormat(this.f_sourceFormat), jm_getChannels_0__h__cAudioFormat(this.f_sourceFormat), jm_getFrameSize_0__h__cAudioFormat(this.f_sourceFormat), l_frequency, jm_isBigEndian_0__h__cAudioFormat(this.f_sourceFormat))
+        l_raw := AudioInputStream__new_3__hOOI(ByteArrayInputStream__new_1__hAB(this.f_samples), l_playback, jr_idiv(jr_alen(this.f_samples), jm_getFrameSize_0__h__cAudioFormat(l_playback)))
+        l_output := jif_N85065()
+        l_opened := AudioSystem__s_getClip_0__h()
+        jtbrk_N85314 := FALSE; jtcont_N85314 := FALSE; jres_N85314 := NIL; l_stream := NIL
+        PCALL(jres_N85314, jtry_N85314)
+        IF jres_N85314 = NIL THEN PCALL(jres_N85314, jtrc_N85314) ELSE jrsc_N85314 := NIL; PCALL(jrsc_N85314, jtrc_N85314) END
+        IF jres_N85314 # NIL THEN
+            jexc_N85314 := jr_excObj(jres_N85314)
+            IF jisa_Exception(jexc_N85314) THEN
+                l_failure := jexc_N85314
+            jm_close_0__h__cClip(l_opened)
+            jr_throw(l_failure)
+            ELSE
+                RAISE(jres_N85314)
+            END
+        END
+        IF jret THEN RETURN jretv END
+    RETURN NIL
+END m_open_1__pI_rO;
+PROCEDURE (this: PCClipWavPlayer) m_getRate_0__p_rI*(): INT32;
+BEGIN
+        RETURN this.f_rate
+    RETURN 0
+END m_getRate_0__p_rI;
+PROCEDURE (this: PCClipWavPlayer) m_getMinRate_0__p_rI*(): INT32;
+BEGIN
+        RETURN jr_idiv(PCClipWavPlayer__sget_NORMAL_RATE(), 2)
+    RETURN 0
+END m_getMinRate_0__p_rI;
+PROCEDURE (this: PCClipWavPlayer) m_getMaxRate_0__p_rI*(): INT32;
+BEGIN
+        RETURN (PCClipWavPlayer__sget_NORMAL_RATE() * 4)
+    RETURN 0
+END m_getMaxRate_0__p_rI;
+PROCEDURE (this: PCClipWavPlayer) m_setRate_1__pI_rI*(l_requested: INT32): INT32;
+  VAR
+    l_next: INT32
+    l_replacement: Object
+    l_previous: Object
+    l_volume: REAL
+    l_active: BOOLEAN
+    l_position: INT64
+    l_failure: Object
+    jres_N86217: JAny
+    jexc_N86217: Object
+    jtbrk_N86217: BOOLEAN
+    jtcont_N86217: BOOLEAN
+  PROCEDURE jtry_N86217();
+  BEGIN
+            l_replacement := PCClipWavPlayer__u_open_1__hI(this, l_next)
+            l_previous := this.f_clip
+            l_volume := PCClipWavPlayer__u_getVolume_0__h(this)
+            l_active := jm_isRunning_0__h__cClip(l_previous)
+            l_position := PCClipWavPlayer__u_getMediaTime_0__h(this)
+            jm_removeLineListener_1__hO__cClip(l_previous, this)
+            jm_stop_0__h__cClip(l_previous)
+            this.f_clip := l_replacement
+            this.f_rate := l_next
+            jm_close_0__h__cClip(l_previous)
+            PCClipWavPlayer__u_setVolumeF_1__hF(this, Math__s_min_2__hFF(1.0S0, l_volume))
+            PCClipWavPlayer__u_setMediaTime_1__hJ(this, l_position)
+            IF l_active THEN
+                this.f_nextStartMicros := 0
+                jm_loop_1__hI__cClip(l_replacement, PCClipWavPlayer__u_clipRepeatCount_0__h(this))
+                jm_start_0__h__cClip(l_replacement)
+            END
+  END jtry_N86217;
+BEGIN
+        l_next := Math__s_min_2__hII(PCClipWavPlayer__u_getMaxRate_0__h(this), Math__s_max_2__hII(PCClipWavPlayer__u_getMinRate_0__h(this), l_requested))
+        IF ((l_next = this.f_rate) OR (~jm_isOpen_0__h__cClip(this.f_clip))) THEN
+            RETURN this.f_rate
+        END
+        jtbrk_N86217 := FALSE; jtcont_N86217 := FALSE; jres_N86217 := NIL
+        PCALL(jres_N86217, jtry_N86217)
+        IF jres_N86217 # NIL THEN
+            jexc_N86217 := jr_excObj(jres_N86217)
+            IF jisa_Exception(jexc_N86217) THEN
+                l_failure := jexc_N86217
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(this.f_commonStrings), this, jgetf_PROCESS__cCommonStrings(this.f_commonStrings), l_failure)
+            ELSE
+                RAISE(jres_N86217)
+            END
+        END
+        RETURN this.f_rate
+    RETURN 0
+END m_setRate_1__pI_rI;
 PROCEDURE (this: PCClipWavPlayer) m_close_0__p_rV*();
 BEGIN
-        jm_runTask_1__hO__cThreadPool(MusicThreadPool__s_getInstance_0__h(), PCClipWavPlayer_1__anew(this))
-END m_close_0__p_rV;
-PROCEDURE (this: PCClipWavPlayer) m_close2_0__p_rV*();
-BEGIN
-        jm_drain_0__h__cClip(this.f_clip)
-        jm_flush_0__h__cClip(this.f_clip)
+        this.f_request := this.f_request + 1
+        jm_removeLineListener_1__hO__cClip(this.f_clip, this)
+        jm_stop_0__h__cClip(this.f_clip)
         jm_close_0__h__cClip(this.f_clip)
-END m_close2_0__p_rV;
+        this.f_samples := jgetf_NULL_BYTE_ARRAY__cNullUtil(NullUtil__s_getInstance_0__h())
+        PCClipWavPlayer__u_setState_1__hI(this, Player__sget_CLOSED())
+END m_close_0__p_rV;
 PROCEDURE (this: PCClipWavPlayer) m_getContentType_0__p_rT*(): Object;
 BEGIN
         RETURN jgetf_EMPTY_STRING__cStringUtil(StringUtil__s_getInstance_0__h())
     RETURN NIL
 END m_getContentType_0__p_rT;
 PROCEDURE (this: PCClipWavPlayer) m_start_0__p_rV*();
+  VAR
+    l_token: INT64
 BEGIN
-        jm_runTask_1__hO__cThreadPool(MusicThreadPool__s_getInstance_0__h(), PCClipWavPlayer_2__anew(this))
+        PCClipWavPlayer__u_setState_1__hI(this, Player__sget_STARTED())
+        l_token := jr_preincJ(this.f_request)
+        jm_runTask_1__hO__cThreadPool(MusicThreadPool__s_getInstance_0__h(), PCClipWavPlayer_1__anew(this, l_token))
 END m_start_0__p_rV;
-PROCEDURE (this: PCClipWavPlayer) m_start2_0__p_rV*();
+PROCEDURE (this: PCClipWavPlayer) m_clipRepeatCount_0__p_rI*(): INT32;
+  VAR
+    l_count: INT32
+  PROCEDURE jif_N87629(): INT32;
+  BEGIN
+    IF (l_count < 0) THEN RETURN Clip__sget_LOOP_CONTINUOUSLY() ELSE RETURN Math__s_max_2__hII(0, (l_count - 1)) END
+  END jif_N87629;
 BEGIN
-        jm_setFramePosition_1__hI__cClip(this.f_clip, 0)
-        jm_loop_1__hI__cClip(this.f_clip, PCClipWavPlayer__u_getLoopCount_0__h(this))
+        l_count := PCClipWavPlayer__u_getLoopCount_0__h(this)
+        RETURN jif_N87629()
+    RETURN 0
+END m_clipRepeatCount_0__p_rI;
+PROCEDURE (this: PCClipWavPlayer) m_start2_1__pJ_rV*(l_token: INT64);
+BEGIN
+        IF ((l_token # this.f_request) OR (PCClipWavPlayer__u_getState_0__h(this) = Player__sget_CLOSED())) THEN
+            RETURN
+        END
+        jm_setMicrosecondPosition_1__hJ__cClip(this.f_clip, this.f_nextStartMicros)
+        this.f_nextStartMicros := 0
+        jm_loop_1__hI__cClip(this.f_clip, PCClipWavPlayer__u_clipRepeatCount_0__h(this))
         jm_start_0__h__cClip(this.f_clip)
         PCClipWavPlayer__super_start_0__h(this)
-END m_start2_0__p_rV;
-(*jparams PCClipWavPlayer__m_create_1__pO_rO AudioInputStream*)
-PROCEDURE (this: PCClipWavPlayer) m_create_1__pO_rO*(l_audioInputStream: Object): Object;
-  VAR
-    l_clip: Object
-BEGIN
-        l_clip := AudioSystem__s_getClip_0__h()
-        jm_addLineListener_1__hO__cClip(l_clip, this)
-        jm_open_1__hO__cClip(l_clip, l_audioInputStream)
-        RETURN l_clip
-    RETURN NIL
-END m_create_1__pO_rO;
+END m_start2_1__pJ_rV;
 PROCEDURE (this: PCClipWavPlayer) m_stop_0__p_rV*();
 BEGIN
-        jm_runTask_1__hO__cThreadPool(MusicThreadPool__s_getInstance_0__h(), PCClipWavPlayer_3__anew(this))
-END m_stop_0__p_rV;
-PROCEDURE (this: PCClipWavPlayer) m_stop2_0__p_rV*();
-BEGIN
+        this.f_request := this.f_request + 1
         jm_stop_0__h__cClip(this.f_clip)
         PCClipWavPlayer__super_stop_0__h(this)
-END m_stop2_0__p_rV;
+END m_stop_0__p_rV;
 (*jparams PCClipWavPlayer__m_getControl_1__pT_rO String*)
 PROCEDURE (this: PCClipWavPlayer) m_getControl_1__pT_rO*(l_controlType: Object): Object;
 BEGIN
+        IF (jm_equals_1__hT__cString(jr_str("RateControl"), l_controlType) OR jm_equals_1__hT__cString(jr_str("javax.microedition.media.control.RateControl"), l_controlType)) THEN
+            RETURN this
+        END
         RETURN NullControl__new_0__h()
     RETURN NIL
 END m_getControl_1__pT_rO;
 PROCEDURE (this: PCClipWavPlayer) m_getControls_0__p_rAO*(): JObjArray;
 BEGIN
-        RETURN jr_newObjArray(0)
+        RETURN jr_putObj(jr_newObjArray(1), 0, this)
     RETURN NIL
 END m_getControls_0__p_rAO;
 PROCEDURE (this: PCClipWavPlayer) m_setVolume_2__pII_rV*(l_leftVolume: INT32; l_rightVolume: INT32);
+  VAR
+    l_louder: INT32
+    l_balance: Object
+  PROCEDURE jif_N88597(): REAL;
+  BEGIN
+    IF (l_louder = 0) THEN RETURN 0 ELSE RETURN (jr_d2f(jr_d(jr_d2f(((l_rightVolume - l_leftVolume))))) / jr_d2f(l_louder)) END
+  END jif_N88597;
 BEGIN
-        PCClipWavPlayer__u_setVolumeF_1__hF(this, ((jr_d2f(l_leftVolume)) / 100.0S0))
+        l_louder := Math__s_max_2__hII(l_leftVolume, l_rightVolume)
+        PCClipWavPlayer__u_setVolumeF_1__hF(this, (jr_d2f(jr_d(jr_d2f(l_louder))) / 100.0S0))
+        IF jm_isControlSupported_1__hO__cClip(this.f_clip, FloatControl_Type__sget_BALANCE()) THEN
+            l_balance := jcast_FloatControl(jm_getControl_1__hO__cClip(this.f_clip, FloatControl_Type__sget_BALANCE()))
+            jm_setValue_1__hF__cFloatControl(l_balance, jif_N88597())
+        END
 END m_setVolume_2__pII_rV;
 PROCEDURE (this: PCClipWavPlayer) m_getVolume_0__p_rF*(): REAL;
   VAR
     l_masterGainFloatControl: Object
 BEGIN
-        l_masterGainFloatControl := jcast_FloatControl(jm_getControl_1__hO__cClip(PCClipWavPlayer__uget_clip(this), FloatControl_Type__sget_MASTER_GAIN()))
+        l_masterGainFloatControl := jcast_FloatControl(jm_getControl_1__hO__cClip(this.f_clip, FloatControl_Type__sget_MASTER_GAIN()))
         RETURN jr_d2f(Math__s_pow_2__hFF(10.0S0, (jm_getValue_0__h__cFloatControl(l_masterGainFloatControl) / 20.0S0)))
     RETURN 0.0S0
 END m_getVolume_0__p_rF;
 PROCEDURE (this: PCClipWavPlayer) m_setVolumeF_1__pF_rV*(l_volume: REAL);
   VAR
     l_masterGainFloatControl: Object
+    l_gain: REAL
+  PROCEDURE jif_N89111(): REAL;
+  BEGIN
+    IF (l_volume = jr_d2f(jr_d(0.0S0))) THEN RETURN jm_getMinimum_0__h__cFloatControl(l_masterGainFloatControl) ELSE RETURN (20.0S0 * jr_d2f(Math__s_log10_1__hF(l_volume))) END
+  END jif_N89111;
 BEGIN
         IF ((l_volume < 0.0S0) OR (l_volume > 1.0S0)) THEN
             jr_throw(IllegalArgumentException__new_1__hT(jr_concat(jr_str("Volume: "), jr_strF(l_volume))))
         END
         l_masterGainFloatControl := jcast_FloatControl(jm_getControl_1__hO__cClip(this.f_clip, FloatControl_Type__sget_MASTER_GAIN()))
-        jm_setValue_1__hF__cFloatControl(l_masterGainFloatControl, (20.0S0 * jr_d2f(Math__s_log10_1__hF(l_volume))))
+        l_gain := jif_N89111()
+        jm_setValue_1__hF__cFloatControl(l_masterGainFloatControl, Math__s_max_2__hFF(jm_getMinimum_0__h__cFloatControl(l_masterGainFloatControl), Math__s_min_2__hFF(l_gain, jm_getMaximum_0__h__cFloatControl(l_masterGainFloatControl))))
 END m_setVolumeF_1__pF_rV;
 PROCEDURE (this: PCClipWavPlayer) m_getDuration_0__p_rJ*(): INT64;
 BEGIN
@@ -156,11 +360,18 @@ PROCEDURE (this: PCClipWavPlayer) m_update_1__pO_rV*(l_event: Object);
     l_listener: Object
     l_index: INT32
 BEGIN
+        IF ((jm_getLine_0__h__cLineEvent(l_event) # this.f_clip) OR (PCClipWavPlayer__u_getState_0__h(this) = Player__sget_CLOSED())) THEN
+            RETURN
+        END
         IF jm_equals_1__hO__cLineEvent_Type(jm_getType_0__h__cLineEvent(l_event), LineEvent_Type__sget_STOP()) THEN
+            IF (jm_isRunning_0__h__cClip(this.f_clip) OR (jm_getFramePosition_0__h__cClip(this.f_clip) < jm_getFrameLength_0__h__cClip(this.f_clip))) THEN
+                RETURN
+            END
+            PCClipWavPlayer__u_setState_1__hI(this, Player__sget_PREFETCHED())
             l_size := jm_size_0__h__cBasicArrayList(this.f_listenersList)
             l_index := 0
             WHILE (l_index < l_size) DO
-                l_listener := jcast_PlayerListener(jm_get_1__hI__cBasicArrayList(this.f_listenersList, l_size))
+                l_listener := jcast_PlayerListener(jm_get_1__hI__cBasicArrayList(this.f_listenersList, l_index))
                 jm_playerUpdate_3__hOTN__cPlayerListener(l_listener, this, PlayerListener__sget_END_OF_MEDIA(), NIL)
                 l_index := l_index + 1
             END
@@ -172,6 +383,7 @@ END m_update_1__pO_rV;
 TYPE
   PCClipWavPlayer_1* = POINTER TO RECORD (ARunnable)
     f_jouter_PCClipWavPlayer_1*: Object
+    f_c_token*: INT64
   END
 VAR
   PCClipWavPlayer_1__sinit: BOOLEAN
@@ -179,11 +391,12 @@ PROCEDURE PCClipWavPlayer_1__clinit*(); BEGIN END PCClipWavPlayer_1__clinit;
 PROCEDURE PCClipWavPlayer_1__initFields*(this: PCClipWavPlayer_1);
 BEGIN
 END PCClipWavPlayer_1__initFields;
-PROCEDURE PCClipWavPlayer_1__anew*(l_jouter: Object): Object;
+PROCEDURE PCClipWavPlayer_1__anew*(l_jouter: Object; c_token: INT64): Object;
   VAR this: PCClipWavPlayer_1
 BEGIN
     NEW(this)
     this.f_jouter_PCClipWavPlayer_1 := l_jouter
+    this.f_c_token := c_token
     ARunnable__init_0__h(this)
     PCClipWavPlayer_1__initFields(this)
     RETURN this
@@ -191,116 +404,24 @@ END PCClipWavPlayer_1__anew;
 PROCEDURE (this: PCClipWavPlayer_1) m_run_0__p_rV*();
   VAR
     l_e: Object
-    jres_N85546: JAny
-    jexc_N85546: Object
-    jtbrk_N85546: BOOLEAN
-    jtcont_N85546: BOOLEAN
-  PROCEDURE jtry_N85546();
+    jres_N87358: JAny
+    jexc_N87358: Object
+    jtbrk_N87358: BOOLEAN
+    jtcont_N87358: BOOLEAN
+  PROCEDURE jtry_N87358();
   BEGIN
-                    PCClipWavPlayer_1__u_close2_0__h(this)
-  END jtry_N85546;
+                    jm_start2_1__hJ(this.f_jouter_PCClipWavPlayer_1, this.f_c_token)
+  END jtry_N87358;
 BEGIN
-                jtbrk_N85546 := FALSE; jtcont_N85546 := FALSE; jres_N85546 := NIL
-                PCALL(jres_N85546, jtry_N85546)
-                IF jres_N85546 # NIL THEN
-                    jexc_N85546 := jr_excObj(jres_N85546)
-                    IF jisa_Exception(jexc_N85546) THEN
-                        l_e := jexc_N85546
+                jtbrk_N87358 := FALSE; jtcont_N87358 := FALSE; jres_N87358 := NIL
+                PCALL(jres_N87358, jtry_N87358)
+                IF jres_N87358 # NIL THEN
+                    jexc_N87358 := jr_excObj(jres_N87358)
+                    IF jisa_Exception(jexc_N87358) THEN
+                        l_e := jexc_N87358
                     PreLogUtil__s_putOE_4__hTOTU(jgetf_EXCEPTION__cCommonStrings(PCClipWavPlayer_1__uget_commonStrings(this)), this, jgetf_PROCESS__cCommonStrings(PCClipWavPlayer_1__uget_commonStrings(this)), l_e)
                     ELSE
-                        RAISE(jres_N85546)
-                    END
-                END
-END m_run_0__p_rV;
-
-(*jclass PCClipWavPlayer_2 extends ARunnable*)
-(*jouter PCClipWavPlayer_2 PCClipWavPlayer inner*)
-TYPE
-  PCClipWavPlayer_2* = POINTER TO RECORD (ARunnable)
-    f_jouter_PCClipWavPlayer_2*: Object
-  END
-VAR
-  PCClipWavPlayer_2__sinit: BOOLEAN
-PROCEDURE PCClipWavPlayer_2__clinit*(); BEGIN END PCClipWavPlayer_2__clinit;
-PROCEDURE PCClipWavPlayer_2__initFields*(this: PCClipWavPlayer_2);
-BEGIN
-END PCClipWavPlayer_2__initFields;
-PROCEDURE PCClipWavPlayer_2__anew*(l_jouter: Object): Object;
-  VAR this: PCClipWavPlayer_2
-BEGIN
-    NEW(this)
-    this.f_jouter_PCClipWavPlayer_2 := l_jouter
-    ARunnable__init_0__h(this)
-    PCClipWavPlayer_2__initFields(this)
-    RETURN this
-END PCClipWavPlayer_2__anew;
-PROCEDURE (this: PCClipWavPlayer_2) m_run_0__p_rV*();
-  VAR
-    l_e: Object
-    jres_N85958: JAny
-    jexc_N85958: Object
-    jtbrk_N85958: BOOLEAN
-    jtcont_N85958: BOOLEAN
-  PROCEDURE jtry_N85958();
-  BEGIN
-                    PCClipWavPlayer_2__u_start2_0__h(this)
-  END jtry_N85958;
-BEGIN
-                jtbrk_N85958 := FALSE; jtcont_N85958 := FALSE; jres_N85958 := NIL
-                PCALL(jres_N85958, jtry_N85958)
-                IF jres_N85958 # NIL THEN
-                    jexc_N85958 := jr_excObj(jres_N85958)
-                    IF jisa_Exception(jexc_N85958) THEN
-                        l_e := jexc_N85958
-                    PreLogUtil__s_putOE_4__hTOTU(jgetf_EXCEPTION__cCommonStrings(PCClipWavPlayer_2__uget_commonStrings(this)), this, jgetf_PROCESS__cCommonStrings(PCClipWavPlayer_2__uget_commonStrings(this)), l_e)
-                    ELSE
-                        RAISE(jres_N85958)
-                    END
-                END
-END m_run_0__p_rV;
-
-(*jclass PCClipWavPlayer_3 extends ARunnable*)
-(*jouter PCClipWavPlayer_3 PCClipWavPlayer inner*)
-TYPE
-  PCClipWavPlayer_3* = POINTER TO RECORD (ARunnable)
-    f_jouter_PCClipWavPlayer_3*: Object
-  END
-VAR
-  PCClipWavPlayer_3__sinit: BOOLEAN
-PROCEDURE PCClipWavPlayer_3__clinit*(); BEGIN END PCClipWavPlayer_3__clinit;
-PROCEDURE PCClipWavPlayer_3__initFields*(this: PCClipWavPlayer_3);
-BEGIN
-END PCClipWavPlayer_3__initFields;
-PROCEDURE PCClipWavPlayer_3__anew*(l_jouter: Object): Object;
-  VAR this: PCClipWavPlayer_3
-BEGIN
-    NEW(this)
-    this.f_jouter_PCClipWavPlayer_3 := l_jouter
-    ARunnable__init_0__h(this)
-    PCClipWavPlayer_3__initFields(this)
-    RETURN this
-END PCClipWavPlayer_3__anew;
-PROCEDURE (this: PCClipWavPlayer_3) m_run_0__p_rV*();
-  VAR
-    l_e: Object
-    jres_N86540: JAny
-    jexc_N86540: Object
-    jtbrk_N86540: BOOLEAN
-    jtcont_N86540: BOOLEAN
-  PROCEDURE jtry_N86540();
-  BEGIN
-                    PCClipWavPlayer_3__u_stop2_0__h(this)
-  END jtry_N86540;
-BEGIN
-                jtbrk_N86540 := FALSE; jtcont_N86540 := FALSE; jres_N86540 := NIL
-                PCALL(jres_N86540, jtry_N86540)
-                IF jres_N86540 # NIL THEN
-                    jexc_N86540 := jr_excObj(jres_N86540)
-                    IF jisa_Exception(jexc_N86540) THEN
-                        l_e := jexc_N86540
-                    PreLogUtil__s_putOE_4__hTOTU(jgetf_EXCEPTION__cCommonStrings(PCClipWavPlayer_3__uget_commonStrings(this)), this, jgetf_PROCESS__cCommonStrings(PCClipWavPlayer_3__uget_commonStrings(this)), l_e)
-                    ELSE
-                        RAISE(jres_N86540)
+                        RAISE(jres_N87358)
                     END
                 END
 END m_run_0__p_rV;

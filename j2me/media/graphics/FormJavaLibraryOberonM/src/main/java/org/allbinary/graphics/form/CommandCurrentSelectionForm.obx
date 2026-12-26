@@ -9,17 +9,41 @@ TYPE
   END
 VAR
   CommandCurrentSelectionForm__sinit: BOOLEAN
+  CommandCurrentSelectionForm__sv_BUTTON_GAP*: INT32
+PROCEDURE CommandCurrentSelectionForm__sget_BUTTON_GAP*(): INT32; BEGIN CommandCurrentSelectionForm__clinit(); RETURN CommandCurrentSelectionForm__sv_BUTTON_GAP END CommandCurrentSelectionForm__sget_BUTTON_GAP;
+PROCEDURE CommandCurrentSelectionForm__sset_BUTTON_GAP*(v: INT32): INT32; BEGIN CommandCurrentSelectionForm__clinit(); CommandCurrentSelectionForm__sv_BUTTON_GAP := v; RETURN v END CommandCurrentSelectionForm__sset_BUTTON_GAP;
 PROCEDURE CommandCurrentSelectionForm__clinit*();
 BEGIN
     IF CommandCurrentSelectionForm__sinit THEN RETURN END
     CommandCurrentSelectionForm__sinit := TRUE
     ScrollCurrentSelectionForm__clinit()
+    CommandCurrentSelectionForm__sv_BUTTON_GAP := 3
 END CommandCurrentSelectionForm__clinit;
 PROCEDURE CommandCurrentSelectionForm__initFields*(this: CommandCurrentSelectionForm);
 BEGIN
     this.f_selectedAnimationArray := jr_newObjArray(16)
     this.f_unSelectedAnimationArray := jr_newObjArray(16)
 END CommandCurrentSelectionForm__initFields;
+PROCEDURE (this: CommandCurrentSelectionForm) m_centeredLeft_1__pI_rI*(l_width: INT32): INT32;
+BEGIN
+        RETURN jr_idiv(((jm_getMaxX_0__h__cRectangle(this.f_rectangle) - l_width)), 2)
+    RETURN 0
+END m_centeredLeft_1__pI_rI;
+(*jparams CommandCurrentSelectionForm__m_getXVerticalForm_4__pIOII_rI _,ABCustomItem,_,_*)
+PROCEDURE (this: CommandCurrentSelectionForm) m_getXVerticalForm_4__pIOII_rI*(l_index: INT32; l_item: Object; l_dx: INT32; l_dy: INT32): INT32;
+  VAR
+    l_buttonWidth: INT32
+BEGIN
+        l_buttonWidth := ((jm_getMinimumWidth_0__h__cABCustomItem(l_item) + this.f_border) - CommandCurrentSelectionForm__sget_BUTTON_GAP())
+        RETURN (((CommandCurrentSelectionForm__u_centeredLeft_1__hI(this, l_buttonWidth) - l_dx) + this.f_halfBorder) + CommandCurrentSelectionForm__sget_BUTTON_GAP())
+    RETURN 0
+END m_getXVerticalForm_4__pIOII_rI;
+(*jparams CommandCurrentSelectionForm__m_getSelectedIndexForPointVerticalDx_4__pIOII_rI _,ABCustomItem,_,_*)
+PROCEDURE (this: CommandCurrentSelectionForm) m_getSelectedIndexForPointVerticalDx_4__pIOII_rI*(l_index: INT32; l_item: Object; l_dx: INT32; l_dy: INT32): INT32;
+BEGIN
+        RETURN CommandCurrentSelectionForm__u_centeredLeft_1__hU(this, (jm_getMinimumWidth_0__h__cABCustomItem(l_item) + this.f_border))
+    RETURN 0
+END m_getSelectedIndexForPointVerticalDx_4__pIOII_rI;
 PROCEDURE CommandCurrentSelectionForm__init_6__pTAOIZOO*(this: CommandCurrentSelectionForm; l_title: Object; l_items: JObjArray; l_border: INT32; l_moveForSmallScreen: BOOLEAN; l_backgroundBasicColor: Object; l_foregroundBasicColor: Object);
 BEGIN
         ScrollCurrentSelectionForm__init_8__hTAOOIIZOO(this, l_title, l_items, ItemPaintableFactory__s_getInstance_0__h(), l_border, (-3), l_moveForSmallScreen, l_backgroundBasicColor, l_foregroundBasicColor)
@@ -83,7 +107,7 @@ BEGIN
         l_selectedButtonColor := jgetf_TRANSPARENT_RED__cBasicColorFactory(l_basicColorFactory)
         l_width := jm_getMinimumWidth_0__h__cABCustomItem(l_item)
         l_height := jm_getMinimumHeight_0__h__cABCustomItem(l_item)
-        l_adjustedBorder := 3
+        l_adjustedBorder := CommandCurrentSelectionForm__sget_BUTTON_GAP()
         l_offset := (-((this.f_halfBorder + l_adjustedBorder)))
         l_rectWidth := ((l_width + this.f_border) - l_adjustedBorder)
         l_rectHeight := ((l_height + this.f_border) - l_adjustedBorder)
@@ -130,7 +154,7 @@ BEGIN
         l_selectedButtonColor := jgetf_TRANSPARENT_RED__cBasicColorFactory(l_basicColorFactory)
         l_width := jm_getMinimumWidth_0__h__cABCustomItem(l_item)
         l_height := jm_getMinimumHeight_0__h__cABCustomItem(l_item)
-        l_adjustedBorder := 3
+        l_adjustedBorder := CommandCurrentSelectionForm__sget_BUTTON_GAP()
         l_offset := (-((this.f_halfBorder + l_adjustedBorder)))
         l_rectWidth := ((l_width + this.f_border) - l_adjustedBorder)
         l_rectHeight := ((l_height + this.f_border) - l_adjustedBorder)

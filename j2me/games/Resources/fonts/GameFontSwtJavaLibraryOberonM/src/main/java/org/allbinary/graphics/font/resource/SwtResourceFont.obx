@@ -1,0 +1,172 @@
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.graphics.font.resource*)
+
+(*jclass SwtResourceFont extends Object*)
+TYPE
+  SwtResourceFont* = POINTER TO RECORD (Object)
+    f_logUtil*: Object
+    f_INSTALL*: Object
+  END
+VAR
+  SwtResourceFont__sinit: BOOLEAN
+  SwtResourceFont__sv_instance*: Object
+PROCEDURE SwtResourceFont__sget_instance*(): Object; BEGIN SwtResourceFont__clinit(); RETURN SwtResourceFont__sv_instance END SwtResourceFont__sget_instance;
+PROCEDURE SwtResourceFont__sset_instance*(v: Object): Object; BEGIN SwtResourceFont__clinit(); SwtResourceFont__sv_instance := v; RETURN v END SwtResourceFont__sset_instance;
+PROCEDURE SwtResourceFont__clinit*();
+BEGIN
+    IF SwtResourceFont__sinit THEN RETURN END
+    SwtResourceFont__sinit := TRUE
+    Object__clinit()
+    SwtResourceFont__sv_instance := SwtResourceFont__new_0__h()
+END SwtResourceFont__clinit;
+PROCEDURE SwtResourceFont__initFields*(this: SwtResourceFont);
+BEGIN
+    this.f_logUtil := LogUtil__s_getInstance_0__h()
+    this.f_INSTALL := jr_str("install")
+END SwtResourceFont__initFields;
+PROCEDURE SwtResourceFont__s_getInstance_0__p*(): Object;
+BEGIN
+    SwtResourceFont__clinit()
+        RETURN SwtResourceFont__sget_instance()
+    RETURN NIL
+END SwtResourceFont__s_getInstance_0__p;
+PROCEDURE SwtResourceFont__init_0__p*(this: SwtResourceFont);
+BEGIN
+    Object__init_0__h(this)
+    SwtResourceFont__initFields(this)
+END SwtResourceFont__init_0__p;
+PROCEDURE SwtResourceFont__new_0__p*(): Object;
+  VAR this: SwtResourceFont
+BEGIN
+    SwtResourceFont__clinit()
+    NEW(this)
+    SwtResourceFont__init_0__p(this)
+    RETURN this
+END SwtResourceFont__new_0__p;
+(*jparams SwtResourceFont__m_install_2__pTT_rV String,String*)
+PROCEDURE (this: SwtResourceFont) m_install_2__pTT_rV*(l_name: Object; l_resource: Object);
+  VAR
+    l_path: Object
+    l_loaded: JBoolArray
+    l_e: Object
+    jres_N90909: JAny
+    jexc_N90909: Object
+    jtbrk_N90909: BOOLEAN
+    jtcont_N90909: BOOLEAN
+  PROCEDURE jtry_N90909();
+  BEGIN
+            l_path := jm_getPath_0__h__cFile(SwtResourceFont__u_getFile_1__hT(this, l_resource))
+            l_loaded := jr_putBool(jr_newBoolArray(1), 0, FALSE)
+            SwtDeviceComponent__s_syncExec_1__hO(SwtResourceFont_1__anew(this, l_loaded, l_path))
+            IF (~l_loaded.a[0]) THEN
+                jr_throw(Exception__new_1__hT(l_path))
+            END
+            SwtFontManager__s_setFaceName_1__hT(l_name)
+            jm_init_0__h__cSwtFontManager((jcast_SwtFontManager(jm_getFontManager_0__h__cDevice(DeviceFactory__s_getDevice_0__h()))))
+  END jtry_N90909;
+BEGIN
+        jtbrk_N90909 := FALSE; jtcont_N90909 := FALSE; jres_N90909 := NIL
+        PCALL(jres_N90909, jtry_N90909)
+        IF jres_N90909 # NIL THEN
+            jexc_N90909 := jr_excObj(jres_N90909)
+            IF jisa_Exception(jexc_N90909) THEN
+                l_e := jexc_N90909
+            jm_put_4__hTOTU__cLogUtil(this.f_logUtil, jgetf_EXCEPTION__cCommonStrings(CommonStrings__s_getInstance_0__h()), this, this.f_INSTALL, l_e)
+            ELSE
+                RAISE(jres_N90909)
+            END
+        END
+END m_install_2__pTT_rV;
+(*jparams SwtResourceFont__m_getFile_1__pT_rO String*)
+PROCEDURE (this: SwtResourceFont) m_getFile_1__pT_rO*(l_resource: Object): Object;
+  VAR
+    l_outputStream: Object
+    l_inputStream: Object
+    l_buffer: JIntArray
+    l_size: INT32
+    l_fontAsBytes: JIntArray
+    l_file: Object
+    l_fileOutputStream: Object
+    jres_N91593: JAny
+    jexc_N91593: Object
+    jtbrk_N91593: BOOLEAN
+    jtcont_N91593: BOOLEAN
+    jres_N92116: JAny
+    jexc_N92116: Object
+    jtbrk_N92116: BOOLEAN
+    jtcont_N92116: BOOLEAN
+  PROCEDURE jtry_N91593();
+  BEGIN
+            l_buffer := jr_newIntArray(8192)
+            l_size := jm_read_1__hAB__cInputStream(l_inputStream, l_buffer)
+            WHILE (l_size > 0) DO
+                jm_write_3__hABII__cByteArrayOutputStream(l_outputStream, l_buffer, 0, l_size)
+                l_size := jm_read_1__hAB__cInputStream(l_inputStream, l_buffer)
+            END
+  END jtry_N91593;
+  PROCEDURE jtry_N92116();
+  BEGIN
+                jm_write_1__hAB__cFileOutputStream(l_fileOutputStream, l_fontAsBytes)
+  END jtry_N92116;
+BEGIN
+        l_outputStream := ByteArrayOutputStream__new_0__h()
+        l_inputStream := jm_getResourceAsStream_1__hT__cResourceUtil(ResourceUtil__s_getInstance_0__h(), l_resource)
+        jtbrk_N91593 := FALSE; jtcont_N91593 := FALSE; jres_N91593 := NIL
+        PCALL(jres_N91593, jtry_N91593)
+        IF jres_N91593 # NIL THEN
+            jexc_N91593 := jr_excObj(jres_N91593)
+            IF TRUE THEN
+            jm_close_0__h__cInputStream(l_inputStream)
+                RAISE(jres_N91593)
+            END
+        END
+            jm_close_0__h__cInputStream(l_inputStream)
+        l_fontAsBytes := jm_toByteArray_0__h__cByteArrayOutputStream(l_outputStream)
+        l_file := File__new_2__hTT(System__s_getProperty_1__hT(jr_str("java.io.tmpdir")), jr_concat(jr_concat(jr_str("allbinary_"), jm_substring_1__hI__cString(l_resource, 1)), jr_str(".ttf")))
+        IF (jm_length_0__h__cFile(l_file) # jr_alen(l_fontAsBytes)) THEN
+            l_fileOutputStream := FileOutputStream__new_1__hO(l_file)
+            jtbrk_N92116 := FALSE; jtcont_N92116 := FALSE; jres_N92116 := NIL
+            PCALL(jres_N92116, jtry_N92116)
+            IF jres_N92116 # NIL THEN
+                jexc_N92116 := jr_excObj(jres_N92116)
+                IF TRUE THEN
+                jm_close_0__h__cFileOutputStream(l_fileOutputStream)
+                    RAISE(jres_N92116)
+                END
+            END
+                jm_close_0__h__cFileOutputStream(l_fileOutputStream)
+        END
+        RETURN l_file
+    RETURN NIL
+END m_getFile_1__pT_rO;
+
+(*jclass SwtResourceFont_1 extends Runnable*)
+(*jouter SwtResourceFont_1 SwtResourceFont inner*)
+TYPE
+  SwtResourceFont_1* = POINTER TO RECORD (Runnable)
+    f_jouter_SwtResourceFont_1*: Object
+    f_c_loaded*: JBoolArray
+    f_c_path*: Object
+  END
+VAR
+  SwtResourceFont_1__sinit: BOOLEAN
+PROCEDURE SwtResourceFont_1__clinit*(); BEGIN END SwtResourceFont_1__clinit;
+PROCEDURE SwtResourceFont_1__initFields*(this: SwtResourceFont_1);
+BEGIN
+END SwtResourceFont_1__initFields;
+PROCEDURE SwtResourceFont_1__anew*(l_jouter: Object; c_loaded: JBoolArray; c_path: Object): Object;
+  VAR this: SwtResourceFont_1
+BEGIN
+    NEW(this)
+    this.f_jouter_SwtResourceFont_1 := l_jouter
+    this.f_c_loaded := c_loaded
+    this.f_c_path := c_path
+    Runnable__init_0__h(this)
+    SwtResourceFont_1__initFields(this)
+    RETURN this
+END SwtResourceFont_1__anew;
+PROCEDURE (this: SwtResourceFont_1) m_run_0__p_rV*();
+BEGIN
+                    this.f_c_loaded.a[0] := jm_loadFont_1__hT__cDisplay(EclipseDisplay__s_getCurrent_0__h(), this.f_c_path)
+END m_run_0__p_rV;
+

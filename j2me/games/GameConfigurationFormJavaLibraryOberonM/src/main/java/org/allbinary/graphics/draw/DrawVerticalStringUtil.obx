@@ -52,6 +52,7 @@ PROCEDURE (this: DrawVerticalStringUtil) m_updateMeasurement_2__pOT_rV*(l_graphi
   VAR
     l_openGLFeatureUtil: Object
     l_font: Object
+    l_isExact: BOOLEAN
     l_size: INT32
     l_aChar: INT32
     l_offsetXArray: JIntArray
@@ -61,7 +62,9 @@ BEGIN
         l_font := jm_getFont_0__h__cGraphics(l_graphics)
         this.f_charHeight := jm_getHeight_0__h__cFont(l_font)
         this.f_offsetY := 0
-        IF J2MEUtil__s_isHTML_0__h() THEN
+        l_isExact := (~TextAnimation__s_isFontTextureOffset_0__h())
+        IF l_isExact THEN
+        ELSIF J2MEUtil__s_isHTML_0__h() THEN
             this.f_charHeight := (this.f_charHeight + 1)
         ELSIF jm_isAnyThreed_0__h__cOpenGLFeatureUtil(l_openGLFeatureUtil) THEN
             this.f_charHeight := (this.f_charHeight + 2)
@@ -76,7 +79,9 @@ BEGIN
         l_index := (l_size - 1)
         WHILE (l_index >= 0) DO
             l_aChar := jm_charAt_1__hI__cString(l_string, l_index)
-            IF jm_isAnyThreed_0__h__cOpenGLFeatureUtil(l_openGLFeatureUtil) THEN
+            IF l_isExact THEN
+                l_offsetXArray.a[l_index] := (-(jr_ishr(jm_charWidth_1__hC__cFont(l_font, l_aChar), 1)))
+            ELSIF jm_isAnyThreed_0__h__cOpenGLFeatureUtil(l_openGLFeatureUtil) THEN
                 l_offsetXArray.a[l_index] := jr_idiv(jm_charWidth_1__hC__cFont(l_font, l_aChar), 2)
             END
             l_index := l_index - 1
@@ -104,25 +109,25 @@ PROCEDURE (this: DrawVerticalStringUtil) m_drawCenterString_6__pOTIIII_rV*(l_gra
   VAR
     l_width: INT32
     l_e: Object
-    jres_N70456: JAny
-    jexc_N70456: Object
-    jtbrk_N70456: BOOLEAN
-    jtcont_N70456: BOOLEAN
-  PROCEDURE jtry_N70456();
+    jres_N71075: JAny
+    jexc_N71075: Object
+    jtbrk_N71075: BOOLEAN
+    jtcont_N71075: BOOLEAN
+  PROCEDURE jtry_N71075();
   BEGIN
             jm_drawSubstring_6__hTIIIII__cGraphics(l_graphics, l_string, l_offset, l_length, (l_x - l_width), l_y, this.f_anchor)
-  END jtry_N70456;
+  END jtry_N71075;
 BEGIN
         l_width := (jr_ishr(jm_substringWidth_3__hTII__cFont(jm_getFont_0__h__cGraphics(l_graphics), l_string, l_offset, l_length), 1))
-        jtbrk_N70456 := FALSE; jtcont_N70456 := FALSE; jres_N70456 := NIL
-        PCALL(jres_N70456, jtry_N70456)
-        IF jres_N70456 # NIL THEN
-            jexc_N70456 := jr_excObj(jres_N70456)
-            IF jisa_Exception(jexc_N70456) THEN
-                l_e := jexc_N70456
+        jtbrk_N71075 := FALSE; jtcont_N71075 := FALSE; jres_N71075 := NIL
+        PCALL(jres_N71075, jtry_N71075)
+        IF jres_N71075 # NIL THEN
+            jexc_N71075 := jr_excObj(jres_N71075)
+            IF jisa_Exception(jexc_N71075) THEN
+                l_e := jexc_N71075
             PreLogUtil__s_put_3__hTOT(jm_toString_0__h__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(jm_appendint_1__hI__cStringMaker(jm_append_1__hT__cStringMaker(StringMaker__new_0__h(), jr_str("Exception: stringLength: ")), jm_length_0__h__cString(l_string)), jr_str(" offset: ")), l_offset), jr_str(" currentLength: ")), l_length)), this, jr_str("drawCenterString"))
             ELSE
-                RAISE(jres_N70456)
+                RAISE(jres_N71075)
             END
         END
 END m_drawCenterString_6__pOTIIII_rV;

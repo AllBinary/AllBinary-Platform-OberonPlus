@@ -14,11 +14,15 @@ TYPE
   END
 VAR
   TextAnimation__sinit: BOOLEAN
+  TextAnimation__sv_fontTextureOffset*: BOOLEAN
+PROCEDURE TextAnimation__sget_fontTextureOffset*(): BOOLEAN; BEGIN TextAnimation__clinit(); RETURN TextAnimation__sv_fontTextureOffset END TextAnimation__sget_fontTextureOffset;
+PROCEDURE TextAnimation__sset_fontTextureOffset*(v: BOOLEAN): BOOLEAN; BEGIN TextAnimation__clinit(); TextAnimation__sv_fontTextureOffset := v; RETURN v END TextAnimation__sset_fontTextureOffset;
 PROCEDURE TextAnimation__clinit*();
 BEGIN
     IF TextAnimation__sinit THEN RETURN END
     TextAnimation__sinit := TRUE
     IndexedAnimation__clinit()
+    TextAnimation__sv_fontTextureOffset := TRUE
 END TextAnimation__clinit;
 PROCEDURE TextAnimation__initFields*(this: TextAnimation);
 BEGIN
@@ -30,6 +34,17 @@ BEGIN
     this.f_offsetY := 0
     this.f_textChangeListener := TextChangeListener__s_getInstance_0__h()
 END TextAnimation__initFields;
+PROCEDURE TextAnimation__s_isFontTextureOffset_0__p*(): BOOLEAN;
+BEGIN
+    TextAnimation__clinit()
+        RETURN TextAnimation__sget_fontTextureOffset()
+    RETURN FALSE
+END TextAnimation__s_isFontTextureOffset_0__p;
+PROCEDURE TextAnimation__s_setFontTextureOffset_1__pZ*(l_fontTextureOffset: BOOLEAN);
+BEGIN
+    TextAnimation__clinit()
+        TextAnimation__sget_fontTextureOffset() := l_fontTextureOffset
+END TextAnimation__s_setFontTextureOffset_1__pZ;
 PROCEDURE TextAnimation__init_2__pTO*(this: TextAnimation; l_text: Object; l_animationBehavior: Object);
 BEGIN
         IndexedAnimation__init_1__hO(this, l_animationBehavior)
@@ -49,15 +64,15 @@ PROCEDURE (this: TextAnimation) m_updateMeasurement_1__pO_rV*(l_graphics: Object
   VAR
     l_font: Object
     l_adjustedFontHeight: INT32
-  PROCEDURE jif_N77121(): INT32;
+  PROCEDURE jif_N70098(): INT32;
   BEGIN
-    IF jm_isJOGL_0__h__cSWTJOGLProcessor(SWTJOGLProcessor__s_getInstance_0__h()) THEN RETURN l_adjustedFontHeight ELSE RETURN 0 END
-  END jif_N77121;
+    IF (TextAnimation__sget_fontTextureOffset() & jm_isJOGL_0__h__cSWTJOGLProcessor(SWTJOGLProcessor__s_getInstance_0__h())) THEN RETURN l_adjustedFontHeight ELSE RETURN 0 END
+  END jif_N70098;
 BEGIN
         l_font := jm_getFont_0__h__cGraphics(l_graphics)
         this.f_fontHeight := jm_getHeight_0__h__cFont(l_font)
         l_adjustedFontHeight := jr_d2i((-((jr_d(jr_d(this.f_fontHeight)) * 2.00D0))))
-        this.f_offsetY := jif_N77121()
+        this.f_offsetY := jif_N70098()
         jm_onMeasure_0__h__cTextChangeListener(this.f_textChangeListener)
         this.f_textChangeListener := TextChangeListener__s_getInstance_0__h()
         this.f_myFontProcessor := MyFontProcessor__s_getInstance_0__h()

@@ -1,0 +1,69 @@
+(* Generated Code Do Not Modify *)
+(*jpackage org.allbinary.game.paint*)
+
+(*jclass FullScreenPaintable extends Paintable implements UpdateMyFontInterface*)
+TYPE
+  FullScreenPaintable* = POINTER TO RECORD (Paintable)
+    f_displayInfo*: Object
+    f_myFontProcessor*: Object
+    f_FULLSCREEN_TEXT*: Object
+    f_anchor*: INT32
+    f_Y*: INT32
+    f_beginWidth*: INT32
+  END
+VAR
+  FullScreenPaintable__sinit: BOOLEAN
+PROCEDURE FullScreenPaintable__clinit*();
+BEGIN
+    IF FullScreenPaintable__sinit THEN RETURN END
+    FullScreenPaintable__sinit := TRUE
+    Paintable__clinit()
+END FullScreenPaintable__clinit;
+PROCEDURE FullScreenPaintable__initFields*(this: FullScreenPaintable);
+BEGIN
+    this.f_displayInfo := DisplayInfoSingleton__s_getInstance_0__h()
+    this.f_myFontProcessor := UpdateMyFontProcessor__new_1__hO(this)
+    this.f_FULLSCREEN_TEXT := jr_str("F11 - Toggle Fullscreen")
+    this.f_anchor := Anchor__sget_TOP_LEFT()
+END FullScreenPaintable__initFields;
+PROCEDURE FullScreenPaintable__s_getInstance_0__p*(): Object;
+BEGIN
+    FullScreenPaintable__clinit()
+        RETURN FullScreenPaintable__new_0__h()
+    RETURN NIL
+END FullScreenPaintable__s_getInstance_0__p;
+PROCEDURE FullScreenPaintable__init_0__p*(this: FullScreenPaintable);
+BEGIN
+    Paintable__init_0__h(this)
+    FullScreenPaintable__initFields(this)
+END FullScreenPaintable__init_0__p;
+PROCEDURE FullScreenPaintable__new_0__p*(): Object;
+  VAR this: FullScreenPaintable
+BEGIN
+    FullScreenPaintable__clinit()
+    NEW(this)
+    FullScreenPaintable__init_0__p(this)
+    RETURN this
+END FullScreenPaintable__new_0__p;
+(*jparams FullScreenPaintable__m_updateMeasurement_1__pO_rV Graphics*)
+PROCEDURE (this: FullScreenPaintable) m_updateMeasurement_1__pO_rV*(l_graphics: Object);
+  VAR
+    l_font: Object
+BEGIN
+        l_font := jm_getFont_0__h__cGraphics(l_graphics)
+        this.f_Y := (4 * jm_getHeight_0__h__cFont(l_font))
+        this.f_beginWidth := (jr_ishr(jm_stringWidth_1__hT__cFont(l_font, this.f_FULLSCREEN_TEXT), 1))
+        this.f_myFontProcessor := MyFontProcessor__s_getInstance_0__h()
+END m_updateMeasurement_1__pO_rV;
+(*jparams FullScreenPaintable__m_paint_1__pO_rV Graphics*)
+PROCEDURE (this: FullScreenPaintable) m_paint_1__pO_rV*(l_graphics: Object);
+  VAR
+    l_halfWidth: INT32
+    l_height: INT32
+BEGIN
+        jm_process_1__hO__cMyFontProcessor(this.f_myFontProcessor, l_graphics)
+        l_halfWidth := jm_getLastHalfWidth_0__h__cDisplayInfoSingleton(this.f_displayInfo)
+        l_height := jm_getLastHeight_0__h__cDisplayInfoSingleton(this.f_displayInfo)
+        jm_drawString_4__hTIII__cGraphics(l_graphics, this.f_FULLSCREEN_TEXT, (l_halfWidth - this.f_beginWidth), (l_height - this.f_Y), this.f_anchor)
+END m_paint_1__pO_rV;
+
