@@ -4,6 +4,7 @@
 (*jclass MiniMapLayer extends AllBinaryLayer implements GeographicMapCellPositionEventListenerInterface*)
 TYPE
   MiniMapLayer* = POINTER TO RECORD (AllBinaryLayer)
+    f_lockObject*: Object
     f_allBinaryTiledLayer*: Object
     f_geographicMapCellPositionFactory*: Object
     f_list*: Object
@@ -21,6 +22,7 @@ BEGIN
 END MiniMapLayer__clinit;
 PROCEDURE MiniMapLayer__initFields*(this: MiniMapLayer);
 BEGIN
+    this.f_lockObject := SynchObject__new_0__h()
 END MiniMapLayer__initFields;
 PROCEDURE MiniMapLayer__init_2__pOO*(this: MiniMapLayer; l_geographicMapInterface: Object; l_viewPosition: Object);
 BEGIN
@@ -28,7 +30,7 @@ BEGIN
         MiniMapLayer__initFields(this)
         this.f_allBinaryTiledLayer := jm_getAllBinaryTiledLayer_0__h__cBasicGeographicMap(l_geographicMapInterface)
         this.f_geographicMapCellPositionFactory := jm_getGeographicMapCellPositionFactory_0__h__cBasicGeographicMap(l_geographicMapInterface)
-        this.f_animationInterface := CircleFilledAnimation__new_3__hIIO(jm_getCellWidth_0__h__cAllBinaryTiledLayer(this.f_allBinaryTiledLayer), jm_getCellHeight_0__h__cAllBinaryTiledLayer(this.f_allBinaryTiledLayer), jgetf_WHITE__cBasicColorFactory(BasicColorFactory__s_getInstance_0__h()))
+        this.f_animationInterface := CircleFilledAnimation__new_3__hUUO(jm_getCellWidth_0__h__cAllBinaryTiledLayer(this.f_allBinaryTiledLayer), jm_getCellHeight_0__h__cAllBinaryTiledLayer(this.f_allBinaryTiledLayer), jgetf_WHITE__cBasicColorFactory(BasicColorFactory__s_getInstance_0__h()))
         this.f_list := BasicArrayListD__new_0__h()
         this.f_basicColorList := BasicArrayListD__new_0__h()
         this.f_positionList := BasicArrayListD__new_0__h()
@@ -58,12 +60,14 @@ PROCEDURE (this: MiniMapLayer) m_onRemoveGeographicMapCellPositionEvent_1__pO_rV
     l_colorCompositeInterface: Object
     l_index: INT32
 BEGIN
-        l_colorCompositeInterface := jcast_ColorCompositeInterface(jm_getSource_0__h__cGeographicMapCellPositionEvent(l_geographicMapCellPositionEvent))
-        l_index := jm_indexOf_1__hO__cBasicArrayList(this.f_list, l_colorCompositeInterface)
-        IF (l_index >= 0) THEN
-            jm_removeAt_1__hI__cBasicArrayList(this.f_list, l_index)
-            jm_removeAt_1__hI__cBasicArrayList(this.f_basicColorList, l_index)
-            jm_removeAt_1__hI__cBasicArrayList(this.f_positionList, l_index)
+        IF TRUE THEN
+            l_colorCompositeInterface := jcast_ColorCompositeInterface(jm_getSource_0__h__cGeographicMapCellPositionEvent(l_geographicMapCellPositionEvent))
+            l_index := jm_indexOf_1__hO__cBasicArrayList(this.f_list, l_colorCompositeInterface)
+            IF (l_index >= 0) THEN
+                jm_removeAt_1__hI__cBasicArrayList(this.f_list, l_index)
+                jm_removeAt_1__hI__cBasicArrayList(this.f_basicColorList, l_index)
+                jm_removeAt_1__hI__cBasicArrayList(this.f_positionList, l_index)
+            END
         END
 END m_onRemoveGeographicMapCellPositionEvent_1__pO_rV;
 (*jparams MiniMapLayer__m_onGeographicMapCellPositionEvent_1__pO_rV GeographicMapCellPositionEvent*)
@@ -78,30 +82,32 @@ PROCEDURE (this: MiniMapLayer) m_onGeographicMapCellPositionEvent_1__pO_rV*(l_ge
     l_point: Object
     l_basicColor: Object
 BEGIN
-        l_colorCompositeInterface := jcast_ColorCompositeInterface(jm_getSource_0__h__cGeographicMapCellPositionEvent(l_geographicMapCellPositionEvent))
-        l_layerIndex := (-1)
-        l_size := jm_size_0__h__cBasicArrayList(this.f_list)
-        
-        l_index := 0
-        LOOP
-            IF ~((l_index < l_size)) THEN EXIT END
-            l_nextColorCompositeInterface := jcast_ColorCompositeInterface(jm_get_1__hI__cBasicArrayList(this.f_list, l_index))
-            IF (l_nextColorCompositeInterface = l_colorCompositeInterface) THEN
-                l_layerIndex := l_index
-                EXIT
+        IF TRUE THEN
+            l_colorCompositeInterface := jcast_ColorCompositeInterface(jm_getSource_0__h__cGeographicMapCellPositionEvent(l_geographicMapCellPositionEvent))
+            l_layerIndex := (-1)
+            l_size := jm_size_0__h__cBasicArrayList(this.f_list)
+            
+            l_index := 0
+            LOOP
+                IF ~((l_index < l_size)) THEN EXIT END
+                l_nextColorCompositeInterface := jcast_ColorCompositeInterface(jm_get_1__hI__cBasicArrayList(this.f_list, l_index))
+                IF (l_nextColorCompositeInterface = l_colorCompositeInterface) THEN
+                    l_layerIndex := l_index
+                    EXIT
+                END
+                l_index := l_index + 1
             END
-            l_index := l_index + 1
-        END
-        l_geographicMapCellPosition := jm_getInstance_1__hO__cBasicGeographicMapCellPositionFactory(this.f_geographicMapCellPositionFactory, jm_getGeographicMapCellPosition_0__h__cGeographicMapCellPositionEvent(l_geographicMapCellPositionEvent))
-        l_point := jm_getPoint_0__h__cGeographicMapCellPosition(l_geographicMapCellPosition)
-        IF (l_layerIndex = (-1)) THEN
-            jm_add_1__hO__cBasicArrayList(this.f_list, l_colorCompositeInterface)
-            l_basicColor := jm_getBasicColorP_0__h__cColorCompositeInterface(l_colorCompositeInterface)
-            jm_add_1__hO__cBasicArrayList(this.f_basicColorList, l_basicColor)
-            jm_add_1__hO__cBasicArrayList(this.f_positionList, l_point)
-            l_layerIndex := (jm_size_0__h__cBasicArrayList(this.f_basicColorList) - 1)
-        ELSE
-            jm_set_2__hIO__cBasicArrayList(this.f_positionList, l_layerIndex, l_point)
+            l_geographicMapCellPosition := jm_getInstance_1__hO__cBasicGeographicMapCellPositionFactory(this.f_geographicMapCellPositionFactory, jm_getGeographicMapCellPosition_0__h__cGeographicMapCellPositionEvent(l_geographicMapCellPositionEvent))
+            l_point := jm_getPoint_0__h__cGeographicMapCellPosition(l_geographicMapCellPosition)
+            IF (l_layerIndex = (-1)) THEN
+                jm_add_1__hO__cBasicArrayList(this.f_list, l_colorCompositeInterface)
+                l_basicColor := jm_getBasicColorP_0__h__cColorCompositeInterface(l_colorCompositeInterface)
+                jm_add_1__hO__cBasicArrayList(this.f_basicColorList, l_basicColor)
+                jm_add_1__hO__cBasicArrayList(this.f_positionList, l_point)
+                l_layerIndex := (jm_size_0__h__cBasicArrayList(this.f_basicColorList) - 1)
+            ELSE
+                jm_set_2__hIO__cBasicArrayList(this.f_positionList, l_layerIndex, l_point)
+            END
         END
 END m_onGeographicMapCellPositionEvent_1__pO_rV;
 (*jparams MiniMapLayer__m_paintDots_1__pO_rV Graphics*)

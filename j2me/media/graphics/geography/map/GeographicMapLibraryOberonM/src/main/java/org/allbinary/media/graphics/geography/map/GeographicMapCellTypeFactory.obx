@@ -43,6 +43,35 @@ BEGIN
         RETURN GeographicMapCellTypeFactory__sget_instance()
     RETURN NIL
 END GeographicMapCellTypeFactory__s_getInstance_0__p;
+PROCEDURE GeographicMapCellTypeFactory__s_getOrCreate_1__pI*(l_type: INT32): Object;
+  VAR
+    l_registry: Object
+BEGIN
+    GeographicMapCellTypeFactory__clinit()
+        l_registry := GeographicMapCellTypeFactory__s_getInstance_0__h()
+        RETURN jm_resolveType_1__hI__cGeographicMapCellTypeFactory(l_registry, l_type)
+    RETURN NIL
+END GeographicMapCellTypeFactory__s_getOrCreate_1__pI;
+PROCEDURE (this: GeographicMapCellTypeFactory) m_resolveType_1__pI_rO*(l_type: INT32): Object;
+  VAR
+    l_previous: JObjArray
+    l_expanded: JObjArray
+BEGIN
+        IF (l_type < 0) THEN
+            jr_throw(IllegalArgumentException__new_1__hT(jr_str("Negative geographic cell type")))
+        END
+        l_previous := this.f_geographicMapCellTypeArray
+        IF (l_type >= jr_alen(l_previous)) THEN
+            l_expanded := jr_newObjArray(Math__s_max_2__hII((l_type + 1), (jr_alen(l_previous) * 2)))
+            System__s_arraycopy_5__hAOIAOII(l_previous, 0, l_expanded, 0, jr_alen(l_previous))
+            this.f_geographicMapCellTypeArray := l_expanded
+        END
+        IF (this.f_geographicMapCellTypeArray.a[l_type] = NIL) THEN
+            RETURN GeographicMapCellType__new_2__hII(l_type, 0)
+        END
+        RETURN this.f_geographicMapCellTypeArray.a[l_type]
+    RETURN NIL
+END m_resolveType_1__pI_rO;
 PROCEDURE (this: GeographicMapCellTypeFactory) m_get_1__pI_rO*(l_type: INT32): Object;
 BEGIN
         RETURN this.f_geographicMapCellTypeArray.a[l_type]
